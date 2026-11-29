@@ -457,6 +457,7 @@ This does not show that Windows cannot run the model, only that this corpus and
 workflow do not finish embedding on the hosted CPU runner within the configured
 limit.
 
-- [ ] Make the Windows semantic check viable, then run it on Windows and record
-  all 24 query results. Choose a suitable runner or reduce/otherwise restructure
-  the embedding work first; do not treat the current timed-out run as a pass.
+- [ ] Test semantic retrieval directly on Windows with Claude against the frozen
+  Finnish archive. Complete the local embedding step, run all 8 queries in each
+  of lexical, auto and hybrid modes, and record the backend, embedding duration,
+  ranks and expected-source matches. The hosted Actions timeout is not a pass.
