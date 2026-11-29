@@ -17,10 +17,7 @@ For feature planning, product fit or source-repository mapping, read
 [retrieve.md](references/retrieve.md) and identify requirements and constraints.
 Answer at the requested depth with sources and conditions.
 
-For several questions, batch independent lookups, usually 3–4 per call so each has
-room for full passages. Submit independent batches together as parallel tool
-calls in one round, then collect only the remaining gaps. Each request has its **own** `queries`, `paths`, `exclude`,
-`mode`, `limit` (1–20 ranked hits), `brief`, and `budget`:
+Batch 3–4 independent questions per call and submit independent batches in parallel. Each legacy array entry can set its own search options.
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]' --limit 2
@@ -28,31 +25,28 @@ node "<skill>/scripts/doktimoi.mjs" search "<folder>" --query "terms"
 node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
 ```
 
-- Start with full passages. In lexical mode use 2–3 distinctive terms; they are ANDed.
-  Describe one condition per query, not every part of a multi-part question.
-  For behavior, prefer prose terms to a conjunction of API field names.
-  Up to four `queries` cover alternative phrasings of one fact; put separate facts
-  in separate requests. Partial-term
-  fallbacks are labeled. Use `--brief` only to locate uncertain topics/sections.
-- Cite returned ranges unchanged unless narrower supporting lines are verified
-  in the visible passage. Batch **only missing evidence** into one doktimoi
-  `read` call, not file-read tools;
-  do not reopen originals or unpack Office XML to double-check values already shown. For clipped source lines, read adjacent lines if a condition is missing.
-  Stop once every requested point has evidence.
-- **Copy returned paths; never guess them.** Linked pages may be absent. After
-  discovery, scope a batch request with `"paths":["returned/a.md"]`. A request whose
-  path is absent searches all sources, labelled; other batch answers remain valid.
-  `search --next` also batches questions, but CLI filters apply to all of them.
-- Use `"mode":"exact"` for literal phrases (up to 20 alternatives); it lists
-  matching source lines within the output budget. If semantic search is enabled, use `"mode":"auto"`
-  and put the natural-language question first: it stays lexical while a passage holds every
-  term and adds matches by meaning only when none does. Additional
-  queries can be lexical alternatives. Use exact mode first for a known identifier; carry it into the next source to join records. A missing match never proves absence.
+- Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND).
+  Up to four phrasings cover one fact. Use `--brief` for discovery.
+  For enabled semantic indexes, `--mode auto` adds semantic candidates when lexical
+  hits lack a full match. `--mode exact` lists matching lines for literal identifiers.
+- Copy returned paths. Legacy batches label a missing path and widen that question
+  unless `strictPaths` is true. A missing hit cannot establish absence.
+- For strict scopes, shared citations, record comparisons, joins or dated rules,
+  use the optional v1 contract. See [retrieve.md](references/retrieve.md) for fields
+  and continuations. After a new session, compaction or handoff omit `known`.
+
+```sh
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"]}]}'
+```
+
+Read unresolved references together. Cite the returned ranges unchanged unless
+narrower supporting lines are verified. In meetings stop once the governing
+clause and its exceptions are visible.
 
 ## Reading and correctness
 
 Markdown/text `file.md:N-M` reads original lines. For Office, PDFs and images,
-read the returned reference. A bare indexed filename reads its first passage. Read takes up to 20 references. Each call shares a cap of 6000
+read the returned reference. A bare workbook lists sheet references. Other bare filenames read their first passage. Read takes up to 20 references. Each call shares a cap of 6000
 estimated tokens / 20 KB; follow `Continue` or `not read` notices only for evidence
 still needed. `--help` lists options. Only open a returned `[Visual: ...]` image inside `.doktimoi`.
 

@@ -55,8 +55,10 @@ skipped; in Git repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that
 folder) also excludes paths, even tracked ones, without touching `.gitignore`; edits
 take effect at the next index update. Unsupported
-formats and conversion warnings are reported; a failed conversion aborts the
-query. Source files are never changed. For a tiny folder, reading sources directly
+formats, conversion failures and skipped inputs are tracked by source. Searches
+report incomplete coverage in their selected scope. Explicit build and sync publish
+healthy sources before reporting conversion failure. Use `build --strict` to
+also fail on unsupported, skipped or deliberately unextracted inputs. Source files are never changed. For a tiny folder, reading sources directly
 may be cheaper; decide by content volume and question, not file count.
 
 Use the same quoted commands in PowerShell, macOS or Linux, with Windows paths such
@@ -192,7 +194,7 @@ repositories during setup.
 ## Cache
 
 `.doktimoi/` holds QMD's `index.sqlite`, `manifest.json` (source hashes and
-locations), `chunks/` and `visuals/` (normalized images and rendered PDF pages);
+locations and conversion outcomes), `records/` (hash-verified fields), `chunks/` and `visuals/` (normalized images and rendered PDF pages);
 it costs disk, not context. Searches rescan metadata, reconvert only changed
 files, update embeddings when a semantic index exists and never return evidence that does not match its source:
 while another update holds the per-folder lock for over a second, a search answers
@@ -211,3 +213,26 @@ preserving unrelated user files. A searched folder may have a
 background search server holding `index.sqlite` open; run
 `node "<skill>/scripts/doktimoi.mjs" stop "<folder>"` before deleting the cache
 (`build` stops it itself). Old v1 `matrix.json`/`.ai` files are ignored.
+
+### Upgrades and recovery
+
+Version 0.15.0 rebuilds the previous converter index on its next refresh.
+Use `status ROOT` to inspect source outcomes and the running server version.
+If a server still runs an outdated copy, run `stop ROOT` using the installed
+CLI, then run a search to restart it. For a missing record sidecar, retry
+the lookup to regenerate it. For an integrity error, stop the server and
+rebuild the disposable index from verified original documents. Preserve
+`.doktimoiignore`, project instructions and the folder's model choice.
+
+A `partial` v1 answer identifies incomplete coverage. Correct the named scope,
+repair a failed document or install the missing converter and rebuild. For
+missing npm packages run `npm ci --prefix "<installed-skill-directory>"`.
+For a runtime error, invoke the verified absolute Node path. For skipped legacy
+Office files, install LibreOffice or set `DOKTIMOI_SOFFICE`, then run `build`.
+OCR recognition data and optional semantic model consent have separate setup
+paths, described above.
+
+To restore previous routing, use the legacy array example in the skill. To
+restore the previous binary, stop the server, restore the previous package and
+lockfile, install its dependencies, then use its `build` against the original
+sources. Check `status`, ignore rules and model choice after recovery.

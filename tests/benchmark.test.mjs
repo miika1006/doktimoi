@@ -387,3 +387,14 @@ test('a selected corpus copy rejects changes to its frozen manifest and its sour
   await save();
   await assert.rejects(copyCorpus(dest, base), /Invalid corpus path/);
 });
+
+test('trace auditing records v1 outcomes, actual modes and fallback even on exit zero', () => {
+  const item = { id: 'r', type: 'command_execution', exit_code: 0, command: 'node "/skill/scripts/doktimoi.mjs" batch docs --metrics',
+    aggregated_output: '{"questions":[{"ordinal":"Q1","actualMode":"lexical","vectorUsed":false,"fallback":"vector_error"}]}\nQ1 partial output_cap E1 read guide.md:2\nQ2 no_evidence\n\nE1 guide.md:1\nQ3 complete source text' };
+  const audit = auditRun(JSON.stringify({ type: 'item.completed', item }), 'doktimoi');
+  assert.deepEqual(audit.retrievalQuestions.map(q => [q.ordinal, q.status]), [['Q1', 'partial'], ['Q2', 'no_evidence']]);
+  assert.equal(audit.retrievalQuestions[0].mode, 'lexical');
+  assert.equal(audit.retrievalQuestions[0].fallback, 'vector_error');
+  assert.equal(audit.cappedOutputs, 1);
+  assert.equal(audit.emptySearches, 1);
+});
