@@ -444,3 +444,19 @@ material with the shared executor. The planned v1 contract uses the existing plu
 CLI. [Finnish stemmer](https://snowballstem.org/algorithms/finnish/stemmer.html) ·
 [Current OCR trade-offs](benchmarks/ocr/2026-11-15/README.md) ·
 [Current backend](https://github.com/tobi/qmd/tree/v2.8.3)
+
+## Deferred Windows semantic verification
+
+The Windows semantic workflow is retained as manual-only in
+`.github/workflows/release-windows.yml`. The GitHub-hosted Windows run built the
+441-file, 12.6 MB corpus and OCR index in about eight seconds, then spent the
+entire 350-minute job limit in the `embeddinggemma-300M Q8` embedding step.
+QMD reported that no GPU acceleration was available and used CPU. The run was
+cancelled at the timeout; the 24-query lexical/auto/hybrid comparison never ran.
+This does not show that Windows cannot run the model, only that this corpus and
+workflow do not finish embedding on the hosted CPU runner within the configured
+limit.
+
+- [ ] Make the Windows semantic check viable, then run it on Windows and record
+  all 24 query results. Choose a suitable runner or reduce/otherwise restructure
+  the embedding work first; do not treat the current timed-out run as a pass.
