@@ -52,8 +52,8 @@ test('OCR reads rotated UI labels and refreshes results from before automatic la
   assert.match(first.result.text, /8400 EUR/);
   const cache = path.join(root, 'ocr', (await fs.readdir(path.join(root, 'ocr')))[0]);
   const stored = JSON.parse(await fs.readFile(cache, 'utf8'));
-  assert.equal(stored.version, 2);
-  await fs.writeFile(cache, JSON.stringify({ ...stored, version: 1, text: 'obsolete OCR' }));
+  assert.equal(stored.version, 3);
+  await fs.writeFile(cache, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
   const refreshed = await recognize();
   assert.equal(refreshed.stats.ocrCalls, 1);
   assert.match(refreshed.result.text, /Do not send/);
@@ -118,4 +118,47 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   await project.sync();
   assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/visuals')), []);
   assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/ocr')), []);
+});
+
+test('OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms', async () => {
+  const { ocrRegions } = await import('../skills/doktimoi/scripts/extraction.mjs');
+  const data = { rotateRadians: 0, blocks: [{ paragraphs: [{ lines: [
+    { text: 'Count: 3', bbox: { x0: 1, y0: 2, x1: 70, y1: 16 } },
+    { text: 'ID: 09', bbox: { x0: 1, y0: 20, x1: 101, y1: 30 } },
+  ] }] }] };
+  const regions = ocrRegions(data, [100, 80]);
+  assert.equal(regions.length, 1);
+  assert.deepEqual(ocrRegions({ ...data, rotateRadians: Math.PI / 2 }, [100, 80]), []);
+  const result = await convert('sample.png', Buffer.from('fixture'), { ocr: async () => ({
+    text: 'Count: 3\nID: 09\nApproved: [x]\nLeft: 4     Right: 9', visual: 'sample-visual', regions,
+  }) });
+  const record = result.records[0];
+  assert.equal(record.visual, 'sample-visual');
+  assert.deepEqual(record.fields[0].region, [1, 2, 70, 16]);
+  assert.ok(record.fields.every(f => f.ocr));
+  assert.equal(record.fields.find(f => f.label === 'Approved').value, null);
+  assert.equal(record.fields.find(f => f.label === 'Left'), undefined);
+});
+
+test('spreadsheet records bind display strings, uncached formulas, sparse cells and repeated headers to their coordinates', async () => {
+  const { default: xlsx } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const workbook = xlsx.utils.book_new();
+  const rows = xlsx.utils.aoa_to_sheet([['ID',, 'Amount'], [7,, 12], ['ID',, 'Amount'], [8,, 0]]);
+  rows.A2.z = '0000';
+  rows.C4.f = 'SUM(C2)';
+  xlsx.utils.book_append_sheet(workbook, rows, 'Inputs');
+  xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet([['Cap', 30]]), 'Caps');
+  const zip = await JSZip.loadAsync(xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
+  const part = 'xl/worksheets/sheet1.xml';
+  const xml = (await zip.file(part).async('string')).replace(/(<c r="C4"[^>]*><f>SUM\(C2\)<\/f>)<v>0<\/v>/, '$1');
+  zip.file(part, xml);
+  const { records, chunks } = await convert('limits.xlsx', await zip.generateAsync({ type: 'nodebuffer' }));
+  const id = records.find(r => r.row === 2 && r.sheet === 'Inputs').fields[0];
+  assert.deepEqual([id.label, id.value, id.raw, id.coordinate, id.header], ['ID', '0007', 7, 'A2', 'A1']);
+  const formula = records.find(r => r.row === 4).fields[1];
+  assert.deepEqual([formula.header, formula.coordinate, formula.formula, formula.value, formula.cached], ['C3', 'C4', 'SUM(C2)', null, null]);
+  assert.match(chunks.find(c => c.location === records.find(r => r.row === 4).location).text, /formula=SUM\(C2\); cached=null/);
+  const cap = records.find(r => r.sheet === 'Caps');
+  assert.deepEqual([cap.fields[0].label, cap.fields[0].coordinate, cap.fields[0].value], ['Cap', 'B1', '30']);
 });

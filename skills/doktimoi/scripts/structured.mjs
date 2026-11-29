@@ -21,24 +21,40 @@ export function csv(source, buffer) {
     delimiter = candidates.sort((a, b) => b.width - a.width)[0].value;
   }
   const records = parse(text, { delimiter, quote: tsv ? false : '"', bom: true, relax_quotes: true, info: true, skip_empty_lines: true, cast: false });
-  const chunks = [];
+  const chunks = [], rows = [];
+  let headerLocation;
   const header = records[0] ? fields(records[0].record) : '';
   let group = [], first = 1 + offset, previous = offset, size = 0;
   function flush(last) {
     if (!group.length) return;
     chunks.push({ source, location: `csv-lines:${first}-${last}`, heading: tsv ? 'TSV' : 'CSV',
-      text: `${first === 1 + offset ? '' : `columns: ${header}\n`}${group.join('\n')}` });
+      text: `${first === 1 + offset ? '' : `columns: ${header}\n`}${group.map(entry => entry.text).join('\n')}` });
+    headerLocation ??= chunks.at(-1).location;
+    for (const entry of group) {
+      entry.location = chunks.at(-1).location;
+      if (entry.location !== headerLocation) for (const field of entry.fields) field.headerLocation = headerLocation;
+    }
     group = []; size = 0;
   }
   for (const [index, { record, info }] of records.entries()) {
     const line = `row ${index + 1}: ${fields(record)}`;
     if (size + line.length > 1600) flush(previous);
     if (!group.length) first = previous + 1;
-    group.push(line); size += line.length;
+    const entry = { row: index + 1, fields: record.map((value, column) => ({ label: records[0].record[column],
+      value, raw: value, coordinate: `R${index + 1}C${column + 1}`, header: `R1C${column + 1}` })), text: line };
+    group.push(entry); size += line.length;
+    if (index) rows.push(entry);
     previous = info.lines + offset;
   }
   flush(previous);
-  return { chunks, warnings: [] };
+  return { chunks, records: rows.map(({ text, ...row }) => row), warnings: [] };
+}
+
+// YAML's parsed Number has already lost lexical leading zeros and may have
+// rounded a long identifier. The scalar source retains the author's spelling.
+function scalarValue(node) {
+  return { value: node.value === null ? null : node.source,
+    raw: typeof node.value === 'number' && !Number.isSafeInteger(node.value) ? node.source : node.value };
 }
 
 export function structured(source, buffer, json = false) {
@@ -47,7 +63,7 @@ export function structured(source, buffer, json = false) {
   const counter = new LineCounter();
   const documents = parseAllDocuments(text, { lineCounter: counter, keepSourceTokens: true, uniqueKeys: true });
   const chunks = [];
-  const covered = [];
+  const covered = [], records = [];
   const isCovered = line => covered.some(([a, b]) => line >= a && line <= b);
   for (const [index, document] of documents.entries()) {
     if (document.errors.length) throw new Error(`Invalid structured document: ${document.errors[0].message}`);
@@ -60,6 +76,25 @@ export function structured(source, buffer, json = false) {
         const first = counter.linePos(Math.min(start, ...context.map(c => c.start))).line, last = counter.linePos(Math.max(start, end - 1)).line;
         chunks.push({ source, location: `doc:${index + 1}:lines:${first}-${last}:path:${encodeURIComponent(pointer || '/')}`,
           heading: `Document ${index + 1} ${pointer || '/'}`, text: (context.length ? `context:\n${context.map(c => c.text).join('\n')}\n` : '') + raw });
+        const prefixLength = chunks.at(-1).text.length - raw.length;
+        const location = chunks.at(-1).location;
+        function scalars(part, keyPath, level) {
+          if (level > 100) throw new Error('Structured document nesting exceeds 100 levels');
+          const fields = [];
+          for (const [ordinal, child] of (part?.items ?? []).entries()) {
+            if (isMap(part) && !isScalar(child.key)) throw new Error('Complex YAML mapping keys are not supported');
+            const key = isMap(part) ? String(child.key.value) : String(ordinal);
+            const value = isMap(part) ? child.value : child;
+            const path = `${keyPath}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+            if (isScalar(value)) fields.push({ label: key, path, ...scalarValue(value),
+              span: [value.range[0] - start + prefixLength, value.range[1] - start + prefixLength] });
+            else scalars(value, path, level + 1);
+          }
+          if (fields.length) records.push({ location, path: keyPath || '/', fields });
+        }
+        if (isScalar(node)) records.push({ location, path: pointer || '/', fields: [{ label: pointer.split('/').at(-1) || '/', path: pointer,
+          ...scalarValue(node), span: [node.range[0] - start + prefixLength, node.range[1] - start + prefixLength] }] });
+        else scalars(node, pointer, depth);
         covered.push([counter.linePos(start).line, last]);
         return;
       }
@@ -83,7 +118,7 @@ export function structured(source, buffer, json = false) {
       chunks.push({ source, location: `lines:${first + 1}-${i + 1}`, heading: 'YAML comments', text: lines.slice(first, i + 1).join('\n') });
     }
   }
-  return { chunks, warnings: json ? [] : ['YAML: aliases, merge keys and custom tags are not evaluated; inspect definitions and comments in the source.'] };
+  return { chunks, records, warnings: json ? [] : ['YAML: aliases, merge keys and custom tags are not evaluated; inspect definitions and comments in the source.'] };
 }
 
 // Mermaid is indexed as source lines; subgraph titles become chunk headings so labels keep their context.

@@ -38,6 +38,21 @@ export function extractionConfig() {
   return { languages, mode };
 }
 
+// Tesseract boxes refer to its deskewed image. If rotation or bounds are uncertain,
+// the original full-page visual remains the only reliable citation.
+export function ocrRegions(data, dimensions) {
+  if (!dimensions || data.rotateRadians !== 0) return [];
+  const [width, height] = dimensions;
+  const regions = [];
+  for (const block of data.blocks ?? []) {
+    for (const paragraph of block.paragraphs ?? []) for (const line of paragraph.lines ?? []) {
+      const { x0, y0, x1, y1 } = line.bbox ?? {};
+      if (![x0, y0, x1, y1].every(Number.isInteger) || x0 < 0 || y0 < 0 || x1 <= x0 || y1 <= y0 || x1 > width || y1 > height) continue;
+      regions.push({ text: line.text.trim(), bbox: [x0, y0, x1, y1] });
+    }
+  }
+  return regions;
+}
 export function createExtraction(assetDir) {
   const { languages, mode } = extractionConfig();
   let worker;
@@ -52,13 +67,14 @@ export function createExtraction(assetDir) {
   async function ocr(buffer) {
     const digest = hash(buffer);
     if (seen.has(digest)) { stats.ocrCacheHits++; return seen.get(digest); }
-    let visual, cacheFile;
+    let visual, cacheFile, dimensions;
     if (assetDir) {
       await fs.mkdir(assetDir, { recursive: true });
       // Decode locally: normalize images for OCR and later inspection, never fetch URLs.
       const { loadImage, createCanvas } = await import('@napi-rs/canvas');
       const image = await loadImage(buffer);
       if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
+      dimensions = [image.width, image.height];
       const canvas = createCanvas(image.width, image.height);
       canvas.getContext('2d').drawImage(image, 0, 0);
       buffer = canvas.toBuffer('image/png');
@@ -71,8 +87,8 @@ export function createExtraction(assetDir) {
       cacheFile = path.join(cacheDir, `${imageHash}-${languages}.json`);
       if (await unlinked(cacheFile, 'OCR') && mode !== 'off') {
         const cached = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
-        if (cached.version === 2 && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
-          const result = { text: cached.text, confidence: cached.confidence, visual };
+        if (cached.version === 3 && Array.isArray(cached.regions) && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
+          const result = { text: cached.text, confidence: cached.confidence, regions: cached.regions, visual };
           stats.ocrCacheHits++; seen.set(digest, result); return result;
         }
       }
@@ -86,9 +102,10 @@ export function createExtraction(assetDir) {
       await worker.setParameters({ tessedit_pageseg_mode: '3' });
     }
     stats.ocrCalls++;
-    const { data } = await worker.recognize(buffer, { rotateAuto: true }, { text: true });
-    const result = { text: data.text.trim(), confidence: data.confidence, visual };
-    if (cacheFile) await atomicWrite(cacheFile, JSON.stringify({ version: 2, text: result.text, confidence: result.confidence }));
+    const { data } = await worker.recognize(buffer, { rotateAuto: true }, { text: true, blocks: true });
+    const regions = ocrRegions(data, dimensions);
+    const result = { text: data.text.trim(), confidence: data.confidence, regions, visual };
+    if (cacheFile) await atomicWrite(cacheFile, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
     seen.set(digest, result);
     return result;
   }
@@ -125,7 +142,7 @@ export function createExtraction(assetDir) {
             // Avoid repeating the native text layer when OCR sees the same lines.
             const extra = additionalOcrLines(result.text, text);
             if (extra || !text) segments.push({ text: extra || NO_TEXT,
-              location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual });
+              location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions });
             else segments.at(-1).visual = result.visual;
             if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
           } finally { doc.canvasFactory.destroy(surface); }

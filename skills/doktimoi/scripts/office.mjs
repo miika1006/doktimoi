@@ -9,7 +9,7 @@ export const relationId = (node, name = 'id') => Array.from(node.attributes ?? [
 export function xml(text) {
   text = text.replace(/^\uFEFF/, '');
   if (/<!\s*(DOCTYPE|ENTITY)/i.test(text)) throw new Error('XML DTDs/entities are not allowed');
-  return new DOMParser({ onError: (_level, message) => { throw new Error(message); } }).parseFromString(text, 'text/xml');
+  return new DOMParser({ onError: (_level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(text, 'text/xml');
 }
 
 async function archive(buffer) {
@@ -94,7 +94,7 @@ async function images(pkg, doc, part, location, extraction, warnings, suffix = '
     const result = await extraction.ocr(await pkg.read(rel.path));
     chunks.push({ location: `${location}${cell}:image:${index + 1}:ocr-lines`,
       heading: `${location}${cell} image ${index + 1} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
-      text: result.text || NO_TEXT, visual: result.visual });
+      text: result.text || NO_TEXT, visual: result.visual, regions: result.regions });
     warnings.push(result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text: ${location}; inspect visuals for critical facts.`);
   }
   return chunks;
@@ -128,12 +128,16 @@ export async function powerpoint(buffer, extraction) {
 
 export async function spreadsheetImages(buffer, extraction) {
   const pkg = await archive(buffer), segments = [], warnings = [];
+  const missingCaches = new Map();
   const main = 'xl/workbook.xml';
   const doc = await pkg.document(main), rels = await pkg.relationships(main);
   for (const sheet of elements(doc, 'sheet')) {
     const rel = rels.get(relationId(sheet));
     if (!rel || rel.external) throw new Error('Invalid worksheet relationship');
     const sheetDoc = await pkg.document(rel.path), drawings = await pkg.relationships(rel.path);
+    // SheetJS supplies zero when an OOXML formula has no cached result.
+    missingCaches.set(sheet.getAttribute('name'), new Set(elements(sheetDoc, 'c')
+      .filter(cell => elements(cell, 'f').length && !elements(cell, 'v')[0]?.textContent).map(cell => cell.getAttribute('r'))));
     for (const [index, drawing] of elements(sheetDoc, 'drawing').entries()) {
       const target = drawings.get(relationId(drawing));
       if (!target || target.external) throw new Error('Invalid spreadsheet drawing relationship');
@@ -143,7 +147,7 @@ export async function spreadsheetImages(buffer, extraction) {
       segments.push(...await images(pkg, drawingDoc, target.path, `sheet:${name}:drawing:${index + 1}`, extraction, warnings));
     }
   }
-  return { segments, warnings };
+  return { segments, warnings, missingCaches };
 }
 
 export function legacyHasDrawings(buffer, XLSX) {

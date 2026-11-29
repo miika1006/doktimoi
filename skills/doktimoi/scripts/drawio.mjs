@@ -41,6 +41,11 @@ export function drawio(source, buffer) {
         .map(a => `${a.name}=${JSON.stringify(a.value)}`);
       const parent = cell.getAttribute('parent');
       let body = edge ? `edge ${id}: source=${endpoint(sourceId)}; target=${endpoint(targetId)}; label=${JSON.stringify(text)}` : `node ${id}: ${JSON.stringify(text)}`;
+      if (edge) {
+        for (const declaration of (cell.getAttribute('style') || '').split(';')) {
+          if (/^(?:startArrow|endArrow)=/.test(declaration)) body += '; ' + declaration;
+        }
+      }
       if (parent && byId.get(parent)?.text) body += `; parent=${endpoint(parent)}`;
       const parentCell = byId.get(parent)?.cell;
       if (parentCell?.getAttribute('edge') === '1') body += `; on-edge=${parent}; source=${endpoint(parentCell.getAttribute('source'))}; target=${endpoint(parentCell.getAttribute('target'))}`;

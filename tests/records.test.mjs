@@ -1,0 +1,191 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+
+async function archive(t) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-records-'));
+  const project = await openProject(root, { watch: true });
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  async function write(file, text) {
+    await fs.mkdir(path.join(root, path.dirname(file)), { recursive: true });
+    await fs.writeFile(path.join(root, file), text);
+  }
+  await write('forms/a.txt', 'Cases: 3\nTag: 0011\nColor: green');
+  await write('forms/b.txt', 'Cases: 6\nTag: 0010\nColor: blue');
+  await write('book.txt', '01. 2025-03-14 | Tag 0010 | Hub Bay\n02. 2025-03-15 | Tag 0011 | Hub Farm');
+  await write('editions/current.md', 'Applies: 2025-02-01\n\nWhen the indicator is blue, choose Redelivery. Release only with written authority.');
+  await write('editions/future.md', 'Applies: 2025-05-01\n\nWhen the indicator is blue, choose Discard.');
+  await write('rates/data.json', JSON.stringify({ From: '2025-01-01', Class: 'Redelivery', 'GBP / case': '1.25', 'Max GBP / tag': '6.20' }));
+  const request = {
+    ask: 'Which shipment, and what charge applied?',
+    compare: { in: { paths: ['forms'] }, field: 'Cases', unit: 'case', op: 'max' },
+    join: { left: 'Tag', in: { paths: ['book.txt'] }, right: 'Tag' },
+    asOf: { field: '@date' }, editions: [
+      { in: { paths: ['editions'] }, start: 'Applies', match: 'Color' },
+      { in: { paths: ['rates'] }, start: 'From', charge: { row: 'Class', rate: 'GBP / case', cap: 'Max GBP / tag', currency: 'GBP', group: 'Tag' } },
+    ],
+  };
+  const run = async (q = request) => {
+    const result = await project.retrieve({ v: 1, questions: [q] });
+    for (const item of result.evidence) assert.ok((await project.read(item.ref, 1, 9999, 6000)).text.includes(item.text), item.ref);
+    return { ...result.questions[0], text: result.evidence.map(e => e.text).join('\n') };
+  };
+  return { root, write, run, request };
+}
+
+test('extremum, exact join, dated editions and conditional charge round trip through read', async t => {
+  const { run, request, write } = await archive(t);
+  const first = await run();
+  assert.equal(first.status, 'evidence', JSON.stringify(first));
+  assert.match(first.value, /min\(6 × GBP 1.25, GBP 6.2\) = GBP 6.2/);
+  assert.match(first.text, /Release only with written authority/);
+  assert.doesNotMatch(first.text, /choose Discard/);
+  const comparison = { ask: request.ask, compare: request.compare };
+  await write('forms/a.txt', 'Cases: 8\nTag: 0011');
+  assert.match((await run(comparison)).value, /max 8/);
+  await write('forms/b.txt', 'Cases: 8\nTag: 0010');
+  const tied = await run(comparison);
+  assert.equal(tied.status, 'complete');
+  assert.match(tied.value, /2\/2/);
+  assert.match(tied.text, /0010/);
+  assert.match(tied.text, /0011/);
+  await write('forms/b.txt', 'Cases: unreadable\nTag: 0010');
+  assert.equal((await run(comparison)).status, 'partial');
+});
+
+test('duplicate join keys, conflicting editions and unbound operands retain evidence', async t => {
+  const { write, run, request } = await archive(t);
+  await write('book.txt', '01. 2025-03-14 | Tag 0010 | Hub Bay\n02. 2025-03-15 | Tag 0010 | Hub Farm');
+  assert.match((await run()).reason, /duplicate_join/);
+  await write('book.txt', '01. 2025-03-14 | Tag 0010 | Hub Bay');
+  await write('editions/future.md', 'Applies: 2025-02-01\n\nWhen the indicator is blue, choose Discard.');
+  assert.match((await run()).reason, /overlapping_editions/);
+  await write('editions/future.md', 'Applies: 2025-05-01\n\nDiscard.');
+  await write('rates/data.json', JSON.stringify({ From: '2025-01-01', Class: 'Redelivery', 'GBP / case': '1.25' }));
+  const missing = await run();
+  assert.equal(missing.status, 'partial');
+  assert.match(missing.value, /max 6/);
+  assert.doesNotMatch(missing.value, /min\(/);
+  const lookup = { ask: 'Which?', lookup: { in: { paths: ['book.txt'] }, field: 'Tag', value: '10' } };
+  assert.equal((await run(lookup)).status, 'no_evidence');
+  await write('other.txt', 'Different field: 10');
+  lookup.lookup.in.paths.push('other.txt');
+  assert.equal((await run(lookup)).status, 'partial');
+  const unknown = await run({ ask: 'Which?', compare: { ...request.compare, in: { paths: ['forms'], formats: ['txt'] }, field: 'Unrecognised' } });
+  assert.equal(unknown.status, 'partial');
+  assert.match(unknown.text, /Cases: [36]/);
+  await write('forms/b.txt', 'Cases: 1,234\nTag: 0010');
+  assert.match((await run({ ask: 'Which?', compare: request.compare })).reason, /invalid_quantity/);
+});
+
+// Exercise the published synthetic archive with real OCR and the existing answer scorer.
+// These fixture-specific field bindings are deliberately confined to the integration test.
+test('frozen archive yields both sourced nine-field answers', { skip: process.env.DOKTIMOI_TEST_OCR !== '1' }, async t => {
+  const { default: Zip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { execFileSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-archive-replay-'));
+  t.after(() => fs.rm(tmp, { recursive: true, force: true, maxRetries: 3 }));
+  const root = path.join(tmp, 'docs');
+  const fixture = new URL('../benchmarks/finnish-dispatch/', import.meta.url);
+  const zip = await Zip.loadAsync(await fs.readFile(new URL('corpus.zip', fixture)));
+  for (const file of zip.file(/^docs\//)) {
+    const destination = path.join(tmp, file.name);
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, await file.async('nodebuffer'));
+  }
+  const project = await openProject(root);
+  try {
+    for (const december of [true, false]) {
+      const select = folder => ({ paths: [folder] });
+      const charge = { row: 'Luokka', rate: 'EUR / kolli', cap: 'Enintään EUR / sinetti', currency: 'EUR', group: 'Sinetti' };
+      const question = {
+        ask: 'Which shipment and fee?',
+        ...(december
+          ? { compare: { in: select('kuitit'), field: 'Kolleja', unit: 'kolli', op: 'max' } }
+          : { lookup: { in: select('paivakirjat'), field: 'Erikoiserä', value: 'kuvatallenteet Harmaahaikara' } }),
+        join: { left: 'Sinetti', in: select(december ? 'paivakirjat' : 'kuitit'), right: 'Sinetti' },
+        asOf: { field: '@date' }, editions: [
+          { in: select('kiertokirjeet'), start: 'Voimaan', match: 'Kosteuskortti' },
+          { in: select('liitteet'), start: 'Voimassa alkaen', charge: december ? charge : { ...charge, quantity: 'Kolleja', unit: 'kolli' } },
+        ],
+      };
+      const { questions: [q], evidence } = await project.retrieve({ v: 1, questions: [question] });
+      assert.equal(q.status, 'evidence', JSON.stringify(q));
+      for (const item of evidence) assert.ok((await project.read(item.ref, 1, 9999, 6000)).text.includes(item.text), item.ref);
+      const slips = evidence.filter(e => e.ref.startsWith('kuitit/'));
+      assert.equal(slips.length, december ? 3 : 1);
+      for (const slip of slips) assert.ok(slip.visual);
+      const extract = (e, regex) => { const m = regex.exec(e.text); assert.ok(m, e.ref); return m[1]; };
+      const count = slip => Number(extract(slip, /Kolleja:\s*(\d+)/));
+      const receipt = slips.toSorted((a, b) => count(b) - count(a))[0];
+      const ledger = evidence.find(e => e.ref.startsWith('paivakirjat/'));
+      const circular = evidence.find(e => e.ref.startsWith('kiertokirjeet/') && e.text.includes('käsittelyluokka'));
+      const feeTable = evidence.find(e => e.ref.includes('Hinnasto!'));
+      assert.ok(feeTable && evidence.some(e => e.ref.includes('Soveltaminen!') && e.text.includes('B1=')));
+      const value = (value, ...sources) => {
+        const paths = sources.map(e => e.ref.split(':')[0]);
+        return december ? { value, sources: paths } : { arvo: value, lahteet: paths };
+      };
+      const seal = extract(receipt, /Sinetti:\s*(\S+)/);
+      assert.equal(extract(ledger, /Sinetti (\S+)/), seal);
+      assert.match(receipt.text, /Kosteuskortti: VIOLETTI/i);
+      const disposition = value(extract(circular, /violetti, käsittelyluokka on ([^.]+)/i), receipt, circular);
+      const hours = value(Number(extract(circular, /aikaisintaan (\d+) tunnin/)), circular);
+      const fee = value(Number(/= EUR (\d+)/.exec(q.value)?.[1]), receipt, feeTable);
+      const bay = value(extract(receipt, /Purkupaikka:\s*([^\n]+)/), receipt);
+      const titles = value(Number(extract(ledger, /Niteitä (\d+)/)), ledger);
+      const answer = december ? {
+        packages: value(count(receipt), ...slips), seal: value(seal, receipt), bay,
+        shipped: value(extract(ledger, /(\d{4}-\d\d-\d\d)/), ledger),
+        destination: value(extract(ledger, /Määränpää (\S+)/), ledger), titles, disposition, hours, fee,
+      } : {
+        sinetti: value(seal, ledger), niteita: titles, ovi: bay, kolleja: value(count(receipt), receipt),
+        luokka: disposition, tunnit: hours, maksu: fee,
+        lupa: value(extract(circular, /ainoastaan (\S+)n kirjallisella luvalla/), circular),
+        toteutunut: value(/lupa myönnetty (\d{4}-\d\d-\d\d)/i.exec(evidence.map(e => e.text).join('\n'))?.[1] ?? null),
+      };
+      const output = path.join(tmp, december ? 'december' : 'november');
+      await fs.mkdir(output);
+      await fs.writeFile(path.join(output, 'deterministic.answer.md'), JSON.stringify(answer));
+      const score = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('check.mjs', fixture)),
+        ...(december ? ['--receipts'] : []), output], { encoding: 'utf8' }));
+      assert.equal(score.exact, true, JSON.stringify(score));
+    }
+    const lookup = JSON.parse(execFileSync(process.execPath,
+      [fileURLToPath(new URL('lookup.mjs', fixture)), root, 'lexical'], { encoding: 'utf8' }));
+    const hits = new Set(lookup.rows.filter(row => row.rank != null).map(row => row.language + ':' + row.source));
+    for (const language of ['fi', 'en']) {
+      for (const source of ['paivakirjat/Kide/2025-11.txt', 'kuitit/L-50.png']) {
+        assert.ok(hits.has(language + ':' + source), 'Previously found lexical passage missing for ' + language + ': ' + source);
+      }
+    }
+  } finally { await project.close(); }
+});
+
+test('a reversed date range prevents definitive edition selection', async t => {
+  const { run, write } = await archive(t);
+  await write('editions/current.md', 'Applies: 2025-01-01\nExpires: 2025-04-30\n\nRedelivery requires approval.');
+  await write('editions/future.md', 'Applies: 2025-07-01\nExpires: 2025-03-01\n\nOther rules.');
+  const answer = await run({ ask: 'Redelivery?', asOf: '2025-03-14',
+    editions: [{ in: { paths: ['editions'] }, start: 'Applies', end: 'Expires' }] });
+  assert.equal(answer.status, 'partial');
+  assert.match(answer.reason, /invalid_edition_range/);
+});
+
+test('exact lookup binds aliases to original multiline CSV fields and rejects competing bindings', async t => {
+  const { write, run } = await archive(t);
+  await write('records.csv', 'Item,Identifier,Note\n003,004,"first\nsecond"\n012,100,ordinary');
+  const inTable = { formats: ['csv'] };
+  const ask = lookup => run({ ask: 'Find record', lookup: { in: inTable, ...lookup } });
+  const multiline = await ask({ field: ['Note', 'Summary'], value: 'first\nsecond' });
+  assert.equal(multiline.status, 'complete');
+  assert.match(multiline.text, /003/);
+  assert.equal((await ask({ field: 'Identifier', value: '4' })).status, 'no_evidence');
+  const ambiguous = await ask({ field: ['Identifier', 'Item'], value: '004' });
+  assert.equal(ambiguous.status, 'ambiguous');
+  assert.match(ambiguous.reason, /ambiguous_field/);
+});

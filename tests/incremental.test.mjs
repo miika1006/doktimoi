@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { writeFileSync } from 'node:fs';
+import fsSync, { writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { openProject, render } from '../skills/doktimoi/scripts/doktimoi.mjs';
 
 const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
@@ -182,36 +182,61 @@ test('concurrent queries share one sync, and answer from the index while a long 
   assert.equal(synced.payload.note, undefined);
 });
 
-test('with a watcher, a query during a long sync answers soon, and one after a later change does not reuse that sync', async t => {
-  const { root, project } = await folder(t, { 'a.md': '# A\n\nWATCH_TERM a.' }, { watch: true });
+test('with a watcher, a query during a long sync answers soon, and one after a later change does not reuse that sync', { timeout: 20000 }, async t => {
+  // Observe the same OS watcher's event as the project. A second watcher may
+  // receive a separately coalesced notification under load, especially on macOS.
+  let observedName, observed;
+  const watch = fsSync.watch;
+  fsSync.watch = (...args) => {
+    const watcher = watch(...args);
+    watcher.on('change', (_event, name) => { if (name === observedName) observed.resolve(); });
+    return watcher;
+  };
+  syncBuiltinESMExports();
+  let state;
+  try { state = await folder(t, { 'a.md': '# A\n\nWATCH_TERM a.' }, { watch: true }); }
+  finally { fsSync.watch = watch; syncBuiltinESMExports(); }
+  const { root, project } = state;
   await project.search(['WATCH_TERM']);
-  await new Promise(resolve => setTimeout(resolve, 300));
+  async function writeAndObserve(name, text) {
+    observedName = name;
+    observed = Promise.withResolvers();
+    await fs.writeFile(path.join(root, name), text);
+    await observed.promise;
+  }
   const readFile = fs.readFile;
-  t.after(() => { fs.readFile = readFile; });
-  let slowMs = 3000;
+  let reading, release;
+  t.after(() => { release?.resolve(); fs.readFile = readFile; });
   fs.readFile = async (file, ...rest) => {
-    if (String(file).endsWith('slow.md')) await new Promise(resolve => setTimeout(resolve, slowMs));
+    if (String(file).endsWith('slow.md')) {
+      reading.resolve();
+      await release.promise;
+    }
     return readFile(file, ...rest);
   };
-  await fs.writeFile(path.join(root, 'slow.md'), '# Slow\n\nWATCH_TERM slow.');
-  await new Promise(resolve => setTimeout(resolve, 200));
-  const slow = project.search(['WATCH_TERM']);
-  await new Promise(resolve => setTimeout(resolve, 200));
+  async function pauseDuringScan(text) {
+    reading = Promise.withResolvers(); release = Promise.withResolvers();
+    await writeAndObserve('slow.md', text);
+    const scan = project.search(['WATCH_TERM']);
+    await reading.promise;
+    return { scan };
+  }
+  const { scan: slow } = await pauseDuringScan('# Slow\n\nWATCH_TERM slow.');
   const started = Date.now();
   assert.match(render((await project.search(['WATCH_TERM'])).payload), UPDATING);
   assert.ok(Date.now() - started < 2500, `answered in ${Date.now() - started} ms`);
+  release.resolve();
   await slow;
-  // A file written while a short sync runs is missed by that sync, so its search must not share it.
-  slowMs = 500;
-  await fs.writeFile(path.join(root, 'slow.md'), '# Slow\n\nWATCH_TERM slow again.');
-  await new Promise(resolve => setTimeout(resolve, 200));
-  const short = project.search(['WATCH_TERM']);
-  await new Promise(resolve => setTimeout(resolve, 150));
-  await fs.writeFile(path.join(root, 'new.md'), '# New\n\nLATER_TERM here.');
-  await new Promise(resolve => setTimeout(resolve, 100));
-  const later = (await project.search(['LATER_TERM'])).payload;
-  // On a slow machine the queued sync may outlast the wait; then the answer must say so.
-  if (!UPDATING.test(render(later))) assert.deepEqual(later.results.map(r => r.source), ['new.md']);
+
+  const { scan: short } = await pauseDuringScan('# Slow\n\nWATCH_TERM slow again.');
+  const joined = project.search(['LATER_TERM']);
+  await writeAndObserve('new.md', '# New\n\nLATER_TERM here.');
+  const later = project.search(['LATER_TERM']);
+  release.resolve();
+  const shared = (await joined).payload;
+  if (!shared.results.length) assert.match(render(shared), UPDATING);
+  const current = (await later).payload;
+  if (!UPDATING.test(render(current))) assert.deepEqual(current.results.map(r => r.source), ['new.md']);
   await short;
 });
 
@@ -229,4 +254,96 @@ test('read of a source created after the last sync syncs and returns it, even wi
   writeFileSync(path.join(root, 'new.md'), '# New\n\nJUST_CREATED text.');
   assert.match((await project.read('new.md:1-3')).text, /JUST_CREATED/);
   await assert.rejects(project.read('missing.md:1-3'), /Unknown or obsolete chunk/);
+});
+
+test('old converters rebuild, missing record files regenerate and altered records fail verification', async t => {
+  const { root, project } = await folder(t, { 'orders.csv': 'Order,Amount\n001,17\n', '.doktimoiignore': 'ignored.bin\n' });
+  await project.sync();
+  const dir = path.join(root, '.doktimoi');
+  const manifestFile = path.join(dir, 'manifest.json');
+  const read = async () => JSON.parse(await fs.readFile(manifestFile));
+  const before = await read();
+  assert.equal(JSON.parse(before.converter).version, 21);
+  const previous = { ...JSON.parse(before.converter), version: 20 };
+  await fs.writeFile(manifestFile, JSON.stringify({ ...before, converter: JSON.stringify(previous) }));
+  assert.equal((await project.sync()).changed, 1);
+  const file = (await read()).files['orders.csv'];
+  const sidecar = path.join(dir, 'records', file.recordsHash + '.json');
+  const data = await fs.readFile(sidecar, 'utf8');
+  assert.equal(JSON.parse(data).records[0].fields[0].value, '001');
+  await fs.unlink(sidecar);
+  assert.equal((await project.sync()).changed, 1);
+  assert.equal(await fs.readFile(sidecar, 'utf8'), data);
+  await fs.writeFile(sidecar, data + ' ');
+  await assert.rejects(project.sync({ verify: true }), /records.*modified/);
+  await fs.unlink(path.join(root, 'orders.csv'));
+  await project.sync();
+  assert.deepEqual(await fs.readdir(path.dirname(sidecar)), []);
+  assert.equal(await fs.readFile(path.join(root, '.doktimoiignore'), 'utf8'), 'ignored.bin\n');
+});
+
+test('incomplete source outcomes persist independently of chunk updates and clear after repair', async t => {
+  const { root, project } = await folder(t, { 'ok.txt': 'Safe published clause', 'other/record.json': '{"id":"OldMarker"}' });
+  assert.equal((await project.search(['OldMarker'])).payload.results.length, 1);
+  await writeFiles(root, { 'other/record.json': '{', 'other/raw.bin': 'opaque' });
+  const missing = (await project.search(['OldMarker'])).payload;
+  assert.deepEqual(missing.results, []);
+  assert.match(missing.note, /failed other\/record.json/);
+  assert.equal((await project.search(['published'], { paths: ['ok.txt'] })).payload.note, undefined);
+  await assert.rejects(project.refresh({ explicit: true }), /other\/record.json/);
+  await assert.rejects(project.read('other/record.json'), /failed/);
+  await writeFiles(root, { 'other/record.json': '{"id":"RestoredMarker"}' });
+  assert.equal((await project.search(['RestoredMarker'])).payload.results.length, 1);
+  await assert.rejects(project.sync({ verify: true, strict: true }), /unsupported other\/raw.bin/);
+  await project.sync({ verify: true, strict: true, paths: ['ok.txt'] });
+  await fs.unlink(path.join(root, 'other/raw.bin'));
+  assert.equal((await project.sync()).changed, 0);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(root, '.doktimoi/manifest.json'))).unsupported, []);
+});
+
+test('a later question cannot publish an earlier comparison after a losing file changes or membership changes', async t => {
+  const { root, project } = await folder(t, { 'parts/a.txt': 'Count: 3', 'parts/b.txt': 'Count: 7', 'guide.txt': 'Read this note.' });
+  await project.sync();
+  const readFile = fs.readFile;
+  t.after(() => { fs.readFile = readFile; });
+  let change;
+  // Inject the change after the first comparison verified its files and the
+  // second question starts reading its independent, known source.
+  fs.readFile = async (file, ...args) => {
+    if (file === path.join(root, 'guide.txt') && change) {
+      const apply = change;
+      change = null;
+      await apply();
+    }
+    return readFile(file, ...args);
+  };
+  const request = { v: 1, questions: [
+    { ask: 'Largest count?', compare: { in: { paths: ['parts'] }, field: 'Count', op: 'max' } },
+    { ask: 'Known note?', refs: ['guide.txt'] },
+  ] };
+  for (const [apply, value] of [
+    [() => fs.writeFile(path.join(root, 'parts/a.txt'), 'Count: 8'), 'max 8'],
+    [() => fs.writeFile(path.join(root, 'parts/c.txt'), 'Count: 9'), 'max 9'],
+    [() => fs.unlink(path.join(root, 'parts/c.txt')), 'max 8'],
+  ]) {
+    change = apply;
+    const { questions } = await project.retrieve(request);
+    assert.equal(change, null, 'change occurred during the request');
+    assert.equal(questions[0].status, 'complete');
+    assert.ok(questions[0].value.startsWith(value), questions[0].value);
+  }
+});
+
+test('a comparison under an outstanding writer returns partial when an old losing revision disappears', async t => {
+  const { root, project } = await folder(t, { 'a.txt': 'Count: 3', 'b.txt': 'Count: 7' });
+  await project.sync();
+  const release = await lockfile.lock(root, { realpath: false, lockfilePath: path.join(root, '.doktimoi', 'write.lock') });
+  try {
+    await fs.unlink(path.join(root, 'a.txt'));
+    const { questions: [q] } = await project.retrieve({ v: 1, questions: [
+      { ask: 'Largest count?', compare: { in: { formats: ['txt'] }, field: 'Count', op: 'max' } },
+    ] });
+    assert.equal(q.status, 'partial');
+    assert.equal(q.reason, 'stale_inventory');
+  } finally { await release(); }
 });
