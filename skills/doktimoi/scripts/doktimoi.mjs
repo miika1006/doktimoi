@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
+import { parseBatch } from './requests.mjs';
+import { renderRetrieval } from './pack-retrieval.mjs';
 import { hasSemanticIndex, hideChildWindows, serve, serverStatus, stopServer, unembeddedChunks, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, atomicWrite, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 
@@ -242,17 +244,18 @@ function breadcrumb(item) {
  */
 export async function openProject(directory, { modelIdleMs, watch: watchSources = false } = {}) {
   checkRuntime();
-  const [{ default: lockfile }, qmd, { convert, inventory, safePath }] = await Promise.all([
+  const [{ default: lockfile }, qmd, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('@tobilu/qmd'), import('./sources.mjs')]);
   extractSnippet = qmd.extractSnippet;
   const root = await fs.realpath(directory);
   const qmdStore = await qmdInternals();
-  const converterVersion = JSON.stringify({ version: 20,...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 21, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
-  for (const name of ['chunks', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
+  for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
     await safePath(cache, name);
   }
+  const recordDir = path.join(cache, 'records');
   const chunkDir = path.join(cache, 'chunks');
   const manifestFile = path.join(cache, 'manifest.json');
   let held = null;
@@ -283,7 +286,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       throw new Error(LOCK_BUSY, { cause: error });
     }
     try {
-      for (const dir of [cache, chunkDir, path.join(cache, 'visuals'), path.join(cache, 'ocr')]) await removeOrphanTemps(dir);
+      for (const dir of [cache, chunkDir, recordDir, path.join(cache, 'visuals'), path.join(cache, 'ocr')]) await removeOrphanTemps(dir);
       return await work();
     } finally { await release().catch(error => { if (!current.lost) throw error; }); }
   }
@@ -312,6 +315,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   function indexMetadata() {
     metadata = new Map();
     for (const [source, file] of Object.entries(manifest.files)) {
+      if (file.recordsHash !== undefined && !/^[0-9a-f]{64}$/.test(file.recordsHash)) throw new Error('Invalid record cache hash');
       for (const chunk of file.chunks) {
         if (!/^[a-f0-9]{32}$/.test(chunk.id)) throw new Error('Invalid cached chunk ID');
         if (chunk.visual && !/^\.doktimoi\/visuals\/[a-f0-9]{64}\.png$/.test(chunk.visual)) throw new Error('Invalid visual reference');
@@ -341,11 +345,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }, { wait: !built });
     if (opened === BUSY) await openStore();
 
-    async function sync({ verify = false } = {}) {
+    async function loadRecords(source) {
+      const file = manifest.files[source];
+      if (!file?.recordsHash) return [];
+      if (!/^[0-9a-f]{64}$/.test(file.recordsHash)) throw new Error('Invalid record cache hash');
+      const bytes = await fs.readFile(await safePath(cache, `records/${file.recordsHash}.json`)).catch(vanished(source));
+      if (hash(bytes) !== file.recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
+      const data = JSON.parse(bytes);
+      if (data.source !== source || data.sourceHash !== file.hash || data.converter !== manifest.converter || !Array.isArray(data.records))
+        throw new Error(`Invalid record source binding for ${source}; rebuild the cache`);
+      return data.records;
+    }
+
+    async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
       const listing = await inventory(root);
-      const next = { version: 2, converter: converterVersion, files: {} };
+      const next = { version: 2, converter: converterVersion, files: Object.create(null), unsupported: listing.unsupported };
+      const recordNames = new Set(await ifMissing(fs.readdir(await safePath(cache, 'records')), []));
       const writes = [];
       let changed = 0, touched = 0, hashedBytes = 0;
       const extraction = createExtraction(path.join(cache, 'visuals'));
@@ -355,23 +372,42 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const before = await fs.stat(file, { bigint: true }).catch(vanished(source));
         const signature = stamp(before);
         const old = manifest.converter === converterVersion ? manifest.files[source] : undefined;
-        if (!verify && old?.stamp === signature) { next.files[source] = old; continue; }
+        const missingRecords = old?.recordsHash && !recordNames.has(`${old.recordsHash}.json`);
+        if (!missingRecords && verify && old?.recordsHash) await loadRecords(source);
+        if (!verify && !missingRecords && old?.stamp === signature) { next.files[source] = old; continue; }
         const raw = await fs.readFile(file).catch(vanished(source));
         hashedBytes += raw.length;
         const after = await fs.stat(file, { bigint: true }).catch(vanished(source));
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
         const digest = hash(raw);
         // build (verify) retries files skipped for a missing converter, e.g. after LibreOffice was installed.
-        if (old?.hash === digest && !(verify && old.skipped)) {
+        if (!missingRecords && old?.hash === digest && !(verify && old.outcome !== 'indexed')) {
           next.files[source] = { ...old, stamp: signature };
           if (old.stamp !== signature) touched++;
           continue;
         }
         const result = await convert(source, raw, extraction).catch(error => {
-          if (error.code === MISSING_CONVERTER) return { skipped: true, warnings: [`${error.message}; skipped until it changes or build runs.`], chunks: [] };
+          if (error.code === MISSING_CONVERTER) return { outcome: 'skipped', skipped: true, warnings: [`${error.message}; skipped until it changes or build runs.`], chunks: [] };
+          if (documentError(source, error)) return { outcome: 'failed', warnings: [error.message.slice(0, 300)], chunks: [] };
           throw new Error(`${source}: ${error.message}`, { cause: error });
         });
-        next.files[source] = { hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
+        let recordsHash;
+        if (result.records?.length) {
+          const bytes = JSON.stringify({ source, sourceHash: digest, converter: converterVersion, records: result.records });
+          recordsHash = hash(bytes);
+          const name = `${recordsHash}.json`;
+          const dest = await safePath(cache, `records/${name}`);
+          assertLock();
+          if (recordNames.has(name)) {
+            if (hash(await fs.readFile(dest)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
+          } else {
+            await fs.mkdir(recordDir, { recursive: true });
+            await atomicWrite(dest, bytes);
+            recordNames.add(name);
+          }
+        }
+        const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?disabled|not OCRed|External image not fetched/i.test(warning));
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(unextracted && { unextracted }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
@@ -410,16 +446,29 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (pattern.test(name) && !visuals.has(`.doktimoi/visuals/${name.slice(0, 64)}.png`)) { assertLock(); await fs.unlink(path.join(cache, dir, name)); }
           }
         }
-      } else if (touched) {
+      } else if (touched || JSON.stringify(manifest.unsupported) !== JSON.stringify(next.unsupported)) {
         assertLock();
         await atomicWrite(path.join(cache, 'manifest.json'), JSON.stringify(next));
+      }
+      const keptRecords = new Set(Object.values(next.files).filter(file => file.recordsHash).map(file => `${file.recordsHash}.json`));
+      for (const name of recordNames) if (/^[0-9a-f]{64}\.json$/.test(name) && !keptRecords.has(name)) {
+        assertLock();
+        await fs.unlink(await safePath(cache, `records/${name}`));
       }
       manifest = next;
       manifestStamp = await manifestSignature();
       indexMetadata();
-      return lastUpdate = { files: listing.files.length, chunks: metadata.size, changed, removed, hashedBytes, ...indexMode, ...extraction.stats,
+      lastUpdate = { files: listing.files.length, chunks: metadata.size, changed, removed, hashedBytes, ...indexMode, ...extraction.stats,
         unsupported: listing.unsupported, warnings: Object.entries(next.files).flatMap(([file, value]) => value.warnings.map(warning => ({ file, warning }))),
         ms: since(started) };
+      if (explicit || strict) {
+        const wanted = sourceFilter(scope, paths, exclude);
+        const failed = Object.entries(manifest.files).find(([source, file]) => (!wanted || wanted(source)) && file.outcome === 'failed');
+        if (failed) throw new Error(`${failed[0]}: ${failed[1].warnings[0]} (healthy sources published)`);
+        const note = strict && coverageNote(wanted);
+        if (note) throw new Error(note);
+      }
+      return lastUpdate;
     }
 
     /**
@@ -496,7 +545,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * with `range` [N, M] set (as `source:N` when none does). Line chunks carry their `first` and `last` lines.
      * @example chunksForReference('Raportointi.md:1-60') // [{ id, first: 1, last: 24 }, { id, first: 26, last: 58 }]
      */
-    function chunksForReference(ref) {
+    function chunksForReference(ref, strict = false) {
       if (metadata.has(ref)) return [{ id: ref }];
       const entries = [...metadata.entries()];
       const exact = entries.find(([, item]) => reference(item) === ref);
@@ -507,6 +556,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         return first ? [{ id, first: Number(first), last: Number(last) }] : [];
       }).sort((a, b) => a.first - b.first);
       const overlapping = chunks.filter(chunk => chunk.first <= Number(end) && Number(start) <= chunk.last);
+      if (strict && !overlapping.some(chunk => chunk.first <= Number(start) && Number(start) <= chunk.last)) return [];
+      if (strict && !overlapping.some(chunk => chunk.first <= Number(end) && Number(end) <= chunk.last)) return [];
       if (overlapping.length) return ranged ? Object.assign(overlapping, { range: [Number(start), Number(end)] }) : overlapping;
       const near = chunks.find(chunk => chunk.first > Number(start)) ?? chunks.at(-1);
       return near ? [near] : [];
@@ -563,14 +614,27 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Builds the source predicate for a search, or null without filters. A `paths` prefix that
      * matches no indexed source is an error, so a typo does not look like missing evidence.
      */
-    function sourceFilter(scope, paths, exclude) {
-      const [include, skip] = [paths, exclude].map(list => list.map(prefixOf));
-      const sources = Object.keys(manifest.files);
-      const unknown = include.find(prefix => !sources.some(source => under(source, prefix)));
+    function sourceFilter(scope, paths, exclude, outerPaths = []) {
+      const [include, skip, outer] = [paths, exclude, outerPaths].map(list => list.map(prefixOf));
+      const sources = [...Object.keys(manifest.files), ...manifest.unsupported ?? []];
+      const unknown = [...include, ...outer].find(prefix => !sources.some(source => under(source, prefix)));
       if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH' });
-      if (!scope && !include.length && !skip.length) return null;
+      if (!scope && !include.length && !outer.length && !skip.length) return null;
       return source => !!source && (!scope || under(source, scope))
+        && (!outer.length || outer.some(prefix => under(source, prefix)))
         && (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
+    }
+
+    function coverageNote(wanted) {
+      const problems = [];
+      for (const [source, file] of Object.entries(manifest.files)) {
+        if (wanted && !wanted(source)) continue;
+        if (file.outcome === 'skipped' || file.outcome === 'failed') problems.push(`${file.outcome} ${source}`);
+        else if (file.unextracted) problems.push(`unextracted ${source}`);
+      }
+      for (const source of manifest.unsupported ?? []) if (!wanted || wanted(source)) problems.push(`unsupported ${source}`);
+      if (!problems.length) return;
+      return `Incomplete coverage: ${problems[0].slice(0, 110)}${problems.length > 1 ? ` (+${problems.length - 1} other sources)` : ''}; run build for details.`;
     }
 
     /**
@@ -595,12 +659,65 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
 
     const api = {
-      sync,
+      sync(options) { return sync({ explicit: true, ...options }); },
+      async retrieve(request, options = {}, finalAttempt = false) {
+        const { validateV1 } = await import('./requests.mjs');
+        validateV1(request, options);
+        const { retrieveQuestions } = await import('./retrieve.mjs');
+        const { packRetrieval } = await import('./pack-retrieval.mjs');
+        const finite = request.questions.some(q => q.compare || q.lookup || q.editions);
+        const update = await prepare({ verify: options.verify, force: finite });
+        return queryRead(update, async vectorFailure => {
+          const pinned = manifestStamp;
+          const verified = new Map();
+          const participating = new Set();
+          const verifySource = async source => {
+            if (!verified.has(source)) {
+              const file = await safePath(root, source);
+              verified.set(source, ifMissing(fs.readFile(file), null).then(raw => raw && hash(raw) === manifest.files[source].hash));
+            }
+            if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
+            participating.add(source);
+          };
+          const raw = await retrieveQuestions(request, options, {
+            manifest, stale: update.stale, finalAttempt, prefixOf, available: [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])],
+            loadRecords: async source => { await verifySource(source); return loadRecords(source); },
+            exactCandidates(needle, wanted) {
+              const candidates = new Set();
+              for (const { source, chunk, body } of scopedBodies(wanted)) {
+                if (!body) {
+                  if (update.stale) throw sourceChanged('Index update in progress: ' + source);
+                  throw new Error('Indexed body missing for ' + source + '; rebuild the cache');
+                }
+                const item = { ...chunk, text: body.slice(body.indexOf('\n\n') + 2) };
+                for (const match of matchingLines(item, [needle.toLowerCase()])) candidates.add(source + ':' + match.at);
+              }
+              return candidates;
+            },
+            readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative,
+            rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure),
+            selectExcerpt: (item, query) => excerpt(item.text, query, 600, store.internal.db),
+            checkInventory: async wanted => {
+              const listing = await inventory(root);
+              const same = (a, b) => JSON.stringify(a.filter(wanted).sort()) === JSON.stringify(b.filter(wanted).sort());
+              if (!same(listing.files, Object.keys(manifest.files)) || !same(listing.unsupported, manifest.unsupported ?? []))
+                throw sourceChanged('Source inventory changed during request');
+              for (const source of participating) {
+                if (!wanted(source)) continue;
+                const current = await fs.stat(await safePath(root, source), { bigint: true }).catch(vanished(source));
+                if (stamp(current) !== manifest.files[source].stamp) throw sourceChanged('Source changed during request: ' + source);
+              }
+              if (pinned !== await manifestSignature()) throw sourceChanged('Index changed during request');
+            },
+          });
+          return packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens, metrics: { verified: verified.size } });
+        });
+      },
       /**
        * Searches the index. `scope`, `paths` and `exclude` are root-relative (or absolute) folder or
        * file prefixes; `maxBytes` caps the rendered results so batch searches can share one output.
        */
-      async search(queries, { mode = 'lexical', brief = false, limit = brief ? 10 : 4, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
+      async search(queries, { mode = 'lexical', brief = false, limit = brief ? 10 : 4, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], outerPaths = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
         if (!['lexical', 'auto', 'hybrid', 'exact'].includes(mode)) throw new Error('mode must be lexical, auto, hybrid or exact');
         const maxQueries = mode === 'exact' ? MAX_EXACT_PHRASES : MAX_PHRASINGS;
         if (!Array.isArray(queries) || !queries.length || queries.length > maxQueries || queries.some(q => typeof q !== 'string' || !q.trim() || /[\r\n]/.test(q))) {
@@ -610,16 +727,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (!Number.isInteger(budget) || budget < 256) throw new Error('budget must be an integer >= 256');
         if (!Number.isSafeInteger(limit) || limit < 1 || (mode !== 'exact' && limit > 20)) throw new Error('limit must be a positive integer, at most 20 for ranked search');
         budget = Math.min(budget, MAX_BUDGET);
-        const update = await prepare({ verify, hybrid: ['auto', 'hybrid'].includes(mode) });
-        return gate.read(async () => {
+        const update = await prepare({ verify });
+        return queryRead(update, async vectorFailure => {
           const started = performance.now();
-          const options = { mode, brief, limit, budget, scope, paths, exclude, maxBytes, stale: update.stale };
+          const wanted = sourceFilter(scope, paths, exclude, outerPaths);
+          const coverage = coverageNote(wanted);
+          const options = { mode, brief, limit, budget: coverage ? budget - tokens(coverage) - 2 : budget, wanted,
+            maxBytes: coverage ? maxBytes - Buffer.byteLength(coverage) - 4 : maxBytes, stale: update.stale, vectorFailure };
           const payload = mode === 'exact' ? await listMatches(queries, options) : await find(queries, options);
+          if (coverage) payload.note = [payload.note, coverage].filter(Boolean).join(' ');
           return { payload, metrics: { updateMs: update.ms, searchMs: since(started),
             resultTokens: tokens(render(payload)), tokenizer: 'o200k_base', changed: update.changed, removed: update.removed,
             unsupportedCount: update.unsupported.length, warningCount: update.warnings.length, hashedBytes: update.hashedBytes,
             ...(update.stale && { stale: true }) } };
-        }, { wait: !update.stale });
+        });
       },
       /**
        * Returns the text of a chunk ID or reference (see chunksForReference) from line `from` of
@@ -646,8 +767,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const update = await prepare();
         return gate.read(() => readEach(refs, from, lines, Math.min(budget, MAX_BUDGET)), { wait: !update.stale });
       },
-      async refresh() {
-        const update = await sync();
+      async refresh(options) {
+        const update = await sync({ explicit: true, ...options });
         const health = await store.getStatus();
         if (!health.hasVectorIndex || !health.needsEmbedding) return { update };
         return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
@@ -672,10 +793,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const once = api[name];
       api[name] = (...args) => retryOnSourceChange(() => indexWrite(() => once(...args)));
     }
-    for (const name of ['search', 'read', 'readAll']) {
+    for (const name of ['search', 'read', 'readAll', 'retrieve']) {
       const once = api[name];
       // A retry follows a source or index change that a lock-free query ran into; sync before it.
-      api[name] = (...args) => retryOnSourceChange(attempt => { if (attempt > 1) changes?.changed(); return once(...args); });
+      api[name] = (...args) => retryOnSourceChange(attempt => {
+        if (attempt > 1) changes?.changed();
+        return name === 'retrieve' ? once(args[0], args[1], attempt === SOURCE_CHANGE_ATTEMPTS) : once(...args);
+      });
     }
     return api;
 
@@ -686,24 +810,35 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /**
      * Brings the index up to date before a search or read: syncs under the lock unless the folder
-     * watcher saw no change since the last sync, else reloads a manifest another process rewrote;
-     * hybrid search also embeds new chunks. While another process or this one updates a usable
+     * watcher saw no change since the last sync, else reloads a manifest another process rewrote. While another process or this one updates a usable
      * index for longer than about a second, answers from the current index instead (`stale`).
      * Returns the sync result, or the last one when skipped.
      */
-    async function prepare({ verify = false, hybrid = false } = {}) {
+    async function prepare({ verify = false, force = false } = {}) {
       let update;
       // Without a finished sync there is no result to report; a parallel first sync may still fail.
-      if (verify || syncing || !changes?.fresh() || !lastUpdate) update = await syncForQuery(verify);
+      if (force || verify || syncing || !changes?.fresh() || !lastUpdate) update = await syncForQuery(verify);
       else if (await manifestSignature() !== manifestStamp) await gate.write(loadManifest);
-      if (hybrid && !update?.stale) {
+      return update ?? { ...lastUpdate, changed: 0, removed: 0, hashedBytes: 0, ms: 0 };
+    }
+
+    // A lexical hit in auto mode never needs the model. Leave the read gate before embedding.
+    async function queryRead(update, work) {
+      try { return await gate.read(() => work(), { wait: !update.stale }); }
+      catch (error) { if (error.code !== 'NEEDS_VECTORS') throw error; }
+      let failure;
+      const ready = await indexWrite(async () => {
         const health = await store.getStatus();
         if (health.hasVectorIndex && health.needsEmbedding) {
-          const embedded = await indexWrite(() => embed('Incremental embedding failed; use lexical search or retry'), { wait: !usable() });
-          if (embedded === BUSY) update = staleUpdate();
+          try { await embed('Incremental embedding failed'); }
+          catch (error) {
+            if (/^(?:SQLITE_|EIO|EACCES|EPERM)/.test(error.code ?? '')) throw error;
+            failure = error;
+          }
         }
-      }
-      return update ?? { ...lastUpdate, changed: 0, removed: 0, hashedBytes: 0, ms: 0 };
+      }, { wait: !usable() });
+      if (ready === BUSY) failure = new Error('Semantic index update in progress');
+      return gate.read(() => work(failure), { wait: !update.stale });
     }
 
     /**
@@ -715,12 +850,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     async function syncForQuery(verify) {
       const wait = verify || !usable();
       const running = !verify && syncing;
+      const revision = changes?.revision();
       const run = running && changes?.fresh() !== false ? running : syncOrStale(verify, wait);
       if (!verify && run !== running) {
         syncing = run;
         run.finally(() => { if (syncing === run) syncing = null; }).catch(() => {});
       }
-      return running && !wait ? Promise.race([run, delay(BUSY_WAIT_MS).then(staleUpdate)]) : run;
+      if (!running || wait) return run;
+      const update = await Promise.race([run, delay(BUSY_WAIT_MS).then(staleUpdate)]);
+      // A caller may join a fresh scan and receive its next file event while waiting.
+      return run === running && changes?.revision() !== revision ? { ...update, stale: true } : update;
     }
 
     /** Syncs under the lock; when another process holds it (and `wait` is off), returns a stale update instead. */
@@ -781,9 +920,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return store.internal.searchVec(query, store.internal.llm.embedModelName, limit, others ? 'docs' : undefined, { embed: embedQuery });
     }
 
-    /** Ranks chunks for the queries and renders as many as fit the budget (see search). */
-    async function find(queries, { mode, brief, limit, budget, scope, paths, exclude, maxBytes, stale }) {
-      const wanted = sourceFilter(scope, paths, exclude);
+    /** Ranks scoped candidates before either the legacy or v1 evidence renderer runs. */
+    async function rankCandidates(queries, mode, wanted, vectorFailure) {
       // QMD cannot filter by source. Expand until enough eligible hits survive or the ranking is exhausted.
       const ranked = async search => {
         for (let count = 20; ; count *= 2) {
@@ -793,18 +931,21 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }
       };
       const lexical = query => ranked(count => store.searchLex(query, { collection: 'docs', limit: count }));
+      const lists = [];
+      for (const query of queries) lists.push(await lexical(query));
+      const matched = lists.some(list => list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
-      const semantic = mode !== 'lexical' && (await store.getStatus()).hasVectorIndex;
+      const health = (mode === 'hybrid' || (mode === 'auto' && !matched)) && await store.getStatus();
+      const semantic = health && health.hasVectorIndex;
       if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
       const vector = () => ranked(async count => {
+        if (vectorFailure) throw vectorFailure;
+        if (health.needsEmbedding) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
         const rows = await vectorSearch(queries[0], count);
         // QMD can log embedding failures and return []; do not label that a successful hybrid search.
         if (!rows.length && metadata.size) throw new Error('Semantic search returned no candidates; check model/GPU availability');
         return rows;
       });
-      const lists = [];
-      for (const query of queries) lists.push(await lexical(query));
-      const matched = lists.some(list => list.length);
       let note;
       if (mode === 'hybrid') lists.push(await vector());
       else if (!matched) {
@@ -812,7 +953,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         lists.push(terms.length ? await ranked(count => searchAnyTerm(terms, count)) : []);
         note = lists.at(-1).length ? OR_FALLBACK : NO_MATCH_HINT;
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
-        if (semantic) { lists.push(await vector()); note = AUTO_FALLBACK; }
+        if (semantic) {
+          try { lists.push(await vector()); note = AUTO_FALLBACK; }
+          catch (error) {
+            if (error.code === 'NEEDS_VECTORS' || /^(?:SQLITE_|EIO|EACCES|EPERM)/.test(error.code ?? '')) throw error;
+            note = 'Vector fallback failed: ' + error.message;
+          }
+        }
       }
       const fused = new Map();
       for (const list of lists) list.forEach((row, rank) => {
@@ -820,6 +967,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         fused.set(row.filepath, { row, rank: (previous?.rank ?? 0) + 1 / (60 + rank + 1) });
       });
       const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row);
+      return { found, note, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+    }
+
+    async function find(queries, { mode, brief, limit, budget, wanted, maxBytes, stale, vectorFailure }) {
+      const { found, note } = await rankCandidates(queries, mode, wanted, vectorFailure);
       const results = [];
       let omitted = 0, skipped = 0;
       const query = queries.join(' ');
@@ -889,7 +1041,23 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // An agent may have a bare filename from a citation, without lines or a sheet/page reference.
       const fileChunks = !chunks.length && manifest.files[ref]?.chunks;
       if (fileChunks?.length) chunks.push(fileChunks[0]);
-      const nextPassage = fileChunks?.length > 1 && `First of ${fileChunks.length} passages; next: read "${reference({ source: ref, location: fileChunks[1].location })}". Search with --path for other sections.`;
+      const disposition = manifest.files[ref] ?? Object.entries(manifest.files).find(([source, file]) => file.outcome !== 'indexed' && ref.startsWith(source + ':'))?.[1];
+      if (disposition && ['failed', 'skipped'].includes(disposition.outcome)) throw new Error(`${ref}: ${disposition.outcome}: ${disposition.warnings[0]}`);
+      if (manifest.unsupported?.includes(ref)) throw new Error(`${ref}: unsupported source format`);
+      let nextPassage = fileChunks?.length > 1 && `First of ${fileChunks.length} passages; next: read "${reference({ source: ref, location: fileChunks[1].location })}". Search with --path for other sections.`;
+      if (fileChunks?.length && /\.xlsx?$/i.test(ref)) {
+        const sheets = new Map();
+        for (const item of fileChunks) {
+          const sheet = /^(.*)!rows:/.exec(item.location)?.[1];
+          if (sheet && !sheets.has(sheet)) sheets.set(sheet, reference({ source: ref, location: item.location }));
+        }
+        const refs = [];
+        for (const item of sheets.values()) {
+          if (!fits(refs.concat(item).join(' '), Math.floor(budget / 3), Math.floor(maxBytes / 3))) break;
+          refs.push(item);
+        }
+        if (refs.length) nextPassage = [nextPassage, `Sheets: ${refs.join('; ')}${refs.length < sheets.size ? '; more sheets: increase --budget' : ''}.`].filter(Boolean).join(' ');
+      }
       if (!chunks.length && await createdSinceSync(ref)) throw sourceChanged(`Source not indexed yet: ${ref}; retry`);
       if (!chunks.length) throw new Error(`Unknown or obsolete chunk: ${ref}`);
       const joined = chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
@@ -956,6 +1124,26 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return { pieces, unread: [] };
     }
 
+    function* scopedBodies(wanted) {
+      let page = [];
+      function* readPage() {
+        const names = page.map(e => e.chunk.id + '.md');
+        const rows = store.internal.db.prepare(`SELECT d.path AS name, c.doc AS body FROM documents d JOIN content c ON c.hash = d.hash
+          WHERE d.collection = 'docs' AND d.active = 1 AND d.path IN (${names.map(() => '?').join(',')})`).all(...names);
+        const bodies = new Map(rows.map(row => [row.name, row.body]));
+        for (const entry of page) yield { ...entry, body: bodies.get(entry.chunk.id + '.md') };
+        page = [];
+      }
+      for (const source of Object.keys(manifest.files).sort()) {
+        if (wanted && !wanted(source)) continue;
+        for (const chunk of manifest.files[source].chunks) {
+          page.push({ source, chunk });
+          if (page.length === 128) yield* readPage();
+        }
+      }
+      if (page.length) yield* readPage();
+    }
+
     /**
      * Lists the lines holding any of the phrases, ignoring case, in the indexed text of every
      * source the filters allow, extracted Office, PDF and OCR text included. Lines of Markdown and
@@ -963,32 +1151,25 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * read back with `read`. Shown lines come from verified evidence and fill the budget in source
      * order; `more` counts the matching lines left out.
      */
-    async function listMatches(phrases, { budget, scope, paths, exclude, maxBytes, stale }) {
-      const wanted = sourceFilter(scope, paths, exclude);
+    async function listMatches(phrases, { budget, wanted, maxBytes, stale }) {
       const needles = phrases.map(phrase => phrase.toLowerCase());
-      const bodies = new Map(store.internal.db.prepare(`SELECT d.path AS name, c.doc AS body FROM documents d JOIN content c ON c.hash = d.hash
-        WHERE d.collection = 'docs' AND d.active = 1`).all().map(row => [path.posix.basename(row.name, '.md'), row.body]));
       const results = [], verified = new Map();
       let used = 0, bytes = 0, more = 0, skipped = 0;
-      for (const source of Object.keys(manifest.files).sort()) {
-        if (wanted && !wanted(source)) continue;
-        for (const chunk of manifest.files[source].chunks) {
-          const body = bodies.get(chunk.id);
-          const count = body === undefined ? 0 : matchingLines({ ...chunk, text: body.slice(body.indexOf('\n\n') + 2) }, needles).length;
-          if (!count) continue;
-          if (more) { more += count; continue; }
-          const item = await evidence(chunk.id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
-          if (!item) { skipped++; continue; }
-          for (const line of matchingLines(item, needles)) {
-            let file = results.at(-1)?.source === source ? results.at(-1) : null;
-            const cost = (file ? 0 : tokens(`${source}\n`)) + tokens(`${matchLine(line)}\n`);
-            const size = (file ? 0 : Buffer.byteLength(source) + 1) + Buffer.byteLength(matchLine(line)) + 1;
-            if (more || used + cost > budget - 150 || bytes + size > maxBytes - 600) { more++; continue; }
-            if (!file) results.push(file = { source, lines: [] });
-            file.lines.push(line);
-            used += cost;
-            bytes += size;
-          }
+      for (const { source, chunk, body } of scopedBodies(wanted)) {
+        const count = body === undefined ? 0 : matchingLines({ ...chunk, text: body.slice(body.indexOf('\n\n') + 2) }, needles).length;
+        if (!count) continue;
+        if (more) { more += count; continue; }
+        const item = await evidence(chunk.id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
+        if (!item) { skipped++; continue; }
+        for (const line of matchingLines(item, needles)) {
+          let file = results.at(-1)?.source === source ? results.at(-1) : null;
+          const cost = (file ? 0 : tokens(`${source}\n`)) + tokens(`${matchLine(line)}\n`);
+          const size = (file ? 0 : Buffer.byteLength(source) + 1) + Buffer.byteLength(matchLine(line)) + 1;
+          if (more || used + cost > budget - 150 || bytes + size > maxBytes - 600) { more++; continue; }
+          if (!file) results.push(file = { source, lines: [] });
+          file.lines.push(line);
+          used += cost;
+          bytes += size;
         }
       }
       const note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
@@ -1075,16 +1256,17 @@ function createGate() {
  * forces the next one.
  */
 function watchFolder(root) {
-  let dirty = true, syncedAt = 0, watcher = null;
+  let revision = 0, scanned = -1, syncedAt = 0, watcher = null;
   try {
-    watcher = watch(root, { recursive: true }, (event, name) => { if (!name || !IGNORED_CHANGE.test(name)) dirty = true; });
+    watcher = watch(root, { recursive: true }, (event, name) => { if (!name || !IGNORED_CHANGE.test(name)) revision++; });
     watcher.on('error', () => { watcher?.close(); watcher = null; });
     watcher.unref();
   } catch { watcher = null; }
   return {
-    fresh: () => !!watcher && !dirty && Date.now() - syncedAt < SAFETY_SYNC_MS,
-    syncing: () => { dirty = false; syncedAt = Date.now(); },
-    changed: () => { dirty = true; },
+    revision: () => revision,
+    fresh: () => !!watcher && scanned === revision && Date.now() - syncedAt < SAFETY_SYNC_MS,
+    syncing: () => { scanned = revision; syncedAt = Date.now(); },
+    changed: () => { revision++; },
     close: () => watcher?.close(),
   };
 }
@@ -1099,6 +1281,9 @@ async function main() {
   if (!CLI_COMMANDS.includes(command) || !root) {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
+  if (values.strict && command !== 'build') throw new Error('--strict requires build');
+  const input = command === 'batch' ? (values.requests ?? await readStdin()) : undefined;
+  if (command === 'batch') parseBatch(input, values);
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
@@ -1106,7 +1291,7 @@ async function main() {
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(await disableSemantic(index.root));
-  const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input: command === 'batch' ? (values.requests ?? await readStdin()) : undefined };
+  const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
   const served = ['search', 'read', 'batch'].includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
   if (served?.error !== undefined) throw new Error(served.error);
@@ -1139,7 +1324,7 @@ function parseCommandLine() {
       requests: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
-      from: { type: 'string', default: '1' }, lines: { type: 'string' },
+      strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
       metrics: { type: 'boolean', default: false },
       verify: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -1172,25 +1357,30 @@ export async function execute(project, { command, refs: given = [], id, values, 
   const refs = given.length || id === undefined ? given : [id];
   const notices = [];
   let result;
-  if (command === 'build') result = await project.sync({ verify: true });
-  if (command === 'sync') result = await project.refresh();
+  if (command === 'build') result = await project.sync({ verify: true, strict: values.strict, explicit: true, scope: values.scope, paths: values.path, exclude: values.exclude });
+  if (command === 'sync') result = await project.refresh({ explicit: true, scope: values.scope });
   if (command === 'embed') result = await project.embed();
   if (command === 'batch') {
-    const requests = JSON.parse(input ?? values.requests);
-    if (!Array.isArray(requests) || requests.length < 1 || requests.length > MAX_QUESTIONS) throw new Error(`Batch requires 1–${MAX_QUESTIONS} search requests`);
-    // An ignored misspelling such as "path" would silently search every source.
-    const unknown = requests.flatMap(request => Object.keys(request ?? {})).find(key => !BATCH_KEYS.includes(key));
-    if (unknown) throw new Error(`Unknown batch request key "${unknown}"; use ${BATCH_KEYS.join(', ')}`);
-    // A request's own brief decides its default limit and budget, as --brief does for a search.
-    result = await searchEach(project, requests.map(request => ({ ...searchOptions({ ...values, brief: request?.brief ?? values.brief }), ...request })), values, notices);
+    const requests = parseBatch(input ?? values.requests, values);
+    if (Array.isArray(requests)) {
+      result = await searchEach(project, requests.map(request => ({ ...searchOptions({ ...values, brief: request.brief ?? values.brief }), ...request })), values, notices);
+    } else {
+      const retrieved = await project.retrieve(requests, {
+        mode: values.mode ?? 'lexical', scope: values.scope, paths: values.path, exclude: values.exclude,
+        budget: values.budget === undefined ? undefined : Number(values.budget), verify: values.verify, metrics: values.metrics,
+      });
+      result = renderRetrieval(retrieved);
+      if (values.metrics) notices.push(JSON.stringify(retrieved.metrics));
+      if (capNote(values)) notices.push(capNote(values));
+    }
   }
   const lines = values.lines === undefined ? undefined : Number(values.lines);
   if (command === 'read' && refs.length === 1) {
-    const item = await project.read(refs[0], Number(values.from), lines, Number(values.budget ?? 1600));
+    const item = await project.read(refs[0], Number(values.from ?? 1), lines, Number(values.budget ?? 1600));
     result = renderRead(item, capNote(values));
   }
   if (command === 'read' && refs.length !== 1) {
-    const { pieces, unread } = await project.readAll(refs, Number(values.from), lines, Number(values.budget ?? MAX_BUDGET));
+    const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
     const notes = [unread.length && `Output cap reached; not read: ${unread.map(ref => `"${ref}"`).join(' ')}`, capNote(values)].filter(Boolean);
     result = [pieces.join('\n\n'), ...notes.map(note => `[${note}]`)].filter(Boolean).join('\n');
   }
@@ -1223,6 +1413,10 @@ async function searchEach(project, requests, values, notices) {
     const remaining = requests.length - index;
     const share = { budget: Math.max(256, Math.floor(tokensLeft / remaining)), maxBytes: Math.floor(bytesLeft / remaining) };
     const options = { ...request, budget: Math.min(request.budget, share.budget), maxBytes: share.maxBytes, scope: values.scope };
+    if (request.strictPaths) {
+      options.outerPaths = values.path ?? [];
+      options.exclude = [...new Set([...(values.exclude ?? []), ...(options.exclude ?? [])])];
+    }
     let found, label = '';
     try {
       found = await project.search(request.queries, options);
@@ -1230,10 +1424,17 @@ async function searchEach(project, requests, values, notices) {
       if (error.code !== 'UNKNOWN_SOURCE_PATH') throw error;
       // Agents guess paths from links to pages outside the folder; widening that one question, with
       // a label, answers it now instead of costing another round, and keeps the other answers.
-      found = await project.search(request.queries, { ...options, paths: [] });
-      label = `[${error.message}; searched all sources instead.]\n`;
+      if (request.strictPaths) {
+        found = { payload: { results: [] }, metrics: { status: 'partial', reason: 'unknown_path' } };
+        const message = `partial unknown_path ${error.message}`;
+        label = fits(message, options.budget - 10, options.maxBytes - 16) ? message
+          : truncate(message, options.budget - 12, options.maxBytes - 20) + '…';
+      } else {
+        found = await project.search(request.queries, { ...options, paths: [] });
+        label = `[${error.message}; searched all sources instead.]\n`;
+      }
     }
-    outputs.push(`Q${index + 1}\n${label}${render(found.payload)}`);
+    outputs.push(label.startsWith('partial unknown_path') ? `Q${index + 1} ${label}` : `Q${index + 1}\n${label}${render(found.payload)}`);
     if (values.metrics) notices.push(JSON.stringify({ query: index + 1, ...found.metrics }));
     const piece = (index ? '\n\n' : '') + outputs.at(-1);
     tokensLeft -= tokens(piece);
@@ -1273,12 +1474,16 @@ async function status(root, scope) {
   const manifestFile = path.join(cache, 'manifest.json');
   const manifestStat = await ifMissing(fs.stat(manifestFile), null);
   if (!manifestStat) return `No doktimoi index in ${root}.`;
-  const files = Object.values(JSON.parse(await fs.readFile(manifestFile, 'utf8')).files ?? {});
+  const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8'));
+  const files = Object.values(manifest.files ?? {});
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(manifestStat.mtime)}`);
+  const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
+  for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
   const breakdown = warningBreakdown(files.flatMap(file => file.warnings ?? []));
   if (breakdown) lines.push(breakdown);
+  lines.push(`Coverage${scope ? ' in ' + scope : ''}: ${Object.entries(counts).map(([state, count]) => `${count} ${state}`).join(', ')}`);
   lines.push(semanticLine(root));
   if (await ifMissing(fs.stat(path.join(cache, 'dirty')), false)) lines.push('Interrupted update: the next search or sync redoes it');
   lines.push(await lockLine(path.join(cache, 'write.lock')));
@@ -1359,6 +1564,7 @@ async function serveFolder(directory) {
   let opening, project, warming = null;
   await serve(root, await scriptPath(), version, async request => {
     if (!['search', 'read', 'batch', 'warm'].includes(request.command)) throw new Error(`Unsupported server command: ${request.command}`);
+    if (request.command === 'batch') parseBatch(request.input ?? request.values?.requests, request.values);
     // Requests run concurrently, so the first ones share one opening project.
     opening ??= openProject(root, { modelIdleMs: SERVER_MODEL_IDLE_MS, watch: true }).catch(error => { opening = null; throw error; });
     project = await opening;
@@ -1387,7 +1593,6 @@ const SERVER_MODEL_IDLE_MS = 31 * 60 * 1000;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
-const BATCH_KEYS = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify'];
 const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'embed', 'status', 'disable-semantic', 'stop'];
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
@@ -1398,7 +1603,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT                 Run 1-20 searches from --requests JSON or a JSON array on stdin
+  batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
   status ROOT                Show index, lock and background server state; changes nothing
   build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
   sync ROOT                  Index changed sources; updates embeddings if semantic search is on
@@ -1409,7 +1614,9 @@ Commands:
 
 Options:
   --requests JSON  batch: [{"queries":["terms"],"paths":["known/file.md"]},...]; each request
-                   has its own queries, paths, exclude, mode, limit, brief and budget
+                   has its own queries, paths, exclude, mode, limit, brief, budget and strictPaths
+                   Or {"v":1,"questions":[{"ask":"question"}]} for scoped prose, refs or records
+  --strict         build: fail on incomplete source coverage
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled
   --next           search: starts the next question; each gets its own section (Q1, Q2, …) and

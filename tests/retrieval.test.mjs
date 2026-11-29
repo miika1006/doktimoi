@@ -257,12 +257,15 @@ test('Excel retains sheet, cell address, number format and cached formula result
   assert.match(payload.results[0].text, /formula=B2\*0.9; cached=10800/);
 });
 
-test('corrupt Office input stops indexing instead of serving an apparently complete index', async t => {
+test('corrupt Office input labels incomplete coverage while healthy evidence remains visible', async t => {
   const { root, project } = await fixture(t);
   await fs.writeFile(path.join(root, 'ok.md'), '# Policy\n\nALPHA needs approval.');
   await project.sync();
   await fs.writeFile(path.join(root, 'bad.xlsx'), 'not an XLSX archive');
-  await assert.rejects(project.search(['ALPHA']));
+  const partial = await project.search(['ALPHA']);
+  assert.equal(partial.payload.results[0].source, 'ok.md');
+  assert.match(partial.payload.note, /failed bad.xlsx/);
+  await assert.rejects(project.read('bad.xlsx'), /bad.xlsx: failed: Invalid XLSX archive/);
   await fs.unlink(path.join(root, 'bad.xlsx'));
   assert.equal((await project.search(['ALPHA'])).payload.results.length, 1);
 });
@@ -430,7 +433,8 @@ test('a legacy DOC without LibreOffice is skipped with a warning instead of fail
   await fs.writeFile(path.join(root, 'rules.md'), '# Access\n\nNever log DB_PASSWORD.');
   const result = await project.search(['DB_PASSWORD']);
   assert.match(result.payload.results[0].text, /Never log DB_PASSWORD/);
-  assert.equal(result.payload.note, undefined, 'warnings of other sources stay out of search output');
+  assert.match(result.payload.note, /skipped policy.doc/);
+  assert.equal((await project.search(['DB_PASSWORD'], { paths: ['rules.md'] })).payload.note, undefined);
   const update = await project.sync({ verify: true });
   assert.ok(update.warnings.some(w => w.file === 'policy.doc' && /requires LibreOffice/.test(w.warning)));
   assert.equal(update.changed, 1);
@@ -777,11 +781,17 @@ test('adjacent hits of one source are returned as one result with one reference'
 test('a search in parallel with a failing first sync of a watching project reports the sync error', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-test-'));
   await fs.writeFile(path.join(root, 'a.md'), '# A\n\nPAR_TERM alpha.');
-  await fs.writeFile(path.join(root, 'broken.json'), '{ not json');
+  await fs.writeFile(path.join(root, 'broken.txt'), 'unreadable bytes');
   const project = await openProject(root, { watch: true });
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const read = fs.readFile;
+  fs.readFile = async (file, ...args) => {
+    if (String(file) === path.join(root, 'broken.txt') || String(file).endsWith(path.sep + 'broken.txt')) throw Object.assign(new Error('simulated source I/O failure'), { code: 'EIO' });
+    return read(file, ...args);
+  };
+  t.after(() => { fs.readFile = read; });
   const results = await Promise.allSettled([project.search(['PAR_TERM']), project.search(['PAR_TERM'])]);
-  for (const result of results) assert.match(result.reason?.message ?? '', /^broken\.json: /);
+  for (const result of results) assert.match(result.reason?.message ?? '', /simulated source I\/O failure/);
 });
 
 test('adjacent hits of extracted lines stay separate so each reference can be read back', async t => {

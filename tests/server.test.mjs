@@ -302,13 +302,15 @@ test('a command on a folder without an index fails clearly and creates nothing',
   assert.deepEqual(await fs.readdir(root), ['a.md']);
 });
 
-test('search prints no unsupported-file or extraction-total notices; status keeps the totals', async t => {
+test('search shows scoped incomplete coverage on stdout and status keeps index totals', async t => {
   const root = await folder(t, false);
   await fs.writeFile(path.join(root, 'notes.rst'), 'Notes\n=====\n\nOther text.');
   await fs.writeFile(path.join(root, 'tool.exe'), 'binary');
   const result = run(['search', root, '--query', 'SERVER_TOKEN']);
   assert.equal(result.stderr, '');
-  assert.equal(result.stdout, 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n');
+  assert.equal(result.stdout, 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n[Incomplete coverage: unsupported tool.exe; run build for details.]\n');
+  assert.doesNotMatch(run(['search', root, '--query', 'SERVER_TOKEN', '--exclude', 'tool.exe']).stdout, /Incomplete coverage/);
+  assert.match(run(['status', root]).stdout, /Coverage: 2 indexed, 0 failed, 0 skipped, 1 unsupported/);
   assert.match(run(['status', root]).stdout, /^Index: 2 sources, 3 chunks, 1 extraction warnings[^\n]*\nExtraction warnings: 0 routine OCR notes [^\n]*; 1 other format caveats/m);
   assert.match(run(['search', root, '--query', 'Other text']).stdout, /^notes\.rst:1-4\n[\s\S]*\[Extraction: RST\/AsciiDoc/m);
 });
@@ -384,4 +386,18 @@ test('child processes started by the server default to hidden windows', async ()
   const callback = () => {};
   assert.deepEqual(withHiddenWindow('exec', ['dir', callback]), ['dir', { windowsHide: true }, callback]);
   assert.deepEqual(withHiddenWindow('execSync', ['dir', { cwd: 'C:/' }]), ['dir', { windowsHide: true, cwd: 'C:/' }]);
+});
+
+test('v1 inline, stdin and server transports render the same scoped citations', async t => {
+  const root = await folder(t, false);
+  const body = JSON.stringify({ v: 1, fingerprints: true, questions: [
+    { ask: 'Find the approval clause', queries: ['SERVER_TOKEN'] },
+    { ask: 'Only the missing edition', paths: ['missing.md'] },
+  ] });
+  const args = ['batch', root, '--requests', body];
+  const direct = run(args, { DOKTIMOI_NO_SERVER: '1' });
+  assert.equal(direct.status, 0, direct.stderr);
+  assert.match(direct.stdout, /^Q1 evidence E1\nQ2 partial unknown_path.*missing.md/m);
+  assert.deepEqual(run(args), direct);
+  assert.deepEqual(run(['batch', root], {}, body), direct);
 });

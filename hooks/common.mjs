@@ -37,7 +37,7 @@ export function insideIndexData(file, root) {
 
 /** When `url` is the entry script, calls `handler(input, pluginRoot)` with the hook's JSON stdin. */
 export async function runHook(url, name, handler) {
-  if (!process.argv[1] || path.resolve(process.argv[1]) !== fileURLToPath(url)) return;
+  if (!process.argv[1] || resolvePath(process.argv[1]) !== resolvePath(fileURLToPath(url))) return;
   try {
     let raw = '';
     for await (const part of process.stdin) raw += part;
