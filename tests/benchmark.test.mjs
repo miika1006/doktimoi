@@ -352,6 +352,9 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   const visual = auditRun(claudeToCodexEvents(raw.replace('/w/docs/pods.md', '/w/docs/.doktimoi/visuals/0a1b.png').replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', 'image')), 'doktimoi', null, '/w');
   assert.equal(visual.passed, true);
   assert.equal(visual.visualReads, 1);
+  const write = raw.replace(JSON.stringify(use('b', 'Read', { file_path: '/w/docs/pods.md' })), JSON.stringify(use('b', 'Write', { file_path: '/tmp/dump.py', content: '' })))
+    .replace('File is in a directory that is denied by your permission settings.', 'Error: No such tool available: Write. Write is disabled for this session.');
+  assert.equal(auditRun(claudeToCodexEvents(write), 'doktimoi', null, '/w').passed, true);
   const listing = (command, output) => auditRun(claudeToCodexEvents(raw.replace(JSON.stringify(use('b', 'Read', { file_path: '/w/docs/pods.md' })), JSON.stringify(use('b', 'Bash', { command })))
     .replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', output)), 'doktimoi', null, '/w');
   assert.equal(listing("find /w/docs -path '*/.doktimoi' -prune -o -type f -print", 'docs/pods.md').filenameCommands, 1);

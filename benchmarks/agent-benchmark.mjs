@@ -417,7 +417,7 @@ export function claudeModelRounds(raw) {
   return new Set(events.filter(e => e.type === 'assistant').map(e => e.message.id)).size;
 }
 
-const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|could trigger network requests|cannot be resolved statically|requires approval|can't be checked before it runs/;
+const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|could trigger network requests|No such tool available|cannot be resolved statically|requires approval|can't be checked before it runs/;
 
 /** Maps one Claude tool call to a Codex item type and command. */
 function claudeItem({ name, input }) {
