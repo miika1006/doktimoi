@@ -694,7 +694,8 @@ function claudeArgs(values, mode, docs) {
   if (mode === 'batched') mode = 'baseline';
   const absolute = `/${docs.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)}`;
   // Competitor commands vary in spelling, so Bash is open there and the trace audit enforces the allowed calls, as with Codex.
-  const tools = { baseline: ['Read', 'Grep', 'Glob'], competitor: ['Read', 'Bash'] }[mode] ?? ['Read', 'Glob', 'Bash(node:*)', 'PowerShell(node:*)'];
+  // Office sources are zip archives that Read cannot open; tasks allow reading their XML with Python.
+  const tools = { baseline: ['Read', 'Grep', 'Glob', 'Bash(python:*)', 'PowerShell(python:*)'], competitor: ['Read', 'Bash'] }[mode] ?? ['Read', 'Glob', 'Bash(node:*)', 'PowerShell(node:*)'];
   // Deny rules override allow rules, so deny each corpus entry and leave the index's returned visuals readable.
   const corpus = readdirSync(docs).filter(entry => entry !== '.doktimoi').map(entry => `Read(${absolute}/${entry}${statSync(path.join(docs, entry)).isDirectory() ? '/**' : ''})`);
   const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
