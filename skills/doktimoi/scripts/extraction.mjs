@@ -142,7 +142,7 @@ export function createExtraction(assetDir) {
             // Avoid repeating the native text layer when OCR sees the same lines.
             const extra = additionalOcrLines(result.text, text);
             if (extra || !text) segments.push({ text: extra || NO_TEXT,
-              location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions });
+              location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence });
             else segments.at(-1).visual = result.visual;
             if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
           } finally { doc.canvasFactory.destroy(surface); }

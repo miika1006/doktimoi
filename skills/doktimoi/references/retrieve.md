@@ -93,7 +93,9 @@ passages or conditional arithmetic for interpretation. `ambiguous` exposes
 competing values and sources. `partial unknown_path` calls for a corrected
 scope. For `partial output_cap`, read the indicated reference or rerun the
 question alone. `partial obsolete_ref` needs fresh discovery. An unreadable
-operand requires its visual. `no_evidence` records an exhaustive miss and
+operand requires its visual. `OCR operands confidence N` gives the lowest OCR
+confidence among the operands; below 85 or when unknown the line ends with
+`inspect` and that image, otherwise the cited OCR text needs no separate check. `no_evidence` records an exhaustive miss and
 requires separate documentation before claiming a product gap. A well-formed
 request may exit zero with partial answers. Inspect every question line.
 

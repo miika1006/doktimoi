@@ -216,7 +216,7 @@ background search server holding `index.sqlite` open; run
 
 ### Upgrades and recovery
 
-Version 0.15.0 rebuilds the previous converter index on its next refresh.
+Versions 0.15.0 and later rebuild an index from an earlier converter on its next refresh.
 Use `status ROOT` to inspect source outcomes and the running server version.
 If a server still runs an outdated copy, run `stop ROOT` using the installed
 CLI, then run a search to restart it. For a missing record sidecar, retry

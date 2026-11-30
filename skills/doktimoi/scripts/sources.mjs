@@ -132,7 +132,8 @@ export function chunkMarkdown(text, source, locationKind = 'lines') {
 const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
 
 const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
-  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions })));
+  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions,
+    ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
 
 export async function convert(source, buffer, extraction) {
   if (!extraction) {
@@ -183,7 +184,7 @@ async function convertFile(source, buffer, extraction) {
   if (['.png', '.jpg', '.jpeg', '.webp'].includes(extension)) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
-      heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions }]),
+      heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
       warnings: [result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
   }
   if (extension === '.docx' || extension === '.doc') {
@@ -214,7 +215,7 @@ async function convertFile(source, buffer, extraction) {
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     const text = converter.turndown(result.value);
     return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.map(image => ({ text: image.text || NO_TEXT,
-      location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions })))],
+      location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions, confidence: image.confidence })))],
       warnings: ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.length ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),

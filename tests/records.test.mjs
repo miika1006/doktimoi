@@ -4,6 +4,35 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { convert } from '../skills/doktimoi/scripts/sources.mjs';
+import { recordQuestion } from '../skills/doktimoi/scripts/records.mjs';
+
+test('OCR records keep the recognition confidence of their image', async () => {
+  const result = await convert('slips/a.png', Buffer.from('png'), { ocr: async () => ({ text: 'Packages: 9\nSeal: 0011', confidence: 93.4 }) });
+  assert.deepEqual(result.records.map(record => [record.ocr, record.confidence]), [[true, 93]]);
+});
+
+test('compared OCR operands report their lowest confidence and ask for inspection only when it is low', async () => {
+  const slips = { 'slips/a.png': ['4', 93], 'slips/b.png': ['9', 96] };
+  const ctx = {
+    sources: () => Object.keys(slips),
+    records: async source => [{ source, location: 'ocr-lines:1-2', ocr: true, confidence: slips[source][1],
+      visual: `.doktimoi/visuals/${source.slice(6, 7)}.png`, fields: [{ label: 'Packages', value: slips[source][0] }] }],
+    recordEvidence: async record => ({ ref: `${record.source}:${record.location}`, text: `Packages: ${record.fields[0].value}` }),
+    passages: async () => [],
+  };
+  const ask = { ask: 'Which slip has most packages?', compare: { op: 'max', in: { paths: ['slips'] }, field: 'Packages' } };
+  const confident = await recordQuestion(ask, ctx);
+  assert.equal(confident.reason, 'OCR operands confidence 93');
+  assert.equal(confident.continuation, undefined);
+  assert.match(confident.value, /max 9/);
+  slips['slips/a.png'][1] = 61;
+  const uncertain = await recordQuestion(ask, ctx);
+  assert.equal(uncertain.reason, 'OCR operands confidence 61');
+  assert.equal(uncertain.continuation, 'inspect .doktimoi/visuals/a.png');
+  ctx.records = async source => [{ source, location: 'ocr-lines:1-2', ocr: true, fields: [{ label: 'Packages', value: slips[source][0] }] }];
+  assert.equal((await recordQuestion(ask, ctx)).reason, 'OCR operands confidence unknown');
+});
 
 async function archive(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-records-'));

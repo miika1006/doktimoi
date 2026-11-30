@@ -2,7 +2,8 @@
 export function textRecords(chunk) {
   const records = [];
   const ocr = /(?:^|:)ocr-lines:/.test(chunk.location);
-  const base = { location: chunk.location, ...(ocr && { ocr: true }), ...(chunk.visual && { visual: chunk.visual }) };
+  const base = { location: chunk.location, ...(ocr && { ocr: true }), ...(ocr && Number.isFinite(chunk.confidence) && { confidence: chunk.confidence }),
+    ...(chunk.visual && { visual: chunk.visual }) };
   const first = Number(/^lines:(\d+)/.exec(chunk.location)?.[1]);
   let form = [], dates = [], dateCount = 0, lastEnd = 0, offsetLine = 0;
   const numbered = /^[ \t]*0*1[.)]\s/m.exec(chunk.text)?.index;
