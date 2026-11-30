@@ -223,6 +223,20 @@ test('status reports a lexical-only folder without starting or locking anything'
   assert.match(run(['status', path.dirname(root)]).stdout, /^No doktimoi index in /);
 });
 
+test('files lists indexed sources and folds large folders unless that folder is requested', async t => {
+  const root = await folder(t, false);
+  await fs.mkdir(path.join(root, 'logs'));
+  for (let i = 10; i < 31; i++) await fs.writeFile(path.join(root, 'logs', `${i}.md`), `log ${i}`);
+  assert.equal(run(['build', root]).status, 0);
+  const all = run(['files', root]);
+  assert.equal(all.status, 0);
+  assert.match(all.stdout, /^logs\/ 21 files: 10\.md … 30\.md$/m);
+  assert.doesNotMatch(all.stdout, /\.doktimoi/);
+  const logs = run(['files', path.join(root, 'logs')]).stdout;
+  assert.match(logs, /^21 sources in logs\nlogs\/10\.md\n/);
+  assert.equal(await readInfo(root), null);
+});
+
 test('status reports a semantic folder server, its busy request and the held lock', async t => {
   const root = await folder(t, true);
   assert.match(run(['status', root]).stdout, /^Semantic search: on, 2 chunks not embedded yet.*\nIndex lock: free\nBackground server: not running$/m);

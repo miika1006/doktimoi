@@ -23,6 +23,7 @@ Batch 3–4 independent questions per call and submit independent batches in par
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]' --limit 2
 node "<skill>/scripts/doktimoi.mjs" search "<folder>" --query "terms"
 node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
+node "<skill>/scripts/doktimoi.mjs" files "<folder>"
 ```
 
 - Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND).
@@ -31,9 +32,13 @@ node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "retur
   hits lack a full match. `--mode exact` lists matching lines for literal identifiers.
 - Copy returned paths. Legacy batches label a missing path and widen that question
   unless `strictPaths` is true. A missing hit cannot establish absence.
-- For strict scopes, shared citations, record comparisons, joins or dated rules,
-  use the optional v1 contract. See [retrieve.md](references/retrieve.md) for fields
-  and continuations. After a new session, compaction or handoff omit `known`.
+- List source files with `files "<folder>"`, not Glob or ls: those also show the
+  index. A folder shown as a count lists itself when passed as `<folder>/sub`.
+- When a question picks the largest/smallest record, follows an identifier into
+  another source or needs the rule in force on a date, read the v1 section of
+  [retrieve.md](references/retrieve.md) first and answer with one v1 request
+  (`compare`, `lookup`, `join`, `asOf`) instead of searching step by step. Also use
+  v1 for strict scopes. After a new session, compaction or handoff omit `known`.
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"]}]}'

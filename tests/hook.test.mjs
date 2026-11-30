@@ -85,6 +85,7 @@ test('approves a single lexical search, read or status against an indexed folder
   // Auto only reads an existing semantic index, like hybrid, and is plain lexical search without one.
   assert.ok(allowed(decide(bash(`node "${script}" batch "${indexed}" --requests '[{"queries":["how is access granted"],"mode":"auto"}]' --mode auto`, indexed), pluginRoot)));
   assert.ok(allowed(decide(bash(`node "${script}" status "${indexed}"`, indexed), pluginRoot)));
+  assert.ok(allowed(decide(bash(`node "${script}" files "${indexed}"`, indexed), pluginRoot)));
   assert.ok(allowed(decide({ tool_name: 'PowerShell', tool_input: { command: `node "${script}" status .` }, cwd: indexed }, pluginRoot)));
 });
 
@@ -166,6 +167,9 @@ test('leaves everything else to the normal permission flow', async t => {
     `node "${script}" status "${indexed}" extra`,
     `node "${script}" status "${indexed}" --mode lexical`,
     `node "${script}" status "${indexed}"; rm -rf /`,
+    `node "${script}" files "${plain}"`,
+    `node "${script}" files "${indexed}" extra`,
+    `node "${script}" files "${indexed}" && rm -rf /`,
     `node "${script}" search "${indexed}" --query x --unknown`,
     `node "${script}" search "${indexed}" --query x; rm -rf /`,
     `node "${script}" search "${indexed}" --query "$(whoami)"`,

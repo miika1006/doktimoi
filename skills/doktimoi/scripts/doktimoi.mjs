@@ -1279,7 +1279,7 @@ async function main() {
   checkRuntime();
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
-    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
+    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
   const input = command === 'batch' ? (values.requests ?? await readStdin()) : undefined;
@@ -1288,6 +1288,7 @@ async function main() {
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
   if (command === 'status') return console.log(index ? await status(index.root, index.scope) : `No doktimoi index in ${folder} or its parent folders.`);
+  if (command === 'files' && index) return console.log(await files(index.root, index.scope));
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(await disableSemantic(index.root));
@@ -1491,6 +1492,27 @@ async function status(root, scope) {
   return lines.join('\n');
 }
 
+/**
+ * Lists the indexed sources from the manifest, so an agent can see the folder layout without
+ * listing index internals. Folders with more than FOLD_AT direct files collapse to a count;
+ * pass that folder as ROOT to list it. Read-only: no lock, server or refresh.
+ * @example await files('/docs', 'kuitit') // '3 sources in kuitit\nkuitit/L-49.png\n…'
+ */
+async function files(root, scope) {
+  const manifest = JSON.parse(await ifMissing(fs.readFile(path.join(root, '.doktimoi', 'manifest.json'), 'utf8'), '{"files":{}}'));
+  const sources = Object.keys(manifest.files ?? {}).filter(source => !scope || under(source, scope)).sort();
+  const folders = Map.groupBy(sources, source => path.posix.dirname(source));
+  const lines = [`${sources.length} sources${scope ? ` in ${scope}` : ''}`];
+  for (const [folder, names] of folders) {
+    if (names.length <= FOLD_AT || folder === scope) lines.push(...names.map(name => {
+      const outcome = manifest.files[name].outcome;
+      return outcome && outcome !== 'indexed' ? `${name} (${outcome})` : name;
+    }));
+    else lines.push(`${folder}/ ${names.length} files: ${path.posix.basename(names[0])} … ${path.posix.basename(names.at(-1))}`);
+  }
+  return lines.join('\n');
+}
+
 /** Tells whether semantic search is on and, when known, how many chunks still await embedding. */
 function semanticLine(root) {
   if (!hasSemanticIndex(root)) return 'Semantic search: off (keyword only)';
@@ -1593,7 +1615,8 @@ const SERVER_MODEL_IDLE_MS = 31 * 60 * 1000;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
-const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'embed', 'status', 'disable-semantic', 'stop'];
+const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
+const FOLD_AT = 20;
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
 ROOT is the indexed folder or a folder or file inside it: search then covers only that
@@ -1604,6 +1627,8 @@ Commands:
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
   batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
+  files ROOT                 List indexed source files; folders over ${FOLD_AT} files show a count
+                             (pass that folder as ROOT to list it); changes nothing
   status ROOT                Show index, lock and background server state; changes nothing
   build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
   sync ROOT                  Index changed sources; updates embeddings if semantic search is on

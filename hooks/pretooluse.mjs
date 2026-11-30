@@ -3,7 +3,7 @@
  * Shared Claude Code / Codex retrieval and session reminder hook.
  *
  * Auto-approves doktimoi's usage text (`help`, `--help`) and its own `search`/inline `batch` (also exact mode and
- * several questions with --next), `read` (1-20 references) and `status` commands on an already
+ * several questions with --next), `read` (1-20 references), `files` and `status` commands on an already
  * indexed folder or a path inside one, so retrieval never stalls on a permission prompt and silently falls back to Grep. Hybrid mode is included: it only updates existing
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
@@ -32,7 +32,7 @@ export function decide(input, pluginRoot) {
 }
 
 /**
- * Returns an allow decision when the command is a single safe doktimoi help, search, read or status.
+ * Returns an allow decision when the command is a single safe doktimoi help, search, read, files or status.
  * In Git Bash it also rewrites unquoted Windows paths, whose backslashes Bash would
  * strip (C:\Users -> C:Users), so the approved command does not fail with MODULE_NOT_FOUND.
  */
@@ -47,8 +47,8 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (isHelp(words.slice(2))) return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage text', ...updated });
   if (words.length < 4) return null;
   const [, , command, root, ...rest] = words;
-  if (!['search', 'batch', 'read', 'status'].includes(command)) return null;
-  if (command === 'status' && rest.length) return null;
+  if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
+  if (['status', 'files'].includes(command) && rest.length) return null;
   const options = parseOptions(rest);
   if (!options || !['lexical', 'auto', 'hybrid', 'exact'].includes(options.values.mode)) return null;
   const references = options.positionals.length;

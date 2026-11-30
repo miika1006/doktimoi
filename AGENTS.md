@@ -40,7 +40,7 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   in `pretooluse.mjs`, never create an index, and on error write to stderr and let the
   tool proceed. Anything slow belongs in the async `sync.mjs` hook.
 - Auto-approval is a security boundary. Approve only a single doktimoi `help`/`search`/
-  `batch`/`read`/`status` command in an indexed folder, with strictly parsed options
+  `batch`/`read`/`files`/`status` command in an indexed folder, with strictly parsed options
   and nothing a shell could expand, chain or redirect. Add a test for every widened case.
 - Never download or enable an embedding model without the user's consent.
 - When chunking or ranking changes, bump `converterVersion` in `openProject` so
