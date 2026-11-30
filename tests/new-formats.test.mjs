@@ -282,10 +282,11 @@ test('real PowerPoint and XLS/XLSX image evidence refreshes and remains source-b
   for (const name of ['image-policy.pptx', 'image-policy.xlsx', 'image-policy.xls']) await fs.copyFile(new URL(name, extended), path.join(root, name));
   const project = await openProject(root);
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const built = await project.sync();
   const result = await project.search(['8400'], { budget: 6000, limit: 20 });
   for (const source of ['image-policy.pptx', 'image-policy.xlsx', 'image-policy.xls']) {
     const item = result.payload.results.find(r => r.source === source);
-    assert.ok(item, source);
+    assert.ok(item, `${source} ${JSON.stringify(built.warnings.filter(w => w.file === source))}`);
     assert.match(item.text, /not approve your own request/i);
     assert.ok(item.visual);
     assert.match((await project.read(reference(item))).text, /8400/);

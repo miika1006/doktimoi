@@ -108,7 +108,7 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   const approval = await project.search(['8400'], { limit: 20, budget: 8000 });
   for (const source of ['approval.png', 'guide.pdf', 'image-policy.docx', 'image-policy.doc']) {
     const result = approval.payload.results.find(r => r.source === source);
-    assert.ok(result, source);
+    assert.ok(result, `${source} ${JSON.stringify(built.warnings.filter(w => w.file === source))}`);
     assert.match(result.text, /not approve your own request/i);
     assert.match(result.location, /ocr-lines:/);
     assert.match(result.visual, /^\.doktimoi\/visuals\//);

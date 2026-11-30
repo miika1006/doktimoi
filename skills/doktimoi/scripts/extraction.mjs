@@ -174,17 +174,21 @@ export async function legacyOffice(buffer, extension) {
     const input = path.join(temp, `input${extension}`);
     await fs.writeFile(input, buffer);
     const executable = await findSoffice();
-    try {
-      await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
-        '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
-    } catch (e) {
-      if (e.code === 'ENOENT') throw Object.assign(new Error(`Legacy ${extension} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
-      throw e;
+    // A fresh profile can make LibreOffice exit after initializing it without converting, so retry once.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
+          '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
+      } catch (e) {
+        if (e.code === 'ENOENT') throw Object.assign(new Error(`Legacy ${extension} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        throw e;
+      }
+      const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+      });
+      if (output) return output;
     }
-    return await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
-      if (error.code === 'ENOENT') throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${extension === '.xls' ? 'Calc' : 'Writer'}`);
-      throw error;
-    });
+    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${extension === '.xls' ? 'Calc' : 'Writer'}`);
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 }
 
