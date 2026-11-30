@@ -17,8 +17,9 @@ record, follows an identifier (seal, order, ticket) into another source, or need
 the rule or price in force on a date, do not search and read step by step: run
 `files`, read the v1 section of [retrieve.md](references/retrieve.md), then send
 one v1 request (`compare` or `lookup`, with `join`, `asOf` and `editions` as
-needed). Its excerpts are the evidence: do not re-read those sources, and open an
-image only when the answer line ends with `inspect`.
+needed). `files` shows each folder's record field labels: put those in the request
+without reading sources first. Its excerpts are the evidence: do not re-read those
+sources, and open an image only when the answer line ends with `inspect`.
 
 For other single questions, including in meetings, search the ready index directly.
 For feature planning, product fit or source-repository mapping, read

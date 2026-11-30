@@ -82,8 +82,8 @@ leading zeroes.
 }
 ```
 
-Paths and field labels above are placeholders. Use the folders `files` lists and
-the labels the sources print, in their language.
+Paths and field labels above are placeholders. Take folders and labels from the
+`fields:` lines of `files`, unchanged and in the sources' language.
 
 Here the quantity and unit come from the comparison. For a lookup, or to
 override that quantity, supply both `charge.quantity` (field label) and

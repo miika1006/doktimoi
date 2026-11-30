@@ -230,10 +230,17 @@ test('files lists indexed sources and folds large folders unless that folder is 
   const root = await folder(t, false);
   await fs.mkdir(path.join(root, 'logs'));
   for (let i = 10; i < 31; i++) await fs.writeFile(path.join(root, 'logs', `${i}.md`), `log ${i}`);
+  for (const dir of ['forms', 'forms2']) {
+    await fs.mkdir(path.join(root, dir));
+    await fs.writeFile(path.join(root, dir, 'a.txt'), 'Cases: 3\nTag: 0011');
+    await fs.writeFile(path.join(root, dir, 'b.txt'), 'Cases: 6\nTag: 0010');
+  }
   assert.equal(run(['build', root]).status, 0);
   const all = run(['files', root]);
   assert.equal(all.status, 0);
   assert.match(all.stdout, /^logs\/ 21 files: 10\.md … 30\.md$/m);
+  assert.match(all.stdout, /^forms\/b\.txt\n  forms\/ fields: Cases, Tag\n/m);
+  assert.match(all.stdout, /^  forms2\/ fields: as above$/m);
   assert.doesNotMatch(all.stdout, /\.doktimoi/);
   const logs = run(['files', path.join(root, 'logs')]).stdout;
   assert.match(logs, /^21 sources in logs\nlogs\/10\.md\n/);

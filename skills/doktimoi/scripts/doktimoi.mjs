@@ -1504,14 +1504,37 @@ async function files(root, scope) {
   const sources = Object.keys(manifest.files ?? {}).filter(source => !scope || under(source, scope)).sort();
   const folders = Map.groupBy(sources, source => path.posix.dirname(source));
   const lines = [`${sources.length} sources${scope ? ` in ${scope}` : ''}`];
+  let previous;
   for (const [folder, names] of folders) {
     if (names.length <= FOLD_AT || folder === scope) lines.push(...names.map(name => {
       const outcome = manifest.files[name].outcome;
       return outcome && outcome !== 'indexed' ? `${name} (${outcome})` : name;
     }));
     else lines.push(`${folder}/ ${names.length} files: ${path.posix.basename(names[0])} … ${path.posix.basename(names.at(-1))}`);
+    const labels = (await recordLabels(root, manifest, names)).join(', ');
+    if (labels) lines.push(`  ${folder}/ fields: ${labels === previous ? 'as above' : labels}`);
+    previous = labels;
   }
   return lines.join('\n');
+}
+
+/**
+ * Returns the most frequent record field labels of the given sources, so a v1 request can
+ * name them without a discovery read. Missing or unreadable record files only shorten the list.
+ * @example await recordLabels(root, manifest, ['slips/a.png']) // ['Seal', 'Packages']
+ */
+async function recordLabels(root, manifest, sources) {
+  const counts = new Map();
+  for (const source of sources) {
+    const recordsHash = manifest.files[source]?.recordsHash;
+    if (!/^[0-9a-f]{64}$/.test(recordsHash ?? '')) continue;
+    const data = JSON.parse(await ifMissing(fs.readFile(path.join(root, '.doktimoi', 'records', `${recordsHash}.json`), 'utf8'), '{"records":[]}'));
+    for (const record of data?.records ?? []) {
+      if (record.kind === 'header') continue;
+      for (const label of new Set(record.fields.map(field => field.label))) counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label.slice(0, 40));
 }
 
 /** Tells whether semantic search is on and, when known, how many chunks still await embedding. */
@@ -1618,6 +1641,7 @@ const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
 const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
+const MAX_FOLDER_LABELS = 10;
 const NEVER_ABORTED = new AbortController().signal;
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
@@ -1629,7 +1653,8 @@ Commands:
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
   batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
-  files ROOT                 List indexed source files; folders over ${FOLD_AT} files show a count
+  files ROOT                 List indexed sources and each folder's record field labels;
+                             folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
   status ROOT                Show index, lock and background server state; changes nothing
   build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
