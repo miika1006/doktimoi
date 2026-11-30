@@ -33,7 +33,8 @@ function issue(answer, status, reason, continuation) {
 /**
  * Marks an answer that rests on OCR text, reporting the lowest recognition confidence among its
  * operands. Only an unknown or low confidence asks the reader to inspect the image; a confident
- * reading keeps its visual citation in the evidence without prompting a check.
+ * reading keeps its visual citation and says outright that no image check is needed, because agents
+ * otherwise open every cited image after reading the generic OCR warning.
  * @example ocrOperand(answer, { confidence: 93 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 93'
  */
 function ocrOperand(answer, record, ref) {
@@ -43,7 +44,7 @@ function ocrOperand(answer, record, ref) {
   if (!answer.reason.startsWith('OCR operands')) return;
   const lowest = answer.ocrConfidence;
   answer.reason = lowest < 0 ? 'OCR operands confidence unknown' : `OCR operands confidence ${lowest}`;
-  answer.continuation = lowest < LOW_OCR_CONFIDENCE ? 'inspect ' + answer.ocrRef : undefined;
+  answer.continuation = lowest < LOW_OCR_CONFIDENCE ? 'inspect ' + answer.ocrRef : 'no image check needed';
 }
 
 function decimal(text) {
@@ -244,7 +245,11 @@ export async function recordQuestion(q, ctx) {
         if (!operands || !group) continue;
         const quantity = decimal(operands.numeric ?? operands.value);
         const unit = c.unit ?? q.compare?.unit ?? operands.unit;
-        if (!quantity || !unit || operands.unit && folded(operands.unit) !== folded(unit)) {
+        if (quantity && !unit) {
+          issue(answer, 'partial', 'missing_unit', `add ${c.quantity ? 'charge' : 'compare'}.unit: the unit in the "${[].concat(c.rate)[0]}" label`);
+          continue;
+        }
+        if (!quantity || operands.unit && folded(operands.unit) !== folded(unit)) {
           fail('invalid_quantity_or_unit', source); continue;
         }
         const categories = records.flatMap(r => fieldsFor(r, c.row)).map(f => f.value);

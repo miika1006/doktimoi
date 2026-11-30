@@ -15,11 +15,20 @@ For missing dependencies/indexes or changing semantic search, read
 **Record questions use v1.** If the answer picks the largest, smallest or latest
 record, follows an identifier (seal, order, ticket) into another source, or needs
 the rule or price in force on a date, do not search and read step by step: run
-`files`, read the v1 section of [retrieve.md](references/retrieve.md), then send
-one v1 request (`compare` or `lookup`, with `join`, `asOf` and `editions` as
-needed). `files` shows each folder's record field labels: put those in the request
-without reading sources first. Its excerpts are the evidence: do not re-read those
-sources, and open an image only when the answer line ends with `inspect`.
+`files`, then send one v1 request built from its `fields:` labels, unchanged and
+in the sources' language, without reading sources first. Keep only the parts the
+question needs; `lookup` (`in`, `field`, `value`) replaces `compare` for a known value.
+A charge needs `unit`: copy it from the rate label (`GBP / box` → `box`).
+
+```sh
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}'
+```
+
+The v1 section of [retrieve.md](references/retrieve.md) explains every field and
+status; read it only when a line is `partial` or unclear. The excerpts are the
+evidence: do not re-read those sources, and open an image only when the answer
+line ends with `inspect`. A `partial` line ends with its next step; take
+that step rather than reading sources by hand.
 
 For other single questions, including in meetings, search the ready index directly.
 For feature planning, product fit or source-repository mapping, read

@@ -44,8 +44,19 @@ rotated pairs, exact nine-field answer key.
 
 Every Doktimoi run sent one v1 comparison request using the field labels that `files`
 lists. Both failed control answers had correct values but prose outside the required
-JSON. The benchmark tells the Doktimoi arm to use the skill; in a real session with the
-plugin installed, the agent used its own file tools instead.
+JSON. The benchmark tells the Doktimoi arm to use the skill.
+
+**Everyday configuration.** The same task also ran in the maintainer's own Claude Code
+setup, with many plugins and connectors and a global rule to batch independent tool
+calls, so each round re-sent about 62,000 tokens of fixed context. The prompt did not
+mention Doktimoi. With the plugin disabled on a copy without an index, three runs used
+502,855 tokens, 6.7 rounds and $0.53 on average (2/3 exact; the third had correct values
+with prose after the JSON). With Doktimoi 0.15.6 enabled, the session-start hint led
+every run to load the skill and run `files` in its first round; three runs used 259,214
+tokens (−48.5%), 3.7 rounds, $0.36 (−31.8%) and 20.5 s against 28.4 s, all 3/3 exact.
+Two runs answered from one v1 request; one omitted the charge unit and read the sources
+by hand. The control runs were paired with a development build and the 0.15.6 runs
+followed them unpaired. These traces show the private configuration and are not published.
 
 ### Other tasks, 16 November 2026
 

@@ -81,7 +81,7 @@ export async function retrieveQuestions(request, options, project) {
     const selectors = [q.lookup?.in, q.compare?.in, q.join?.in, ...(q.editions ?? []).map(e => e.in)].filter(Boolean);
     const missing = [...(scope ? [scope] : []), ...cli, ...question, ...selectors.flatMap(s => normalize(s.paths))].find(p => !names.some(source => under(source, p)));
     if (missing) return { status: 'partial', reason: 'unknown_path ' + missing, continuation: 'correct path ' + missing, evidence: [] };
-    const selected = (s, source) => allow(source) && (!s?.paths || s.paths.some(p => under(source, p)))
+    const selected = (s, source) => allow(source) && (!s?.paths || normalize(s.paths).some(p => under(source, p)))
       && (!s?.formats || s.formats.some(format => source.toLowerCase().endsWith('.' + format)));
     const finite = !!(q.compare || q.lookup || q.editions);
     const sources = sel => Object.keys(project.manifest.files).filter(source => selected(sel, source));

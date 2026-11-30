@@ -99,7 +99,8 @@ scope. For `partial output_cap`, read the indicated reference or rerun the
 question alone. `partial obsolete_ref` needs fresh discovery. An unreadable
 operand requires its visual. `OCR operands confidence N` gives the lowest OCR
 confidence among the operands; below 85 or when unknown the line ends with
-`inspect` and that image, otherwise the cited OCR text needs no separate check. `no_evidence` records an exhaustive miss and
+`inspect` and that image, otherwise it ends with `no image check needed`.
+`partial missing_unit` names the `unit` to add to the request. `no_evidence` records an exhaustive miss and
 requires separate documentation before claiming a product gap. A well-formed
 request may exit zero with partial answers. Inspect every question line.
 

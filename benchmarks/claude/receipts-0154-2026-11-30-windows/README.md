@@ -51,10 +51,9 @@ an `ls` in their first round, before reading the skill, which returned index pat
 
 - One task, one synthetic corpus, three pairs. The batched arm varied by 99,000 tokens
   between runs, the ordinary arm by 73,000 and Doktimoi by 79,000.
-- The benchmark tells the Doktimoi arm to use the skill. In a real Claude Code session
-  with the plugin installed and the same task, the agent answered with its own file
-  tools and did not load the skill (365,335 tokens, 9/9 exact); a saving needs the
-  agent to choose the skill.
+- The benchmark tells the Doktimoi arm to use the skill. Runs in an everyday
+  configuration, where the agent chooses the skill itself, are summarised in the
+  [benchmark overview](../../README.md#receipt-comparison-30-november-2026).
 - The file-tool arms could run single `python` commands to read Office XML, as the task
   allows; the Doktimoi arm could not read the corpus with file tools.
 

@@ -25,6 +25,11 @@ function relative(value, name) {
   requireValue(!/^[a-z]:/i.test(value) && !value.includes('\\') && value.split('/').every(part => part && part !== '.' && part !== '..'), `Invalid relative path in ${name}`);
 }
 
+/** Validates a folder or file prefix, accepting the trailing slash that `files` prints after folders. */
+function prefix(value, name) {
+  relative(typeof value === 'string' ? value.replace(/\/$/, '') : value, name);
+}
+
 function label(value, name) {
   if (Array.isArray(value)) list(value, name, 4, literal);
   else literal(value, name);
@@ -33,7 +38,7 @@ function label(value, name) {
 function selector(value) {
   object(value, ['paths', 'formats'], 'selector');
   requireValue('paths' in value || 'formats' in value, 'Selector needs paths or formats');
-  if ('paths' in value) list(value.paths, 'paths', 20, relative);
+  if ('paths' in value) list(value.paths, 'paths', 20, prefix);
   if ('formats' in value) list(value.formats, 'formats', 20, item => requireValue(formats.has(item), 'Unsupported selector format'));
 }
 
@@ -60,7 +65,7 @@ function edition(value, question) {
 function validateQuestion(q) {
   object(q, ['ask', 'paths', 'exclude', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
   literal(q.ask, 'ask');
-  for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, relative);
+  for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
   requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action');
   if ('queries' in q) {
     requireValue(!('refs' in q || 'lookup' in q || 'compare' in q), 'queries requires prose search');

@@ -24,7 +24,7 @@ test('compared OCR operands report their lowest confidence and ask for inspectio
   const ask = { ask: 'Which slip has most packages?', compare: { op: 'max', in: { paths: ['slips'] }, field: 'Packages' } };
   const confident = await recordQuestion(ask, ctx);
   assert.equal(confident.reason, 'OCR operands confidence 93');
-  assert.equal(confident.continuation, undefined);
+  assert.equal(confident.continuation, 'no image check needed');
   assert.match(confident.value, /max 9/);
   slips['slips/a.png'][1] = 61;
   const uncertain = await recordQuestion(ask, ctx);
@@ -83,6 +83,19 @@ test('extremum, exact join, dated editions and conditional charge round trip thr
   assert.match(tied.text, /0011/);
   await write('forms/b.txt', 'Cases: unreadable\nTag: 0010');
   assert.equal((await run(comparison)).status, 'partial');
+});
+
+test('folder paths may end in a slash, and a charge without a unit names the field to add', async t => {
+  const { run, request } = await archive(t);
+  const slashed = structuredClone(request);
+  slashed.compare.in.paths = ['forms/'];
+  slashed.editions[1].in.paths = ['rates/'];
+  assert.match((await run(slashed)).value, /min\(6 × GBP 1.25, GBP 6.2\) = GBP 6.2/);
+  delete slashed.compare.unit;
+  const missing = await run(slashed);
+  assert.equal(missing.status, 'partial');
+  assert.equal(missing.reason, 'missing_unit');
+  assert.match(missing.continuation, /add compare\.unit: the unit in the "GBP \/ case" label/);
 });
 
 test('duplicate join keys, conflicting editions and unbound operands retain evidence', async t => {

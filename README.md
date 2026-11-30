@@ -84,8 +84,11 @@ slip held the most packages, then for its dispatch and the fee in force on that 
 built from the field labels `files` lists: 228,734 tokens and 5 rounds on average, 39.7%
 fewer than batched file tools, with 3/3 exact answers against 2/3 for each file-tool arm
 (both misses had correct values outside the required JSON). The benchmark tells the
-agent to use the skill; a real session with the plugin installed chose its own file tools.
-[Receipt results](benchmarks/claude/receipts-0154-2026-11-30-windows/README.md)
+agent to use the skill. In an everyday Claude Code setup with many plugins and a global
+batching rule, where the prompt did not mention Doktimoi, enabling Doktimoi 0.15.6 cut
+the same task from 502,855 to 259,214 tokens (−48.5%) and from $0.53 to $0.36, with 3/3
+exact answers against 2/3. [Receipt results](benchmarks/claude/receipts-0154-2026-11-30-windows/README.md) ·
+[everyday configuration](benchmarks/README.md#receipt-comparison-30-november-2026)
 
 Antivirus scanning was off. Costs, checks, raw traces and results for other tasks are in
 the [Claude Code results](benchmarks/README.md#claude-code-windows).
@@ -147,7 +150,7 @@ Windows and the macOS CPU backend for semantic search.
 ### Plugin hooks
 
 - `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`,
-  `status` and `help` commands, run as a single command on an already indexed folder.
+  `files`, `status` and `help` commands, run as a single command on an already indexed folder.
   Everything else goes through the normal permission flow. In an indexed folder,
   folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
   files get a reminder to use doktimoi.
@@ -187,7 +190,7 @@ Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
 `no_evidence` and lists its supporting excerpts. A partial result names the
 next read or missing input. Repair skipped/failed sources and rebuild before
 relying on a finite comparison. Existing skill routing remains available.
-Whole-task token savings for v1 have not been measured.
+The receipt comparison above measures v1 on one task.
 [Contract and worked comparison](skills/doktimoi/references/retrieve.md)
 
 [Setup and CLI](skills/doktimoi/references/index.md) ·
