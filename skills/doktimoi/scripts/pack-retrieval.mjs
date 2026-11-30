@@ -12,7 +12,7 @@ export function renderRetrieval({ questions, evidence }) {
     if (item.known) lines.push('[unchanged]');
     else {
       if (item.context?.length) lines.push(headingLine(item.context));
-      lines.push(item.text);
+      lines.push(compactTables(item.text));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
     }
@@ -27,6 +27,15 @@ export function onceWarning(warned, warning) {
   if (warned.has(text)) return '[Extraction: as above]';
   warned.add(text);
   return `[Extraction: ${text}]`;
+}
+
+/**
+ * Collapses the column padding of Markdown table rows in output only; the cited line numbers and
+ * the indexed text stay as they are. Padded tables otherwise spend most of their tokens on spaces.
+ * @example compactTables('| A     | B  |\n| ----- | -- |') // '| A | B |\n| --- | -- |'
+ */
+export function compactTables(text) {
+  return text.replace(/^[ \t]*\|.*\|[ \t]*$/gm, row => row.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' '));
 }
 
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
@@ -105,6 +114,29 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       ...(reason && { reason }), ...(value !== undefined && { value }), ...(continuation && { continuation }) };
   };
   const printed = new Set();
+  // A passage too large for the whole budget still prints as a cut excerpt, so the question is not left without evidence.
+  function clipFirstPassage(i, id) {
+    const whole = items.get(id);
+    if (result.evidence.some(item => item.id === id)) { questions[i] = { ...questions[i], evidence: [id] }; return; }
+    if (whole.known || typeof whole.text !== 'string') return;
+    const attempt = length => ({ ...whole, fingerprint: undefined, text: whole.text.slice(0, length) + CUT_NOTE });
+    const fitsWith = length => {
+      questions[i] = { ...questions[i], evidence: [id] };
+      result.evidence.push(attempt(length));
+      const ok = fits();
+      result.evidence.pop();
+      return ok;
+    };
+    let low = 0, high = whole.text.length;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (fitsWith(middle)) low = middle; else high = middle - 1;
+    }
+    if (!low) { questions[i] = { ...questions[i], evidence: [] }; return; }
+    items.set(id, attempt(low));
+    questions[i] = { ...questions[i], evidence: [id] };
+    result.evidence.push(items.get(id));
+  }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
   const byteShare = Math.floor(20000 / questions.length);
@@ -154,6 +186,8 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       questions[i].continuation = `read ${items.get(first).ref}`;
       if (!fits()) questions[i].continuation = continuation;
     }
+    const proseQuestion = !(question.compare || question.lookup || question.editions || question.join || question.refs);
+    if (!questions[i].evidence.length && proseQuestion && queues[i].length) clipFirstPassage(i, queues[i].flat()[0]);
   }
   numberInQuestionOrder(result, items);
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
@@ -184,3 +218,4 @@ function headingLine(context) {
 
 /** Shorter passages, such as a lone heading or table cell, depend on their own context and stay separate. */
 const MIN_SHARED_TEXT = 120;
+const CUT_NOTE = '\n[Excerpt cut to fit the budget; read the reference for the rest.]';

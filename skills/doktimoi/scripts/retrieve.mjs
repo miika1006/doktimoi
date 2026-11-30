@@ -106,18 +106,23 @@ export async function retrieveQuestions(request, options, project) {
       let index = chunks.findIndex(c => c.location === item.location);
       const headings = item.heading.split(' > ');
       const context = [];
-      // Find the real governing headings, including parent sections in earlier chunks.
+      const start = Number(/:(\d+)(?:-\d+)?$/.exec(item.ref)?.[1]) || Infinity;
+      let level = 7;
+      // Take the nearest preceding heading line of each level by position: the same heading text can
+      // recur under other parents, so a lookup by text alone points at the wrong section.
       while (index >= 0 && headings.length) {
-        const chunk = chunks[index--];
-        if (chunk.heading !== headings.join(' > ')) continue;
-        if (index >= 0 && chunks[index].heading === chunk.heading) continue;
-        const original = await evidence(chunk.id);
+        const original = await evidence(chunks[index--].id);
         const first = Number(/^lines:(\d+)/.exec(original.location)?.[1]);
         if (!first) continue;
-        const target = headings.pop();
         const lines = original.text.split('\n');
-        const offset = lines.findIndex(line => /^#{1,6}\s/.test(line) && cleanHeading(line) === target);
-        if (offset >= 0) context.unshift({ ref: item.source + ':' + (first + offset), text: lines[offset] });
+        const fenced = fencedLines(lines);
+        for (let offset = lines.length - 1; offset >= 0 && headings.length; offset--) {
+          const depth = /^(#{1,6})\s/.exec(lines[offset])?.[1].length;
+          if (!depth || fenced.has(offset) || first + offset > start || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          headings.pop();
+          level = depth;
+          context.unshift({ ref: item.source + ':' + (first + offset), text: lines[offset] });
+        }
       }
       headingCache.set(key, context);
       return context;
@@ -243,4 +248,20 @@ function nearestPaths(missing, names) {
   const children = [...new Set(names.filter(source => !parts.length || under(source, parts.join('/'))).map(source => source.split('/').slice(0, depth).join('/')))];
   const unlike = child => Number(!child.split('/').at(-1).toLowerCase().includes(name));
   return children.sort((a, b) => unlike(a) - unlike(b) || a.localeCompare(b)).slice(0, 5).join(', ') || 'none indexed';
+}
+
+/**
+ * Returns the indexes of lines inside a fenced code block, where a leading # is a comment, not a heading.
+ * shortcut: a chunk that starts inside a fence is not recognised, split fences are rare in documentation.
+ * @example [...fencedLines(['# Title', '```sh', '# comment', '```'])] // [1, 2, 3]
+ */
+function fencedLines(lines) {
+  const fenced = new Set();
+  let open = false;
+  lines.forEach((line, index) => {
+    const marker = /^\s*(```|~~~)/.test(line);
+    if (marker || open) fenced.add(index);
+    if (marker) open = !open;
+  });
+  return fenced;
 }

@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseBatch, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
 import { execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { compactTables, packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 
 const batch = (...questions) => ({ v: 1, questions });
 const select = { formats: ['xlsx'] };
@@ -217,4 +217,26 @@ test('evidence is numbered in question order, keeps known items and prints each 
   const shared = packRetrieval(request, [raw[1], { status: 'evidence', evidence: [item('c.md:1', 'Another passage.'), raw[1].evidence[0]] }], options);
   assert.deepEqual(shared.questions.map(q => q.evidence), [['E1'], ['E2', 'E1']]);
   assert.deepEqual(shared.evidence.map(e => e.ref), ['b.md:5', 'c.md:1']);
+});
+
+test('padded Markdown tables are compacted in output only, and a padded table passage prints within the budget', () => {
+  const padded = `| Name${' '.repeat(40)} | Count${' '.repeat(30)} |\n| ${'-'.repeat(44)} | ${'-'.repeat(35)} |\n| Pump${' '.repeat(40)} | 4${' '.repeat(34)} |`;
+  assert.equal(compactTables(padded), '| Name | Count |\n| --- | --- |\n| Pump | 4 |');
+  assert.equal(compactTables('Plain  text  stays\n  | a | b |  \n'), 'Plain  text  stays\n| a | b |\n');
+  const table = Array.from({ length: 12 }, (_, i) => padded.split('\n')[2].replace('Pump', 'Pump' + i)).join('\n');
+  const raw = [{ status: 'evidence', evidence: [item('guide.md:1-12', table)] }];
+  const result = packRetrieval(batch({ ask: 'How many pumps?', queries: ['pump'] }), raw, { ...options, budget: 300 });
+  assert.equal(result.questions[0].status, 'evidence');
+  assert.match(renderRetrieval(result), /\| Pump11 \| 4 \|/);
+  assert.equal(result.evidence[0].text, table);
+});
+
+test('a passage larger than the whole budget prints as a cut excerpt instead of no evidence', () => {
+  const text = Array.from({ length: 400 }, (_, i) => `line ${i} of an unusually long passage`).join('\n');
+  const result = packRetrieval({ ...batch({ ask: 'q', queries: ['passage'] }), fingerprints: true }, [{ status: 'evidence', evidence: [item('guide.md:1-400', text)] }], { ...options, budget: 200 });
+  const output = renderRetrieval(result);
+  assert.match(output, /^Q1 partial output_cap E1 read guide\.md:1-400/m);
+  assert.match(output, /\[Excerpt cut to fit the budget; read the reference for the rest\.\]/);
+  assert.ok(tokens(output) <= 200);
+  assert.equal(result.evidence[0].fingerprint, undefined);
 });

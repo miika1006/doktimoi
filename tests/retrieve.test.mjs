@@ -90,3 +90,13 @@ test('an unknown path names the nearest indexed paths, at the root and inside a 
   assert.equal((await ask('plan')).continuation, 'use an indexed path: plans, other.md');
   assert.equal((await ask('missing/deeper/file.md')).continuation, 'use an indexed path: other.md, plans');
 });
+
+test('the heading breadcrumb cites the nearest preceding heading, also for repeated titles and fenced comments', async t => {
+  const { root, project, write } = await setup(t);
+  const fill = word => Array.from({ length: 40 }, (_, i) => `${word} sentence number ${i} describes routine matters at length.`).join(' ');
+  const ask = async query => (await project.retrieve({ v: 1, questions: [{ ask: query, queries: [query] }] })).evidence[0].context.map(heading => heading.ref + ' ' + heading.text);
+  await write('repeat.md', ['# Guide', '', '## Setup', '', 'First ' + fill('alpha'), '', '## Usage', '', fill('beta'), '', '## Setup', '', 'Second zebra ' + fill('gamma')].join('\n'));
+  assert.deepEqual(await ask('zebra'), ['repeat.md:1 # Guide', 'repeat.md:11 ## Setup']);
+  await write('fenced.md', ['# Manual', '', '## Setup', '', fill('delta'), '', '```sh', '# Setup', '```', '', 'Quokka ' + fill('epsilon')].join('\n'));
+  assert.deepEqual(await ask('quokka'), ['fenced.md:1 # Manual', 'fenced.md:3 ## Setup']);
+});

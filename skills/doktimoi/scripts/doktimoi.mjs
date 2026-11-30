@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
-import { onceWarning, renderRetrieval } from './pack-retrieval.mjs';
+import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hasSemanticIndex, hideChildWindows, serve, serverStatus, stopServer, unembeddedChunks, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, atomicWrite, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 
@@ -165,7 +165,7 @@ export function excerpt(text, query, maxChars = 600, db, words = 48) {
       db.prepare('INSERT INTO temp.doktimoi_excerpt(body) VALUES (?)').run(text);
       const row = db.prepare("SELECT snippet(doktimoi_excerpt, 0, '', '', ' … ', ?) AS text FROM temp.doktimoi_excerpt WHERE doktimoi_excerpt MATCH ?")
         .get(words, terms.map(term => `"${term}"*`).join(' OR '));
-      if (row?.text) return row.text;
+      if (row?.text) return withMissingTerms(row.text, text, terms);
     } finally { db.exec('DELETE FROM temp.doktimoi_excerpt'); }
   }
   const hit = extractSnippet(text, terms.join(' '), maxChars);
@@ -177,6 +177,21 @@ export function excerpt(text, query, maxChars = 600, db, words = 48) {
   const match = terms.map(term => lower.indexOf(term.toLowerCase())).find(index => index >= 0) ?? 0;
   const start = Math.max(0, match - Math.floor(maxChars / 3));
   return line.slice(start, start + maxChars);
+}
+
+/**
+ * Adds the first line holding each query term that the snippet window missed (at most two lines),
+ * because a window drawn to frequent weak matches can hide the rare term that made the passage a hit.
+ * @example withMissingTerms('… purposeful access …', 'role: inventory\npurposeful access', ['inventory']) // '… purposeful access … … role: inventory'
+ */
+function withMissingTerms(snippet, text, terms) {
+  const extra = [];
+  for (const term of terms.map(value => value.toLowerCase())) {
+    if (extra.length >= 2 || term.length < 3 || [snippet, ...extra].some(part => part.toLowerCase().includes(term))) continue;
+    const line = text.split('\n').find(candidate => candidate.toLowerCase().includes(term));
+    if (line) extra.push(clipAround(line, line.toLowerCase().indexOf(term)));
+  }
+  return [snippet, ...extra].join(' … ');
 }
 
 /** Cite only the source lines visible in a clipped passage when it maps uniquely to the original. */
@@ -199,7 +214,7 @@ export function render(payload) {
   const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${item.text}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
   if (payload.note) text += `\n[${payload.note}]`;

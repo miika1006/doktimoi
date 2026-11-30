@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkRuntime, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, safePath } from '../skills/doktimoi/scripts/sources.mjs';
 
 const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
@@ -927,4 +927,18 @@ test('search metrics say which mode ran and whether vectors took part', async t 
   const { metrics } = await project.search(['METRIC_TOKEN']);
   assert.equal(typeof metrics.mode, 'string');
   assert.equal(metrics.vector, false);
+});
+
+test('an excerpt adds the line holding a rare query term that the snippet window missed', () => {
+  const Database = require('better-sqlite3');
+  const db = new Database(':memory:');
+  const lines = Array.from({ length: 80 }, (_, i) => i < 3 ? `The access policy applies to every access request, access review ${i} and access log.` : `Filler line ${i} about routine matters.`);
+  lines[60] = 'Role: inventory manager signs the quokka register.';
+  const text = lines.join('\n');
+  const snippet = excerpt(text, 'access quokka', 600, db);
+  assert.match(snippet, /quokka register/);
+  assert.match(snippet, /access/);
+  assert.ok(snippet.length < 1200);
+  assert.ok(!excerpt(lines.slice(0, 3).join('\n'), 'access quokka', 600, db).includes('quokka'));
+  db.close();
 });

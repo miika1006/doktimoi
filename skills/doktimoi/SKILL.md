@@ -50,11 +50,13 @@ node "<skill>/scripts/doktimoi.mjs" status "<folder>"   # counts, coverage, sema
 ```
 
 - Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND),
-  one condition per query; put separate facts in separate requests. Up to four
+  words the documents contain, not words describing the question; one condition per query; put separate facts in separate requests. Up to four
   phrasings cover one fact. Use `--brief` only to locate an uncertain topic: it
   returns locations, and each one costs another `read`.
   For enabled semantic indexes, `--mode auto` adds semantic candidates when lexical
-  hits lack a full match. `--mode exact` lists matching lines for literal identifiers.
+  hits lack a full match; if lexical hits are off-topic, rerun with it before rephrasing.
+  `--mode exact` lists matching lines for literal identifiers, also within
+  `--path`/`--exclude`. v1 questions take no `mode`.
 - Copy returned paths. Legacy batches label a missing path and widen that question
   unless `strictPaths` is true. A missing hit cannot establish absence.
 - List source files with `files "<folder>"`, not Glob or ls: those also show the
@@ -82,7 +84,8 @@ estimated tokens / 20 KB; follow `Continue` or `not read` notices only for evide
 still needed. `--help` lists options. Only open a returned `[Visual: ...]` image inside `.doktimoi`.
 
 Use the requested citation format. In path-only fields return the bare source path; otherwise cite locations. Preserve prerequisites, defaults, negation,
-units and versions. Before recommending an optional feature from an API/schema
+units and versions. Label a claim you inferred rather than read as inference,
+without a citation. Before recommending an optional feature from an API/schema
 reference, check its conceptual or task documentation for prerequisites and
 exceptions; state what remains unverified if unavailable.
 Retrieval budgets apply to tool output. Requested plans and files retain the
