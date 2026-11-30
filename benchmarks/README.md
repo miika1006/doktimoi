@@ -34,17 +34,18 @@ The memos were not reviewed claim by claim.
 Claude Code 2.1.332, antivirus scanning off, the English
 [receipt comparison](finnish-dispatch/receipts.en.md) of the Finnish archive, three
 rotated pairs, exact nine-field answer key.
-[Results](claude/receipts-0153-2026-11-30-windows/README.md)
+[Results](claude/receipts-0154-2026-11-30-windows/README.md)
 
 | Arm | Exact answers | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ordinary file tools | 2/3 | 371,855 | — | — | $0.37 | 30.3 s | 7.3 |
-| Batched file tools | 3/3 | 305,544 | −17.8% | — | $0.33 | 26.3 s | 6.3 |
-| Batched Doktimoi 0.15.3 | 3/3 | 315,782 | −15.1% | +3.3% | $0.33 | 28.3 s | 6.3 |
+| Ordinary file tools | 2/3 | 329,440 | — | — | $0.33 | 27.1 s | 6.7 |
+| Batched file tools | 2/3 | 379,516 | +15.2% | — | $0.31 | 31.9 s | 8.0 |
+| Batched Doktimoi 0.15.4 | 3/3 | 228,734 | −30.6% | −39.7% | $0.26 | 24.2 s | 5.0 |
 
-Doktimoi did not beat batched file tools here. Two of its three runs used a v1
-comparison request, after first reading sources to learn their field labels. The
-ordinary arm's failed answer had correct values but prose outside the required JSON.
+Every Doktimoi run sent one v1 comparison request using the field labels that `files`
+lists. Both failed control answers had correct values but prose outside the required
+JSON. The benchmark tells the Doktimoi arm to use the skill; in a real session with the
+plugin installed, the agent used its own file tools instead.
 
 ### Other tasks, 16 November 2026
 
