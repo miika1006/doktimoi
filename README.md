@@ -162,7 +162,8 @@ creates an index or enables a model.
 
 `search` returns cited passages; `--next` and `batch --requests` answer several
 questions in one call, and `--mode exact` lists every matching line. `read` expands up to
-20 references or Markdown/text line ranges, capped at 6000 tokens per call. Searches
+20 references or Markdown/text line ranges, capped at 6000 tokens per call. `files`
+lists the indexed sources, folding large folders to a count. Searches
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
 use cached values, so check critical facts in the linked source.
 
