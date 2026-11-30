@@ -1,6 +1,14 @@
 # Doktimoi
 
-**On a Kubernetes documentation review with Claude Code on Windows, Doktimoi 0.14.8 used 73.2% fewer total tokens than ordinary file tools and 60.4% fewer than the same tools given a batching instruction; with Codex on macOS, Doktimoi 0.14.4 saved 25.0–32.6% on two such reviews.** The Doktimoi runs included the batching instruction (group independent tool calls, such as searches or file reads, in the same round). That instruction alone saved 32.4% with Claude Code and 20.8–22.4% with Codex. Cost fell less than tokens: 38% with Claude Code. [Benchmark results](benchmarks/README.md)
+**In an everyday Claude Code setup on Windows, Doktimoi 0.15.6 answered a records question over a Finnish archive with 48.5% fewer tokens and 32% lower cost than the same setup without it, and got all answers exactly right.** Means of three runs per row, `claude-opus-5-5`; "without" uses the agent's own file tools.
+
+| Task, Claude Code on Windows | Without Doktimoi | With Doktimoi | Saving | Exact answers / quality |
+| --- | ---: | ---: | ---: | --- |
+| Receipt question, everyday setup with many plugins (0.15.6) | 502,855 tokens, $0.53 | 259,214 tokens, $0.36 | −48.5% | 3/3 with, 2/3 without |
+| Same question, clean benchmark, batched file tools (0.15.4) | 379,516 tokens, $0.31 | 228,734 tokens, $0.26 | −39.7% | 3/3 with, 2/3 without |
+| Kubernetes production review, batched file tools (0.14.8) | 953,057 tokens, $0.89 | 376,985 tokens, $0.61 | −60.4% | 14/18 with, 13/18 without |
+
+Both misses without Doktimoi had correct values but broke the required JSON-only format. "Batched" means the agent was told to group independent tool calls; that alone saved 32.4% on the review, and against ordinary unbatched file tools Doktimoi saved 73.2% there. Cost falls less than tokens because re-sent context is cached cheaply. With Codex on macOS, older versions (0.14.4–0.14.7) saved 5.3–13.1% against batched file tools on the two reviews but used 25.3–43.6% more on the two Finnish archive tasks. [Benchmark results](benchmarks/README.md)
 
 Doktimoi is a Claude Code and Codex skill that gives a documentation folder a local
 search engine. It indexes the files and returns relevant passages with source citations
