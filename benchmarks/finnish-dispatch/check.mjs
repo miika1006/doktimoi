@@ -27,8 +27,10 @@ assert.ok(directories.length, 'Provide result directories');
 for (const directory of directories) {
   for (const name of (await fs.readdir(directory)).filter(file => file.endsWith('.answer.md')).sort()) {
     const raw = await fs.readFile(path.join(directory, name), 'utf8');
+    // A single Markdown fence around the object is reported but still graded.
+    const fenced = raw.trim().match(/^```(?:json)?\n([\s\S]*)\n```$/);
     let answer;
-    try { answer = JSON.parse(raw); } catch { /* Non-JSON responses fail the output contract. */ }
+    try { answer = JSON.parse(fenced ? fenced[1] : raw); } catch { /* Non-JSON responses fail the output contract. */ }
     const wrong = [], unsupported = [];
     for (const [field, [value, sources]] of Object.entries(key)) {
       const given = answer?.[field];
@@ -37,6 +39,6 @@ for (const directory of directories) {
       if (!Array.isArray(answerSources) || sources.some(source => !answerSources.includes(source)) || answerSources.some(source => !relevant.has(source))) unsupported.push(field);
     }
     const keysMatch = Object.keys(answer ?? {}).sort().join() === Object.keys(key).sort().join();
-    console.log(JSON.stringify({ name, keysMatch, wrong, unsupported, exact: keysMatch && !wrong.length && !unsupported.length }));
+    console.log(JSON.stringify({ name, keysMatch, wrong, unsupported, exact: keysMatch && !wrong.length && !unsupported.length, ...(fenced && { fenced: true }) }));
   }
 }

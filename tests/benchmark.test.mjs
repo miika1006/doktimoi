@@ -341,6 +341,15 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   assert.equal(audit.deniedAttempts.length, 1);
   const approval = raw.replace('File is in a directory that is denied by your permission settings.', 'This Bash command contains multiple operations. The following part requires approval: xargs grep');
   assert.equal(auditRun(claudeToCodexEvents(approval), 'doktimoi', null, '/w').deniedAttempts.length, 1);
+  for (const message of ['Permission to use Bash with command ls -R "/w/docs" has been denied.',
+    "get-childitem targeting '/w/docs' was blocked. For security, Claude Code may only access files in the allowed working directories."]) {
+    const refused = auditRun(claudeToCodexEvents(raw.replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', JSON.stringify(message).slice(1, -1))), 'doktimoi', null, '/w');
+    assert.equal(refused.passed, true, message);
+    assert.equal(refused.deniedAttempts.length, 1);
+  }
+  const visual = auditRun(claudeToCodexEvents(raw.replace('/w/docs/pods.md', '/w/docs/.doktimoi/visuals/0a1b.png').replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', 'image')), 'doktimoi', null, '/w');
+  assert.equal(visual.passed, true);
+  assert.equal(visual.visualReads, 1);
   const failed = raw.replace('denied by your permission settings', 'missing');
   assert.equal(auditRun(claudeToCodexEvents(failed), 'doktimoi', null, '/w').passed, false);
 });

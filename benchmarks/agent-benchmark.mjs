@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fresh Codex or Claude Code processes on identical corpus copies; retain usage events and answers for review.
 import fs from 'node:fs/promises';
-import { openSync, closeSync, writeSync, realpathSync, createReadStream } from 'node:fs';
+import { openSync, closeSync, writeSync, realpathSync, createReadStream, readdirSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -213,7 +213,7 @@ function canonicalAuditPath(file, paths) {
 
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
+  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
   const seen = new Set();
   const returnedPaths = new Set();
   const paths = workspace && /^[A-Za-z]:[\\/]/.test(workspace) ? path.win32 : path;
@@ -297,6 +297,7 @@ export function auditRun(raw, mode, competitor, workspace) {
     }
     else if (mode === 'doktimoi') {
       if (/\bcat\b/.test(command) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(command) && !command.includes('/docs/')) audit.referenceReads++;
+      else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
       else if (listsFilenames(command)) audit.filenameCommands++;
       else audit.violations.push({ id: item.id, command });
     }
@@ -415,7 +416,7 @@ export function claudeModelRounds(raw) {
   return new Set(events.filter(e => e.type === 'assistant').map(e => e.message.id)).size;
 }
 
-const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+ (?:has been|was) denied|requires approval|can't be checked before it runs/;
+const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|requires approval|can't be checked before it runs/;
 
 /** Maps one Claude tool call to a Codex item type and command. */
 function claudeItem({ name, input }) {
@@ -693,7 +694,9 @@ function claudeArgs(values, mode, docs) {
   const absolute = `/${docs.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)}`;
   // Competitor commands vary in spelling, so Bash is open there and the trace audit enforces the allowed calls, as with Codex.
   const tools = { baseline: ['Read', 'Grep', 'Glob'], competitor: ['Read', 'Bash'] }[mode] ?? ['Read', 'Glob', 'Bash(node:*)', 'PowerShell(node:*)'];
-  const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', `Read(${absolute}/**)`];
+  // Deny rules override allow rules, so deny each corpus entry and leave the index's returned visuals readable.
+  const corpus = readdirSync(docs).filter(entry => entry !== '.doktimoi').map(entry => `Read(${absolute}/${entry}${statSync(path.join(docs, entry)).isDirectory() ? '/**' : ''})`);
+  const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
   return ['-p', '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
     '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence',
     '--allowedTools', ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', 'Agent', 'Edit', 'Write', 'NotebookEdit', 'Skill', 'Workflow', ...denied];
