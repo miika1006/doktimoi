@@ -97,12 +97,15 @@ test('lexical searches and the session-start hook reuse a server without enablin
   db.close();
 });
 
-test('a lexical search falls back promptly when its server child exits before listening', { timeout: 8000 }, async t => {
+test('a lexical search falls back promptly when its server child exits before listening', async t => {
   const root = await folder(t, false);
   const script = path.join(root, 'cannot-serve.mjs');
   await fs.writeFile(script, 'process.exit(1);');
   const { viaServer } = await import('../skills/doktimoi/scripts/server.mjs');
+  // Time only the fallback: index setup and the CLI run below are slow on Windows runners.
+  const started = Date.now();
   assert.equal(await viaServer(root, script, { command: 'search', values: { query: ['SERVER_TOKEN'] } }), null);
+  assert.ok(Date.now() - started < 5000, `fallback took ${Date.now() - started} ms; the start wait is 10000 ms`);
   assert.equal(await readInfo(root), null);
   assert.match(run(['search', root, '--query', 'SERVER_TOKEN'], { DOKTIMOI_NO_SERVER: '1' }).stdout, /needs approval/);
 });
