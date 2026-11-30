@@ -75,7 +75,13 @@ export async function recordQuestion(q, ctx) {
   const cited = new Set();
   const add = item => {
     const key = item.ref + '\0' + item.text;
-    if (!cited.has(key)) { cited.add(key); answer.evidence.push(item); }
+    if (cited.has(key)) return;
+    cited.add(key);
+    // Rows cited from one CSV chunk share a single excerpt that shows the header line once.
+    const same = item.rows && answer.evidence.find(e => e.rows && e.ref === item.ref);
+    if (!same) { answer.evidence.push(item); return; }
+    const shown = new Set(same.text.split('\n'));
+    same.text += item.text.split('\n').filter(line => !shown.has(line)).map(line => '\n' + line).join('');
   };
   const cite = async record => {
     add(await ctx.recordEvidence(record));
@@ -128,7 +134,7 @@ export async function recordQuestion(q, ctx) {
           if (comparison || !record.fields.length) {
             fail(record.ocr ? 'needs_visual ' + source : 'missing_field ' + [].concat(label).join('|'), at(record));
           }
-          if (!shapes.has(shape)) { shapes.set(shape, record); if (comparison) await cite(record); }
+          if (!shapes.has(shape)) { shapes.set(shape, record); if (comparison && shapes.size <= LAYOUT_EXAMPLES) await cite(record); }
           continue;
         }
         bound++; boundShapes.add(shape);
@@ -178,11 +184,10 @@ export async function recordQuestion(q, ctx) {
       issue(answer, 'partial', 'unknown_field ' + [].concat(label).join('|'),
         labels.length ? 'use a field from: ' + labels.slice(0, 12).join(', ') + (labels.length > 12 ? ', …' : '') : 'read ' + at(example));
     } else if (!comparison) {
-      for (const [shape, record] of shapes) {
-        if (boundShapes.has(shape)) continue;
-        await cite(record);
-        fail('unknown_layout ' + record.source, at(record));
-      }
+      // Citing every unmatched layout of a large folder overflowed the output and hid this reason behind output_cap.
+      const unbound = [...shapes].filter(([shape]) => !boundShapes.has(shape)).map(([, record]) => record);
+      for (const record of unbound.slice(0, LAYOUT_EXAMPLES)) await cite(record);
+      if (unbound.length) fail('unknown_layout ' + unbound[0].source + (unbound.length > 1 ? ` (+${unbound.length - 1} other layouts)` : ''), at(unbound[0]));
     }
     if (!joinValue) {
       answer.metrics.examined = seen;
@@ -198,7 +203,7 @@ export async function recordQuestion(q, ctx) {
     const selected = [];
     const clauses = [];
     for (const family of q.editions) {
-      const candidates = [];
+      const candidates = [], starts = [];
       for (const source of ctx.sources(family.in)) {
         const entries = await ctx.records(source);
         const ranges = [];
@@ -220,11 +225,17 @@ export async function recordQuestion(q, ctx) {
           fail('invalid_edition_range ' + source, source);
           continue;
         }
+        starts.push(source + ' ' + start.value);
         if (start.value <= date && (!end || date <= end.value)) candidates.push({ source, start, end });
       }
       const latest = candidates.map(c => c.start.value).sort().at(-1);
       const current = candidates.filter(c => c.end || c.start.value === latest);
-      if (!current.length) { fail('no_applicable_edition ' + date, family.in.paths?.[0]); continue; }
+      if (!current.length) {
+        // Each edition is one file with a single effective date; listing what was found exposes a misread layout.
+        const found = starts.length ? `; editions found: ${starts.slice(0, 4).join(', ')}${starts.length > 4 ? ', …' : ''}` : '; no file with a single start date';
+        fail('no_applicable_edition ' + date + found, family.in.paths?.[0]);
+        continue;
+      }
       for (const c of current) { await cite(c.start.record); if (c.end) await cite(c.end.record); }
       if (current.length > 1) {
         fail('overlapping_editions ' + current.map(c => c.source).join('|'), current[0].source, 'ambiguous');
@@ -314,3 +325,6 @@ export async function recordQuestion(q, ctx) {
   }
   return answer;
 }
+
+/** How many unmatched record layouts a failed lookup, join or comparison cites as examples. */
+const LAYOUT_EXAMPLES = 3;

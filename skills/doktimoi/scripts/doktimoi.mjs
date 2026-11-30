@@ -466,7 +466,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const wanted = sourceFilter(scope, paths, exclude);
         const failed = Object.entries(manifest.files).find(([source, file]) => (!wanted || wanted(source)) && file.outcome === 'failed');
         if (failed) throw new Error(`${failed[0]}: ${failed[1].warnings[0]} (healthy sources published)`);
-        const note = strict && coverageNote(wanted);
+        const note = strict && coverageNote(wanted, true);
         if (note) throw new Error(note);
       }
       return lastUpdate;
@@ -626,7 +626,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         && (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
     }
 
-    function coverageNote(wanted) {
+    function coverageNote(wanted, full = false) {
       const problems = [];
       for (const [source, file] of Object.entries(manifest.files)) {
         if (wanted && !wanted(source)) continue;
@@ -635,6 +635,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       }
       for (const source of manifest.unsupported ?? []) if (!wanted || wanted(source)) problems.push(`unsupported ${source}`);
       if (!problems.length) return;
+      // build --strict fails on this note, so it names every source instead of asking for another build.
+      if (full) return `Incomplete coverage: ${problems.slice(0, 50).join('; ')}${problems.length > 50 ? ` (+${problems.length - 50} other sources)` : ''}.`;
       return `Incomplete coverage: ${problems[0].slice(0, 110)}${problems.length > 1 ? ` (+${problems.length - 1} other sources)` : ''}; run build for details.`;
     }
 
@@ -741,7 +743,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             maxBytes: coverage ? maxBytes - Buffer.byteLength(coverage) - 4 : maxBytes, stale: update.stale, vectorFailure };
           const payload = mode === 'exact' ? await listMatches(queries, options) : await find(queries, options);
           if (coverage) payload.note = [payload.note, coverage].filter(Boolean).join(' ');
-          return { payload, metrics: { updateMs: update.ms, searchMs: since(started),
+          return { payload, metrics: { mode, vector: !!payload.vector, updateMs: update.ms, searchMs: since(started),
             resultTokens: tokens(render(payload)), tokenizer: 'o200k_base', changed: update.changed, removed: update.removed,
             unsupportedCount: update.unsupported.length, warningCount: update.warnings.length, hashedBytes: update.hashedBytes,
             ...(update.stale && { stale: true }) } };
@@ -977,7 +979,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
 
     async function find(queries, { mode, brief, limit, budget, wanted, maxBytes, stale, vectorFailure }) {
-      const { found, note } = await rankCandidates(queries, mode, wanted, vectorFailure);
+      const { found, note, vector } = await rankCandidates(queries, mode, wanted, vectorFailure);
       const results = [];
       let omitted = 0, skipped = 0;
       const query = queries.join(' ');
@@ -998,7 +1000,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (!fitting(brief ? [...results, candidate] : mergeAdjacent([...results, candidate]))) { omitted++; continue; }
         results.push(candidate);
       }
-      const payload = { ...(brief && { brief }), results: brief ? results : mergeAdjacent(results), more: omitted > 0 || found.length - skipped > results.length };
+      const payload = { ...(brief && { brief }), results: brief ? results : mergeAdjacent(results), more: omitted > 0 || found.length - skipped > results.length, vector };
       payload.note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, note, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       return payload;
     }
@@ -1541,11 +1543,31 @@ async function files(root, scope) {
       return outcome && outcome !== 'indexed' ? `${name} (${outcome})` : name;
     }));
     else lines.push(`${folder}/ ${names.length} files: ${path.posix.basename(names[0])} … ${path.posix.basename(names.at(-1))}`);
+    const groups = names.length <= FOLD_AT ? await labelGroups(root, manifest, names) : [];
+    if (groups.length > 1) {
+      // Files with different fields are named, since a v1 selector must point at the file holding a label.
+      for (const [labels, members] of groups) lines.push(`  ${members.map(name => path.posix.basename(name)).join(', ')} fields: ${labels}`);
+      previous = undefined;
+      continue;
+    }
     const labels = (await recordLabels(root, manifest, names)).join(', ');
     if (labels) lines.push(`  ${folder}/ fields: ${labels === previous ? 'as above' : labels}`);
     previous = labels;
   }
   return lines.join('\n');
+}
+
+/**
+ * Groups sources by their field labels, leaving out sources without records.
+ * @example await labelGroups(root, manifest, ['a.csv', 'b.csv', 'c.md']) // [['Tag, Cases', ['a.csv', 'b.csv']]]
+ */
+async function labelGroups(root, manifest, sources) {
+  const groups = new Map();
+  for (const source of sources) {
+    const labels = (await recordLabels(root, manifest, [source])).join(', ');
+    if (labels) groups.set(labels, [...groups.get(labels) ?? [], source]);
+  }
+  return [...groups];
 }
 
 /**

@@ -920,3 +920,11 @@ test('reading an unknown reference in a known source lists the nearest valid ref
   assert.match(error.message, /^Unknown or obsolete chunk: handbook\.md:page:5\. Valid references: "handbook\.md:1-\d+"/);
   assert.equal((error.message.match(/"handbook\.md:/g) ?? []).length, 5);
 });
+
+test('search metrics say which mode ran and whether vectors took part', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nMETRIC_TOKEN here.');
+  const { metrics } = await project.search(['METRIC_TOKEN']);
+  assert.equal(typeof metrics.mode, 'string');
+  assert.equal(metrics.vector, false);
+});

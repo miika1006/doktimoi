@@ -62,7 +62,7 @@ async function archive(t) {
     for (const item of result.evidence) assert.ok((await project.read(item.ref, 1, 9999, 6000)).text.includes(item.text), item.ref);
     return { ...result.questions[0], text: result.evidence.map(e => e.text).join('\n') };
   };
-  return { root, write, run, request };
+  return { root, write, run, request, project };
 }
 
 test('extremum, exact join, dated editions and conditional charge round trip through read', async t => {
@@ -240,4 +240,60 @@ test('a lookup on a label no record has cites one example and lists the labels t
   assert.equal(answer.reason, 'unknown_field Colour');
   assert.match(answer.continuation, /use a field from: Item, Identifier, Note/);
   assert.equal(answer.evidence.length, 1);
+});
+
+test('a lookup in a CSV, TSV or sep= file cites the header line and the matched row only, once per chunk', async t => {
+  const { write, project } = await archive(t);
+  const note = 'filler text for the row '.repeat(3);
+  const rows = Array.from({ length: 40 }, (_, i) => [`ID${i}`, i, `${note}${i}`]);
+  await write('rows.csv', ['Key,Qty,Note', ...rows.map(([key, qty, text]) => `${key},${qty},"${text}\nsecond line"`)].join('\n'));
+  await write('rows.tsv', ['Key\tQty\tNote', ...rows.map(row => row.join('\t'))].join('\n'));
+  await write('rows-sep.csv', 'sep=;\n' + ['Key;Qty;Note', ...rows.map(row => row.join(';'))].join('\n'));
+  for (const file of ['rows.csv', 'rows.tsv', 'rows-sep.csv']) {
+    const result = await project.retrieve({ v: 1, questions: [{ ask: 'Find', lookup: { in: { paths: [file] }, field: 'Key', value: 'ID30' } }] });
+    assert.equal(result.questions[0].status, 'complete', file);
+    const lines = result.evidence.flatMap(item => item.text.split('\n'));
+    assert.ok(lines.length <= 3, file + ' ' + lines.length);
+    assert.ok(lines.some(line => line.startsWith('row 32:') && line.includes('"ID30"')), file);
+    assert.ok(lines.every(line => /^(columns|row \d+):/.test(line)), file);
+    assert.ok(!lines.some(line => line.startsWith('row 33:')), file);
+    for (const item of result.evidence) {
+      const read = (await project.read(item.ref, 1, 9999, 6000)).text;
+      for (const line of item.text.split('\n')) assert.ok(read.includes(line), file + ' ' + line);
+    }
+  }
+  const quoted = await project.retrieve({ v: 1, questions: [{ ask: 'Find', lookup: { in: { paths: ['rows.csv'] }, field: 'Key', value: 'ID7' } }] });
+  assert.match(quoted.evidence.map(item => item.text).join('\n'), /second line/);
+});
+
+test('rows cited from one chunk merge into one excerpt that earlier stages share', async () => {
+  const rows = [3, 5, 9].map(row => ({ source: 'a.csv', location: 'csv-lines:1-30', row, fields: [{ label: 'Qty', value: String(row) }] }));
+  const ctx = {
+    sources: () => ['a.csv'], records: async () => rows, passages: async () => [],
+    recordEvidence: async record => ({ ref: 'a.csv:csv-lines:1-30', rows: true,
+      text: ['row 1: 1="Key" | 2="Qty"', ...(record.row ? [`row ${record.row}: 1="K" | 2="${record.row}"`] : [])].join('\n') }),
+  };
+  const answer = await recordQuestion({ ask: 'Largest?', compare: { op: 'max', in: { paths: ['a.csv'] }, field: 'Qty' } }, ctx);
+  assert.equal(answer.evidence.length, 1);
+  assert.deepEqual(answer.evidence[0].text.split('\n').map(line => line.split(':')[0]), ['row 1', 'row 3', 'row 5', 'row 9']);
+  assert.equal(answer.intermediates[0].evidence[0], answer.evidence[0]);
+});
+
+test('a lookup cites at most three unmatched layouts and counts the others', async () => {
+  const layouts = { 'a.txt': 'Tag', 'b.txt': 'One', 'c.txt': 'Two', 'd.txt': 'Three', 'e.txt': 'Four' };
+  const ctx = {
+    sources: () => Object.keys(layouts), exactCandidates: () => new Set(), passages: async () => [],
+    records: async source => [{ source, location: 'lines:1-1', fields: [{ label: layouts[source], value: '10' }] }],
+    recordEvidence: async record => ({ ref: record.source + ':1', text: record.fields[0].label }),
+  };
+  const answer = await recordQuestion({ ask: 'Which?', lookup: { in: { paths: ['x'] }, field: 'Tag', value: '99' } }, ctx);
+  assert.equal(answer.reason, 'unknown_layout b.txt (+3 other layouts)');
+  assert.equal(answer.evidence.length, 3);
+});
+
+test('an edition lookup with no applicable file lists the start dates it found, or says none had one', async t => {
+  const { run } = await archive(t);
+  const ask = paths => run({ ask: 'Which?', asOf: '2025-01-01', editions: [{ in: { paths }, start: 'Applies' }] });
+  assert.match((await ask(['editions'])).reason, /^no_applicable_edition 2025-01-01; editions found: editions\/current\.md 2025-02-01, editions\/future\.md 2025-05-01$/);
+  assert.match((await ask(['forms'])).reason, /no file with a single start date|uncertain_edition/);
 });

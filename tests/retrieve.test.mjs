@@ -76,3 +76,17 @@ test('auto mode with pending vector work answers a full-term lexical query witho
   assert.equal(search.payload.results.length, 1);
   assert.equal(project.modelLoaded(), false);
 });
+
+test('an unknown path names the nearest indexed paths, at the root and inside a folder, for Windows-style input too', async t => {
+  const { root, project, write } = await setup(t);
+  await fs.mkdir(path.join(root, 'plans'));
+  await write('plans/rates-2026.csv', 'Key,Qty\nA,1');
+  await write('plans/notes.md', 'Notes about plans.');
+  await write('other.md', 'Other text.');
+  const ask = async paths => (await project.retrieve({ v: 1, questions: [{ ask: 'Where?', paths: [paths] }] })).questions[0];
+  assert.equal((await ask('plans/rate')).continuation, 'use an indexed path: plans/rates-2026.csv, plans/notes.md');
+  const cli = await project.retrieve({ v: 1, questions: [{ ask: 'Where?' }] }, { paths: ['plans\\rate'] });
+  assert.equal(cli.questions[0].continuation, 'use an indexed path: plans/rates-2026.csv, plans/notes.md');
+  assert.equal((await ask('plan')).continuation, 'use an indexed path: plans, other.md');
+  assert.equal((await ask('missing/deeper/file.md')).continuation, 'use an indexed path: other.md, plans');
+});

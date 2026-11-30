@@ -80,7 +80,7 @@ export async function retrieveQuestions(request, options, project) {
       && !excluded.some(p => under(source, p));
     const selectors = [q.lookup?.in, q.compare?.in, q.join?.in, ...(q.editions ?? []).map(e => e.in)].filter(Boolean);
     const missing = [...(scope ? [scope] : []), ...cli, ...question, ...selectors.flatMap(s => normalize(s.paths))].find(p => !names.some(source => under(source, p)));
-    if (missing) return { status: 'partial', reason: 'unknown_path ' + missing, continuation: 'correct path ' + missing, evidence: [] };
+    if (missing) return { status: 'partial', reason: 'unknown_path ' + missing, continuation: 'use an indexed path: ' + nearestPaths(missing, names), evidence: [] };
     const selected = (s, source) => allow(source) && (!s?.paths || normalize(s.paths).some(p => under(source, p)))
       && (!s?.formats || s.formats.some(format => source.toLowerCase().endsWith('.' + format)));
     const finite = !!(q.compare || q.lookup || q.editions);
@@ -135,6 +135,12 @@ export async function retrieveQuestions(request, options, project) {
         const chunk = fileFor(record.source).chunks.find(c => c.location === record.location);
         if (!chunk) throw new Error('Record refers to missing chunk in ' + record.source);
         const item = await evidence(chunk.id);
+        if (/^csv-lines:/.test(item.location)) {
+          // A matched row needs only the header line and itself, not the whole chunk of rows.
+          const lines = item.text.split('\n');
+          const wanted = [lines[0], ...(record.row ? [lines.find(line => line.startsWith(`row ${record.row}:`))] : [])];
+          if (wanted.every(Boolean)) return { ...item, text: [...new Set(wanted)].join('\n'), rows: true };
+        }
         if (record.line != null && /^lines:/.test(item.location)) {
           const first = Number(item.location.match(/^lines:(\d+)/)[1]);
           const line = item.text.split('\n')[record.line - first];
@@ -222,4 +228,19 @@ export async function retrieveQuestions(request, options, project) {
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
+}
+
+/**
+ * Lists up to five indexed paths beside a path that matched nothing, those containing its last
+ * part first, so the agent can correct the scope without listing files.
+ * @example nearestPaths('plans/rate', ['plans/rates-2026.csv', 'plans/notes.md']) // 'plans/rates-2026.csv, plans/notes.md'
+ */
+function nearestPaths(missing, names) {
+  const parts = missing.split('/');
+  const name = parts.pop().toLowerCase();
+  while (parts.length && !names.some(source => under(source, parts.join('/')))) parts.pop();
+  const depth = parts.length + 1;
+  const children = [...new Set(names.filter(source => !parts.length || under(source, parts.join('/'))).map(source => source.split('/').slice(0, depth).join('/')))];
+  const unlike = child => Number(!child.split('/').at(-1).toLowerCase().includes(name));
+  return children.sort((a, b) => unlike(a) - unlike(b) || a.localeCompare(b)).slice(0, 5).join(', ') || 'none indexed';
 }

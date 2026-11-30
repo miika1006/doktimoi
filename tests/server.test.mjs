@@ -425,3 +425,25 @@ test('v1 inline, stdin and server transports render the same scoped citations', 
   assert.deepEqual(run(args), direct);
   assert.deepEqual(run(['batch', root], {}, body), direct);
 });
+
+test('files names files separately when one listed folder holds different field labels', async t => {
+  const root = await folder(t, false);
+  await fs.mkdir(path.join(root, 'mixed'));
+  await fs.writeFile(path.join(root, 'mixed', 'a.txt'), 'Cases: 3\nTag: 0011');
+  await fs.writeFile(path.join(root, 'mixed', 'b.txt'), 'Cases: 6\nTag: 0010');
+  await fs.writeFile(path.join(root, 'mixed', 'c.txt'), 'Colour: green\nSize: 3');
+  assert.equal(run(['build', root]).status, 0);
+  const listing = run(['files', root]).stdout;
+  assert.match(listing, /^ {2}a\.txt, b\.txt fields: Cases, Tag$/m);
+  assert.match(listing, /^ {2}c\.txt fields: Colour, Size$/m);
+  assert.doesNotMatch(listing, /mixed\/ fields:/);
+});
+
+test('a strict build names every incomplete source', async t => {
+  const root = await folder(t, false);
+  for (const name of ['one.exe', 'two.exe', 'three.exe']) await fs.writeFile(path.join(root, name), 'binary');
+  const result = run(['build', root, '--strict']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Incomplete coverage: unsupported \S+\.exe; unsupported \S+\.exe; unsupported \S+\.exe\./);
+  assert.doesNotMatch(result.stderr, /run build for details/);
+});
