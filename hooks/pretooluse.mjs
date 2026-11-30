@@ -20,7 +20,7 @@ export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const root = input.cwd && indexedRoot(resolvePath(input.cwd));
     if (!root) return null;
-    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Use the doktimoi skill for cited content lookups and its files command to list sources (Glob also lists the index). Start each session or subagent without saved evidence fingerprints.`;
+    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it: its files command lists sources (Glob, find and ls also list the index), and one search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
     return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
   }
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {

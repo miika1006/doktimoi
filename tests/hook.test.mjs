@@ -33,7 +33,7 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     const result = decide({ hook_event_name, cwd: indexed }, pluginRoot).hookSpecificOutput;
     assert.equal(result.hookEventName, hook_event_name);
     assert.match(result.additionalContext, /indexed by doktimoi/);
-    assert.match(result.additionalContext, /files command to list sources/);
+    assert.match(result.additionalContext, /Before listing, reading or searching its documents, load the doktimoi skill/);
     assert.doesNotMatch(result.additionalContext, /npm ci/);
     assert.equal(decide({ hook_event_name, cwd: plain }, pluginRoot), null);
   }
