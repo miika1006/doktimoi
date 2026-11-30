@@ -38,7 +38,7 @@ are not exhaustive: broaden only for unresolved requirements, then list the
 remaining uncertainties.
 
 
-## Optional v1 retrieval
+## v1 retrieval
 
 Pass a JSON object to `batch ROOT --requests JSON`, or supply it on stdin. Inline
 literal commands support both hosts. Use `search` for an ordinary query and
@@ -86,7 +86,8 @@ Here the quantity and unit come from the comparison. For a lookup, or to
 override that quantity, supply both `charge.quantity` (field label) and
 `charge.unit`. Each calculation needs a row category, unit rate, group cap,
 currency and grouping field. Use the original governing paragraph to interpret
-conditional arithmetic and the source visual to verify OCR operands.
+conditional arithmetic. Open the source visual of OCR operands only when the
+answer line ends with `inspect`.
 
 `Q1 complete` identifies a determinate finite operation. `evidence` supplies
 passages or conditional arithmetic for interpretation. `ambiguous` exposes
