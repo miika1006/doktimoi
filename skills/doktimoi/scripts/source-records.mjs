@@ -64,7 +64,7 @@ export function textRecords(chunk) {
       flush();
       if (lineDateCount === 1 && lineDates.length === 1) fields.push(lineDates[0]);
       // Keep even an unbound row so an extremum cannot silently omit it.
-      records.push({ ...base, ...(Number.isFinite(first) && { line: first + offsetLine }), fields,
+      records.push({ ...base, ...(Number.isFinite(first) && { line: first + offsetLine }), fields, table: true,
         ...(match.index < numbered && !lineDateCount && !/[:=]/.test(line) && { kind: 'header' }) });
       if (!headers) previousRow = { cells, record: records.at(-1) };
     } else {

@@ -263,8 +263,8 @@ test('old converters rebuild, missing record files regenerate and altered record
   const manifestFile = path.join(dir, 'manifest.json');
   const read = async () => JSON.parse(await fs.readFile(manifestFile));
   const before = await read();
-  assert.equal(JSON.parse(before.converter).version, 23);
-  const previous = { ...JSON.parse(before.converter), version: 22 };
+  assert.equal(JSON.parse(before.converter).version, 24);
+  const previous = { ...JSON.parse(before.converter), version: 23 };
   // Same size and a coarse Windows mtime would leave the cached manifest stamp unchanged.
   await fs.writeFile(manifestFile, JSON.stringify({ ...before, converter: JSON.stringify(previous) }) + '\n');
   assert.equal((await project.sync()).changed, 1);

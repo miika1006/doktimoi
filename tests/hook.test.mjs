@@ -34,9 +34,11 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     assert.equal(result.hookEventName, hook_event_name);
     assert.match(result.additionalContext, /indexed by doktimoi/);
     assert.match(result.additionalContext, /Before listing, reading or searching its documents, load the doktimoi skill/);
-    const files = result.additionalContext.match(/In the same round list .*?: (node "[^"]+" files "[^"]+")/)[1];
+    const files = result.additionalContext.match(/first list its sources .*?: (node "[^"]+" files "[^"]+")/)[1];
     assert.ok(allowed(decide(bash(files, indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
+    assert.match(result.additionalContext, /For a record question \(largest, latest, lookup or join by identifier\), first list/);
+    assert.doesNotMatch(result.additionalContext, /same round/);
     assert.equal(decide({ hook_event_name, cwd: plain }, pluginRoot), null);
   }
 });
@@ -192,6 +194,7 @@ test('reminds about doktimoi when Grep sweeps an indexed folder, not a single fi
   const grep = (p, cwd) => decide({ tool_name: 'Grep', tool_input: { pattern: 'x', ...(p ? { path: p } : {}) }, cwd }, pluginRoot);
   assert.match(grep(indexed, plain).hookSpecificOutput.additionalContext, /indexed by doktimoi/);
   assert.match(grep(undefined, path.join(indexed, 'sub')).hookSpecificOutput.additionalContext, /search/);
+  assert.match(grep(indexed, plain).hookSpecificOutput.additionalContext, /or when the user asked not to use doktimoi\./);
   assert.equal(grep(path.join(indexed, 'a.md'), indexed), null);
   assert.equal(grep(plain, plain), null);
   assert.equal(decide({ tool_name: 'Read', tool_input: { file_path: path.join(indexed, 'a.md') }, cwd: indexed }, pluginRoot), null);

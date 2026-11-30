@@ -21,7 +21,7 @@ export function decide(input, pluginRoot) {
     const root = input.cwd && indexedRoot(resolvePath(input.cwd));
     if (!root) return null;
     // The exact files command lets the first round load the skill and list sources in parallel.
-    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it. In the same round list its sources and record field labels with: node "${scriptPath(pluginRoot)}" files "${root}" (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
+    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: node "${scriptPath(pluginRoot)}" files "${root}" (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
     return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
   }
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
@@ -111,7 +111,7 @@ function missingDependencies(pluginRoot) {
 
 function remind(root, pluginRoot, bypass) {
   if (!root) return null;
-  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: node "${scriptPath(pluginRoot)}" search "${root}" --query "terms" for cited passages. Batch independent questions with --next; read only unresolved evidence, several references per call. Use --brief to locate sections and --mode exact for literal phrases. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned.` });
+  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: node "${scriptPath(pluginRoot)}" search "${root}" --query "terms" for cited passages. Batch independent questions with --next; read only unresolved evidence, several references per call. Use --brief to locate sections and --mode exact for literal phrases. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
 }
 
 /**

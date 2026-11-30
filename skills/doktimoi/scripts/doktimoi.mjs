@@ -250,7 +250,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   extractSnippet = qmd.extractSnippet;
   const root = await fs.realpath(directory);
   const qmdStore = await qmdInternals();
-  const converterVersion = JSON.stringify({ version: 23, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 24, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
@@ -1583,7 +1583,14 @@ async function recordLabels(root, manifest, sources) {
     const data = JSON.parse(await ifMissing(fs.readFile(path.join(root, '.doktimoi', 'records', `${recordsHash}.json`), 'utf8'), '{"records":[]}'));
     for (const record of data?.records ?? []) {
       if (record.kind === 'header') continue;
-      for (const label of new Set(record.fields.map(field => field.label))) counts.set(label, (counts.get(label) ?? 0) + 1);
+      // Prose yields sentence fragments as labels: a first word before a number, or one "x: y" line in a paragraph.
+      // Delimited rows, OCR, spreadsheets and structured data carry their labels by layout and always count.
+      // shortcut: a length and field-count heuristic, mark form records at conversion if noise labels remain.
+      const tabular = record.table || record.ocr || record.fields.some(field => field.header || field.path);
+      const listed = record.fields.filter(field => (tabular || !field.segment) && field.label.length <= 40
+        && field.label.split(/\s+/).length <= 4 && !/^row \d+$/.test(field.label));
+      if (!tabular && listed.length < 2) continue;
+      for (const label of new Set(listed.map(field => field.label))) counts.set(label, (counts.get(label) ?? 0) + 1);
     }
   }
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label.slice(0, 40));

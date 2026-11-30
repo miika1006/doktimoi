@@ -6,6 +6,8 @@ description: Searches local documentation, Office files, PDFs and images and ret
 # Doktimoi
 
 An existing index is ready to search; do not rebuild it or read setup guides.
+Invoked without a question: install missing dependencies if the session context
+says so, say the folder is ready and wait.
 `<skill>` is this skill directory; `<folder>` is the requested documentation folder.
 For missing dependencies/indexes or changing semantic search, read
 [index.md](references/index.md). Never enable/download a model without consent.
@@ -29,7 +31,8 @@ The v1 section of [retrieve.md](references/retrieve.md) explains every field and
 status; read it only when a line is `partial` or unclear. The excerpts are the
 evidence: do not re-read those sources, and open an image only when the answer
 line ends with `inspect`. A `partial` line ends with its next step; take
-that step rather than reading sources by hand.
+that step rather than reading sources by hand; for `output_cap +N lower-ranked`
+the best excerpts are shown, so read on only for a point they leave open.
 
 For other single questions, including in meetings, search the ready index directly.
 For feature planning, product fit or source-repository mapping, read
@@ -59,11 +62,11 @@ node "<skill>/scripts/doktimoi.mjs" status "<folder>"   # counts, coverage, sema
 - v1 also answers strict scopes and prose questions: one fact per question, each with its own
   `queries`; set `paths`/`exclude` whenever the file or folder is known, the
   cheapest way to a complete answer. Identical passages in
-  several files print once with all their sources. After a new session,
-  compaction or handoff omit `known`.
+  several files print once with all their sources. v1 rejects `--limit`. After a
+  new session, compaction or handoff omit `known`.
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"]}]}'
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"],"paths":["policies/approvals.md"],"exclude":["tests"]}]}'
 ```
 
 Read only missing evidence, all unresolved references in one `read` call, not with

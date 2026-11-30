@@ -447,3 +447,22 @@ test('a strict build names every incomplete source', async t => {
   assert.match(result.stderr, /Incomplete coverage: unsupported \S+\.exe; unsupported \S+\.exe; unsupported \S+\.exe\./);
   assert.doesNotMatch(result.stderr, /run build for details/);
 });
+
+test('files lists labels of forms and Markdown tables but not fragments of prose', async t => {
+  const root = await folder(t, false);
+  await fs.mkdir(path.join(root, 'prose'));
+  await fs.mkdir(path.join(root, 'forms'));
+  await fs.mkdir(path.join(root, 'tables'));
+  await fs.mkdir(path.join(root, 'ledger'));
+  await fs.writeFile(path.join(root, 'prose', 'story.md'),
+    'The visitor wrote a short note.\n\nLong sentence fragment: x\nWord 12\n\nNothing else matters here.');
+  await fs.writeFile(path.join(root, 'forms', 'a.txt'), 'Cases: 3\nTag: 0011');
+  await fs.writeFile(path.join(root, 'ledger', 'book.txt'), '01. 2025-03-14 | Tag 0010 | Hub Bay\n02. 2025-03-15 | Tag 0011 | Hub Farm');
+  await fs.writeFile(path.join(root, 'tables', 'steps.md'), '| Step | Owner | Due |\n| --- | --- | --- |\n| Count | Team | 2026-01-15 |');
+  assert.equal(run(['build', root]).status, 0);
+  const listing = run(['files', root]).stdout;
+  assert.doesNotMatch(listing, /prose\/ fields:|Long sentence|Word/);
+  assert.match(listing, /^ledger\/book\.txt\n {2}ledger\/ fields: Tag, Hub, @date$/m);
+  assert.match(listing, /^forms\/a\.txt\n {2}forms\/ fields: Cases, Tag$/m);
+  assert.match(listing, /^tables\/steps\.md\n {2}tables\/ fields: Step, Owner, Due, @date$/m);
+});

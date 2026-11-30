@@ -198,3 +198,23 @@ test('a Markdown table rule without spaces still labels rows, and a bare --- lin
   const plain = textRecords({ location: 'lines:1-3', text: 'Step | Owner\n---\nCount | Team' });
   assert.ok(plain.every(r => r.kind !== 'header'));
 });
+
+test('evidence is numbered in question order, keeps known items and prints each heading chain on one line', () => {
+  const request = { ...batch({ ask: 'q' }, { ask: 'r' }), fingerprints: true };
+  const context = [{ ref: 'a.md:1', text: '# Stock' }, { ref: 'a.md:9', text: '## Counts' }];
+  const raw = [
+    { status: 'evidence', evidence: [{ ...item('a.md:20', 'First passage of the first question.'), context }, item('a.md:40', 'Second passage of the first question.')] },
+    { status: 'evidence', evidence: [item('b.md:5', 'Passage of the second question.')] },
+  ];
+  const first = packRetrieval(request, raw, options);
+  assert.deepEqual(first.questions.map(q => q.evidence), [['E1', 'E2'], ['E3']]);
+  assert.deepEqual(first.evidence.map(e => [e.id, e.ref]), [['E1', 'a.md:20'], ['E2', 'a.md:40'], ['E3', 'b.md:5']]);
+  assert.match(renderRetrieval(first), /^E1 a\.md:20\na\.md:1,9 # Stock > ## Counts\nFirst passage/m);
+  const known = [first.evidence[2].fingerprint];
+  const repeat = packRetrieval({ ...request, known }, raw, options);
+  assert.deepEqual(repeat.evidence.map(e => [e.id, !!e.known]), [['E1', false], ['E2', false], ['E3', true]]);
+  assert.match(renderRetrieval(repeat), /^E3 b\.md:5\n\[unchanged\]/m);
+  const shared = packRetrieval(request, [raw[1], { status: 'evidence', evidence: [item('c.md:1', 'Another passage.'), raw[1].evidence[0]] }], options);
+  assert.deepEqual(shared.questions.map(q => q.evidence), [['E1'], ['E2', 'E1']]);
+  assert.deepEqual(shared.evidence.map(e => e.ref), ['b.md:5', 'c.md:1']);
+});

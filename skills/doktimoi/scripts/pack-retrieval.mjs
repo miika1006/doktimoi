@@ -11,7 +11,7 @@ export function renderRetrieval({ questions, evidence }) {
     lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
     if (item.known) lines.push('[unchanged]');
     else {
-      if (item.context?.length) lines.push(...item.context.map(heading => `${heading.ref} ${heading.text}`));
+      if (item.context?.length) lines.push(headingLine(item.context));
       lines.push(item.text);
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
@@ -155,9 +155,31 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (!fits()) questions[i].continuation = continuation;
     }
   }
+  numberInQuestionOrder(result, items);
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
     ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
   return result;
+}
+
+/**
+ * Renumbers the printed evidence E1, E2, … in question order, so each question's excerpts follow
+ * one another instead of the order in which they were discovered.
+ */
+function numberInQuestionOrder(result, items) {
+  const order = [...new Set(result.questions.flatMap(question => question.evidence))];
+  const renamed = new Map(order.map((id, index) => [id, `E${index + 1}`]));
+  result.evidence = order.map(id => ({ ...items.get(id), id: renamed.get(id) }));
+  for (const question of result.questions) question.evidence = question.evidence.map(id => renamed.get(id));
+}
+
+/**
+ * Prints the governing headings of an excerpt on one line.
+ * @example headingLine([{ ref: 'a.md:1', text: '# Stock' }, { ref: 'a.md:9', text: '## Counts' }]) // 'a.md:1,9 # Stock > ## Counts'
+ */
+function headingLine(context) {
+  const source = context[0].ref.slice(0, context[0].ref.lastIndexOf(':'));
+  const lines = context.map(heading => heading.ref.startsWith(source + ':') ? heading.ref.slice(source.length + 1) : heading.ref);
+  return `${source}:${lines.join(',')} ${context.map(heading => heading.text).join(' > ')}`;
 }
 
 /** Shorter passages, such as a lone heading or table cell, depend on their own context and stay separate. */
