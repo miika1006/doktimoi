@@ -36,3 +36,69 @@ When references conflict, retrieve both and explain the conflict, preferring
 explicit version/release scope over filenames or scores. The first four results
 are not exhaustive: broaden only for unresolved requirements, then list the
 remaining uncertainties.
+
+
+## Optional v1 retrieval
+
+Pass a JSON object to `batch ROOT --requests JSON`, or supply it on stdin. Inline
+literal commands support both hosts. Use `search` for an ordinary query and
+`read ROOT "ref" ...` to expand cited evidence. Legacy JSON arrays retain their
+existing search semantics.
+
+| Field | Meaning |
+| --- | --- |
+| `v`, `questions` | Version 1 and 1–20 questions in answer order. Each needs a nonempty `ask`. |
+| `paths`, `exclude` | Per-question literal root-relative file/directory prefixes, intersected with CLI scope. Exclusions combine. |
+| `queries`, `refs` | Use up to four phrasings for prose (default `ask`), or read 1–20 returned references. |
+| `lookup` | Select a complete literal `value` for `field` in selector `in`. |
+| `compare` | Compute `op` (`min` or `max`) for numeric `field` across selector `in`, optionally with `unit`. |
+| `join` | After lookup or comparison, match the selected record's `left` field to the whole `right` field in target selector `in`. |
+| `asOf`, `editions` | Supply both. A calendar date (YYYY-MM-DD) or record field selects 1–4 document families. Each uses `in`, effective `start`, optional inclusive `end`, optional observed `match`, and optional `charge`. |
+| `fingerprints`, `known` | Ask for fingerprints with `fingerprints:true`. Send up to 20 in envelope `known` only while their **full excerpts** are still in context. |
+
+Choose one base action per question. Selectors take `paths`, lowercase `formats`
+or both. A field label is a literal string or 1–4 aliases. A selector list
+has up to 20 entries. Text fields have at most 512 characters, and the whole
+object has at most 16 KiB of UTF-8. Start with source-language alternatives
+and format selectors if labels are unfamiliar. Inspect returned source shapes
+and retry with the observed field label. Preserve identifier punctuation and
+leading zeroes.
+
+```json
+{
+  "v": 1,
+  "questions": [{
+    "ask": "Which receipt has the most packages, and what fee applied on its dispatch date?",
+    "compare": {"op": "max", "in": {"paths": ["kuitit"]}, "field": "Kolleja", "unit": "kolli"},
+    "join": {"left": "Sinetti", "in": {"paths": ["paivakirjat"]}, "right": "Sinetti"},
+    "asOf": {"field": "@date"},
+    "editions": [
+      {"in": {"paths": ["kiertokirjeet"]}, "start": "Voimaan", "match": "Kosteuskortti"},
+      {"in": {"paths": ["liitteet"]}, "start": "Voimassa alkaen",
+       "charge": {"row": "Luokka", "rate": "EUR / kolli", "cap": "Enintään EUR / sinetti",
+                  "currency": "EUR", "group": "Sinetti"}}
+    ]
+  }]
+}
+```
+
+Here the quantity and unit come from the comparison. For a lookup, or to
+override that quantity, supply both `charge.quantity` (field label) and
+`charge.unit`. Each calculation needs a row category, unit rate, group cap,
+currency and grouping field. Use the original governing paragraph to interpret
+conditional arithmetic and the source visual to verify OCR operands.
+
+`Q1 complete` identifies a determinate finite operation. `evidence` supplies
+passages or conditional arithmetic for interpretation. `ambiguous` exposes
+competing values and sources. `partial unknown_path` calls for a corrected
+scope. For `partial output_cap`, read the indicated reference or rerun the
+question alone. `partial obsolete_ref` needs fresh discovery. An unreadable
+operand requires its visual. `no_evidence` records an exhaustive miss and
+requires separate documentation before claiming a product gap. A well-formed
+request may exit zero with partial answers. Inspect every question line.
+
+The shared output budget defaults to 1,600 tokens per question up to 6,000
+and 20,000 UTF-8 bytes. `--budget` accepts at least 256 tokens. `--metrics`
+reports per-question diagnostics on stderr. V1 accepts `--path`, `--exclude`,
+`--verify` and `--mode lexical|auto|hybrid`. Literal record matching and
+comparisons use the eligible record set in all three modes.

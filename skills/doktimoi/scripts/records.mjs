@@ -1,0 +1,289 @@
+// Record values keep their original spelling. Only field names and prose matching are folded.
+export const folded = value => String(value).normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+const aliases = label => [].concat(label).map(folded);
+function fieldsFor(record, label) {
+  const names = aliases(label);
+  return record.fields.flatMap(field => {
+    if (names.includes(folded(field.label)) || field.path && names.includes(folded(field.path))) return [field];
+    if (!field.segment) return [];
+    // The original segment supplies a value for a caller-specified multiword label.
+    return names.flatMap(name => {
+      const terms = field.segment.match(/\S+/gu) ?? [];
+      const n = name.split(' ').length;
+      if (terms.length <= n || folded(terms.slice(0, n).join(' ')) !== name) return [];
+      const boundary = [...field.segment.matchAll(/\S+/gu)][n].index;
+      return [{ ...field, label: field.segment.slice(0, boundary).trim(), value: field.segment.slice(boundary) }];
+    });
+  });
+}
+const distinct = values => [...new Set(values)];
+const rank = { complete: 0, no_evidence: 0, evidence: 1, ambiguous: 2, partial: 3 };
+
+function issue(answer, status, reason, continuation) {
+  if (rank[status] < rank[answer.status]) return;
+  if (rank[status] > rank[answer.status] || !answer.reason) {
+    answer.reason = reason;
+    answer.continuation = continuation;
+  }
+  answer.status = status;
+}
+
+function decimal(text) {
+  const match = /^(\d+)(?:([.,])(\d+))?$/.exec(String(text ?? '').trim());
+  if (!match || (match[3]?.length === 3 && match[1] !== '0' && match[1].length <= 3)) return;
+  const digits = match[3] ?? '';
+  return { n: BigInt(match[1] + digits), scale: digits.length };
+}
+const scaled = (a, scale) => a.n * 10n ** BigInt(scale - a.scale);
+function compare(a, b) {
+  const scale = Math.max(a.scale, b.scale);
+  const diff = scaled(a, scale) - scaled(b, scale);
+  return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+}
+function display({ n, scale }) {
+  const s = String(n).padStart(scale + 1, '0');
+  return scale ? (s.slice(0, -scale) + '.' + s.slice(-scale)).replace(/0+$/, '').replace(/\.$/, '') : s;
+}
+const today = value => /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+const at = record => record.source + ':' + (record.line ?? record.location.replace(/^lines:/, ''));
+const literal = (text, value) => {
+  const pattern = folded(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(?<![\\p{L}\\p{N}_])' + pattern + '(?![\\p{L}\\p{N}_])', 'u').test(folded(text));
+};
+
+export async function recordQuestion(q, ctx) {
+  const answer = { status: 'complete', evidence: [], metrics: { examined: 0, matched: 0 } };
+  const cited = new Set();
+  const add = item => {
+    const key = item.ref + '\0' + item.text;
+    if (!cited.has(key)) { cited.add(key); answer.evidence.push(item); }
+  };
+  const cite = async record => {
+    add(await ctx.recordEvidence(record));
+    for (const location of distinct(record.fields.flatMap(f => [f.headerLocation, f.groupHeaderLocation]).filter(Boolean))) {
+      add(await ctx.recordEvidence({ source: record.source, location, fields: [] }));
+    }
+  };
+  const fail = (reason, ref, status = 'partial') => issue(answer, status, reason, ref ? 'read ' + ref : 'narrow the source selector');
+  const getField = async (records, label) => {
+    const found = records.flatMap(record => fieldsFor(record, label).map(field => ({ record, field })));
+    if (!found.length || found.some(x => x.field.value == null || x.field.value === '')) {
+      fail('missing_field ' + [].concat(label).join('|'), records[0] && at(records[0]));
+      return;
+    }
+    if (distinct(found.map(x => x.field.value)).length !== 1 || records.some(r => fieldsFor(r, label).length > 1)) {
+      for (const x of found) await cite(x.record);
+      fail('ambiguous_field ' + found.map(x => x.field.label).join('|'), at(found[0].record), 'ambiguous');
+      return;
+    }
+    for (const x of found) await cite(x.record);
+    if (found.some(x => x.record.ocr || x.field.ocr)) issue(answer, 'evidence', 'OCR operands', 'inspect ' + at(found[0].record));
+    return found[0].field;
+  };
+
+  async function scan(operation, joinValue) {
+    const winners = [];
+    const shapes = new Map();
+    const boundShapes = new Set();
+    let best, seen = 0, bound = 0;
+    const comparison = !!operation.op;
+    const label = operation.field ?? operation.right;
+    const sources = ctx.sources(operation.in);
+    const needle = comparison ? null : (joinValue ?? operation.value).trim();
+    const locations = comparison ? null : ctx.exactCandidates(needle, operation.in);
+    const units = new Set();
+    for (const source of sources) {
+      const records = (await ctx.records(source)).filter(r => r.kind !== 'header');
+      if (!records.length) {
+        const visual = (await ctx.passages(source)).find(item => item.visual);
+        if (visual) add(visual);
+        fail((visual ? 'needs_visual ' : 'unknown_layout ') + source, visual?.ref ?? source);
+        continue;
+      }
+      for (const record of records) {
+        seen++;
+        const shape = record.fields.filter(f => !aliases(label).includes(folded(f.label))).map(f => folded(f.label)).sort().join('|');
+        const matches = fieldsFor(record, label);
+        if (!matches.length) {
+          // Optional keys in a parsed ledger can be absent on ordinary rows.
+          if (comparison || !record.fields.length) {
+            fail(record.ocr ? 'needs_visual ' + source : 'missing_field ' + [].concat(label).join('|'), at(record));
+          }
+          if (!shapes.has(shape)) { shapes.set(shape, record); if (comparison) await cite(record); }
+          continue;
+        }
+        bound++; boundShapes.add(shape);
+        if (matches.length !== 1) {
+          await cite(record);
+          fail('ambiguous_field ' + matches.map(f => f.label).join('|'), at(record), 'ambiguous');
+          continue;
+        }
+        const field = matches[0];
+        if (field.value == null || field.value === '') {
+          await cite(record);
+          fail(record.ocr ? 'needs_visual ' + source : 'missing_operand ' + field.label, at(record));
+          continue;
+        }
+        if (!comparison) {
+          // Exact candidates locate the printed value on a line. Converted forms can also
+          // encode their value (e.g. multiline JSON), so verify those directly in their record.
+          if (String(field.value).trim() === needle) {
+            if (record.line && !locations.has(at(record))) throw new Error('Record disagrees with indexed evidence: ' + at(record));
+            winners.push(record);
+            if (record.ocr || field.ocr) issue(answer, 'evidence', 'OCR operands', 'inspect ' + at(record));
+          }
+          continue;
+        }
+        await cite(record);
+        const parts = /^(\d+(?:[.,]\d+)?)\s+([^\d\s].*)$/u.exec(field.value);
+        const unit = field.unit ?? parts?.[2] ?? operation.unit;
+        units.add(folded(unit ?? ''));
+        if (units.size > 1 || unit && operation.unit && folded(unit) !== folded(operation.unit)) {
+          fail('mixed_units ' + [...units].join('|'), at(record), 'ambiguous'); continue;
+        }
+        const val = decimal(field.numeric ?? parts?.[1] ?? field.value);
+        if (!val) { fail(record.ocr ? 'needs_visual ' + source : 'invalid_quantity ' + field.value, at(record)); continue; }
+        if (record.ocr || field.ocr) issue(answer, 'evidence', 'OCR operands', 'inspect ' + (record.visual ?? at(record)));
+        const order = best ? compare(val, best) : 0;
+        if (best && order && (operation.op === 'max' ? order < 0 : order > 0)) continue;
+        if (order) winners.length = 0;
+        winners.push(record);
+        best = val;
+      }
+    }
+    if (!bound && seen && !comparison) {
+      for (const record of shapes.values()) await cite(record);
+      fail('unknown_field ' + [].concat(label).join('|'), answer.evidence[0]?.ref);
+    } else if (!comparison) {
+      for (const [shape, record] of shapes) {
+        if (boundShapes.has(shape)) continue;
+        await cite(record);
+        fail('unknown_layout ' + record.source, at(record));
+      }
+    }
+    if (!joinValue) {
+      answer.metrics.examined = seen;
+      answer.metrics.matched = winners.length;
+      answer.value = comparison
+        ? (best ? (['partial','ambiguous'].includes(answer.status) ? 'observed ' : '') + operation.op + ' ' + display(best) + (operation.unit ? ' ' + operation.unit : '') + ' ' : '') + '(' + winners.length + '/' + seen + ')' + (winners.length ? ' ' + winners.map(at).join(', ') : '')
+        : winners.length + '/' + seen;
+    }
+    return winners;
+  }
+
+  async function editions(records, date) {
+    const selected = [];
+    const clauses = [];
+    for (const family of q.editions) {
+      const candidates = [];
+      for (const source of ctx.sources(family.in)) {
+        const entries = await ctx.records(source);
+        const ranges = [];
+        for (const label of [family.start, ...(family.end ? [family.end] : [])]) {
+          const found = entries.flatMap(record => fieldsFor(record, label).map(f => ({ record, value: f.value })));
+          const dates = distinct(found.map(x => x.value));
+          if (dates.length !== 1 || !today(dates[0])) {
+            for (const x of found) await cite(x.record);
+            fail('uncertain_edition ' + source, source, dates.length > 1 ? 'ambiguous' : 'partial');
+            break;
+          }
+          ranges.push(found[0]);
+        }
+        if (ranges.length !== (family.end ? 2 : 1)) continue;
+        const [start, end] = ranges;
+        if (end && end.value < start.value) {
+          await cite(start.record);
+          await cite(end.record);
+          fail('invalid_edition_range ' + source, source);
+          continue;
+        }
+        if (start.value <= date && (!end || date <= end.value)) candidates.push({ source, start, end });
+      }
+      const latest = candidates.map(c => c.start.value).sort().at(-1);
+      const current = candidates.filter(c => c.end || c.start.value === latest);
+      if (!current.length) { fail('no_applicable_edition ' + date, family.in.paths?.[0]); continue; }
+      for (const c of current) { await cite(c.start.record); if (c.end) await cite(c.end.record); }
+      if (current.length > 1) {
+        fail('overlapping_editions ' + current.map(c => c.source).join('|'), current[0].source, 'ambiguous');
+        continue;
+      }
+      const { source } = current[0];
+      selected.push(source);
+      if (family.match) {
+        const term = await getField(records, family.match);
+        if (!term) continue;
+        const hits = (await ctx.passages(source)).flatMap(ctx.paragraphs).filter(e => literal(e.text, term.value));
+        if (!hits.length) { fail('missing_rule ' + term.value, source); continue; }
+        hits.forEach(add);
+        clauses.push(...hits);
+        issue(answer, hits.length > 1 ? 'ambiguous' : 'evidence', hits.length > 1 ? 'competing_rules' : 'conditional_rule', 'read ' + hits[0].ref);
+      }
+      if (family.charge) {
+        if (answer.status === 'ambiguous' || answer.status === 'partial') continue;
+        const c = family.charge;
+        const operands = await getField(records, c.quantity ?? q.compare.field);
+        const group = await getField(records, c.group);
+        if (!operands || !group) continue;
+        const quantity = decimal(operands.numeric ?? operands.value);
+        const unit = c.unit ?? q.compare?.unit ?? operands.unit;
+        if (!quantity || !unit || operands.unit && folded(operands.unit) !== folded(unit)) {
+          fail('invalid_quantity_or_unit', source); continue;
+        }
+        const categories = records.flatMap(r => fieldsFor(r, c.row)).map(f => f.value);
+        const rows = (await ctx.records(source)).filter(r => fieldsFor(r, c.row).length);
+        const applicable = rows.filter(r => fieldsFor(r, c.row).some(f => categories.length
+          ? categories.includes(f.value) : clauses.some(e => literal(e.text, f.value))));
+        if (!applicable.length) { fail('unbound_category ' + rows.flatMap(r => fieldsFor(r, c.row).map(f => f.value)).join('|'), source); continue; }
+        if (applicable.length > 1) fail('competing_tariffs', source, 'ambiguous');
+        for (const row of applicable) {
+          await cite(row);
+          const rateField = await getField([row], c.rate), capField = await getField([row], c.cap);
+          if (!rateField || !capField) continue;
+          const rate = decimal(rateField.numeric ?? rateField.value), cap = decimal(capField.numeric ?? capField.value);
+          if (!rate || !cap) { fail('invalid_tariff_operand', at(row)); continue; }
+          if (!literal(rateField.unit ?? rateField.label, c.currency) || !literal(rateField.unit ?? rateField.label, unit)
+              || !literal(capField.unit ?? capField.label, c.currency) || ![].concat(c.group).some(label => literal(capField.unit ?? capField.label, label))) {
+            fail('tariff_unit_or_group_mismatch', at(row), 'ambiguous'); continue;
+          }
+          const product = { n: quantity.n * rate.n, scale: quantity.scale + rate.scale };
+          const total = compare(product, cap) < 0 ? product : cap;
+          const category = fieldsFor(row, c.row).map(f => f.value).join('|');
+          answer.value += (categories.length ? ' ' : ' if ' + category + ': ') + 'min(' + display(quantity) + ' × ' + c.currency + ' ' + display(rate) + ', ' + c.currency + ' ' + display(cap) + ') = ' + c.currency + ' ' + display(total);
+          if (!categories.length) issue(answer, 'evidence', 'conditional_calculation', 'read ' + at(row));
+        }
+      }
+    }
+    return selected;
+  }
+
+  if (!q.lookup && !q.compare) {
+    answer.selected = await editions([], q.asOf);
+    return answer;
+  }
+  const winners = await scan(q.compare ?? q.lookup);
+  if (!winners.length && answer.status === 'complete') answer.status = 'no_evidence';
+  for (const winner of winners) await cite(winner);
+  if (q.lookup && winners.length > 1) fail('multiple_records', at(winners[0]), 'ambiguous');
+  if (answer.status === 'partial' || answer.status === 'ambiguous') return answer;
+  if (winners.length) answer.intermediates = [{ value: answer.value, evidence: [...answer.evidence] }];
+  for (const winner of winners) {
+    const records = [winner];
+    if (q.join) {
+      const key = await getField(records, q.join.left);
+      if (!key) continue;
+      const joined = await scan(q.join, key.value);
+      for (const r of joined) await cite(r);
+      if (joined.length !== 1) {
+        fail(joined.length ? 'duplicate_join ' + key.value : 'missing_join ' + key.value, at(winner), joined.length ? 'ambiguous' : 'partial');
+        continue;
+      }
+      records.push(joined[0]);
+    }
+    if (q.editions) {
+      const date = typeof q.asOf === 'string' ? q.asOf : (await getField(records, q.asOf.field))?.value;
+      if (date && today(date)) await editions(records, date);
+      else fail('missing_date', at(winner));
+    }
+  }
+  return answer;
+}

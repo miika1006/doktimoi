@@ -1,0 +1,137 @@
+// This module also runs in the synchronous permission hook. Keep it dependency-free.
+const formats = new Set('md markdown txt text rst adoc asciidoc docx xlsx doc xls pdf png jpg jpeg webp drawio drawio.xml svg mmd csv tsv yaml yml json pptx html htm'.split(' '));
+const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];
+
+function requireValue(valid, message) {
+  if (!valid) throw new Error(message);
+}
+
+function object(value, keys, where) {
+  requireValue(value && typeof value === 'object' && !Array.isArray(value), `Expected object at ${where}`);
+  for (const key of Object.keys(value)) requireValue(keys.includes(key), `Unknown ${where} key "${key}"`);
+}
+
+function literal(value, name) {
+  requireValue(typeof value === 'string' && value.trim() && [...value].length <= 512 && !value.includes('\0'), `Invalid ${name}: expected 1–512 characters`);
+}
+
+function list(value, name, max, check, min = 1) {
+  requireValue(Array.isArray(value) && value.length >= min && value.length <= max, `Invalid ${name}: expected ${min}–${max} entries`);
+  for (const entry of value) check(entry, name);
+}
+
+function relative(value, name) {
+  literal(value, name);
+  requireValue(!/^[a-z]:/i.test(value) && !value.includes('\\') && value.split('/').every(part => part && part !== '.' && part !== '..'), `Invalid relative path in ${name}`);
+}
+
+function label(value, name) {
+  if (Array.isArray(value)) list(value, name, 4, literal);
+  else literal(value, name);
+}
+
+function selector(value) {
+  object(value, ['paths', 'formats'], 'selector');
+  requireValue('paths' in value || 'formats' in value, 'Selector needs paths or formats');
+  if ('paths' in value) list(value.paths, 'paths', 20, relative);
+  if ('formats' in value) list(value.formats, 'formats', 20, item => requireValue(formats.has(item), 'Unsupported selector format'));
+}
+
+function edition(value, question) {
+  object(value, ['in', 'start', 'end', 'match', 'charge'], 'edition');
+  selector(value.in);
+  label(value.start, 'start');
+  if ('end' in value) label(value.end, 'end');
+  if ('match' in value) label(value.match, 'match');
+  if ('charge' in value) {
+    const charge = value.charge;
+    object(charge, ['row', 'rate', 'cap', 'currency', 'group', 'quantity', 'unit'], 'charge');
+    for (const key of ['row', 'rate', 'cap', 'group']) label(charge[key], key);
+    literal(charge.currency, 'currency');
+    requireValue(question.lookup || question.compare, 'charge requires lookup or compare');
+    requireValue(('quantity' in charge) === ('unit' in charge), 'Supply charge.quantity and charge.unit together');
+    if ('quantity' in charge) {
+      label(charge.quantity, 'quantity');
+      literal(charge.unit, 'unit');
+    } else requireValue(question.compare, 'lookup charge requires quantity and unit');
+  }
+}
+
+function validateQuestion(q) {
+  object(q, ['ask', 'paths', 'exclude', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
+  literal(q.ask, 'ask');
+  for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, relative);
+  requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action');
+  if ('queries' in q) {
+    requireValue(!('refs' in q || 'lookup' in q || 'compare' in q), 'queries requires prose search');
+    list(q.queries, 'queries', 4, literal);
+  }
+  if ('refs' in q) {
+    list(q.refs, 'refs', 20, relative);
+    requireValue(!('editions' in q), 'refs cannot select editions');
+  }
+  for (const key of ['compare', 'lookup']) if (key in q) {
+    const op = q[key];
+    object(op, key === 'compare' ? ['in', 'field', 'op', 'unit'] : ['in', 'field', 'value'], key);
+    selector(op.in);
+    label(op.field, 'field');
+    if (key === 'compare') {
+      requireValue(['min', 'max'].includes(op.op), 'compare.op must be min or max');
+      if ('unit' in op) literal(op.unit, 'unit');
+    } else literal(op.value, 'lookup.value');
+  }
+  if ('join' in q) {
+    requireValue(q.compare || q.lookup, 'join requires a record action');
+    object(q.join, ['in', 'left', 'right'], 'join');
+    selector(q.join.in);
+    label(q.join.left, 'left');
+    label(q.join.right, 'right');
+  }
+  requireValue(('asOf' in q) === ('editions' in q), 'Supply asOf and editions together');
+  if ('asOf' in q) {
+    if (typeof q.asOf === 'string') {
+      const time = Date.parse(q.asOf);
+      requireValue(/^\d{4}-\d\d-\d\d$/.test(q.asOf) && Number.isFinite(time) && new Date(time).toISOString().startsWith(q.asOf), 'Invalid asOf date');
+    } else {
+      requireValue(q.compare || q.lookup, 'asOf.field requires a record action');
+      object(q.asOf, ['field'], 'asOf');
+      label(q.asOf.field, 'asOf.field');
+    }
+    list(q.editions, 'editions', 4, value => edition(value, q));
+  }
+}
+
+export function validateV1(request, options = {}) {
+  object(request, ['v', 'questions', 'fingerprints', 'known'], 'request');
+  requireValue(request.v === 1, 'Unsupported batch request version (expected v:1)');
+  requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
+  list(request.questions, 'questions', 20, validateQuestion);
+  if ('fingerprints' in request) requireValue(typeof request.fingerprints === 'boolean', 'fingerprints must be boolean');
+  if ('known' in request) list(request.known, 'known', 20, entry => {
+    object(entry, ['ref', 'sourceHash', 'conversionHash', 'excerptHash'], 'fingerprint');
+    relative(entry.ref, 'ref');
+    for (const key of ['sourceHash', 'conversionHash', 'excerptHash']) requireValue(typeof entry[key] === 'string' && /^[0-9a-f]{64}$/.test(entry[key]), `Invalid ${key}`);
+  }, 0);
+  for (const key of ['brief', 'limit', 'questions', 'next', 'query', 'from', 'lines']) {
+    requireValue(options[key] === undefined || (key === 'brief' && options.brief === false), `--${key === 'questions' ? 'next' : key} is incompatible with v1`);
+  }
+  requireValue(options.mode === undefined || ['lexical', 'auto', 'hybrid'].includes(options.mode), `--mode ${options.mode} is incompatible with v1`);
+  for (const key of ['paths', 'path', 'exclude']) if (options[key] !== undefined) list(options[key], key, 20, literal, 0);
+  if (options.budget !== undefined) requireValue(Number.isSafeInteger(Number(options.budget)) && Number(options.budget) >= 256, '--budget must be an integer >= 256');
+  return request;
+}
+
+export function parseBatch(input, options = {}) {
+  if (typeof input !== 'string') throw new Error('Expected a JSON batch payload');
+  if (input.trimStart().startsWith('{') && Buffer.byteLength(input) > 16384) throw new Error('v1 request exceeds 16 KiB');
+  const request = JSON.parse(input);
+  if (!Array.isArray(request)) return validateV1(request, options);
+  requireValue(request.length >= 1 && request.length <= 20, 'Batch requires 1–20 search requests');
+  for (const item of request) {
+    const unknown = Object.keys(item ?? {}).find(key => !legacyKeys.includes(key));
+    if (unknown) throw new Error(`Unknown batch request key "${unknown}"; use ${legacyKeys.join(', ')}`);
+    object(item, legacyKeys, 'batch request');
+    if ('strictPaths' in item) requireValue(typeof item.strictPaths === 'boolean', 'strictPaths must be boolean');
+  }
+  return request;
+}

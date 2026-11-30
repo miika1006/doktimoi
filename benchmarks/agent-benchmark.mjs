@@ -213,7 +213,7 @@ function canonicalAuditPath(file, paths) {
 
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const audit = { targetedReads: [], deniedAttempts: [], skillReads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
+  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
   const seen = new Set();
   const returnedPaths = new Set();
   const paths = workspace && /^[A-Za-z]:[\\/]/.test(workspace) ? path.win32 : path;
@@ -276,6 +276,20 @@ export function auditRun(raw, mode, competitor, workspace) {
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
       audit.doktimoiCommands++;
+      const statuses = [...output.matchAll(/^Q(\d+) (evidence|complete|partial|ambiguous|no_evidence)(?: ([^\n]*))?$/gm)];
+      // Stop at the evidence section: a retrieved document can itself contain Q-prefixed text.
+      const statusLines = output.split(/^E\d+ /m)[0];
+      const diagnostics = output.split('\n').filter(line => line.startsWith('{')).flatMap(line => {
+        try { const report = JSON.parse(line); return Array.isArray(report.questions) ? report.questions : []; }
+        catch { return []; }
+      });
+      for (const match of statuses.filter(match => match.index < statusLines.length)) {
+        const ordinal = 'Q' + match[1];
+        const detail = diagnostics.find(q => q.ordinal === ordinal);
+        audit.retrievalQuestions.push({ id: item.id, ordinal, status: match[2],
+          ...(detail && { mode: detail.actualMode ?? detail.mode, vectorUsed: detail.vectorUsed ?? detail.vector, fallback: detail.fallback }),
+          ...(match[2] === 'partial' && { reason: match[3]?.split(' ')[0] }) });
+      }
       if (/--mode(?:=|\s+)hybrid\b|["']mode["']\s*:\s*["']hybrid["']/.test(command.replace(/\\(["'])/g, '$1'))) {
         audit.hybridCommands++;
         if (item.exit_code === 0 && !/^(?:doktimoi:|\[Error:)|Embedding error:/m.test(output)) audit.successfulHybridCommands++;
@@ -289,8 +303,8 @@ export function auditRun(raw, mode, competitor, workspace) {
     if (['baseline', 'batched'].includes(mode) && (doktimoi || command.includes('.doktimoi'))) audit.violations.push({ id: item.id, command });
     const messages = output.match(/^(?:doktimoi:|\[Error:).*$/gm) ?? [];
     if (item.exit_code !== 0 || messages.length) audit.operationErrors.push({ id: item.id, exitCode: item.exit_code, messages });
-    if (/Output cap reached|\[Continue:/.test(output)) audit.cappedOutputs++;
-    audit.emptySearches += (output.match(/No matching evidence\./g) ?? []).length;
+    if (/Output cap reached|\[Continue:|^Q\d+ partial output_cap/m.test(output)) audit.cappedOutputs++;
+    audit.emptySearches += (output.match(/No matching evidence\.|^Q\d+ no_evidence\b/gm) ?? []).length;
     if (seen.has(command)) audit.repeatedCommands++;
     seen.add(command);
   }

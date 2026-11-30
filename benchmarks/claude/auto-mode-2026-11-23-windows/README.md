@@ -29,12 +29,18 @@ A first variant also padded short lexical results with semantic matches. It foun
 same passages (20/20 and 5/8) but returned 67,325 tokens on the Kubernetes queries, so it
 was dropped; its results are in git history (`fff6967`).
 
+The Finnish rows were rerun on 30 November 2026 with Doktimoi 0.15.0 on the same
+Windows 11 machine (Node 26.13.0, QMD on the CPU, no GPU backend). Every rank, returned
+passage and token count matched the 0.14.8 run; only the per-query search times differ.
+The three `finnish-*.json` files are from this rerun. A GitHub-hosted Windows runner did
+not finish the same embedding step within 350 minutes, so this check is run locally.
+
 ## Limits
 
 Twenty-eight fixed queries on two corpora; one more hit out of eight is a small
 difference. No agent benchmark has been run with auto mode, so its effect on rounds,
 tokens and answers is unmeasured. Embedding the Finnish archive (10,812 vectors) took
-19.8 minutes on this machine; re-embedding the 481 Kubernetes chunks changed by the
+19.8 minutes on this machine (19.2 minutes in the 0.15.0 rerun); re-embedding the 481 Kubernetes chunks changed by the
 0.14.8 chunking took 43 s.
 
 ```sh

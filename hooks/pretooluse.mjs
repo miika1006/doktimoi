@@ -11,15 +11,16 @@
  * files. Everything else passes through untouched.
  */
 import fs from 'node:fs';
+import { parseBatch } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedRoot, insideIndexData, isDirectory, isFile, resolvePath, runHook } from './common.mjs';
 
 export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
-    const reminder = input.cwd && remind(indexedRoot(resolvePath(input.cwd)), pluginRoot, 'folder-wide searches');
-    if (!reminder) return null;
-    const context = missingDependencies(pluginRoot) + reminder.hookSpecificOutput.additionalContext;
+    const root = input.cwd && indexedRoot(resolvePath(input.cwd));
+    if (!root) return null;
+    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Use the doktimoi skill for cited content lookups. Start each session or subagent without saved evidence fingerprints.`;
     return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
   }
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
@@ -55,10 +56,8 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (options.values.requests !== undefined) {
     if (command !== 'batch') return null;
     try {
-      const requests = JSON.parse(options.values.requests);
-      if (!Array.isArray(requests) || !requests.length || requests.length > 20 || requests.some(request =>
-        !request || typeof request !== 'object' || !Array.isArray(request.queries) ||
-        Object.keys(request).some(key => !['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify'].includes(key)) ||
+      const requests = parseBatch(options.values.requests, options.values);
+      if (Array.isArray(requests) && requests.some(request => !Array.isArray(request.queries) ||
         !['lexical', 'auto', 'hybrid', 'exact'].includes(request.mode ?? 'lexical'))) return null;
     } catch { return null; }
   } else if (command === 'batch') return null;

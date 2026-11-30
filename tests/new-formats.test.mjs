@@ -70,7 +70,8 @@ test('CSV keeps quotes inside unquoted fields and build errors name the failing 
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
   await fs.mkdir(path.join(root, 'runs'));
   await fs.writeFile(path.join(root, 'runs', 'broken.csv'), 'ID,Note\n1,"unterminated');
-  await assert.rejects(project.search(['unterminated']), /^Error: runs\/broken\.csv: /);
+  assert.match((await project.search(['unterminated'])).payload.note, /failed runs\/broken\.csv/);
+  await assert.rejects(project.sync({ verify: true, explicit: true }), /^Error: runs\/broken\.csv: /);
 });
 
 test('CSV reads and exact hits keep physical source ranges after multiline records', async t => {
@@ -316,5 +317,38 @@ test('PowerPoint hidden state covers XML booleans and image evidence', async () 
     zip.file(part, (await zip.file(part).async('string')).replace('<p:sld ', `<p:sld show="${value}" `));
     const result = await convert('policy.pptx', await zip.generateAsync({ type: 'nodebuffer' }), mockOcr);
     assert.ok(result.chunks.filter(c => c.location.startsWith('slide:1:')).every(c => c.heading.includes('(hidden)')));
+  }
+});
+
+test('record locators preserve field boundaries, one standalone date, distinct forms and nested scalar paths', async () => {
+  const ledger = await convert('ledger.txt', Buffer.from('008. 2026-01-02 | Package count 14 | Seal 001-04\n009. 2026-01-03 | Previous: 2025-12-30 | Seal 002-04'));
+  assert.deepEqual(ledger.records.map(r => r.line), [1, 2]);
+  assert.equal(ledger.records[0].fields.find(f => f.label === '@date').value, '2026-01-02');
+  assert.equal(ledger.records[1].fields.find(f => f.label === '@date'), undefined);
+  assert.equal(ledger.records[0].fields.find(f => f.label === 'Package').segment, 'Package count 14');
+  const form = await convert('forms.txt', Buffer.from('ID: 0001\nCount: 4\n\nID: 0002\nCount: 9'));
+  assert.equal(form.records.length, 2);
+  assert.equal(form.records[0].fields[0].value, '0001');
+  const nested = await convert('data.json', Buffer.from('{"items":[{"code":"0007","note":"do not release"}]}'));
+  const field = nested.records[0].fields[0];
+  const typed = await convert('ids.yaml', Buffer.from('ID: 0007\nLong: 123456789123456789\nAmount: 4.10'));
+  assert.deepEqual(typed.records[0].fields.map(f => f.value), ['0007', '123456789123456789', '4.10']);
+  assert.equal(field.path, '/items/0/code');
+  assert.equal(nested.chunks[0].text.slice(...field.span), '"0007"');
+  const csv = await convert('table.csv', Buffer.from('ID,Value\n001,"two\nlines"'));
+  assert.equal(csv.records[0].fields[1].value, 'two\nlines');
+  assert.equal(csv.records[0].location, 'csv-lines:1-3');
+});
+
+test('unexpanded source includes name the missing evidence and fail a strict build', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-static-include-'));
+  const project = await openProject(root);
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  for (const [file, directive] of [['guide.rst', '.. include:: absent.rst'], ['extra.adoc', 'include::absent.adoc[]']]) {
+    await fs.writeFile(path.join(root, file), 'This clause depends on the following.\n' + directive);
+    const result = await project.read(file);
+    assert.match(result.warning, /Unextracted include: absent/);
+    assert.ok(result.text.includes(directive));
+    await assert.rejects(project.sync({ verify: true, strict: true, paths: [file] }), /unextracted/);
   }
 });

@@ -166,6 +166,20 @@ questions in one call, and `--mode exact` lists every matching line. `read` expa
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
 use cached values, so check critical facts in the linked source.
 
+Version 0.15.0 adds an optional v1 request for strict scopes, shared citations,
+record comparisons, joins and date-effective rules. For example:
+
+```sh
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"What is the approval limit?","queries":["approval limit"]}]}'
+```
+
+Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
+`no_evidence` and lists its supporting excerpts. A partial result names the
+next read or missing input. Repair skipped/failed sources and rebuild before
+relying on a finite comparison. Existing skill routing remains available.
+Whole-task token savings for v1 have not been measured.
+[Contract and worked comparison](skills/doktimoi/references/retrieve.md)
+
 [Setup and CLI](skills/doktimoi/references/index.md) ·
 [Search workflow](skills/doktimoi/SKILL.md) ·
 [Benchmarks](benchmarks/README.md) ·

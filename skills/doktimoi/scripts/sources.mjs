@@ -2,12 +2,23 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import ignore from 'ignore';
+import { textRecords, tableRecords } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { NO_TEXT, createExtraction, ifMissing, legacyOffice, utf8 } from './extraction.mjs';
 
 const textFormats = new Set(['.md', '.markdown', '.txt', '.text', '.rst', '.adoc', '.asciidoc']);
 export const supported = new Set([...textFormats, '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
+
+// Only recognized parser diagnostics are source-local. Runtime, dependency, storage
+// and OCR setup errors must continue to abort the update.
+export function documentError(source, error) {
+  if (error.code === 'InvalidArg' && /image (?:type|format)|decode.*image/i.test(error.message)) return true;
+  if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
+      ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
+  if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
+  return /^(?:Invalid (?:structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+}
 
 export async function safePath(root, relative) {
   if (!relative || /^[a-z]:/i.test(relative) || relative.includes('\\') || relative.split('/').some(p => !p || p === '.' || p === '..')) {
@@ -121,17 +132,37 @@ export function chunkMarkdown(text, source, locationKind = 'lines') {
 const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
 
 const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
-  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual })));
+  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions })));
 
 export async function convert(source, buffer, extraction) {
   if (!extraction) {
     const context = createExtraction();
     try { return await convert(source, buffer, context); } finally { await context.close(); }
   }
+  const result = await convertFile(source, buffer, extraction);
+  const records = result.records ?? result.chunks.flatMap(textRecords);
+  for (const record of records) for (const field of record.fields) {
+    if (field.value == null) continue;
+    const quantity = /^(\d+(?:[.,]\d+)?)\s+([\p{L}][\p{L}\d/%.-]{0,19})$/u.exec(field.value);
+    if (quantity) { field.numeric = quantity[1]; field.unit = quantity[2]; }
+    else if (/^\d+(?:[.,]\d+)?$/.test(field.value)) {
+      const unit = /\(([\p{L}][\p{L}\d/%.-]{0,19})\)$/u.exec(field.label)?.[1];
+      if (unit) field.unit = unit;
+    }
+  }
+  if (records.length) result.records = records;
+  return result;
+}
+
+async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
   if (textFormats.has(extension)) {
-    return { chunks: chunkMarkdown(utf8(buffer), source), warnings: ['.rst', '.adoc', '.asciidoc'].includes(extension)
-      ? ['RST/AsciiDoc: indexed as source text; includes, substitutions and directives are not evaluated.'] : [] };
+    const text = utf8(buffer);
+    const staticMarkup = ['.rst', '.adoc', '.asciidoc'].includes(extension);
+    const include = staticMarkup && /^(?:[ \t]*\.\.\s+include::\s*|include::)([^\r\n[]+)/m.exec(text);
+    const warnings = staticMarkup ? ['RST/AsciiDoc: indexed as source text; includes, substitutions and directives are not evaluated.'] : [];
+    if (include) warnings.push(`Unextracted include: ${include[1].trim().slice(0, 160)}`);
+    return { chunks: chunkMarkdown(text, source), warnings, ...(include && { unextracted: true }) };
   }
   if (extension === '.html' || extension === '.htm') {
     const result = (await import('./html.mjs')).html(buffer);
@@ -152,7 +183,7 @@ export async function convert(source, buffer, extraction) {
   if (['.png', '.jpg', '.jpeg', '.webp'].includes(extension)) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
-      heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual }]),
+      heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions }]),
       warnings: [result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
   }
   if (extension === '.docx' || extension === '.doc') {
@@ -183,8 +214,9 @@ export async function convert(source, buffer, extraction) {
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     const text = converter.turndown(result.value);
     return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.map(image => ({ text: image.text || NO_TEXT,
-      location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual })))],
+      location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions })))],
       warnings: ['Word: layout and tracked changes are not fully represented.',
+        ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.length ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
         ...result.messages.map(m => m.message)] };
   }
@@ -193,8 +225,11 @@ export async function convert(source, buffer, extraction) {
     if (extension === '.xls' && !buffer.subarray(0, 8).equals(Buffer.from('d0cf11e0a1b11ae1', 'hex')) &&
       !(buffer[0] === 9 && [0, 2, 4, 8].includes(buffer[1]))) throw new Error('Invalid XLS workbook');
     const XLSX = await import('xlsx');
-    const workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, cellNF: true, cellDates: true, bookVBA: false });
-    const chunks = [];
+    const workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, bookVBA: false });
+    const { spreadsheetImages, legacyHasDrawings } = await import('./office.mjs');
+    const drawings = extension === '.xlsx' || legacyHasDrawings(buffer, XLSX);
+    const images = drawings ? await spreadsheetImages(extension === '.xls' ? await legacyOffice(buffer, '.xls') : buffer, extraction) : { segments: [], warnings: [] };
+    const chunks = [], records = [];
     for (const name of workbook.SheetNames) {
       const sheet = workbook.Sheets[name];
       const rows = new Map();
@@ -202,33 +237,41 @@ export async function convert(source, buffer, extraction) {
       for (const address of Object.keys(sheet).filter(k => /^[A-Z]+[1-9]\d*$/.test(k))) {
         const cell = sheet[address];
         const row = XLSX.utils.decode_cell(address).r + 1;
-        const value = cell.f ? `formula=${cell.f}; cached=${JSON.stringify(cell.v ?? null)}` : cell.v;
+        const missingCache = images.missingCaches?.get(name)?.has(address);
+        const raw = missingCache ? null : cell.v ?? null;
+        const display = raw == null ? null : cell.w ?? String(raw);
+        const value = cell.f ? `formula=${cell.f}; cached=${JSON.stringify(raw)}` : cell.v;
         if (value === undefined) continue;
         const cells = rows.get(row) ?? [];
-        cells.push(`${address}=${JSON.stringify(value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}`);
+        cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
+          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
         rows.set(row, cells);
       }
       const entries = [...rows].sort(([a], [b]) => a - b);
-      const header = entries[0]?.[1].join(' | ') ?? '';
+      for (const [, cells] of entries) cells.sort((a, b) => a.column - b.column);
+      const renderCells = cells => cells.map(cell => cell.text).join(' | ');
+      const header = entries[0] ? renderCells(entries[0][1]) : '';
+      const sheetRows = [];
       let group = [], length = 0;
       const flush = () => {
         if (!group.length) return;
         chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
           text: `${group[0][0] === entries[0][0] ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
+        for (const [row] of group) sheetRows.push({ row, location: chunks.at(-1).location, cells: rows.get(row).map(({ text, ...cell }) => cell) });
         group = []; length = 0;
       };
       for (const [row, cells] of entries) {
-        const line = cells.join(' | ');
+        const line = renderCells(cells);
         if (length + line.length > 2000) flush();
         group.push([row, line]); length += line.length;
       }
       flush();
+      records.push(...tableRecords(name, sheetRows, sheet['!merges']));
     }
-    const { spreadsheetImages, legacyHasDrawings } = await import('./office.mjs');
-    const drawings = extension === '.xlsx' || legacyHasDrawings(buffer, XLSX);
-    const images = drawings ? await spreadsheetImages(extension === '.xls' ? await legacyOffice(buffer, '.xls') : buffer, extraction) : { segments: [], warnings: [] };
-    chunks.push(...segmentChunks(source, images.segments));
-    return { chunks, warnings: ['Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.', ...images.warnings] };
+    const scans = segmentChunks(source, images.segments);
+    chunks.push(...scans);
+    records.push(...scans.flatMap(textRecords));
+    return { chunks, records, warnings: ['Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.', ...images.warnings] };
   }
   throw new Error(`Unsupported source format: ${extension}`);
 }

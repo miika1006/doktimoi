@@ -1,0 +1,132 @@
+import { createHash } from 'node:crypto';
+
+const digest = value => createHash('sha256').update(value).digest('hex');
+const display = value => typeof value === 'string' ? value : JSON.stringify(value);
+
+export function renderRetrieval({ questions, evidence }) {
+  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value),
+    ...q.evidence, q.continuation].filter(Boolean).join(' '));
+  for (const item of evidence) {
+    lines.push('', `${item.id} ${item.ref}${item.change ? ' [' + item.change + ']' : ''}`);
+    if (item.known) lines.push('[unchanged]');
+    else {
+      if (item.context?.length) lines.push(display(item.context));
+      lines.push(item.text);
+      for (const warning of item.warnings ?? []) lines.push(`[Extraction: ${warning.replace(/^Extraction:\s*/i, "")}]`);
+      if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
+    }
+    if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
+  }
+  return lines.join('\n');
+}
+
+/** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
+export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {} }) {
+  budget = Math.min(6000, budget ?? 1600 * request.questions.length);
+  const known = request.known ?? [];
+  const unique = new Map();
+  const items = new Map();
+  const checkpoints = [];
+  const queues = rawQuestions.map((q, i) => {
+    const ids = [];
+    const groups = new Map();
+    const idsByItem = new Map();
+    for (const raw of q.evidence ?? []) {
+      const { ref, text, context = [], warnings = [], visual, sourceHash } = raw;
+      const conversionHash = raw.conversionHash ?? digest(conversionSignature);
+      const excerptHash = digest(JSON.stringify([ref, text, context, warnings, raw.visualHash ?? visual?.hash ?? (visual ? digest(JSON.stringify(visual)) : null)]));
+      const key = [sourceHash, conversionHash, excerptHash].join('/');
+      let id = unique.get(key);
+      if (!id) {
+        id = `E${unique.size + 1}`;
+        unique.set(key, id);
+        const previous = known.filter(entry => entry.ref === ref);
+        const same = previous.some(entry => entry.sourceHash === sourceHash && entry.conversionHash === conversionHash && entry.excerptHash === excerptHash);
+        const item = { id, ref, ...(same ? { known: true } : { text, context, warnings, visual }) };
+        if (request.fingerprints) item.fingerprint = { ref, sourceHash, conversionHash, excerptHash };
+        if (previous.length && !same) {
+          const version = previous.filter(entry => entry.sourceHash === sourceHash);
+          item.change = !version.length ? 'source_changed' : version.some(entry => entry.conversionHash === conversionHash) ? 'excerpt_changed' : 'reconverted';
+        }
+        items.set(id, item);
+      }
+      if (!ids.includes(id)) ids.push(id);
+      idsByItem.set(raw, id);
+      const group = raw.proofGroup ?? id;
+      if (!groups.has(group)) groups.set(group, []);
+      if (!groups.get(group).includes(id)) groups.get(group).push(id);
+    }
+    const question = request.questions[i];
+    // Every reported intermediate value needs its own complete cited operands.
+    const stages = (q.intermediates ?? []).map(stage => ({
+      value: stage.value, ids: stage.evidence.map(item => idsByItem.get(item)),
+    })).filter(stage => stage.ids.length && stage.ids.every(Boolean));
+    checkpoints.push(stages);
+    if (!(question.compare || question.lookup || question.editions)) return [...groups.values()];
+    const assigned = new Set(), queue = [];
+    for (const stage of [...stages, { ids }]) {
+      const added = [...new Set(stage.ids.filter(id => !assigned.has(id)))];
+      if (added.length) queue.push(added);
+      for (const id of added) assigned.add(id);
+    }
+    return queue;
+  });
+  const questions = rawQuestions.map((_, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
+  const result = { questions, evidence: [], metrics };
+  const fits = () => {
+    const text = renderRetrieval(result);
+    return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;
+  };
+  const completed = (i, evidence) => {
+    const { status, reason, value, continuation } = rawQuestions[i];
+    return { ordinal: `Q${i + 1}`, status, evidence,
+      ...(reason && { reason }), ...(value !== undefined && { value }), ...(continuation && { continuation }) };
+  };
+  const printed = new Set();
+  const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
+  const tokenShare = Math.floor(budget / questions.length);
+  const byteShare = Math.floor(20000 / questions.length);
+  // Give every question its own share before lending unused space to longer answers.
+  for (const shared of [false, true]) {
+    const rounds = Math.max(1, ...queues.map(q => q.length));
+    for (let round = 0; round < rounds; round++) {
+      for (const [i, queue] of queues.entries()) {
+        if (!pending[i].has(round)) continue;
+        const group = queue[round] ?? [];
+        const previous = questions[i];
+        const newIds = group.filter(id => !printed.has(id));
+        const ids = [...new Set([...previous.evidence, ...group])];
+        const next = pending[i].size > 1 ? { ...previous, evidence: ids } : completed(i, ids);
+        if (pending[i].size > 1) {
+          const stage = checkpoints[i].findLast(stage => stage.ids.every(id => ids.includes(id)));
+          if (stage) next.value = stage.value;
+        }
+        if (!shared && questions.length > 1) {
+          const own = renderRetrieval({ questions: [next], evidence: ids.map(id => items.get(id)) });
+          if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) continue;
+        }
+        questions[i] = next;
+        result.evidence.push(...newIds.map(id => items.get(id)));
+        if (fits()) {
+          for (const id of newIds) printed.add(id);
+          pending[i].delete(round);
+        } else {
+          questions[i] = previous;
+          if (newIds.length) result.evidence.splice(-newIds.length);
+        }
+      }
+    }
+  }
+  for (const [i, left] of pending.entries()) {
+    if (!left.size) continue;
+    const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
+    if (first) {
+      const continuation = questions[i].continuation;
+      questions[i].continuation = `read ${items.get(first).ref}`;
+      if (!fits()) questions[i].continuation = continuation;
+    }
+  }
+  result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
+    ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
+  return result;
+}

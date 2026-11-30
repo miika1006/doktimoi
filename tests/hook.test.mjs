@@ -260,3 +260,37 @@ test('hook process prints the decision as JSON and nothing for other tools', asy
   assert.ok(allowed(JSON.parse(run(bash(`node "${script}" search "${indexed}" --query x`, indexed)))));
   assert.equal(run({ tool_name: 'Edit', tool_input: {}, cwd: indexed }), '');
 });
+
+test('both hosts accept bounded v1 actions only as one literal command in an index', async t => {
+  const { indexed, plain } = await folders(t);
+  const selector = { formats: ['csv'] };
+  const charge = { row: 'Class', rate: 'Rate', cap: 'Cap', currency: 'EUR', group: 'ID' };
+  for (const tool_name of ['Bash', 'PowerShell']) {
+    for (const fields of [{ queries: ['one', 'two'] }, { refs: ['a.md:1'] },
+      { lookup: { in: selector, field: 'ID', value: '001' } },
+      { compare: { in: selector, field: ['Units', 'Count'], op: 'max' }, join: { in: selector, left: 'ID', right: 'ID' },
+        asOf: { field: '@date' }, editions: [{ in: selector, start: 'Start', charge }] }]) {
+      const payload = { v: 1, fingerprints: true, known: [], questions: [{ ask: 'Which?', ...fields }] };
+      const command = (root, data) => `node "${script}" batch "${root}" --requests '${JSON.stringify(data)}'`;
+      const check = command => allowed(decide({ ...bash(command, indexed), tool_name }, pluginRoot));
+      assert.ok(check(command(indexed, payload)));
+      assert.equal(check(command(plain, payload)), false);
+      assert.equal(check(command(indexed, { ...payload, v: 2 })), false);
+      assert.equal(check(command(indexed, payload) + ' && pwd'), false);
+      assert.equal(check(command(indexed, payload) + ' --metrics'), false);
+      assert.equal(check(command(indexed, payload) + ' --mode exact'), false);
+    }
+  }
+});
+
+test('hook process recognizes an installed plugin reached through a directory alias', async t => {
+  const { indexed, plain } = await folders(t);
+  const alias = path.join(plain, 'install');
+  await fs.symlink(pluginRoot, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  const cli = path.join(alias, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
+  const body = bash(`node "${cli}" batch "${indexed}" --requests '{"v":1,"questions":[{"ask":"approval"}]}'`, indexed);
+  const result = execFileSync(process.execPath, [path.join(alias, 'hooks', 'pretooluse.mjs')], {
+    input: JSON.stringify(body), env: { ...process.env, PLUGIN_ROOT: alias }, encoding: 'utf8', windowsHide: true,
+  });
+  assert.ok(allowed(JSON.parse(result)));
+});
