@@ -11,7 +11,7 @@
         "paivakirjat/Kide/2025-11.txt:82-84"
       ],
       "tokens": 214,
-      "ms": 160.7
+      "ms": 220.04
     },
     {
       "language": "fi",
@@ -24,7 +24,7 @@
         "paivakirjat/Kide/2025-11.txt:81-83"
       ],
       "tokens": 321,
-      "ms": 13
+      "ms": 19.95
     },
     {
       "language": "fi",
@@ -34,7 +34,7 @@
       "rank": null,
       "returned": [],
       "tokens": 40,
-      "ms": 1.31
+      "ms": 1.72
     },
     {
       "language": "fi",
@@ -48,7 +48,7 @@
         "kiertokirjeet/K-09.docx:extracted-lines:1-9"
       ],
       "tokens": 618,
-      "ms": 6.9
+      "ms": 29.88
     },
     {
       "language": "en",
@@ -60,7 +60,7 @@
         "paivakirjat/Kide/2025-11.txt:82-84"
       ],
       "tokens": 214,
-      "ms": 10.79
+      "ms": 14.3
     },
     {
       "language": "en",
@@ -73,7 +73,7 @@
         "kuitit/L-50.png:ocr-lines:1-6"
       ],
       "tokens": 351,
-      "ms": 12.6
+      "ms": 20.77
     },
     {
       "language": "en",
@@ -83,7 +83,7 @@
       "rank": null,
       "returned": [],
       "tokens": 40,
-      "ms": 1.75
+      "ms": 1.15
     },
     {
       "language": "en",
@@ -97,7 +97,7 @@
         "kiertokirjeet/K-09.docx:extracted-lines:1-9"
       ],
       "tokens": 618,
-      "ms": 5.54
+      "ms": 9.06
     }
   ]
 }
