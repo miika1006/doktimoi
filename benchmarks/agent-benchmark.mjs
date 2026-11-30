@@ -43,7 +43,9 @@ function listsFilenames(command) {
   if (outer?.length === 3 && /(?:^|\/)(?:ba|z|da)?sh$/.test(outer[0]) && ['-lc', '-c'].includes(outer[1])) return listsFilenames(outer[2]);
   const listing = command.replace(/\s*\|\s*head\s+(?:-n\s+|-)[1-9]\d*\s*$/, '');
   const words = commandWords(listing);
-  if (words?.[0] === 'find') return /^find "?[^"\s|;&]+"? (?:-path '[^']+' -prune -o )?-type f -print$/.test(listing);
+  // A find that only selects and prints names (optionally after cd) lists files; actions such as -exec read or change them.
+  const find = listing.replace(/^cd "?[^"|;&<>`$]+"? && (?=find )/, '');
+  if (/^find /.test(find)) return !/[|;&<>`$]|-(?:exec|execdir|ok|okdir|delete|fprint\w*|fls)\b/.test(find.replace(/"%[ps](?: %[ps])*\\n"/, ''));
   if (words?.[0] !== 'rg' || words[1] !== '--files') return false;
   for (let i = 2; i < words.length; i++) {
     if (['-g', '--glob'].includes(words[i]) && words[i + 1]) i++;

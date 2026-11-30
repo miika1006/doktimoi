@@ -358,7 +358,9 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   const listing = (command, output) => auditRun(claudeToCodexEvents(raw.replace(JSON.stringify(use('b', 'Read', { file_path: '/w/docs/pods.md' })), JSON.stringify(use('b', 'Bash', { command })))
     .replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', output)), 'doktimoi', null, '/w');
   assert.equal(listing("find /w/docs -path '*/.doktimoi' -prune -o -type f -print", 'docs/pods.md').filenameCommands, 1);
+  assert.equal(listing('cd "/w/docs" && find . -path ./.doktimoi -prune -o -type f -printf "%p %s\\n"', './pods.md 5').filenameCommands, 1);
   assert.equal(listing('find /w/docs -type f -exec cat {} +', 'Pods').passed, false);
+  assert.equal(listing('cd /w/docs && find . -type f | xargs cat', 'Pods').passed, false);
   const failed = raw.replace('denied by your permission settings', 'missing');
   assert.equal(auditRun(claudeToCodexEvents(failed), 'doktimoi', null, '/w').passed, false);
 });
