@@ -171,8 +171,12 @@ export async function recordQuestion(q, ctx) {
       }
     }
     if (!bound && seen && !comparison) {
-      for (const record of shapes.values()) await cite(record);
-      fail('unknown_field ' + [].concat(label).join('|'), answer.evidence[0]?.ref);
+      // Citing every record shape overflowed the output and hid this reason behind output_cap.
+      const example = shapes.values().next().value;
+      await cite(example);
+      const labels = distinct([...shapes.values()].flatMap(record => record.fields.map(f => f.label)).filter(Boolean));
+      issue(answer, 'partial', 'unknown_field ' + [].concat(label).join('|'),
+        labels.length ? 'use a field from: ' + labels.slice(0, 12).join(', ') + (labels.length > 12 ? ', …' : '') : 'read ' + at(example));
     } else if (!comparison) {
       for (const [shape, record] of shapes) {
         if (boundShapes.has(shape)) continue;

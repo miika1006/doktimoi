@@ -6,18 +6,27 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 export function renderRetrieval({ questions, evidence }) {
   const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value),
     ...q.evidence, q.continuation].filter(Boolean).join(' '));
+  const warned = new Set();
   for (const item of evidence) {
-    lines.push('', `${item.id} ${item.ref}${item.change ? ' [' + item.change + ']' : ''}`);
+    lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
     if (item.known) lines.push('[unchanged]');
     else {
-      if (item.context?.length) lines.push(display(item.context));
+      if (item.context?.length) lines.push(...item.context.map(heading => `${heading.ref} ${heading.text}`));
       lines.push(item.text);
-      for (const warning of item.warnings ?? []) lines.push(`[Extraction: ${warning.replace(/^Extraction:\s*/i, "")}]`);
+      for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
     }
     if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
   }
   return lines.join('\n');
+}
+
+/** Prints an extraction warning in full the first time in one output and as a short pointer afterwards. */
+export function onceWarning(warned, warning) {
+  const text = warning.replace(/^Extraction:\s*/i, '');
+  if (warned.has(text)) return '[Extraction: as above]';
+  warned.add(text);
+  return `[Extraction: ${text}]`;
 }
 
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
@@ -26,19 +35,32 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const known = request.known ?? [];
   const unique = new Map();
   const items = new Map();
+  const byText = new Map();
   const checkpoints = [];
   const queues = rawQuestions.map((q, i) => {
     const ids = [];
     const groups = new Map();
     const idsByItem = new Map();
+    const question = request.questions[i];
+    // Record operations cite each operand separately, so only prose answers share copies.
+    const prose = !(question.compare || question.lookup || question.editions || question.join);
     for (const raw of q.evidence ?? []) {
       const { ref, text, context = [], warnings = [], visual, sourceHash } = raw;
       const conversionHash = raw.conversionHash ?? digest(conversionSignature);
       const excerptHash = digest(JSON.stringify([ref, text, context, warnings, raw.visualHash ?? visual?.hash ?? (visual ? digest(JSON.stringify(visual)) : null)]));
       const key = [sourceHash, conversionHash, excerptHash].join('/');
+      // The same passage exported to .md, .docx and .xlsx would otherwise pay for its text once per copy.
+      const copyKey = prose && !visual && typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
       let id = unique.get(key);
+      const original = !id && copyKey.length >= MIN_SHARED_TEXT && byText.get(copyKey);
+      if (original) {
+        id = original;
+        unique.set(key, id);
+        const item = items.get(id);
+        if (item.ref !== ref && !item.also?.includes(ref)) item.also = [...item.also ?? [], ref];
+      }
       if (!id) {
-        id = `E${unique.size + 1}`;
+        id = `E${items.size + 1}`;
         unique.set(key, id);
         const previous = known.filter(entry => entry.ref === ref);
         const same = previous.some(entry => entry.sourceHash === sourceHash && entry.conversionHash === conversionHash && entry.excerptHash === excerptHash);
@@ -49,6 +71,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
           item.change = !version.length ? 'source_changed' : version.some(entry => entry.conversionHash === conversionHash) ? 'excerpt_changed' : 'reconverted';
         }
         items.set(id, item);
+        if (copyKey.length >= MIN_SHARED_TEXT && !byText.has(copyKey)) byText.set(copyKey, id);
       }
       if (!ids.includes(id)) ids.push(id);
       idsByItem.set(raw, id);
@@ -56,7 +79,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (!groups.has(group)) groups.set(group, []);
       if (!groups.get(group).includes(id)) groups.get(group).push(id);
     }
-    const question = request.questions[i];
     // Every reported intermediate value needs its own complete cited operands.
     const stages = (q.intermediates ?? []).map(stage => ({
       value: stage.value, ids: stage.evidence.map(item => idsByItem.get(item)),
@@ -119,6 +141,13 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   }
   for (const [i, left] of pending.entries()) {
     if (!left.size) continue;
+    const question = request.questions[i];
+    const omitted = new Set(queues[i].flat()).size - questions[i].evidence.length;
+    // Prose hits print in rank order, so a cut answer has already shown its best-ranked passages.
+    if (questions[i].evidence.length && omitted > 0 && !(question.compare || question.lookup || question.editions || question.join || question.refs)) {
+      questions[i].reason = `output_cap +${omitted} lower-ranked`;
+      if (!fits()) questions[i].reason = 'output_cap';
+    }
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
     if (first) {
       const continuation = questions[i].continuation;
@@ -130,3 +159,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
   return result;
 }
+
+/** Shorter passages, such as a lone heading or table cell, depend on their own context and stay separate. */
+const MIN_SHARED_TEXT = 120;

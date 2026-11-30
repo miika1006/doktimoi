@@ -83,7 +83,7 @@ test('deduplicate exact excerpts, re-emit changed qualifiers, keep fingerprints 
   assert.match(renderRetrieval(changed), /signed approval/);
   for (const sample of ['x '.repeat(7000), '啊'.repeat(6999), 'abcdefghijklmnop'.repeat(2000)]) {
     const questions = Array.from({ length: 20 }, (_, i) => ({ ask: String(i) }));
-    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [item(`guide.md:${i + 1}`, sample)] }));
+    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [item(`guide.md:${i + 1}`, `${i} ${sample}`)] }));
     for (const budget of [256, 6000]) {
       const result = packRetrieval({ ...batch(...questions), fingerprints: true }, raw, { ...options, budget });
       const output = renderRetrieval(result);
@@ -157,4 +157,44 @@ test('the hook grammar accepts every source converter format', async () => {
   for (const format of [...supported].map(ext => ext.slice(1)).concat('drawio.xml')) {
     assert.doesNotThrow(() => validateV1(batch({ ask: 'Find record', lookup: { ...lookup, in: { formats: [format] } } })), format);
   }
+});
+
+test('prose answers print a passage copied into several files once, headings as plain lines and a repeated warning once', () => {
+  const text = 'Inventory counts are approved by the warehouse manager before stock balances change. '.repeat(2);
+  const copy = (ref, extra = {}) => ({ ...item(ref, text), warnings: ['Word: list numbering lost'], ...extra });
+  const raw = [{ status: 'evidence', evidence: [
+    copy('guide.md:10-12', { context: [{ ref: 'guide.md:1', text: '# Inventory' }] }), copy('guide.docx#p4'), item('short.md:1', 'Approved.'), item('short.docx#p1', 'Approved.')] }];
+  const result = packRetrieval(batch({ ask: 'Who approves counts?' }), raw, options);
+  assert.deepEqual(result.questions[0].evidence, ['E1', 'E2', 'E3']);
+  const output = renderRetrieval(result);
+  assert.match(output, /^E1 guide\.md:10-12 \(same text in guide\.docx#p4\)\nguide\.md:1 # Inventory\n/m);
+  assert.equal(output.split(text).length, 2);
+  assert.equal(output.match(/\[Extraction: Word: list numbering lost\]/g).length, 1);
+  const record = packRetrieval(batch({ ask: 'Largest?', compare }), raw, options);
+  assert.equal(record.evidence.length, 4);
+});
+
+test('Markdown table rows take the header cells as field labels and skip the rule row', async () => {
+  const { textRecords } = await import('../skills/doktimoi/scripts/source-records.mjs');
+  const text = '| Step | Owner | Due |\n| --- | --- | --- |\n| Count stock | Warehouse team | 2026-01-15 |\n| Approve | Manager |  |';
+  const records = textRecords({ location: 'lines:1-4', text });
+  assert.equal(records[0].kind, 'header');
+  const rows = records.filter(r => r.kind !== 'header');
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0].fields.filter(f => f.label !== '@date').map(f => [f.label, f.value]), [['Step', 'Count stock'], ['Owner', 'Warehouse team'], ['Due', '2026-01-15']]);
+  assert.equal(text.slice(...rows[1].fields[1].span), 'Manager');
+});
+
+test('a cut prose answer says how many lower-ranked passages it left out', () => {
+  const raw = [{ status: 'evidence', evidence: Array.from({ length: 6 }, (_, i) => item(`guide.md:${i * 10 + 1}`, `${i} ${'passage text '.repeat(60)}`)) }];
+  const result = packRetrieval(batch({ ask: 'q', queries: ['passage'] }), raw, { ...options, budget: 700 });
+  assert.match(renderRetrieval(result), /^Q1 partial output_cap \+\d lower-ranked E1/);
+});
+
+test('a Markdown table rule without spaces still labels rows, and a bare --- line is not a rule', async () => {
+  const { textRecords } = await import('../skills/doktimoi/scripts/source-records.mjs');
+  const table = textRecords({ location: 'lines:1-3', text: '| Step | Owner |\n|---|:--:|\n| Count | Team |' });
+  assert.deepEqual(table.at(-1).fields.map(f => f.label), ['Step', 'Owner']);
+  const plain = textRecords({ location: 'lines:1-3', text: 'Step | Owner\n---\nCount | Team' });
+  assert.ok(plain.every(r => r.kind !== 'header'));
 });

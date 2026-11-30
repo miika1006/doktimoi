@@ -15,7 +15,8 @@ For missing dependencies/indexes or changing semantic search, read
 **Record questions use v1.** If the answer picks the largest, smallest or latest
 record, follows an identifier (seal, order, ticket) into another source, or needs
 the rule or price in force on a date, do not search and read step by step: run
-`files`, then send one v1 request built from its `fields:` labels, unchanged and
+`files`, then send one v1 request built from its `fields:` labels (table headers
+of CSV, spreadsheets or Markdown tables; without such labels search instead), unchanged and
 in the sources' language, without reading sources first. Keep only the parts the
 question needs; `lookup` (`in`, `field`, `value`) replaces `compare` for a known value.
 A charge needs `unit`: copy it from the rate label (`GBP / box` → `box`).
@@ -42,6 +43,7 @@ node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '[{"queries":["f
 node "<skill>/scripts/doktimoi.mjs" search "<folder>" --query "terms"
 node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
 node "<skill>/scripts/doktimoi.mjs" files "<folder>"
+node "<skill>/scripts/doktimoi.mjs" status "<folder>"   # counts, coverage, semantic on/off, server
 ```
 
 - Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND),
@@ -54,7 +56,11 @@ node "<skill>/scripts/doktimoi.mjs" files "<folder>"
   unless `strictPaths` is true. A missing hit cannot establish absence.
 - List source files with `files "<folder>"`, not Glob or ls: those also show the
   index. A folder shown as a count lists itself when passed as `<folder>/sub`.
-- Also use v1 for strict scopes. After a new session, compaction or handoff omit `known`.
+- v1 also answers strict scopes and prose questions: one fact per question, each with its own
+  `queries`; set `paths`/`exclude` whenever the file or folder is known, the
+  cheapest way to a complete answer. Identical passages in
+  several files print once with all their sources. After a new session,
+  compaction or handoff omit `known`.
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"]}]}'

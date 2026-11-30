@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
-import { renderRetrieval } from './pack-retrieval.mjs';
+import { onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hasSemanticIndex, hideChildWindows, serve, serverStatus, stopServer, unembeddedChunks, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, atomicWrite, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 
@@ -196,9 +196,10 @@ export function render(payload) {
   if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : 'No matching evidence.') + (payload.note ? `\n[${payload.note}]` : '');
   if (payload.exact) return renderMatches(payload);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
+  const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${item.text}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n[${item.warning}]` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${item.text}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
   if (payload.note) text += `\n[${payload.note}]`;
@@ -249,7 +250,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   extractSnippet = qmd.extractSnippet;
   const root = await fs.realpath(directory);
   const qmdStore = await qmdInternals();
-  const converterVersion = JSON.stringify({ version: 22, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 23, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
@@ -668,6 +669,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const finite = request.questions.some(q => q.compare || q.lookup || q.editions);
         const update = await prepare({ verify: options.verify, force: finite });
         return queryRead(update, async vectorFailure => {
+          const started = performance.now();
           const pinned = manifestStamp;
           const verified = new Map();
           const participating = new Set();
@@ -710,7 +712,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               if (pinned !== await manifestSignature()) throw sourceChanged('Index changed during request');
             },
           });
-          return packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens, metrics: { verified: verified.size } });
+          const packed = packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens,
+            metrics: { updateMs: update.ms, searchMs: since(started), verified: verified.size } });
+          packed.metrics = { ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
+          return packed;
         });
       },
       /**
@@ -1035,6 +1040,21 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         text: `${before.text}\n${'\n'.repeat(Math.max(0, Number(start) - Number(end) - 1))}${after.text}` };
     }
 
+    /**
+     * Names the source's indexed references closest to a guessed position, so a wrong range is
+     * corrected in the next call instead of by another search.
+     * @example nearestReferences('guide.docx', 'guide.docx:extracted-lines:280-330') // 'Valid references: "guide.docx:extracted-lines:290-308", …'
+     */
+    function nearestReferences(source, ref) {
+      // Sheet and page locations end in a number too; only chunks of the same sheet or page kind compete by distance.
+      const split = text => { const [, kind = text, start = 0] = /^(.*?)(\d+)(?:-\d+)?$/.exec(text) ?? []; return [kind, Number(start)]; };
+      const [wantedKind, wanted] = split(ref.slice(source.length));
+      const rank = item => { const [kind, start] = split(item.slice(source.length)); return [kind === wantedKind ? 0 : 1, Math.abs(start - wanted)]; };
+      const nearest = manifest.files[source].chunks.map(chunk => reference({ source, location: chunk.location }))
+        .sort((a, b) => { const [ka, da] = rank(a), [kb, db] = rank(b); return ka - kb || da - db; }).slice(0, 5);
+      return `Valid references: ${nearest.map(item => `"${item}"`).join(', ')}.`;
+    }
+
     /** Reads a reference for read(), on an up-to-date index. */
     async function readReference(ref, from, lines, budget, maxBytes = MAX_OUTPUT_BYTES) {
       ref = rootRelative(ref);
@@ -1063,6 +1083,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (!chunks.length) {
         const source = ref.split(':')[0];
         const chunkId = /^[0-9a-f]{16,}$/i.test(ref);
+        if (manifest.files[source]?.chunks.length) throw new Error(`Unknown or obsolete chunk: ${ref}. ${nearestReferences(source, ref)}`);
         throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
           : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
       }
@@ -1414,6 +1435,7 @@ export async function execute(project, { command, refs: given = [], id, values, 
  */
 async function searchEach(project, requests, values, notices) {
   const outputs = [];
+  const notes = new Set();
   let tokensLeft = MAX_BUDGET, bytesLeft = MAX_OUTPUT_BYTES;
   for (const [index, request] of requests.entries()) {
     // Short answers leave room for later full passages instead of forcing another read round.
@@ -1441,6 +1463,9 @@ async function searchEach(project, requests, values, notices) {
         label = `[${error.message}; searched all sources instead.]\n`;
       }
     }
+    // A coverage or Excel note shared by every question is printed once, after its first answer.
+    if (found.payload.note && notes.has(found.payload.note)) found.payload.note = undefined;
+    else if (found.payload.note) notes.add(found.payload.note);
     outputs.push(label.startsWith('partial unknown_path') ? `Q${index + 1} ${label}` : `Q${index + 1}\n${label}${render(found.payload)}`);
     if (values.metrics) notices.push(JSON.stringify({ query: index + 1, ...found.metrics }));
     const piece = (index ? '\n\n' : '') + outputs.at(-1);
@@ -1711,5 +1736,11 @@ References:
   CSV/TSV csv-lines:N-M names the original physical lines; its field text is normalized.`;
 
 if (process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null) === await scriptPath()) {
-  main().catch(error => { console.error(`doktimoi: ${error.message}`); process.exitCode = 1; });
+  main().catch(error => { console.error(`doktimoi: ${error.message}${installHint(error)}`); process.exitCode = 1; });
+}
+
+/** Names the install command when a dependency is missing, so the agent fixes it in the next call. */
+function installHint(error) {
+  if (!/MODULE_NOT_FOUND$/.test(error.code ?? '')) return '';
+  return `\nInstall the dependencies, then retry: npm ci --prefix "${path.dirname(path.dirname(fileURLToPath(import.meta.url)))}"`;
 }

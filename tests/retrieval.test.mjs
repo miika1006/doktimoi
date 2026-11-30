@@ -910,3 +910,13 @@ test('status separates routine OCR notes from other extraction caveats', () => {
   ]);
   assert.match(line, /^Extraction warnings: 3 routine OCR notes .*not indexing failures\); 2 other format caveats/);
 });
+
+test('reading an unknown reference in a known source lists the nearest valid references', async t => {
+  const { root, project } = await fixture(t);
+  const lines = Array.from({ length: 400 }, (_, i) => `Line ${i + 1} of the maintenance handbook with enough words to fill a chunk.`);
+  await fs.writeFile(path.join(root, 'handbook.md'), lines.join('\n\n'));
+  await project.search(['maintenance handbook']);
+  const error = await project.read('handbook.md:page:5').then(() => null, e => e);
+  assert.match(error.message, /^Unknown or obsolete chunk: handbook\.md:page:5\. Valid references: "handbook\.md:1-\d+"/);
+  assert.equal((error.message.match(/"handbook\.md:/g) ?? []).length, 5);
+});

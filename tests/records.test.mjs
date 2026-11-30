@@ -231,3 +231,13 @@ test('exact lookup binds aliases to original multiline CSV fields and rejects co
   assert.equal(ambiguous.status, 'ambiguous');
   assert.match(ambiguous.reason, /ambiguous_field/);
 });
+
+test('a lookup on a label no record has cites one example and lists the labels that exist', async t => {
+  const { write, run } = await archive(t);
+  await write('records.csv', 'Item,Identifier,Note\n003,004,first\n012,100,ordinary\n013,101,third');
+  const answer = await run({ ask: 'Find record', lookup: { in: { formats: ['csv'] }, field: 'Colour', value: 'red' } });
+  assert.equal(answer.status, 'partial');
+  assert.equal(answer.reason, 'unknown_field Colour');
+  assert.match(answer.continuation, /use a field from: Item, Identifier, Note/);
+  assert.equal(answer.evidence.length, 1);
+});

@@ -96,7 +96,9 @@ answer line ends with `inspect`.
 passages or conditional arithmetic for interpretation. `ambiguous` exposes
 competing values and sources. `partial unknown_path` calls for a corrected
 scope. For `partial output_cap`, read the indicated reference or rerun the
-question alone. `partial obsolete_ref` needs fresh discovery. An unreadable
+question alone. `output_cap +N lower-ranked` means the best-ranked passages
+were printed; read the next one only for a point they leave open.
+`partial unknown_field` lists the labels that exist. `partial obsolete_ref` needs fresh discovery. An unreadable
 operand requires its visual. `OCR operands confidence N` gives the lowest OCR
 confidence among the operands; below 85 or when unknown the line ends with
 `inspect` and that image, otherwise it ends with `no image check needed`.
