@@ -342,7 +342,9 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   const approval = raw.replace('File is in a directory that is denied by your permission settings.', 'This Bash command contains multiple operations. The following part requires approval: xargs grep');
   assert.equal(auditRun(claudeToCodexEvents(approval), 'doktimoi', null, '/w').deniedAttempts.length, 1);
   for (const message of ['Permission to use Bash with command ls -R "/w/docs" has been denied.',
-    "get-childitem targeting '/w/docs' was blocked. For security, Claude Code may only access files in the allowed working directories."]) {
+    "get-childitem targeting '/w/docs' was blocked. For security, Claude Code may only access files in the allowed working directories.",
+    'Command contains a UNC path that could trigger network requests',
+    'find reads a file by a relative path after a cd in a compound command; which file that is cannot be resolved statically while a Read() deny rule is configured']) {
     const refused = auditRun(claudeToCodexEvents(raw.replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', JSON.stringify(message).slice(1, -1))), 'doktimoi', null, '/w');
     assert.equal(refused.passed, true, message);
     assert.equal(refused.deniedAttempts.length, 1);
@@ -350,6 +352,10 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   const visual = auditRun(claudeToCodexEvents(raw.replace('/w/docs/pods.md', '/w/docs/.doktimoi/visuals/0a1b.png').replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', 'image')), 'doktimoi', null, '/w');
   assert.equal(visual.passed, true);
   assert.equal(visual.visualReads, 1);
+  const listing = (command, output) => auditRun(claudeToCodexEvents(raw.replace(JSON.stringify(use('b', 'Read', { file_path: '/w/docs/pods.md' })), JSON.stringify(use('b', 'Bash', { command })))
+    .replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', output)), 'doktimoi', null, '/w');
+  assert.equal(listing("find /w/docs -path '*/.doktimoi' -prune -o -type f -print", 'docs/pods.md').filenameCommands, 1);
+  assert.equal(listing('find /w/docs -type f -exec cat {} +', 'Pods').passed, false);
   const failed = raw.replace('denied by your permission settings', 'missing');
   assert.equal(auditRun(claudeToCodexEvents(failed), 'doktimoi', null, '/w').passed, false);
 });

@@ -43,6 +43,7 @@ function listsFilenames(command) {
   if (outer?.length === 3 && /(?:^|\/)(?:ba|z|da)?sh$/.test(outer[0]) && ['-lc', '-c'].includes(outer[1])) return listsFilenames(outer[2]);
   const listing = command.replace(/\s*\|\s*head\s+(?:-n\s+|-)[1-9]\d*\s*$/, '');
   const words = commandWords(listing);
+  if (words?.[0] === 'find') return /^find "?[^"\s|;&]+"? (?:-path '[^']+' -prune -o )?-type f -print$/.test(listing);
   if (words?.[0] !== 'rg' || words[1] !== '--files') return false;
   for (let i = 2; i < words.length; i++) {
     if (['-g', '--glob'].includes(words[i]) && words[i + 1]) i++;
@@ -416,7 +417,7 @@ export function claudeModelRounds(raw) {
   return new Set(events.filter(e => e.type === 'assistant').map(e => e.message.id)).size;
 }
 
-const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|requires approval|can't be checked before it runs/;
+const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|could trigger network requests|cannot be resolved statically|requires approval|can't be checked before it runs/;
 
 /** Maps one Claude tool call to a Codex item type and command. */
 function claudeItem({ name, input }) {
