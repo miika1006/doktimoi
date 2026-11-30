@@ -1,0 +1,484 @@
+{
+  "startedAt": "2026-11-30T05:51:04.517Z",
+  "corpus": {
+    "revision": "kirjastokierto-fi-v1",
+    "manifestSha256": "ff3388d3445b862519b92aa3b346032748325b816cd73613247f00e11a307a67",
+    "files": 441,
+    "bytes": 12590557
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.332 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "batch-study",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "runnerSha256": "1cebdaacd48000bf0e226080dfe54ac85dab11a83f2189d6ebf3a26c12ac9806",
+  "taskPath": "C:\\TEMP\\doktimoi\\benchmarks\\finnish-dispatch\\receipts.en.md",
+  "taskSha256": "a72468032c9d5ccde867a11a0e52fd44719395685aebfe212c8c6ea08bf67256",
+  "skillSha256": "13db871332ca240fdcae014a65af115239a2e66d93c7bcdd66de71fe9e96bd0d",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 30580,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "8958cf04-eedd-438e-b5aa-b0774828d1ff",
+      "usage": {
+        "input_tokens": 346877,
+        "cached_input_tokens": 287249,
+        "cache_write_input_tokens": 57923,
+        "output_tokens": 2837,
+        "cost_usd": 0.5771944
+      },
+      "totalTokens": 349714,
+      "uncachedInputTokens": 59628,
+      "commands": 11,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10491,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Lb5VjrxtXx3ED47LWzAAQA",
+            "command": "grep -rh \"Sinetti\" paivakirjat | grep -v \"Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.$\" | head -50; wc -l paivakirjat/Kide/2025-12.txt"
+          }
+        ],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_013AATGTTTyy2mj16mRSF7fX",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "batched",
+      "elapsedMs": 33499,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "5f241288-ed23-49f8-abe8-01cac0f9c975",
+      "usage": {
+        "input_tokens": 402472,
+        "cached_input_tokens": 372769,
+        "cache_write_input_tokens": 27958,
+        "output_tokens": 3130,
+        "cost_usd": 0.3604697
+      },
+      "totalTokens": 405602,
+      "uncachedInputTokens": 29703,
+      "commands": 10,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9578,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01NBAwiBzYx4dESn9rE8xBw7",
+            "command": "cd \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-batched-0AL52X/docs\" && find . -type f -not -path \"./paivakirjat/*\" ; ls paivakirjat; for f in kiertokirjeet/*.docx; do echo \"== $f\"; python -I -c \"import zipfile,re,sys;x=zipfile.ZipFile(sys.argv[1]).read('word/document.xml').decode('utf-8');print(re.sub(r'<w:p[ >].*?</w:p>',lambda m:re.sub(r'<[^>]+>','',m.group(0))+'\\n',x,flags=re.S))\" \"$f\" | sed 's/<[^>]*>//g'; done"
+          },
+          {
+            "id": "toolu_01UqucP1g6QqXomfq6t9Sn27",
+            "command": "cd \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-batched-0AL52X/docs\" && grep -v \"Siirtoluettelo toimitettu kuljettajalle.$\" paivakirjat/Kide/2025-12.txt; grep -rn \"080\\b\" paivakirjat/Kide/2025-12.txt paivakirjat/Kide/2026* 2>/dev/null | grep -v \"^.*:82:\"; grep -rln \"152512\" paivakirjat | head"
+          }
+        ],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01FNotp8t9XdfhpctxKTYfJw",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 25128,
+      "buildMs": 12479,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "1290677b-fcd1-4fa6-b6c0-901cd7820e3e",
+      "usage": {
+        "input_tokens": 232758,
+        "cached_input_tokens": 206868,
+        "cache_write_input_tokens": 24038,
+        "output_tokens": 1884,
+        "cost_usd": 0.27109429999999995
+      },
+      "totalTokens": 234642,
+      "uncachedInputTokens": 25890,
+      "commands": 7,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9703,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_012yJjqtwC4hbAX7muQA6dwA",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 3,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 2,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "batched",
+      "elapsedMs": 27562,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "389ad2f1-4755-4ae6-a4c3-3ca452fbc01e",
+      "usage": {
+        "input_tokens": 316248,
+        "cached_input_tokens": 292758,
+        "cache_write_input_tokens": 21747,
+        "output_tokens": 2441,
+        "cost_usd": 0.2809525
+      },
+      "totalTokens": 318689,
+      "uncachedInputTokens": 23490,
+      "commands": 11,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 5860,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 23834,
+      "buildMs": 10127,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "861f5163-5d44-4c7e-8bc5-ded8fb891cd6",
+      "usage": {
+        "input_tokens": 233020,
+        "cached_input_tokens": 207236,
+        "cache_write_input_tokens": 23930,
+        "output_tokens": 1915,
+        "cost_usd": 0.2709241
+      },
+      "totalTokens": 234935,
+      "uncachedInputTokens": 25784,
+      "commands": 7,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9655,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01U2ezorYHSMitma9bryB7Rx",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 3,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 2,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 27976,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "05b6452f-91f4-41bd-aa36-51d0171230cc",
+      "usage": {
+        "input_tokens": 286778,
+        "cached_input_tokens": 260912,
+        "cache_write_input_tokens": 24163,
+        "output_tokens": 2419,
+        "cost_usd": 0.29344000000000003
+      },
+      "totalTokens": 289197,
+      "uncachedInputTokens": 25866,
+      "commands": 9,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 7971,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 23279,
+      "buildMs": 10059,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "52b0a5da-07b7-4b9d-945a-c986c208ac67",
+      "usage": {
+        "input_tokens": 231987,
+        "cached_input_tokens": 207181,
+        "cache_write_input_tokens": 22956,
+        "output_tokens": 1662,
+        "cost_usd": 0.25806070000000003
+      },
+      "totalTokens": 233649,
+      "uncachedInputTokens": 24806,
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9227,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01ERSu5jVY7ZhZbFYjYBgr8v",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 2,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 36682,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "c0faa142-aff0-4292-85ec-5a0862e14b09",
+      "usage": {
+        "input_tokens": 386049,
+        "cached_input_tokens": 359672,
+        "cache_write_input_tokens": 24671,
+        "output_tokens": 3157,
+        "cost_usd": 0.3320319
+      },
+      "totalTokens": 389206,
+      "uncachedInputTokens": 26377,
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 7373,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01FikGJoMfn8epL1ZS1r8paz",
+            "command": "for f in kiertokirjeet/*.docx; do echo \"== $f\"; python -I -c \"import zipfile,re,sys;x=zipfile.ZipFile(sys.argv[1]).read('word/document.xml').decode('utf-8');print(re.sub(r'<w:p[ >]','\\n<',x) if 0 else re.sub(r'<[^>]+>','',re.sub(r'</w:p>','\\n',x)))\" \"$f\"; done; for f in liitteet/*.xlsx; do echo \"== $f\"; python -I -c \"import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);[print(n, z.read(n).decode('utf-8')[:3000]) for n in z.namelist() if 'sheet' in n or 'shared' in n]\" \"$f\"; done"
+          },
+          {
+            "id": "toolu_01GR578ywWnbbioJPsQpV7fc"
+          }
+        ],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "batched",
+      "elapsedMs": 25739,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "d68b0f91-7672-4cde-960c-53d604d7a643",
+      "usage": {
+        "input_tokens": 315731,
+        "cached_input_tokens": 293001,
+        "cache_write_input_tokens": 20986,
+        "output_tokens": 2362,
+        "cost_usd": 0.2733137
+      },
+      "totalTokens": 318093,
+      "uncachedInputTokens": 22730,
+      "commands": 11,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 5479,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "edf5e26bca763983a3b54ef66a33228e2a74e3e23c7107fca84d0460b72e9ad4"
+}

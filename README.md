@@ -78,6 +78,13 @@ counts six decision-relevant conditions in each of the three answers. Every answ
 ten sections and existing citation ranges, and every answer ran over the requested word
 range. The memos were not reviewed claim by claim.
 
+On 30 November 2026, an English question over the Finnish archive asked which receiving
+slip held the most packages, then for its dispatch and the fee in force on that date
+(nine fields, exact answer key). Doktimoi 0.15.2 answered with one v1 comparison request:
+234,409 tokens and 5 rounds on average, 32.5% fewer than batched file tools, with 3/3
+exact answers; batched files got 3/3, ordinary file tools 2/3.
+[Receipt results](benchmarks/claude/receipts-2026-11-30-windows/README.md)
+
 Antivirus scanning was off. Costs, checks, raw traces and results for other tasks are in
 the [Claude Code results](benchmarks/README.md#claude-code-windows).
 

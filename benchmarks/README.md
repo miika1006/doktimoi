@@ -29,6 +29,21 @@ six decision-relevant conditions in each of three answers
 and only existing citation ranges, and every answer ran over the requested word range.
 The memos were not reviewed claim by claim.
 
+### Receipt comparison, 30 November 2026
+
+Claude Code 2.1.332, the English [receipt comparison](finnish-dispatch/receipts.en.md) of
+the Finnish archive, three rotated pairs, exact nine-field answer key.
+[Results](claude/receipts-2026-11-30-windows/README.md)
+
+| Arm | Exact answers | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary file tools | 2/3 | 342,706 | — | — | $0.40 | 31.7 s | 7.0 |
+| Batched file tools | 3/3 | 347,461 | +1.4% | — | $0.31 | 28.9 s | 7.3 |
+| Batched Doktimoi 0.15.2 | 3/3 | 234,409 | −31.6% | −32.5% | $0.27 | 24.1 s | 5.0 |
+
+All three Doktimoi runs answered with one v1 comparison request. The ordinary arm's
+failed answer had correct values but text outside the required JSON object.
+
 ### Other tasks, 16 November 2026
 
 Claude Code 2.1.325. **Real-time antivirus scanning was on**; it slows indexing and
