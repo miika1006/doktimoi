@@ -19,8 +19,8 @@ new output folder or `--resume` an unchanged one, and report negative results pl
   - The runner supports Claude competitors, Windows paths, sparse competitor checkouts
     (identified by Git tree and clean status) and records host-denied tool attempts.
   - `check-answers.mjs` resolves abbreviated citations (`file.md:N-M`, `:N-M`).
-- Claude Code results: [competitors](../../claude/competitors-2026-11-16/README.md), [hybrid](../../claude/hybrid-2026-11-16-windows/README.md),
-  [held-out task](../../claude/heldout-2026-11-16-windows/README.md).
+- Claude Code results: [competitors](../../claude/competitors-2026-11-16/README.md), [hybrid](../../claude/hybrid-0157-2026-11-30-windows/README.md),
+  [held-out task](../../claude/heldout-0157-2026-11-30-windows/README.md).
 
 ## Not done
 

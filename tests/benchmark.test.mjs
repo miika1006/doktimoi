@@ -42,6 +42,7 @@ test('benchmark audit requires real Doktimoi calls and flags bypasses and partia
   }
   assert.equal(auditRun(raw([search]), 'doktimoi').hybridCommands, 0);
   assert.equal(auditRun(raw([{ ...search, command: `${search.command} --mode hybrid` }]), 'doktimoi').hybridCommands, 1);
+  assert.equal(auditRun(raw([{ ...search, command: `${search.command} --mode auto` }]), 'doktimoi').hybridCommands, 1, 'auto mode uses the semantic index');
   const failedHybrid = auditRun(raw([{ ...search, command: `${search.command} --mode hybrid`, exit_code: 1, aggregated_output: 'Embedding error: Metal unavailable' }]), 'doktimoi');
   assert.equal(failedHybrid.hybridCommands, 1);
   assert.equal(failedHybrid.successfulHybridCommands, 0);
@@ -344,7 +345,8 @@ test('Claude permission denials are recorded as attempts, not as executed reads'
   for (const message of ['Permission to use Bash with command ls -R "/w/docs" has been denied.',
     "get-childitem targeting '/w/docs' was blocked. For security, Claude Code may only access files in the allowed working directories.",
     'Command contains a UNC path that could trigger network requests',
-    'find reads a file by a relative path after a cd in a compound command; which file that is cannot be resolved statically while a Read() deny rule is configured']) {
+    'find reads a file by a relative path after a cd in a compound command; which file that is cannot be resolved statically while a Read() deny rule is configured',
+    "grep from '/w/docs/pods.md' was blocked by a deny rule."]) {
     const refused = auditRun(claudeToCodexEvents(raw.replace('<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>', JSON.stringify(message).slice(1, -1))), 'doktimoi', null, '/w');
     assert.equal(refused.passed, true, message);
     assert.equal(refused.deniedAttempts.length, 1);

@@ -2,83 +2,104 @@
 
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
-retrieval mode is kept; older runs are in git history.
+retrieval mode is kept; older runs are in git history. Every Claude Code result below is
+Doktimoi 0.15.7; the Codex results are from older versions.
 
 ## Claude Code, Windows
 
-`claude-opus-5-5`, medium effort, Windows 11. Means of three runs; total tokens are
-provider input plus output with cached input counted once.
+Doktimoi 0.15.7, `claude-opus-5-5` at medium effort, Windows 11, Node 26.13.0, real-time
+antivirus scanning off. Means of three runs; total tokens are provider input plus output
+with cached input counted once. Doktimoi runs used Claude Code 2.1.332 on 30 November
+2026; control runs are noted per task.
 
-### Production design, 23 November 2026
+| Task | Without Doktimoi | With Doktimoi 0.15.7 | Tokens | Cost | Accuracy |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Receipt question, everyday setup](#everyday-configuration) | 502,855 | 233,334 | −53.6% | −34.2% | 3/3 exact with, 2/3 without |
+| [Receipt question, batched file tools](claude/receipts-doktimoi-0157-2026-11-30-windows/README.md) | 379,516 | 180,513 | −52.4% | −27.4% | 3/3 exact with, 2/3 without |
+| [Kubernetes production review, batched file tools](claude/batch-doktimoi-0157-2026-11-30-windows/README.md) | 953,057 | 342,817 | −64.0% | −35.9% | 14/18 with, 13/18 without |
+| [Same review with a semantic index](claude/hybrid-0157-2026-11-30-windows/README.md) | 953,057 | 454,440 | −52.3% | −23.2% | 12/18 with, 13/18 without |
+| [Held-out batch-platform review](claude/heldout-0157-2026-11-30-windows/README.md) | 695,069 | 588,337 | −15.4% | −10.9% | ten sections, valid citations in all six |
+| [Meeting question (fi)](claude/meeting-0157-2026-11-30-windows/README.md) | 290,713 | 193,349 | −33.5% | −18.4% | all six cover the three cases |
 
-Claude Code 2.1.326, antivirus scanning off. [Ordinary file tools and the same tools with
-a one-sentence batching instruction](claude/batch-2026-11-23-windows/README.md) rotated;
-Doktimoi with that same instruction ran right after them, unpaired.
+### Production review
+
+The [file-tool controls](claude/batch-2026-11-23-windows/README.md) ran on 23 November
+with Claude Code 2.1.326: ordinary Read/Grep/Glob and the same tools with a one-sentence
+batching instruction, rotated. Doktimoi with that same instruction ran a week later,
+unpaired.
 
 | Arm | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds | Screened qualifications |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ordinary file tools (Read/Grep/Glob) | 1,408,986 | — | — | $0.98 | 131.5 s | 23.3 | 12/18 |
 | Batched file tools | 953,057 | −32.4% | — | $0.89 | 128.7 s | 14.7 | 13/18 |
-| [Batched Doktimoi 0.14.8](claude/batch-doktimoi-0148-2026-11-23-windows/README.md) | 376,985 | −73.2% | −60.4% | $0.61 | 87.5 s | 6.3 | 14/18 |
+| [Batched Doktimoi 0.15.7](claude/batch-doktimoi-0157-2026-11-30-windows/README.md) | 342,817 | −75.7% | −64.0% | $0.57 | 79.5 s | 6.0 | 14/18 |
+| [Same, semantic index](claude/hybrid-0157-2026-11-30-windows/README.md) | 454,440 | −67.7% | −52.3% | $0.69 | 100.7 s | 7.3 | 12/18 |
 
-Batching alone saved a third of the tokens but 8.5% of the cost. Doktimoi used 60% fewer
-tokens than the batched control and cost 32% less; cost falls less than tokens because
-re-sent context is read from the cache at a low price. "Screened qualifications" counts
-six decision-relevant conditions in each of three answers
+Batching alone saved a third of the tokens but 8.5% of the cost; cost falls less than
+tokens because re-sent context is read from the cache at a low price. "Screened
+qualifications" counts six decision-relevant conditions in each of three answers
 ([qualifier-check.mjs](claude/qualifier-check.mjs)); every answer also has ten sections
 and only existing citation ranges, and every answer ran over the requested word range.
-The memos were not reviewed claim by claim.
+The memos were not reviewed claim by claim. Rerunning the unchanged 0.14.8 Doktimoi arm
+on Claude Code 2.1.332 used about 10% more tokens than on 2.1.326, so the week between
+the arms moves this comparison by about that much. On this English keyword task the
+semantic index used more tokens and met fewer conditions than lexical search.
 
-### Receipt comparison, 30 November 2026
+### Receipt comparison
 
-Claude Code 2.1.332, antivirus scanning off, the English
-[receipt comparison](finnish-dispatch/receipts.en.md) of the Finnish archive, three
-rotated pairs, exact nine-field answer key.
-[Results](claude/receipts-0154-2026-11-30-windows/README.md)
+The English [receipt comparison](finnish-dispatch/receipts.en.md) of the Finnish archive
+has an exact nine-field answer key. The [file-tool arms](claude/receipts-0154-2026-11-30-windows/README.md)
+ran on 30 November with Claude Code 2.1.332, rotated in three pairs.
 
 | Arm | Exact answers | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ordinary file tools | 2/3 | 329,440 | — | — | $0.33 | 27.1 s | 6.7 |
 | Batched file tools | 2/3 | 379,516 | +15.2% | — | $0.31 | 31.9 s | 8.0 |
-| Batched Doktimoi 0.15.4 | 3/3 | 228,734 | −30.6% | −39.7% | $0.26 | 24.2 s | 5.0 |
+| [Batched Doktimoi 0.15.7](claude/receipts-doktimoi-0157-2026-11-30-windows/README.md) | 3/3 | 180,513 | −45.2% | −52.4% | $0.23 | 17.7 s | 4.0 |
 
-Every Doktimoi run sent one v1 comparison request using the field labels that `files`
-lists. Both failed control answers had correct values but prose outside the required
-JSON. The benchmark tells the Doktimoi arm to use the skill.
+Every Doktimoi run ran `files`, sent one v1 comparison request built from the listed
+field labels and answered from it. Both failed control answers had correct values but
+prose outside the required JSON. The benchmark tells the Doktimoi arm to use the skill.
 
-**Everyday configuration.** The same task also ran in the maintainer's own Claude Code
-setup, with many plugins and connectors and a global rule to batch independent tool
-calls, so each round re-sent about 62,000 tokens of fixed context. The prompt did not
-mention Doktimoi. With the plugin disabled on a copy without an index, three runs used
-502,855 tokens, 6.7 rounds and $0.53 on average (2/3 exact; the third had correct values
-with prose after the JSON). With Doktimoi 0.15.6 enabled, the session-start hint led
-every run to load the skill and run `files` in its first round; three runs used 259,214
-tokens (−48.5%), 3.7 rounds, $0.36 (−31.8%) and 20.5 s against 28.4 s, all 3/3 exact.
-Two runs answered from one v1 request; one omitted the charge unit and read the sources
-by hand. The control runs were paired with a development build and the 0.15.6 runs
-followed them unpaired. These traces show the private configuration and are not published.
+#### Everyday configuration
 
-### Other tasks, 16 November 2026
+The same task also ran in the maintainer's own Claude Code setup, with many plugins and
+connectors and a global rule to batch independent tool calls, so each round re-sent
+about 62,000 tokens of fixed context. The prompt did not mention Doktimoi. With the
+plugin disabled on a copy without an index, three runs used 502,855 tokens, 6.7 rounds,
+$0.53 and 28.4 s on average (2/3 exact; the third had correct values with prose after
+the JSON). With Doktimoi 0.15.7 the session-start hint led every run to load the skill
+and run `files` in its first round; three runs used 233,334 tokens (−53.6%), 3.3 rounds,
+$0.35 (−34.2%) and 15.8 s, all 3/3 exact, with no tool errors. Two runs answered from
+one v1 request in three rounds; one took a fourth. The control runs ran earlier the same
+day. These traces show the private configuration and are not published.
 
-Claude Code 2.1.325. **Real-time antivirus scanning was on**; it slows indexing and
-process start-up, so times compare within these runs and not with 23 November.
+### Other tasks
 
-| Task | Arm | Total tokens | vs control | Agent time | Cost |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Production design | [Doktimoi 0.14.2 hybrid (GPU)](claude/hybrid-2026-11-16-windows/README.md) | 476,179 | −56.4% | 108.8 s | $0.61 |
-| [Held-out batch platform](claude/heldout-2026-11-16-windows/README.md) | Read/Grep/Glob control | 1,247,728 | — | 118.8 s | $0.99 |
-| | Doktimoi 0.14.2 | 642,117 | −48.5% | 93.8 s | $0.70 |
-| [Meeting question (fi)](claude/meeting-2026-11-16-windows/README.md) | Read/Grep/Glob control | 347,239 | — | 52.4 s | $0.38 |
-| | Doktimoi 0.14.1 | 171,786 | −50.5% | 52.5 s | $0.28 |
+Three alternating pairs each, neither arm with a batching instruction.
 
-The hybrid row compares with that day's control (1,092,232 tokens), now in git history.
+| Task | Arm | Total tokens | vs control | Agent time | Cost | Model rounds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Held-out batch platform](claude/heldout-0157-2026-11-30-windows/README.md) | Read/Grep/Glob control | 695,069 | — | 96.6 s | $0.73 | 11.3 |
+| | Doktimoi 0.15.7 | 588,337 | −15.4% | 80.4 s | $0.65 | 9.3 |
+| [Meeting question (fi)](claude/meeting-0157-2026-11-30-windows/README.md) | Read/Grep/Glob control | 290,713 | — | 50.4 s | $0.36 | 6.0 |
+| | Doktimoi 0.15.7 | 193,349 | −33.5% | 47.0 s | $0.30 | 4.3 |
+
+The held-out saving is far smaller than the 48.5% measured with 0.14.2 on 16 November,
+mainly because the control now needs half the tokens. Its Doktimoi runs varied from
+352,003 to 844,055 tokens, and two of them recovered from one operation error each (a
+misplaced v1 key and a linked page the pinned corpus leaves out).
+
 The [competitor comparison](claude/competitors-2026-11-16/README.md) (QMD, Meme, QMD
 Search, library-docs, GBrain and doc-search on the production task) is incomplete and
-discontinued; no further comparisons against other tools are planned. Current checks on
-this machine for 0.14.8: [157 tests passed, 5 skipped](claude/tests-0148-windows.log)
-(OCR tests off) and [20/20 retrieval cases](claude/retrieval-0148-windows.json).
+discontinued; no further comparisons against other tools are planned. Checks on this
+machine for 0.15.7: [188 tests passed, 6 skipped](claude/tests-0157-windows.log) (OCR
+tests off) and the [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
 ## Codex, macOS
+
+**Older versions.** Codex runs on the Mac and has not been rerun on 0.15.7; these results
+are from Doktimoi 0.14.4–0.14.7, before v1 requests, `files` and the record field labels.
 
 The [22 November M1 study](codex/mac-2026-11-22/README.md) ran three fresh Codex sessions per arm and task on `gpt-6.1-sol`. Means below use provider input plus output. The Doktimoi arm used lexical retrieval and the same batching instruction as the batched file control.
 
@@ -127,12 +148,12 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
 
 [validation-queries.json](validation-queries.json) defines 20 expected passages;
 [validate-retrieval.mjs](validate-retrieval.mjs) checks they are in the top ten lexical hits
-and that exact-mode lines and reads match the originals (latest: 20/20). Hybrid ranking last
-scored [18/20](codex/mac-2026-11-22/retrieval-current-hybrid.json): semantic fusion
-can demote precise lexical evidence. [Auto mode](claude/auto-mode-2026-11-23-windows/README.md)
-(lexical first, meaning only when no passage has every term) kept 20/20 at lexical cost
-and found 5/8 bilingual Finnish-archive passages against 4/8 lexical and 2/8 hybrid; it
-has no agent benchmark yet. [check-answers.mjs](check-answers.mjs) checks answer
+and that exact-mode lines and reads match the originals. On 0.15.7
+([retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md)) lexical and auto
+mode (lexical first, meaning only when no passage has every term) scored 20/20 at the
+same cost and hybrid 19/20: semantic fusion can demote precise lexical evidence. On the
+bilingual Finnish-archive lookups auto found 5/8 passages against 4/8 lexical and 2/8
+hybrid. [check-answers.mjs](check-answers.mjs) checks answer
 structure and that every cited range exists, which is not proof that a claim is supported;
 answers were also screened for the decision-relevant qualifications
 ([qualifier-check.mjs](claude/qualifier-check.mjs), [rubric](codex/quality-review.md)).

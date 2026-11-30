@@ -393,7 +393,7 @@ test('several references, several questions and exact listing give the same outp
     assert.deepEqual(served, run(args, direct));
   }
   assert.ok(await readInfo(root), 'the server answered');
-  assert.equal(run(cases[0]).stdout, 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n\nguide.md:5-7\n# Other\n\nUnrelated text.\n\nmissing.md:1\n[Error: Unknown or obsolete chunk: missing.md:1]\n');
+  assert.equal(run(cases[0]).stdout, 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n\nguide.md:5-7\n# Other\n\nUnrelated text.\n\nmissing.md:1\n[Error: Not an indexed source: missing.md. Copy paths from search results; linked pages may be absent.]\n');
   assert.match(run(cases[1]).stdout, /^Q1\nguide\.md:1-3 — Guide\n {2}SERVER_TOKEN needs approval\.\n\nQ2\nexample\.docx:/);
   assert.match(run(cases[2]).stdout, /^Q1\nguide\.md\n {2}3: SERVER_TOKEN needs approval\.\n\nQ2\nexample\.docx\n {2}extracted-lines:[\d-]+: .*multiple agents/);
   const empty = ['search', root, '--query', 'x', '--next'];

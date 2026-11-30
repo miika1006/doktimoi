@@ -294,7 +294,8 @@ export function auditRun(raw, mode, competitor, workspace) {
           ...(detail && { mode: detail.actualMode ?? detail.mode, vectorUsed: detail.vectorUsed ?? detail.vector, fallback: detail.fallback }),
           ...(match[2] === 'partial' && { reason: match[3]?.split(' ')[0] }) });
       }
-      if (/--mode(?:=|\s+)hybrid\b|["']mode["']\s*:\s*["']hybrid["']/.test(command.replace(/\\(["'])/g, '$1'))) {
+      // Auto mode is the skill's recommended way to use an enabled semantic index, so it counts as semantic retrieval.
+      if (/--mode(?:=|\s+)(?:hybrid|auto)\b|["']mode["']\s*:\s*["'](?:hybrid|auto)["']/.test(command.replace(/\\(["'])/g, '$1'))) {
         audit.hybridCommands++;
         if (item.exit_code === 0 && !/^(?:doktimoi:|\[Error:)|Embedding error:/m.test(output)) audit.successfulHybridCommands++;
       }
@@ -420,7 +421,7 @@ export function claudeModelRounds(raw) {
   return new Set(events.filter(e => e.type === 'assistant').map(e => e.message.id)).size;
 }
 
-const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|could trigger network requests|No such tool available|cannot be resolved statically|requires approval|can't be checked before it runs/;
+const DENIED = /denied by your permission settings|haven't granted it yet|Permission to use \S+(?: with command .*?)? (?:has been|was) denied|was blocked\. For security|was blocked by a deny rule|could trigger network requests|No such tool available|cannot be resolved statically|requires approval|can't be checked before it runs/;
 
 /** Maps one Claude tool call to a Codex item type and command. */
 function claudeItem({ name, input }) {

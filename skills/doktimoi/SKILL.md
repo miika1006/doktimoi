@@ -44,8 +44,10 @@ node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "retur
 node "<skill>/scripts/doktimoi.mjs" files "<folder>"
 ```
 
-- Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND).
-  Up to four phrasings cover one fact. Use `--brief` for discovery.
+- Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND),
+  one condition per query; put separate facts in separate requests. Up to four
+  phrasings cover one fact. Use `--brief` only to locate an uncertain topic: it
+  returns locations, and each one costs another `read`.
   For enabled semantic indexes, `--mode auto` adds semantic candidates when lexical
   hits lack a full match. `--mode exact` lists matching lines for literal identifiers.
 - Copy returned paths. Legacy batches label a missing path and widen that question
@@ -58,9 +60,10 @@ node "<skill>/scripts/doktimoi.mjs" files "<folder>"
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"]}]}'
 ```
 
-Read unresolved references together. Cite the returned ranges unchanged unless
-narrower supporting lines are verified. In meetings stop once the governing
-clause and its exceptions are visible.
+Read only missing evidence, all unresolved references in one `read` call, not with
+file tools. Cite the returned ranges unchanged unless narrower supporting lines are
+verified. Stop once every requested point has evidence; in meetings, once the
+governing clause and its exceptions are visible.
 
 ## Reading and correctness
 

@@ -455,7 +455,7 @@ test('read accepts a line range inside a chunk and open removes orphaned temp fi
     assert.notEqual(exact, 'guide.md:6-60');
     assert.match((await project.read('guide.md:6-60')).text, /LIMIT_RULE/);
     assert.equal(reference(await project.read('guide.md:500-600')), 'guide.md:5-7');
-    await assert.rejects(project.read('missing.md:1'), /Unknown or obsolete chunk/);
+    await assert.rejects(project.read('missing.md:1'), /Not an indexed source: missing.md/);
   } finally { await project.close(); }
 });
 
@@ -820,7 +820,7 @@ test('a read of several references returns each in order within one shared outpu
   const docx = reference((await project.search(['AutoGen'])).payload.results.find(item => item.location.startsWith('extracted-lines:')));
   const read = async (refs, values = {}) => (await execute(project, { command: 'read', refs, values: { from: '1', ...values } })).output;
   const mixed = await read(['small.md:5-7', docx, 'missing.md:1', 'small.md:1-3']);
-  assert.match(mixed, /^small\.md:5-7\n[\s\S]*SMALL_TERM two\.\n\nexample\.docx:extracted-lines:[\s\S]*AutoGen[\s\S]*\n\nmissing\.md:1\n\[Error: Unknown or obsolete chunk: missing\.md:1\]\n\nsmall\.md:1-3\n# Small\n\nSMALL_TERM one\.$/);
+  assert.match(mixed, /^small\.md:5-7\n[\s\S]*SMALL_TERM two\.\n\nexample\.docx:extracted-lines:[\s\S]*AutoGen[\s\S]*\n\nmissing\.md:1\n\[Error: Not an indexed source: missing\.md\. Copy paths from search results; linked pages may be absent\.\]\n\nsmall\.md:1-3\n# Small\n\nSMALL_TERM one\.$/);
   assert.equal(await read(['small.md:1-3']), (await execute(project, { command: 'read', refs: ['small.md:1-3'], values: { from: '1' } })).output);
   assert.equal(await read(['small.md:1-3']), renderSingle(await project.read('small.md:1-3')));
   // Windows shells and agents spell a returned reference with backslashes, ./ or the folder's absolute path.

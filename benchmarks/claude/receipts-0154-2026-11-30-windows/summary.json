@@ -124,57 +124,6 @@
       }
     },
     {
-      "pair": 1,
-      "mode": "doktimoi",
-      "elapsedMs": 24634,
-      "buildMs": 5107,
-      "embedMs": 0,
-      "indexCopyMs": 0,
-      "preflightMs": 0,
-      "setupMs": 0,
-      "threadId": "813386f5-ba94-4c6a-b432-eba176ad983b",
-      "usage": {
-        "input_tokens": 235489,
-        "cached_input_tokens": 208502,
-        "cache_write_input_tokens": 25133,
-        "output_tokens": 2273,
-        "cost_usd": 0.2826183
-      },
-      "totalTokens": 237762,
-      "uncachedInputTokens": 26987,
-      "commands": 6,
-      "failedCommands": 0,
-      "transportErrors": [],
-      "toolOutputTokensEstimate": 10481,
-      "modelRounds": 5,
-      "audit": {
-        "retrievalQuestions": [
-          {
-            "id": "toolu_01NNeJzGMVfitciVk4J4qzXA",
-            "ordinal": "Q1",
-            "status": "evidence"
-          }
-        ],
-        "targetedReads": [],
-        "deniedAttempts": [],
-        "skillReads": 0,
-        "competitorCommands": 0,
-        "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 2,
-        "hybridCommands": 0,
-        "successfulHybridCommands": 0,
-        "referenceReads": 2,
-        "visualReads": 0,
-        "filenameCommands": 2,
-        "violations": [],
-        "operationErrors": [],
-        "cappedOutputs": 0,
-        "emptySearches": 0,
-        "repeatedCommands": 0,
-        "passed": true
-      }
-    },
-    {
       "pair": 2,
       "mode": "batched",
       "elapsedMs": 32543,
@@ -232,57 +181,6 @@
     },
     {
       "pair": 2,
-      "mode": "doktimoi",
-      "elapsedMs": 19075,
-      "buildMs": 5172,
-      "embedMs": 0,
-      "indexCopyMs": 0,
-      "preflightMs": 0,
-      "setupMs": 0,
-      "threadId": "8721cddf-0006-4e79-ba13-e1a0e0a1d7df",
-      "usage": {
-        "input_tokens": 182892,
-        "cached_input_tokens": 157812,
-        "cache_write_input_tokens": 23228,
-        "output_tokens": 1619,
-        "cost_usd": 0.24945630000000002
-      },
-      "totalTokens": 184511,
-      "uncachedInputTokens": 25080,
-      "commands": 5,
-      "failedCommands": 0,
-      "transportErrors": [],
-      "toolOutputTokensEstimate": 9520,
-      "modelRounds": 4,
-      "audit": {
-        "retrievalQuestions": [
-          {
-            "id": "toolu_019EdyCRLF4x9qQXG57Z32Bo",
-            "ordinal": "Q1",
-            "status": "evidence"
-          }
-        ],
-        "targetedReads": [],
-        "deniedAttempts": [],
-        "skillReads": 0,
-        "competitorCommands": 0,
-        "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 1,
-        "hybridCommands": 0,
-        "successfulHybridCommands": 0,
-        "referenceReads": 2,
-        "visualReads": 0,
-        "filenameCommands": 2,
-        "violations": [],
-        "operationErrors": [],
-        "cappedOutputs": 0,
-        "emptySearches": 0,
-        "repeatedCommands": 0,
-        "passed": true
-      }
-    },
-    {
-      "pair": 2,
       "mode": "baseline",
       "elapsedMs": 29838,
       "buildMs": 0,
@@ -323,62 +221,6 @@
         "referenceReads": 0,
         "visualReads": 0,
         "filenameCommands": 0,
-        "violations": [],
-        "operationErrors": [],
-        "cappedOutputs": 0,
-        "emptySearches": 0,
-        "repeatedCommands": 0,
-        "passed": true
-      }
-    },
-    {
-      "pair": 3,
-      "mode": "doktimoi",
-      "elapsedMs": 28881,
-      "buildMs": 5222,
-      "embedMs": 0,
-      "indexCopyMs": 0,
-      "preflightMs": 0,
-      "setupMs": 0,
-      "threadId": "305f85f6-3030-47b4-a6d9-d6b7c3906836",
-      "usage": {
-        "input_tokens": 261665,
-        "cached_input_tokens": 239348,
-        "cache_write_input_tokens": 20461,
-        "output_tokens": 2263,
-        "cost_usd": 0.2565625
-      },
-      "totalTokens": 263928,
-      "uncachedInputTokens": 22317,
-      "commands": 7,
-      "failedCommands": 0,
-      "transportErrors": [],
-      "toolOutputTokensEstimate": 6149,
-      "modelRounds": 6,
-      "audit": {
-        "retrievalQuestions": [
-          {
-            "id": "toolu_019NLhHwHGh9xoStwrZieu6d",
-            "ordinal": "Q1",
-            "status": "evidence"
-          }
-        ],
-        "targetedReads": [],
-        "deniedAttempts": [
-          {
-            "id": "toolu_018Z3Xii9CvLuokkhsXxRj4z",
-            "command": "cd /c/Users/miikame/AppData/Local/Temp/doktimoi-bench-3-doktimoi-C5k4ns/docs && find . -type f | head -300 && find . -type f | wc -l"
-          }
-        ],
-        "skillReads": 0,
-        "competitorCommands": 0,
-        "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 4,
-        "hybridCommands": 0,
-        "successfulHybridCommands": 0,
-        "referenceReads": 2,
-        "visualReads": 0,
-        "filenameCommands": 1,
         "violations": [],
         "operationErrors": [],
         "cappedOutputs": 0,
@@ -500,5 +342,12 @@
       }
     }
   ],
-  "implementationSha256": "664becde9be644cdf891ba046756392bd49deba62591be4ecce81bf15e9bde71"
+  "implementationSha256": "664becde9be644cdf891ba046756392bd49deba62591be4ecce81bf15e9bde71",
+  "removedRuns": [
+    {
+      "runs": "1-3 doktimoi (0.15.4)",
+      "reason": "superseded by receipts-doktimoi-0157-2026-11-30-windows on Doktimoi 0.15.7",
+      "commit": "a5c18ca"
+    }
+  ]
 }

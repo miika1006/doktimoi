@@ -1,0 +1,18 @@
+{
+  "scripts/doktimoi.mjs": "cff97ef737227748c48f307054948a54ebaf2ff8583f78eb822148939e84a477",
+  "scripts/drawio.mjs": "c7dfd9e0966064546837a66fb97374eda6d57759472c45bbea99101e92bb6580",
+  "scripts/extraction.mjs": "3f62a67e7a0ce130f98547f1edc8562509b9c24a290492e0f9ee2dc09b4442df",
+  "scripts/html.mjs": "0ddc822344374dc8d5cb16d946dab0bc125d937a44a836b571bc0caf49330ad1",
+  "scripts/office.mjs": "44bd98129347141012736afa9002e3452f8915c1ac3067cac40d26557523669a",
+  "scripts/pack-retrieval.mjs": "743a47e44e7199f0a45851dc57b389320e3bd1bac1ec03a3a3ee590d55a19018",
+  "scripts/records.mjs": "b6d5c50bac2ca430577d0dffa63aeceb239e5da8e0f782ed6ec3c343c5713f5a",
+  "scripts/requests.mjs": "9a40d2bace548c59cb455efbfb77244ad1410def08d126519d797b007e65739d",
+  "scripts/retrieve.mjs": "e387afa591f251ad9e71a1d4c9295d6801ef334b8c2da1f6091cfdb51d9f7682",
+  "scripts/server.mjs": "cb491d003d724e5ec6b44530ff5e0bc9a6382a7e184b054e80f6c0ad28647e11",
+  "scripts/source-records.mjs": "c150278d8392bcc49b514d0f72ecd1054e0fc48bcb0b1c289c6c1c8fc5b7dcc7",
+  "scripts/sources.mjs": "122ece5339bd506786b4fc7d8f83b80bb25ac8e47ea8fd609cee22de6da6a4c8",
+  "scripts/structured.mjs": "4c0792f9b6bc47d0a532a6f3087eb0c36e0de5bd26625869243c23e1015b6c5c",
+  "scripts/svg.mjs": "1b90855e901f3ed6b6662a8422ba15d7c9cde5fd6b11d84c2c0f97bf21d6fd5d",
+  "references/index.md": "8dd7728b513e69c156681398e405dad0c9eb6022fe977c7a68cf4c3d0f6fffc1",
+  "references/retrieve.md": "f98677973153c8258bdbdf1967ef2ff0b0086df29a0b5206e9dee55fddcfc28d"
+}

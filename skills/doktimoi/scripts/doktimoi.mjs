@@ -1060,7 +1060,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (refs.length) nextPassage = [nextPassage, `Sheets: ${refs.join('; ')}${refs.length < sheets.size ? '; more sheets: increase --budget' : ''}.`].filter(Boolean).join(' ');
       }
       if (!chunks.length && await createdSinceSync(ref)) throw sourceChanged(`Source not indexed yet: ${ref}; retry`);
-      if (!chunks.length) throw new Error(`Unknown or obsolete chunk: ${ref}`);
+      if (!chunks.length) {
+        const source = ref.split(':')[0];
+        const chunkId = /^[0-9a-f]{16,}$/i.test(ref);
+        throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
+          : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
+      }
       const joined = chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
       const item = chunks.range ? clipLines(joined, chunks.range) : joined;
       lines ??= chunks.range ? Infinity : 40;

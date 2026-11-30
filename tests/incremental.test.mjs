@@ -253,7 +253,7 @@ test('read of a source created after the last sync syncs and returns it, even wi
   // Written synchronously and read in the same tick, so the watcher has not reported the file yet.
   writeFileSync(path.join(root, 'new.md'), '# New\n\nJUST_CREATED text.');
   assert.match((await project.read('new.md:1-3')).text, /JUST_CREATED/);
-  await assert.rejects(project.read('missing.md:1-3'), /Unknown or obsolete chunk/);
+  await assert.rejects(project.read('missing.md:1-3'), /Not an indexed source: missing.md/);
 });
 
 test('old converters rebuild, missing record files regenerate and altered records fail verification', async t => {

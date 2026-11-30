@@ -4,8 +4,9 @@
 no further comparisons against other tools are planned. The lexical arms below are
 complete except QMD Search (one of three runs). The Meme and fidx hybrid arms, QMD on
 the held-out task and a controlled Rust/Node retrieval measurement were never run.
-Doktimoi's own [hybrid](../hybrid-2026-11-16-windows/README.md) and
-[held-out](../heldout-2026-11-16-windows/README.md) runs are complete. The 16 November
+Doktimoi's own current [hybrid](../hybrid-0157-2026-11-30-windows/README.md) and
+[held-out](../heldout-0157-2026-11-30-windows/README.md) results are 0.15.7 reruns; the
+16 November ones are in git history (`a5c18ca`). The 16 November
 Doktimoi and control runs on this task were superseded by the
 [23 November three-arm study](../batch-2026-11-23-windows/README.md) and are in git
 history (`ba0c3e1`). The [Mac/Codex study](../../codex/mac-2026-11-22/README.md) reports its own host-specific runs.
