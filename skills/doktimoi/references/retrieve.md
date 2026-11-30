@@ -68,19 +68,22 @@ leading zeroes.
 {
   "v": 1,
   "questions": [{
-    "ask": "Which receipt has the most packages, and what fee applied on its dispatch date?",
-    "compare": {"op": "max", "in": {"paths": ["kuitit"]}, "field": "Kolleja", "unit": "kolli"},
-    "join": {"left": "Sinetti", "in": {"paths": ["paivakirjat"]}, "right": "Sinetti"},
+    "ask": "Which form has the most cases, and what charge applied on its shipping date?",
+    "compare": {"op": "max", "in": {"paths": ["forms"]}, "field": "Cases", "unit": "case"},
+    "join": {"left": "Tag", "in": {"paths": ["logbook"]}, "right": "Tag"},
     "asOf": {"field": "@date"},
     "editions": [
-      {"in": {"paths": ["kiertokirjeet"]}, "start": "Voimaan", "match": "Kosteuskortti"},
-      {"in": {"paths": ["liitteet"]}, "start": "Voimassa alkaen",
-       "charge": {"row": "Luokka", "rate": "EUR / kolli", "cap": "Enintään EUR / sinetti",
-                  "currency": "EUR", "group": "Sinetti"}}
+      {"in": {"paths": ["policies"]}, "start": "Applies", "match": "Color"},
+      {"in": {"paths": ["rates"]}, "start": "From",
+       "charge": {"row": "Class", "rate": "GBP / case", "cap": "Max GBP / tag",
+                  "currency": "GBP", "group": "Tag"}}
     ]
   }]
 }
 ```
+
+Paths and field labels above are placeholders. Use the folders `files` lists and
+the labels the sources print, in their language.
 
 Here the quantity and unit come from the comparison. For a lookup, or to
 override that quantity, supply both `charge.quantity` (field label) and
