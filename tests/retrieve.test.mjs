@@ -67,7 +67,7 @@ test('auto mode with pending vector work answers a full-term lexical query witho
   const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
   const Database = require('better-sqlite3');
   const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'));
-  try { db.exec('CREATE TABLE vectors_vec (id TEXT)'); } finally { db.close(); }
+  try { db.exec('CREATE TABLE vectors_by_collection (id TEXT)'); } finally { db.close(); }
   const result = await project.retrieve({ v: 1, questions: [{ ask: 'CATALOG_TERM' }] }, { mode: 'auto' });
   assert.equal(result.metrics.questions[0].vector, false);
   assert.equal(project.modelLoaded(), false);

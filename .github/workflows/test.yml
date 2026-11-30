@@ -11,7 +11,7 @@ jobs:
         node: ['22', '24']
         include:
           - os: windows-latest
-            node: '26.13.0'
+            node: '26.13.1'
           - os: macos-latest
             node: '24'
     runs-on: ${{ matrix.os }}
@@ -25,7 +25,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: skills/doktimoi/package-lock.json
-      - run: npm install --global npm@12.2.1
+      - run: npm install --global npm@12.2.3
       - run: npm ci --prefix skills/doktimoi
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libreoffice-writer libreoffice-calc

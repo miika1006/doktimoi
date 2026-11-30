@@ -1,6 +1,6 @@
 {
   "name": "doktimoi",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,11 +11,11 @@
     "doktimoi": "scripts/doktimoi.mjs"
   },
   "dependencies": {
-    "@napi-rs/canvas": "1.1.1",
-    "@tobilu/qmd": "2.8.3",
+    "@napi-rs/canvas": "1.2.1",
+    "@tobilu/qmd": "2.9.0",
     "@xmldom/xmldom": "0.9.12",
     "csv-parse": "7.0.3",
-    "ignore": "7.0.14",
+    "ignore": "7.0.17",
     "jszip": "3.10.2",
     "mammoth": "1.13.0",
     "mdast-util-from-markdown": "2.1.0",
@@ -27,11 +27,6 @@
     "turndown-plugin-gfm": "1.0.2",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yaml": "2.9.1"
-  },
-  "overrides": {
-    "@modelcontextprotocol/server": "2.4.0",
-    "zod": "4.6.7",
-    "simple-git": "4.0.2"
   },
   "allowScripts": {
     "node-llama-cpp": true,

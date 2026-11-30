@@ -27,7 +27,7 @@ async function folder(t, semantic) {
   assert.equal(run(['build', root]).status, 0);
   if (semantic) {
     const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'));
-    db.exec('CREATE TABLE vectors_vec (id TEXT)');
+    db.exec('CREATE TABLE vectors_by_collection (id TEXT)');
     db.close();
   }
   t.after(async () => { await stopServer(root); await fs.rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); });
@@ -93,7 +93,7 @@ test('lexical searches and the session-start hook reuse a server without enablin
   assert.equal(state.modelLoaded, false);
   assert.match(run(['status', root]).stdout, /Semantic search: off/);
   const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'vectors_vec'").get(), undefined);
+  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
   db.close();
 });
 
@@ -281,7 +281,7 @@ test('disable-semantic stops the server and leaves a working keyword-only index'
   assert.equal(await readInfo(root), null);
   assert.ok(!alive(info.pid));
   const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'vectors_vec'").get(), undefined);
+  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
   db.close();
   assert.match(run(['search', root, '--query', 'SERVER_TOKEN']).stdout, /needs approval/);
   const lexical = await readInfo(root);

@@ -111,7 +111,8 @@ use QMD's local cache (`XDG_CACHE_HOME` isolates it). `QMD_FORCE_CPU=1` requests
 CPU execution; report the actual backend when benchmarking.
 
 On Apple Silicon, the packaged backend includes Metal. With QMD 2.8.3 and
-node-llama-cpp 3.20.0, CPU mode can still initialize Metal when no CPU binary is
+node-llama-cpp 3.20.0 (not rechecked with QMD 2.9.0 and node-llama-cpp 3.22.3),
+CPU mode can still initialize Metal when no CPU binary is
 installed; a sandbox may reject this too. Do not keep retrying or call a lexical
 fallback semantic. To use CPU inside that sandbox, build the dependency's CPU
 backend from the installed skill directory, then retry with `QMD_FORCE_CPU=1`:
@@ -217,6 +218,10 @@ background search server holding `index.sqlite` open; run
 ### Upgrades and recovery
 
 Versions 0.15.0 and later rebuild an index from an earlier converter on its next refresh.
+From 0.15.2 (QMD 2.9.0) the first semantic search converts existing embeddings
+in place to QMD's per-collection layout, without re-embedding (seconds for ten
+thousand vectors). An older version cannot read the converted index: after a
+rollback delete the folder's `.doktimoi`, run `build` and, with consent, `embed`.
 Use `status ROOT` to inspect source outcomes and the running server version.
 If a server still runs an outdated copy, run `stop ROOT` using the installed
 CLI, then run a search to restart it. For a missing record sidecar, retry

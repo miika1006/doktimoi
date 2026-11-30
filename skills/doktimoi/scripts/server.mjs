@@ -187,7 +187,7 @@ export async function serve(root, script, version, run, close, describe, idleMs 
  * directly from SQLite so that neither QMD nor the model loads.
  */
 export function hasSemanticIndex(root) {
-  return readIndex(root, db => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'vectors_vec'").get()) ?? false;
+  return readIndex(root, db => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name IN ('vectors_by_collection', 'vectors_vec')").get()) ?? false;
 }
 
 /**

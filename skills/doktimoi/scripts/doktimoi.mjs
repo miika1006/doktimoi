@@ -917,7 +917,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     function vectorSearch(query, limit) {
       const others = store.internal.db.prepare("SELECT 1 FROM documents WHERE active = 1 AND collection <> 'docs' LIMIT 1").get();
-      return store.internal.searchVec(query, store.internal.llm.embedModelName, limit, others ? 'docs' : undefined, { embed: embedQuery });
+      // QMD checks the session's abort signal after embedding; this lookup is never cancelled.
+      return store.internal.searchVec(query, store.internal.llm.embedModelName, limit, others ? 'docs' : undefined, { embed: embedQuery, signal: NEVER_ABORTED });
     }
 
     /** Ranks scoped candidates before either the legacy or v1 evidence renderer runs. */
@@ -1617,6 +1618,7 @@ const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
 const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
+const NEVER_ABORTED = new AbortController().signal;
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
 ROOT is the indexed folder or a folder or file inside it: search then covers only that
