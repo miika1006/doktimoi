@@ -31,18 +31,20 @@ The memos were not reviewed claim by claim.
 
 ### Receipt comparison, 30 November 2026
 
-Claude Code 2.1.332, the English [receipt comparison](finnish-dispatch/receipts.en.md) of
-the Finnish archive, three rotated pairs, exact nine-field answer key.
-[Results](claude/receipts-2026-11-30-windows/README.md)
+Claude Code 2.1.332, antivirus scanning off, the English
+[receipt comparison](finnish-dispatch/receipts.en.md) of the Finnish archive, three
+rotated pairs, exact nine-field answer key.
+[Results](claude/receipts-0153-2026-11-30-windows/README.md)
 
 | Arm | Exact answers | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ordinary file tools | 2/3 | 342,706 | — | — | $0.40 | 31.7 s | 7.0 |
-| Batched file tools | 3/3 | 347,461 | +1.4% | — | $0.31 | 28.9 s | 7.3 |
-| Batched Doktimoi 0.15.2 | 3/3 | 234,409 | −31.6% | −32.5% | $0.27 | 24.1 s | 5.0 |
+| Ordinary file tools | 2/3 | 371,855 | — | — | $0.37 | 30.3 s | 7.3 |
+| Batched file tools | 3/3 | 305,544 | −17.8% | — | $0.33 | 26.3 s | 6.3 |
+| Batched Doktimoi 0.15.3 | 3/3 | 315,782 | −15.1% | +3.3% | $0.33 | 28.3 s | 6.3 |
 
-All three Doktimoi runs answered with one v1 comparison request. The ordinary arm's
-failed answer had correct values but text outside the required JSON object.
+Doktimoi did not beat batched file tools here. Two of its three runs used a v1
+comparison request, after first reading sources to learn their field labels. The
+ordinary arm's failed answer had correct values but prose outside the required JSON.
 
 ### Other tasks, 16 November 2026
 
