@@ -412,12 +412,26 @@ hakukoneen juuri sille kansiolle?
 - **Mitä QMD maksaa:** asennus vie 1,1 Gt, josta `@node-llama-cpp` 735 Mt. better-sqlite3 on
   natiivimoduuli, jonka valmiin binäärin on vastattava käyttöjärjestelmää ja Noden ABI:a.
   Tree-sitter-kielioppeja, MCP-palvelinta ja zodia Doktimoi ei käytä.
+- **Semanttinen haku on jo nyt valinnainen, ei Doktimoin perusta.**
+  - Oletustila on leksikaalinen (`options.mode ?? 'lexical'`).
+  - Upotukset syntyvät vain `embed`-komennolla, ja sen saa ajaa vasta käyttäjän suostumuksella
+    (`references/index.md`).
+  - `--mode auto` käyttää vektoreita vain, kun mikään leksikaalinen kysely ei osu.
+    `--mode hybrid` yhdistää aina molemmat.
+  - Kaikki benchmarkien päätulokset on ajettu ilman semanttista indeksiä.
+  - Semanttisen työn tekee isäntäagentti: se muotoilee kyselyt sanoiksi, joita dokumentit
+    sisältävät, ja vaihtaa muotoilua tulosten perusteella.
+  - Ero nykyiseen: QMD riippuu node-llama-cpp:stä pakollisesti, joten jokainen asennus tuo
+    735 Mt:n ajoympäristön, vaikka semanttista hakua ei koskaan otettaisi käyttöön. Uudessa
+    rakenteessa semanttisella osalla on oma `package.json`, ja se asennetaan vasta
+    suostumuksen jälkeen, samalla kertaa kuin malli ladataan. Käyttö (`embed`,
+    `disable-semantic`, `--mode auto` ja `hybrid` sekä `status`) pysyy ennallaan.
 - **Suositus:** QMD korvataan omalla moduulilla `node:sqlite`n päälle. Ensin toistetaan nykyinen
   FTS5-skeema ja ranking tarkasti kultaisilla testeillä: validointikyselyjen ja tallennettujen
   ajojen kyselyjen top-k pysyy samana. Vasta sitten kerrosta kehitetään (T1, T3, T4 ja T7).
-  Semanttinen haku tehdään erilliseksi valinnaiseksi osaksi, joka ladataan vasta käyttäjän
-  suostumuksella. Vektorit tallennetaan samaan tietokantaan BLOBeina: noin 100 000 palaan asti
+  Semanttisen osan vektorit tallennetaan samaan tietokantaan BLOBeina: noin 100 000 palaan asti
   raakahaku kosinietäisyydellä riittää, tai käytetään sqlite-veciä `loadExtension`-kutsulla.
+  Tulokset yhdistetään leksikaalisiin nykyisellä RRF:llä.
 - **Omaa käänteisindeksiä ei kirjoiteta tyhjästä.** FTS5 antaa transaktiot, rinnakkaisuuden,
   inkrementaaliset päivitykset ja tiiviin levyformaatin, eivätkä tokenikulut johdu
   hakumoottorin toteutuksesta.
