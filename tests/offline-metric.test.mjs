@@ -144,9 +144,9 @@ test('citation visibility counts cited lines shown in passages of their source, 
 
 test('build output is condensed to counts and warning kinds, and unparsed output is kept short', () => {
   const stdout = JSON.stringify({ files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: ['a.bin'], ms: 12.5,
-    warnings: [{ file: 'a.html', warning: 'HTML: static text only' }, { file: 'b.html', warning: 'HTML: static text only' }, { file: 'c.pdf', warning: 'PDF: page 2 OCRed' }] });
-  assert.deepEqual(summarizeBuild(`progress\n${stdout}`), { files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: 1, warnings: 3,
-    warningKinds: { 'HTML: static text only': 2, 'PDF: page 2 OCRed': 1 } });
+    warnings: [{ file: 'a.html', warning: 'HTML: static text only' }, { file: 'b.html', warning: 'HTML: static text only' }, { file: 'c.pdf', warning: 'PDF page 2: OCR may misread text' }, { file: 'c.pdf', warning: 'PDF page 10: OCR may misread text' }] });
+  assert.deepEqual(summarizeBuild(`progress\n${stdout}`), { files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: 1, warnings: 4,
+    warningKinds: { 'HTML: static text only': 2, 'PDF page N: OCR may misread text': 2 } });
   assert.deepEqual(summarizeBuild('x'.repeat(600)), { unparsed: 'x'.repeat(500) });
 });
 

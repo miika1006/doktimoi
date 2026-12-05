@@ -392,9 +392,9 @@ export function summarizeBuild(stdout) {
     return { unparsed: stdout.slice(-500) };
   }
   const kinds = {};
-  // The file name differs per warning; the message after it names the kind.
+  // The file name sits in its own field; numbers (PDF page, sheet) are blanked so one kind is one entry.
   for (const { warning } of stats.warnings ?? []) {
-    const kind = String(warning).replace(/\s+/g, ' ').slice(0, 120);
+    const kind = String(warning).replace(/\s+/g, ' ').replace(/\d+/g, 'N').slice(0, 120);
     kinds[kind] = (kinds[kind] ?? 0) + 1;
   }
   const { ms, warnings, unsupported, ...counts } = stats;
