@@ -16,6 +16,8 @@ commands and keep indexes fresh.
 - `hooks/` – `pretooluse.mjs` (approvals, reminders, SessionStart and SubagentStart
   context), `sync.mjs` (async refresh and server warm-up), `common.mjs` (paths).
   `hooks/hooks.json` serves both hosts.
+- `commands/` – Claude Code slash commands (`/doktimoi:search` etc.), user-only
+  (`disable-model-invocation`) so they cost no context; Codex ignores them.
 - `.claude-plugin/` holds the Claude Code manifests; the root `plugin.json` is the Codex manifest.
   Bump the version in both manifests and `skills/doktimoi/package.json` together.
 - `tests/` – `node:test` suites. `benchmarks/` – agent benchmark runner, the

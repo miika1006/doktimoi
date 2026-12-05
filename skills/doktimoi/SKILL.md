@@ -1,6 +1,6 @@
 ---
 name: doktimoi
-description: Searches local documentation, Office files, PDFs and images and returns cited passages within a token budget. Use for content searches and fact checks in a folder with a .doktimoi index, instead of Grep or whole-file reads, and pass this workflow to subagents searching that folder.
+description: Searches local documentation, Office files, PDFs and images and returns cited passages within a token budget. Use it whenever an answer may be in the documents of a folder with a .doktimoi index (the session context names it), also when the user does not mention doktimoi - what the docs, specs, policies, contracts, manuals, notes or spreadsheets say, fact checks, requirements, feature planning, gap analysis, or where a topic is documented. Use it there before Grep, Glob, find or whole-file reads, and pass this workflow to subagents searching that folder.
 ---
 
 # Doktimoi

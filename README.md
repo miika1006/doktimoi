@@ -141,6 +141,21 @@ claude plugin marketplace add miika1006/doktimoi
 claude plugin install doktimoi@doktimoi
 ```
 
+Type `/doktimoi` in Claude Code to see its commands with argument hints:
+
+| Command | Does |
+| --- | --- |
+| `/doktimoi:doktimoi [question]` | Loads the skill; without a question, checks the setup |
+| `/doktimoi:search <question>` | Answers from the indexed documents with citations |
+| `/doktimoi:read <reference>...` | Prints source text by reference (`a.md:20-65`) |
+| `/doktimoi:files [folder]`, `/doktimoi:status [folder]` | List sources; show index, semantic search and server state |
+| `/doktimoi:build [folder]`, `/doktimoi:sync [folder]` | Create or update an index; index changed sources now |
+| `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (downloads a model) or off |
+| `/doktimoi:stop [folder]` | Stop the folder's background search server |
+
+The commands are only for you to type and add nothing to the model's context; the model
+still loads the skill on its own in indexed folders. Codex has no plugin commands: use `$doktimoi`.
+
 **Codex plugin**, then invoke `$doktimoi`. Review and trust its hooks in Codex
 (`/hooks`, or Settings → Hooks) before expecting them to run:
 
@@ -161,7 +176,8 @@ Windows and the macOS CPU backend for semantic search.
   Everything else goes through the normal permission flow. In an indexed folder,
   folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
   files get a reminder to use doktimoi.
-- `SessionStart` and `SubagentStart` add a short retrieval reminder in indexed folders, and
+- `SessionStart` and `SubagentStart` add a short retrieval reminder in indexed folders,
+  or name the indexed folders up to two levels below the working folder, and
   say when an updated plugin still needs its npm dependencies (`npm ci`).
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed
   files of an existing index in the background. Hooks never create an index or enable

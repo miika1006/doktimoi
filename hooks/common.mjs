@@ -14,6 +14,31 @@ export function indexedRoot(folder, exact = false) {
 }
 
 /**
+ * Lists indexed folders up to two levels below a folder that is not indexed itself, so a
+ * session started in a repository still learns about an indexed `docs/`. Hidden folders and
+ * dependency trees are skipped.
+ * // shortcut: scans at most MAX_SCANNED folders and stops at depth 2, deep layouts stay unseen
+ * until the user starts the session inside them; raise the limits if users report misses.
+ */
+export function indexedChildren(folder) {
+  const found = [];
+  let scanned = 0;
+  const visit = (current, depth) => {
+    let entries;
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith('.') || SKIPPED_FOLDERS.has(entry.name)) continue;
+      if (++scanned > MAX_SCANNED || found.length >= MAX_FOUND) return;
+      const child = path.join(current, entry.name);
+      if (isDirectory(path.join(child, INDEX_DIR))) found.push(child);
+      else if (depth < 2) visit(child, depth + 1);
+    }
+  };
+  visit(folder, 1);
+  return found;
+}
+
+/**
  * Resolves a path given in Git Bash (`/c/...`) or Windows form against a working
  * directory into canonical form. The nearest existing ancestor is resolved, so a
  * not-yet-existing file under a Windows 8.3 short name (RUNNER~1) still compares
@@ -49,3 +74,6 @@ export function isDirectory(p) { try { return fs.statSync(p).isDirectory(); } ca
 export function isFile(p) { try { return fs.statSync(p).isFile(); } catch { return false; } }
 
 const INDEX_DIR = '.doktimoi';
+const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'dist', 'build', 'target', 'bin', 'obj', '__pycache__', 'venv']);
+const MAX_SCANNED = 400;
+const MAX_FOUND = 5;

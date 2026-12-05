@@ -43,6 +43,22 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
   }
 });
 
+test('a session started above indexed folders names them, skipping hidden and dependency folders', async t => {
+  const { indexed, plain } = await folders(t);
+  const docs = path.join(plain, 'repo', 'docs');
+  for (const folder of [docs, path.join(plain, 'node_modules', 'pkg'), path.join(plain, '.cache', 'x'), path.join(plain, 'a', 'b', 'deep')]) {
+    await fs.mkdir(path.join(folder, '.doktimoi'), { recursive: true });
+  }
+  for (const hook_event_name of ['SessionStart', 'SubagentStart']) {
+    const context = decide({ hook_event_name, cwd: plain }, pluginRoot).hookSpecificOutput.additionalContext;
+    // endsWith: a checkout without npm dependencies prefixes the install notice.
+    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi.`), context);
+  }
+  // Inside an index the folder's own reminder wins over indexes below it.
+  await fs.mkdir(path.join(indexed, 'sub', 'nested', '.doktimoi'), { recursive: true });
+  assert.match(decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext, /is indexed by doktimoi/);
+});
+
 test('a session in an indexed folder is told when this plugin version lacks its npm dependencies', async t => {
   const { indexed, plain } = await folders(t);
   const updated = path.join(path.dirname(indexed), 'plugin');
@@ -125,7 +141,7 @@ test('approves several references, several questions and exact listing, and noth
 
 test('approves the usage text without a folder and nothing more on the line', async t => {
   const { indexed } = await folders(t);
-  for (const args of ['help', '--help', '-h', 'search --help', 'read -h', 'disable-semantic --help']) {
+  for (const args of ['help', '--help', '-h', 'search --help', 'read -h', 'files --help', 'disable-semantic --help']) {
     assert.ok(allowed(decide(bash(`node "${script}" ${args}`, indexed), pluginRoot)), args);
   }
   assert.ok(allowed(decide({ tool_name: 'PowerShell', tool_input: { command: `node "${script}" help` }, cwd: indexed }, pluginRoot)));
