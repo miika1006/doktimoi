@@ -11,6 +11,8 @@ import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
 
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const script = path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
+// Claude Code sets CLAUDECODE=1 for its tools; tests that want the short command set it themselves.
+delete process.env.CLAUDECODE;
 
 async function folders(t) {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-hook-'));
@@ -76,13 +78,55 @@ test('each prompt in or above an indexed folder gets a one-line reminder, slash 
   const prompt = (cwd, text = 'What does the approval policy say?') => decide({ hook_event_name: 'UserPromptSubmit', cwd, prompt: text }, pluginRoot);
   const result = prompt(path.join(indexed, 'sub')).hookSpecificOutput;
   assert.equal(result.hookEventName, 'UserPromptSubmit');
-  assert.equal(result.additionalContext, `Doktimoi indexes ${await fs.realpath(indexed)}. If this prompt may be answered by those documents, use the doktimoi skill before Grep, Glob or file reads.`);
+  assert.equal(result.additionalContext, 'Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.');
   assert.equal(prompt(plain), null);
-  const docs = path.join(plain, 'docs');
-  await fs.mkdir(path.join(docs, '.doktimoi'), { recursive: true });
-  assert.match(prompt(plain).hookSpecificOutput.additionalContext, new RegExp(`^Doktimoi indexes ${(await fs.realpath(docs)).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}\\.`));
+  await fs.mkdir(path.join(plain, 'docs', '.doktimoi'), { recursive: true });
+  assert.equal(prompt(plain).hookSpecificOutput.additionalContext, `docs${path.sep} is indexed: if it may answer this, use the doktimoi skill before Grep or Read.`);
+  await fs.mkdir(path.join(plain, 'repo', 'specs', '.doktimoi'), { recursive: true });
+  assert.match(prompt(plain).hookSpecificOutput.additionalContext, /^.+, .+ are indexed: if they may answer this/);
   assert.equal(prompt(indexed, '  /doktimoi:status'), null);
   assert.equal(decide({ hook_event_name: 'UserPromptSubmit', prompt: 'hi' }, pluginRoot), null);
+});
+
+test('the bare doktimoi command from the plugin bin/ is approved in Bash like the node form', async t => {
+  const { indexed } = await folders(t);
+  for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help']) {
+    assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
+  }
+  for (const command of [`doktimoi build "${indexed}"`, `doktimoi embed "${indexed}"`, `doktimoi search "${indexed}" --query a; rm -rf /`,
+    `doktimoi search "${indexed}" --query $(id)`, `./doktimoi files "${indexed}"`, `doktimoi`, `doktimoi files "${indexed}" | head`]) {
+    assert.equal(decide(bash(command, indexed), pluginRoot), null, command);
+  }
+  // The PowerShell tool does not get the plugin's bin/ on PATH, and a plugin without the launcher has no bare command.
+  assert.equal(decide({ tool_name: 'PowerShell', tool_input: { command: `doktimoi files "${indexed}"` }, cwd: indexed }, pluginRoot), null);
+  const bare = path.join(path.dirname(indexed), 'plugin');
+  await fs.mkdir(bare);
+  assert.equal(decide(bash(`doktimoi files "${indexed}"`, indexed), bare), null);
+});
+
+test('Claude Code sessions and reminders show the short doktimoi command, others the full path', async t => {
+  const { indexed } = await folders(t);
+  const context = () => decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
+  const reminder = () => decide({ tool_name: 'Grep', tool_input: { pattern: 'x' }, cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
+  assert.match(context(), new RegExp(`with: node "[^"]+doktimoi\\.mjs" files "`));
+  assert.doesNotMatch(context(), /not found/);
+  process.env.CLAUDECODE = '1';
+  t.after(() => { delete process.env.CLAUDECODE; });
+  if (process.platform === 'win32') {
+    assert.match(context(), /with: node "/);
+    return;
+  }
+  const root = await fs.realpath(indexed);
+  assert.ok(context().includes(`with: doktimoi files "${root}" (if doktimoi is not found: node "${script}")`));
+  assert.ok(reminder().includes(`: doktimoi search "${root}" --query`));
+  assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
+});
+
+test('the bin/ launcher runs the CLI', async () => {
+  const launcher = path.join(pluginRoot, 'bin', 'doktimoi');
+  const usage = execFileSync(process.execPath, [launcher, '--help'], { encoding: 'utf8', windowsHide: true });
+  assert.match(usage, /^Usage: node doktimoi\.mjs COMMAND ROOT/);
+  if (process.platform !== 'win32') assert.ok(((await fs.stat(launcher)).mode & 0o111) !== 0, 'the launcher is executable');
 });
 
 test('a session in an indexed folder is told when this plugin version lacks its npm dependencies', async t => {

@@ -16,6 +16,8 @@ commands and keep indexes fresh.
 - `hooks/` – `pretooluse.mjs` (approvals, reminders, SessionStart and SubagentStart
   context), `sync.mjs` (async refresh and server warm-up), `common.mjs` (paths).
   `hooks/hooks.json` serves both hosts.
+- `bin/doktimoi` – launcher Claude Code puts on the Bash tool's PATH, so agents run
+  `doktimoi search ...`; keep it CommonJS and executable (`git update-index --chmod=+x`).
 - `commands/` – Claude Code slash commands (`/doktimoi:search` etc.), user-only
   (`disable-model-invocation`) so they cost no context; Codex ignores them.
 - `.claude-plugin/` holds the Claude Code manifests; the root `plugin.json` is the Codex manifest.

@@ -9,6 +9,7 @@ An existing index is ready to search; do not rebuild it or read setup guides.
 Invoked without a question: install missing dependencies if the session context
 says so, say the folder is ready and wait.
 `<skill>` is this skill directory; `<folder>` is the requested documentation folder.
+Where the session context runs `doktimoi ...`, write `doktimoi` for `node "<skill>/scripts/doktimoi.mjs"`.
 For missing dependencies/indexes or changing semantic search, read
 [index.md](references/index.md). Never enable/download a model without consent.
 

@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+// Claude Code puts a plugin's bin/ on the Bash tool's PATH, so agents can write
+// `doktimoi search ...` instead of the plugin's long script path. CommonJS, because
+// an extensionless file outside any package.json is loaded as CommonJS.
+'use strict';
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+// The CLI runs only when argv[1] is its own path.
+process.argv[1] = path.join(__dirname, '..', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
+import(pathToFileURL(process.argv[1]).href).catch(error => { console.error(error.message); process.exitCode = 1; });

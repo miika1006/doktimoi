@@ -201,7 +201,10 @@ folder.
 ### Plugin hooks
 
 - `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`,
-  `files`, `status` and `help` commands, run as a single command on an already indexed folder.
+  `files`, `status` and `help` commands, run as a single command on an already indexed folder,
+  either as `node "<skill>/scripts/doktimoi.mjs" …` or as `doktimoi …`. Claude Code puts the
+  plugin's `bin/doktimoi` on the Bash tool's PATH in recent versions, so on Linux and macOS the session
+  context and reminders show the short form; Codex and Windows keep the full path.
   Everything else goes through the normal permission flow. In an indexed folder,
   folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
   files get a reminder to use doktimoi.
