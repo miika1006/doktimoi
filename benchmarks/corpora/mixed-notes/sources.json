@@ -1,0 +1,2150 @@
+[
+ {
+  "local": "docs/_developments/meri-merenkulun_turvalaiteviat-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-merenkulun_turvalaiteviat-en.md",
+  "sha256": "82931efa2877e72c3f19e60e41d17d8aad65caf9660b39e540ca1ef7433f3265",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-merenkulun_turvalaiteviat.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-merenkulun_turvalaiteviat.md",
+  "sha256": "529f613227a6d727d2ec1cb42e373e03a79ff5452e72f91e5929dae81cb3dda6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-navigational_buoys-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-navigational_buoys-en.md",
+  "sha256": "2c2efd7b2d55fc1ee44a75314aa39d9819aee87b711f4cd3e370558fd7837583",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-navigational_buoys.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-navigational_buoys.md",
+  "sha256": "140c27154233b4ca809fb0c5e0644c26b5acaa7be941dd4648ab59fa03386c8a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-new_ais_integration-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-new_ais_integration-en.md",
+  "sha256": "37017bc9e4a458d1c84e688b66406631b732ee7e752a17f7e1924411ef1cd4b5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-new_ais_integration.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-new_ais_integration.md",
+  "sha256": "7ef13903abb9bc6a30d1dad941d7e30d13f97b2ec11954e3e9323f54992531f7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-talvimerenkulku-rajapinta-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-talvimerenkulku-rajapinta-en.md",
+  "sha256": "aaae12322c6a27490f610491c26ff58aa4818eb93e6db9061e0ef035b2cde0ea",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-talvimerenkulku-rajapinta.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-talvimerenkulku-rajapinta.md",
+  "sha256": "0b54dd531aed9fd498e32ddc93a5829336f08505c727620310c9592634f1316a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-uusi-satamakayntien-rajapinta-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-uusi-satamakayntien-rajapinta-en.md",
+  "sha256": "ba3325703b4930ebcef2edff08008d53ab58aa944c038a73600888e4cddd6213",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-uusi-satamakayntien-rajapinta.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-uusi-satamakayntien-rajapinta.md",
+  "sha256": "7ba0ec82d88a5996f032e1959712dde241e28f4901994b5cc5f6bdbd12dcd3a9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-vesiliikenteen_hairiot-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-vesiliikenteen_hairiot-en.md",
+  "sha256": "099ceab0e1998a1d6398301388a0c641c09e42bf61eccff53d4d2aec8cdb29ee",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/meri-vesiliikenteen_hairiot.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/meri-vesiliikenteen_hairiot.md",
+  "sha256": "d0553a2588c55f754976fa55cda8d49e02bfee5105fa300fee1d4d79ce72a877",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-aikataulutieto-netex-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-aikataulutieto-netex-en.md",
+  "sha256": "c4bf7b09ff22bae2a3b54e78933a43038d433ce523b9d710898f77d1257d3f68",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-aikataulutieto-netex.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-aikataulutieto-netex.md",
+  "sha256": "3dc41aa8e246bb3f95d482862e19bf5081443ac1e5b61c915688db90e64bc613",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-gtfs-rt-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-gtfs-rt-en.md",
+  "sha256": "1ebc35f3d66a1f6411a9ad977b97484e65115b74d168a4bf806c81ea202adb1b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-gtfs-rt.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-gtfs-rt.md",
+  "sha256": "ed4018f34c5583edca93de59a1293f5c6ef53785874633ce73989292570c5406",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-matkustajainformaatio-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-matkustajainformaatio-en.md",
+  "sha256": "9a40730eb2b1e1d6994957e8ba9d290f7b5ca7e92ed24a9575ee8c86c709739f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-matkustajainformaatio.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-matkustajainformaatio.md",
+  "sha256": "ede5338347c60c3a3581c785ecb267f3f27f458de8196c08e55f01899d2128f3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-ruma-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-ruma-en.md",
+  "sha256": "651022c42565f018bfdf3c5b77bf7d4305e91b6eb07ca42f88b01e950310ecd9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-ruma-lr-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-ruma-lr-en.md",
+  "sha256": "ae6dcf5d9c5a0efea2676f840f7e5d375827a3800356cc1537e50ed95860a161",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-ruma-lr.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-ruma-lr.md",
+  "sha256": "d164a1468c5b8fdd69a713c91c94e95fd6cab45a8424455d6c28e3f1f91c3ab6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-ruma.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-ruma.md",
+  "sha256": "ad740e53bcbc3ad0ecdc2950e577de41420ec3f02c76f62b6ef6f8e5dcfebb68",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-sektorointi-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-sektorointi-en.md",
+  "sha256": "d5925f1d5b38274a4f3a96d639c0af21d484c20c011e7353dddc238e95812c3e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-sektorointi.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-sektorointi.md",
+  "sha256": "55968b956f9f1dba175cfcee877a80416612eae914dd98eff242485426fec985",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-tuntematon-raide-tai-pysahdys-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-tuntematon-raide-tai-pysahdys-en.md",
+  "sha256": "b771861fd45d45235a2fc9e72d78109008368df5fa11e03d05dba24b9a642c92",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/rata-tuntematon-raide-tai-pysahdys.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/rata-tuntematon-raide-tai-pysahdys.md",
+  "sha256": "a3232d52e29546c1fb093f8bd3be57abe00283e94f38997a65b2fad481be2372",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-afir_latausverkko-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-afir_latausverkko-en.md",
+  "sha256": "ddb50ae5d107e84490dd6a452a085960f4021d6e8542e6ae28e92fd2470e96eb",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-afir_latausverkko.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-afir_latausverkko.md",
+  "sha256": "fd126d994b3165a7d1515b86c8e9a7a43a4d8c9691a17c817e4fd0cb9210ef9a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-datex2_muuttuvat_merkit-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-datex2_muuttuvat_merkit-en.md",
+  "sha256": "19d1db50147e6d42d39bbbe45974862cec11caf4e8f2d37f58629582a41ffa83",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-datex2_muuttuvat_merkit.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-datex2_muuttuvat_merkit.md",
+  "sha256": "2b4433b563e07f76662d9d4ff554e4eef212520197afeb99c651f01e8cbbba39",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-harja-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-harja-en.md",
+  "sha256": "c89810770273bc2022bf9a1a4917aaaec9925bcc887e005a10e0837961e33087",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-harja-mqtt-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-harja-mqtt-en.md",
+  "sha256": "4583a1051bbe579eef59f5e0189aaebaf4c2a3b0d25552427e8ab93563564675",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-harja-mqtt.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-harja-mqtt.md",
+  "sha256": "5c7e7456d3ff375246f309d71640dca97d2f82b48aaaac8a6f821c91ebe5ba3c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-harja.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-harja.md",
+  "sha256": "267b16ec4121a54262cdc024ee1ff6ab1ad7c06de4d9189ba73535c3c69b64d4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kamera-arkisto-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kamera-arkisto-en.md",
+  "sha256": "f05f9a1e7c29b97dc9288e88001580d5f287e4719c8e871f5e0aba9908b24821",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kamera-arkisto.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kamera-arkisto.md",
+  "sha256": "ea0b931c35a046ebe76886f0a477fc5dbc14c7d6013135329c64b4169fdc0a67",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-keliennusteet_v2-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-keliennusteet_v2-en.md",
+  "sha256": "87c101607a6b0800844394c7f5ace81425736dd77467d7c1d454b1937ad587ad",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-keliennusteet_v2.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-keliennusteet_v2.md",
+  "sha256": "8838a42abbdc2721b2b66fd6b61dd482bbc31767836254660fc7f174c3d33a08",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kevyt_liikenne-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kevyt_liikenne-en.md",
+  "sha256": "3c25555934285b5debab5565edf75f55676b8a5222d01c48cc8967afda5802fa",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kevyt_liikenne.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kevyt_liikenne.md",
+  "sha256": "fdf3d99a376e7012cd377ce9bb8b13e46e65d68dfa48e383aef2a6b00f30c688",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kuntien-liikennedatan-pilotti-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kuntien-liikennedatan-pilotti-en.md",
+  "sha256": "2cbfc52172e1e0dab8c688b6c152d0ffb2bda7f9e12e085c44175cceda92f05a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-kuntien-liikennedatan-pilotti.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-kuntien-liikennedatan-pilotti.md",
+  "sha256": "4dfc59be293898e4710a3e27e5f6190f2fc6a800d9cde7a236e589048651aaa9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-lam-arkisto-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-lam-arkisto-en.md",
+  "sha256": "dd37f15a1529586431a85b1a21a52e1e741b87eb9d1c7be0512ca1f103e86dab",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-lam-arkisto.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-lam-arkisto.md",
+  "sha256": "14efe85c5b801992ae6a13f96df567290468fbed0e5e671e8c91bdec1c24d534",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-datex_ii_3.6-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-datex_ii_3.6-en.md",
+  "sha256": "600abb235ed31191e523b1556b14d5ead7e2482b973dd63bd224da5e85589909",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-datex_ii_3.6.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-datex_ii_3.6.md",
+  "sha256": "324772da2368478ac93f66027bf9e305c45a30e25b6c3e02e677665b50c7bf19",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-datex_ii_3.7-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-datex_ii_3.7-en.md",
+  "sha256": "aa20d0cf662be9094eb08e18b03177931f9c9a87b9ca4a673c51f6b84e094b04",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-datex_ii_3.7.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-datex_ii_3.7.md",
+  "sha256": "318ff8631466491c6ad4ae87019b043b0413afa8ed44b40e4e068cb932ff39f4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-rtti-srti-datex_ii_3.6-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-rtti-srti-datex_ii_3.6-en.md",
+  "sha256": "f68858767dbda9ac2ea1836768f4cc43ebe8933835049f840bddaa30fe1fce76",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liikennetiedotteet-rtti-srti-datex_ii_3.6.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liikennetiedotteet-rtti-srti-datex_ii_3.6.md",
+  "sha256": "c81241ca9d3f9d60cf6328f6b7a6e04ae269eadd9dfa0068ee5dfa79fdb1a537",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liipi-liityntapysakointi-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liipi-liityntapysakointi-en.md",
+  "sha256": "30e5bc736098656f246349249538a3bc88a3c92f99b9a83dcca61f13628e1367",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liipi-liityntapysakointi.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liipi-liityntapysakointi.md",
+  "sha256": "4039fa394f596b3d63a64677113c36a07edf8135c7de3209ed8f2e9b9d9b59c1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liipi-suljetaan-vuonna-2026-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liipi-suljetaan-vuonna-2026-en.md",
+  "sha256": "e6918f6dfea3974697cc41111862bc4029f2f107fa205bce2c741a8208c006e0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-liipi-suljetaan-vuonna-2026.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-liipi-suljetaan-vuonna-2026.md",
+  "sha256": "3196bcd61269967cd2f4f38c728489ecd64670b4972ae8444bac13d703836506",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-muuttuvatnopeusrajoitukset-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-muuttuvatnopeusrajoitukset-en.md",
+  "sha256": "98ec09e6f54a80cd91cd13c47ecb6b5a4715d7063dc5ff1348e85ee3a122a4ed",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-muuttuvatnopeusrajoitukset.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-muuttuvatnopeusrajoitukset.md",
+  "sha256": "94073374109f300049042a4166871de471e2a32f0b0c4b1f1214295170864641",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-open311-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-open311-en.md",
+  "sha256": "1263336dc287f4fc4f7a2b0da265fa907a59c63afece14e87eb7e722d46bc79e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-open311.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-open311.md",
+  "sha256": "bd91fe341270f0d421dc90dfc5545027863a04d00384c4f1c218235df622d6df",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-painorajoitukset-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-painorajoitukset-en.md",
+  "sha256": "ff0d5f9c364d1fb5a61f422077f218b7dc076861f3ea7354330a5d3b0a0756f0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-painorajoitukset-ja-tietyot-json-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-painorajoitukset-ja-tietyot-json-en.md",
+  "sha256": "427455f8a642454018db14b9f2975e02555006c3e1de9521f626db283f3adb60",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-painorajoitukset-ja-tietyot-json.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-painorajoitukset-ja-tietyot-json.md",
+  "sha256": "6f57a0d136132854138fa291920b87c383bc770702c3259f5f74859a7a4d0fbf",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/tie-painorajoitukset.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/tie-painorajoitukset.md",
+  "sha256": "155dbd7de3a87709d58f42bd1f919dedf0ee5bf3ed10c46f86b7386c86179968",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-apien-versiointi-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-apien-versiointi-en.md",
+  "sha256": "e4ba7e3e6916c93116d54a51056d8e85941212139faef38a033c9b17d14ab6bd",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-apien-versionti.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-apien-versionti.md",
+  "sha256": "1916b7702a9b5b59587026e3d358908c68f250a2b06eeece980689481c791239",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-cstate-statuspage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-cstate-statuspage-en.md",
+  "sha256": "6ab0d44d38892096002aead5edf4ec11c297e08dc19d0e3c3784a4bd89264898",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-cstate-statuspage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-cstate-statuspage.md",
+  "sha256": "0cc6768ccb7826114f0077cb2cd3cb191e9fef2c76047fc7d298fd5d357448d4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-data-catalog-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-data-catalog-en.md",
+  "sha256": "06a51444bd57d89f29bc28a2b1f74a12752938094ba54e1d65d2ab713ef9b144",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-data-catalog.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-data-catalog.md",
+  "sha256": "1788376145f4afdc13c2751e7cb35e54cc3db0f7fc873067d932cedbeadbe7b3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-developer-portal-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-developer-portal-en.md",
+  "sha256": "cc0b23919f2c74166b7c9eb841222c71b820fc9350c530de2ced41454a068811",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-developer-portal.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-developer-portal.md",
+  "sha256": "fa3d3329fd85ccf691e92d5bcbc04a7e98a61fc7986e8707c42e16c29242ea45",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-user-management-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-user-management-en.md",
+  "sha256": "1abc3c509ce0bd3a79d727183b16bfe00f31b3370b3b61e1e5571187368d8286",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_developments/yleinen-digitraffic-user-management.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_developments/yleinen-digitraffic-user-management.md",
+  "sha256": "23cc0c132861975c51fa8f02e03ee37083068cba41c47bc8443a827acbdf8fec",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-07-15-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-07-15-release-en.md",
+  "sha256": "e6ffc60b0610c1283411e06853b90223b6c79e6fd90a7f8341ded2c2c669477c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-07-15-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-07-15-release.md",
+  "sha256": "fcabe83a94cf3f86b19b6d028ebf096b2dd3f4b0455e160b0224ff69817657e6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-08-29-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-08-29-release.md",
+  "sha256": "7cbf40f1fe4fc26b922fbbb8c254bbea66c90b082898b7c75e931627ac76a674",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-08-31-old-api-eol.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-08-31-old-api-eol.md",
+  "sha256": "2b7797d105a4cf035e6dbdfda54c81a9829c9a199f7b069f3138cb029b48516b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-09-12-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-09-12-release.md",
+  "sha256": "ff2ec6b00fac8063d05bb16a975a2de60b21172ebfad0924bf8ba1c7b224e0a3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-10-03-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-10-03-release.md",
+  "sha256": "b5c6ce901c9d31f9d1f78433500471a222c958e39af7557e8afc3a8c3040d8fe",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-10-17-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-10-17-release.md",
+  "sha256": "476f3acdecbfb95bdae020b0352a78bfaa0b86769bd33fb4eb5ff3f8f00c1f8a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-10-24-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-10-24-release.md",
+  "sha256": "5fffedbb9a3655421e160b3e3e56cb80add2a0d14a785b1c97ec532f546db987",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-10-31-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-10-31-release.md",
+  "sha256": "61c27027184776138badf2271834a4fcaf60357ede873f3ded1785fd6ff401b1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-11-07-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-11-07-release.md",
+  "sha256": "27dc2837a408e5786cc07afead5281197e3f417334b54c9699dbc750146db271",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-11-14-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-11-14-release.md",
+  "sha256": "1bd475a9dd98fe8b3b5d5f8ad1bdb02df6b3550124334fe1823ffd1d3ecddd7e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-11-28-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-11-28-release-en.md",
+  "sha256": "da008edfc71fb8044db256dab0184e997618143f02bb70ad301da9839cf2dfff",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-11-28-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-11-28-release.md",
+  "sha256": "5135f03b3e54cfae06d5dd0105b783040eb1c7c637dea9d7d07baa03cb628b62",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+  "sha256": "6cc9b83491774e364322aa535885b2d3c174d8e67989293dd8e31c8532f6639c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-01-09-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-01-09-release-en.md",
+  "sha256": "54b06f639eab7fe6f0090ac55d5b949e8c57aca2ec6340990fec49d12e8f7306",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-01-09-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-01-09-release.md",
+  "sha256": "9e9b6eaf1919670bed72fbee8ce42982f56ce162d84f5f570ae5a734a4724a3f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-02-20-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-02-20-release-en.md",
+  "sha256": "2a68e53fbcdecdb3f3b233b94908ec3bdbd238c9e5677fd595575899a4abaed6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-02-20-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-02-20-release.md",
+  "sha256": "b40e30d73719be745204a8831cbc941de10e3fda78a138b3bfd1733cbd2b2805",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-02-27-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-02-27-release-en.md",
+  "sha256": "bae08ca9527326881bafd9fcaaffbcc4404e7286c5b74fa308286587f8ac7aa9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-02-27-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-02-27-release.md",
+  "sha256": "c60d9b510757098f7947736e2ad2e221c274da075c2efd355bf1ca6d7ee7a9cd",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-04-10-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-04-10-release-en.md",
+  "sha256": "17af149cb6b47e13391098e72592a103e3117bdb7b417411e87359b5430a9c4e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-04-10-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-04-10-release.md",
+  "sha256": "e7e378aa7c00fe2de0c81ca6f8c4da8ccea5c5e159fb9b32c86944f57f40d918",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-04-24-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-04-24-release-en.md",
+  "sha256": "22fb1676722b3e24296a18cd9c10a1c6842be8022be65aaf2a05f818700bd26e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-04-24-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-04-24-release.md",
+  "sha256": "ba7d7d01ba40a2432f0c1c40776b3b2f8283e28cea1692d02d95cd297e7ce2ca",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-05-21-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-05-21-release-en.md",
+  "sha256": "b6c6f45704d9a5817f86e3c167bc0aad229ada19527fd4193dd18509275c2342",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-05-21-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-05-21-release.md",
+  "sha256": "7b91d0a785b894f4e4027c7619e2239fa1b591f78b8a7685f05cb957c41be31a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-06-05-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-06-05-release-en.md",
+  "sha256": "7ce3448bf300398360f61867a8fe45624f5dade258177904a4f54cf1c1abb50d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-06-05-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-06-05-release.md",
+  "sha256": "9b2bcb1197bf916bc7e26ddbea3a3585eaa4de97f14aaa52368396419ac79113",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-06-26-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-06-26-release-en.md",
+  "sha256": "2ed3fb44913bae77c2ea0de68d1fa04479ca096b1b3fb63f4084a9f7f33e0f06",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-06-26-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-06-26-release.md",
+  "sha256": "90768e52cc12895b1c4f2793be8445695a823cf514b3468a42cbe841ce5c4401",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-09-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-09-release-en.md",
+  "sha256": "49bcb1c1733b3a8eb5554a3421c0f6e02583103c2848f5810b49a0eb33452a75",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-09-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-09-release.md",
+  "sha256": "79ea075cd2126e8f90d22c360d429f75efc3057a91504d61d5bd5c538ebdbbc4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-13-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-13-release-en.md",
+  "sha256": "8b1ccb5dd37ab36930a349e7d4e4f7a5d3403ed7ea4fbbe18dc82fe10a1bf85c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-13-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-13-release.md",
+  "sha256": "91d38a5515366a6ed6168f59b94dabe41cb1b3dd59b30240aaa34a6ce9c8ed9f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-28-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-28-release-en.md",
+  "sha256": "068622f554a2cdc85aed76fe16f0483090e565a4d36e2ef649c6ec4a08bdb4b7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-08-28-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-08-28-release.md",
+  "sha256": "fd22381f7ba24180262d4768142d34830ef58093409d2333575e8882eac4a2a1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-09-11-2-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-09-11-2-release-en.md",
+  "sha256": "c3735d1070b05278379f37ad2368948b7067ff61bf726bfb5f3de609f7d810b4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-09-11-2-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-09-11-2-release.md",
+  "sha256": "5cba02077523b3be19e81a137cc2149e789ed27ace7b2016803c70e8615f6fb0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-09-11-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-09-11-release-en.md",
+  "sha256": "e8757594ccb5080ab240b74240ec7cc69552d1a8fa74ff8a08967a51015a4b64",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-09-11-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-09-11-release.md",
+  "sha256": "ace12d5ad90b20b5ca8f23a224b10cceda95b8a9791da879423406168190cfec",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-01-ws-legacy-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-01-ws-legacy-en.md",
+  "sha256": "753d5ecef6dbc0396892b5959ddd4f4628a4c1c28b283330abfad45784eca2ed",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-01-ws-legacy.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-01-ws-legacy.md",
+  "sha256": "f97d1d354da0f5314f6e934a4020eb1999a33f660243c96ab13266a0ede77d05",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-12-ws-legacy-marine-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-12-ws-legacy-marine-en.md",
+  "sha256": "d2128d8afc3dcf26a029ec953d76557b0be22095867a68743b40aaf17418630c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-12-ws-legacy-marine.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-12-ws-legacy-marine.md",
+  "sha256": "50fbeaffed67aa5ee8a1e2b248ecc496fd18a3959f579dad86f553b882f552f1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-12-ws-more-info-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-12-ws-more-info-en.md",
+  "sha256": "9c5eb223491ff32662e62bc2012c3c724c8c1ea8464c999de8570d0b437df7de",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-12-ws-more-info.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-12-ws-more-info.md",
+  "sha256": "ec45d58b8c937907857b057202554c1c265709164237f46c70ba7ffc5af3fd07",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-23-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-23-release-en.md",
+  "sha256": "5854e270d255c8ae23e629fd395293abb60ac9dbc18ce49ce55cac9a656d27da",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-23-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-23-release.md",
+  "sha256": "dcb336d03596e623c26fa53664dee7699f7b6bdcabbe1bc792eb0ca0dcc36acc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-29-test-goes-aws-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-29-test-goes-aws-en.md",
+  "sha256": "a018294e90db4c4e6af75c2d4e6e49134dd1a37737cd496b92e2c3ea6c158787",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-29-test-goes-aws.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-29-test-goes-aws.md",
+  "sha256": "9989168e7e0be367d6abb8feea15ea18bb17eb7a179fccb2eba0892e1650003a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-30-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-30-release-en.md",
+  "sha256": "179cf2c3a46fa804c626e3674d4ca99b477ee1ce6e714bfb0835beb5e74f9212",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-30-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-30-release.md",
+  "sha256": "f0d5c8db96bb8fd6198abf1202089048555760d0bc3cf34f20d26c7226ffd3a7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-31-road-weather-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-31-road-weather-outage-en.md",
+  "sha256": "967b6e37130c119e086ea40e9f1834ffafca4283f91a5589f644277e28d78aa7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-10-31-road-weather-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-10-31-road-weather-outage.md",
+  "sha256": "0175ef01a193d97352fdec4cd609fcd7e6cd13c6a0733011c0c18e53dce4e1cf",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-01-stomp-eol-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-01-stomp-eol-en.md",
+  "sha256": "f8a664433cffc9f06919453a21452cd12a65441c860ebc9ba6fde0f0f031f3b1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-01-stomp-eol.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-01-stomp-eol.md",
+  "sha256": "b3b396a19afbc6ee6044941146baa25ad986ece7f4a2706119f23702efc8c083",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-05-road-marine-goes-aws-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-05-road-marine-goes-aws-en.md",
+  "sha256": "3385a78efd76ee35d131ea383c9728b33129503aae507145e831137afd191720",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-05-road-marine-goes-aws.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-05-road-marine-goes-aws.md",
+  "sha256": "a74a2489c8f7a1b406c2ecc7a4bc88507cfe52f764fa651f827780b2348cb45a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-12-road-marine-now-in-aws-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-12-road-marine-now-in-aws-en.md",
+  "sha256": "5026a5b36eed53f37b5ff60e71a33d034ca4f59fcc7babe2ec632230b301ab66",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-12-road-marine-now-in-aws.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-12-road-marine-now-in-aws.md",
+  "sha256": "01fb238ab53a5ca3aff1238610fb25fbdee95a888e3eaa50336eb1aaf0946bf8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-12-timestamp-change-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-12-timestamp-change-en.md",
+  "sha256": "0674390415bd58a35fd7cded5745c1d91abad90749c0b8671f50273821819b80",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-12-timestamp-change.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-12-timestamp-change.md",
+  "sha256": "9f5191801a01f17b4d22ce9dab29b20bd5767f338a64cb6305b1ec805e19d78b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-15-issues-with-portnet-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-15-issues-with-portnet-en.md",
+  "sha256": "601d68259b4bb79d4acd45ce831a3b0a2086fae8dcbd0061368c99314fdbaf7b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-15-issues-with-portnet.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-15-issues-with-portnet.md",
+  "sha256": "683823dada46947d888fcb923514e9f12f8a53db0797fbfc5aeb562759f5afd1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-16-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-16-release-en.md",
+  "sha256": "5b674a08f7137ed2fa2d74672a82538ff0840b430259446639fda5cc17b36314",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-16-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-16-release.md",
+  "sha256": "3274c09267d0f6cf7b1bf92b0cf8e89d9f3a72b4bdd4ad1cd9d2c6d8b460f795",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-22-service-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-22-service-outage-en.md",
+  "sha256": "ccfa86eed18b1d8cc1d4e6819000993eafcc876f8b8bebcd9216f6307c6402f2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-22-service-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-22-service-outage.md",
+  "sha256": "25226f215cba357aa66b64c1f146d0c115a9389fb8011ffcd0f8bec0a7284b75",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-26-lotju-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-26-lotju-outage-en.md",
+  "sha256": "72aebd9ca84787418e3253a47bc066c3fba46a93a0b9bd30c1fd41b14efc2a17",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-26-lotju-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-26-lotju-outage.md",
+  "sha256": "56ada9d12b3b0f5ab98d27e6aa344dafe09d38b9d486d72e452aaaaa1f76f3ad",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-26-t-loik-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-26-t-loik-outage-en.md",
+  "sha256": "0b3d3c8d7acb9c6d3c0fc5779600afbace1695559bb228bf740ddd546f9e59f9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-11-26-t-loik-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-11-26-t-loik-outage.md",
+  "sha256": "fa4d098b38b93c09783d979243aa9d839403aea914e4a45d7eb9c6160a20d222",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-04-lotju-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-04-lotju-outage-en.md",
+  "sha256": "55fb2982d99a2965e67e41e97f047a485d736cf11f5c85c44c5711229bc17af8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-04-lotju-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-04-lotju-outage.md",
+  "sha256": "6829613e4c5236b972d24b38ecce77971d76d359790fa3eee75a3a7111a8cd2b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-05-lotju-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-05-lotju-outage-en.md",
+  "sha256": "528c3b292d4058c43d0a4705aa7f748dcc2f71494ca3fb6f85853891341fb51e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-05-lotju-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-05-lotju-outage.md",
+  "sha256": "39910016f2012520c52c302da8de79540957ab1e45c550cdb2e6794d16632445",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-06-ws-legacy-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-06-ws-legacy-en.md",
+  "sha256": "eb6a105ca26b633a6593e2c5dc4c8ce7556a7f7669bf22bf16be1ee4997f67f1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-06-ws-legacy.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-06-ws-legacy.md",
+  "sha256": "bd2b428917a6b4646c10b25c3d769626caea0dad6c301ada5363e317ff472ac1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-11-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-11-release-en.md",
+  "sha256": "5bd6cb3d494daef24ba08b75f028a8539f62933629a3aeae85e2b6c1065d9f6c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-11-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-11-release.md",
+  "sha256": "fd28044104bfe8b8f2a720a48795786455d9891b17c90665fafbb2213436b24a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-18-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-18-release-en.md",
+  "sha256": "d0cd25176006a27a2d01d6314cb367626823957705ad282bba46218baf5c1dc6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-18-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-18-release.md",
+  "sha256": "2576543f8b8c6d8817e7d6366f1eed99198eb9d64cb6540d25dab8f90d55ad3c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-20-tampereen-kamerat-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-20-tampereen-kamerat-en.md",
+  "sha256": "15e5e4d1d8cb031fb78f3b6e52c1bb41b39971667ee86dc6365c34cafdf780de",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2018-12-20-tampereen-kamerat.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2018-12-20-tampereen-kamerat.md",
+  "sha256": "665589e4b49d4c72456278ad315fafb9c0ce00a9e475473394af6c7e16e9d05e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-01-digitraffic-siirtyi-traffic-management-finlandille-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-01-digitraffic-siirtyi-traffic-management-finlandille-en.md",
+  "sha256": "8285e523109bd84aba88b4ce8fd12d94fde6c1499f9487f7d4646adf3d727e59",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-01-digitraffic-siirtyi-traffic-management-finlandille.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-01-digitraffic-siirtyi-traffic-management-finlandille.md",
+  "sha256": "e2234d0b81efd18fa1ceb617ae129b106014f0d9d4bc684f944c5091995afc2a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-08-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-08-release-en.md",
+  "sha256": "8698f8f825c8cfcbe7c38e167dc918a2c3ae2099a85d1c545c3efcf02c1fc95d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-08-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-08-release.md",
+  "sha256": "daaceaca9f6886cc89adaf894bb05cd5cfe6764e415888b6c832e27150fc4c75",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-15-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-15-release-en.md",
+  "sha256": "6a0b27c169c7b91ab9eaf7071d3cfc0409b51f97f8ce854fa1d3351a0fe5cfd3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-15-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-15-release.md",
+  "sha256": "aa8812f6f99eda6f017dd0845aa6c898aa5abc7c10282b88237c43a88a928e53",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-22-mqtt-ssl-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-22-mqtt-ssl-en.md",
+  "sha256": "ee8155a26a0e6428838c0fe92c41f751e98379a3304527b764a2300af2d918a2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-22-mqtt-ssl.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-22-mqtt-ssl.md",
+  "sha256": "d29d0ccabdc2f0fc494050e3eb4def2f1956ea24018f1b36b482b91d2537bc76",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-22-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-22-release-en.md",
+  "sha256": "0ee17ef56499ae2c88bd39b50b1c1fb2ec368a1f1d3915e97f82cc95229f0b4a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-01-22-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-01-22-release.md",
+  "sha256": "0ac35457e59d043fed010da01230de088ed2a12740901b90c5d6af90a690e37f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-02-26-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-02-26-release-en.md",
+  "sha256": "9b73ba644308236650350ac74820a39306a357d86d8a20cd351e3f7baa5b9b51",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-02-26-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-02-26-release.md",
+  "sha256": "a99c8d6200da772d69d4cbf80f4054125aeb188835a4ef6351e893f79abadcff",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-02-28-stomp-eol-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-02-28-stomp-eol-en.md",
+  "sha256": "6481decb7eeb183c4a5c3361297f781c23c3d92007a6c04090c2de47e4e60f59",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-02-28-stomp-eol.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-02-28-stomp-eol.md",
+  "sha256": "1b1b0a09cdfa2c5936957c71d82900657b9a02bae6a12b34a2b20c3963a98828",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-19-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-19-release-en.md",
+  "sha256": "231b9cd23277340469ec1e5adf5a3f16f27346a7cdae5f379be01d193201443b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-19-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-19-release.md",
+  "sha256": "103358fedd00004bfee40fb329854145c14e76e9676c3246bd74972faad5aa30",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-25-lotju-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-25-lotju-outage-en.md",
+  "sha256": "25125e9a1b11e071899805a55f6cb70006100c3276b4f2d4592e3ae406466bc4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-25-lotju-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-25-lotju-outage.md",
+  "sha256": "b17a779f6c8d77393f336dbcf0a9502fb7dc22ca3c390886858152967f390933",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-26-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-26-release-en.md",
+  "sha256": "49a91adb97bbe3551db1ce1b1b356154fe1debb33d07c231a58d6bed2b8a01f6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-03-26-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-03-26-release.md",
+  "sha256": "a986d2e67eb4d4a0e0b6d6680d67b6f3544fb089985814c43f8f8ffedd93e5ec",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-04-16-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-04-16-release-en.md",
+  "sha256": "603154cfa1e6186b9b0252f4744162852312923ac2bec7627a5d55e58c2cdc8d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-04-16-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-04-16-release.md",
+  "sha256": "298a399570057fe53d1f0d5debaf99c3f9d8d896dea940b40c4535b106e026cc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-04-30-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-04-30-release-en.md",
+  "sha256": "952c0e895e95994aa250fba9ef6d6d64c88a9dc07b4fff4ebb56fd019158215e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-04-30-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-04-30-release.md",
+  "sha256": "dd000eb427cfe9f990a434aa5a486ca913f0e237cd90afaa0a17f1427eb348f7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-20-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-20-release-en.md",
+  "sha256": "f6d46b8c07a5eacbf27a0b16217b6f636012cf7291faa41fb6398ebbd4cc440e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-20-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-20-release.md",
+  "sha256": "1d229b8cc3bdddde7922f8abe70449674b59fe2d35c688d8271e424c59277b85",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-21-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-21-release-en.md",
+  "sha256": "f2cd14783dbd884d279991c228906390ed807639c1e46806edd1e57dc9ecb1e9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-21-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-21-release.md",
+  "sha256": "032179249996190c983932dd39da7618423988756de76d7deb9558a90cd2fef0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-31-weather-forecast-summer-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-31-weather-forecast-summer-en.md",
+  "sha256": "3c5f9f7c323d2cb88936d160309875446f1d632b541fbc9cb2df1f1a723a6fb5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-05-31-weather-forecast-summer.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-05-31-weather-forecast-summer.md",
+  "sha256": "af005e29865a96541742719f66c46e4ac6ccd7128bc61f8f0e95c7e5f6aaa39e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-06-04-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-06-04-release-en.md",
+  "sha256": "086aa6ca4278d4bf533de09fcbdee6d0ff5704bdeb34434776249509b36dd949",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-06-04-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-06-04-release.md",
+  "sha256": "3f0d14ec85135c5e1bbffa49046c9078e65825b06c9ac5f51fa02710d27e23b5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-07-30-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-07-30-release-en.md",
+  "sha256": "b5b92f6ba9dcac9d9619aca3c74233da59c4bc80622d7cd81017eff053873b31",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-07-30-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-07-30-release.md",
+  "sha256": "b3e363fca714ea0140c4dd22e7eb6e3cb8e3181d4ab588c5e8e95983f1a63353",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-08-19-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-08-19-release-en.md",
+  "sha256": "9556173d6f0091c1de6f409a158660de5562d516fb9d71d18ef96760f20aad44",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-08-19-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-08-19-release.md",
+  "sha256": "95edbec7e02658529b459022db68f34657a6ca6c0636c4cc3294f21f0424ef8d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-08-20-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-08-20-release-en.md",
+  "sha256": "dac4e037987060af4bddda6917393b8f1a2e56903272038bdfc2c81c7353204e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-08-20-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-08-20-release.md",
+  "sha256": "9178e354e7c77aaf66adf145ebf10cdb334e58d34420d2b8e5d085dcac27c36a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-03-lotju-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-03-lotju-outage-en.md",
+  "sha256": "b21ba18d2e2d2bfbf9fe03f3ea6552aa6f61778a7f48fb56eaaedde4c183fdcb",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-03-lotju-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-03-lotju-outage.md",
+  "sha256": "90054190d363e2b12ce1cc69f2d31d363791325318b06bd491d82c94b2dcc61c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-17-portnet-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-17-portnet-outage-en.md",
+  "sha256": "9414e2a2783b729b540dbef75cc618442d59c37d5727d78d96cf5cd03f1720fb",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-17-portnet-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-17-portnet-outage.md",
+  "sha256": "ff4099622552f2dc097186d68265c8a42130153133caa431377c1ef0be13b75f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-18-portnet-outage-over-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-18-portnet-outage-over-en.md",
+  "sha256": "f0c219b319e478f47946113498b9f43a5f5c0f561a9ef52c320fd0f915b3c555",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-09-18-portnet-outage-over.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-09-18-portnet-outage-over.md",
+  "sha256": "eb1d8f3aad07a8994bbd65032ad32b511ed3d847c334d51f6d4596a467ff05e8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-10-15-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-10-15-release-en.md",
+  "sha256": "315e5819ac181707a5324a65cd8f4566054987a72f764aa6dd7f76e1deb32dea",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-10-15-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-10-15-release.md",
+  "sha256": "3ba10edcfe8f89df87228f118a47c7879d003498890ff54a26634c60f42b5ede",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-10-30-lam-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-10-30-lam-en.md",
+  "sha256": "436e98ac407f019aef2d13b4637daad3cecb0c8a86f6669e5f535bfc7bc2fcae",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-10-30-lam.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-10-30-lam.md",
+  "sha256": "d5e01f90ff2cf0becadece2f04bbb074054395b98250253b073362b5bb478b0f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-12-03-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-12-03-release-en.md",
+  "sha256": "fdc082dd1e2f290693766c1f685eb695fedf02198ad9535c531cf2ea18e9d0ae",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2019-12-03-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2019-12-03-release.md",
+  "sha256": "bd6aec6b97d28dbdccc80396100d727f6d2708419a0e8b15dc8314ed2d9c5202",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-02-04-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-02-04-release-en.md",
+  "sha256": "d51373b7ec55ae20f3e2c9440ae6b9c10fb8eeafb660bf50e44702ddc595864f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-02-04-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-02-04-release.md",
+  "sha256": "a7ede37cdd9fda5efde8495bc1c1b9de06514334408bef450bd16c64173bded2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-02-18-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-02-18-release-en.md",
+  "sha256": "c9872263502fa5fc045e65fff440994b8cccfc6e7bd37af2c9fbdfe02d95ef57",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-02-18-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-02-18-release.md",
+  "sha256": "18d6efe7ce90b9e36869c63e5d04c9a98426fb236f267c3a00e4e6a89a152f9b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-03-20-encoding-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-03-20-encoding-en.md",
+  "sha256": "9a61c910c531e1728a305c98404699f126721d67377b82080ffd9d83b248541d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-03-20-encoding.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-03-20-encoding.md",
+  "sha256": "ae83517a4525997d4a86fa27767ad09953504824b1ac76578e907499c23a9492",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-03-26-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-03-26-release-en.md",
+  "sha256": "e98a606337a8512a347a21173c9dbc44d9724cba5be6748b8e7e251168fb4978",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-03-26-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-03-26-release.md",
+  "sha256": "ceed4ecbcbf488e10ccce766c489b6c45aefab04faeb44d0a12e5fd3667ed307",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-04-30-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-04-30-release-en.md",
+  "sha256": "b496536af7612983f709696836066a7d5eaf505e5143114ab41517a494488797",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-04-30-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-04-30-release.md",
+  "sha256": "ce79074ece08506dc080a31578fe42d168d6965fd19b7e2f9cbb1ea8c2d63c40",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-05-05-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-05-05-release-en.md",
+  "sha256": "14ee00d98f0e1ea598ddc4b21f49aaf6e3a51cb46165495f64f45b682f7dd8a5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-05-05-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-05-05-release.md",
+  "sha256": "36c2355a359592ba3dc5a8c7498cb62cf403a0d69f7a736351090e729b1e6396",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-05-13-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-05-13-release-en.md",
+  "sha256": "f6e5712c47e04ff9a6d2a20a50d557f26319ee1b2b9656cdcb89f4003d31ff27",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-05-13-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-05-13-release.md",
+  "sha256": "5af9471189e02e96df27f812b2826137e277802a07720f28c3265147e9d2f6ef",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-02-weather-forecast-summer-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-02-weather-forecast-summer-en.md",
+  "sha256": "aa5bc0b1c0c7d2b5e5c300ad3f65ddd5828082bfb10331c414ed88bbb15745b5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-02-weather-forecast-summer.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-02-weather-forecast-summer.md",
+  "sha256": "1a0af9dc3688c86e2cf69080739fc99084920fb9bfde9fadf93cc0d6b6aeafb3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-09-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-09-release-en.md",
+  "sha256": "2dd61361a3d48523c1fdfa778ca2fc701f6769ae9267d3a9f6e48a4a1a2f90a8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-09-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-09-release.md",
+  "sha256": "a8aeb6e396a3167061d90a5bbf36a26d642d3257313d09418154910561904335",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-17-waterway_traffic_disturbances-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-17-waterway_traffic_disturbances-en.md",
+  "sha256": "3c854d500aef1e880eb7d65641731c1cd3d828938eb555db895a9f22ea92ebd8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-17-waterway_traffic_disturbances.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-17-waterway_traffic_disturbances.md",
+  "sha256": "f3cb68cbdfa36838251002b824a76e18ad589b14401db7ed8b08364a3e239c63",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-30-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-30-release-en.md",
+  "sha256": "805ca83d82b0b2f421b0487fa2c5d95ca8018b1bd4d64f46c161601611d4ec44",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-06-30-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-06-30-release.md",
+  "sha256": "4840d5eadce8f44358c5c16e82a124486e77aad85bc8ace0fe12dac3c22f7102",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-10-13-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-10-13-release-en.md",
+  "sha256": "98cef66fb9f487db4aeaf34f893c2c667ea5e914a6cd0d847326be7aa2200092",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-10-13-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-10-13-release.md",
+  "sha256": "1cc62f22be5d22c214687156e2854723091fae1ae8fc6b095dfd646e8b134f7f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-10-15-rail-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-10-15-rail-outage-en.md",
+  "sha256": "c6cc078a3a2b8d2b176b8f8aa4a12a62333d0f69773e55ce6038de5cbdb17db7",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2020-10-15-rail-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2020-10-15-rail-outage.md",
+  "sha256": "1127bd89a2ceef830f7f5deec849322822fa1de58b80879cea77fc9bcc5fd5d0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-01-18-lam-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-01-18-lam-outage-en.md",
+  "sha256": "9a14411f046b1591e5e97ec8c6896cf0877bdcd63a0f5150af3cf1adcbe73430",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-01-18-lam-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-01-18-lam-outage.md",
+  "sha256": "f6227742f2f22a43e92904ed45f06ef71eb6265e195f0367221a0c12119eb07e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-01-27-new-statuspage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-01-27-new-statuspage-en.md",
+  "sha256": "aa335a12f978957eb9b84973c3f982ee4a94612bc0eeeb19696435867604e150",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-01-27-new-statuspage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-01-27-new-statuspage.md",
+  "sha256": "f9a7411d2259de28e2d17c367086d168002073f6544ed51d0a1103764aad9aa3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-09-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-09-release-en.md",
+  "sha256": "d04398372f3ebb6cd6d27ea6550dc96f2af309c9346b510556a0ef6c284ac420",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-09-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-09-release.md",
+  "sha256": "a75cdaa137e2cc54a9c6439c48c8e96032df392d05b83e4c5ddea02e446a151e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-16-traffic-messages-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-16-traffic-messages-en.md",
+  "sha256": "3376608296a6a9b66ea92344dde44589a7624db26d510d41281bc233bcce0b38",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-16-traffic-messages.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-16-traffic-messages.md",
+  "sha256": "7baf9e0953a378e5599075574bfe0bf66870543d51ebc0e92cf50712bd50dc23",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-30-digitraffic-user-header-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-30-digitraffic-user-header-en.md",
+  "sha256": "28ff566343ef9f10a5df330d27516751dd08718dcaac0bf2aa7e2ccfbbf9ce9a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-03-30-digitraffic-user-header.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-03-30-digitraffic-user-header.md",
+  "sha256": "a1c2c3d1a07d7e90bcd29883b9a29ab427b204c46b9a06ca194d00b7cbf6aa91",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-05-11-lam-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-05-11-lam-outage-en.md",
+  "sha256": "b93f2f65cd7dfabfe04c5036cc255a6d9b92be28418a192885480b69efb9eeab",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-05-11-lam-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-05-11-lam-outage.md",
+  "sha256": "ae3fee6c191b127965707f4dceb8494f16d88c6d2589d84f6433d10d1cc007e0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-05-25-lam-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-05-25-lam-outage-en.md",
+  "sha256": "a7f5989b430b6bdacae419aa31a0d9a9452c5db3bb877fec366da33d098905c3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-05-25-lam-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-05-25-lam-outage.md",
+  "sha256": "06baced25b1f9738264f760b229f360755b9248c94b7e6afb30a6c817b53716f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-06-29-release-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-06-29-release-en.md",
+  "sha256": "027273f1a90662203003672b78d7a761aee7e84b2d13c84d11130aad6e2517e8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-06-29-release.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-06-29-release.md",
+  "sha256": "05bd75c2353af4d6fb123090d9b98da5cd3b19a72eb0d15719e69674b3d611f2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-07-26-conditional-requests-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-07-26-conditional-requests-en.md",
+  "sha256": "e35c8a8fde4b72d71ab42ace84fb2c347c8c065a68f2470d596d7674fd261203",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-07-26-conditional-requests.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-07-26-conditional-requests.md",
+  "sha256": "8d26a3221a00463e8a91ca3156ae3a654e98704b99d4fdc7b157a3e08fdebaae",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-08-10-winter-navigation-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-08-10-winter-navigation-outage-en.md",
+  "sha256": "085d7e108082eff9f7ed092a3f049da82d2be777825fce9c8122a1df0225fcc8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-08-10-winter-navigation-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-08-10-winter-navigation-outage.md",
+  "sha256": "847558deaa5e0ea6f2358836abfade0b9768184bb5cd86fbe84c8b1bc3bd119d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-11-17-lam-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-11-17-lam-outage-en.md",
+  "sha256": "4ad56ea61da465c3df51a6a9b02cd12cda079b3b8da80e0619143db5f5ae2a1b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2021-11-17-lam-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2021-11-17-lam-outage.md",
+  "sha256": "77d222ea9aac68202aa077e2b498778a2d5e09ec4348caf38a6163faa464fd6c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-01-25-cam-and-weather-outage-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-01-25-cam-and-weather-outage-en.md",
+  "sha256": "6295896f1b612b6d27a7a7a3e54631940b59f2835e4aeab52005d88f0d3693a0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-01-25-cam-and-weather-outage.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-01-25-cam-and-weather-outage.md",
+  "sha256": "f23778c6bb392d32178d1304d6a6d4f14e0623d4b495cc0e5a7a545f332a0330",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-03-28-statuspage-subscriptions-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-03-28-statuspage-subscriptions-en.md",
+  "sha256": "c98acba673ba63ff836c382a24dbdd88bcc412a05e03e4170230437e4a281092",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-03-28-statuspage-subscriptions.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-03-28-statuspage-subscriptions.md",
+  "sha256": "6321f78f3723d4c0b7de95b3777a48203436236da6cf93735d0e24bc179b60fc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-04-28-maintenance-api-and-deprecations-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-04-28-maintenance-api-and-deprecations-en.md",
+  "sha256": "2eb69e8598be10e1f78b1f91f590505b915c1d14ca4e0a128db4f1b25bcd2a50",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-04-28-maintenance-api-and-deprecations.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-04-28-maintenance-api-and-deprecations.md",
+  "sha256": "d457c378d28beaeadafd124f890cf49014e6ac99763456d74025030a37acf619",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-05-09-road-weather-sensors-updates-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-05-09-road-weather-sensors-updates-en.md",
+  "sha256": "308d215ac0a513033114b5b5ec5c3909f56c53eb10977991cc7e19ac0b635bed",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-05-09-road-weather-sensors-updates.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-05-09-road-weather-sensors-updates.md",
+  "sha256": "17f17d3a1eb7cde29360d0d88570a0fd40ddb3efc67b0c2f6f5fdea250077a10",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-11-09-new-apis-and-deprecations-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-11-09-new-apis-and-deprecations-en.md",
+  "sha256": "73d21224a989c99735e7d2d3605598fab2ff9380a2a69457c98e7aefb0b307da",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-11-09-new-apis-and-deprecations.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-11-09-new-apis-and-deprecations.md",
+  "sha256": "de744d88ecdaa0763623f981f953df31efb5b4260cddad5d6e6f6ffc35f62501",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-11-14-new-apis-and-deprecations-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-11-14-new-apis-and-deprecations-en.md",
+  "sha256": "04d12f32e68594ae13bfc5a4182790e7727d5d029e21d76934470dbf27e2ec63",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2022-11-14-new-apis-and-deprecations.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2022-11-14-new-apis-and-deprecations.md",
+  "sha256": "0036bb04b0a7741eae4d7d8be76039a74bb82996c75974186fa16a60e62bb8aa",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2023-03-28-traffic-message-mqtt-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2023-03-28-traffic-message-mqtt-en.md",
+  "sha256": "4076f0525d2a179c22c2b93364e05850a12d06addaf9c7baf463781ac8cd5318",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2023-03-28-traffic-message-mqtt.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2023-03-28-traffic-message-mqtt.md",
+  "sha256": "9fdeb1192fa8ce81d1ef5a430dd91f3a4788b2f70d3af3f1aae8a815b74d0c67",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2023-09-06-rami-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2023-09-06-rami-en.md",
+  "sha256": "4ac71ac8c050e5af8e181f01da4093a16a8f4478585e63d522918c2fbb4137ea",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2023-09-06-rami.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2023-09-06-rami.md",
+  "sha256": "934342acc41e1b54e50cd5989a52ec86d23d2f87b4d52d73f7b93874e57e8ab8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-03-08-cstate-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-03-08-cstate-en.md",
+  "sha256": "c71799d9230abf96d9bd663301c1ca69a536a13f2eb23d1d553dbda8554ffea6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-03-08-cstate.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-03-08-cstate.md",
+  "sha256": "b105827bd7eabcd6af8d31ea0b3fe0d94a6e5872af9603ca52c3acac8112dabc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-04-05-vuosisuunnitelmat-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-04-05-vuosisuunnitelmat-en.md",
+  "sha256": "becb0c77a101f22397f127fdcd8d236598c8447d09554d0703e3c375596886ee",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-04-05-vuosisuunnitelmat.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-04-05-vuosisuunnitelmat.md",
+  "sha256": "4173c319d4846d73fbc423c9e03a8c78cb69240db99ca4136d4019dc392c69ac",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-11-12-new-api-weather-history-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-11-12-new-api-weather-history-en.md",
+  "sha256": "60bb872a8065b213817e5f784abb3179270f0de91f716dbe1956eb1d742908fe",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-11-12-new-api-weather-history.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-11-12-new-api-weather-history.md",
+  "sha256": "23daa75c018882fcf866d97a59d3008f4dd8ad316d57c96967f72b4cb8fc9bd0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-12-03-api-throttles-turned-on-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-12-03-api-throttles-turned-on-en.md",
+  "sha256": "6df6b5eb63f498dd727209fc3b584df4dd7fd9e2e45a14edd811d09f51488cc5",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2024-12-03-api-throttles-turned-on.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2024-12-03-api-throttles-turned-on.md",
+  "sha256": "fed80179f016ea9fe543c7839d2d28045cced49628b596ea4af7313525b3c6df",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-01-14-new-api-tms-datex2-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-01-14-new-api-tms-datex2-en.md",
+  "sha256": "c3509d3bcd607dc24da15726b59fbcfed403e1b605e45c9be93e4c637ea616f6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-01-14-new-api-tms-datex2.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-01-14-new-api-tms-datex2.md",
+  "sha256": "60f1050a0699cfc6c48395f25c27663e570c30424fc5d65de9bd2d6602686e9b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-11-05-winter-navigation-v2-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-11-05-winter-navigation-v2-en.md",
+  "sha256": "8da02b78dc447d551e2beaf9554bae9342056ddceeb0d8a12acb8bb11bc926c6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-11-05-winter-navigation-v2.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-11-05-winter-navigation-v2.md",
+  "sha256": "279d1e4063b5b61888a6dc5d9adc0795428cbf6b47756dffdc5ea70c49f19e22",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-12-03-afir-apis-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-12-03-afir-apis-en.md",
+  "sha256": "f1c457e31c79e1de33f5805b46cb8cdb7151b4e89eee68d561c20511194391af",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2025-12-03-afir-apis.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2025-12-03-afir-apis.md",
+  "sha256": "cf9f77ec991c215d3baddf273c2f1d404e3fea1a483ee4e398cab84e4e14f302",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-03-19-bridge-lock-disruptions-end-of-life-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-03-19-bridge-lock-disruptions-end-of-life-en.md",
+  "sha256": "ef59969be9c3d220813b96d6c4896b70fa9255a6395065f8444c5d0c15ff7cf8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-03-19-bridge-lock-disruptions-end-of-life.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-03-19-bridge-lock-disruptions-end-of-life.md",
+  "sha256": "9abef11176a51e4859e84f708d260620ad6708925387026b9953588201c88ade",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-05-08-road-datex-2-2-3-end-of-life-en.md",
+  "sha256": "24d07be0e81892c6d9973a79fda8d82ae934f8cbd8b2738e1ce199dcb3450a94",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+  "sha256": "3afc53329c2b87a971b6a0c77914c6046ceee718c28aadd88501c8493a873646",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-07-03-rail-infra-data-reduction-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-07-03-rail-infra-data-reduction-en.md",
+  "sha256": "8925b3a17268f233945a8e45c6dec69cd11573cdbc8c17534b9a5c3a2a424d7d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-07-03-rail-infra-data-reduction.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-07-03-rail-infra-data-reduction.md",
+  "sha256": "aaed4c094668094ef4f5cd0fbde212e8771540f1d319f6edb5295da82120b014",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-08-18-road-datex2-3-7-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-08-18-road-datex2-3-7-en.md",
+  "sha256": "c018acc03a29bd6a1167ca1b90b086a69a081ce24a7b61376ef5d9811dde0c6b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-08-18-road-datex2-3-7.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-08-18-road-datex2-3-7.md",
+  "sha256": "9f13d4834531688f00021a0ea39c8a26226e4fb711ad0f79f25466ef74a0fa92",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-20-road-traffic-message-simple-changes-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-20-road-traffic-message-simple-changes-en.md",
+  "sha256": "24499ac84d019904c45dc7a8e1c7adb14f5b287f73d4f5a8fc4c8307edb5dc96",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-20-road-traffic-message-simple-changes.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-20-road-traffic-message-simple-changes.md",
+  "sha256": "6e572d6a83db7cd4f340d911fe085e61cd8de4bb669dab2dedd12abfb68c1fdc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-21-marine-sse-data-end-of-life-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-21-marine-sse-data-end-of-life-en.md",
+  "sha256": "0174459a67a3b9b4c7f53171ada395d736784491dd838d5ac591657f3c554c80",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-21-marine-sse-data-end-of-life.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-21-marine-sse-data-end-of-life.md",
+  "sha256": "4890f5fa20ace55b74105b791337aa317587b437147eaa316c6f21132df060f2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-27-road-deprecated-apis-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-27-road-deprecated-apis-en.md",
+  "sha256": "014371c7a2f5da9757fa85627e89596532dbc60702951f771659a168be737194",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-10-27-road-deprecated-apis.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-10-27-road-deprecated-apis.md",
+  "sha256": "a065ba5a7a37b71bd2287eb48d80ec4a04db216a61366d0ce4b4f1f30cc4cbcf",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-11-13-port-call-v1-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-11-13-port-call-v1-en.md",
+  "sha256": "87d9adca1b19605de95d38dd65ddb037b491b172113fad76d7a46628a98ad002",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/_posts/2026-11-13-port-call-v1.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/_posts/2026-11-13-port-call-v1.md",
+  "sha256": "5641a34c670af9ecfc43b3733fc8d75de4b0b8e2b79f2beb61828203a7d96de8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/afir-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/afir-en.md",
+  "sha256": "5ada84c17e97c7feb016cbe5b193ba840222c15b8683f12576836c563751c0ac",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/afir.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/afir.md",
+  "sha256": "c4036abf1bfc74a749fe8f7e36c1795878705bab95545f56d3db9a1b84435579",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ais-kuvaus-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ais-kuvaus-en.md",
+  "sha256": "f37333fa807830e99b236da6be3c1aeac1e234cb50d69b9290e01c87b6ab9795",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ais-kuvaus.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ais-kuvaus.md",
+  "sha256": "5ec3ba3fdd8aa08d8791112611c0020bdbbf9a0149ad1b061dda0bf553c7c8a9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/esimerkit-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/esimerkit-en.md",
+  "sha256": "cc01881856bd5d535e7e5e17104854b5a8fa252c7ed07b05bab2daa3f57b7a99",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/esimerkit.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/esimerkit.md",
+  "sha256": "d0e6c8150f1e97070eeeb8016ea32bf3960c2ce9cf4935a5efa263e5a17d0bb0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/haku-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/haku-en.md",
+  "sha256": "3d0d971891cf5f8a1e05e6a0dc6d2c1f2752d0587438b8d5f3648c9afa1e3814",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/haku.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/haku.md",
+  "sha256": "db41331f0a4dfd14e4f1a062b894f49d8305f51937b9ab1a4aeaf6581b13e48d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ilmoita-oma-sovellus-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ilmoita-oma-sovellus-en.md",
+  "sha256": "d23bddd1461c8b5b8dd966b01893b895fe607a10b2951c9ee65726368efc8744",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ilmoita-oma-sovellus.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ilmoita-oma-sovellus.md",
+  "sha256": "de6b2813ad5a27283ac1f9fa8fb40daf5a23ad47c3b46e1e1efde0357d9038f0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/index-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/index-en.md",
+  "sha256": "c9f6df3c63c0eacd56418b2c96728e8749b73ce1d90939557e0b1d300c59dee8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kayttoehdot-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kayttoehdot-en.md",
+  "sha256": "214e784b2807dd75d0b458ef0d350f57ce440dc52ecaf63cc2629d2cd4f4fc63",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kayttoehdot.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kayttoehdot.md",
+  "sha256": "f8c7d8ae61134b6c2ad471c4aa949e3d43e4a2d6f521c07f546cf6711e796e44",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kehityssuunnitelma-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kehityssuunnitelma-en.md",
+  "sha256": "32c44df826043316054f78fe3288f82f09ff452e6254e91e8c24b017ae232aa4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kehityssuunnitelma.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kehityssuunnitelma.md",
+  "sha256": "16c9613eb59056ed7979438f1ec58d335b5827e734e9fa780df1b96b097bb39d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kokeellinen-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kokeellinen-en.md",
+  "sha256": "849cec3e04d57e547d374a369d0c56391e182be0885c969c496f59dc883e18f6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/kokeellinen.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/kokeellinen.md",
+  "sha256": "f2935971656deb44413ebf5443cbd8dab0fef0cc89634f78e39843879a55124a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/lam-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/lam-en.md",
+  "sha256": "213d610ea351face24b8451777dad877cf998e994aa0a166b6f9ef2b75e1e04e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/lam.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/lam.md",
+  "sha256": "2681d89e24d3df0eb5522c32e3c176640407425fc170557d201a3f3fa61c2e41",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/meriliikenne-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/meriliikenne-en.md",
+  "sha256": "1abb79d628cf5c6df60879b6f202db8801b6ac42e113fb3901bba286b464d1df",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/meriliikenne.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/meriliikenne.md",
+  "sha256": "5fda4748fcb3f89f562af3d67d262850006678d6a539c678eb7205bcae112190",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ohjeita-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ohjeita-en.md",
+  "sha256": "5fea40ab4a356eb01624a88d283c2d16908624fbe7a5acbfeeb7c17cc25f81b2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ohjeita.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ohjeita.md",
+  "sha256": "886b1628e491c567343566205eb1c6ef105a91f1f9ed366ab966b5ed71c374bb",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/paikannusnimisto-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/paikannusnimisto-en.md",
+  "sha256": "fa3184856b5df192d40b3e51e8241cf11cd7d78872ee6f1a595a4c10db5d5d51",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/paikannusnimisto.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/paikannusnimisto.md",
+  "sha256": "6c82fa3b489fc8b9d083dcf33c231e97d431cd0b950af4d81079246eec06997f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/palvelun-esittely-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/palvelun-esittely-en.md",
+  "sha256": "d80dd79cd0c4c5cc1bf25203f106bd5a740248063e5d6af3758225eac53c3645",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/palvelun-esittely.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/palvelun-esittely.md",
+  "sha256": "0e9dffe3c4262512193e708afa2168b61c7fab07e167ad46e2b1fe9504a906f8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/pysahdyssektorit-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/pysahdyssektorit-en.md",
+  "sha256": "a99c26451fbc0efd1c7bf66708bf715210f361daa0385592bb433d06207adc23",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/pysahdyssektorit.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/pysahdyssektorit.md",
+  "sha256": "dbc9051b80391495f532a4a150c6e01990c09a574a2b1096964550854cbfff45",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rajapintojen-muutokset-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rajapintojen-muutokset-en.md",
+  "sha256": "114f3920ddbcdca3aa7405c411c47e1c3a92e279429054fb57fc2e90ecc66823",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rajapintojen-muutokset.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rajapintojen-muutokset.md",
+  "sha256": "8722801f563491ab557979462436b6245f27904129111ae98056231d4b2ffbf8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rajapintojen-tila-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rajapintojen-tila-en.md",
+  "sha256": "786fa0d6a8f7550cd266f9a5b56d2581dd875c53a53731c5ce6ba6f2c730c83b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rajapintojen-tila.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rajapintojen-tila.md",
+  "sha256": "58b554920ee19763978ddf63b9c4054021f827c04513ad5714cfc0751faa5aa4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rautatieliikenne-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rautatieliikenne-en.md",
+  "sha256": "f92288b1336f59e28ef095fc80a95281ca40266bd5e5c65a26ee7eb25ff79be2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/rautatieliikenne.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/rautatieliikenne.md",
+  "sha256": "60246a81462396fedc9087f74f277138876f76ea4b0291ec528a32898792f6d9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ruma-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ruma-en.md",
+  "sha256": "6b559fb9f28eb070941ec01e6eda6b03974b6eb763ebcd5200ddc58a387253e2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/ruma.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/ruma.md",
+  "sha256": "6b4209955f8f1b67677ef313c141ec42692bd6322e4e5d5661b7171d93ad5518",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/script-datex2.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/script-datex2.md",
+  "sha256": "789fae1e42b0f078322c626ca5dd1015383276130c844b0f38a578ee6f0412c8",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/script-mqtt-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/script-mqtt-en.md",
+  "sha256": "e9c8b4df5e12000689a9957453d1290a00e81789999675103a3725227e4bd01d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/script-mqtt.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/script-mqtt.md",
+  "sha256": "9e5328a1cd5d492ee2857e5acda075ec201ef639ce1b171edcef6acfb2d76249",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/script-twc.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/script-twc.md",
+  "sha256": "46e0315851d700008b181d5e0b2cdd25c9519895d72d3a82838426308c9451e2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/sovellukset-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/sovellukset-en.md",
+  "sha256": "0f0f0760b2e06854896142d33f84321ff261bf945b1ad99818059c1c08992daa",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/sovellukset.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/sovellukset.md",
+  "sha256": "d95d990becee44efd0507ba956cefcfc95c147fba8ee91c491f114d1a0a39386",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/statussivu-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/statussivu-en.md",
+  "sha256": "4429c9f51f43cec9e48ceced5019c2642a05cb1b4f90dea43d65cc74476490bc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/statussivu.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/statussivu.md",
+  "sha256": "ef1aa377606839ea8ceddd410184f69fef38a2ef17cbd67b3c9912391162b3ca",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tie-ja-katuverkko-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tie-ja-katuverkko-en.md",
+  "sha256": "fc38cfa537cd3ec791443334e5034a81ce5834b584dcbe202d7aa0d829635010",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tie-ja-katuverkko.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tie-ja-katuverkko.md",
+  "sha256": "81b8ce8b044adf3573b27fee10004883e9df6d6acb9590221ea448cf8a153e77",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tiedotteet-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tiedotteet-en.md",
+  "sha256": "6e5ff24afdaf5ae7ecf87648c94908a0045338f98d62bab8b6d7e145a1e31852",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tiedotteet.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tiedotteet.md",
+  "sha256": "e40f8c92a750e01aade376f4155fa979b07d168d23c41204b7a688f98a1c0ce4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tieliikenne-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tieliikenne-en.md",
+  "sha256": "5b4ad1de35185b6aad6f66698036cf931d105e6f02f456bd158718aed039b0cb",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tieliikenne.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tieliikenne.md",
+  "sha256": "638970e0384cae1fd3ec260d53d7687e2ab4e4e2869c95da520d28e78d3d090b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tietosuojaseloste-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tietosuojaseloste-en.md",
+  "sha256": "50b700b50b98cd559619bff708dc23b7d3e4754159f933ae3d8cc2b5a65719e1",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tietosuojaseloste-sv.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tietosuojaseloste-sv.md",
+  "sha256": "9e1a1ab9abff01a191488110f102cc4453e6c73917e8b60e66600c7ad5bedf79",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tietosuojaseloste.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tietosuojaseloste.md",
+  "sha256": "c935394929f463fc14e0f00863862e7d5007f0dba156e3ecdbfaf51a4d18b013",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tukikanavat-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tukikanavat-en.md",
+  "sha256": "0c7bace00d475430e0db8e5b6156bd5b93743f77c9c03ce3b603075609ed13c4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/tukikanavat.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/tukikanavat.md",
+  "sha256": "767e7f24c1fde552c3f1335354c346ee8afee50a0602a0f32d76ce348f8e7628",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/yhteystiedot-en.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/yhteystiedot-en.md",
+  "sha256": "19b11ca0726726d2600d9057e605e4a1b2ab6fdba0a29ef2bb93d623845da284",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/pages/yhteystiedot.md",
+  "url": "https://raw.githubusercontent.com/tmfg/digitraffic/d8dac2942200c61c71ec2e353af7c0b80e0680ef/pages/yhteystiedot.md",
+  "sha256": "76e12d053cd05bd465f74da8102af82264e75c757a0fe9497fb8d643ba11a044",
+  "license": "CC-BY-4.0"
+ }
+]
