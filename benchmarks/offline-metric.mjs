@@ -392,9 +392,9 @@ export function summarizeBuild(stdout) {
     return { unparsed: stdout.slice(-500) };
   }
   const kinds = {};
-  // The file name sits in its own field; numbers (PDF page, sheet) are blanked so one kind is one entry.
+  // The file name sits in its own field; standalone numbers (PDF page) are blanked so one kind is one entry, UTF-8 stays.
   for (const { warning } of stats.warnings ?? []) {
-    const kind = String(warning).replace(/\s+/g, ' ').replace(/\d+/g, 'N').slice(0, 120);
+    const kind = String(warning).replace(/\s+/g, ' ').replace(/(?<![\w-])\d+(?![\w-])/g, 'N').slice(0, 120);
     kinds[kind] = (kinds[kind] ?? 0) + 1;
   }
   const { ms, warnings, unsupported, ...counts } = stats;
