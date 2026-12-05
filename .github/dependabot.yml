@@ -1,6 +1,6 @@
 # Security updates only (open-pull-requests-limit: 0 turns off routine version bumps).
-# benchmarks/ holds recorded evidence, such as a pinned Python lockfile, that nobody
-# installs and that must not change, so Dependabot leaves it alone.
+# benchmarks/ keeps recorded package versions as plain records (python-packages.txt),
+# not dependency files, so Dependabot does not raise alerts for evidence nobody installs.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -13,10 +13,3 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
-  - package-ecosystem: pip
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    exclude-paths:
-      - "benchmarks/**"
