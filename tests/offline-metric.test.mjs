@@ -1,0 +1,235 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { PATHS, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, judgeAbsence, pathArgs,
+  shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
+
+const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
+const repo = fileURLToPath(new URL('..', import.meta.url));
+const sources = ['guide/install.md', 'guide/limits.md', 'notes/kokous.md'];
+
+test('offline metric counts tokens exactly like doktimoi and compares text whitespace- and case-insensitively', () => {
+  const text = 'Quillfeather needs Node 22 or later.\n\n| Uploads | 40 MB |';
+  assert.equal(countTokens(text), tokens(text));
+  assert.equal(normalize('  Needs\n  NODE\t22 '), 'needs node 22');
+  assert.equal(normalize('A\u0308'), normalize('\u00c4'));
+});
+
+test('replayed shell commands split like bash or PowerShell and refuse what a shell would expand', () => {
+  assert.deepEqual(shellWords(`node "C:/s/scripts/doktimoi.mjs" batch "C:/w/docs" --requests '[{"queries":["a b"]}]'`),
+    ['node', 'C:/s/scripts/doktimoi.mjs', 'batch', 'C:/w/docs', '--requests', '[{"queries":["a b"]}]']);
+  assert.deepEqual(shellWords(String.raw`node "C:\s\doktimoi.mjs" search "a \"quoted\" b" plain\ word`),
+    ['node', String.raw`C:\s\doktimoi.mjs`, 'search', 'a "quoted" b', 'plain word']);
+  for (const command of ['node a.mjs | head', 'node a.mjs && rm x', 'node a.mjs > out', 'node "$HOME/a.mjs"', 'node $(pwd)/a.mjs', 'node docs/*.md', 'node "open']) {
+    assert.equal(shellWords(command), null, command);
+  }
+  assert.deepEqual(shellWords('node \'C:\\s\\doktimoi.mjs\' search \'it\'\'s\' "say ""hi"" `$x"', 'powershell'),
+    ['node', 'C:\\s\\doktimoi.mjs', 'search', "it's", 'say "hi" $x']);
+  assert.equal(shellWords('node a.mjs "$env:X"', 'powershell'), null);
+});
+
+test('doktimoi calls are recognized through the script or the plugin launcher, with the root found past option values', () => {
+  const script = doktimoiCall(['node', 'C:/s/scripts/doktimoi.mjs', 'search', 'C:/w/docs', '--mode', 'exact', '--query', 'Node 22']);
+  assert.equal(script.command, 'search');
+  assert.equal(script.args[script.rootIndex], 'C:/w/docs');
+  const launcher = doktimoiCall(['doktimoi', 'read', '--budget', '900', '/w/docs', 'guide/a.md:1-5']);
+  assert.equal(launcher.command, 'read');
+  assert.equal(launcher.args[launcher.rootIndex], '/w/docs');
+  assert.equal(doktimoiCall(['node.exe', 'D:\\x\\doktimoi.mjs', 'files', 'D:\\w\\docs']).command, 'files');
+  for (const words of [['node', 'other.mjs', 'search', 'x'], ['python', 'doktimoi.mjs'], [], null]) assert.equal(doktimoiCall(words), null);
+});
+
+test('search paths send one query per phrasing and skip exact mode without a literal', () => {
+  const question = { ask: 'Which Node?', queries: ['node requirement', 'minimum node'], exact: 'Node 22' };
+  assert.deepEqual(PATHS, ['search', 'batch-legacy', 'batch-v1', 'exact']);
+  assert.deepEqual(pathArgs('search', question, '/d'), ['search', '/d', '--query', 'node requirement', '--query', 'minimum node']);
+  assert.deepEqual(JSON.parse(pathArgs('batch-legacy', question, '/d')[3]), [{ queries: question.queries }]);
+  assert.deepEqual(JSON.parse(pathArgs('batch-v1', question, '/d')[3]), { v: 1, questions: [{ ask: 'Which Node?', queries: question.queries }] });
+  assert.deepEqual(pathArgs('exact', question, '/d'), ['search', '/d', '--mode', 'exact', '--query', 'Node 22']);
+  assert.equal(pathArgs('exact', { ...question, exact: undefined }, '/d'), null);
+  assert.throws(() => pathArgs('hybrid', question, '/d'), /Unknown path/);
+});
+
+test('passages are attributed to the source their header names in search, batch, v1 and exact output', () => {
+  const search = 'guide/install.md:1-6\n# Installing\n\nNeeds Node 22 or\nlater.\n\nguide/limits.md:1-8\n| Uploads | 40 MB |\nother.md:1-2 is not a source';
+  const found = parsePassages(search, sources);
+  assert.deepEqual(found.map(item => [item.source, item.location]), [['guide/install.md', '1-6'], ['guide/limits.md', '1-8']]);
+  assert.ok(phraseVisible(found, 'guide/install.md', 'needs NODE 22 or later'));
+  assert.ok(!phraseVisible(found, 'guide/limits.md', 'needs node 22'), 'a phrase counts only in its own source');
+  assert.match(found[1].text, /other\.md:1-2 is not a source/);
+
+  const legacy = parsePassages('Q1\nguide/limits.md:5\nRequests above the limit receive HTTP 429.', sources);
+  assert.deepEqual(legacy.map(item => item.text), ['Requests above the limit receive HTTP 429.']);
+
+  const v1 = 'Q1 evidence E1 E2\n\nE1 guide/install.md:5-6 (same text in notes/kokous.md:9-10) [change]\nguide/install.md:1,3 # Installing > ## Requirements\nNeeds Node 22.\n\nE2 guide/limits.md:8\nHTTP 429 applies.';
+  const evidence = parsePassages(v1, sources);
+  assert.deepEqual(evidence.map(item => [item.source, item.location, item.also]), [['guide/install.md', '5-6', ['notes/kokous.md']], ['guide/limits.md', '8', []]]);
+  assert.ok(phraseVisible(evidence, 'notes/kokous.md', 'needs node 22'), 'identical text printed once counts for every listed source');
+  assert.ok(phraseVisible(evidence, 'guide/install.md', '## Requirements Needs Node 22'), 'the heading line stays with its passage');
+  assert.ok(!phraseVisible(evidence, 'guide/install.md', 'Q1 evidence'), 'status lines before the first header are dropped');
+
+  const exact = parsePassages('guide/install.md\n  5: Quillfeather needs Node 22 or later.\nguide/limits.md\n  7: Requests above the limit', sources);
+  assert.deepEqual(exact.map(item => [item.source, item.text]), [['guide/install.md', 'Quillfeather needs Node 22 or later.'], ['guide/limits.md', 'Requests above the limit']]);
+});
+
+test('absence claims are found in every output form and judged against the question and the corpus', () => {
+  assert.deepEqual(parseAbsenceClaims('No matching evidence.\n[Lexical search ANDs the terms of a query.]'), [{ kind: 'no-match' }]);
+  assert.deepEqual(parseAbsenceClaims('Q1 evidence E1\nQ2 no_evidence'), [{ kind: 'no-match' }]);
+  assert.deepEqual(parseAbsenceClaims('guide/install.md:1-11\nText.\n[No passage has every term of a query; these match some terms.]'), []);
+  const negative = { kind: 'negative', absence: 'fact', expected: [] };
+  const positive = { kind: 'positive', expected: [{ source: 'notes/kokous.md', phrase: '4 750 euroa' }] };
+  assert.deepEqual(judgeAbsence([{ kind: 'no-match' }], negative), [{ kind: 'no-match', correct: true }]);
+  assert.deepEqual(judgeAbsence([{ kind: 'no-match' }], positive), [{ kind: 'no-match', correct: false }]);
+  const terms = judgeAbsence([{ kind: 'terms', terms: ['zebracorn', 'euroa', 'quota'] }], positive, term => term === 'quota');
+  assert.deepEqual(terms, [{ kind: 'terms', terms: ['zebracorn', 'euroa', 'quota'], correct: false, occurring: ['euroa', 'quota'] }]);
+  assert.deepEqual(judgeAbsence([{ kind: 'terms', terms: ['zebracorn'] }], negative), [{ kind: 'terms', terms: ['zebracorn'], correct: true }]);
+});
+
+test('question sets in the shared format are validated with the file and question named', async () => {
+  const set = JSON.parse(await fs.readFile(path.join(fixture, 'questions.json'), 'utf8'));
+  assert.equal(validateQuestionSet(set), set);
+  for (const name of ['kubernetes.json', 'finnish-dispatch.json']) {
+    validateQuestionSet(JSON.parse(await fs.readFile(path.join(repo, 'benchmarks', 'offline', 'questions', name), 'utf8')), name);
+  }
+  const broken = (change, pattern) => {
+    const copy = structuredClone(set);
+    change(copy);
+    assert.throws(() => validateQuestionSet(copy, 'x.json'), pattern);
+  };
+  broken(copy => { copy.role = 'test'; }, /x\.json: role/);
+  broken(copy => { copy.location = '../outside'; }, /location/);
+  broken(copy => { copy.questions[1].id = 't-01'; }, /question t-01: id must be a unique/);
+  broken(copy => { copy.questions[0].queries = ['a', 'b', 'c', 'd', 'e']; }, /question t-01: queries/);
+  broken(copy => { copy.questions[0].queries = ['two\nlines']; }, /queries/);
+  broken(copy => { copy.questions[0].expected = []; }, /positive question needs expected/);
+  broken(copy => { delete copy.questions[4].absence; }, /question t-05: a negative question needs absence/);
+  broken(copy => { copy.questions[3].absentTerms = []; }, /absentTerms/);
+  broken(copy => { copy.questions[0].expected[0].source = 'C:/guide/install.md'; }, /relative source/);
+  broken(copy => { copy.questions[0].ask = 'x'.repeat(513); }, /ask must be 1–512/);
+});
+
+test('final-answer citations resolve full paths, file names and bare lines, and JSON answers cite files', () => {
+  const known = [...sources, 'other/install.md'];
+  const lineCount = source => ({ 'guide/install.md': 11, 'guide/limits.md': 8, 'notes/kokous.md': 6, 'other/install.md': 3 })[source] ?? null;
+  const prose = [
+    'Node 22 is required (`guide/install.md:5-6`); the limit applies per minute /w/docs/guide/limits.md#L7.',
+    'Root is refused in install.md:5, and upgrades keep the configuration (`:10-11`).',
+    'The Finnish note notes/kokous.md sets the limit (:3, 4) and guide/limits.md:6-7, 7.',
+    'Not sources: missing.md:4, guide/limits.md:40, `:99`.',
+  ].join('\n');
+  const cited = answerCitations(prose, known, lineCount);
+  assert.deepEqual(cited.ranges.map(({ source, first, last }) => `${source}:${first}-${last}`), [
+    'guide/install.md:5-6', 'guide/limits.md:7-7', 'guide/install.md:5-5', 'guide/install.md:10-11', 'notes/kokous.md:3-3', 'notes/kokous.md:4-4', 'guide/limits.md:6-7']);
+  assert.equal(cited.unresolved, 3, 'an unknown file, a range past the end and bare lines that fit no mentioned file');
+  assert.deepEqual(answerCitations('[`guide/install.md:5`](x) `:2`', known, lineCount).ranges.map(range => range.source), ['guide/install.md', 'guide/install.md']);
+  assert.deepEqual(answerCitations('install.md:2', known, lineCount).unresolved, 1, 'an ambiguous file name without an earlier full path');
+
+  const json = answerCitations('```json\n{"answer":"36","sources":["C:\\\\w\\\\docs\\\\notes\\\\kokous.md","docs/guide/limits.md","nope.md"]}\n```', known, lineCount);
+  assert.deepEqual(json, { ranges: [], files: ['guide/limits.md', 'notes/kokous.md'], unresolved: 0 });
+});
+
+test('citation visibility counts cited lines shown in passages of their source, skipping blank and markup lines', () => {
+  const lines = { 'guide/install.md': ['# Installing Quillfeather', '', '## Requirements', '', 'Quillfeather needs Node 22 or later. The installer refuses to run as root unless', '`--allow-root` is given.'] };
+  const passages = [{ source: 'guide/install.md', text: '## Requirements\nQuillfeather needs Node 22 or later. The installer refuses to run as root unless' }, { source: 'notes/kokous.md', text: 'x' }];
+  const citations = { ranges: [{ source: 'guide/install.md', first: 3, last: 5 }, { source: 'guide/install.md', first: 5, last: 6 }, { source: 'guide/install.md', first: 2, last: 2 }, { source: 'report.docx', first: 1, last: 1 }],
+    files: ['notes/kokous.md', 'guide/limits.md'] };
+  const result = citationVisibility(citations, passages, source => lines[source] ?? null);
+  assert.deepEqual(result, { ranges: 2, fullyVisible: 1, lines: 4, visibleLines: 3, files: 3, visibleFiles: 1 });
+});
+
+test('recorded Claude events become tool calls with rounds, and the first retrieval round skips skill reads and file lists', () => {
+  const use = (id, name, input) => ({ type: 'tool_use', id, name, input });
+  const assistant = (id, ...content) => JSON.stringify({ type: 'assistant', message: { id, content } });
+  const result = (id, content, error = false) => JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error: error }] } });
+  const cli = 'node "C:/s/skills/doktimoi/scripts/doktimoi.mjs"';
+  const raw = [
+    assistant('m1', use('a', 'Read', { file_path: 'C:\\s\\skills\\doktimoi\\SKILL.md' })), result('a', '# Doktimoi'),
+    assistant('m2', use('b', 'Bash', { command: `${cli} files "C:/w/docs"` })), result('b', 'guide/install.md'),
+    assistant('m3', use('c', 'Bash', { command: `${cli} search "C:/w/docs" --query "Node 22"` })),
+    assistant('m3', use('d', 'PowerShell', { command: `node 'C:\\s\\skills\\doktimoi\\scripts\\doktimoi.mjs' read 'C:\\w\\docs' 'guide/limits.md:1-8'` })),
+    assistant('m3', use('e', 'Bash', { command: `${cli} search "C:/w/docs" --query x | head` })),
+    result('c', [{ type: 'text', text: 'guide/install.md:5\nNeeds Node 22.' }]), result('d', 'guide/limits.md:1-8\nLimits'), result('e', 'failed', true),
+    assistant('m4', use('f', 'Bash', { command: `${cli} read "C:/w/docs" "guide/install.md:1-11"` })), result('f', 'guide/install.md:1-11\nAll'),
+  ].join('\n');
+  const calls = runCalls(raw);
+  assert.deepEqual(calls.map(call => [call.id, call.round, call.doktimoi?.command ?? null]), [['a', 1, null], ['b', 2, 'files'], ['c', 3, 'search'], ['d', 3, 'read'], ['e', 3, null], ['f', 4, 'read']]);
+  assert.equal(calls[2].output, 'guide/install.md:5\nNeeds Node 22.');
+  assert.equal(calls[4].unparsed, true);
+  assert.equal(calls[4].error, true);
+  const first = firstRetrievalRound(calls);
+  assert.equal(first.round, 3);
+  assert.deepEqual(first.calls.map(call => call.id), ['c', 'd']);
+  assert.equal(first.unparsed, 1);
+  assert.deepEqual(firstRetrievalRound(calls.slice(0, 2)), { round: null, calls: [] });
+});
+
+test('recorded roots map into the local corpus copy, keeping sub-folder scopes and Windows case rules', () => {
+  const local = path.join(os.tmpdir(), 'copy', 'docs');
+  assert.equal(mapRoot('C:/Users/A/Temp/run/docs', 'C:\\Users\\A\\Temp\\run\\docs', local), local);
+  assert.equal(mapRoot('c:/users/a/temp/run/docs/guide/', 'C:\\Users\\A\\Temp\\run\\docs', local), path.join(local, 'guide'));
+  assert.equal(mapRoot('C:/Users/A/Temp/run/docs-other', 'C:\\Users\\A\\Temp\\run\\docs', local), null);
+  assert.equal(mapRoot('/tmp/run/Docs', '/tmp/run/docs', local), null, 'POSIX paths are case-sensitive');
+  assert.equal(mapRoot('/tmp/run/docs/notes', '/tmp/run/docs', local), path.join(local, 'notes'));
+});
+
+test('offline metric measures the fixture corpus end to end and replays a recorded first round', async t => {
+  const work = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-offline-test-'));
+  t.after(() => fs.rm(work, { recursive: true, force: true }));
+  // A recorded run on the fixture: the skill read, one search round, then a follow-up read.
+  const manifest = JSON.parse(await fs.readFile(path.join(fixture, 'sources.json'), 'utf8'));
+  const runs = path.join(work, 'runs'), folder = path.join(runs, 'fixture-run');
+  await fs.mkdir(folder, { recursive: true });
+  await fs.writeFile(path.join(folder, 'summary.json'), JSON.stringify({ claude: 'test', retrieval: 'lexical', taskPath: 'C:\\t\\task.md',
+    corpus: { manifestSha256: createHash('sha256').update(JSON.stringify(manifest)).digest('hex') }, runs: [{ pair: 1, mode: 'doktimoi' }, { pair: 1, mode: 'baseline' }] }));
+  const recordedDocs = 'C:\\Users\\A\\Temp\\doktimoi-bench-1-doktimoi-x\\docs';
+  await fs.writeFile(path.join(folder, '1-doktimoi.prompt.txt'), `The documentation corpus is in ${recordedDocs}.\nNode is on PATH.\n\nTask.`);
+  const cli = 'node "C:/s/skills/doktimoi/scripts/doktimoi.mjs"', root = '"C:/Users/A/Temp/doktimoi-bench-1-doktimoi-x/docs"';
+  const events = [
+    { type: 'assistant', message: { id: 'm1', content: [{ type: 'tool_use', id: 'a', name: 'Read', input: { file_path: 'C:\\s\\skills\\doktimoi\\SKILL.md' } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'a', content: '# Doktimoi' }] } },
+    { type: 'assistant', message: { id: 'm2', content: [{ type: 'tool_use', id: 'b', name: 'Bash', input: { command: `${cli} search ${root} --query "Quillfeather Node requirement"` } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'b', content: 'guide/install.md:1-6\n# Installing Quillfeather\n\nQuillfeather needs Node 22 or later. The installer refuses to run as root unless' } ] } },
+    { type: 'assistant', message: { id: 'm3', content: [{ type: 'tool_use', id: 'c', name: 'Bash', input: { command: `${cli} read ${root} "guide/limits.md:1-8"` } }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'c', content: 'guide/limits.md:1-8\n| Uploads  | 40 MB | per file   |' }] } },
+  ];
+  await fs.writeFile(path.join(folder, '1-doktimoi.events.jsonl'), events.map(event => JSON.stringify(event)).join('\n'));
+  await fs.writeFile(path.join(folder, '1-doktimoi.answer.md'), 'Node 22 or later (`guide/install.md:5`); uploads are capped at 40 MB (guide/limits.md:5).');
+
+  const report = await runMetric({ questions: [path.join(fixture, 'questions.json')], runs: [runs], work });
+  assert.deepEqual(report.errors, []);
+  const [corpus] = report.corpora;
+  assert.equal(corpus.corpus.pinned, true);
+  assert.equal(corpus.sources, 3);
+  const byId = Object.fromEntries(corpus.questions.map(q => [q.id, q.paths]));
+  for (const id of ['t-01', 't-03', 't-07']) assert.equal(byId[id].search.covered, true, id);
+  assert.deepEqual(byId['t-02'].search.visible, [true, false], 'multi-source coverage is reported per phrase');
+  for (const name of PATHS) assert.deepEqual(byId['t-04'][name].claims, [{ kind: 'no-match', correct: true }], name);
+  assert.deepEqual(byId['t-06'].search.claims, [{ kind: 'no-match', correct: false }], 'an English query on a Finnish source makes a false absence claim');
+  assert.equal(byId['t-01'].exact.covered, true);
+  assert.equal(byId['t-02'].exact, undefined, 'exact mode runs only for questions with a literal');
+  assert.equal(corpus.paths.search.partial, 1);
+  assert.equal(corpus.paths.search.falseAbsence, 1);
+  assert.equal(corpus.paths.search.correctAbsence, 1);
+  assert.equal(corpus.paths.search.tokens, corpus.questions.reduce((sum, q) => sum + q.paths.search.tokens, 0));
+
+  const [run] = report.replay.runs;
+  assert.deepEqual([run.firstRound, run.firstRoundCalls, run.doktimoiCalls], [2, 1, 2]);
+  assert.deepEqual(run.citations, { ranges: 2, files: 0, unresolved: 0 });
+  assert.deepEqual([run.recordedFirstRound.visibleLines, run.recordedFirstRound.lines, run.recordedAll.visibleLines], [1, 2, 2]);
+  assert.ok(run.recordedFirstRound.tokens > 0);
+  assert.equal(run.replayed.errors, 0);
+  assert.equal(run.replayed.ranges, 2);
+  assert.ok(run.replayed.tokens > 0);
+  assert.equal(report.replay.tasks[0].runs, 1, 'baseline runs are not replayed');
+
+  const again = await runMetric({ questions: [path.join(fixture, 'questions.json')], runs: [runs], work });
+  assert.equal(again.resultsSha256, report.resultsSha256, 'results are deterministic; timings live outside the hash');
+  const table = formatReport(report);
+  assert.match(table, /^tiny\s+search\s+3\/5\s+1\s+4\/6/m);
+  assert.match(table, /fixture-run\s+1\s+1/);
+});

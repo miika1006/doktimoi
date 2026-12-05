@@ -334,7 +334,8 @@ export function answerCitations(text, sources, lineCount = () => null) {
       mentioned.push(source);
       continue;
     }
-    const source = [...new Set(mentioned)].reverse().find(name => fits(name, match[3])) ?? mentioned.at(-1);
+    // Deduplicate from the end, so the files are tried from the most recently mentioned one.
+    const source = [...new Set(mentioned.toReversed())].find(name => fits(name, match[3])) ?? mentioned.at(-1);
     if (!source) { unresolved++; continue; }
     record(source, match[3]);
     mentioned.push(source);
@@ -487,7 +488,7 @@ async function checkQuestions(set, root, sources, occurs) {
 
 /** Sums one path's per-question results into the corpus row. */
 function summarizePath(questions, name) {
-  const row = { questions: 0, positives: 0, covered: 0, phrases: 0, visiblePhrases: 0, tokens: 0, positiveTokens: 0,
+  const row = { questions: 0, positives: 0, covered: 0, partial: 0, phrases: 0, visiblePhrases: 0, tokens: 0, positiveTokens: 0,
     negatives: 0, absenceClaims: 0, correctAbsence: 0, falseAbsence: 0, errors: 0, byTag: {} };
   for (const q of questions) {
     const result = q.paths[name];
@@ -507,6 +508,8 @@ function summarizePath(questions, name) {
     row.phrases += result.visible.length;
     row.visiblePhrases += result.visible.filter(Boolean).length;
     if (result.covered) row.covered++;
+    // Some but not all expected phrases visible: a multi-source answer the agent must complete.
+    else if (result.visible.some(Boolean)) row.partial++;
     for (const tag of q.tags ?? []) {
       const entry = row.byTag[tag] ??= { positives: 0, covered: 0 };
       entry.positives++;
@@ -571,8 +574,7 @@ async function discoverRuns(directories) {
  */
 async function replayRun(context, run, root, sources, known) {
   const name = `${run.pair}-${run.mode}`;
-  const base = { folder: run.folder, pair: run.pair, mode: run.mode, task: run.task };
-  if (run.retrieval !== 'lexical') return { ...base, skipped: `${run.retrieval} retrieval needs the user-approved semantic index; not replayed` };
+  const base = { folder: run.folder, pair: run.pair, mode: run.mode, task: run.task, retrieval: run.retrieval };
   const calls = runCalls(await fs.readFile(path.join(run.directory, `${name}.events.jsonl`), 'utf8'));
   const prompt = await fs.readFile(path.join(run.directory, `${name}.prompt.txt`), 'utf8');
   const recordedDocs = /^The documentation corpus is in (.+?)\.?$/m.exec(prompt)?.[1];
@@ -589,8 +591,10 @@ async function replayRun(context, run, root, sources, known) {
   const recordedPassages = list => list.flatMap(call => parsePassages(call.output, known));
   const result = { ...base, firstRound: first.round, firstRoundCalls: first.calls.length, doktimoiCalls: doktimoi.length,
     citations: { ranges: citations.ranges.length, files: citations.files.length, unresolved: citations.unresolved },
-    recordedFirstRound: citationVisibility(citations, recordedPassages(first.calls), sourceLines),
+    recordedFirstRound: { tokens: first.calls.reduce((sum, call) => sum + countTokens(call.output), 0), ...citationVisibility(citations, recordedPassages(first.calls), sourceLines) },
     recordedAll: citationVisibility(citations, recordedPassages(doktimoi), sourceLines) };
+  // The recorded outputs still show what the first round gave; only the replay needs the semantic index.
+  if (run.retrieval !== 'lexical') return { ...result, skipped: `${run.retrieval} retrieval needs the user-approved semantic index; recorded outputs only, not replayed` };
   if (!recordedDocs) return { ...result, skipped: 'prompt does not name the corpus folder' };
   if (first.unparsed) return { ...result, skipped: `${first.unparsed} doktimoi command(s) in the first round could not be parsed` };
   const outputs = [];
@@ -609,27 +613,39 @@ async function replayRun(context, run, root, sources, known) {
   return { ...result, replayed: { tokens, errors, ...citationVisibility(citations, passages, sourceLines) } };
 }
 
-/** Aggregates replayed runs per recorded run folder. */
+/**
+ * Aggregates the runs per recorded run folder: the replayed first round, the recorded first round
+ * and all recorded doktimoi calls, each against the same final-answer citations.
+ */
 function summarizeReplay(runs) {
   const folders = new Map();
+  const keys = ['ranges', 'fullyVisible', 'lines', 'visibleLines', 'files', 'visibleFiles'];
+  const capital = key => key[0].toUpperCase() + key.slice(1);
   for (const run of runs) {
-    const row = folders.get(run.folder) ?? { folder: run.folder, task: run.task, runs: 0, replayed: 0, skipped: 0, firstRoundCalls: 0, tokens: 0,
-      ranges: 0, fullyVisible: 0, lines: 0, visibleLines: 0, files: 0, visibleFiles: 0, recordedLines: 0, recordedVisibleLines: 0, allVisibleLines: 0 };
+    const row = folders.get(run.folder) ?? { folder: run.folder, task: run.task, runs: 0, recorded: 0, replayed: 0, firstRoundCalls: 0, recordedTokens: 0, tokens: 0,
+      ...Object.fromEntries(keys.flatMap(key => [[key, 0], [`recorded${capital(key)}`, 0]])), allVisibleLines: 0, allVisibleFiles: 0 };
     folders.set(run.folder, row);
     row.runs++;
-    if (!run.replayed) { row.skipped++; continue; }
-    row.replayed++;
-    row.firstRoundCalls += run.firstRoundCalls;
-    row.tokens += run.replayed.tokens;
-    for (const key of ['ranges', 'fullyVisible', 'lines', 'visibleLines', 'files', 'visibleFiles']) row[key] += run.replayed[key];
-    row.recordedLines += run.recordedFirstRound.lines;
-    row.recordedVisibleLines += run.recordedFirstRound.visibleLines;
-    row.allVisibleLines += run.recordedAll.visibleLines;
+    if (run.recordedFirstRound) {
+      row.recorded++;
+      row.firstRoundCalls += run.firstRoundCalls;
+      row.recordedTokens += run.recordedFirstRound.tokens;
+      for (const key of keys) row[`recorded${capital(key)}`] += run.recordedFirstRound[key];
+      row.allVisibleLines += run.recordedAll.visibleLines;
+      row.allVisibleFiles += run.recordedAll.visibleFiles;
+    }
+    if (run.replayed) {
+      row.replayed++;
+      row.tokens += run.replayed.tokens;
+      for (const key of keys) row[key] += run.replayed[key];
+    }
   }
-  return [...folders.values()].map(row => ({ ...row, meanTokens: row.replayed ? Math.round(row.tokens / row.replayed) : null,
-    lineShare: row.lines ? +(row.visibleLines / row.lines).toFixed(3) : null,
-    recordedLineShare: row.recordedLines ? +(row.recordedVisibleLines / row.recordedLines).toFixed(3) : null,
-    allCallsLineShare: row.recordedLines ? +(row.allVisibleLines / row.recordedLines).toFixed(3) : null }));
+  const share = (part, whole) => whole ? +(part / whole).toFixed(3) : null;
+  return [...folders.values()].map(row => ({ ...row,
+    meanTokens: row.replayed ? Math.round(row.tokens / row.replayed) : null,
+    meanRecordedTokens: row.recorded ? Math.round(row.recordedTokens / row.recorded) : null,
+    lineShare: share(row.visibleLines, row.lines), recordedLineShare: share(row.recordedVisibleLines, row.recordedLines),
+    allCallsLineShare: share(row.allVisibleLines, row.recordedLines) }));
 }
 
 /** Names the measured implementation: package version, git commit and whether its skill folder has local changes. */
@@ -742,30 +758,37 @@ const pad = (value, width, right = false) => right ? String(value).padStart(widt
 export function formatReport(report) {
   const { version, skillCommit, skillDirty } = report.implementation;
   const out = [`Offline retrieval metric: doktimoi ${version ?? '?'} (${skillCommit?.slice(0, 7) ?? 'no git'}${skillDirty ? ', local changes' : ''}), ${report.tokenizer} tokens, default budgets`];
-  out.push([pad('corpus', 18), pad('path', 13), pad('covered', 9, true), pad('phrases', 9, true), pad('tokens', 8, true), pad('tok/phr', 8, true), pad('neg claims', 11, true), pad('false abs', 10, true), pad('errors', 7, true)].join(' '));
+  out.push([pad('corpus', 18), pad('path', 13), pad('covered', 9, true), pad('partial', 8, true), pad('phrases', 9, true), pad('tokens', 8, true), pad('tok/phr', 8, true),
+    pad('neg claims', 11, true), pad('false abs', 10, true), pad('errors', 7, true)].join(' '));
   for (const corpus of report.corpora) {
     if (corpus.error) { out.push(`${pad(corpus.name, 18)} ERROR ${corpus.error}`); continue; }
     for (const [name, row] of Object.entries(corpus.paths)) {
       if (!row.questions) continue;
-      out.push([pad(corpus.name, 18), pad(name, 13), pad(row.positives ? `${row.covered}/${row.positives}` : '-', 9, true),
+      out.push([pad(corpus.name, 18), pad(name, 13), pad(row.positives ? `${row.covered}/${row.positives}` : '-', 9, true), pad(row.positives ? row.partial : '-', 8, true),
         pad(row.phrases ? `${row.visiblePhrases}/${row.phrases}` : '-', 9, true), pad(row.tokens, 8, true), pad(row.tokensPerCoveredPhrase ?? '-', 8, true),
         pad(row.negatives ? `${row.correctAbsence}/${row.absenceClaims}/${row.negatives}` : '-', 11, true), pad(row.falseAbsence, 10, true), pad(row.errors, 7, true)].join(' '));
     }
     if (corpus.ocrUnavailable) out.push(`${pad('', 18)} warning: OCR was unavailable when indexed; image text is missing`);
     if (corpus.excludedQuestions?.length) out.push(`${pad('', 18)} excluded invalid questions: ${corpus.excludedQuestions.join(', ')}`);
   }
-  out.push('neg claims = correct/claimed/negative questions; false abs = questions with a false absence claim (positives: any "no evidence" claim)');
+  out.push('covered = positives with every expected phrase visible; partial = some but not all; tok/phr = tokens of positive questions per visible phrase',
+    'neg claims = correct/claimed/negative questions; false abs = questions with a false absence claim (positives: any "no evidence" claim)');
   if (report.replay) {
-    out.push('', 'First-round sufficiency: final-answer citations already visible in the replayed first retrieval round');
-    out.push([pad('task folder', 44), pad('runs', 5, true), pad('calls', 6, true), pad('tokens', 8, true), pad('ranges', 9, true), pad('lines', 6, true), pad('rec 1st', 8, true), pad('rec all', 8, true), pad('files', 7, true)].join(' '));
+    // Prose answers cite lines (share of cited lines shown); JSON answers cite files (files shown/cited).
+    const seen = (lines, visibleLines, files, visibleFiles) => lines ? percent(visibleLines, lines) : files ? `${visibleFiles}/${files}` : '-';
+    out.push('', 'First-round sufficiency: final-answer citations visible in the first retrieval round (replayed now and as recorded) and in all recorded doktimoi calls');
+    out.push([pad('task folder', 42), pad('runs', 5, true), pad('calls', 6, true), pad('tokens', 7, true), pad('rec tok', 8, true), pad('ranges', 8, true),
+      pad('1st', 6, true), pad('rec 1st', 8, true), pad('rec all', 8, true)].join(' '));
     for (const row of report.replay.tasks) {
-      out.push([pad(row.folder, 44), pad(row.replayed === row.runs ? row.runs : `${row.replayed}/${row.runs}`, 5, true), pad(row.firstRoundCalls, 6, true), pad(row.meanTokens ?? '-', 8, true),
-        pad(row.ranges ? `${row.fullyVisible}/${row.ranges}` : '-', 9, true), pad(percent(row.visibleLines, row.lines), 6, true),
-        pad(percent(row.recordedVisibleLines, row.recordedLines), 8, true), pad(percent(row.allVisibleLines, row.recordedLines), 8, true),
-        pad(row.files ? `${row.visibleFiles}/${row.files}` : '-', 7, true)].join(' '));
+      out.push([pad(row.folder, 42), pad(row.replayed === row.runs ? row.runs : `${row.replayed}/${row.runs}`, 5, true), pad(row.firstRoundCalls, 6, true),
+        pad(row.meanTokens ?? '-', 7, true), pad(row.meanRecordedTokens ?? '-', 8, true), pad(row.ranges ? `${row.fullyVisible}/${row.ranges}` : '-', 8, true),
+        pad(seen(row.lines, row.visibleLines, row.files, row.visibleFiles), 6, true),
+        pad(seen(row.recordedLines, row.recordedVisibleLines, row.recordedFiles, row.recordedVisibleFiles), 8, true),
+        pad(seen(row.recordedLines, row.allVisibleLines, row.recordedFiles, row.allVisibleFiles), 8, true)].join(' '));
     }
-    out.push('ranges = cited ranges fully visible; lines = share of cited lines visible; rec 1st/rec all = the recorded run\'s own first round and all its doktimoi calls; tokens = mean per run');
-    for (const run of report.replay.runs.filter(run => run.skipped)) out.push(`skipped ${run.folder} ${run.pair}-${run.mode}: ${run.skipped}`);
+    out.push('runs = replayed/recorded; calls = first-round doktimoi calls; tokens, rec tok = mean first-round output per run, replayed and recorded;',
+      'ranges = cited ranges fully visible in the replay; 1st, rec 1st, rec all = share of cited lines (or cited files) visible');
+    for (const run of report.replay.runs.filter(run => run.skipped)) out.push(`not replayed ${run.folder} ${run.pair}-${run.mode}: ${run.skipped}`);
   }
   const corpora = Object.entries(report.runtime.corpora).map(([name, time]) => `${name} build ${((time.buildMs ?? 0) / 1000).toFixed(1)} s, searches ${(Object.values(time.paths).reduce((a, b) => a + b, 0) / 1000).toFixed(1)} s, replay ${((time.replayMs ?? 0) / 1000).toFixed(1)} s`);
   out.push('', `Runtime ${(report.runtime.totalMs / 1000).toFixed(1)} s (${corpora.join('; ')}). Results ${report.resultsSha256.slice(0, 12)}.`);
