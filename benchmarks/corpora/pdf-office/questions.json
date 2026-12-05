@@ -1,0 +1,309 @@
+{
+  "corpus": "pdf-office",
+  "role": "heldout",
+  "languages": ["en"],
+  "written": "2026-12-05",
+  "questions": [
+    {
+      "id": "po-01",
+      "ask": "By when must agencies set the strictest DMARC policy on their email domains, and what weaker policy is enough by the earlier deadline?",
+      "lang": "en",
+      "queries": ["DMARC policy deadline", "DMARC reject"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-18-01.pdf", "phrase": "Within one year after issuance" },
+        { "source": "cisa/bod-18-01.pdf", "phrase": "at minimum a DMARC policy of" }
+      ],
+      "answer": "Within 90 days all second-level domains need valid SPF/DMARC records with at least p=none and a report recipient; within one year the DMARC policy must be reject.",
+      "tags": ["pdf", "qualifier"]
+    },
+    {
+      "id": "po-02",
+      "ask": "How did the remediation deadline for critical internet-facing vulnerabilities change between the first scanning directive and its successor, and what deadline applies to high ones?",
+      "lang": "en",
+      "queries": ["critical vulnerabilities remediated calendar days", "Cyber Hygiene remediation deadline"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-15-01.pdf", "phrase": "must be mitigated within 30 days of the initial reporting of a critical vulnerability" },
+        { "source": "cisa/bod-19-02.pdf", "phrase": "Critical vulnerabilities must be remediated within 15 calendar days" },
+        { "source": "cisa/bod-19-02.pdf", "phrase": "High vulnerabilities must be remediated within 30 calendar days" }
+      ],
+      "answer": "BOD 15-01 allowed 30 days for critical vulnerabilities; BOD 19-02 shortened that to 15 calendar days from initial detection and gives 30 calendar days for high vulnerabilities.",
+      "tags": ["pdf", "multi-source", "qualifier"]
+    },
+    {
+      "id": "po-03",
+      "ask": "When does the ban on running the Russian antivirus products start, and what must agencies report in the first month?",
+      "lang": "en",
+      "queries": ["Kaspersky removal plan", "Kaspersky calendar days"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-17-01.pdf", "phrase": "beginning 90 calendar days after issuance" },
+        { "source": "cisa/bod-17-01.pdf", "phrase": "The number of endpoints impacted by each product" }
+      ],
+      "answer": "Agencies must stop using Kaspersky-branded products beginning 90 days after issuance. Within 30 days they report the products found, endpoints affected per product and the methods used to identify them.",
+      "tags": ["pdf", "qualifier"]
+    },
+    {
+      "id": "po-04",
+      "ask": "How quickly must an agency name its contact for high value asset assessments, and how long does it have to mitigate the high-priority findings?",
+      "lang": "en",
+      "queries": ["high value asset point of contact", "HVA assessment mitigate"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-16-01.pdf", "phrase": "within seven days from the issuance" },
+        { "source": "cisa/bod-16-01.pdf", "phrase": "within 30 days of receipt of the report" }
+      ],
+      "answer": "Seven days after issuance to submit the lead point of contact; 30 days from receipt of the final assessment report to mitigate high-priority vulnerabilities (or justify why not).",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-05",
+      "ask": "When must a federal agency publish its vulnerability disclosure policy, and when must all its internet-accessible systems be in scope?",
+      "lang": "en",
+      "queries": ["vulnerability disclosure policy publish", "disclosure policy scope years"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-20-01.pdf", "phrase": "Within 180 calendar days after the issuance of this directive" },
+        { "source": "office/cisa-bod-20-01-vdp-template.docx", "phrase": "At 2 years after the issuance of this directive, all internet-accessible systems or services must be in scope" }
+      ],
+      "answer": "Within 180 calendar days after issuance (with at least one production system in scope); within 2 years all internet-accessible systems must be in scope.",
+      "tags": ["pdf", "office", "multi-source"]
+    },
+    {
+      "id": "po-06",
+      "ask": "What kinds of security testing does the sample disclosure policy say are not authorized?",
+      "lang": "en",
+      "queries": ["test methods not authorized", "denial of service social engineering"],
+      "kind": "positive",
+      "expected": [
+        { "source": "office/cisa-bod-20-01-vdp-template.docx", "phrase": "Network denial of service (DoS or DDoS) tests" },
+        { "source": "office/cisa-bod-20-01-vdp-template.docx", "phrase": "social engineering (e.g. phishing, vishing)" }
+      ],
+      "answer": "Network denial-of-service tests, physical testing, social engineering such as phishing or vishing, and any other non-technical vulnerability testing.",
+      "tags": ["office"]
+    },
+    {
+      "id": "po-07",
+      "ask": "May an agency's vulnerability disclosure policy demand the reporter's personal details or restrict testing to U.S. citizens?",
+      "lang": "en",
+      "queries": ["policy must not personally identifiable", "vetted registered parties citizens"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-20-01.pdf", "phrase": "Require the submission of personally identifiable information" },
+        { "source": "cisa/bod-20-01.pdf", "phrase": "Limit testing solely to" }
+      ],
+      "answer": "No. The policy or its implementation must not require submission of personally identifiable information (voluntary contact details may be requested) and must not limit testing solely to vetted registered parties or U.S. citizens.",
+      "tags": ["pdf", "qualifier"]
+    },
+    {
+      "id": "po-08",
+      "ask": "How many firearm background checks did the FBI system process nationwide in November 2015?",
+      "lang": "en",
+      "queries": ["NICS background checks totals", "firearm background checks November"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/nics-background-checks-2015-11.pdf", "phrase": "2,236,457" }
+      ],
+      "answer": "2,236,457 checks in total (the Totals row).",
+      "tags": ["pdf", "table"]
+    },
+    {
+      "id": "po-09",
+      "ask": "What was the overall number of background checks in Texas that month, and how many of them were permit checks?",
+      "lang": "en",
+      "queries": ["NICS Texas", "Texas permit handgun long gun"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/nics-background-checks-2015-11.pdf", "phrase": "Texas 21,550 56,941 51,670" },
+        { "source": "federal/nics-background-checks-2015-11.pdf", "phrase": "146,982" }
+      ],
+      "answer": "Texas total 146,982; permit column 21,550.",
+      "tags": ["pdf", "table"]
+    },
+    {
+      "id": "po-10",
+      "ask": "What is the last day to send comments to the aviation regulator on the proposed rule for the grounded Boeing jets?",
+      "lang": "en",
+      "queries": ["FAA comments proposed AD", "737 MAX comments deadline"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/federal-register-2020-17221.pdf", "phrase": "must receive comments on this proposed AD by September 21, 2020" }
+      ],
+      "answer": "September 21, 2020.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-11",
+      "ask": "How many aircraft on the U.S. register does the proposed directive cover?",
+      "lang": "en",
+      "queries": ["airplanes U.S. registry", "proposed AD affects"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/federal-register-2020-17221.pdf", "phrase": "AD affects 73 airplanes of U.S. registry" }
+      ],
+      "answer": "73 airplanes of U.S. registry.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-12",
+      "ask": "How much labor does the cost estimate assume for changing the routing of the stabilizer trim wires?",
+      "lang": "en",
+      "queries": ["stabilizer wiring change work-hours", "estimated costs work-hours"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/federal-register-2020-17221.pdf", "phrase": "Stabilizer wiring change" },
+        { "source": "federal/federal-register-2020-17221.pdf", "phrase": "Up to 79 work-hours" }
+      ],
+      "answer": "Up to 79 work-hours at $85 per hour (up to $6,715 labor).",
+      "tags": ["pdf", "table"]
+    },
+    {
+      "id": "po-13",
+      "ask": "Which machine-readable schema formats accompany the election logging data model?",
+      "lang": "en",
+      "queries": ["election event logging schemas", "logging UML XML JSON"],
+      "kind": "positive",
+      "expected": [
+        { "source": "nist/nist-1500-101-election-event-logging.pdf", "phrase": "associated XML (eXtensible Markup Language) and JSON (JavaScript Object Notation) schemas" }
+      ],
+      "answer": "XML and JSON schemas generated from the UML model.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-14",
+      "ask": "How does the privacy risk worksheet calculate the risk of one potential problem, and how is the risk of the whole data action obtained?",
+      "lang": "en",
+      "queries": ["privacy risk likelihood impact", "risk per data action"],
+      "kind": "positive",
+      "expected": [
+        { "source": "office/worksheet-3-prioritizing-risk.xlsx", "phrase": "is multiplied by its estimated impact" },
+        { "source": "office/worksheet-3-prioritizing-risk.xlsx", "phrase": "The sum of the estimated risks for each potential problem" }
+      ],
+      "answer": "Likelihood multiplied by impact per potential problem; the data action's risk is the sum over its potential problems.",
+      "tags": ["office", "table"]
+    },
+    {
+      "id": "po-15",
+      "ask": "What score should I give a summary issue that actually reduces privacy concerns rather than raising them, and on what scale is likelihood rated?",
+      "lang": "en",
+      "queries": ["assess likelihood scale", "summary issue scored"],
+      "kind": "positive",
+      "expected": [
+        { "source": "office/worksheet-3-prioritizing-risk.xlsx", "phrase": "should be scored as 0" },
+        { "source": "office/worksheet-3-prioritizing-risk.xlsx", "phrase": "Determine on a scale from 1-10" }
+      ],
+      "answer": "Score it 0; likelihood is estimated on a 1-10 scale (any scale is acceptable if used consistently).",
+      "tags": ["office", "qualifier"]
+    },
+    {
+      "id": "po-16",
+      "ask": "What system requirement does the controls worksheet example propose for collecting data from the social media site?",
+      "lang": "en",
+      "queries": ["system requirements social media collection", "selecting controls dignity loss"],
+      "kind": "positive",
+      "expected": [
+        { "source": "office/worksheet-4-selecting-controls.xlsx", "phrase": "pull full name and email only" },
+        { "source": "office/worksheet-4-selecting-controls.xlsx", "phrase": "Delete unneeded information after collection" }
+      ],
+      "answer": "Configure the API for more granular retrieval (full name and email only), inform users of the collection, and delete unneeded information afterwards.",
+      "tags": ["office", "table"]
+    },
+    {
+      "id": "po-17",
+      "ask": "Does a bankruptcy standing trustee have to follow the handbook's practice tips?",
+      "lang": "en",
+      "queries": ["standing trustee practice tips", "handbook mandatory"],
+      "kind": "positive",
+      "expected": [
+        { "source": "office/ust-handbook-chapter1.docx", "phrase": "Standing trustees are encouraged to follow Practice Tips" },
+        { "source": "office/ust-handbook-chapter1.docx", "phrase": "these are not considered mandatory" }
+      ],
+      "answer": "No: they are encouraged to follow them but the Practice Tips are not mandatory (the Handbook's duties otherwise are).",
+      "tags": ["office", "qualifier"]
+    },
+    {
+      "id": "po-18",
+      "ask": "On what date was the oral argument in Knowles v. Mirzayance held?",
+      "lang": "en",
+      "queries": ["Knowles Mirzayance oral argument", "Supreme Court transcript"],
+      "kind": "positive",
+      "expected": [
+        { "source": "federal/scotus-transcript-p1.pdf", "phrase": "Tuesday, January 13, 2009" }
+      ],
+      "answer": "Tuesday, January 13, 2009 (No. 07-1315).",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-19",
+      "ask": "Which directive replaced the first high value asset directive, and what did that first directive ask agencies to do first?",
+      "lang": "en",
+      "queries": ["supersedes high value assets", "Securing High Value Assets"],
+      "kind": "positive",
+      "expected": [
+        { "source": "cisa/bod-18-02.pdf", "phrase": "This directive supersedes BOD 16-01" },
+        { "source": "cisa/bod-16-01.pdf", "phrase": "Action One - Identify and Submit a Lead Point of Contact" }
+      ],
+      "answer": "BOD 18-02 superseded BOD 16-01; the first action in BOD 16-01 was to identify and submit a lead point of contact.",
+      "tags": ["pdf", "multi-source"]
+    },
+    {
+      "id": "po-20",
+      "ask": "What does the guidance say about reacting to a ransomware attack under the 72-hour incident reporting law?",
+      "lang": "en",
+      "queries": ["ransomware reporting", "CIRCIA 72 hours"],
+      "kind": "negative",
+      "absence": "terms",
+      "absentTerms": ["ransomware", "CIRCIA"],
+      "expected": [],
+      "answer": "Not documented: no source mentions ransomware or the incident reporting act.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-21",
+      "ask": "How should agencies respond to a compromise like SolarWinds or a Log4j vulnerability?",
+      "lang": "en",
+      "queries": ["SolarWinds compromise", "Log4j vulnerability"],
+      "kind": "negative",
+      "absence": "terms",
+      "absentTerms": ["solarwinds", "log4j"],
+      "expected": [],
+      "answer": "Not documented: neither is mentioned.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-22",
+      "ask": "Which post-quantum encryption algorithms must agencies adopt?",
+      "lang": "en",
+      "queries": ["post-quantum cryptography", "quantum-resistant algorithms"],
+      "kind": "negative",
+      "absence": "terms",
+      "absentTerms": ["post-quantum", "quantum-resistant", "quantum"],
+      "expected": [],
+      "answer": "Not documented.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-23",
+      "ask": "How many Boeing airplanes worldwide are affected by the proposed airworthiness directive?",
+      "lang": "en",
+      "queries": ["airplanes affected worldwide", "proposed AD airplanes"],
+      "kind": "negative",
+      "absence": "fact",
+      "expected": [],
+      "answer": "Not documented: only the 73 airplanes of U.S. registry are counted.",
+      "tags": ["pdf"]
+    },
+    {
+      "id": "po-24",
+      "ask": "How much money does the sample disclosure policy offer reporters for a valid vulnerability?",
+      "lang": "en",
+      "queries": ["bug bounty payment amount", "reporters payment vulnerability"],
+      "kind": "negative",
+      "absence": "fact",
+      "expected": [],
+      "answer": "Not documented: the directive only says reporters will not receive payment and agencies may link to a separate bug bounty policy.",
+      "tags": ["pdf", "office"]
+    }
+  ]
+}

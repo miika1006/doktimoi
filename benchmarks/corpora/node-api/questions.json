@@ -1,0 +1,522 @@
+{
+  "corpus": "node-api",
+  "role": "heldout",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-05",
+  "questions": [
+    {
+      "id": "na-01",
+      "ask": "How many listeners can I attach to one event before Node complains, and is that a hard cap?",
+      "lang": "en",
+      "queries": [
+        "EventEmitter max listeners",
+        "default maximum listeners"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "events.md",
+          "phrase": "By default, a maximum of `10` listeners can be registered for any single event"
+        },
+        {
+          "source": "events.md",
+          "phrase": "This is not a hard limit"
+        }
+      ],
+      "answer": "Ten per event by default; it is not a hard limit: more are allowed but a possible memory leak warning is printed to stderr.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-02",
+      "ask": "What queue length does server.listen use for pending connections if I leave the backlog out?",
+      "lang": "en",
+      "queries": [
+        "listen backlog pending connections",
+        "server.listen backlog"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "net.md",
+          "phrase": "The default value of this parameter is 511 (not 512)"
+        }
+      ],
+      "answer": "511 (not 512); the OS may cap it via sysctl settings such as somaxconn.",
+      "tags": []
+    },
+    {
+      "id": "na-03",
+      "ask": "What happens when I pass a huge or tiny delay to setInterval?",
+      "lang": "en",
+      "queries": [
+        "setInterval delay",
+        "timer delay larger"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "timers.md",
+          "phrase": "When `delay` is larger than `2147483647` or less than `1`"
+        }
+      ],
+      "answer": "The delay is set to 1; non-integer delays are truncated.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-04",
+      "ask": "How long does an HTTP server wait on an idle keep-alive connection by default?",
+      "lang": "en",
+      "queries": [
+        "keepAliveTimeout default",
+        "http server keep-alive"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "http.md",
+          "phrase": "Timeout in milliseconds. **Default:** `5000` (5 seconds)."
+        }
+      ],
+      "answer": "5000 ms (5 seconds), counted after the last response has been written.",
+      "tags": []
+    },
+    {
+      "id": "na-05",
+      "ask": "What is the default limit for the size of incoming HTTP headers, and did it ever change?",
+      "lang": "en",
+      "queries": [
+        "max http header size",
+        "maxHeaderSize default"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "cli.md",
+          "phrase": "Change maximum default size of HTTP headers from 8 KiB to 16 KiB"
+        },
+        {
+          "source": "http.md",
+          "phrase": "the maximum length of request headers in bytes"
+        }
+      ],
+      "answer": "16 KiB (16384 bytes) by default; raised from 8 KiB in v13.13.0. http.createServer can override it with its maxHeaderSize option; the CLI flag is --max-http-header-size.",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "na-06",
+      "ask": "Which values are allowed for the CPU/memory cost of crypto.scrypt, and what is the default?",
+      "lang": "en",
+      "queries": [
+        "scrypt cost",
+        "scrypt options"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "crypto.md",
+          "phrase": "Must be a power of two greater than one"
+        },
+        {
+          "source": "crypto.md",
+          "phrase": "**Default:** `16384`"
+        }
+      ],
+      "answer": "A power of two greater than one; default 16384 (alias N).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-07",
+      "ask": "Which process exit status means I gave Node an unknown option?",
+      "lang": "en",
+      "queries": [
+        "exit code unknown option",
+        "process exit codes"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "process.md",
+          "phrase": "Either an unknown option was specified, or an option requiring a value was provided without a value"
+        }
+      ],
+      "answer": "Exit code 9, Invalid Argument.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-08",
+      "ask": "What buffer size do streams use before applying backpressure if I do not set highWaterMark, and does object mode differ?",
+      "lang": "en",
+      "queries": [
+        "default highWaterMark",
+        "stream backpressure highWaterMark"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "stream.md",
+          "phrase": "Defaults to `65536` (64 KiB), or `16` for `objectMode`."
+        }
+      ],
+      "answer": "65536 bytes (64 KiB); in object mode 16 objects.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-09",
+      "ask": "How does the cluster module distribute incoming connections by default, and is it the same on every OS?",
+      "lang": "en",
+      "queries": [
+        "cluster scheduling policy",
+        "round-robin cluster"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "cluster.md",
+          "phrase": "`SCHED_RR` is the default on all operating systems except Windows"
+        }
+      ],
+      "answer": "Round-robin (SCHED_RR) everywhere except Windows, where scheduling is left to the OS.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-10",
+      "ask": "Does util.parseArgs fail when it sees an option I did not declare?",
+      "lang": "en",
+      "queries": [
+        "parseArgs unknown options",
+        "parseArgs strict"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "util.md",
+          "phrase": "Should an error be thrown when unknown arguments are encountered"
+        }
+      ],
+      "answer": "Yes by default: strict defaults to true, so unknown arguments or wrong types throw.",
+      "tags": []
+    },
+    {
+      "id": "na-11",
+      "ask": "Which file open flag appends but refuses to open an existing path?",
+      "lang": "en",
+      "queries": [
+        "fs open flags append",
+        "file system flags exists"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "fs.md",
+          "phrase": "Like `'a+'` but fails if the path exists"
+        }
+      ],
+      "answer": "'ax' (append) and 'ax+' (read and append) fail if the path exists.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-12",
+      "ask": "What is the octal value for owner write permission in the fs constants?",
+      "lang": "en",
+      "queries": [
+        "fs constants owner write",
+        "S_IWUSR"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "fs.md",
+          "phrase": "`fs.constants.S_IWUSR` | `0o200` | write by owner"
+        }
+      ],
+      "answer": "0o200 (fs.constants.S_IWUSR); on Windows only S_IRUSR and S_IWUSR are available.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-13",
+      "ask": "Which dns convenience function returns certificate authority authorization records?",
+      "lang": "en",
+      "queries": [
+        "dns resolve record types",
+        "CA authorization records"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "dns.md",
+          "phrase": "CA authorization records"
+        },
+        {
+          "source": "dns.md",
+          "phrase": "`dns.resolveCaa()`"
+        }
+      ],
+      "answer": "dns.resolveCaa() (rrtype CAA).",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-14",
+      "ask": "What port does the URL class assume for the ftp scheme?",
+      "lang": "en",
+      "queries": [
+        "URL special schemes port",
+        "ftp default port"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "url.md",
+          "phrase": "\"ftp\" | 21"
+        }
+      ],
+      "answer": "Port 21; the table also lists http 80 and https 443, and file has no port.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-15",
+      "ask": "Which encoding does the label latin2 resolve to in TextDecoder?",
+      "lang": "en",
+      "queries": [
+        "TextDecoder encodings aliases",
+        "latin2 encoding"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "util.md",
+          "phrase": "`'iso-8859-2'`"
+        },
+        {
+          "source": "util.md",
+          "phrase": "`'latin2'`"
+        }
+      ],
+      "answer": "iso-8859-2.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "na-16",
+      "ask": "When does Buffer.allocUnsafe take memory from the shared pool, and how big is that pool by default?",
+      "lang": "en",
+      "queries": [
+        "allocUnsafe pool",
+        "Buffer poolSize"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "buffer.md",
+          "phrase": "only when `size` is less than `Buffer.poolSize >>> 1`"
+        },
+        {
+          "source": "buffer.md",
+          "phrase": "* {integer} **Default:** `8192`"
+        }
+      ],
+      "answer": "Only for sizes below half of Buffer.poolSize (default 8192 bytes, so below 4 KiB); Buffer.alloc never uses the pool.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-17",
+      "ask": "If I set the old-generation heap limit for a Worker and also pass --max-old-space-size, which one wins?",
+      "lang": "en",
+      "queries": [
+        "worker resourceLimits",
+        "maxOldGenerationSizeMb"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "worker_threads.md",
+          "phrase": "The maximum size of the main heap in MB"
+        },
+        {
+          "source": "worker_threads.md",
+          "phrase": "is set, it overrides this setting"
+        }
+      ],
+      "answer": "The command-line flag --max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-18",
+      "ask": "Why is checking with fs.exists before opening a file discouraged?",
+      "lang": "en",
+      "queries": [
+        "fs.exists deprecated",
+        "file exists race"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "fs.md",
+          "phrase": "introduces a race condition"
+        },
+        {
+          "source": "fs.md",
+          "phrase": "This is one reason `fs.access()` is recommended"
+        }
+      ],
+      "answer": "It introduces a race condition between check and use; open directly and handle the error. fs.access() is preferred for existence checks.",
+      "tags": []
+    },
+    {
+      "id": "na-19",
+      "ask": "How many test files does the test runner execute in parallel by default, and does that change if isolation is turned off?",
+      "lang": "en",
+      "queries": [
+        "test runner concurrency",
+        "test-concurrency"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "cli.md",
+          "phrase": "concurrency defaults to `os.availableParallelism() - 1`"
+        },
+        {
+          "source": "test.md",
+          "phrase": "top level tests are executed with a concurrency of one"
+        }
+      ],
+      "answer": "Default os.availableParallelism() - 1 test files in parallel; with isolation disabled concurrency is one.",
+      "tags": [
+        "multi-source",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-20",
+      "ask": "On Windows, does path.basename drop a .html suffix from a file that ends in .HTML?",
+      "lang": "en",
+      "queries": [
+        "path.basename suffix",
+        "path win32 basename"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "path.md",
+          "phrase": "// Returns: 'foo.HTML'"
+        },
+        {
+          "source": "path.md",
+          "phrase": "this function does not"
+        }
+      ],
+      "answer": "No, the suffix match is case-sensitive: path.win32.basename('C:\\\\foo.HTML', '.html') returns 'foo.HTML'.",
+      "tags": [
+        "code",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "na-21",
+      "ask": "How do I query a GraphQL endpoint or connect to MongoDB with the built-in modules?",
+      "lang": "en",
+      "queries": [
+        "GraphQL client",
+        "MongoDB driver"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "graphql",
+        "mongodb"
+      ],
+      "answer": "Not documented: neither GraphQL nor MongoDB is mentioned.",
+      "tags": []
+    },
+    {
+      "id": "na-22",
+      "ask": "How do I deploy a Node app to Kubernetes or talk to PostgreSQL from the standard library?",
+      "lang": "en",
+      "queries": [
+        "Kubernetes deployment",
+        "PostgreSQL client"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "kubernetes",
+        "postgresql"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "na-23",
+      "ask": "What is the default value of net.Server maxConnections?",
+      "lang": "en",
+      "queries": [
+        "server.maxConnections default",
+        "maxConnections"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: the docs describe behavior at the threshold but give no default value.",
+      "tags": []
+    },
+    {
+      "id": "na-24",
+      "ask": "How do I create a WebSocket server using only built-in Node modules?",
+      "lang": "en",
+      "queries": [
+        "WebSocket server",
+        "create WebSocket server"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: only the global WebSocket client is described, no server API.",
+      "tags": []
+    },
+    {
+      "id": "na-25",
+      "ask": "What is the maximum request body size that http.createServer accepts by default?",
+      "lang": "en",
+      "queries": [
+        "http maximum request body size",
+        "createServer body limit"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: only header size limits (maxHeaderSize) are described.",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,527 @@
+{
+ "corpus": "fi-law",
+ "role": "heldout",
+ "languages": [
+  "fi",
+  "en"
+ ],
+ "written": "2026-12-05",
+ "questions": [
+  {
+   "id": "fl-01",
+   "ask": "Kuinka monta lomapäivää työntekijä ansaitsee kuukaudessa ensimmäisen työvuotensa aikana?",
+   "lang": "fi",
+   "queries": [
+    "vuosiloma ansainta",
+    "loman kertyminen lomanmääräytymiskuukausi"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2005/162-vuosilomalaki.md",
+     "phrase": "kaksi arkipäivää kultakin täydeltä lomanmääräytymiskuukaudelta"
+    }
+   ],
+   "answer": "Kaksi arkipäivää kultakin täydeltä lomanmääräytymiskuukaudelta, jos työsuhde on lomanmääräytymisvuoden loppuun mennessä jatkunut alle vuoden; muuten kaksi ja puoli arkipäivää.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-02",
+   "ask": "Millä kertoimella keskipäiväpalkka kerrotaan, kun lomapäiviä on 15?",
+   "lang": "fi",
+   "queries": [
+    "vuosilomapalkka kerroin",
+    "lomapäivien määrä kerroin"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2005/162-vuosilomalaki.md",
+     "phrase": "| 15 | 13,6 |"
+    }
+   ],
+   "answer": "Kerroin on 13,6 (15 lomapäivää).",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "fl-03",
+   "ask": "Montako työpäivää kuukaudessa täytyy olla töissä, jotta kuukausi kerryttää lomaa täytenä kuukautena?",
+   "lang": "fi",
+   "queries": [
+    "täysi lomanmääräytymiskuukausi",
+    "työssäolopäivää kuukaudessa loma"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2005/162-vuosilomalaki.md",
+     "phrase": "vähintään 14 työssäolopäivää"
+    },
+    {
+     "source": "lait/2005/162-vuosilomalaki.md",
+     "phrase": "vähintään 35 työtuntia"
+    }
+   ],
+   "answer": "Vähintään 14 työssäolopäivää; jos päiviä on vähän, riittää kalenterikuukausi, jona kertyy vähintään 35 työtuntia.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-04",
+   "ask": "Kuinka myöhään iltaan 16-vuotias saa tehdä töitä?",
+   "lang": "fi",
+   "queries": [
+    "nuori työntekijä työaika",
+    "työajan sijoittelu nuori"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1993/998-laki-nuorista-tyontekijoista.md",
+     "phrase": "työaika on sijoitettava kello 6:n ja 22:n väliseen aikaan"
+    },
+    {
+     "source": "lait/1993/998-laki-nuorista-tyontekijoista.md",
+     "phrase": "kaksivuorotyössä kuitenkin olla enintään kello 24:ään asti"
+    }
+   ],
+   "answer": "Klo 22:een asti; ammattikoulutukseen liittyvässä viranomaisen valvomassa kaksivuorotyössä kuitenkin klo 24:ään asti.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-05",
+   "ask": "Montako tuntia ylityötä 17-vuotias saa tehdä vuodessa?",
+   "lang": "fi",
+   "queries": [
+    "nuori ylityö",
+    "ylityö kalenterivuodessa nuori"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1993/998-laki-nuorista-tyontekijoista.md",
+     "phrase": "enintään 80 tuntia kalenterivuodessa"
+    }
+   ],
+   "answer": "Enintään 80 tuntia kalenterivuodessa ja vain suostumuksella; alle 15-vuotiasta ei saa pitää ylityössä.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-06",
+   "ask": "Paljonko ylityöstä pitää maksaa korotusta?",
+   "lang": "fi",
+   "queries": [
+    "ylityökorvaus korotus",
+    "ylityö prosenttia palkka"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2019/872-tyoaikalaki.md",
+     "phrase": "kahdelta ensimmäiseltä työtunnilta 50 prosentilla ja niitä seuraavilta tunneilta 100 prosentilla korotettu palkka"
+    }
+   ],
+   "answer": "Vuorokautisesta ylityöstä 50 % kahdelta ensimmäiseltä tunnilta ja 100 % sen jälkeen; viikoittaisesta ylityöstä 50 %.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-07",
+   "ask": "Kuinka pitkä tauko työntekijälle pitää antaa, jos työpäivä on pitkä?",
+   "lang": "fi",
+   "queries": [
+    "työaika tauko",
+    "päivittäiset tauot kuusi tuntia"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2019/872-tyoaikalaki.md",
+     "phrase": "säännöllinen vähintään tunnin kestävä tauko"
+    },
+    {
+     "source": "lait/2019/872-tyoaikalaki.md",
+     "phrase": "vähintään puolen tunnin pituisesta tauosta"
+    }
+   ],
+   "answer": "Yli kuuden tunnin työpäivänä vähintään tunnin tauko työvuoron aikana; sopimalla voi olla lyhyempi, vähintään puoli tuntia. Vuoro- ja jaksotyössä vähintään puoli tuntia tai ateriointitilaisuus.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-08",
+   "ask": "Kuinka pitkä irtisanomisaika vuokranantajalla on, kun hän irtisanoo asunnon vuokrasopimuksen?",
+   "lang": "fi",
+   "queries": [
+    "vuokrasopimus irtisanomisaika",
+    "vuokranantajan irtisanominen"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+     "phrase": "irtisanomisaika on neljä kuukautta, jos huoneiston vuokrasuhde on välittömästi ennen irtisanomista kestänyt yhtäjaksoisesti vähintään kaksi vuotta"
+    }
+   ],
+   "answer": "Neljä kuukautta, jos vuokrasuhde on kestänyt yhtäjaksoisesti vähintään kaksi vuotta, muuten kolme kuukautta (vuokralaisella yksi kuukausi).",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-09",
+   "ask": "Milloin vuokranantajan ilmoittama vuokran korotus voi astua voimaan?",
+   "lang": "fi",
+   "queries": [
+    "vuokran korotus",
+    "vuokran tarkistaminen ilmoitus"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+     "phrase": "Korotettu vuokra tulee voimaan aikaisintaan kuukauden kuluttua ilmoituksen tekemistä"
+    }
+   ],
+   "answer": "Aikaisintaan kuukauden kuluttua ilmoituksesta lähinnä seuraavan vuokranmaksukauden alusta; korotusta ei saa periä takautuvasti, ja ilmoitus on tehtävä kirjallisesti.",
+   "tags": []
+  },
+  {
+   "id": "fl-10",
+   "ask": "Montako prosenttia vuokranantaja saa korottaa asuntovuokraa enintään vuodessa?",
+   "lang": "fi",
+   "queries": [
+    "vuokra korotus prosenttia",
+    "vuokran enimmäiskorotus"
+   ],
+   "kind": "negative",
+   "absence": "fact",
+   "answer": "Ei dokumentoitu: laissa ei ole prosenttiraja; korotus edellyttää sovittua perustetta ja kirjallista ilmoitusta.",
+   "tags": [],
+   "expected": []
+  },
+  {
+   "id": "fl-11",
+   "ask": "Kuinka kauan Suomessa pitää asua ennen kuin voi hakea Suomen kansalaisuutta?",
+   "lang": "fi",
+   "queries": [
+    "kansalaistaminen asumisaika",
+    "kansalaisuuden hakeminen edellytykset"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2003/359-kansalaisuuslaki.md",
+     "phrase": "viimeksi kuluneet kahdeksan vuotta"
+    }
+   ],
+   "answer": "Varsinainen asunto ja koti Suomessa viimeksi kuluneet kahdeksan vuotta (asumisaikaedellytys); poikkeuksista säädetään erikseen.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-12",
+   "ask": "Voiko lähestymiskieltoon määrätty saada Suomen kansalaisuuden, ja kuinka pitkäksi ajaksi tavallinen lähestymiskielto voidaan määrätä?",
+   "lang": "fi",
+   "queries": [
+    "kansalaistaminen lähestymiskielto",
+    "lähestymiskielto kesto"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2003/359-kansalaisuuslaki.md",
+     "phrase": "eikä häntä ole määrätty lähestymiskieltoon"
+    },
+    {
+     "source": "lait/1998/898-laki-lahestymiskiellosta.md",
+     "phrase": "Lähestymiskielto voidaan määrätä enintään yhdeksi vuodeksi"
+    }
+   ],
+   "answer": "Ei yleensä: nuhteettomuusedellytys edellyttää, ettei ole määrätty lähestymiskieltoon. Tavallinen lähestymiskielto voidaan määrätä enintään yhdeksi vuodeksi.",
+   "tags": [
+    "multi-source",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-13",
+   "ask": "Milloin kotikunnan vaihtumisesta pitää ilmoittaa Digi- ja väestötietovirastolle?",
+   "lang": "fi",
+   "queries": [
+    "kotikunta muuttoilmoitus",
+    "muuttajan ilmoitusvelvollisuus"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1994/201-kotikuntalaki.md",
+     "phrase": "aikaisintaan kuukautta ennen muuttopäivää ja viimeistään viikon kuluttua muuttopäivästä"
+    }
+   ],
+   "answer": "Aikaisintaan kuukautta ennen muuttopäivää ja viimeistään viikon kuluttua muuttopäivästä.",
+   "tags": []
+  },
+  {
+   "id": "fl-14",
+   "ask": "Minkä ikäinen lapsi saa itse antaa suostumuksen henkilötietojensa käsittelyyn verkkopalvelussa?",
+   "lang": "fi",
+   "queries": [
+    "tietosuojalaki lapsi ikäraja",
+    "tietoyhteiskunnan palvelut lapsi suostumus"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2018/1050-tietosuojalaki.md",
+     "phrase": "lapsi on vähintään 13-vuotias"
+    }
+   ],
+   "answer": "Vähintään 13-vuotias.",
+   "tags": []
+  },
+  {
+   "id": "fl-15",
+   "ask": "Voidaanko kunnalle tai valtion virastolle määrätä tietosuojan seuraamusmaksu?",
+   "lang": "fi",
+   "queries": [
+    "seuraamusmaksu viranomainen",
+    "tietosuojavaltuutettu seuraamusmaksu kunta"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2018/1050-tietosuojalaki.md",
+     "phrase": "Seuraamusmaksua ei voida määrätä valtion viranomaisille"
+    }
+   ],
+   "answer": "Ei voida: seuraamusmaksua ei voida määrätä valtion viranomaisille, kunnallisille viranomaisille eikä muille laissa lueteltuille tahoille.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-16",
+   "ask": "Kuinka monta euroa suurin tietosuojalain mukainen seuraamusmaksu on?",
+   "lang": "fi",
+   "queries": [
+    "seuraamusmaksu euroa",
+    "seuraamusmaksun enimmäismäärä"
+   ],
+   "kind": "negative",
+   "absence": "fact",
+   "answer": "Ei dokumentoitu: tietosuojalaki viittaa tietosuoja-asetuksen 83 artiklaan eikä sisällä euromääriä.",
+   "tags": [],
+   "expected": []
+  },
+  {
+   "id": "fl-17",
+   "ask": "Milloin kirjeenä lähetetyn päätöksen katsotaan tulleen vastaanottajan tietoon?",
+   "lang": "fi",
+   "queries": [
+    "tavallinen tiedoksianto kirje",
+    "tiedoksisaanti seitsemäntenä päivänä"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2003/434-hallintolaki.md",
+     "phrase": "seitsemäntenä päivänä kirjeen lähettämisestä, jollei muuta näytetä"
+    }
+   ],
+   "answer": "Seitsemäntenä päivänä kirjeen lähettämisestä, jollei muuta näytetä; viranomaisen tietoon asia katsotaan tulleen kirjeen saapumispäivänä.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-18",
+   "ask": "Montako henkilöä tarvitaan yhdistyksen perustamiskirjan allekirjoittamiseen?",
+   "lang": "fi",
+   "queries": [
+    "yhdistyksen perustaminen",
+    "perustamiskirja allekirjoitus"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1989/503-yhdistyslaki.md",
+     "phrase": "vähintään kolmen yhdistyksen jäseneksi liittyvän allekirjoitettava"
+    }
+   ],
+   "answer": "Vähintään kolme yhdistyksen jäseneksi liittyvää.",
+   "tags": []
+  },
+  {
+   "id": "fl-19",
+   "ask": "Voiko 14-vuotias perustaa yhdistyksen tai tehdä itse työsopimuksen?",
+   "lang": "fi",
+   "queries": [
+    "yhdistyksen perustaja ikä",
+    "nuori työsopimus itse"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1989/503-yhdistyslaki.md",
+     "phrase": "tulee olla 15 vuotta täyttänyt"
+    },
+    {
+     "source": "lait/1993/998-laki-nuorista-tyontekijoista.md",
+     "phrase": "Viisitoista vuotta täyttänyt saa työntekijänä itse tehdä"
+    }
+   ],
+   "answer": "Ei: yhdistyksen luonnollisen henkilön perustajan on oltava 15 vuotta täyttänyt ja työsopimuksen saa itse tehdä 15 vuotta täyttänyt; alle 15-vuotiaan puolesta sopimuksen tekee huoltaja tai huoltajan luvalla nuori itse.",
+   "tags": [
+    "multi-source",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-20",
+   "ask": "Paljonko veroa maksetaan oluesta, jonka alkoholipitoisuus on yli 3,5 tilavuusprosenttia?",
+   "lang": "fi",
+   "queries": [
+    "alkoholijuomavero olut",
+    "oluen verotaulukko"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+     "phrase": "yli 3,5 | 12. | 38,05 senttiä senttilitralta etyylialkoholia"
+    }
+   ],
+   "answer": "38,05 senttiä senttilitralta etyylialkoholia (tuoteryhmä 12).",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "fl-21",
+   "ask": "What is the maximum average weekly working time in Finland including overtime?",
+   "lang": "en",
+   "queries": [
+    "maximum working time overtime week",
+    "työajan enimmäismäärä viikossa"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/2019/872-tyoaikalaki.md",
+     "phrase": "ei saa ylittää keskimäärin 48:aa tuntia viikossa neljän kuukauden ajanjakson aikana"
+    }
+   ],
+   "answer": "On average 48 hours per week over a four-month period (overtime included); a motor vehicle driver may not exceed 60 hours in a calendar week.",
+   "tags": [
+    "cross-language",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-22",
+   "ask": "Can a hospital give treatment to an unconscious patient who has earlier clearly refused that treatment?",
+   "lang": "en",
+   "queries": [
+    "patient unconscious refused treatment",
+    "kiireellinen hoito potilas tahto"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+     "phrase": "ei kuitenkaan saa antaa sellaista hoitoa, joka on vastoin hänen tahtoaan"
+    }
+   ],
+   "answer": "No: urgent care is given even without the patient's consent, but not treatment the patient has earlier firmly and validly refused.",
+   "tags": [
+    "cross-language",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-23",
+   "ask": "From how many employees must an employer prepare an equality plan?",
+   "lang": "en",
+   "queries": [
+    "equality plan employees",
+    "tasa-arvosuunnitelma työntekijää"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+     "phrase": "vähintään 30 työntekijää"
+    }
+   ],
+   "answer": "When the workforce is regularly at least 30 employees; the plan is drawn up at least every second year.",
+   "tags": [
+    "cross-language",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "fl-24",
+   "ask": "Paljonko koiravero on ja kuka sen maksaa?",
+   "lang": "fi",
+   "queries": [
+    "koiravero",
+    "koiran omistajan vero"
+   ],
+   "kind": "negative",
+   "absence": "terms",
+   "absentTerms": [
+    "koiravero"
+   ],
+   "answer": "Ei dokumentoitu: aineistossa ei ole koiraveroa.",
+   "tags": [],
+   "expected": []
+  },
+  {
+   "id": "fl-25",
+   "ask": "Kuinka suuri lomaraha työntekijälle kuuluu?",
+   "lang": "fi",
+   "queries": [
+    "lomaraha",
+    "lomaraha prosentti"
+   ],
+   "kind": "negative",
+   "absence": "terms",
+   "absentTerms": [
+    "lomaraha"
+   ],
+   "answer": "Ei dokumentoitu: laissa ei säädetä lomarahasta (vuosilomapalkka ja lomakorvaus on säädetty, lomaraha vain työehtosopimuksissa).",
+   "tags": [],
+   "expected": []
+  },
+  {
+   "id": "fl-26",
+   "ask": "Onko työnantajan korvattava etätyön kustannukset?",
+   "lang": "fi",
+   "queries": [
+    "etätyö kustannukset",
+    "etätyö korvaus"
+   ],
+   "kind": "negative",
+   "absence": "terms",
+   "absentTerms": [
+    "etätyö"
+   ],
+   "answer": "Ei dokumentoitu: aineistossa ei käsitellä etätyötä.",
+   "tags": [],
+   "expected": []
+  }
+ ]
+}

@@ -6,7 +6,8 @@ import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { convert } from '../skills/doktimoi/scripts/sources.mjs';
+import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
+import { UNREADABLE_IMAGE, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openProject, render, tokens, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
 
 const model = '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="request" value="Request" vertex="1" parent="1"/><object id="manager" label="&lt;b&gt;Manager&lt;/b&gt;" rule="Not the requester"><mxCell style="html=1" vertex="1" parent="1"/></object><mxCell id="edge" value="requires approval" edge="1" source="request" target="manager" parent="1"/></root></mxGraphModel>';
@@ -117,6 +118,20 @@ test('new text formats are searchable and references survive updates/deletions',
 const extended = new URL('../examples/extended/', import.meta.url);
 const mockOcr = { ocr: async () => ({ text: 'APPROVAL_CAP 8400 EUR. Do not approve your own request.', confidence: 98 }) };
 
+/** Zips `parts` into an Office package, on top of the `base` package when given; a function rewrites a part's text. */
+async function officePackage(parts, base) {
+  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const zip = base ? await JSZip.loadAsync(base) : new JSZip();
+  for (const [name, content] of Object.entries(parts)) zip.file(name, typeof content === 'function' ? content(await zip.file(name).async('string')) : content);
+  return zip.generateAsync({ type: 'nodebuffer' });
+}
+const relationships = (...list) => `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([id, type, target, external]) =>
+  `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"${external ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
+const drawingNs = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+// An EMF header record (type 1, 108 bytes, " EMF" signature): Office's vector format, which the image decoder lacks.
+const emf = Buffer.alloc(108);
+emf.writeUInt32LE(1, 0); emf.writeUInt32LE(108, 4); emf.write(' EMF', 40, 'latin1');
+
 test('HTML preserves static documentation without scripts, styles or resource loading', async () => {
   const result = await convert('guide.HTML', await fs.readFile(new URL('approval.html', extended)), {
     ocr: async () => { throw new Error('HTML must not fetch images'); },
@@ -226,6 +241,72 @@ test('PowerPoint follows presentation order, preserves table rows/notes and OCRs
   assert.ok(result.chunks.some(c => c.location.startsWith('slide:1:image:') && c.text.includes('8400')));
   assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:extracted-lines:') && c.text.includes('72 hours') && c.text.includes('24000')));
   assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:notes-lines:') && c.text.includes('not yet shipped')));
+});
+
+test('an unreadable picture costs a deck only that picture, not its searchable text', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-unreadable-picture-'));
+  const project = await openProject(root);
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const ns = `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ${drawingNs}`;
+  // An EMF picture, a picture whose part is gone and a dangling picture reference.
+  const pictures = ['rId2', 'rId3', 'rId9'].map(id => `<p:pic><p:blipFill><a:blip r:embed="${id}"/></p:blipFill></p:pic>`).join('');
+  await fs.writeFile(path.join(root, 'deck.pptx'), await officePackage({
+    'ppt/presentation.xml': `<p:presentation ${ns}><p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst></p:presentation>`,
+    'ppt/_rels/presentation.xml.rels': relationships(['rId1', 'slide', 'slides/slide1.xml']),
+    'ppt/slides/slide1.xml': `<p:sld ${ns}><p:cSld><p:spTree><p:sp><p:txBody><a:p><a:r><a:t>RETENTION_MARKER: keep audit logs for 400 days</a:t></a:r></a:p></p:txBody></p:sp>${pictures}</p:spTree></p:cSld></p:sld>`,
+    'ppt/slides/_rels/slide1.xml.rels': relationships(['rId2', 'image', '../media/image1.emf'], ['rId3', 'image', '../media/gone.png']),
+    'ppt/media/image1.emf': emf,
+  }));
+  const found = await project.search(['RETENTION_MARKER']);
+  const item = found.payload.results.find(r => r.source === 'deck.pptx');
+  assert.match(item.text, /keep audit logs for 400 days/);
+  assert.match(item.warning, /^Extraction: Image not extracted: slide:1:image:1 \(ppt\/media\/image1\.emf\); /);
+  assert.match(found.payload.note, /Incomplete coverage: unextracted deck\.pptx/);
+  const built = await project.sync({ verify: true, explicit: true });
+  const notes = built.warnings.filter(w => w.file === 'deck.pptx').map(w => w.warning);
+  assert.equal(notes[1], 'Image not extracted: slide:1:image:2 (ppt/media/gone.png); the image part is missing.');
+  assert.equal(notes[2], 'Image not extracted: slide:1:image:3; relationship rId9 is missing.');
+  await assert.rejects(project.sync({ verify: true, strict: true }), /unextracted deck\.pptx/);
+});
+
+test('Word and Excel keep their text when a picture cannot be read; an unreadable image file fails alone', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-unreadable-office-'));
+  const extraction = createExtraction(path.join(dir, 'visuals'));
+  t.after(async () => { await extraction.close(); await fs.rm(dir, { recursive: true, force: true }); });
+  const wordNs = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+  const picture = blip => `<w:p><w:r><w:drawing><wp:inline><wp:docPr id="1" name="Picture"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip ${blip}/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  const word = await convert('policy.docx', await officePackage({
+    '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="emf" ContentType="image/x-emf"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels': relationships(['rId1', 'officeDocument', 'word/document.xml']),
+    'word/document.xml': `<w:document ${wordNs} ${drawingNs}><w:body><w:p><w:r><w:t>Keep audit logs for 400 days.</w:t></w:r></w:p>${picture('r:embed="rId5"')}${picture('r:link="rId6"')}</w:body></w:document>`,
+    'word/_rels/document.xml.rels': relationships(['rId5', 'image', 'media/image1.emf'], ['rId6', 'image', 'file:///C:/charts/caps.png', true]),
+    'word/media/image1.emf': emf,
+  }), extraction);
+  assert.equal(word.chunks.length, 1);
+  assert.match(word.chunks[0].text, /Keep audit logs for 400 days\.\s+\[Image 1; not extracted\]\s+\[Image 2; not extracted\]/);
+  assert.match(word.warnings[0], /^Image not extracted: image:1 \(image\/x-emf\); /);
+  assert.match(word.warnings[1], /^Image not extracted: image:2 \(image\/png\); could not read external image/);
+  assert.ok(!word.warnings.some(w => /web browsers|OCR may misread/.test(w)));
+  assert.equal(word.unextracted, true);
+
+  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Approval cap', 8400]]), 'Caps');
+  const sheet = await convert('caps.xlsx', await officePackage({
+    'xl/worksheets/sheet1.xml': xml => xml.replace('</worksheet>', '<drawing xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></worksheet>'),
+    'xl/worksheets/_rels/sheet1.xml.rels': relationships(['rId1', 'drawing', '../drawings/drawing1.xml']),
+    'xl/drawings/drawing1.xml': `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" ${drawingNs}><xdr:oneCellAnchor><xdr:from><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>4</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:pic><xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill></xdr:pic></xdr:oneCellAnchor></xdr:wsDr>`,
+    'xl/drawings/_rels/drawing1.xml.rels': relationships(['rId1', 'image', '../media/image1.emf']),
+    'xl/media/image1.emf': emf,
+  }, XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' })), extraction);
+  assert.ok(sheet.chunks.some(c => /A1="Approval cap" \| B1=8400/.test(c.text)));
+  assert.match(sheet.warnings[0], /^Image not extracted: sheet:Caps:drawing:1!D5:image:1 \(xl\/media\/image1\.emf\); /);
+  assert.equal(sheet.unextracted, true);
+
+  // A standalone image has no other content: it fails as one document instead of aborting the update.
+  for (const [name, bytes] of [['empty.png', Buffer.alloc(0)], ['diagram.png', emf]]) {
+    await assert.rejects(convert(name, bytes, extraction), error => error.code === UNREADABLE_IMAGE && documentError(name, error));
+  }
 });
 
 test('Excel embedded image OCR is cited to its sheet and anchor cell', async () => {

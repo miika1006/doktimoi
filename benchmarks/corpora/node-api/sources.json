@@ -1,0 +1,374 @@
+[
+  {
+    "local": "docs/addons.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/addons.md",
+    "sha256": "f13b8eaf47797229a750db82b65baeacf707751f278c493a681a96b7f1986620",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/assert.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/assert.md",
+    "sha256": "2b32b7de39fd02b78b4c5dbb2a436d24b2f9e59d0588043380272f64de9e4b10",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/async_context.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/async_context.md",
+    "sha256": "09ffa03fed48ba092dcff2f714b3f557ff3f5891ab7785a594e533246a929857",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/async_hooks.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/async_hooks.md",
+    "sha256": "9dd651d27efc6fe26442ee4f007c9a1a81a10547246dbfc4e39ac7664d78dba2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/buffer.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/buffer.md",
+    "sha256": "a5b639124e0918ad3838974d34d64f80d33d3bae23512599d7aa9f527bc15a53",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/child_process.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/child_process.md",
+    "sha256": "46432f975eacc1a291dfcb5e88914a0e3365f8776863d721f876f1d98513bbaa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/cli.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/cli.md",
+    "sha256": "322ddc03eac8400d816349d60d80e1c8b3519326964ba26c0cdbf29fe95ce4ef",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/cluster.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/cluster.md",
+    "sha256": "bb80ce4ea3e74cfe70d6e4af0b31adfa40ffc06f1e5d8d74a03911c7278d63f0",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/console.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/console.md",
+    "sha256": "6a1f97fcc765c8dd4fcc88462d9a23f3e9a9ec612aa7f8696e99536f3a5cf487",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/corepack.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/corepack.md",
+    "sha256": "40864a8164eb315ce4aa3d12bdf17168738bedec52118ac197930cd17b8a7310",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/crypto.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/crypto.md",
+    "sha256": "125f1ef2a8298a13eb197736c31f0e0d950ec46faa45d2d29ab0e53c92d1d874",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/debugger.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/debugger.md",
+    "sha256": "cd75abf69930f08757676193cf320672b5ccb39a52dc38c6745d9ca3c9a1e425",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/deprecations.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/deprecations.md",
+    "sha256": "b1dd780f9c7b3b762d474e0530fbfa8efec8424dfc46ddf3537ac9445ce0618f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dgram.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/dgram.md",
+    "sha256": "8e38d8dee41811890d30dc5d8e5256f22da03f4136d320abcaeea38dcbbe5cc1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/diagnostics_channel.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/diagnostics_channel.md",
+    "sha256": "f671d23e995bfe263fbe97c0418cf63e02b24e0a8b4e0c84e187af94accdfb53",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dns.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/dns.md",
+    "sha256": "b5c7ca6ae283edaca06ca33053cc6c87c856e582244cf2ecda1aecad01a62292",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/documentation.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/documentation.md",
+    "sha256": "b4398390048813bba79b31676b302878a6175ab4b9651dbb63eebba6143b8b3f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/domain.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/domain.md",
+    "sha256": "ddfee2f734a5ba60dc0dedfbb2ea2efb5c14e64aef173afc0198e4b8281be28a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/embedding.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/embedding.md",
+    "sha256": "3359539f52745b465a2638204de8f3a8c80bc773bc3581f6c14ffa9ef952d9ef",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/errors.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/errors.md",
+    "sha256": "cb98e26bb0e7377e354f50cd71777cc9f8544245244df19c77b7c69835e352ce",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/esm.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/esm.md",
+    "sha256": "967039d4755b35407b259f71051ee5619b2645f4f68d556775946d80418d089e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/events.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/events.md",
+    "sha256": "3e7579800313b7ffaeeedf9cebae993fe049dd0b8d75b6bd9ea3988aeb9c1446",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/fs.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/fs.md",
+    "sha256": "6de08ede3075c34e9b82a78f4afcc9324e9386bd8df6fe045cb83a34b1b9d4b1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/globals.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/globals.md",
+    "sha256": "a6f3be307c5d1a667bc93786f48218872aa2370bcd8e1f0af98a6af840abe196",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/http.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/http.md",
+    "sha256": "5c74e28776742e677472dac2e3ee449c0ec876602023c8b08bd56412fc6cff0d",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/http2.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/http2.md",
+    "sha256": "7b0b91c33a99cb9ce855bcdb7cf757e10f1046f39e76c95545525d61258d5c8d",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/https.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/https.md",
+    "sha256": "2859039cffa7f848e988e792fcb8a2b834a2a33fcd33deed1c213937e71f91e2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/inspector.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/inspector.md",
+    "sha256": "a37b31ca207ecc0ff37af911c7f6104e56047386163d501cec07e05602a09dbe",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/intl.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/intl.md",
+    "sha256": "3c3049df8a5cd626bbcabca5791936574ab4c6a0184273c197481d1758f773c1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/module.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/module.md",
+    "sha256": "7419ab9a95b854ac58598c59405a3a6e2ff4f5f0af2e198d16f4df5551b34aaf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/modules.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/modules.md",
+    "sha256": "ec47dd2ccf75d5a118f00857ea87eecca2a62adff1aa002afa44e0863513a202",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/net.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/net.md",
+    "sha256": "d37125f06b229b23b348f70e0e86935de921bcec039d015b054131ded9d68bf4",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/os.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/os.md",
+    "sha256": "e9dd7993548820b3974f952aad73a7bd7024cdb01bce880acad4d67c52008b2f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/packages.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/packages.md",
+    "sha256": "b682b6ddd2d7606d93c19f28b4fe863f88b181c39493bdd5815fe1f2e00af7b4",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/path.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/path.md",
+    "sha256": "e1630b739f52ed169f2f58aab4873befedfd8a007cff458d198cec645782e0d1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/perf_hooks.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/perf_hooks.md",
+    "sha256": "7cba848eb87e70f83734d8b12973a3a101546be36cd91fdacb353b7799bcb106",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/permissions.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/permissions.md",
+    "sha256": "5367c3fcd5933335e29e6629806922a7c88e759bc1b34be98ea7a31f5a8ff1a9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/process.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/process.md",
+    "sha256": "978ccf50488c3378fb7dc8e89945f3db4e613627af6a8ed63c6da367a04e478a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/punycode.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/punycode.md",
+    "sha256": "e80f85b38447f21005eb5ab340500f6c25c733cdc1ee9319461c0627453fa9cd",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/querystring.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/querystring.md",
+    "sha256": "be244b22c9801710b1b5be4a79366a5c69e0d486a32d0cc7291892623f483382",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/readline.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/readline.md",
+    "sha256": "5f242039c137e51e6d3d67a70b6c6a20d7cb1d8f0556cc26b1e80c40f92b8738",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/repl.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/repl.md",
+    "sha256": "5b5576d2315a7083889a4d3c871ff6bf947c63841045de86fe2a29d8802a2685",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/report.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/report.md",
+    "sha256": "93df54f3c71b3c7529f955709f55e1ce2903cc39be621d04a6d58966f3655756",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/sqlite.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/sqlite.md",
+    "sha256": "62e19529a22053485a5fa0b6975d27099ff624e89305008f4d3f357b03d1cd19",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/stream.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/stream.md",
+    "sha256": "c9003f9a5023ad3a0ca6983c6c1cc604e135a4ece9fd851256c47b451a07a474",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/string_decoder.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/string_decoder.md",
+    "sha256": "16dc71931f8842da192d70c7bde34b6752c60eb83c7e87f8a333a285906ebe2f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/synopsis.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/synopsis.md",
+    "sha256": "3eab2449061a633f773db6556e1cbc42a815b14f4cd100e641fd4121a46ba85a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/test.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/test.md",
+    "sha256": "c6cceb3ad968715567a2d7e36c5628a1b0f43c5a99baccaef292b943125c7932",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/timers.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/timers.md",
+    "sha256": "edcc9161e3605d5ea60185b93b723a43bf450ecf9b02c2b3536d04bcd35deaf0",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tls.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/tls.md",
+    "sha256": "b48c47cdb3edb6f8fd0d3f5d6148be478099f7e4d9f43413254b8749aafec257",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tracing.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/tracing.md",
+    "sha256": "8c5317d781fe17850bec0d25d10d9e70733ae15a8fb61ae83008b0c71147aaa8",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tty.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/tty.md",
+    "sha256": "ef36dbfce91b5963ae7450691d65882bba2c407d0118ccfda2676bafed968614",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/typescript.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/typescript.md",
+    "sha256": "67e1286e0c3450ae0e549d573cd94237b7630c4a39672c65e8e646f7c91a4db9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/url.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/url.md",
+    "sha256": "13d042700928ebc0eb874b54ad2d8791c204e195d36795e4bc30a22428619294",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/util.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/util.md",
+    "sha256": "6a5f1f3d32ae8b63d089cdcf7c43fc50c4cdcc1e620d56203903f47d3effa5a7",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/v8.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/v8.md",
+    "sha256": "c6240aac4eeef5ec38b51394d923f4469e29274c276d61cdde1fbd33d17e8e6e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/vm.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/vm.md",
+    "sha256": "7651d5c37cbd5474398eb8b952a074b404d813a0d09394e8be5553a8da198287",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/wasi.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/wasi.md",
+    "sha256": "815d4f1395bc7a3be4f267b83e497df2ee0a94b754236a8be9993ed13db8ab05",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/webcrypto.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/webcrypto.md",
+    "sha256": "9eff891b6f0cc1bea4c14608895bfa7b2efed029649cfb1279e521848e2f2d74",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/webstreams.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/webstreams.md",
+    "sha256": "c43e684dc80877fd867cbe8b73da21acbd195671547705a6b07c252a058e55e9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/worker_threads.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/worker_threads.md",
+    "sha256": "d819c69673c2db1280ea43bfe5715217e4a048bbf802ca7046caae81766e2bf6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/zlib.md",
+    "url": "https://raw.githubusercontent.com/nodejs/node/v22.12.0/doc/api/zlib.md",
+    "sha256": "9ec5e920cb53e58b84d0b74836c1cb995fe5f6dce9079daf77b860ed5b3e956a",
+    "license": "MIT"
+  }
+]
