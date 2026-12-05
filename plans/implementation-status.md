@@ -21,7 +21,7 @@ into the development branch.
 | 1 | Own `node:sqlite` index layer replacing QMD, semantic search as a separately installed package, index text copies off disk (6.1, T1, T9) | `wp/a-store` | in progress |
 | 1 | Offline metric for all search paths, baseline, follow-up classification of recorded runs, plugin arm in the agent benchmark runner (phase 0) | `wp/b-metric` | in progress |
 | 1 | English held-out corpora with answer keys (API reference, PDF and Office mix) | `wp/c1-corpora-en` | in progress |
-| 1 | Finnish, records and mixed-language held-out corpora with answer keys | `wp/c2-corpora-fi` | in progress |
+| 1 | Finnish, records and mixed-language held-out corpora with answer keys: fi-law, mixed-notes, open-records | `wp/c2-corpora-fi` | merged |
 | 2 | T6: `files` lists fields only from tables, plus the sources' language | — | after `wp/a-store` |
 | 3 | T3: query-focused selection on every search path; T8: render cleanups | — | after wave 1 |
 | 3 | T4: absence signals; `NO_MATCH_HINT` suggests auto instead of hybrid; semantic fallback hits labeled | — | after wave 1 |
@@ -40,5 +40,6 @@ only on the dev corpora (Kubernetes, finnish-dispatch).
    `node benchmarks/validate-retrieval.mjs`, push.
 3. Resume or restart the sub-agent of each unfinished package from its branch.
 
-Work-package branches are local until merged. If the container was replaced, unmerged work is
+Work-package branches are local until merged; backup copies are pushed as
+`claude/nifty-knuth-l0fz2b-wp-*` (the proxy refuses branch deletion, so they are removed on GitHub). If the container was replaced, unmerged work is
 lost and the package restarts from this file and the plan.
