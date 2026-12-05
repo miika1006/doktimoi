@@ -14,7 +14,8 @@ test('every Claude Code slash command is user-only and names a real CLI command'
   assert.deepEqual(files.map(file => path.basename(file, '.md')).sort(),
     ['build', 'disable-semantic', 'embed', 'files', 'read', 'search', 'status', 'stop', 'sync']);
   for (const file of files) {
-    const text = await fs.readFile(path.join(commands, file), 'utf8');
+    // A Windows checkout may convert the files to CRLF.
+    const text = (await fs.readFile(path.join(commands, file), 'utf8')).replace(/\r\n/g, '\n');
     const [, front, body] = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/) ?? [];
     assert.ok(front, `${file} has frontmatter`);
     assert.match(front, /^description: \S.{10,}$/m, file);
