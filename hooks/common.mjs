@@ -2,6 +2,7 @@
  * Shared path helpers for doktimoi's Claude Code hooks.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,34 @@ export function indexedRoot(folder, exact = false) {
     if (isDirectory(path.join(current, INDEX_DIR))) return current;
     if (exact || path.dirname(current) === current) return null;
   }
+}
+
+/**
+ * Lists indexed folders up to two levels below a folder that is not indexed itself, so a
+ * session started in a repository still learns about an indexed `docs/`. Hidden folders and
+ * dependency trees are skipped. A home folder or filesystem root is not scanned: there the scan
+ * would touch macOS privacy-protected folders (Documents, Desktop) and mounted network volumes,
+ * which can prompt or hang on every prompt.
+ * // shortcut: scans at most MAX_SCANNED folders and stops at depth 2, deep layouts stay unseen
+ * until the user starts the session inside them; raise the limits if users report misses.
+ */
+export function indexedChildren(folder) {
+  const found = [];
+  if (path.dirname(folder) === folder || samePlace(folder, resolvePath(os.homedir()))) return found;
+  let scanned = 0;
+  const visit = (current, depth) => {
+    let entries;
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || entry.name.startsWith('.') || SKIPPED_FOLDERS.has(entry.name)) continue;
+      if (++scanned > MAX_SCANNED || found.length >= MAX_FOUND) return;
+      const child = path.join(current, entry.name);
+      if (isDirectory(path.join(child, INDEX_DIR))) found.push(child);
+      else if (depth < 2) visit(child, depth + 1);
+    }
+  };
+  visit(folder, 1);
+  return found;
 }
 
 /**
@@ -45,7 +74,12 @@ export async function runHook(url, name, handler) {
   } catch (error) { console.error(`${name}: ${error.message}`); process.exitCode = 1; }
 }
 
+function samePlace(a, b) { return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; }
+
 export function isDirectory(p) { try { return fs.statSync(p).isDirectory(); } catch { return false; } }
 export function isFile(p) { try { return fs.statSync(p).isFile(); } catch { return false; } }
 
 const INDEX_DIR = '.doktimoi';
+const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'dist', 'build', 'target', 'bin', 'obj', '__pycache__', 'venv']);
+const MAX_SCANNED = 400;
+const MAX_FOUND = 5;

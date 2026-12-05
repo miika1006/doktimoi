@@ -1,0 +1,13 @@
+---
+description: Turn on local semantic search (downloads an embedding model)
+argument-hint: "[folder]"
+disable-model-invocation: true
+---
+
+The user asked to turn on semantic search, which is consent to download the local embedding model (a few hundred MB). The folder is `$ARGUMENTS`; when that is empty, use the indexed folder named in the session context, else the current directory. Quote its absolute path. Run
+
+```sh
+node "${CLAUDE_PLUGIN_ROOT}/skills/doktimoi/scripts/doktimoi.mjs" embed "<folder>"
+```
+
+A large folder can take over 30 minutes; if it is interrupted, run the same command again. Afterwards explain that `--mode auto` adds semantic matches when keyword hits lack a full match.

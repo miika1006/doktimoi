@@ -8,22 +8,29 @@
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
  * folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
- * files. Everything else passes through untouched.
+ * files, and a one-line reminder to each prompt in or above an indexed folder.
+ * Everything else passes through untouched.
  */
 import fs from 'node:fs';
 import { parseBatch } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { indexedRoot, insideIndexData, isDirectory, isFile, resolvePath, runHook } from './common.mjs';
+import { indexedChildren, indexedRoot, insideIndexData, isDirectory, isFile, resolvePath, runHook } from './common.mjs';
 
 export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
-    const root = input.cwd && indexedRoot(resolvePath(input.cwd));
-    if (!root) return null;
-    // The exact files command lets the first round load the skill and list sources in parallel.
-    const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: node "${scriptPath(pluginRoot)}" files "${root}" (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
-    return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
+    const cwd = input.cwd && resolvePath(input.cwd);
+    const root = cwd && indexedRoot(cwd);
+    if (root) {
+      // The exact files command lets the first round load the skill and list sources in parallel.
+      const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it, also when the user does not mention doktimoi. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: node "${scriptPath(pluginRoot)}" files "${root}" (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
+      return sessionContext(input, context);
+    }
+    const children = cwd ? indexedChildren(cwd) : [];
+    if (!children.length) return null;
+    return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi.`);
   }
+  if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
     return approveDoktimoiCommand(input, pluginRoot) ?? remindOnShellSearch(input, pluginRoot);
   }
@@ -100,6 +107,20 @@ function remindOnWholeRead(input, pluginRoot) {
 }
 
 /**
+ * Returns a one-line reminder for each prompt in or above an indexed folder. The session-start
+ * context fades in long sessions, and the tool reminders only arrive after the model has already
+ * chosen Grep or a file read. Slash commands are skipped: they carry their own instructions.
+ */
+function promptReminder(input) {
+  if (String(input.prompt ?? '').trimStart().startsWith('/')) return null;
+  const cwd = input.cwd && resolvePath(input.cwd);
+  const root = cwd && indexedRoot(cwd);
+  const folders = root ? [root] : cwd ? indexedChildren(cwd) : [];
+  if (!folders.length) return null;
+  return sessionContext(input, `Doktimoi indexes ${folders.join(', ')}. If this prompt may be answered by those documents, use the doktimoi skill before Grep, Glob or file reads.`);
+}
+
+/**
  * Returns a setup notice when this plugin version has no npm dependencies, or ''. A plugin
  * update installs only the skill files, so searches fail and the sync hook skips silently.
  */
@@ -163,12 +184,16 @@ function samePath(value, expected, cwd) {
   return normalize(resolvePath(value, cwd)) === normalize(resolvePath(expected));
 }
 
+function sessionContext(input, context) {
+  return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
+}
+
 function scriptPath(pluginRoot) { return path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs'); }
 
 function output(fields) { return { hookSpecificOutput: { hookEventName: 'PreToolUse', ...fields } }; }
 
 const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR]\w*|--recursive)\b|\b(xargs\s+|-exec\s+)grep\b|\bfindstr\b[^|;&\n]*\/s\b|\b(Get-ChildItem|gci|dir|ls)\b[^;\n]*\|\s*(Select-String|sls)\b/i;
-const CLI_COMMANDS = ['search', 'read', 'batch', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
+const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
 const DOCUMENT_FILE = /\.(pdf|docx?|xlsx?|pptx?)$/i;
 const LARGE_FILE_BYTES = 50_000;
