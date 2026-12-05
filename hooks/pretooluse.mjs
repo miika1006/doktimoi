@@ -23,7 +23,7 @@ export function decide(input, pluginRoot) {
     const root = cwd && indexedRoot(cwd);
     if (root) {
       // The exact files command lets the first round load the skill and list sources in parallel.
-      const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it, also when the user does not mention doktimoi. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: node "${scriptPath(pluginRoot)}" files "${root}" (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
+      const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it, also when the user does not mention doktimoi. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)} (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
       return sessionContext(input, context);
     }
     const children = cwd ? indexedChildren(cwd) : [];
@@ -47,14 +47,12 @@ export function decide(input, pluginRoot) {
 function approveDoktimoiCommand(input, pluginRoot) {
   const original = String(input.tool_input?.command ?? '').trim();
   const line = input.tool_name === 'Bash' && process.platform === 'win32' ? slashUnquotedPaths(original) : original;
-  const words = splitCommand(line);
-  if (!words || words.length < 3) return null;
-  if (!/^node(\.exe)?$/i.test(words[0]) && !(path.isAbsolute(words[0]) && samePath(words[0], process.execPath, input.cwd))) return null;
-  if (!samePath(words[1], scriptPath(pluginRoot), input.cwd)) return null;
+  const args = cliArgs(splitCommand(line), input, pluginRoot);
+  if (!args?.length) return null;
   const updated = line === original ? {} : { updatedInput: { ...input.tool_input, command: line } };
-  if (isHelp(words.slice(2))) return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage text', ...updated });
-  if (words.length < 4) return null;
-  const [, , command, root, ...rest] = words;
+  if (isHelp(args)) return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage text', ...updated });
+  if (args.length < 2) return null;
+  const [command, root, ...rest] = args;
   if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
   if (['status', 'files'].includes(command) && rest.length) return null;
   const options = parseOptions(rest);
@@ -72,6 +70,20 @@ function approveDoktimoiCommand(input, pluginRoot) {
   // A path inside an indexed folder uses that folder's index; the CLI never creates one outside build.
   if (!indexedRoot(resolvePath(root, input.cwd))) return null;
   return output({ permissionDecision: 'allow', permissionDecisionReason: `doktimoi read-only ${command} in an indexed folder`, ...updated });
+}
+
+/**
+ * Returns the CLI arguments when the words run this plugin's script, or null: `node <script>`, or
+ * the bare `doktimoi` launcher that Claude Code puts on the Bash tool's PATH from the plugin's bin/.
+ * shortcut: trusts PATH to resolve the bare name to this plugin's launcher, as Claude Code sets it;
+ * resolve it from PATH if another tool ever ships a `doktimoi` command.
+ */
+function cliArgs(words, input, pluginRoot) {
+  if (!words?.length) return null;
+  if (words[0] === 'doktimoi') return input.tool_name === 'Bash' && isFile(binPath(pluginRoot)) ? words.slice(1) : null;
+  if (words.length < 2) return null;
+  if (!/^node(\.exe)?$/i.test(words[0]) && !(path.isAbsolute(words[0]) && samePath(words[0], process.execPath, input.cwd))) return null;
+  return samePath(words[1], scriptPath(pluginRoot), input.cwd) ? words.slice(2) : null;
 }
 
 /**
@@ -115,9 +127,12 @@ function promptReminder(input) {
   if (String(input.prompt ?? '').trimStart().startsWith('/')) return null;
   const cwd = input.cwd && resolvePath(input.cwd);
   const root = cwd && indexedRoot(cwd);
-  const folders = root ? [root] : cwd ? indexedChildren(cwd) : [];
-  if (!folders.length) return null;
-  return sessionContext(input, `Doktimoi indexes ${folders.join(', ')}. If this prompt may be answered by those documents, use the doktimoi skill before Grep, Glob or file reads.`);
+  if (root) return sessionContext(input, 'Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.');
+  const children = cwd ? indexedChildren(cwd) : [];
+  if (!children.length) return null;
+  // Relative names keep this per-prompt line short.
+  const names = children.map(child => path.relative(cwd, child) + path.sep).join(', ');
+  return sessionContext(input, `${names} ${children.length > 1 ? 'are' : 'is'} indexed: if ${children.length > 1 ? 'they' : 'it'} may answer this, use the doktimoi skill before Grep or Read.`);
 }
 
 /**
@@ -132,7 +147,7 @@ function missingDependencies(pluginRoot) {
 
 function remind(root, pluginRoot, bypass) {
   if (!root) return null;
-  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: node "${scriptPath(pluginRoot)}" search "${root}" --query "terms" for cited passages. Batch independent questions with --next; read only unresolved evidence, several references per call. Use --brief to locate sections and --mode exact for literal phrases. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
+  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} search "${root}" --query "terms" for cited passages. Batch independent questions with --next; read only unresolved evidence, several references per call. Use --brief to locate sections and --mode exact for literal phrases. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
 }
 
 /**
@@ -187,6 +202,26 @@ function samePath(value, expected, cwd) {
 function sessionContext(input, context) {
   return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
 }
+
+/**
+ * The command that runs the CLI: the short `doktimoi` from the plugin's bin/ in Claude Code, which
+ * puts it on the Bash tool's PATH, else `node "<script>"`. Codex and Windows (whose PowerShell tool
+ * does not get the PATH entry) keep the full path.
+ */
+function invocation(pluginRoot) {
+  return shortCommand(pluginRoot) ? 'doktimoi' : `node "${scriptPath(pluginRoot)}"`;
+}
+
+/** Names the full command once per session, for Claude Code versions without plugin bin/ support. */
+function fallback(pluginRoot) {
+  return shortCommand(pluginRoot) ? ` (if doktimoi is not found: node "${scriptPath(pluginRoot)}")` : '';
+}
+
+function shortCommand(pluginRoot) {
+  return process.env.CLAUDECODE === '1' && process.platform !== 'win32' && isFile(binPath(pluginRoot));
+}
+
+function binPath(pluginRoot) { return path.join(pluginRoot, 'bin', 'doktimoi'); }
 
 function scriptPath(pluginRoot) { return path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs'); }
 
