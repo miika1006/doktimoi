@@ -134,7 +134,8 @@ Install this skill for me, including its npm dependencies:
 https://github.com/miika1006/doktimoi/tree/main/skills/doktimoi
 ```
 
-**Claude Code plugin**, then run `/doktimoi:doktimoi` in your documentation folder:
+**Claude Code plugin**, then run `/doktimoi:build` in your documentation folder
+([first use](#first-use-in-a-folder)):
 
 ```sh
 claude plugin marketplace add miika1006/doktimoi
@@ -168,6 +169,34 @@ On macOS a desktop app or login shell can keep an older Node than your terminal.
 `node --version` in the assistant's terminal, or use the absolute path from
 `nvm which --lts`. The [setup guide](skills/doktimoi/references/index.md) covers nvm,
 Windows and the macOS CPU backend for semantic search.
+
+### First use in a folder
+
+Hooks do nothing in a folder until it has an index (a `.doktimoi/` folder), except to name
+an indexed folder up to two levels below it.
+
+1. Open Claude Code in the documentation folder and run `/doktimoi:build` (or
+   `/doktimoi:build <folder>`). Claude installs the npm dependencies if they are missing,
+   checks OCR and builds the index. You approve `npm ci` and `build` as usual; only
+   read-only commands on an existing index are approved automatically.
+2. Optionally run `/doktimoi:embed` for semantic search. It downloads a local model of a
+   few hundred MB; running the command is your consent. Keyword search works without it.
+3. Ask questions as usual. You do not need to mention doktimoi.
+
+The hooks check for the index on every call, so they start working in the same session:
+
+| After the build | Starts |
+| --- | --- |
+| One-line reminder with each prompt (`UserPromptSubmit`, before Claude sees it) | next prompt |
+| Automatic approval of `search`, `read`, `files`, `status` | next tool call |
+| Reminders on folder-wide Grep and whole reads of large files | next tool call |
+| Background refresh after Claude edits a file | next edit |
+| Fuller session note, with the `files` command | next session, resume, `/clear` or compaction |
+
+Prompts that start with `/` get no reminder. Later sessions in the folder need no setup:
+the index refreshes in the background when a session starts or Claude edits a file, and
+each search picks up other changes. In Codex, invoke `$doktimoi` and ask it to index the
+folder.
 
 ### Plugin hooks
 
