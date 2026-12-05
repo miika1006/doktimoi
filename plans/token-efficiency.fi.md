@@ -483,14 +483,33 @@ hakukoneen juuri sille kansiolle?
     Windows-palvelin ei saanut sitä valmiiksi 350 minuutissa. Ilman semanttista indeksiä auto
     on sama kuin leksikaalinen haku, joten valinta on käytännössä kansiokohtainen: rakennetaanko
     semanttinen indeksi.
-  - **Suunnitelma:**
+  - **Päätös (5.12.2026): auto-tila säilyy valinnaisena, ja mittaus tehdään myöhemmin.**
+    - Semanttinen indeksi rakennetaan edelleen vain suostumuksella. Kun indeksi on olemassa,
+      suositus on auto-tila. Hybrid ei ole suositus.
+    - Agenttitason mittausta ei voi tehdä nyt. Se vaatii Claude Code -ajot ja kohtuullisessa
+      ajassa myös näytönohjaimen. Kehitysympäristössä (4 suoritinydintä, ei näytönohjainta)
+      Kubernetes-aineiston upotukset veisivät arviolta tunteja, sillä GitHubin palvelin ei
+      saanut niitä valmiiksi 350 minuutissa.
+  - **Mittaus myöhemmin:**
     - Ajetaan auto-tilan agenttihaara, jonka kehote ei pakota hybridiä, Kubernetes-, suomi- ja
       held-out-korpuksilla negatiivisine kysymyksineen.
+    - Päätössääntö: auto pidetään, jos se on vähintään yhtä tarkka kuin leksikaalinen haku ja
+      vie yhtä vähän tai vähemmän tokeneita. Se pidetään myös, jos se saa enemmän oikein samalla
+      hinnalla.
+    - Muussa tapauksessa semanttinen osa poistetaan kokonaan: `embed`, `disable-semantic`,
+      auto- ja hybrid-tilat sekä niiden ohjeet.
+    - Jos auto pidetään, asennuksen kysymys alkaa suositella semanttista hakua kansioille, joissa
+      sanasto vaihtelee tai joissa on useita kieliä. Suostumus vaaditaan edelleen.
+  - **Siihen asti:**
+    - 6.1:n rakenteessa semanttinen osa pidetään omana pakettinaan ja koodipolkunaan. Ydin ei
+      riipu siitä, joten osan säilyttäminen tai poistaminen on halpaa.
+    - Auto-tilan ohje (SKILL.md:ssä 40 tokenia joka kierroksella) näytetään vain kansioissa,
+      joissa on semanttinen indeksi. Tieto voi tulla esimerkiksi `embed`-komennon kirjoittamasta
+      merkkitiedostosta istunnon alun kontekstiin.
+    - Hakuvihje `NO_MATCH_HINT` ehdottaa nyt hybrid-tilaa, kun semanttinen haku on päällä. Se
+      vaihdetaan auto-tilaan, koska hybrid oli huonompi kaikissa mittauksissa.
     - Auton varahaun semanttiset osumat merkitään "liittyvä, ei välttämättä sisällä faktaa",
-      ja leksikaalinen puuttumissignaali pidetään näkyvissä.
-    - Jos auto on vähintään yhtä tarkka pienemmin tai samoin tokenein, asennuksen kysymys
-      suosittelee semanttista hakua kansioille, joissa sanasto vaihtelee tai joissa on useita
-      kieliä. Suostumus vaaditaan edelleen.
+      ja leksikaalinen puuttumissignaali pidetään näkyvissä (T4).
   - Isäntäagentti on vahva monikielinen malli ja osaa kääntää ja muotoilla kyselyt uudelleen, kun
     se tietää lähteiden kielen (T6) ja saa puuttumis- ja harvinaisuussignaalit (T4). Auto-tilan
     hyöty kohdistuu siksi kysymyksiin, joissa tämäkään ei riitä.
@@ -509,8 +528,8 @@ hakukoneen juuri sille kansiolle?
     lähettäisi dokumentit palveluun, joten sitä ei tehdä.
   - Sen sijaan kokeillaan orkestrointia: haku ja poiminta annetaan aliagentille, joka käyttää
     pienempää ja halvempaa mallia. Listahinnoilla sen syöte (0,10 $ / Mt alle 100 000 tokenin
-    kehotteilla) on noin 40 kertaa
-    halvempi kuin benchmarkien mallin syöte (4 $ / Mt) ja noin 80 kertaa halvempi kuin
+    kehotteilla) on noin 40 kertaa halvempi kuin benchmarkien mallin syöte (4 $ / Mt) ja noin
+    80 kertaa halvempi kuin
     tunnin välimuistiin kirjoitus (8 $ / Mt).
   - Pääagentti saisi vain sanatarkat, viitteelliset otteet, joiden olemassaolon Doktimoi voi
     tarkistaa.
@@ -584,7 +603,7 @@ molempiin manifesteihin ja `skills/doktimoi/package.json`iin.
 | 2. Hakutuloste | T3, T4:n signaalit, T8 | offline-kattavuus ei laske millään korpuksella, tokenit katettua faktaa kohti laskevat |
 | 3. Ohjeet | T2, T4:n pysähtymissääntö, T5 ablaatioineen | agenttiajot: tarkkuus ennallaan, kierrokset ja tokenit laskevat |
 | 4. Kieli | T7 | suomi paranee, englanti ei heikkene |
-| 5. Kokeilut | 6.2:n auto-tilan agenttihaara, aliagenttihaara ja valinnaiset upotusmallit suostumuksella | raportoidaan, oletukset muuttuvat vain näytöllä |
+| 5. Kokeilut (myöhemmin) | 6.2:n auto-tilan agenttihaara, kun näytönohjaimellinen kone ja Claude Code -ajot ovat käytettävissä; aliagenttihaara; valinnaiset upotusmallit suostumuksella | auto pidetään tai poistetaan 6.2:n päätössäännöllä, muut oletukset muuttuvat vain näytöllä |
 
 Jokaisessa vaiheessa ajetaan `node --test` (CI kolmella käyttöjärjestelmällä),
 `node benchmarks/validate-retrieval.mjs` ja `node benchmarks/plugin-smoke.mjs`. Lisäksi
@@ -606,8 +625,8 @@ Tarkkuusportti ei jousta.
   maksaa 37 000–62 000 tokenia, enemmän kuin mikään evidenssisäästö.
 - **`--brief` ei ole oletus,** koska jokainen sijainti maksaa uuden luvun.
 - **Hybrid-tila ei ole oletus,** koska näyttö on päinvastainen. Semanttinen indeksi vaatii
-  suostumuksen. Kun indeksi on olemassa, suositus on auto-tila, jonka agenttitason vaikutus
-  mitataan (6.2).
+  suostumuksen. Kun indeksi on olemassa, suositus on auto-tila. Se säilyy valinnaisena, kunnes
+  agenttitason mittaus ratkaisee, pidetäänkö se vai poistetaanko (6.2).
 - **Globia tai grepiä ei estetä hookeilla.** Se rikkoisi oikeutetun käytön, ja T1 poistaa syyn.
 - **Skillin `!komento`-esisuoritusta ei käytetä hakuun latauksen aikana.** Mallin antamat
   argumentit komentoriviin ovat injektioriski, ja epäonnistuva komento kaataa koko skillin
