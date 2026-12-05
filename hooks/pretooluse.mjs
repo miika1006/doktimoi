@@ -8,7 +8,8 @@
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
  * folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
- * files. Everything else passes through untouched.
+ * files, and a one-line reminder to each prompt in or above an indexed folder.
+ * Everything else passes through untouched.
  */
 import fs from 'node:fs';
 import { parseBatch } from '../skills/doktimoi/scripts/requests.mjs';
@@ -29,6 +30,7 @@ export function decide(input, pluginRoot) {
     if (!children.length) return null;
     return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi.`);
   }
+  if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
     return approveDoktimoiCommand(input, pluginRoot) ?? remindOnShellSearch(input, pluginRoot);
   }
@@ -102,6 +104,20 @@ function remindOnWholeRead(input, pluginRoot) {
   if (!root || insideIndexData(resolved, root)) return null;
   const size = (() => { try { return fs.statSync(resolved).size; } catch { return 0; } })();
   return size > LARGE_FILE_BYTES || DOCUMENT_FILE.test(resolved) ? remind(root, pluginRoot, 'whole-file reads') : null;
+}
+
+/**
+ * Returns a one-line reminder for each prompt in or above an indexed folder. The session-start
+ * context fades in long sessions, and the tool reminders only arrive after the model has already
+ * chosen Grep or a file read. Slash commands are skipped: they carry their own instructions.
+ */
+function promptReminder(input) {
+  if (String(input.prompt ?? '').trimStart().startsWith('/')) return null;
+  const cwd = input.cwd && resolvePath(input.cwd);
+  const root = cwd && indexedRoot(cwd);
+  const folders = root ? [root] : cwd ? indexedChildren(cwd) : [];
+  if (!folders.length) return null;
+  return sessionContext(input, `Doktimoi indexes ${folders.join(', ')}. If this prompt may be answered by those documents, use the doktimoi skill before Grep, Glob or file reads.`);
 }
 
 /**

@@ -59,6 +59,20 @@ test('a session started above indexed folders names them, skipping hidden and de
   assert.match(decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext, /is indexed by doktimoi/);
 });
 
+test('each prompt in or above an indexed folder gets a one-line reminder, slash commands none', async t => {
+  const { indexed, plain } = await folders(t);
+  const prompt = (cwd, text = 'What does the approval policy say?') => decide({ hook_event_name: 'UserPromptSubmit', cwd, prompt: text }, pluginRoot);
+  const result = prompt(path.join(indexed, 'sub')).hookSpecificOutput;
+  assert.equal(result.hookEventName, 'UserPromptSubmit');
+  assert.equal(result.additionalContext, `Doktimoi indexes ${await fs.realpath(indexed)}. If this prompt may be answered by those documents, use the doktimoi skill before Grep, Glob or file reads.`);
+  assert.equal(prompt(plain), null);
+  const docs = path.join(plain, 'docs');
+  await fs.mkdir(path.join(docs, '.doktimoi'), { recursive: true });
+  assert.match(prompt(plain).hookSpecificOutput.additionalContext, new RegExp(`^Doktimoi indexes ${(await fs.realpath(docs)).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}\\.`));
+  assert.equal(prompt(indexed, '  /doktimoi:status'), null);
+  assert.equal(decide({ hook_event_name: 'UserPromptSubmit', prompt: 'hi' }, pluginRoot), null);
+});
+
 test('a session in an indexed folder is told when this plugin version lacks its npm dependencies', async t => {
   const { indexed, plain } = await folders(t);
   const updated = path.join(path.dirname(indexed), 'plugin');

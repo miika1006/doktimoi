@@ -1,5 +1,5 @@
 {
-  "description": "Auto-approve doktimoi's search/read commands, point folder-wide Grep calls in indexed folders to doktimoi, and refresh indexes in the background.",
+  "description": "Auto-approve doktimoi's search/read commands, point folder-wide Grep calls and each prompt in indexed folders to doktimoi, and refresh indexes in the background.",
   "hooks": {
     "PreToolUse": [
       {
@@ -40,6 +40,17 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/sync.mjs\"",
             "async": true,
             "timeout": 600
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/pretooluse.mjs\"",
+            "timeout": 10
           }
         ]
       }

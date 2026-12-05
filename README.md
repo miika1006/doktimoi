@@ -179,6 +179,9 @@ Windows and the macOS CPU backend for semantic search.
 - `SessionStart` and `SubagentStart` add a short retrieval reminder in indexed folders,
   or name the indexed folders up to two levels below the working folder, and
   say when an updated plugin still needs its npm dependencies (`npm ci`).
+- `UserPromptSubmit` adds one line to each prompt in or above an indexed folder, naming
+  it and asking the model to use doktimoi before Grep or file reads (about 40 tokens a
+  prompt; slash commands get none).
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed
   files of an existing index in the background. Hooks never create an index or enable
   semantic search.
