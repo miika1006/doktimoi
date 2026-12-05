@@ -238,6 +238,12 @@ lists the indexed sources, folding large folders to a count. Searches
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
 use cached values, so check critical facts in the linked source.
 
+The only network access is OCR recognition data (`cdn.jsdelivr.net`, first OCR) and the
+optional semantic model (`huggingface.co`, `embed` only). Each fails within 30 seconds
+with the host named instead of waiting: without OCR data the text is still indexed and
+images are marked for the next `build`. The
+[setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
+
 Version 0.15.0 adds an optional v1 request for strict scopes, shared citations,
 record comparisons, joins and date-effective rules. For example:
 

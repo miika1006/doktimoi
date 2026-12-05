@@ -76,6 +76,15 @@ errors, charts, layout, unevaluated includes or aliases, extracted-line
 citations) are reported as extraction warnings with its results; do not claim
 complete coverage after one. Linked external resources are never fetched.
 
+The recognition data comes from `cdn.jsdelivr.net`. Behind a firewall, set
+`DOKTIMOI_OCR_LANG_PATH` to a mirror URL or a local folder holding
+`<lang>.traineddata.gz` (or `.traineddata`). If the data cannot be fetched, indexing
+continues without OCR: images are marked `OCR unavailable` in `status` and
+coverage, and the next `build` retries them. Downloads stop after 30 seconds without
+data; `DOKTIMOI_NETWORK_TIMEOUT` (seconds) changes that. `embed` checks that
+`huggingface.co` answers before QMD downloads the model, and otherwise fails within
+that time, naming the host; keyword search keeps working.
+
 ## Ask about the local AI option
 
 During initial setup, ask whether to enable **local semantic search**, explaining
