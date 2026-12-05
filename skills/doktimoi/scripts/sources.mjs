@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import ignore from 'ignore';
 import { textRecords, tableRecords } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, createExtraction, ifMissing, legacyOffice, utf8 } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 
 // Markdown variants whose embedded code or components are kept as source text.
@@ -20,6 +20,7 @@ const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
 // and OCR setup errors must continue to abort the update.
 export function documentError(source, error) {
+  if (error.code === UNREADABLE_IMAGE) return true;
   if (error.code === 'InvalidArg' && /image (?:type|format)|decode.*image/i.test(error.message)) return true;
   if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
       ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
@@ -138,6 +139,10 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 // A first line of ---, a YAML key on the next line and a closing --- or ... line.
 const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
 
+// Images that could not be read lead the warnings, since a search result shows only their start,
+// and leave the source unextracted, so coverage notes and build --strict report the gap.
+const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
+
 const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
   .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions,
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
@@ -182,7 +187,7 @@ async function convertFile(source, buffer, extraction) {
   }
   if (extension === '.pptx' || extension === '.pdf') {
     const result = extension === '.pdf' ? await extraction.pdf(buffer) : await (await import('./office.mjs')).powerpoint(buffer, extraction);
-    return { chunks: segmentChunks(source, result.segments), warnings: result.warnings };
+    return { chunks: segmentChunks(source, result.segments), ...withSkippedImages(result.skippedImages, result.warnings) };
   }
   if (['.png', '.jpg', '.jpeg', '.webp'].includes(extension)) {
     const result = await extraction.ocr(buffer);
@@ -195,7 +200,7 @@ async function convertFile(source, buffer, extraction) {
     const [{ default: mammoth }, { default: Turndown }, { default: gfm }] = await Promise.all([
       import('mammoth'), import('turndown'), import('turndown-plugin-gfm'),
     ]);
-    const images = [];
+    const images = [], skippedImages = [];
     let imageError;
     const result = await mammoth.convertToHtml({ buffer }, {
       externalFileAccess: false,
@@ -204,9 +209,18 @@ async function convertFile(source, buffer, extraction) {
         const entry = { number: images.length + 1 };
         images.push(entry);
         try {
-          const raw = await image.readAsBuffer();
+          let raw;
+          // Mammoth reads the image from the in-memory archive and refuses linked files, so a failed read
+          // concerns this image alone; its reader throws a TypeError when the part is absent.
+          try { raw = await image.readAsBuffer(); }
+          catch (error) { throw unreadableImage(error instanceof TypeError ? 'the image part is missing' : error.message, error); }
           Object.assign(entry, await extraction.ocr(raw));
-        } catch (error) { imageError ??= error; throw error; }
+        } catch (error) {
+          if (error.code !== UNREADABLE_IMAGE) { imageError ??= error; throw error; }
+          entry.skipped = true;
+          skippedImages.push(`Image not extracted: image:${entry.number}${image.contentType ? ` (${image.contentType})` : ''}; ${error.message}.`);
+          return { src: `doktimoi-image:${entry.number}`, alt: `Image ${entry.number}; not extracted` };
+        }
         return { src: `doktimoi-image:${entry.number}`, alt: `Image ${entry.number}; OCR indexed separately` };
       }),
     });
@@ -217,13 +231,14 @@ async function convertFile(source, buffer, extraction) {
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     const text = converter.turndown(result.value);
-    return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.map(image => ({ text: image.text || NO_TEXT,
+    return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.filter(image => !image.skipped).map(image => ({ text: image.text || NO_TEXT,
       location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions, confidence: image.confidence })))],
-      warnings: ['Word: layout and tracked changes are not fully represented.',
+      ...withSkippedImages(skippedImages, ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.find(image => image.unavailable) ? [`Word image OCR unavailable; ${images.find(image => image.unavailable).unavailable}.`] : []),
-        ...(images.some(image => !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
-        ...result.messages.map(m => m.message)] };
+        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
+        // Mammoth's note that a format would not show in web browsers is about HTML output, never shown here.
+        ...result.messages.map(m => m.message).filter(message => !/unlikely to display in web browsers/.test(message))]) };
   }
   if (extension === '.xls' || extension === '.xlsx') {
     if (extension === '.xlsx' && !buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 3, 4]))) throw new Error('Invalid XLSX archive');
@@ -276,7 +291,7 @@ async function convertFile(source, buffer, extraction) {
     const scans = segmentChunks(source, images.segments);
     chunks.push(...scans);
     records.push(...scans.flatMap(textRecords));
-    return { chunks, records, warnings: ['Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.', ...images.warnings] };
+    return { chunks, records, ...withSkippedImages(images.skippedImages, ['Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.', ...images.warnings]) };
   }
   throw new Error(`Unsupported source format: ${extension}`);
 }
