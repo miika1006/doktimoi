@@ -445,13 +445,55 @@ hakukoneen juuri sille kansiolle?
 
 ### 6.2 Toinen kielimalli tai oma malli: vain mitattuna ja rajatusti
 
-- **Upotusmallit:**
-  - Tallennettu semanttinen ajo (Kubernetes) käytti 454 440 tokenia leksikaalisen 342 817:n
-    sijaan (+33 %) ja täytti 12/18 ehtoa (leksikaalinen 14/18). Avainsanapitoisessa teknisessä
-    aineistossa semanttinen haku ei siis säästänyt tokeneita.
-  - Hyötyä voisi tulla sanaston eroista ja kielirajan yli. Toisaalta isäntäagentti on vahva
-    monikielinen malli ja osaa kääntää ja muotoilla kyselyt uudelleen, kun se tietää lähteiden
-    kielen (T6) ja saa puuttumis- ja harvinaisuussignaalit (T4).
+- **Upotusmallit, hybrid- ja auto-tila:**
+  - **Agenttiajo semanttisella indeksillä mittasi hybrid-tilaa, ei auto-tilaa.** Kehote käski
+    käyttämään hybrid-tilaa, ja jälkien 25 semanttista hakua olivat kaikki hybrid-hakuja.
+    Tokeneita kului 454 440 leksikaalisen 342 817:n sijaan (+33 %), kierroksia oli 7,3 vs 6,0,
+    ja ehtoja täyttyi 12/18 vs 14/18.
+  - **Hakutason tarkistus ilman agenttia** (`retrieval-0157`):
+
+    | Tarkistus | Leksikaalinen | Auto | Hybrid |
+    | --- | ---: | ---: | ---: |
+    | Kubernetes, 20 odotettua kohtaa top 10:ssä | 20/20 | 20/20 | 19/20 |
+    | Tulosten tokenit (20 kyselyä) | 34 417 | 34 417 | 66 217 |
+    | Suomenkielinen arkisto, 8 kysymystä (4 fi, 4 en) top 4:ssä | 4/8 | 5/8 | 2/8 |
+    | Tulosten tokenit (8 kysymystä) | 2 416 | 5 169 | 5 075 |
+
+  - **Hybridiä ei kannata käyttää oletuksena:** se vie enemmän tokeneita, eikä tarkkuus parane
+    tai jopa heikkenee kaikissa kolmessa mittauksessa. Yhdistäminen laskee tarkan sanaosuman
+    sijoitusta ja täyttää tulosrajan aihepiiriltään samankaltaisella tekstillä.
+  - **Auto-tila on lupaava eikä huono.** Kun jokin pala sisältää kyselyn kaikki termit, tulos
+    on täsmälleen sama kuin leksikaalisessa haussa, eikä mallia ladata. Vasta kun mikään pala
+    ei sisällä kaikkia termejä, mukaan yhdistetään semanttiset osumat. Suomenkielisessä
+    arkistossa se löysi yhden kohdan lisää (lupasääntöä koskeva englanninkielinen kysymys), mutta
+    otos on pieni.
+  - **Tokenilaskelma auton puolesta:** auto-tilan lisäteksti oli noin 340 tokenia kysymystä kohti.
+    Uudelleenlähetyksineen se on noin 1 400 tokenia, kun kierros maksaa noin 54 000 (luku 2.3).
+    Auto maksaa siis itsensä takaisin, jos se säästää yhden kierroksen suunnilleen joka
+    40:nnellä varahakuun päätyvällä kysymyksellä.
+  - **Auto-tilan riskit:**
+    - Kun tietoa ei ole aineistossa, semanttinen haku palauttaa silti lähimmät naapurit. Se voi
+      peittää puuttumissignaalin (T4) ja johdattaa vastaamaan väärän kohdan perusteella.
+    - Bi-encoder-upotukset käsittelevät kieltoja lähes satunnaisesti
+      ([NevIR, Weller ym. 2024](https://aclanthology.org/2024.eacl-long.139)).
+    - Agenttitason vaikutusta ei ole mitattu.
+  - **Miksi semanttinen ei ole oletus:** semanttinen indeksi vaatii käyttäjän suostumuksen, mallin
+    latauksen (muutama sata Mt) ja ajoympäristön (nyt 735 Mt). Upotusten rakentaminen kesti
+    409 tiedostolle (7 868 palaa) 5,1 minuuttia ylläpitäjän koneella, mutta GitHubin
+    Windows-palvelin ei saanut sitä valmiiksi 350 minuutissa. Ilman semanttista indeksiä auto
+    on sama kuin leksikaalinen haku, joten valinta on käytännössä kansiokohtainen: rakennetaanko
+    semanttinen indeksi.
+  - **Suunnitelma:**
+    - Ajetaan auto-tilan agenttihaara, jonka kehote ei pakota hybridiä, Kubernetes-, suomi- ja
+      held-out-korpuksilla negatiivisine kysymyksineen.
+    - Auton varahaun semanttiset osumat merkitään "liittyvä, ei välttämättä sisällä faktaa",
+      ja leksikaalinen puuttumissignaali pidetään näkyvissä.
+    - Jos auto on vähintään yhtä tarkka pienemmin tai samoin tokenein, asennuksen kysymys
+      suosittelee semanttista hakua kansioille, joissa sanasto vaihtelee tai joissa on useita
+      kieliä. Suostumus vaaditaan edelleen.
+  - Isäntäagentti on vahva monikielinen malli ja osaa kääntää ja muotoilla kyselyt uudelleen, kun
+    se tietää lähteiden kielen (T6) ja saa puuttumis- ja harvinaisuussignaalit (T4). Auto-tilan
+    hyöty kohdistuu siksi kysymyksiin, joissa tämäkään ei riitä.
   - Pienemmät monikieliset tai staattiset upotusmallit voidaan arvioida 6.1:n valinnaisena osana
     vain suostumuksella. Niiden hyöty on näytettävä held-out-korpuksilla, joissa sanastot
     eroavat.
@@ -542,7 +584,7 @@ molempiin manifesteihin ja `skills/doktimoi/package.json`iin.
 | 2. Hakutuloste | T3, T4:n signaalit, T8 | offline-kattavuus ei laske millään korpuksella, tokenit katettua faktaa kohti laskevat |
 | 3. Ohjeet | T2, T4:n pysähtymissääntö, T5 ablaatioineen | agenttiajot: tarkkuus ennallaan, kierrokset ja tokenit laskevat |
 | 4. Kieli | T7 | suomi paranee, englanti ei heikkene |
-| 5. Kokeilut | 6.2:n aliagenttihaara ja valinnaiset upotusmallit suostumuksella | raportoidaan, oletukset muuttuvat vain näytöllä |
+| 5. Kokeilut | 6.2:n auto-tilan agenttihaara, aliagenttihaara ja valinnaiset upotusmallit suostumuksella | raportoidaan, oletukset muuttuvat vain näytöllä |
 
 Jokaisessa vaiheessa ajetaan `node --test` (CI kolmella käyttöjärjestelmällä),
 `node benchmarks/validate-retrieval.mjs` ja `node benchmarks/plugin-smoke.mjs`. Lisäksi
@@ -563,7 +605,9 @@ Tarkkuusportti ei jousta.
 - **Ei pienennetä budjetteja eikä katkaista tuloksia aggressiivisesti.** Yksikin `read`-lisäkierros
   maksaa 37 000–62 000 tokenia, enemmän kuin mikään evidenssisäästö.
 - **`--brief` ei ole oletus,** koska jokainen sijainti maksaa uuden luvun.
-- **Semanttinen haku ei ole oletus,** koska näyttö on päinvastainen ja malli vaatii suostumuksen.
+- **Hybrid-tila ei ole oletus,** koska näyttö on päinvastainen. Semanttinen indeksi vaatii
+  suostumuksen. Kun indeksi on olemassa, suositus on auto-tila, jonka agenttitason vaikutus
+  mitataan (6.2).
 - **Globia tai grepiä ei estetä hookeilla.** Se rikkoisi oikeutetun käytön, ja T1 poistaa syyn.
 - **Skillin `!komento`-esisuoritusta ei käytetä hakuun latauksen aikana.** Mallin antamat
   argumentit komentoriviin ovat injektioriski, ja epäonnistuva komento kaataa koko skillin
