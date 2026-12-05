@@ -1,0 +1,31 @@
+Sources and licenses of the files in docs/ (all unchanged copies)
+
+docs/world-bank/population.csv
+  github.com/datasets/population, commit 89691a9bf36a2fb049eecedd6414d6324413d4c9.
+  Packaged by DataHub under the Open Data Commons Public Domain Dedication and License v1.0
+  (https://opendatacommons.org/licenses/pddl/1.0/). The underlying World Bank data, World
+  Development Indicators, Population, total (SP.POP.TOTL), is published under CC BY 4.0;
+  attribution: World Bank, World Development Indicators.
+
+docs/world-bank/gdp.csv and docs/world-bank/top-economies.csv
+  github.com/datasets/gdp, commit 6bf66ac75462918c55c895cc1968b17d8b541e1d.
+  Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+  Attribution: World Bank, World Development Indicators, GDP (current US$), NY.GDP.MKTP.CD;
+  packaged by DataHub.
+
+docs/sp500/constituents.csv and docs/sp500/sector-counts.csv
+  github.com/datasets/s-and-p-500-companies, commit b810910b88f2959c93223efebd94ffdb78eb3e3a.
+  Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/);
+  the list is extracted from Wikipedia, "List of S&P 500 companies" (CC BY-SA 4.0). Anything
+  derived from these two files must carry the same license.
+
+docs/people/deaths.xlsx
+  github.com/tidyverse/readxl, inst/extdata/deaths.xlsx, commit
+  dec72cdb2b8f0dfb7a2c12e01039fdecaa5561da. The readxl repository is licensed under the MIT
+  License, Copyright (c) 2026 readxl authors. The file lists dates and professions of people
+  who died in 2016-2017 (facts).
+
+MIT License text for deaths.xlsx: permission is granted, free of charge, to use, copy, modify,
+merge, publish, distribute, sublicense and sell copies of the file, provided the copyright
+notice above and this permission notice are included; the file is provided "as is", without
+warranty of any kind. See https://opensource.org/license/mit.
