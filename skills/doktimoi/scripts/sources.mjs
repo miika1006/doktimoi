@@ -14,7 +14,7 @@ const markdownVariants = {
   '.rmd': 'R Markdown: indexed as Markdown source; code chunks are not run, so their output is absent.',
 };
 const textFormats = new Set(['.md', '.markdown', '.txt', '.text', ...Object.keys(markdownVariants)]);
-export const supported = new Set([...textFormats, ...markupFormats.keys(), '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -25,7 +25,7 @@ export function documentError(source, error) {
   if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
       ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
   if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:notebook|EPUB|email|mbox|structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|EPUB (?:archive exceeds|part is too large)|Missing EPUB part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+  return /^(?:Invalid (?:notebook|EPUB|email|mbox|subtitles|structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|EPUB (?:archive exceeds|part is too large)|Missing EPUB part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
 }
 
 export async function safePath(root, relative) {
@@ -177,6 +177,7 @@ async function convertFile(source, buffer, extraction) {
   }
   if (extension === '.ipynb') return (await import('./notebook.mjs')).notebook(source, buffer);
   if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer);
+  if (extension === '.vtt' || extension === '.srt') return (await import('./subtitles.mjs')).subtitles(source, buffer, extension.slice(1));
   if (extension === '.eml' || extension === '.mbox') {
     const mail = await import('./email.mjs');
     return extension === '.eml' ? mail.email(source, buffer) : mail.mbox(source, buffer);

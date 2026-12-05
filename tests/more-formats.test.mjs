@@ -366,3 +366,41 @@ test('email and mbox passages read back by reference and an unreadable message f
   assert.match((await project.search(['MBOXMARKER'])).payload.note, /Incomplete coverage: unextracted limit\.eml \(\+1 other sources\)/);
   await assert.rejects(project.read('plain.eml'), /failed: Invalid email/);
 });
+
+const srtCue = (n, text) => {
+  const time = seconds => `00:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')},000`;
+  return `${n}\n${time(n * 5)} --> ${time(n * 5 + 4)}\n${text}\n`;
+};
+
+test('subtitles keep whole cues with their timings as exact source lines headed by time ranges', async () => {
+  const vtt = 'WEBVTT\nKind: captions\n\nSTYLE\n::cue { color: yellow }\n\nNOTE recorded at the town hall\n\nintro\n00:00:01.000 --> 00:00:04.000 align:start\n<v Mayor>Welcome everyone.\n\n00:00:04.500 --> 00:00:08.000\nThe budget cap is 8400 euros.\n';
+  const result = await convert('town-hall.vtt', Buffer.from(vtt));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [['lines:7-14', '00:00:01.000 – 00:00:08.000']]);
+  assertExactLines(result, vtt);
+  assert.ok(!result.chunks[0].text.includes('::cue'), 'style definitions are left out');
+  assert.deepEqual(result.warnings.slice(1), []);
+  const srt = Array.from({ length: 120 }, (_, i) => srtCue(i + 1, `Line ${i + 1} of the hearing transcript, spoken slowly.`)).join('\n');
+  const long = await convert('hearing.srt', Buffer.from(srt.replace(/\n/g, '\r\n')));
+  assert.ok(long.chunks.length > 2);
+  assertExactLines(long, srt);
+  assert.equal(long.chunks[0].heading, '00:00:05,000 – ' + /(\d\d:\d\d:\d\d,\d{3})\r?\n[^\n]*$/.exec(long.chunks[0].text)[1]);
+  for (const chunk of long.chunks) assert.match(chunk.text, /^\d+\r\n\d\d:\d\d:\d\d,\d{3} --> /, 'chunks start at a cue');
+  const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(srtCue(1, 'Köln café'), 'utf16le')]);
+  assert.match((await convert('utf16.srt', utf16)).chunks[0].text, /Köln café/);
+});
+
+test('subtitle cues without valid timings are reported and files without cues fail alone', async t => {
+  const partial = await convert('partial.vtt', Buffer.from('00:00:01.000 --> 00:00:02.000\nTimed.\n\n00:00:03.000 -> 00:00:04.000\nArrow typo.\n'));
+  assert.deepEqual(partial.warnings.slice(1), ['WebVTT: the file does not start with WEBVTT; its cues were read anyway.', 'WebVTT: 1 block without a valid cue timing indexed as plain text.']);
+  assert.match(partial.chunks[0].text, /Arrow typo\./);
+  await assert.rejects(convert('notes.srt', Buffer.from('just text\n\nno timings at all\n')), /^Error: Invalid subtitles: no SubRip cue timings found/);
+  const srt = [srtCue(1, 'Opening remarks.'), srtCue(2, 'The SUBTITLEMARKER vote passed.'), srtCue(3, 'Closing.')].join('\n');
+  const { project } = await folder(t, { 'meeting.srt': srt, 'broken.vtt': 'WEBVTT\n\nno cues here\n' });
+  const { payload } = await project.search(['SUBTITLEMARKER']);
+  const item = payload.results.find(result => result.source === 'meeting.srt');
+  assert.equal(reference(item), 'meeting.srt:1-11');
+  assert.equal((await project.read(reference(item))).text, srt.trimEnd());
+  assert.equal((await project.read('meeting.srt:5-7')).text, '2\n00:00:10,000 --> 00:00:14,000\nThe SUBTITLEMARKER vote passed.');
+  assert.match(payload.note, /failed broken\.vtt/);
+  await assert.rejects(project.read('broken.vtt'), /failed: Invalid subtitles/);
+});
