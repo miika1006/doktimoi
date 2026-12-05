@@ -28,7 +28,7 @@ export function decide(input, pluginRoot) {
     }
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
-    return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi.`);
+    return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. List its sources with: ${invocation(pluginRoot)} files "${children[0]}"${fallback(pluginRoot)}`);
   }
   if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {

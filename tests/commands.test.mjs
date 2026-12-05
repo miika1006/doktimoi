@@ -24,7 +24,9 @@ test('every Claude Code slash command is user-only and names a real CLI command'
     assert.match(front, /^disable-model-invocation: true$/m, file);
     const name = path.basename(file, '.md');
     if (name === 'search') { assert.match(body, /load the doktimoi skill/i); continue; }
-    assert.ok(body.includes(`node ${script} ${name} "<folder>"`), `${file} runs ${name}`);
+    assert.ok(body.includes(`\ndoktimoi ${name} "<folder>"`), `${file} runs ${name} through the plugin's bin/`);
+    // PowerShell and older Claude Code versions do not get the plugin's bin/ on PATH.
+    assert.ok(body.includes(`\`node ${script} ${name} "<folder>"`), `${file} names the full command as a fallback`);
     assert.ok(usage.includes(`  ${name} ROOT`), `${name} is a CLI command`);
   }
 });

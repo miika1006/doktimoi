@@ -54,7 +54,7 @@ test('a session started above indexed folders names them, skipping hidden and de
   for (const hook_event_name of ['SessionStart', 'SubagentStart']) {
     const context = decide({ hook_event_name, cwd: plain }, pluginRoot).hookSpecificOutput.additionalContext;
     // endsWith: a checkout without npm dependencies prefixes the install notice.
-    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi.`), context);
+    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. List its sources with: node "${script}" files "${await fs.realpath(docs)}"`), context);
   }
   // Inside an index the folder's own reminder wins over indexes below it.
   await fs.mkdir(path.join(indexed, 'sub', 'nested', '.doktimoi'), { recursive: true });

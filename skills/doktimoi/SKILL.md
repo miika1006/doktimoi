@@ -9,7 +9,7 @@ An existing index is ready to search; do not rebuild it or read setup guides.
 Invoked without a question: install missing dependencies if the session context
 says so, say the folder is ready and wait.
 `<skill>` is this skill directory; `<folder>` is the requested documentation folder.
-Where the session context runs `doktimoi ...`, write `doktimoi` for `node "<skill>/scripts/doktimoi.mjs"`.
+`<doktimoi>` is `doktimoi` when the session context runs it so, else `node "<skill>/scripts/doktimoi.mjs"`.
 For missing dependencies/indexes or changing semantic search, read
 [index.md](references/index.md). Never enable/download a model without consent.
 
@@ -25,7 +25,7 @@ question needs; `lookup` (`in`, `field`, `value`) replaces `compare` for a known
 A charge needs `unit`: copy it from the rate label (`GBP / box` → `box`).
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}'
+<doktimoi> batch "<folder>" --requests '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}'
 ```
 
 The v1 section of [retrieve.md](references/retrieve.md) explains every field and
@@ -43,11 +43,11 @@ Answer at the requested depth with sources and conditions.
 Batch 3–4 independent questions per call and submit independent batches in parallel. Each legacy array entry can set its own search options.
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]' --limit 2
-node "<skill>/scripts/doktimoi.mjs" search "<folder>" --query "terms"
-node "<skill>/scripts/doktimoi.mjs" read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
-node "<skill>/scripts/doktimoi.mjs" files "<folder>"
-node "<skill>/scripts/doktimoi.mjs" status "<folder>"   # counts, coverage, semantic on/off, server
+<doktimoi> batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]' --limit 2
+<doktimoi> search "<folder>" --query "terms"
+<doktimoi> read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
+<doktimoi> files "<folder>"
+<doktimoi> status "<folder>"   # counts, coverage, semantic on/off, server
 ```
 
 - Start with full passages. Use 2–3 distinctive prose terms per lexical query (AND),
@@ -69,7 +69,7 @@ node "<skill>/scripts/doktimoi.mjs" status "<folder>"   # counts, coverage, sema
   new session, compaction or handoff omit `known`.
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"],"paths":["policies/approvals.md"],"exclude":["tests"]}]}'
+<doktimoi> batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which approval limit applies?","queries":["approval limit"],"paths":["policies/approvals.md"],"exclude":["tests"]}]}'
 ```
 
 Read only missing evidence, all unresolved references in one `read` call, not with
