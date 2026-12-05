@@ -17,7 +17,7 @@ Real US federal documents in PDF and Office formats: 16 files, 5.8 MB.
 - Excluded: NIST `worksheet-2-supporting-data-map.pptx` fails to convert in Doktimoi 0.15.7
   ("Unsupported image type"), so the corpus has no PPTX; a PPTX could be added after that is fixed.
 - Questions: `questions.json`, 24 questions (19 positive, 5 negative: 3 absence by terms,
-  2 by fact), 4 multi-source, 8 answered by a table or spreadsheet, 7 needing a qualifier.
+  2 by fact), 3 multi-source, 5 answered by a table or spreadsheet, 6 needing a qualifier.
   Written on 2026-12-05 from the documents before any tuning.
 - Caveat: the build warns that OCR is unavailable offline for some PDF pages. Expected phrases
   were chosen from the embedded text layer; with OCR enabled, scanned pages may convert differently.
