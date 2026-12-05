@@ -404,19 +404,47 @@ async function listSources(root) {
 }
 
 /**
+ * Verifies a held-out manifest, a list of `{ local: 'docs/…', sha256 }`, and copies exactly the
+ * listed files into `destination`; the hash names the manifest as verifyCorpus's does.
+ */
+async function verifyListedCorpus(base, destination) {
+  const manifest = JSON.parse(await fs.readFile(path.join(base, 'sources.json'), 'utf8'));
+  const seen = new Set();
+  let bytes = 0;
+  for (const { local, sha256: expected } of manifest) {
+    if (typeof local !== 'string' || !local.startsWith('docs/') || local.includes('\\') || seen.has(local) ||
+        local.split('/').some(part => !part || part === '.' || part === '..' || part.includes(':'))) throw new Error(`Invalid corpus path: ${local}`);
+    seen.add(local);
+    const file = path.join(base, ...local.split('/'));
+    if ((await fs.lstat(file)).isSymbolicLink()) throw new Error(`Corpus file is a link: ${local}`);
+    const raw = await fs.readFile(file);
+    if (sha256(raw) !== expected) throw new Error(`Corpus changed: ${local}`);
+    const target = path.join(destination, ...local.slice('docs/'.length).split('/'));
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, raw);
+    bytes += raw.length;
+  }
+  return { manifestSha256: sha256(JSON.stringify(manifest)), files: manifest.length, bytes };
+}
+
+/**
  * Copies a question set's corpus into `root`: verified against `sources.json` when the corpus
- * folder or ZIP has one (as copyCorpus does for the pinned Kubernetes corpus), otherwise copied
- * as is and identified by a content hash.
+ * folder or ZIP has one (the pinned Kubernetes manifest or a held-out list), otherwise copied as is
+ * and identified by a content hash.
  */
 async function materialize(entry, root) {
   const base = entry.set.location ? path.resolve(repo, entry.set.location) : path.dirname(entry.file);
+  const verified = async folder => {
+    const listed = Array.isArray(JSON.parse(await fs.readFile(path.join(folder, 'sources.json'), 'utf8')));
+    return { pinned: true, ...await (listed ? verifyListedCorpus(folder, root) : verifyCorpus(folder, root)) };
+  };
   if (/\.zip$/i.test(base)) {
     const extracted = `${root}-source`;
     await extractZip(base, extracted);
-    try { return { pinned: true, ...await verifyCorpus(extracted, root) }; }
+    try { return await verified(extracted); }
     finally { await fs.rm(extracted, { recursive: true, force: true }); }
   }
-  if (existsSync(path.join(base, 'sources.json'))) return { pinned: true, ...await verifyCorpus(base, root) };
+  if (existsSync(path.join(base, 'sources.json'))) return verified(base);
   const docs = path.join(base, 'docs');
   await fs.cp(docs, root, { recursive: true, filter: source => !path.relative(docs, source).split(path.sep).includes('.doktimoi') });
   const hash = createHash('sha256');

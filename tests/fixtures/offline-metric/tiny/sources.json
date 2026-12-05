@@ -1,0 +1,17 @@
+[
+ {
+  "local": "docs/guide/install.md",
+  "sha256": "2c3a1c1b6529ed0238324c5f44baeaf72c255427c658f9d5f8777e77da5c4579",
+  "license": "CC0-1.0"
+ },
+ {
+  "local": "docs/guide/limits.md",
+  "sha256": "d8476f54abde89c52db1eef86defed5b12851a20146d96275434634953df1018",
+  "license": "CC0-1.0"
+ },
+ {
+  "local": "docs/notes/kokous.md",
+  "sha256": "20dbfe32a13b082b7573e156dac5595ddae9ca5dbbdc242239acb8473a7b83c5",
+  "license": "CC0-1.0"
+ }
+]
