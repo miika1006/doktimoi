@@ -4,7 +4,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus } from '../benchmarks/agent-benchmark.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus,
+  armInstructions, claudeArgs, doktimoiArgs } from '../benchmarks/agent-benchmark.mjs';
 
 test('benchmark counts provider tokens without double-counting cache or reasoning', () => {
   const events = [
@@ -420,4 +423,73 @@ test('trace auditing records v1 outcomes, actual modes and fallback even on exit
   assert.equal(audit.retrievalQuestions[0].fallback, 'vector_error');
   assert.equal(audit.cappedOutputs, 1);
   assert.equal(audit.emptySearches, 1);
+});
+
+test('plugin arm adds this checkout as a Claude Code plugin and otherwise keeps the Doktimoi arm arguments', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-plugin-arm-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  await fs.mkdir(path.join(docs, 'guide'));
+  await fs.mkdir(path.join(docs, '.doktimoi'));
+  await fs.writeFile(path.join(docs, 'readme.md'), 'Readme');
+  const values = { model: 'test-model', effort: 'medium' };
+  const plugin = claudeArgs(values, 'plugin', docs), doktimoi = claudeArgs(values, 'doktimoi', docs);
+  const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+  const at = plugin.indexOf('--plugin-dir');
+  assert.deepEqual(plugin.slice(at, at + 4), ['--plugin-dir', repo, '--setting-sources', 'project']);
+  assert.ok(!doktimoi.includes('--plugin-dir'));
+  const denied = args => args.slice(args.indexOf('--disallowedTools') + 1);
+  assert.ok(denied(doktimoi).includes('Skill') && !denied(plugin).includes('Skill'), 'only the plugin arm may load the skill with the Skill tool');
+  assert.ok(denied(plugin).includes('Grep') && denied(plugin).some(rule => /^Read\(.*\/guide\/\*\*\)$/.test(rule)) && !denied(plugin).some(rule => rule.includes('.doktimoi')));
+  // Same model, limits, allow-list and denies: only the plugin directory and the Skill tool differ.
+  assert.deepEqual(plugin.filter((arg, i) => i !== at && i !== at + 1), doktimoi.filter(arg => arg !== 'Skill'));
+});
+
+test('plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged', () => {
+  const options = { agent: 'claude', retrieval: 'lexical', skill: path.join(path.sep, 'repo', 'skills', 'doktimoi'), docs: path.join(path.sep, 'w', 'docs') };
+  assert.equal(armInstructions('doktimoi', options), `Read and use the doktimoi skill at ${path.join(options.skill, 'SKILL.md')} for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is ${options.skill}; <folder> is ${options.docs}.`);
+  assert.equal(armInstructions('plugin', options), 'A lexical index is already built; no setup or semantic model is needed.');
+  const hybrid = armInstructions('plugin', { ...options, retrieval: 'hybrid' });
+  assert.match(hybrid, /^A semantic index is already built with user-approved local embeddings\./);
+  assert.doesNotMatch(hybrid, /doktimoi|SKILL\.md|<skill>|<folder>/);
+  assert.equal(armInstructions('batched', options), 'Use ordinary local file tools such as Read, Grep and Glob. Do not use doktimoi or any prebuilt search index.');
+});
+
+test('plugin arm audit counts Skill loads and hook-approved launcher commands, and rejects other skills and bypasses', () => {
+  const use = (id, name, input) => ({ type: 'assistant', message: { id: `m-${id}`, content: [{ type: 'tool_use', id, name, input }] } });
+  const result = (id, content, is_error = false) => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] } });
+  const encode = list => claudeToCodexEvents([{ type: 'system', subtype: 'init', session_id: 's' }, ...list,
+    { type: 'result', subtype: 'success', modelUsage: { m: { inputTokens: 1, outputTokens: 1 } } }].map(e => JSON.stringify(e)).join('\n'));
+  const skill = [use('a', 'Skill', { skill: 'doktimoi:doktimoi' }), result('a', 'Launching skill: doktimoi:doktimoi')];
+  const files = [use('b', 'Bash', { command: 'doktimoi files "/w/docs"' }), result('b', '2 sources\npods.md')];
+  const status = [use('c', 'Bash', { command: 'doktimoi status "/w/docs"' }), result('c', '2 sources, lexical')];
+  const search = [use('d', 'Bash', { command: 'doktimoi search "/w/docs" --query pods' }), result('d', 'pods.md:1-3\nPods')];
+  const audit = auditRun(encode([...skill, ...files, ...status, ...search]), 'plugin', null, '/w');
+  assert.equal(audit.passed, true);
+  assert.deepEqual([audit.skillLoads, audit.launcherCommands, audit.doktimoiCommands, audit.filenameCommands, audit.referenceReads], [1, 3, 1, 1, 1]);
+  // Windows runs reach the CLI through Node, since the PowerShell tool has no launcher on its PATH.
+  const node = auditRun(encode([use('e', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" search "/w/docs" --query pods' }), result('e', 'pods.md:1-3')]), 'plugin', null, '/w');
+  assert.deepEqual([node.passed, node.launcherCommands, node.doktimoiCommands], [true, 0, 1]);
+  assert.equal(auditRun(encode([...skill, ...files]), 'plugin', null, '/w').passed, false, 'the plugin arm must still search with doktimoi');
+  const other = auditRun(encode([use('f', 'Skill', { skill: 'pdf' }), result('f', 'Launching skill: pdf'), ...search]), 'plugin', null, '/w');
+  assert.deepEqual([other.passed, other.violations], [false, [{ id: 'f', skill: 'pdf' }]]);
+  assert.equal(auditRun(encode([...skill, ...search]), 'doktimoi', null, '/w').passed, false, 'the Doktimoi arm has no Skill tool');
+  assert.equal(auditRun(encode(search), 'baseline', null, '/w').passed, false, 'a launcher search bypasses the control');
+  assert.equal(auditRun(encode([...search, use('g', 'Grep', { pattern: 'pods', path: '/w/docs' }), result('g', 'pods.md')]), 'plugin', null, '/w').passed, false);
+  const refused = auditRun(encode([use('h', 'Bash', { command: 'doktimoi search "/w/other" --query pods' }), result('h', 'This command requires approval', true), ...search]), 'plugin', null, '/w');
+  assert.deepEqual([refused.passed, refused.deniedAttempts.length, refused.launcherCommands], [true, 1, 1], 'a refused launcher call is an attempt, not an approval');
+  const help = auditRun(encode([use('i', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" help' }), result('i', 'Usage'), ...search]), 'doktimoi', null, '/w');
+  assert.deepEqual([help.passed, help.referenceReads], [true, 1], 'usage text shows no document content');
+  assert.deepEqual(doktimoiArgs(['C:\\repo\\bin\\doktimoi', 'read', 'C:/w/docs', 'a.md:1-2']), ['read', 'C:/w/docs', 'a.md:1-2']);
+  assert.equal(doktimoiArgs(['node', 'other.mjs', 'search']), null);
+});
+
+test('plugin arms refuse Codex before creating the output folder', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-plugin-codex-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  for (const arm of ['plugin', 'batch-plugin']) {
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('../benchmarks/agent-benchmark.mjs', import.meta.url)), '--agent', 'codex', '--arm', arm, '--output', path.join(root, 'out')], { encoding: 'utf8' });
+    assert.equal(run.status, 1, arm);
+    assert.match(run.stderr, /load the Claude Code plugin; use --agent claude/);
+  }
+  assert.deepEqual(await fs.readdir(root), []);
 });
