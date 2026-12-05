@@ -1,0 +1,38 @@
+[
+ {
+  "local": "docs/world-bank/population.csv",
+  "url": "https://raw.githubusercontent.com/datasets/population/89691a9bf36a2fb049eecedd6414d6324413d4c9/data/population.csv",
+  "sha256": "6d7c008acfdb28e920e268b10a15e64839d4308c3e24d767e84635e5a5e895f6",
+  "license": "ODC-PDDL-1.0 (maintainers' work; World Bank data CC-BY-4.0)"
+ },
+ {
+  "local": "docs/world-bank/gdp.csv",
+  "url": "https://raw.githubusercontent.com/datasets/gdp/6bf66ac75462918c55c895cc1968b17d8b541e1d/data/gdp.csv",
+  "sha256": "163b0b60d993566b2ab6266e527c0f66d9215660de457d1794c06d0e9fae1c61",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/world-bank/top-economies.csv",
+  "url": "https://raw.githubusercontent.com/datasets/gdp/6bf66ac75462918c55c895cc1968b17d8b541e1d/data/top-economies.csv",
+  "sha256": "526d4dcb9aa9d901dcb35e9ef0c0ce2dc719f384efea1a7c75fc73af5b03de6d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/sp500/constituents.csv",
+  "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/b810910b88f2959c93223efebd94ffdb78eb3e3a/data/constituents.csv",
+  "sha256": "5307d7ebfe868913b59c53463993b4ce4544a9bd031cf9d4fe4f093d743c4995",
+  "license": "CC-BY-SA-4.0"
+ },
+ {
+  "local": "docs/sp500/sector-counts.csv",
+  "url": "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/b810910b88f2959c93223efebd94ffdb78eb3e3a/data/sector-counts.csv",
+  "sha256": "b46dde52032325dbe8957dbbc9622f5ac941541333fbada6a7b3b0f403339647",
+  "license": "CC-BY-SA-4.0"
+ },
+ {
+  "local": "docs/people/deaths.xlsx",
+  "url": "https://raw.githubusercontent.com/tidyverse/readxl/dec72cdb2b8f0dfb7a2c12e01039fdecaa5561da/inst/extdata/deaths.xlsx",
+  "sha256": "0469b75be78da0ca9b956d81e2338f32fa3f45b00622cef5e6d7a278897eb80a",
+  "license": "MIT"
+ }
+]
