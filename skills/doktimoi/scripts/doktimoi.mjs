@@ -9,6 +9,7 @@ import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hasSemanticIndex, hideChildWindows, serve, serverStatus, stopServer, unembeddedChunks, viaServer } from './server.mjs';
+import { checkReachable } from './network.mjs';
 import { MISSING_CONVERTER, atomicWrite, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 
 // QMD, tiktoken, the lock library and the converters load lazily: a CLI call answered by the
@@ -348,6 +349,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       } });
       // QMD unloads the embedding model after 5 idle minutes; the search server keeps it for its own lifetime.
       if (modelIdleMs) store.internal.llm.inactivityTimeoutMs = modelIdleMs;
+      guardModelDownload(store.internal.llm);
       incremental = await supportsIncrementalUpdate(qmdStore, store.internal.db);
       await loadManifest();
     }
@@ -397,7 +399,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
         const digest = hash(raw);
         // build (verify) retries files skipped for a missing converter, e.g. after LibreOffice was installed.
-        if (!missingRecords && old?.hash === digest && !(verify && old.outcome !== 'indexed')) {
+        if (!missingRecords && old?.hash === digest && !(verify && (old.outcome !== 'indexed' || old.ocrUnavailable))) {
           next.files[source] = { ...old, stamp: signature };
           if (old.stamp !== signature) touched++;
           continue;
@@ -422,8 +424,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             recordNames.add(name);
           }
         }
-        const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?disabled|not OCRed|External image not fetched/i.test(warning));
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(unextracted && { unextracted }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
+        const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
+        // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
+        const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
@@ -1532,6 +1536,11 @@ async function status(root, scope) {
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
   const breakdown = warningBreakdown(files.flatMap(file => file.warnings ?? []));
   if (breakdown) lines.push(breakdown);
+  const noOcr = Object.entries(manifest.files ?? {}).filter(([source, file]) => file.ocrUnavailable && (!scope || under(source, scope)));
+  if (noOcr.length) {
+    const reason = noOcr[0][1].warnings.find(warning => /OCR unavailable/.test(warning))?.replace(/^.*?OCR unavailable(?:: [^;]*)?; /, '');
+    lines.push(`OCR unavailable: images in ${noOcr.length} source(s) are not searchable, e.g. ${noOcr[0][0]}: ${reason}`);
+  }
   lines.push(`Coverage${scope ? ' in ' + scope : ''}: ${Object.entries(counts).map(([state, count]) => `${count} ${state}`).join(', ')}`);
   lines.push(semanticLine(root));
   if (await ifMissing(fs.stat(path.join(cache, 'dirty')), false)) lines.push('Interrupted update: the next search or sync redoes it');
@@ -1781,6 +1790,39 @@ References:
 
 if (process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null) === await scriptPath()) {
   main().catch(error => { console.error(`doktimoi: ${error.message}${installHint(error)}`); process.exitCode = 1; });
+}
+
+/**
+ * Makes an unreachable model host fail `embed` within seconds: node-llama-cpp keeps retrying a
+ * blocked Hugging Face connection and ignores its abort signal until a download starts.
+ * shortcut: checks reachability only; a download that stalls after starting still waits on
+ * node-llama-cpp's own retries, upgrade if users report hangs mid-download.
+ */
+export function guardModelDownload(llm) {
+  if (typeof llm?.resolveModel !== 'function' || llm.resolveModel.guarded) return;
+  const resolve = llm.resolveModel.bind(llm);
+  const guarded = async uri => {
+    const hf = /^hf:([^/]+)\/([^/]+)\/(.+)$/.exec(String(uri));
+    if (hf && !await modelCached(uri, llm.modelCacheDir)) {
+      try { await checkReachable(`https://huggingface.co/${hf[1]}/${hf[2]}/resolve/main/${hf[3]}`); }
+      catch (error) {
+        throw new Error(`Cannot download the semantic search model: ${error.message}. Allow huggingface.co and its file hosts, or run embed where they are reachable; keyword search keeps working`, { cause: error });
+      }
+    }
+    return resolve(uri);
+  };
+  guarded.guarded = true;
+  llm.resolveModel = guarded;
+}
+
+/** Tells whether node-llama-cpp already has the model file, without touching the network. */
+async function modelCached(uri, directory) {
+  try {
+    // shortcut: node-llama-cpp is QMD's dependency, found through npm's hoisting; declare it if that changes.
+    const { resolveModelFile } = await import('node-llama-cpp');
+    await resolveModelFile(uri, { directory, download: false, cli: false });
+    return true;
+  } catch { return false; }
 }
 
 /** Names the install command when a dependency is missing, so the agent fixes it in the next call. */

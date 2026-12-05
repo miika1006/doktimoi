@@ -95,7 +95,7 @@ async function images(pkg, doc, part, location, extraction, warnings, suffix = '
     chunks.push({ location: `${location}${cell}:image:${index + 1}:ocr-lines`,
       heading: `${location}${cell} image ${index + 1} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
       text: result.text || NO_TEXT, visual: result.visual, regions: result.regions, confidence: result.confidence });
-    warnings.push(result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text: ${location}; inspect visuals for critical facts.`);
+    warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text: ${location}; inspect visuals for critical facts.`);
   }
   return chunks;
 }

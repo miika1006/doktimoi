@@ -185,7 +185,7 @@ async function convertFile(source, buffer, extraction) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
-      warnings: [result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
+      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
   }
   if (extension === '.docx' || extension === '.doc') {
     if (extension === '.doc') buffer = await legacyOffice(buffer, '.doc');
@@ -218,7 +218,8 @@ async function convertFile(source, buffer, extraction) {
       location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions, confidence: image.confidence })))],
       warnings: ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
-        ...(images.length ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
+        ...(images.find(image => image.unavailable) ? [`Word image OCR unavailable; ${images.find(image => image.unavailable).unavailable}.`] : []),
+        ...(images.some(image => !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
         ...result.messages.map(m => m.message)] };
   }
   if (extension === '.xls' || extension === '.xlsx') {

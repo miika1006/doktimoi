@@ -6,11 +6,14 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { gunzipSync } from 'node:zlib';
+import { download } from './network.mjs';
 
 const run = promisify(execFile);
 const require = createRequire(import.meta.url);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
+export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
 export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer);
 export const ifMissing = (promise, fallback) => promise.catch(error => { if (error.code !== 'ENOENT') throw error; return fallback; });
@@ -55,7 +58,7 @@ export function ocrRegions(data, dimensions) {
 }
 export function createExtraction(assetDir) {
   const { languages, mode } = extractionConfig();
-  let worker;
+  let worker, unavailable;
   let queue = Promise.resolve();
   const stats = { ocrCalls: 0, ocrCacheHits: 0 };
   const seen = new Map();
@@ -94,10 +97,19 @@ export function createExtraction(assetDir) {
       }
     }
     if (mode === 'off') return { text: '', confidence: null, visual, disabled: true };
+    // One failed download makes OCR unavailable for the rest of this run instead of retrying per image.
+    if (unavailable) return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
     if (!worker) {
-      const { createWorker } = await import('tesseract.js');
       const cachePath = process.env.DOKTIMOI_OCR_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'doktimoi', 'ocr');
       await fs.mkdir(cachePath, { recursive: true });
+      try { await ensureLanguageData(languages, cachePath); }
+      catch (error) {
+        unavailable = `${error.message}; set DOKTIMOI_OCR_LANG_PATH to a mirror or folder with <lang>.traineddata.gz, or DOKTIMOI_OCR=off; build retries it`;
+        return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
+      }
+      const { createWorker } = await import('tesseract.js');
+      // The data is cached locally now, so tesseract.js does not fetch. Its createWorker never settles
+      // when a download fails (7.0.0 only reports it to errorHandler), which hung builds offline.
       worker = await createWorker(languages, 1, { cachePath, logger: () => {}, errorHandler: () => {} });
       await worker.setParameters({ tessedit_pageseg_mode: '3' });
     }
@@ -139,12 +151,18 @@ export function createExtraction(assetDir) {
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
             const result = await ocr(surface.canvas.toBuffer('image/png'));
-            // Avoid repeating the native text layer when OCR sees the same lines.
-            const extra = additionalOcrLines(result.text, text);
-            if (extra || !text) segments.push({ text: extra || NO_TEXT,
-              location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence });
-            else segments.at(-1).visual = result.visual;
-            if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
+            if (result.unavailable) {
+              if (!text) segments.push({ text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual });
+              else segments.at(-1).visual = result.visual;
+              warnings.push(`PDF page ${number}: OCR unavailable; ${result.unavailable}.`);
+            } else {
+              // Avoid repeating the native text layer when OCR sees the same lines.
+              const extra = additionalOcrLines(result.text, text);
+              if (extra || !text) segments.push({ text: extra || NO_TEXT,
+                location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence });
+              else segments.at(-1).visual = result.visual;
+              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
+            }
           } finally { doc.canvasFactory.destroy(surface); }
         } else if (hasImages || !text) {
           warnings.push(`PDF page ${number}: visual content was not OCRed (DOKTIMOI_OCR=off).`);
@@ -161,6 +179,29 @@ export function createExtraction(assetDir) {
     return job;
   }, pdf, close: async () => { await queue; if (worker) await worker.terminate(); } };
 }
+
+/**
+ * Puts each language's unzipped `<lang>.traineddata` into tesseract.js's cache, where it looks
+ * before fetching, so every network access has doktimoi's timeouts and error messages.
+ * shortcut: copies tesseract.js 7's default LSTM data URL (tests check it still matches);
+ * revisit when upgrading tesseract.js.
+ */
+async function ensureLanguageData(languages, cachePath) {
+  for (const lang of languages.split('+')) {
+    if (!/^[a-z_]{3,16}$/i.test(lang)) throw new Error(`Invalid OCR language: ${lang}`);
+    const file = path.join(cachePath, `${lang}.traineddata`);
+    if ((await ifMissing(fs.lstat(file)))?.isFile()) continue;
+    const base = process.env.DOKTIMOI_OCR_LANG_PATH || `${TESSDATA_URL}/${lang}/4.0.0_best_int`;
+    let data;
+    if (/^https?:\/\//i.test(base)) data = await download(`${base.replace(/\/$/, '')}/${lang}.traineddata.gz`);
+    else data = await ifMissing(fs.readFile(path.join(base, `${lang}.traineddata.gz`))) ?? await fs.readFile(path.join(base, `${lang}.traineddata`));
+    if (data[0] === 0x1f && data[1] === 0x8b) data = gunzipSync(data);
+    // A proxy or captive portal can answer with an HTML page instead of the model file.
+    if (data.length < 1024 || /^\s*</.test(data.subarray(0, 64).toString('latin1'))) throw new Error(`OCR language data for ${lang} from ${base} is not a traineddata file`);
+    await atomicWrite(file, data);
+  }
+}
+export const TESSDATA_URL = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data';
 
 // Use a private profile with macros disabled, so an open LibreOffice cannot intercept conversion.
 export async function legacyOffice(buffer, extension) {
