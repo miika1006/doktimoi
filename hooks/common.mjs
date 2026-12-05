@@ -2,6 +2,7 @@
  * Shared path helpers for doktimoi's Claude Code hooks.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,12 +17,15 @@ export function indexedRoot(folder, exact = false) {
 /**
  * Lists indexed folders up to two levels below a folder that is not indexed itself, so a
  * session started in a repository still learns about an indexed `docs/`. Hidden folders and
- * dependency trees are skipped.
+ * dependency trees are skipped. A home folder or filesystem root is not scanned: there the scan
+ * would touch macOS privacy-protected folders (Documents, Desktop) and mounted network volumes,
+ * which can prompt or hang on every prompt.
  * // shortcut: scans at most MAX_SCANNED folders and stops at depth 2, deep layouts stay unseen
  * until the user starts the session inside them; raise the limits if users report misses.
  */
 export function indexedChildren(folder) {
   const found = [];
+  if (path.dirname(folder) === folder || samePlace(folder, resolvePath(os.homedir()))) return found;
   let scanned = 0;
   const visit = (current, depth) => {
     let entries;
@@ -69,6 +73,8 @@ export async function runHook(url, name, handler) {
     await handler(JSON.parse(raw), process.env.PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
   } catch (error) { console.error(`${name}: ${error.message}`); process.exitCode = 1; }
 }
+
+function samePlace(a, b) { return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; }
 
 export function isDirectory(p) { try { return fs.statSync(p).isDirectory(); } catch { return false; } }
 export function isFile(p) { try { return fs.statSync(p).isFile(); } catch { return false; } }

@@ -177,7 +177,8 @@ Windows and the macOS CPU backend for semantic search.
   folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
   files get a reminder to use doktimoi.
 - `SessionStart` and `SubagentStart` add a short retrieval reminder in indexed folders,
-  or name the indexed folders up to two levels below the working folder, and
+  or name the indexed folders up to two levels below the working folder (not below a
+  home folder or filesystem root), and
   say when an updated plugin still needs its npm dependencies (`npm ci`).
 - `UserPromptSubmit` adds one line to each prompt in or above an indexed folder, naming
   it and asking the model to use doktimoi before Grep or file reads (about 40 tokens a

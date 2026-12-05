@@ -59,6 +59,18 @@ test('a session started above indexed folders names them, skipping hidden and de
   assert.match(decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext, /is indexed by doktimoi/);
 });
 
+test('a session or prompt in a home folder or filesystem root does not scan below it', async t => {
+  const { plain } = await folders(t);
+  await fs.mkdir(path.join(plain, 'docs', '.doktimoi'), { recursive: true });
+  const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
+  t.after(() => { for (const [name, value] of Object.entries(saved)) { if (value === undefined) delete process.env[name]; else process.env[name] = value; } });
+  // os.homedir() reads HOME on POSIX and USERPROFILE on Windows.
+  process.env.HOME = process.env.USERPROFILE = plain;
+  assert.equal(decide({ hook_event_name: 'SessionStart', cwd: plain }, pluginRoot), null);
+  assert.equal(decide({ hook_event_name: 'UserPromptSubmit', cwd: plain, prompt: 'What do the docs say?' }, pluginRoot), null);
+  assert.equal(decide({ hook_event_name: 'UserPromptSubmit', cwd: path.parse(plain).root, prompt: 'What do the docs say?' }, pluginRoot), null);
+});
+
 test('each prompt in or above an indexed folder gets a one-line reminder, slash commands none', async t => {
   const { indexed, plain } = await folders(t);
   const prompt = (cwd, text = 'What does the approval policy say?') => decide({ hook_event_name: 'UserPromptSubmit', cwd, prompt: text }, pluginRoot);
