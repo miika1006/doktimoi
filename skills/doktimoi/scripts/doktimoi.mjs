@@ -266,7 +266,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   extractSnippet = qmd.extractSnippet;
   const root = await fs.realpath(directory);
   const qmdStore = await qmdInternals();
-  const converterVersion = JSON.stringify({ version: 24, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 25, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {

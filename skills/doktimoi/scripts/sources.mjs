@@ -5,9 +5,16 @@ import ignore from 'ignore';
 import { textRecords, tableRecords } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { NO_TEXT, createExtraction, ifMissing, legacyOffice, utf8 } from './extraction.mjs';
+import { markup, markupFormats } from './markup.mjs';
 
-const textFormats = new Set(['.md', '.markdown', '.txt', '.text', '.rst', '.adoc', '.asciidoc']);
-export const supported = new Set([...textFormats, '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm']);
+// Markdown variants whose embedded code or components are kept as source text.
+const markdownVariants = {
+  '.mdx': 'MDX: indexed as Markdown source; imports, JSX components and expressions are not evaluated.',
+  '.qmd': 'Quarto: indexed as Markdown source; code chunks are not run, so their output is absent.',
+  '.rmd': 'R Markdown: indexed as Markdown source; code chunks are not run, so their output is absent.',
+};
+const textFormats = new Set(['.md', '.markdown', '.txt', '.text', ...Object.keys(markdownVariants)]);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -157,14 +164,8 @@ export async function convert(source, buffer, extraction) {
 
 async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
-  if (textFormats.has(extension)) {
-    const text = utf8(buffer);
-    const staticMarkup = ['.rst', '.adoc', '.asciidoc'].includes(extension);
-    const include = staticMarkup && /^(?:[ \t]*\.\.\s+include::\s*|include::)([^\r\n[]+)/m.exec(text);
-    const warnings = staticMarkup ? ['RST/AsciiDoc: indexed as source text; includes, substitutions and directives are not evaluated.'] : [];
-    if (include) warnings.push(`Unextracted include: ${include[1].trim().slice(0, 160)}`);
-    return { chunks: chunkMarkdown(text, source), warnings, ...(include && { unextracted: true }) };
-  }
+  if (textFormats.has(extension)) return { chunks: chunkMarkdown(utf8(buffer), source), warnings: markdownVariants[extension] ? [markdownVariants[extension]] : [] };
+  if (markupFormats.has(extension)) return markup(source, buffer, markupFormats.get(extension));
   if (extension === '.html' || extension === '.htm') {
     const result = (await import('./html.mjs')).html(buffer);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };

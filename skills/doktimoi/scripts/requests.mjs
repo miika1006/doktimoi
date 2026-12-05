@@ -1,5 +1,5 @@
 // This module also runs in the synchronous permission hook. Keep it dependency-free.
-const formats = new Set('md markdown txt text rst adoc asciidoc docx xlsx doc xls pdf png jpg jpeg webp drawio drawio.xml svg mmd csv tsv yaml yml json pptx html htm'.split(' '));
+const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile docx xlsx doc xls pdf png jpg jpeg webp drawio drawio.xml svg mmd csv tsv yaml yml json pptx html htm'.split(' '));
 const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];
 
 function requireValue(valid, message) {

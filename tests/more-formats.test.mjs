@@ -1,0 +1,154 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { convert } from '../skills/doktimoi/scripts/sources.mjs';
+import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
+
+/** Creates a temporary folder holding `files` (name → string or Buffer) and opens it as a project. */
+async function folder(t, files) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-more-'));
+  for (const [name, content] of Object.entries(files)) {
+    await fs.mkdir(path.dirname(path.join(root, name)), { recursive: true });
+    await fs.writeFile(path.join(root, name), content);
+  }
+  const project = await openProject(root);
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  return { root, project };
+}
+
+const sourceLines = (text, first, last) => text.split(/\r?\n/).slice(first - 1, last).join('\n');
+const span = location => /(\d+)-(\d+)$/.exec(location).slice(1).map(Number);
+
+/** Every chunk of a `lines:` source must be the exact source text of the lines its location names. */
+function assertExactLines(result, text) {
+  for (const chunk of result.chunks) {
+    assert.match(chunk.location, /^lines:\d+-\d+$/);
+    assert.equal(chunk.text.replace(/\r\n/g, '\n'), sourceLines(text, ...span(chunk.location)), chunk.location);
+  }
+}
+
+test('reStructuredText titles use every adornment character, overlines and first-seen levels', async () => {
+  for (const char of '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~') {
+    const text = `Section\n${char.repeat(7)}\n\nBody text.\n`;
+    const result = await convert('a.rst', Buffer.from(text));
+    assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [['lines:1-4', 'Section']], char);
+    const over = `${char.repeat(12)}\n  Inset title\n${char.repeat(12)}\n\nBody.\n`;
+    assert.equal((await convert('b.rst', Buffer.from(over))).chunks[0].heading, 'Inset title', char);
+  }
+  const text = [
+    '=============', ' User Manual', '=============', '', 'Intro.', '',
+    '1. Installation', '===============', '', 'Run this::', '', '    pip install tool', '', '    tool --init', '', 'Done.', '',
+    'Options', '-------', '', '- bullet', '- list', '', '----------', '', 'Text', '--', '',
+    '2. Usage', '========', '', 'Use it.', '',
+  ].join('\n');
+  const result = await convert('manual.rst', Buffer.from(text));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [
+    ['lines:1-5', 'User Manual'],
+    ['lines:7-16', 'User Manual > 1. Installation'],
+    ['lines:18-27', 'User Manual > 1. Installation > Options'],
+    ['lines:29-32', 'User Manual > 2. Usage'],
+  ]);
+  assertExactLines(result, text);
+  // The literal block keeps its blank lines; a transition and a too-short underline stay text.
+  assert.match(result.chunks[1].text, /pip install tool\n\n {4}tool --init/);
+  assert.match(result.chunks[2].text, /----------\n\nText\n--/);
+  const crlf = 'Policy\r\n======\r\n\r\nNever self approve.\r\n';
+  const windows = await convert('crlf.rst', Buffer.from(crlf));
+  assert.deepEqual(windows.chunks.map(c => [c.location, c.heading, c.text]), [['lines:1-4', 'Policy', 'Policy\r\n======\r\n\r\nNever self approve.']]);
+  for (const notTitle of ['- item\n------\n', '  Indented\n  ========\n', 'Text\n::\n']) {
+    assert.equal((await convert('n.rst', Buffer.from(notTitle))).chunks[0].heading, '', notTitle);
+  }
+});
+
+test('AsciiDoc titles, two-line titles and delimited blocks chunk by the document outline', async () => {
+  const text = [
+    '= Product Guide', 'Ada Author', ':toc:', '',
+    '== Installation', '', '[source,sh]', '----', '== not a section', '', 'npm ci', '----', '',
+    '[[configure]]', '=== Configure', 'Set APPROVAL_LIMIT.', '',
+    '## Markdown style', '', 'Text.', '',
+    'Legacy Title', '~~~~~~~~~~~~', '', 'Old style.', '',
+    '====', 'Example block', '', '== also not a section', '====',
+  ].join('\n');
+  const result = await convert('guide.adoc', Buffer.from(text));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [
+    ['lines:1-3', 'Product Guide'],
+    ['lines:5-12', 'Product Guide > Installation'],
+    ['lines:14-16', 'Product Guide > Installation > Configure'],
+    ['lines:18-20', 'Product Guide > Markdown style'],
+    ['lines:22-31', 'Product Guide > Markdown style > Legacy Title'],
+  ]);
+  assertExactLines(result, text);
+  assert.equal(result.unextracted, undefined);
+});
+
+test('LaTeX sectioning commands head chunks; verbatim text and includes are kept as source', async () => {
+  const text = [
+    '\\documentclass{article}', '\\title{Approval \\emph{Policy}}', '\\begin{document}', '\\maketitle', '',
+    '\\section{Scope}', 'Applies to all teams.', '',
+    '\\begin{verbatim}', '\\section{Not a section}', '', 'literal', '\\end{verbatim}', '',
+    '\\subsection*[Limits]{Spending limits for', '  managers}\\label{sec:limits}', 'Managers approve up to 8400 EUR.', '',
+    '\\paragraph{Exception} Never approve your own request.', '',
+    '\\input{appendix}', '\\includegraphics{figure}', '\\end{document}',
+  ].join('\n');
+  const result = await convert('policy.tex', Buffer.from(text));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [
+    ['lines:1-1', ''],
+    ['lines:2-4', 'Approval Policy'],
+    ['lines:6-13', 'Approval Policy > Scope'],
+    ['lines:15-17', 'Approval Policy > Scope > Spending limits for managers'],
+    ['lines:19-23', 'Approval Policy > Scope > Spending limits for managers > Exception'],
+  ]);
+  assertExactLines(result, text);
+  assert.deepEqual(result.warnings.slice(1), ['Unextracted include: appendix']);
+  assert.equal(result.unextracted, true);
+});
+
+test('Org headlines, MediaWiki headings and Textile signatures head chunks without losing source lines', async () => {
+  const org = ['#+TITLE: Runbook', '', '* TODO Deploy :ops:urgent:', 'Check the queue.', '#+BEGIN_SRC sh', 'deploy --dry-run', '', 'deploy', '#+END_SRC', '** Rollback', 'Revert the release.', ''].join('\n');
+  const orgResult = await convert('runbook.org', Buffer.from(org));
+  assert.deepEqual(orgResult.chunks.map(c => [c.location, c.heading]), [['lines:1-9', 'Runbook > TODO Deploy'], ['lines:10-11', 'Runbook > TODO Deploy > Rollback']]);
+  assertExactLines(orgResult, org);
+  const wiki = ['Intro text.', '== Limits ==', 'Up to 8400 EUR.', '{|', '! Role !! Limit', '', '|-', '| Manager || 8400', '|}', '=== Exceptions ===', 'None.', '<pre>', '== not a heading ==', '', '</pre>'].join('\n');
+  const wikiResult = await convert('limits.wiki', Buffer.from(wiki));
+  assert.deepEqual(wikiResult.chunks.map(c => [c.location, c.heading]), [['lines:1-1', ''], ['lines:2-9', 'Limits'], ['lines:10-15', 'Limits > Exceptions']]);
+  assertExactLines(wikiResult, wiki);
+  const textile = ['h1. Handbook', '', 'Intro.', '', 'h2(#limits). Limits', '', 'bc.. limit = 8400', '', 'h3 without a period stays code', '', 'p. After the code.', '', 'h3. Exceptions', '', 'None.'].join('\n');
+  const textileResult = await convert('handbook.textile', Buffer.from(textile));
+  assert.deepEqual(textileResult.chunks.map(c => [c.location, c.heading]), [['lines:1-3', 'Handbook'], ['lines:5-11', 'Handbook > Limits'], ['lines:13-15', 'Handbook > Limits > Exceptions']]);
+  assertExactLines(textileResult, textile);
+});
+
+test('markup sources read back exact lines, report includes and fail alone when unreadable', async t => {
+  const files = {
+    'manual.rst': 'Manual\n======\n\nSetup\n-----\n\nRST_MARKER needs approval.\n\n.. include:: legal.rst\n',
+    'guide.adoc': '= Guide\n\n== Limits\n\nADOC_MARKER is 8400 EUR.\n',
+    'thesis.tex': '\\section{Method}\nTEX_MARKER was measured.\n\\input{results}\n',
+    'notes.org': '* Plan\nORG_MARKER first.\n',
+    'page.mediawiki': '== Page ==\nWIKI_MARKER here.\n',
+    'post.textile': 'h1. Post\n\nTEXTILE_MARKER here.\n',
+    'component.mdx': "import Note from './note'\n\n# Component\n\nMDX_MARKER here.\n",
+    'report.qmd': '---\ntitle: Report\n---\n\n## Result\n\nQMD_MARKER here.\n',
+    'broken.tex': Buffer.from([0x5c, 0x73, 0x65, 0x63, 0xff, 0xfe]),
+  };
+  const { project } = await folder(t, files);
+  for (const [name, term] of [['manual.rst', 'RST_MARKER'], ['guide.adoc', 'ADOC_MARKER'], ['thesis.tex', 'TEX_MARKER'], ['notes.org', 'ORG_MARKER'],
+    ['page.mediawiki', 'WIKI_MARKER'], ['post.textile', 'TEXTILE_MARKER'], ['component.mdx', 'MDX_MARKER'], ['report.qmd', 'QMD_MARKER']]) {
+    const { payload } = await project.search([term]);
+    const item = payload.results.find(result => result.source === name);
+    assert.ok(item, name);
+    assert.match(item.location, /^lines:\d+-\d+$/, name);
+    const read = await project.read(reference(item));
+    assert.equal(read.text, sourceLines(files[name], ...span(item.location)), name);
+    const exact = await project.search([term], { mode: 'exact' });
+    const line = files[name].split('\n').findIndex(text => text.includes(term)) + 1;
+    assert.equal(exact.payload.results.find(result => result.source === name).lines[0].at, line, name);
+  }
+  assert.match((await project.search(['RST_MARKER'])).payload.note, /failed broken\.tex/);
+  for (const [name, include] of [['manual.rst', 'legal.rst'], ['thesis.tex', 'results']]) {
+    assert.ok((await project.read(name)).warning.includes(`Unextracted include: ${include}`), name);
+    await assert.rejects(project.sync({ verify: true, strict: true, paths: [name] }), /unextracted/);
+  }
+  await assert.rejects(project.read('broken.tex'), /failed/);
+});
