@@ -1,0 +1,434 @@
+[
+ {
+  "local": "docs/asetukset/1994/1345-asetus-alkoholivalmisteista-ja-denaturoimisesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/1994/1345-asetus-alkoholivalmisteista-ja-denaturoimisesta.md",
+  "sha256": "fdc1c53d42386c79b7158cdb8e030a02046c39f6b33fd4a645117eea8b32c5d0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2001/1115-sosiaali-ja-terveysministerion-asetus-elintarvikehuoneistossa-tyoskentelevalta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2001/1115-sosiaali-ja-terveysministerion-asetus-elintarvikehuoneistossa-tyoskentelevalta.md",
+  "sha256": "1e908d85b6e24a1cd58f084afaaf700caf261f0ab10155fc579073824c30e135",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2001/715-valtioneuvoston-asetus-kemiallisista-tekijoista-tyossa.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2001/715-valtioneuvoston-asetus-kemiallisista-tekijoista-tyossa.md",
+  "sha256": "e5009c657cc0d8e711216a4d9548f594f9ef7e305299215739a52a3529fd63cc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2009/725-valtioneuvoston-asetus-paikkatietoinfrastruktuurista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2009/725-valtioneuvoston-asetus-paikkatietoinfrastruktuurista.md",
+  "sha256": "b26cbdcc93ffe89e501a3b4ff3d3a7e40c76f71cb92686a19031240e0971aa0d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2011/1560-valtioneuvoston-asetus-vesitalousasioista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2011/1560-valtioneuvoston-asetus-vesitalousasioista.md",
+  "sha256": "cd60fc13ff356015131c0efbb20e4d26473fd50977ede90a8b0d8e32c2bde9b4",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2013/527-valtioneuvoston-asetus-kaytosta-poistettujen-renkaiden-erilliskerayksesta-ja.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2013/527-valtioneuvoston-asetus-kaytosta-poistettujen-renkaiden-erilliskerayksesta-ja.md",
+  "sha256": "ba717f7439c3b4673d408863ae1d595d5860037792cc34b1fc47a417721814f0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2014/110-oikeusministerion-asetus-kuluttajansuojalain-6-luvussa-tarkoitetuista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2014/110-oikeusministerion-asetus-kuluttajansuojalain-6-luvussa-tarkoitetuista.md",
+  "sha256": "63e247f4b3c9758b6e3e0c6ea0d79e0da8b24a310981159d3717bf112ba03ad2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2015/245-sisaministerion-asetus-poliisin-voimakeinoista-seka-kulkuneuvon-pysayttamisesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2015/245-sisaministerion-asetus-poliisin-voimakeinoista-seka-kulkuneuvon-pysayttamisesta.md",
+  "sha256": "c019f5140f990d966e4f5b18bbbb3c49b36b04456dac92862b82d1f123d42081",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2017/699-opetus-ja-kulttuuriministerion-asetus-opiskelijaksi-ottamisen-perusteista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2017/699-opetus-ja-kulttuuriministerion-asetus-opiskelijaksi-ottamisen-perusteista.md",
+  "sha256": "f70f9a05f88a03e6c31952c16cdeda60459ef07d18dcd3a9782398f22e69bb6d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2023/7-valtioneuvoston-asetus-talousveden-tuotantoketjun-riskienhallinnasta-ja.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2023/7-valtioneuvoston-asetus-talousveden-tuotantoketjun-riskienhallinnasta-ja.md",
+  "sha256": "0a9b3f3ebf597101be382ac2aeb3b93bf7c3ca5c60559654c4f0d2408afad49b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2024/270-valtioneuvoston-asetus-mekaanisesti-kierratetyn-uusiomuoviraaka-aineen.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2024/270-valtioneuvoston-asetus-mekaanisesti-kierratetyn-uusiomuoviraaka-aineen.md",
+  "sha256": "e757ec94ad6e93ef818e1f090c0e30260c48246ae4ac6195eb0406361a556df3",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/asetukset/2025/1174-valtioneuvoston-asetus-teollisuuden-bioperaisen-hiilidioksidin-talteenoton.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/asetukset/2025/1174-valtioneuvoston-asetus-teollisuuden-bioperaisen-hiilidioksidin-talteenoton.md",
+  "sha256": "4e6a2f3a1f816bab65adf4ef545af771707e1b27e6860a884df6c00fdcc14885",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1929/234-avioliittolaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1929/234-avioliittolaki.md",
+  "sha256": "642881d99b2d90c42ae972d0e9919c944be88d359d6fc47170d524a430e553fa",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+  "sha256": "2f87c80c891320bae59990d00313a934aa5a5472c38f4b036a0b50cb6b66b57c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1989/503-yhdistyslaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1989/503-yhdistyslaki.md",
+  "sha256": "453fe33c3f704fa87c519a7636aa1e68edbb94d79948b47fdb36d71c55dccc42",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1991/827-laki-arvo-osuustileista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1991/827-laki-arvo-osuustileista.md",
+  "sha256": "753d1f780d90c673f8be1284fd1fc8d716d71c47b53547b7911f1a70c2cd785c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1992/1353-laki-panttilainauslaitoksista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1992/1353-laki-panttilainauslaitoksista.md",
+  "sha256": "7b81eef5bb0a57274186d225e042fadd81113def8b4b2e64c1f79bde1d4731e9",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+  "sha256": "0cfe201665eb5da61b02c080809b6baa06facc7b8c33764e14065763e4306a56",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1993/1190-aravarajoituslaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1993/1190-aravarajoituslaki.md",
+  "sha256": "891fc6208c4416dd5c44ec44e98de314327a2fb32d30860dc825b9326f6f1c53",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1993/998-laki-nuorista-tyontekijoista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1993/998-laki-nuorista-tyontekijoista.md",
+  "sha256": "88c0b8531d6fa831d3a2eab5b45ca0645fce5cbd4c59786e61eee709de0a3a3e",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+  "sha256": "90344916576115b0430c14949afbf7bea22c20ee2baee67ad37231194210317b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1994/201-kotikuntalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1994/201-kotikuntalaki.md",
+  "sha256": "2bd4da172ebdfdd4cb3823b3ba1ab9f6608204845443b9f54ac82765a59614e2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1995/109-laki-konkurssipesien-hallinnon-valvonnasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1995/109-laki-konkurssipesien-hallinnon-valvonnasta.md",
+  "sha256": "94ee388091cd324446200101c0bdd461bb6c71c659ed037fdf152abbb69b1897",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+  "sha256": "723f413254acbbda4acb56f3f58f54d9bde895d3e0df0b1c5e259c705c2a388b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1996/1093-metsalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1996/1093-metsalaki.md",
+  "sha256": "d8b61bace8b91c616ffb2e025626be2fa2b722f3f9d013d759486f840e274878",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1996/1118-ennakkoperintalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1996/1118-ennakkoperintalaki.md",
+  "sha256": "ab7fbd11c334c184a98252d614ea9a2525ae611c805e8df871976fcb8a7d8f9f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1996/487-laki-kuntien-takauskeskuksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1996/487-laki-kuntien-takauskeskuksesta.md",
+  "sha256": "0efa0f4b719c788a51f3a5b8f53ebdfddd1e57d0d12667bf852f365618ede016",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1998/898-laki-lahestymiskiellosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1998/898-laki-lahestymiskiellosta.md",
+  "sha256": "d84fbe78fb8fcc3135c6589526ff6abe608a8c06091bf1c076eeccbe48f39f33",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1999/1346-laki-verotustietojen-julkisuudesta-ja-salassapidosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1999/1346-laki-verotustietojen-julkisuudesta-ja-salassapidosta.md",
+  "sha256": "3cccc012a8f515c4648e992b057050188f670a81f01792c101877cc889f62c26",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1999/361-laki-takauksesta-ja-vierasvelkapanttauksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1999/361-laki-takauksesta-ja-vierasvelkapanttauksesta.md",
+  "sha256": "d3e13643901f32d2f48e7c57180e04ad45b4d7fe8a6c0e4bd773d7dd59b23f86",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/1999/621-laki-viranomaisten-toiminnan-julkisuudesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/1999/621-laki-viranomaisten-toiminnan-julkisuudesta.md",
+  "sha256": "63ba2666e5d57038ade8251ac8c80793b81bbe06eb4848aef298934c31319ec2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2000/755-aluevalvontalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2000/755-aluevalvontalaki.md",
+  "sha256": "17bb3cab28bad6c1cab7649eedf47b67d17a167436f9fba9c516ae5b4b3683dd",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2003/1197-laki-eduskunnan-virkamiehista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2003/1197-laki-eduskunnan-virkamiehista.md",
+  "sha256": "cc3324c862845a38d194b19ac2bb4f2930b3f4818492fddf61c9f6dafb11dccd",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2003/359-kansalaisuuslaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2003/359-kansalaisuuslaki.md",
+  "sha256": "c1e585b13f2481e870f144c52a57ef5f94f0891d67ac4dc35be0eebeb6330c86",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2003/434-hallintolaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2003/434-hallintolaki.md",
+  "sha256": "a419c5071d8e0f4164ac22f0b78a271395df1bd9b8370aa016f60b36a0864949",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2004/1287-laki-siviilihenkiloiden-osallistumisesta-kriisinhallintaan.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2004/1287-laki-siviilihenkiloiden-osallistumisesta-kriisinhallintaan.md",
+  "sha256": "df7bd231a70454a34d559cbccd82ce6baa0ad1100ed34f92cc93057693cc82e0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2005/1142-laki-varojen-arvostamisesta-verotuksessa.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2005/1142-laki-varojen-arvostamisesta-verotuksessa.md",
+  "sha256": "934c975c82b4e8507e5dd1975c1d350cb7ddf03c62a55755cb816679c57a1f68",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2005/162-vuosilomalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2005/162-vuosilomalaki.md",
+  "sha256": "096be0eece4a361abcd5d8e5e8cda58ea33cd9fbe4832fdb05e7a10540d88a48",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2006/1237-laki-hedelmoityshoidoista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2006/1237-laki-hedelmoityshoidoista.md",
+  "sha256": "67954fd628b4a994db4bb8bfc1206b6af27307afd95f59591b96d8ddbba5e78f",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2006/1273-laki-yrittajan-elakelain-voimaanpanosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2006/1273-laki-yrittajan-elakelain-voimaanpanosta.md",
+  "sha256": "8cb5a037bff2f602ba6e15c2e35dfc8dcbf64f135400c914b993fe5b965ddb36",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2006/1299-laki-sosiaaliturva-asioiden-muutoksenhakulautakunnasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2006/1299-laki-sosiaaliturva-asioiden-muutoksenhakulautakunnasta.md",
+  "sha256": "191c8d29ee8075ee9fec748c817e0f77c07e3a4619af3519afb6a8b5520ca05d",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2007/1463-laki-helsingin-eurooppalaisesta-koulusta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2007/1463-laki-helsingin-eurooppalaisesta-koulusta.md",
+  "sha256": "5e933dc32b65bf47c4c6ae55877823a98d90897b7625169f50233060e7622ed0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2007/1476-laki-maatalouden-rakennetuista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2007/1476-laki-maatalouden-rakennetuista.md",
+  "sha256": "ed8c506eda8d83b51ea0fed76d4ae801d26bc6cdc0bfd40628c932854e893511",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2007/381-laki-oikeudenkaynnin-julkisuudesta-hallintotuomioistuimissa.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2007/381-laki-oikeudenkaynnin-julkisuudesta-hallintotuomioistuimissa.md",
+  "sha256": "cbff5a495f71af53ae98b3a62ab927c2007799db286fcc2d749ef5b295ad0bf6",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2007/61-laki-sahkoisesta-laakemaarayksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2007/61-laki-sahkoisesta-laakemaarayksesta.md",
+  "sha256": "6ff67f426ce59c400fba78ea4da63e45c857c2c187155f73461ae5431d1bf807",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2008/668-laki-terveyden-ja-hyvinvoinnin-laitoksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2008/668-laki-terveyden-ja-hyvinvoinnin-laitoksesta.md",
+  "sha256": "8874b1f86214b2280f3f70654746385d59550bb946835b5dca66d61d69c956cd",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2009/1600-laki-asunto-osakeyhtiolain-voimaanpanosta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2009/1600-laki-asunto-osakeyhtiolain-voimaanpanosta.md",
+  "sha256": "6991dada1c71a7cee38c294d48bf658ad538421b052852ec861c538209146111",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2010/599-laki-talletuspankkien-yhteenliittymasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2010/599-laki-talletuspankkien-yhteenliittymasta.md",
+  "sha256": "2309e0d3031de2ffdd2de983fb0607d3e0b617522304de272dda6e88517427c0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2011/101-laki-pienpuun-energiatuesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2011/101-laki-pienpuun-energiatuesta.md",
+  "sha256": "5704808bc7aea45d31247508df447a2f5d96fd5bd17dfbabaa159cbcd8b12a49",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2011/1170-laki-valvontatoimenpiteita-ja-vaihtoehtoisia-seuraamuksia-euroopan-unionissa.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2011/1170-laki-valvontatoimenpiteita-ja-vaihtoehtoisia-seuraamuksia-euroopan-unionissa.md",
+  "sha256": "5c324a8e9c2069dfc4a4c4c153c1c6526eb964e0290172167f629899def69b33",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2011/805-esitutkintalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2011/805-esitutkintalaki.md",
+  "sha256": "3b37d9d518b46df68bc4b0b93fb33ff713f1b922b47349037b02f0636f2c3e67",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2012/998-laki-kaupallisen-kalastuksen-vakuutustuesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2012/998-laki-kaupallisen-kalastuksen-vakuutustuesta.md",
+  "sha256": "4ba1e732e42191434d4523bb3e5bf1e80b298a5a4e1a9890c018edd76c0d1b05",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2013/1164-laki-poliisiammattikorkeakoulusta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2013/1164-laki-poliisiammattikorkeakoulusta.md",
+  "sha256": "ed89bcaaee0cd2acafc765d1706492a6ced980a2a6af128922c41dde14093e5a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2013/393-laki-eraiden-polttoaineiden-kestavyyskriteereista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2013/393-laki-eraiden-polttoaineiden-kestavyyskriteereista.md",
+  "sha256": "63776a913e9cab3f5e80140f7df354ba57c20c090e8632e544beb4c019ca6ee2",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2013/414-laki-puutavaran-mittauksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2013/414-laki-puutavaran-mittauksesta.md",
+  "sha256": "3006272018630796e74f029985d9e45de9a3e9f2642e4fac39912b4f3f4dcee0",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2014/1188-laki-yhteisen-kalastuspolitiikan-seuraamusjarjestelmasta-ja-valvonnasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2014/1188-laki-yhteisen-kalastuspolitiikan-seuraamusjarjestelmasta-ja-valvonnasta.md",
+  "sha256": "bf08cf2029d973e9f1c3c568166423bd4c84d8c9d0972404b978579eb93269cc",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2014/1301-sosiaalihuoltolaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2014/1301-sosiaalihuoltolaki.md",
+  "sha256": "f689873d759c9e8e3d86a72508a248a063f5604450b906838d601e3d4d291c9c",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2015/1709-laki-vieraslajeista-aiheutuvien-riskien-hallinnasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2015/1709-laki-vieraslajeista-aiheutuvien-riskien-hallinnasta.md",
+  "sha256": "57c3bad103d6deac31d9afebd79d739c4e63198e848865b6f297809cdf49bb23",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2016/1134-hissiturvallisuuslaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2016/1134-hissiturvallisuuslaki.md",
+  "sha256": "04fde79d4476e881acf0dedc869c30a4bc225744ccf17a93b97729887315c18b",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2016/1531-elaketukilaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2016/1531-elaketukilaki.md",
+  "sha256": "955b02aa0b156de5072cfc2e73691d835c781cede930bc879f100887247de804",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2018/1050-tietosuojalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2018/1050-tietosuojalaki.md",
+  "sha256": "3d0f2ed686c698f5ad29eeda9343aebaa35a061d3424e681c4a654a332644aee",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2019/571-laki-pankki-ja-maksutilien-valvontajarjestelmasta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2019/571-laki-pankki-ja-maksutilien-valvontajarjestelmasta.md",
+  "sha256": "5689291224f747cbd33db825ae0fcd1a77af638440727eae5d6a2844be00ff47",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2019/600-siemenlaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2019/600-siemenlaki.md",
+  "sha256": "cc125624ced13a2fdab8db59ff97cf6561e6f034b9116f56e5364c5d9949d039",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2019/680-laki-osakesaastotilista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2019/680-laki-osakesaastotilista.md",
+  "sha256": "a1a5c5b2bb0141517fca425152ec6ea14f1b65899eba245970311880b09a8609",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2019/872-tyoaikalaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2019/872-tyoaikalaki.md",
+  "sha256": "910a01f1f09056fb293414066ccf5e9694a39aabbd1e601cf3dfa6c55f34acef",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2020/1214-oppivelvollisuuslaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2020/1214-oppivelvollisuuslaki.md",
+  "sha256": "7416ccabd5916febb2491fb4167bcf5850fc5de05c4018d076671f9488a38551",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2021/1050-laki-energian-alkuperatakuista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2021/1050-laki-energian-alkuperatakuista.md",
+  "sha256": "2e7b511de24caae129fb0f4f287ecc047043dc33a9274f565959e82ec8186a79",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2022/285-laki-naisten-vapaaehtoisesta-asepalveluksesta.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2022/285-laki-naisten-vapaaehtoisesta-asepalveluksesta.md",
+  "sha256": "19e197478ec416dcdb8e8ca035a92852f3f42681ddc07325e1c3a170ba57fc81",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2023/675-vammaispalvelulaki.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2023/675-vammaispalvelulaki.md",
+  "sha256": "827263f768a82df333e94afac7be84d993edf19206f41b7fbaefeaf16720f23a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2024/402-laki-kryptovarapalvelun-tarjoajista-ja-kryptovaramarkkinoista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2024/402-laki-kryptovarapalvelun-tarjoajista-ja-kryptovaramarkkinoista.md",
+  "sha256": "8ead78fb9117790ce1e59122f7ba96bd0f64b30f79952aa719eb9d961953b697",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2025/161-laki-luotonostajista-ja-luotonhallinnoijista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2025/161-laki-luotonostajista-ja-luotonhallinnoijista.md",
+  "sha256": "9eaae036247a65527866b9a1feabdb1e8580dc10136003165ad101f73e5b483a",
+  "license": "CC-BY-4.0"
+ },
+ {
+  "local": "docs/lait/2026/810-laki-eraista-rajat-ylittavan-sahkoisen-asioinnin-mahdollistavista-palveluista.md",
+  "url": "https://raw.githubusercontent.com/LawCodex/fi/d0f021cf248aa866acfa84982a5b36a05df089c3/fi/lait/2026/810-laki-eraista-rajat-ylittavan-sahkoisen-asioinnin-mahdollistavista-palveluista.md",
+  "sha256": "631dabcb654f05c2317191b9f47c8413daac442aa1e65a6501de63bef2a3da08",
+  "license": "CC-BY-4.0"
+ }
+]

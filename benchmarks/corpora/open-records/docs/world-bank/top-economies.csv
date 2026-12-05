@@ -1,0 +1,261 @@
+country,year,gdp_trillion
+United States,2000,10.251
+United States,2001,10.5819
+United States,2002,10.9291
+United States,2003,11.4565
+United States,2004,12.2172
+United States,2005,13.0392
+United States,2006,13.8156
+United States,2007,14.4742
+United States,2008,14.7699
+United States,2009,14.4781
+United States,2010,15.049
+United States,2011,15.5997
+United States,2012,16.254
+United States,2013,16.8807
+United States,2014,17.6081
+United States,2015,18.295
+United States,2016,18.8049
+United States,2017,19.6121
+United States,2018,20.6565
+United States,2019,21.54
+United States,2020,21.3753
+United States,2021,23.7256
+United States,2022,26.0546
+United States,2023,27.8115
+United States,2024,29.298
+United States,2025,30.7697
+China,2000,1.2238
+China,2001,1.355
+China,2002,1.4898
+China,2003,1.6839
+China,2004,1.9842
+China,2005,2.3176
+China,2006,2.7915
+China,2007,3.6041
+China,2008,4.6673
+China,2009,5.1896
+China,2010,6.1926
+China,2011,7.6718
+China,2012,8.6737
+China,2013,9.7431
+China,2014,10.6745
+China,2015,11.2808
+China,2016,11.456
+China,2017,12.5376
+China,2018,14.1478
+China,2019,14.5602
+China,2020,14.9964
+China,2021,18.2017
+China,2022,18.3168
+China,2023,18.2704
+China,2024,18.7297
+China,2025,19.498
+Germany,2000,1.967
+Germany,2001,1.9664
+Germany,2002,2.1024
+Germany,2003,2.5347
+Germany,2004,2.8523
+Germany,2005,2.8934
+Germany,2006,3.0463
+Germany,2007,3.4841
+Germany,2008,3.8082
+Germany,2009,3.4785
+Germany,2010,3.4671
+Germany,2011,3.8236
+Germany,2012,3.5965
+Germany,2013,3.807
+Germany,2014,3.9649
+Germany,2015,3.4251
+Germany,2016,3.5368
+Germany,2017,3.7654
+Germany,2018,4.0554
+Germany,2019,3.9599
+Germany,2020,3.9414
+Germany,2021,4.3553
+Germany,2022,4.201
+Germany,2023,4.5622
+Germany,2024,4.6856
+Germany,2025,5.0509
+Japan,2000,5.0424
+Japan,2001,4.4388
+Japan,2002,4.2459
+Japan,2003,4.5734
+Japan,2004,4.9415
+Japan,2005,4.8756
+Japan,2006,4.6481
+Japan,2007,4.6247
+Japan,2008,5.1602
+Japan,2009,5.3368
+Japan,2010,5.8116
+Japan,2011,6.2794
+Japan,2012,6.3338
+Japan,2013,5.2723
+Japan,2014,4.9858
+Japan,2015,4.5344
+Japan,2016,5.1104
+Japan,2017,5.0382
+Japan,2018,5.1543
+Japan,2019,5.2458
+Japan,2020,5.1892
+Japan,2021,5.2259
+Japan,2022,4.448
+Japan,2023,4.3849
+Japan,2024,4.19
+Japan,2025,4.4352
+United Kingdom,2000,1.6716
+United Kingdom,2001,1.6562
+United Kingdom,2002,1.7905
+United Kingdom,2003,2.0612
+United Kingdom,2004,2.4298
+United Kingdom,2005,2.5514
+United Kingdom,2006,2.7196
+United Kingdom,2007,3.1047
+United Kingdom,2008,2.9453
+United Kingdom,2009,2.4294
+United Kingdom,2010,2.4967
+United Kingdom,2011,2.6756
+United Kingdom,2012,2.7197
+United Kingdom,2013,2.7969
+United Kingdom,2014,3.0854
+United Kingdom,2015,2.9456
+United Kingdom,2016,2.7068
+United Kingdom,2017,2.6991
+United Kingdom,2018,2.897
+United Kingdom,2019,2.8757
+United Kingdom,2020,2.724
+United Kingdom,2021,3.1946
+United Kingdom,2022,3.1812
+United Kingdom,2023,3.4208
+United Kingdom,2024,3.6955
+United Kingdom,2025,4.0026
+India,2000,0.4684
+India,2001,0.4854
+India,2002,0.5149
+India,2003,0.6077
+India,2004,0.7092
+India,2005,0.8204
+India,2006,0.9403
+India,2007,1.2167
+India,2008,1.1989
+India,2009,1.3419
+India,2010,1.6756
+India,2011,1.8231
+India,2012,1.8276
+India,2013,1.8567
+India,2014,2.0391
+India,2015,2.1036
+India,2016,2.2948
+India,2017,2.6515
+India,2018,2.7029
+India,2019,2.8356
+India,2020,2.6749
+India,2021,3.1673
+India,2022,3.2499
+India,2023,3.5009
+India,2024,3.7608
+India,2025,3.9561
+France,2000,1.361
+France,2001,1.3704
+France,2002,1.4924
+France,2003,1.8351
+France,2004,2.1098
+France,2005,2.1921
+France,2006,2.3179
+France,2007,2.6558
+France,2008,2.9268
+France,2009,2.7001
+France,2010,2.6462
+France,2011,2.8704
+France,2012,2.683
+France,2013,2.8161
+France,2014,2.8612
+France,2015,2.4425
+France,2016,2.4704
+France,2017,2.5889
+France,2018,2.7816
+France,2019,2.7228
+France,2020,2.6479
+France,2021,2.9664
+France,2022,2.7948
+France,2023,3.0563
+France,2024,3.1604
+France,2025,3.3663
+Russian Federation,2000,0.2597
+Russian Federation,2001,0.3066
+Russian Federation,2002,0.3455
+Russian Federation,2003,0.4303
+Russian Federation,2004,0.591
+Russian Federation,2005,0.764
+Russian Federation,2006,0.9899
+Russian Federation,2007,1.2997
+Russian Federation,2008,1.6608
+Russian Federation,2009,1.2226
+Russian Federation,2010,1.5249
+Russian Federation,2011,2.0459
+Russian Federation,2012,2.2083
+Russian Federation,2013,2.2925
+Russian Federation,2014,2.0592
+Russian Federation,2015,1.3635
+Russian Federation,2016,1.2768
+Russian Federation,2017,1.5742
+Russian Federation,2018,1.6573
+Russian Federation,2019,1.6931
+Russian Federation,2020,1.4931
+Russian Federation,2021,1.8292
+Russian Federation,2022,2.2925
+Russian Federation,2023,2.0463
+Russian Federation,2024,2.1865
+Russian Federation,2025,2.5613
+Italy,2000,1.1497
+Italy,2001,1.172
+Italy,2002,1.2817
+Italy,2003,1.5829
+Italy,2004,1.8128
+Italy,2005,1.865
+Italy,2006,1.9586
+Italy,2007,2.2225
+Italy,2008,2.4175
+Italy,2009,2.2095
+Italy,2010,2.1449
+Italy,2011,2.307
+Italy,2012,2.0979
+Italy,2013,2.1532
+Italy,2014,2.1733
+Italy,2015,1.8454
+Italy,2016,1.8871
+Italy,2017,1.9707
+Italy,2018,2.0994
+Italy,2019,2.0196
+Italy,2020,1.9075
+Italy,2021,2.1792
+Italy,2022,2.1041
+Italy,2023,2.3169
+Italy,2024,2.3834
+Italy,2025,2.5516
+Canada,2000,0.7448
+Canada,2001,0.739
+Canada,2002,0.7607
+Canada,2003,0.8955
+Canada,2004,1.0267
+Canada,2005,1.1731
+Canada,2006,1.3193
+Canada,2007,1.4688
+Canada,2008,1.553
+Canada,2009,1.3746
+Canada,2010,1.6173
+Canada,2011,1.7933
+Canada,2012,1.8284
+Canada,2013,1.8466
+Canada,2014,1.8058
+Canada,2015,1.5565
+Canada,2016,1.528
+Canada,2017,1.6493
+Canada,2018,1.7253
+Canada,2019,1.7437
+Canada,2020,1.6557
+Canada,2021,2.0224
+Canada,2022,2.2006
+Canada,2023,2.1966
+Canada,2024,2.2701
+Canada,2025,2.3199
