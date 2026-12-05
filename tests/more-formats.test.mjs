@@ -248,3 +248,121 @@ test('EPUB passages read back by reference, report skipped chapters and a corrup
   assert.match(payload.note, /failed broken\.epub/);
   await assert.rejects(project.sync({ verify: true, strict: true, paths: ['handbook.epub'] }), /unextracted handbook\.epub/);
 });
+
+const crlf = text => text.replace(/\n/g, '\r\n');
+const mimeMessage = crlf(`Return-Path: <alice@example.com>
+From: =?UTF-8?Q?Al=C3=ADce_Example?= <alice@example.com>
+To: Bob <bob@example.com>,
+ Carol <carol@example.com>
+Cc: =?ISO-8859-1?B?Suly9G1l?= <jerome@example.com>
+Date: Tue, 01 Dec 2026 09:30:00 +0200
+Subject: =?UTF-8?B?QXBwcm92YWwgbGltaXQg4oKs?=
+ =?UTF-8?Q?_for_Q1?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+This is a multi-part message.
+--outer
+Content-Type: multipart/alternative; boundary="alt"
+
+--alt
+Content-Type: text/plain; charset="iso-8859-1"
+Content-Transfer-Encoding: quoted-printable
+
+The approval limit is 8400 EUR. Caf=E9 receipts need a MAILBODYMARKER manager.
+This line is soft=
+ wrapped.
+--alt
+Content-Type: text/html; charset=utf-8
+
+<p>HTML_ALTERNATIVE_ONLY</p>
+--alt--
+--outer
+Content-Type: application/pdf; name="report.pdf"
+Content-Disposition: attachment; filename*=UTF-8''%E2%82%AC%20rates.pdf; filename="rates.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoK
+--outer
+Content-Type: image/png
+Content-ID: <logo@example.com>
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgo=
+--outer
+Content-Type: text/plain; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+
+Attached note text.
+--outer
+Content-Type: message/rfc822
+
+From: Dave <dave@example.com>
+Subject: Original request
+Date: Mon, 30 Nov 2026 08:00:00 +0200
+
+Please approve my FORWARDEDMARKER request.
+--outer--
+`);
+
+test('email headers, decoded text bodies, forwarded messages and listed attachments', async () => {
+  const result = await convert('limit.eml', Buffer.from(mimeMessage, 'latin1'));
+  assert.equal(result.chunks.length, 1);
+  assert.equal(result.chunks[0].location, 'extracted-lines:1-22');
+  assert.equal(result.chunks[0].heading, 'Approval limit € for Q1');
+  assert.equal(result.chunks[0].text, [
+    'From: Alíce Example <alice@example.com>', 'To: Bob <bob@example.com>, Carol <carol@example.com>', 'Cc: Jérôme <jerome@example.com>',
+    'Date: Tue, 01 Dec 2026 09:30:00 +0200', 'Subject: Approval limit € for Q1', '',
+    'The approval limit is 8400 EUR. Café receipts need a MAILBODYMARKER manager.', 'This line is soft wrapped.', '',
+    '---------- Attachment notes.txt (text/plain) ----------', 'Attached note text.', '',
+    'Attachments:', '- € rates.pdf (application/pdf, 48 B)', '- logo@example.com (image/png, 8 B, inline)', '',
+    '---------- Attached message ----------', 'From: Dave <dave@example.com>', 'Date: Mon, 30 Nov 2026 08:00:00 +0200', 'Subject: Original request', '',
+    'Please approve my FORWARDEDMARKER request.'].join('\n'));
+  assert.deepEqual(result.warnings.slice(1), ['Email: 1 attachment not extracted; open the original for its content.', 'Email: 1 inline image not extracted.']);
+  assert.equal(result.unextracted, true);
+  const htmlOnly = await convert('news.eml', Buffer.from('From: a@example.com\nSubject: News\nContent-Type: text/html; charset=utf-8\nContent-Transfer-Encoding: base64\n\n' +
+    Buffer.from('<html><head><title>Ignored</title></head><body><h1>Release</h1><p>Version 2 ships <b>today</b>.</p></body></html>').toString('base64')));
+  assert.equal(htmlOnly.chunks[0].text, 'From: a@example.com\nSubject: News\n\n# Release\n\nVersion 2 ships **today**.');
+  assert.ok(htmlOnly.warnings.includes('Email: HTML bodies are indexed as converted text.'));
+  assert.equal(htmlOnly.unextracted, undefined);
+});
+
+test('email decoding problems and truncated MIME bodies are reported, unreadable messages fail', async () => {
+  const damaged = await convert('damaged.eml', Buffer.from(crlf('From: a@example.com\nSubject: Damaged\nContent-Type: multipart/mixed; boundary=b\n\n--b\nContent-Type: text/plain; charset=x-made-up\n\nFirst part.\n--b\nContent-Type: text/plain; charset=utf-8\n\nBad byte \xff here.\n'), 'latin1'));
+  assert.match(damaged.chunks[0].text, /First part\.\n\nBad byte ÿ here\./);
+  for (const note of ['unknown charset x-made-up decoded as UTF-8', 'text invalid in utf-8 decoded as Windows-1252', 'a multipart body ends without its closing boundary; the message may be truncated']) {
+    assert.ok(damaged.warnings.includes(`Email: ${note}.`), note);
+  }
+  const encrypted = await convert('secret.eml', Buffer.from('From: a@example.com\nSubject: Secret\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data; name=smime.p7m\nContent-Transfer-Encoding: base64\n\nMIAGCSqGSIb3DQEHA6CAMIACAQAx\n'));
+  assert.ok(encrypted.warnings.includes('Email: the message body is encrypted or S/MIME-wrapped and was not indexed.'));
+  assert.equal(encrypted.unextracted, true);
+  await assert.rejects(convert('plain.eml', Buffer.from('Just some text\nwithout any headers\n')), /^Error: Invalid email/);
+});
+
+test('mbox messages are cited by number, undo From escapes and report unreadable entries', async () => {
+  const box = 'From alice@example.com Tue Dec  1 09:30:00 2026\nFrom: Alice <alice@example.com>\nSubject: First\n\nHello one.\n>From the archive.\n\n' +
+    'From bob@example.com Tue Dec  1 10:00:00 2026\nFrom: Bob <bob@example.com>\nSubject: Second\n\nMBOXMARKER two.\n\nFrom x Tue Dec  1 10:00:00 2026\nnot a header line\n';
+  const result = await convert('archive.mbox', Buffer.from(box));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading, c.text]), [
+    ['message:1:extracted-lines:1-5', 'First', 'From: Alice <alice@example.com>\nSubject: First\n\nHello one.\nFrom the archive.'],
+    ['message:2:extracted-lines:1-4', 'Second', 'From: Bob <bob@example.com>\nSubject: Second\n\nMBOXMARKER two.']]);
+  assert.ok(result.warnings.includes('mbox: message 3 had no readable headers; not indexed.'));
+  assert.equal(result.unextracted, true);
+  await assert.rejects(convert('bad.mbox', Buffer.from('Subject: no separator\n\nx')), /^Error: Invalid mbox/);
+});
+
+test('email and mbox passages read back by reference and an unreadable message fails alone', async t => {
+  const { project } = await folder(t, { 'limit.eml': Buffer.from(mimeMessage, 'latin1'), 'archive.mbox': 'From a Tue Dec  1 09:30:00 2026\nFrom: Bob <bob@example.com>\nSubject: Second\n\nMBOXMARKER two.\n', 'plain.eml': 'no headers here\n' });
+  for (const [term, source, ref] of [['MAILBODYMARKER', 'limit.eml', 'limit.eml:extracted-lines:1-22'], ['FORWARDEDMARKER', 'limit.eml', 'limit.eml:extracted-lines:1-22'],
+    ['MBOXMARKER', 'archive.mbox', 'archive.mbox:message:1:extracted-lines:1-4']]) {
+    const { payload } = await project.search([term]);
+    const item = payload.results.find(result => result.source === source);
+    assert.equal(reference(item), ref);
+    const read = await project.read(ref);
+    assert.ok(read.text.includes(term), term);
+    assert.equal(read.location, ref.slice(source.length + 1));
+  }
+  assert.match((await project.read('limit.eml')).warning, /1 attachment not extracted/);
+  assert.match((await project.search(['MBOXMARKER'])).payload.note, /Incomplete coverage: unextracted limit\.eml \(\+1 other sources\)/);
+  await assert.rejects(project.read('plain.eml'), /failed: Invalid email/);
+});
