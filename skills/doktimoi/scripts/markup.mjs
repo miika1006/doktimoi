@@ -11,13 +11,14 @@ const LIMIT = 2400;
  * @param {string} source the source path
  * @param {Array<{ start: number, end: number, depth?: number, title?: string }>} blocks ascending,
  *   1-based inclusive line ranges; a block with `depth` is a section title (1 = top level)
- * @param {{ location?: string, heading?: string | ((blocks: object[]) => string), split?: boolean }} [options]
+ * @param {{ location?: string, heading?: string | ((blocks: object[]) => string), split?: boolean, titles?: string[] }} [options]
  *   `heading` replaces the title path (a function receives the chunk's blocks); `split` cuts blocks
- *   longer than the limit between lines, for text without paragraph breaks such as quoted mail
+ *   longer than the limit between lines, for text without paragraph breaks such as quoted mail;
+ *   `titles` is the open title path, updated in place, for text that continues a section
  * @example chunkBlocks('Title\n=====\n\nText', 'a.rst', [{ start: 1, end: 2, depth: 1, title: 'Title' }, { start: 4, end: 4 }])
  *   // [{ source: 'a.rst', location: 'lines:1-4', heading: 'Title', text: 'Title\n=====\n\nText' }]
  */
-export function chunkBlocks(text, source, blocks, { location = 'lines', heading, split = false } = {}) {
+export function chunkBlocks(text, source, blocks, { location = 'lines', heading, split = false, titles = [] } = {}) {
   const starts = [0];
   for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) starts.push(i + 1);
   const from = line => starts[line - 1];
@@ -35,7 +36,7 @@ export function chunkBlocks(text, source, blocks, { location = 'lines', heading,
     }
     pieces.push({ start, end: block.end });
   }
-  const chunks = [], titles = [];
+  const chunks = [];
   let pending = [], length = 0;
   function flush() {
     if (!pending.length) return;

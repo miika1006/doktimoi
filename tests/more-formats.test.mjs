@@ -152,3 +152,54 @@ test('markup sources read back exact lines, report includes and fail alone when 
   }
   await assert.rejects(project.read('broken.tex'), /failed/);
 });
+
+const notebookFixture = () => ({ nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { language: 'python' } }, cells: [
+  { cell_type: 'markdown', metadata: {}, source: ['# Spending analysis\n', '\n', 'Data from the 2026 ledger.'] },
+  { cell_type: 'code', metadata: {}, execution_count: 1, source: ['import pandas as pd\n', 'APPROVAL_CAP = 8400  # NOTEBOOK_CODE_MARKER'], outputs: [
+    { output_type: 'stream', name: 'stdout', text: ['loaded 3 rows\n'] },
+    { output_type: 'execute_result', execution_count: 1, metadata: {}, data: { 'text/plain': ['   team  total\n', '0  ops   8100'], 'text/html': '<table><tr><td>ops</td></tr></table>' } },
+    { output_type: 'display_data', metadata: {}, data: { 'image/png': 'iVBORw0KGgo=', 'text/plain': '<Figure size 640x480 with 1 Axes>' } },
+    { output_type: 'error', ename: 'ValueError', evalue: 'negative total', traceback: ['\u001b[0;31mValueError\u001b[0m: negative total'] },
+  ] },
+  { cell_type: 'markdown', metadata: {}, source: '## Findings\n\nNo team exceeded the cap.' },
+  { cell_type: 'code', metadata: {}, execution_count: 2, source: 'show_summary()', outputs: [
+    { output_type: 'display_data', metadata: {}, data: { 'text/html': '<p><b>NOTEBOOKHTMLMARKER</b> summary</p>', 'text/plain': '<IPython.core.display.HTML object>' } },
+  ] },
+] });
+
+test('Jupyter notebooks chunk cells in order with headings, text outputs and notes for images', async () => {
+  const result = await convert('analysis.ipynb', Buffer.from(JSON.stringify(notebookFixture())));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [
+    ['cell:1:lines:1-3', 'Spending analysis'],
+    ['cell:2:lines:1-2', 'Spending analysis'],
+    ['cell:2:output-lines:1-6', 'Spending analysis'],
+    ['cell:3:lines:1-3', 'Spending analysis > Findings'],
+    ['cell:4:lines:1-1', 'Spending analysis > Findings'],
+    ['cell:4:output-lines:1-1', 'Spending analysis > Findings'],
+  ]);
+  assert.equal(result.chunks[1].text, 'import pandas as pd\nAPPROVAL_CAP = 8400  # NOTEBOOK_CODE_MARKER');
+  assert.equal(result.chunks[2].text, 'loaded 3 rows\n\n   team  total\n0  ops   8100\n[image/png output not indexed; open the notebook to inspect it]\nValueError: negative total');
+  assert.equal(result.chunks[5].text, '**NOTEBOOKHTMLMARKER** summary');
+  assert.ok(result.warnings.includes('Jupyter: 1 image or binary output not indexed (cell 2); inspect the notebook for charts and figures.'));
+  const legacy = { nbformat: 3, worksheets: [{ cells: [{ cell_type: 'heading', level: 2, source: 'Old results' }, { cell_type: 'code', input: 'total = 8100', outputs: [{ output_type: 'pyout', text: ['8100'] }] }] }] };
+  assert.deepEqual((await convert('legacy.ipynb', Buffer.from(JSON.stringify(legacy)))).chunks.map(c => [c.location, c.heading, c.text]), [
+    ['cell:1:lines:1-1', 'Old results', 'Old results'], ['cell:2:lines:1-1', 'Old results', 'total = 8100'], ['cell:2:output-lines:1-1', 'Old results', '8100']]);
+  await assert.rejects(convert('broken.ipynb', Buffer.from('{"cells": [')), /^Error: Invalid notebook/);
+  await assert.rejects(convert('empty.ipynb', Buffer.from('{"metadata": {}}')), /Invalid notebook: no cells/);
+});
+
+test('notebook cells read back by reference and a corrupt notebook fails alone', async t => {
+  const { project } = await folder(t, { 'analysis.ipynb': JSON.stringify(notebookFixture(), null, 1), 'broken.ipynb': '{"cells": [', 'note.md': '# Note\n\nNOTE_MARKER\n' });
+  const { payload } = await project.search(['NOTEBOOK_CODE_MARKER']);
+  const item = payload.results.find(result => result.source === 'analysis.ipynb');
+  assert.equal(item.location, 'cell:2:lines:1-2');
+  assert.equal(reference(item), 'analysis.ipynb:cell:2:lines:1-2');
+  const read = await project.read(reference(item));
+  assert.equal(read.text, 'import pandas as pd\nAPPROVAL_CAP = 8400  # NOTEBOOK_CODE_MARKER');
+  assert.match(read.warning, /image or binary output not indexed/);
+  assert.match((await project.read('analysis.ipynb:cell:4:output-lines:1-1')).text, /NOTEBOOKHTMLMARKER/);
+  const other = await project.search(['NOTE_MARKER']);
+  assert.ok(other.payload.results.some(result => result.source === 'note.md'));
+  assert.match(other.payload.note, /failed broken\.ipynb/);
+  await assert.rejects(project.read('broken.ipynb'), /failed: Invalid notebook/);
+});

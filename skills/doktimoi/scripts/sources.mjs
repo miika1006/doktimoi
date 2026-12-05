@@ -14,7 +14,7 @@ const markdownVariants = {
   '.rmd': 'R Markdown: indexed as Markdown source; code chunks are not run, so their output is absent.',
 };
 const textFormats = new Set(['.md', '.markdown', '.txt', '.text', ...Object.keys(markdownVariants)]);
-export const supported = new Set([...textFormats, ...markupFormats.keys(), '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm', '.ipynb']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -24,7 +24,7 @@ export function documentError(source, error) {
   if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
       ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
   if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+  return /^(?:Invalid (?:notebook|structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
 }
 
 export async function safePath(root, relative) {
@@ -94,9 +94,9 @@ export async function inventory(root) {
 
 // Keep Markdown blocks and individual list items intact; large lists split only between items. A
 // heading directly followed by another heading stays with it, so no chunk is a bare heading.
-export function chunkMarkdown(text, source, locationKind = 'lines') {
+// `headings` is the open heading path, updated in place, so notebook cells continue their section.
+export function chunkMarkdown(text, source, locationKind = 'lines', headings = []) {
   const chunks = [];
-  const headings = [];
   let pending = [];
   let length = 0;
   function flush() {
@@ -170,6 +170,7 @@ async function convertFile(source, buffer, extraction) {
     const result = (await import('./html.mjs')).html(buffer);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };
   }
+  if (extension === '.ipynb') return (await import('./notebook.mjs')).notebook(source, buffer);
   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
   if (extension === '.drawio' || source.toLowerCase().endsWith('.drawio.xml')) return (await import('./drawio.mjs')).drawio(source, buffer);
