@@ -1,0 +1,788 @@
+[
+  {
+    "local": "docs/doc/articles/go_command.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/go_command.html",
+    "sha256": "af1f86126664691478876909788b332cf34b78ecc145fd589b76c383e3dd0b35",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/articles/index.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/index.html",
+    "sha256": "34590ac43dd787f25d2f605072aa684c342fcbe0c6d4ef72522f071710e8275b",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/articles/race_detector.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/race_detector.html",
+    "sha256": "8f5ff5a04485cc62766b42db0d4b9dce1c5475e71929134bb9e7c2743a7b1c53",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/articles/wiki/edit.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/wiki/edit.html",
+    "sha256": "223522ae44df2b55b86f235d18a32f06f3c5314b71f7f0911f148a75804daca8",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/articles/wiki/index.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/wiki/index.html",
+    "sha256": "9912534a3137513fb3ec966ebd9f646a5d7e515b0a76de88307ac77247a6e749",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/articles/wiki/view.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/articles/wiki/view.html",
+    "sha256": "318df5475958fceee0fe1385ac7d035819e6a9258bc14192f6e45e3df061d4d4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/build-cover.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/build-cover.md",
+    "sha256": "7923d284dd6d95b42f3de8977fad7d5f70dfc4bfcc921cf72975cc5cc8a65fde",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/cmd.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/cmd.html",
+    "sha256": "be1149342ca7039071975ce2e7aef49f61426f6e0f6235c1db12e324b0b83fa4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/code.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/code.html",
+    "sha256": "2c0ef735c9c709ee6c10b6b49d10f094c6a8aa326a6cb5afde64f4f911fd1404",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/comment.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/comment.md",
+    "sha256": "c6785a74749946634204859ff60833db87127872990ce17e7f80ae29b8b64d38",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/conduct.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/conduct.md",
+    "sha256": "84e27ccdcf5b055eeffcaae6dc4e05b3942c86af3f7888276903f64a2252e1d5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/contrib.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/contrib.md",
+    "sha256": "30feb54e0772c688e26e4d0de705e0baed733689f70143984205235b62b17281",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/contribute.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/contribute.html",
+    "sha256": "0d36ad35675a6c0256db43154619a60b6609661061713a5930767a40db1388fd",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/copyright.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/copyright.md",
+    "sha256": "2f2054a225280557321b422b4ab4a9647b0f94571a7a56055485cc9730a5b8a0",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/cancel-operations.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/cancel-operations.md",
+    "sha256": "c71ef831003d93f55e7ffb503aadb883797e574b21d905caa42c783cf02ff683",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/change-data.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/change-data.md",
+    "sha256": "7d33ffb1904495008147b115fbace5f82640e209c492b13f406363a61837bb55",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/execute-transactions.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/execute-transactions.md",
+    "sha256": "3e8e4ee1071772b796cf0e467f4a2cc8065e866385604116a6ddd3d0b07ee59f",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/index.md",
+    "sha256": "8335626ef100c20d927f52d02c60850eca7b0e9d4c097c796484529a7f3dd3c9",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/manage-connections.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/manage-connections.md",
+    "sha256": "c0af88c4644c5118003126a32219fd786b47ae719f267d9b22cbc4954628ee0d",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/open-handle.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/open-handle.md",
+    "sha256": "544c86d9189672ad1008bed23999c977e1013042cb5d3d30a145b0efb6bcf58c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/prepared-statements.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/prepared-statements.md",
+    "sha256": "37854cb2a8e7ef640129566162422472821faadcbab8dd2a7514513d40eff004",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/querying.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/querying.md",
+    "sha256": "02e399c4e8b9895689676f976ce052da6d6efa6f6bed3c7368314a47e3314864",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/database/sql-injection.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/database/sql-injection.md",
+    "sha256": "b8dac8aa9f02e71bd0b5dda8f6e26706ff22e19c0a3149aae53946b2b10f864a",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/debugging_with_gdb.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/debugging_with_gdb.md",
+    "sha256": "2bfc125531ae4b5cc06ceeba007650497ea9757a49c8af47c878ea3abf761a38",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/devel/pre_go1.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/devel/pre_go1.html",
+    "sha256": "105c69f72a732d934da922d6e1d1d5cf14a36788f02432ece263f760ef87dc9e",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/devel/release.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/devel/release.html",
+    "sha256": "2973a1e0868a60fd5ebbcc750318404ba29b559caac717d8e41dbb3d8b073f93",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/devel/weekly.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/devel/weekly.html",
+    "sha256": "41b5752600bcde8eef7396c26437c14abaaaf397dead54bf663aa516cd127de6",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/diagnostics.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/diagnostics.html",
+    "sha256": "a1ea481194066462e3fb6701f2fe859f87ae218ea237b6fc806742b439681fe1",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/docs.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/docs.md",
+    "sha256": "7064ea56557e77c5cd000d2723559e572f5604b448300bab255d5d2f8346fa07",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/editors.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/editors.html",
+    "sha256": "0bd0d11f080515552499437fc41ee5d5cbf0ec704c87b70b178684f30baf9c61",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/effective_go.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/effective_go.html",
+    "sha256": "9c6259ceaec348deabfcef9856955070da5370f3a95cf739b4d9c06b22544e0d",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/faq.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/faq.md",
+    "sha256": "df2ca902ebe7bd8c547ec47f7d25f5f18f80062e577468ace384e9e74f690419",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/fuzz.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/fuzz.md",
+    "sha256": "fe10969431c75db464c722a0c99f746e1bb849722a242d91158091bd39ef1faa",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gc-guide.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gc-guide.html",
+    "sha256": "8ae1b5b7e53466aaa27ac5f2fc46f74e617362c02f6c419d352c4f7389558ba3",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gccgo_contribute.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gccgo_contribute.html",
+    "sha256": "8fbeb599aa2fd7862dbe51db38d20270ec6a7b678a7152e49be985a6b38a7aba",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gccgo_install.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gccgo_install.md",
+    "sha256": "55328120c8b5b67438d837ba1a49918f3b2ead1ba8197c117c96d89ce45d726a",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gdb.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gdb.html",
+    "sha256": "c4f4e2be929bba6140caa0b306bdc13d7077706636ffe92f5c81dbed30266d34",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go-get-install-deprecation.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go-get-install-deprecation.md",
+    "sha256": "ddf3c6d1791689536edbf6c89a75844dd644f65434647f49dda4a1769737b0d5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.1.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.1.md",
+    "sha256": "afa589d61f0fb6750a1df1070419a4ca9de5a2a0c78d4625b2339e88eed17a96",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.10.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.10.md",
+    "sha256": "7f8161a2e9207b5231ff6b91cc11a97283dd3fdf46f8aa569fdb806bab94b174",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.11.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.11.md",
+    "sha256": "4722922f78ff8f14ac279e3c3544a78e4fd51ae61f4229224b51a00eb04ecf37",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.12.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.12.md",
+    "sha256": "765b052c744626ddbe67797ba0879f87cfee55b635f433d0356540a0ba8b03f4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.13.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.13.md",
+    "sha256": "1ed6d119ad1aceffe1accdb2b5cfec389d5aa3815afc91f9417e711d9628d0a7",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.14.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.14.md",
+    "sha256": "dcde046ec30d542b85b860af4f3928ddf1c1e8c6abc2be54167bfd4dfced087e",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.15.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.15.md",
+    "sha256": "a164c340b1492d725e15aa4e9e953d1bd19cb783b39bedbe5a7f58c472aa96ec",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.16.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.16.md",
+    "sha256": "fc3630f00699c1b08c282176da09a7c94671d8ae868dd11629079585690ad1fa",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.17.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.17.md",
+    "sha256": "0b02ed2ebe1fcca61b40e01cb7e2fe88fb12971c5661a48dfd6cf081d87565ca",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.18.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.18.md",
+    "sha256": "63a0b61595f6a485a816bcb419e7925745c37bd317dc60d4802a0da6389fc8c1",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.19.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.19.md",
+    "sha256": "e3572f85f64378dd01602dcc8bc0eba3f7f40879f29756cb2b6ddc0024b0cae5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.2.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.2.md",
+    "sha256": "bd6a407c86aedf5bc1cef1682308b308a722f89bf6677bf6ba62419c63abdd69",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.20.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.20.md",
+    "sha256": "e3b45c6c1eab20e7fff439c6b5885bef6f109153a6d25a4fdc36e41df0fc2423",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.21.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.21.md",
+    "sha256": "b1cb63257bca96116c53a3499189b72a458ac2cab27d34d359e97a5793cc67e4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.22.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.22.md",
+    "sha256": "e968bd94b820bf7b85d97cfac0f06d5dc33ae4861c9979c73c631aa68aabcf42",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.23.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.23.md",
+    "sha256": "96fd1dad4f9e717aa7a62eee1fe51e4f618b3ab5cbf9cc36011b3d8c2a0cacf5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.24.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.24.md",
+    "sha256": "7235ff929add0f8096812c2b999b0a96fd37866cfc5510db89caf4a647992ce9",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.25.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.25.md",
+    "sha256": "26308dc639197ff2b4170d8a5cf4299b07c49e1d3f60e00176b5d84ae78ac73d",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.26.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.26.md",
+    "sha256": "800fc6bbe84ea56e40dd0c1c593caecd7127145175ac8d92f8d242e406a6d1f0",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.27.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.27.md",
+    "sha256": "9e48f0c5c38820fb09eec9cf12af38f6298c23d61e0bbe43da12de357e11f109",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.28.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.28.md",
+    "sha256": "c7e7185ab99133b40aed15f661f7551b538504913eb425ff1310b47ecbf20cab",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.3.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.3.md",
+    "sha256": "55496dc2773c6c8c75b445afcca402181806cc7b3f6c68880ec2fcf44ff22f36",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.4.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.4.md",
+    "sha256": "92ba948e129c7040e39883f41550b5b3cbd89f2d33b8715ee73f96e6d089e61c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.5.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.5.md",
+    "sha256": "4220d7f4b0372eff78914fd02f262c78c019c8957d86e7f291d402006f1256ca",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.6.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.6.md",
+    "sha256": "28e9056823f55d4b582f3fdcc5262a091cdf6d0fc7fb0f1399cd4c3898bb1193",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.7.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.7.md",
+    "sha256": "10bb082abf9ac01af68f110a9ed8bab52be0edef3b57f073d95db1ffcdfe59d3",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.8.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.8.md",
+    "sha256": "35608046aa7a694040cb9328b23f02b9db1e502a44700353c215ec5def89ae29",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.9.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.9.md",
+    "sha256": "2bb68426ec406dd0aa2060727493b094172f08ef353e415a2c57fe46354a6989",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1.md",
+    "sha256": "044430b7807999f8c062be905a67ff465b1d30c86e52d44200dad5ae92f4c503",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go1compat.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go1compat.html",
+    "sha256": "b04b42e4f5e5fbf1d1a1f86bd1b6d2d8c04f0997bfd35776e3ddb00e604f25ed",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/go_faq.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/go_faq.md",
+    "sha256": "8ebe97afefbb17765b4e7755f5a6268fcd67dbdbb4725cb44d792d5bbcea5d49",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gopath_code.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gopath_code.html",
+    "sha256": "c1607eb1754e74ab6373d460818c03b9d6d48f8ea01f84e6d25b43e4de12bc83",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/gopher/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/gopher/index.md",
+    "sha256": "c41e0e1276f48bbb6a9b1a77b651a92b56043a409e866d3d2aa8f6a53e95baed",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/help.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/help.md",
+    "sha256": "fe872317bc4d3309700a92d655cc52cf2576489dc3ed3078fcaf58722ac6c280",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/index.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/index.html",
+    "sha256": "1e1ec2ae02d56739bc7491c64cc3d1d3e269423f22566d2a822b06c35c9470e3",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/install/gccgo.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/install/gccgo.html",
+    "sha256": "844a9d0ad6c61586e79d61dcac98d0b6a40c76e10c6e74444e41373e3dc2ca4c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/install/source.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/install/source.html",
+    "sha256": "351bf756f31073cc2ccf7f1ee0eb076572dbc6090b729debce59db3b39a861b7",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/install-source.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/install-source.md",
+    "sha256": "acf0f407cec3777a799c217a66222ccbc3f2ae83f42631ed8aacf82f31899915",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/install.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/install.html",
+    "sha256": "bbebc94da105910fb6f002a31a97f859c47202417cba4a0a60d6b1093e731c5c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/jsonv2-migration.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/jsonv2-migration.md",
+    "sha256": "ea40d05dca4a5a35a63a546f6d3b47b19e3a0ecf3ffa074bf120e339e5489848",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/manage-install.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/manage-install.html",
+    "sha256": "e93352fceb2fef49f3426deb8e1ede9fbc0f328bc06e26b29982a91de89a5e21",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/developing.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/developing.md",
+    "sha256": "b536e09618906a025e579d4715c3218dd4cc32ba4b1a4554d8dd6e582a7f8ed8",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/gomod-ref.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/gomod-ref.md",
+    "sha256": "f2d3e578640d2a9522a9667b8a203e6a14d60509df1e5c04ad54ca14a6c3d8bd",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/layout.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/layout.md",
+    "sha256": "3cf064a34e84e48dc66ffdf9277fea2b2c9fdc52d0b5dd7d4de506fb8eeba4a5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/major-version.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/major-version.md",
+    "sha256": "7d052c1b96c1d537cfede56c69dc92684344172ff03ef2bc87c33d2271c5d36c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/managing-dependencies.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/managing-dependencies.md",
+    "sha256": "0d0ba363e0214a23116f0d4e6e016968a31412674970839d0caa7957e17b1ee7",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/managing-source.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/managing-source.md",
+    "sha256": "9edc5cfdd586954d36a2851147eff163cf3e71aaebf3c3499a1a3934245b6a5b",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/pruning.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/pruning.md",
+    "sha256": "a991714bb6d58eb3874bb08311c2a6c29f381fc9a15a6694d093bbf35705e8b0",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/publishing.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/publishing.md",
+    "sha256": "b01eeb7a552c865ef4333be351060487e835185b1345b6d378e26f4e46c46b9f",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/release-workflow.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/release-workflow.md",
+    "sha256": "27cf24c2eb872b60acadfd57f3a39fffdd3bb01ef35880cb640a6724864b6b6d",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/modules/version-numbers.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/modules/version-numbers.md",
+    "sha256": "43668bda4143e7107f12dc3b3d9a49a1b15f96e1ba1c93c1a6a464b7fbfabbd5",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/next.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/next.md",
+    "sha256": "8fcb2a5cb3bc6ed9719f658719867a60e7b97b23ee22cc98156aecf4905bb91f",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/pgo.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/pgo.md",
+    "sha256": "925a2b840ebf324c98af2e222092f0b9ea79b2e5091d9be9abadd66a84e01966",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/root.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/root.md",
+    "sha256": "4ac343e153e3c5a656b4c88f6ea273b4ab32a79c43da322c1650c8cdab183a1c",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/best-practices.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/best-practices.md",
+    "sha256": "9f1184cde64388824a4d5cb19ee5938b3fe75ce5b5378ee2475552b8da6dcbe4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/decisions.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/decisions.md",
+    "sha256": "6c15e82b42de1a7fa6b2984144570d2ded12f1b7df86e15a82fb54226be487b4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/fips140.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/fips140.md",
+    "sha256": "d55a972d3019079ff8b2494eee938f8c90c8b66dd7e365049f2ea4c6a54592fd",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/fuzz/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/fuzz/index.md",
+    "sha256": "69bd18d0702cab7d9f3a9a4e1fb20f316cbefc518d0e804c7e753a538bd15bbb",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/fuzz/technical.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/fuzz/technical.md",
+    "sha256": "30f0008d41be96f888cf08aaa8b7cf9101b93d1438ad17d8838016f74fc263b6",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/index.md",
+    "sha256": "272aa1d0fb5c22f687b747955f1927a78be8ad0f19169096cb0437e9f7fb1b45",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/policy.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/policy.md",
+    "sha256": "36017dd3a399ae8f75dda4e8715184ad70cd865ef4bc043aa0b660e352d66ceb",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/threat-model.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/threat-model.md",
+    "sha256": "c58e1f16eb682643adc1d6a74502920aa1700b02463eca04f26949a0a6fd0b9d",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vuln/cna.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vuln/cna.md",
+    "sha256": "baeefa9cc4fcf4983062a2012ebdf4940357d7084333bf470a27a7d00f6e1a73",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vuln/database.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vuln/database.md",
+    "sha256": "57d52ce73fb1eb5d02a6889de1604bdd9e0edd8617d507a575acf401c228c1a7",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vuln/editor.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vuln/editor.md",
+    "sha256": "0b494da11a9af83183ed913e3c72f4bd8e9a7b7a9359a3b5d66a1abbf6145363",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vuln/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vuln/index.md",
+    "sha256": "67c5adf783fd88accf098042728568e8c9ad3e2a04fb390ba147678a38a2a823",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vuln/vulncheck.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vuln/vulncheck.md",
+    "sha256": "ada3b285c0acb5ab7cecb24db413de2e57bd0614954ab56811be47e49e5e42bf",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vulncheck.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vulncheck.md",
+    "sha256": "f0307648bddcb6de5406453d3e3ba456f609d90487369376b5dbaf4b5635d656",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vulndb/api.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vulndb/api.md",
+    "sha256": "ee2ec0360acd97a64cf903deb6524b487b6e1d31899ad0d7200255f85c7de259",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vulndb/index.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vulndb/index.md",
+    "sha256": "a3484b5aadcb45ddf1d22c4cc07a0e6b0831d84bdd5a6fc95f1674c587753d7b",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/security/vulndb/policy.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/security/vulndb/policy.md",
+    "sha256": "a418e363b1a9bf36c88e2813b2c00ebfb22ea17927ae032138ddc9b5be1387d4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/telemetry.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/telemetry.md",
+    "sha256": "e6480b5ffa9e2d194a2b68fa3de1c146ab490e96b791717cc8423d5bbfe26fcd",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/toolchain.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/toolchain.md",
+    "sha256": "5f419cbb7776cac472e74f6ca67827e8a2cb6bb1e3e93946f9b9c9ac9a79f78f",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tos.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tos.html",
+    "sha256": "3e89012eb4417ec1079a5bb8c6e0fa6f614280e3bcd63af2c2302eb3782b4821",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/add-a-test.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/add-a-test.html",
+    "sha256": "d5ea155f25736df5051fddc35df81af3600b57700972d8fde4c344345c9a0ca0",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/call-module-code.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/call-module-code.html",
+    "sha256": "e15097929f143836d6b0ba6f7ed56b1a6f61fec64d8e4fbab78407af439a2460",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/compile-install.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/compile-install.html",
+    "sha256": "207de8898ceffd8fe454d8d94ffabe348b1579dd0c5dbd31cd5625f39291d3a0",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/create-module.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/create-module.html",
+    "sha256": "e86bbbcbb07dbd6aa9a5e3e00ddf7525888f8f4298299818b9c7cf7b2407d144",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/database-access.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/database-access.md",
+    "sha256": "006b82bedadb9fbf37ab24e3e7e09ae8f86abc8870d0b1df45e67b4d6ea337e1",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/fuzz.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/fuzz.md",
+    "sha256": "91f902e95484e8320b35801d1bb22c12b90f08983a3a269ca373cce96c8cc903",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/generics.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/generics.md",
+    "sha256": "c15398a80cb69b1b0d486d14bb35ccb2a807a4fbcac6b7bd5319a997513aa67f",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/getting-started.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/getting-started.html",
+    "sha256": "b4794678dc335ab850ceb21bc7b3a9896a401717d906a5242758803b444d45bd",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/govulncheck-ide.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/govulncheck-ide.md",
+    "sha256": "b0173a57e407fe2937c85ed434dee7037eee0a9d91f495cb4d43a4e6f7dabd35",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/govulncheck.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/govulncheck.md",
+    "sha256": "6517f5eb2bc73ca2e1befbb643fcc5cd4d381dbbf404acf03bc12395393809f9",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/greetings-multiple-people.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/greetings-multiple-people.html",
+    "sha256": "8119036dcc03148e6bdadf5c5e5f39a1b01d1175b4875ff04ce9591636e3e84b",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/handle-errors.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/handle-errors.html",
+    "sha256": "10e61d7f50095845bd2e313add841500b189bb7ddda6c3b7fee248f8cdc53a89",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/index.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/index.html",
+    "sha256": "c9ecfeee2bb8e450f8f30e38b997cd663b0d904021299d5cb400796e1b43eb55",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/json.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/json.md",
+    "sha256": "9bb5bed860a71bdb4dc9776c9eff2e5f4a40f1ca9851851bfd1619c1793970be",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/module-conclusion.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/module-conclusion.html",
+    "sha256": "94311530fc64ba2d3f5d25e60f68df4d37248d255ecde743214d22d786f70f40",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/random-greeting.html",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/random-greeting.html",
+    "sha256": "9951ede236291e2db0beaa868159e101bc2983f9754c587c3ab3954fa26cdfbe",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/web-service-gin.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/web-service-gin.md",
+    "sha256": "3342ff17a8b087b5d5a2a3c03d3fbcf4197eafd943c65a05c62c43df0cf33cf4",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/doc/tutorial/workspaces.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/doc/tutorial/workspaces.md",
+    "sha256": "4991323de780ed74be6286cb07f2b1cfae1c03d27aa80ff864a151782bd293de",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  },
+  {
+    "local": "docs/ref/mod.md",
+    "url": "https://raw.githubusercontent.com/golang/website/4442517f30af4a467ed3ae6477f428523546470c/_content/ref/mod.md",
+    "sha256": "b3176abbe34fca9ab499843e378b5c5f04b2ea3e46e2071d1195495995f08e37",
+    "license": "CC BY 4.0 (content), BSD-3-Clause (code); The Go Authors"
+  }
+]
