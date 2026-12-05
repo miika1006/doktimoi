@@ -11,7 +11,7 @@ jobs:
         node: ['22', '24']
         include:
           - os: windows-latest
-            node: '26.13.1'
+            node: '26.14.0'
           - os: macos-latest
             node: '24'
     runs-on: ${{ matrix.os }}
@@ -20,7 +20,7 @@ jobs:
       DOKTIMOI_TEST_OCR: ${{ matrix.os == 'macos-latest' && '0' || '1' }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
