@@ -203,3 +203,48 @@ test('notebook cells read back by reference and a corrupt notebook fails alone',
   assert.match(other.payload.note, /failed broken\.ipynb/);
   await assert.rejects(project.read('broken.ipynb'), /failed: Invalid notebook/);
 });
+
+/** Builds an EPUB 3 book; `extra` adds spine entries: a missing chapter and a DRM-encrypted one. */
+async function epubFixture({ extra = false, only = null } = {}) {
+  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const zip = new JSZip();
+  zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+  zip.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+  const spine = only ?? ['c1', 'c2', ...(extra ? ['gone', 'drm'] : [])];
+  zip.file('OEBPS/content.opf', `<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Approval Handbook</dc:title></metadata>
+<manifest><item id="c2" href="text/appendix%20a.xhtml" media-type="application/xhtml+xml"/><item id="c1" href="text/ch1.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="gone" href="text/missing.xhtml" media-type="application/xhtml+xml"/><item id="drm" href="text/secret.xhtml" media-type="application/xhtml+xml"/></manifest>
+<spine>${spine.map(id => `<itemref idref="${id}"/>`).join('')}</spine></package>`);
+  zip.file('OEBPS/nav.xhtml', '<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="text/ch1.xhtml">Approvals</a></li><li><a href="text/appendix%20a.xhtml#top">Appendix A</a></li></ol></nav></body></html>');
+  zip.file('OEBPS/text/ch1.xhtml', '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title>Approval Handbook</title></head><body><h1>Approvals</h1><p>Managers approve up to 8400 EUR.</p><h2>Exceptions</h2><p>Never approve your own EPUBEXCEPTIONMARKER request.</p><img src="../img/chart.png" alt="Approval chart"/></body></html>');
+  zip.file('OEBPS/text/appendix a.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Approval Handbook</title></head><body><p>Appendix text without headings.</p></body></html>');
+  zip.file('OEBPS/text/secret.xhtml', 'ENCRYPTED BYTES');
+  zip.file('META-INF/encryption.xml', '<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:CipherData><enc:CipherReference URI="OEBPS/text/secret.xhtml"/></enc:CipherData></enc:EncryptedData></encryption>');
+  return zip.generateAsync({ type: 'nodebuffer' });
+}
+
+test('EPUB chapters follow the spine with XHTML headings, table-of-contents titles and reported gaps', async () => {
+  const result = await convert('handbook.epub', await epubFixture({ extra: true }));
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading, c.text]), [
+    ['chapter:1:extracted-lines:1-3', 'Approvals', '# Approvals\n\nManagers approve up to 8400 EUR.'],
+    ['chapter:1:extracted-lines:5-9', 'Approvals > Exceptions', '## Exceptions\n\nNever approve your own EPUBEXCEPTIONMARKER request.\n\n[image: "Approval chart"; "../img/chart.png"]'],
+    ['chapter:2:extracted-lines:1-1', 'Appendix A', 'Appendix text without headings.'],
+  ]);
+  assert.ok(!result.chunks.some(c => c.text.includes('Approval Handbook')), 'the repeated <title> is dropped');
+  assert.deepEqual(result.warnings.slice(1), ['EPUB chapter 3 (OEBPS/text/missing.xhtml): missing from the archive; not indexed.',
+    'EPUB chapter 4 (OEBPS/text/secret.xhtml): encrypted (DRM); not indexed.']);
+  assert.equal(result.unextracted, true);
+  await assert.rejects(convert('drm.epub', await epubFixture({ only: ['drm'] })), /Invalid EPUB: no readable chapter \(chapter 1 encrypted/);
+  await assert.rejects(convert('bad.epub', Buffer.from('not a zip archive')), /end of central directory/);
+});
+
+test('EPUB passages read back by reference, report skipped chapters and a corrupt book fails alone', async t => {
+  const { project } = await folder(t, { 'handbook.epub': await epubFixture({ extra: true }), 'broken.epub': Buffer.from('PK\u0003\u0004 truncated') });
+  const { payload } = await project.search(['EPUBEXCEPTIONMARKER']);
+  const item = payload.results.find(result => result.source === 'handbook.epub');
+  assert.equal(reference(item), 'handbook.epub:chapter:1:extracted-lines:5-9');
+  const read = await project.read(reference(item));
+  assert.match(read.text, /^## Exceptions\n\nNever approve your own EPUBEXCEPTIONMARKER request\./);
+  assert.match(read.warning, /chapter 3 .*missing from the archive/);
+  assert.match(payload.note, /failed broken\.epub/);
+  await assert.rejects(project.sync({ verify: true, strict: true, paths: ['handbook.epub'] }), /unextracted handbook\.epub/);
+});
