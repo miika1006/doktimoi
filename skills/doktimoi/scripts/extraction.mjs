@@ -138,9 +138,14 @@ export function createExtraction(assetDir) {
   async function pdf(buffer) {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+    // Scans store pages as JPEG 2000, JBIG2 or CCITT fax images, which pdf.js decodes only with its
+    // WebAssembly decoders; without them such pages render blank and OCR finds no text.
+    // shortcut: pdf.js skips an image it cannot decode with only a console warning, so OCR misses it
+    // unnoted; note the gap if pdf.js ever reports such failures per page.
     const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false,
       cMapUrl: path.join(base, 'cmaps').replaceAll('\\', '/') + '/', cMapPacked: true,
-      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false });
+      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false,
+      wasmUrl: path.join(base, 'wasm').replaceAll('\\', '/') + '/' });
     const doc = await task.promise;
     const segments = [], warnings = [];
     try {
