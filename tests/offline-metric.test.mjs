@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { PATHS, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, judgeAbsence, pathArgs,
-  shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
+  shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -142,6 +142,14 @@ test('citation visibility counts cited lines shown in passages of their source, 
   assert.deepEqual(result, { ranges: 2, fullyVisible: 1, lines: 4, visibleLines: 3, files: 3, visibleFiles: 1 });
 });
 
+test('build output is condensed to counts and warning kinds, and unparsed output is kept short', () => {
+  const stdout = JSON.stringify({ files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: ['a.bin'], ms: 12.5,
+    warnings: [{ file: 'a.html', warning: 'HTML: static text only' }, { file: 'b.html', warning: 'HTML: static text only' }, { file: 'c.pdf', warning: 'PDF: page 2 OCRed' }] });
+  assert.deepEqual(summarizeBuild(`progress\n${stdout}`), { files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: 1, warnings: 3,
+    warningKinds: { 'HTML: static text only': 2, 'PDF: page 2 OCRed': 1 } });
+  assert.deepEqual(summarizeBuild('x'.repeat(600)), { unparsed: 'x'.repeat(500) });
+});
+
 test('recorded Claude events become tool calls with rounds, and the first retrieval round skips skill reads and file lists', () => {
   const use = (id, name, input) => ({ type: 'tool_use', id, name, input });
   const assistant = (id, ...content) => JSON.stringify({ type: 'assistant', message: { id, content } });
@@ -205,6 +213,7 @@ test('offline metric measures the fixture corpus end to end and replays a record
   const [corpus] = report.corpora;
   assert.equal(corpus.corpus.pinned, true);
   assert.equal(corpus.sources, 3);
+  assert.deepEqual([corpus.build.files, corpus.build.ocrCalls, corpus.build.warnings, corpus.build.ms], [3, 0, 0, undefined], 'build counts are kept, timings are not');
   const byId = Object.fromEntries(corpus.questions.map(q => [q.id, q.paths]));
   for (const id of ['t-01', 't-03', 't-07']) assert.equal(byId[id].search.covered, true, id);
   assert.deepEqual(byId['t-02'].search.visible, [true, false], 'multi-source coverage is reported per phrase');

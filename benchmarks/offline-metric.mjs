@@ -380,6 +380,27 @@ function runCli(context, args) {
   return { stdout, stderr, visible: [stdout, stderr].filter(Boolean).join('\n'), exit: result.status, error: result.error?.message, ms: performance.now() - started };
 }
 
+/**
+ * Condenses the build's JSON line to counts and warning kinds, so the report shows what was
+ * indexed (OCR calls, skipped formats) without hundreds of per-file warnings or timings.
+ */
+export function summarizeBuild(stdout) {
+  let stats;
+  try {
+    stats = JSON.parse(stdout.slice(stdout.lastIndexOf('\n{') + 1));
+  } catch {
+    return { unparsed: stdout.slice(-500) };
+  }
+  const kinds = {};
+  // The file name differs per warning; the message after it names the kind.
+  for (const { warning } of stats.warnings ?? []) {
+    const kind = String(warning).replace(/\s+/g, ' ').slice(0, 120);
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+  }
+  const { ms, warnings, unsupported, ...counts } = stats;
+  return { ...counts, unsupported: unsupported?.length ?? 0, warnings: warnings?.length ?? 0, warningKinds: Object.fromEntries(Object.entries(kinds).sort(([a], [b]) => a.localeCompare(b))) };
+}
+
 /** Extracts a ZIP of `sources.json` and `docs/` with JSZip, refusing entries that leave the folder. */
 async function extractZip(file, destination) {
   const zip = await require('jszip').loadAsync(await fs.readFile(file));
@@ -713,8 +734,8 @@ export async function runMetric(options = {}) {
         step = performance.now();
         const build = runCli(context, ['build', root]);
         time.buildMs = Math.round(performance.now() - step);
-        time.buildOutput = build.visible.slice(-2000);
         if (build.exit !== 0) throw new Error(`build failed (${build.exit}): ${build.stderr.slice(0, 500) || build.error}`);
+        corpusRow.build = summarizeBuild(build.stdout);
         corpusRow.ocrUnavailable = /OCR (?:is )?(?:unavailable|disabled)/i.test(build.visible);
         try {
           const invalid = new Set(questionErrors.map(error => error.slice(0, error.indexOf(':'))));
