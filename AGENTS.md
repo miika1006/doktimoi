@@ -62,6 +62,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   one, otherwise the qualifier screen and citation check), and says what was not checked.
   Do not ship a retrieval or skill change that lowers a recorded accuracy result.
 - Results are evidence: never change the data of a recorded run (`benchmarks/** -text`).
+  Record a run's package versions as a plain list (`python-packages.txt`), never under a
+  dependency-file name (`requirements*.txt`, lockfiles) that Dependabot would treat as installed.
 - **Only the latest measurement is kept, in the folders and in every README.** One result
   per benchmark, meaning agent, OS, task, retrieval mode and arm. When a benchmark or one
   of its arms is run again, commit the new run and delete what it supersedes: the older
