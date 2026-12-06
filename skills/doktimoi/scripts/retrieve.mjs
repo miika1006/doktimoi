@@ -24,6 +24,23 @@ function paragraphs(item) {
   return blocks;
 }
 
+// A paragraph longer than this may not fit the budget (a ledger, log or long table). It carries the
+// lines around its best match, which print instead of its top when it is cut (pack-retrieval).
+const LONG_PARAGRAPH = 4000;
+
+/**
+ * The lines of a block that hold its best-matching snippet, as search excerpts a passage that does
+ * not fit; the whole block when the snippet cannot be placed.
+ */
+function matchedLines(block, queries, selectExcerpt) {
+  const snippet = selectExcerpt(block, queries.join(' ')).split(' … ').map(part => part.trim()).find(Boolean);
+  const at = snippet ? block.text.indexOf(snippet) : -1;
+  if (at < 0) return block;
+  const start = block.text.lastIndexOf('\n', at) + 1;
+  const end = block.text.indexOf('\n', at + snippet.length);
+  return piece(block, block.text.slice(start, end < 0 ? undefined : end), start);
+}
+
 // Keep the governing paragraph intact; tokenized matching and line locators come from the same verified chunk.
 function rankedParagraphs(item, queries, selectExcerpt) {
   const blocks = paragraphs(item);
@@ -36,6 +53,11 @@ function rankedParagraphs(item, queries, selectExcerpt) {
     return { block, score: score + (snippet && block.text.includes(snippet) ? 1 : 0) };
   }).sort((a, b) => b.score - a.score);
   const selected = best.filter(e => e.score >= Math.max(1, best[0].score - 1) || e === best[0]).map(e => e.block);
+  for (const block of selected) {
+    if (block.text.length <= LONG_PARAGRAPH) continue;
+    const lines = matchedLines(block, queries, selectExcerpt);
+    if (lines.text.length < block.text.length) block.narrow = { ref: lines.ref, text: lines.text };
+  }
   const qualifier = /^(?:except\b|exception\b|unless\b|only (?:if|when)\b|however\b|provided that\b|poikkeus\b|edellytyksenä\b)/iu;
   for (const seed of [...selected]) {
     const next = blocks[blocks.indexOf(seed) + 1];
