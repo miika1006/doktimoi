@@ -46,3 +46,5 @@ lost and the package restarts from this file and the plan.
 
 Also merged: image-extraction fix (`wp/d-pptx`), many new file types (`wp/e-formats`).
 Rule: no merge that lowers any corpus × path coverage; agents batch tool calls to save tokens.
+
+Open question for later: the user will revisit licenses. Current non-MIT/Apache items: vendored Snowball stemmers (BSD-3, T7), mammoth (BSD-2), go-docs corpus (BSD-3 code samples / CC BY 4.0), two CC BY-SA files in open-records.
