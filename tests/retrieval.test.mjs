@@ -671,6 +671,17 @@ test('a lexical search without a passage holding every term falls back to some t
   assert.equal(render(none), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: nothing_like_this, nor, that.]");
 });
 
+test('a partial-term fallback and its signals keep identifiers whole', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kuitti.md'), '# Kuitti\n\nSinetti: 152511-080\nPurkupaikka: PAJU 4');
+  await fs.writeFile(path.join(root, 'loki.md'), '# Loki\n\n080. rivi: lähetys 152511-081 lähti.\n\n081. rivi: tyhjä.');
+  const { payload } = await project.search(['Which door for seal 152511-080?']);
+  assert.deepEqual(payload.results.map(r => r.source), ['kuitti.md'], 'the line numbered 080 and the neighbouring seal do not match the seal');
+  assert.match(payload.signal, /Rare: 152511-080 \(1 source\)\./);
+  const absent = (await project.search(['door for seal 152511-099'])).payload;
+  assert.match(absent.signal, /In no source as typed: door, for, seal, 152511-099\./, 'the identifier is absent as a unit although its parts occur');
+});
+
 test('a Finnish query matches inflected and graded forms when no passage holds its words as typed, and English is unchanged', async t => {
   const { root, project } = await fixture(t);
   await fs.writeFile(path.join(root, 'hinnasto.md'), '# Hinnasto\n\nKaupan tarjouksen voimassaolo päättyy, kun tarjous on hyväksytty tai se on peruttu kirjallisesti.\n');

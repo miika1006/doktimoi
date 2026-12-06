@@ -35,6 +35,11 @@ export const INTENTIONAL = {
   'fi-brief-3': 'T7: as fi-search-3',
   'fi-search-4': 'T7: the partial-term fallback also ranks inflected forms (marraskuun, lähetyksestä) and now shows liitteet/S-10.xlsx, the source of the answer',
   'fi-brief-4': 'T7: as fi-search-4',
+  'edge-digits-hyphen': 'T10: the identifier 152511-080 is one term: on Kubernetes, where it is absent, no passage with only 080 shows and the signal names it absent',
+  'edge-dots': 'T10: a.b.c and kubectl.kubernetes.io are one term each in the partial-term fallback, so passages with a.b.c rank instead of any passage with kubectl or kubernetes',
+  'edge-slash': 'T10: apps/v1 and batch/v1 are one term each, so the fallback ranks passages with apps/v1 instead of any v1; the signal names batch/v1 absent',
+  'edge-email': 'T10: googlegroups.com is one term in the fallback and the signals, which reorders the passages that hold only kubernetes or security',
+  'edge-version': 'T10: 1.29 and v1.30 are one term each in the fallback, so passages with v1.30 or 1.29 rank instead of passages with any v1 or 29',
 };
 
 /** The validation queries of benchmarks/validate-retrieval.mjs. */

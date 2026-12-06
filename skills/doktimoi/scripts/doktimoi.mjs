@@ -9,6 +9,7 @@ import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
+import { queryTokens } from './terms.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -77,11 +78,12 @@ function assignKeyLanguages(writes, files) {
  * Collects the terms of all queries for the OR fallback of a lexical search that found
  * nothing; one-letter terms and duplicates are dropped, at most eight terms are kept.
  * @example fallbackTerms(['ABC XYZ analyysi 5–7 vk']) // ['ABC', 'XYZ', 'analyysi', 'vk']
+ * @example fallbackTerms(['sinetti 152511-080']) // ['sinetti', '152511-080']
  */
 function fallbackTerms(queries) {
   // Relaxing a negative query to OR would return evidence the caller explicitly excluded.
   if (queries.some(query => /(?:^|\s)-\S/.test(query))) return [];
-  const terms = queries.flatMap(query => query.match(/(?<![\p{L}\p{N}_])(?<!(?:^|\s)-)[\p{L}\p{N}_]+/gu) ?? []).filter(term => term.length > 1);
+  const terms = queries.flatMap(queryTokens).filter(term => term.length > 1);
   const unique = [...new Map(terms.map(term => [term.toLowerCase(), term])).values()];
   return unique.length > 1 ? unique.slice(0, 8) : [];
 }
@@ -92,7 +94,7 @@ function fallbackTerms(queries) {
  * @example signalTerms(['Koiravero summa', 'koiran -vero']) // ['koiravero', 'summa', 'koiran']
  */
 function signalTerms(queries) {
-  const terms = queries.flatMap(query => query.normalize('NFC').match(/(?<![\p{L}\p{N}_])(?<!(?:^|\s)-)[\p{L}\p{N}_]+/gu) ?? []);
+  const terms = queries.flatMap(query => queryTokens(query.normalize('NFC')));
   return [...new Set(terms.filter(term => term.length > 1).map(term => term.toLowerCase()))].slice(0, MAX_SIGNAL_TERMS);
 }
 
@@ -330,7 +332,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 31, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 32, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.

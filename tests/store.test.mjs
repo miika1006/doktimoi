@@ -167,6 +167,13 @@ test('equal scores rank by chunk name in lexical search and by insertion order f
   assert.deepEqual(ids(index.lexical('identical', 2)), ['a1', 'b2']);
 });
 
+test('any-term matches keep an identifier whole: the phrase of its parts, not each part', async t => {
+  const index = await newIndex(t);
+  index.update({ writes: [{ id: 'seal', body: '# Kuitti\n\nSinetti 152511-080, ovi 4.' }, { id: 'row', body: '# Rivit\n\nRivi 080 ja 152511 erikseen.' }, { id: 'next', body: '# Kuitti\n\nSinetti 152511-0801.' }] });
+  assert.deepEqual(ids(index.anyTerm(['152511-080', 'ovi'], 10)), ['seal']);
+  assert.deepEqual(ids(index.anyTerm(['152511', '080'], 10)).sort(), ['next', 'row', 'seal'], 'separate words still match any chunk holding one');
+});
+
 test('term lookups for absence signals match as lexical search does and see only active chunks', async t => {
   const index = await newIndex(t);
   assert.deepEqual([termMatch('Updates'), termMatch('PIO-1384'), termMatch('日本'), termMatch('--')], ['"updates"*', '"pio 1384"', '"日 本"', null]);

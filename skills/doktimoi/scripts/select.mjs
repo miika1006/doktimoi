@@ -3,6 +3,8 @@
 // block); the plan spends the budget first on the best unit of several chunks, then on more of the
 // top chunks. Every unit keeps whole source lines, so shown text still reads back with `read`.
 
+import { identifierParts, isIdentifier, queryTokens } from './terms.mjs';
+
 const FENCE = /^\s*(`{3,}|~{3,})/;
 const HEADING = /^#{1,6}\s/;
 // A line that starts an item of a list, table or record block.
@@ -51,10 +53,22 @@ export function termMatches(word, term) {
   return word.length >= need && word.slice(0, need) === term.slice(0, need);
 }
 
-/** Query terms: distinct words of all queries, without one-letter words and negated terms. */
+/**
+ * Query terms: distinct words of all queries, without one-letter words and negated terms. An
+ * identifier (`S-10`, `fs.exists`, terms.mjs) is one term, so its parts alone (`10`) do not make
+ * any line with that number look like a match.
+ */
 export function queryTerms(queries) {
-  const terms = queries.flatMap(query => query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(wordsOf));
+  const terms = queries.flatMap(query => query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(word => queryTokens(fold(word))));
   return [...new Set(terms.filter(term => term.length > 1 || /\d/.test(term)))];
+}
+
+/** Tells whether a unit's words hold a query term: a word matching it, or an identifier's parts in sequence. */
+function holds(words, term) {
+  const parts = isIdentifier(term) && identifierParts(term);
+  if (!parts) return words.some(word => termMatches(word, term));
+  for (let k = 0; k + parts.length <= words.length; k++) if (parts.every((part, j) => words[k + j] === part)) return true;
+  return false;
 }
 
 /**
@@ -163,7 +177,7 @@ export function analyse(chunks, queries, tokens) {
     const list = units(chunk.text, tokens);
     for (const [k, unit] of list.entries()) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
-      unit.matched = terms.filter(term => unit.words.some(word => termMatches(word, term)));
+      unit.matched = terms.filter(term => holds(unit.words, term));
     }
     return { chunk, lines, units: list, tokens: tokens(chunk.text) };
   });

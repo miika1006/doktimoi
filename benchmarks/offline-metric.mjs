@@ -137,9 +137,11 @@ export function phraseVisible(passages, source, phrase) {
  * indexed sources contains …", "No line contains …") occur in no source; judgeAbsence() checks
  * them against the corpus.
  */
+// A signal list ends at the first full stop that a space, `]` or the line end follows: a stop
+// inside a listed term (`v1.28`, `fs.exists`, identifiers kept whole) does not end it.
 export function parseAbsenceClaims(output) {
   const claims = [];
-  const termLists = [...output.matchAll(/In no source(?: in scope)? as typed: ([^.\]\n]+)\./g)];
+  const termLists = [...output.matchAll(/In no source(?: in scope)? as typed: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)];
   for (const [, list] of termLists) claims.push({ kind: 'terms', terms: list.split(', ') });
   for (const [, list] of output.matchAll(/^No line of the \d+ indexed sources?(?: in scope)? contains (.+) \(case-insensitive\)\.$/gm)) claims.push({ kind: 'exact', terms: quotedPhrases(list) });
   for (const [, list] of output.matchAll(/No line(?: in scope)? contains ("[^\n]*?")\.(?=\]| [A-Z]|$)/gm)) claims.push({ kind: 'exact', terms: quotedPhrases(list) });
@@ -160,16 +162,16 @@ const quotedPhrases = list => [...list.matchAll(/"(.*?)"(?= or "|$)/g)].map(matc
 export function parseWeakSignals(output) {
   return {
     partial: /No passage has every term of a query|: no passage has every term\./.test(output),
-    lacks: [...output.matchAll(/First result lacks: ([^.\]\n]+)\./g)].flatMap(([, list]) => list.split(', ')),
-    rare: [...output.matchAll(/Rare: ([^.\]\n]+)\./g)].flatMap(([, list]) => list.split(', ').map(item => item.replace(/ \(\d+ sources?\)$/, ''))),
+    lacks: [...output.matchAll(/First result lacks: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)].flatMap(([, list]) => list.split(', ')),
+    rare: [...output.matchAll(/Rare: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)].flatMap(([, list]) => list.split(', ').map(item => item.replace(/ \(\d+ sources?\)$/, ''))),
   };
 }
 
 // Sentences of the T4 absence and weak-match signals, for their token cost.
 const SIGNAL_TEXT = [
   /^No line of the \d+ indexed sources?(?: in scope)? contains .* \(case-insensitive\)\.$/gm, /^No passage matches any query term\.$/gm,
-  /(?:Query|Queries) [\d, ]+: no passage has every term\./g, /In no source(?: in scope)? as typed: [^.\]\n]+\./g,
-  /Only inside longer words: [^.\]\n]+\./g, /Rare: [^.\]\n]+\./g, /First result lacks: [^.\]\n]+\./g,
+  /(?:Query|Queries) [\d, ]+: no passage has every term\./g, /In no source(?: in scope)? as typed: (?:[^.\]\n]|\.(?=[^\s\]]))+\./g,
+  /Only inside longer words: (?:[^.\]\n]|\.(?=[^\s\]]))+\./g, /Rare: (?:[^.\]\n]|\.(?=[^\s\]]))+\./g, /First result lacks: (?:[^.\]\n]|\.(?=[^\s\]]))+\./g,
   /OCR or partial text in \d+ sources?: [^\]\n]*?\.(?=\]|$| [A-Z])/gm, /No line(?: in scope)? contains "[^\n]*?"\.(?=\]| [A-Z]|$)/gm,
 ];
 
