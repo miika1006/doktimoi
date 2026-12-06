@@ -102,7 +102,7 @@ const NORMALIZED_SCHEMA = `
   CREATE TABLE IF NOT EXISTS chunk_norm (id INTEGER PRIMARY KEY, lang TEXT NOT NULL, hash TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS chunk_norm_by_lang ON chunk_norm(lang);`;
 // Bump with any change to the keys stem.mjs writes, so every chunk's keys are written again.
-const NORM_VERSION = 1;
+const NORM_VERSION = 2;
 // The share of chunks a language needs before searches reduce query words to its keys.
 const NORM_MIN_SHARE = 0.05;
 
