@@ -4,7 +4,7 @@ import { identifierParts, isIdentifier, queryTokens } from '../skills/doktimoi/s
 import { analyse, queryTerms } from '../skills/doktimoi/scripts/select.mjs';
 
 test('identifiers with digits or code separators stay one term; hyphenated words split', () => {
-  for (const term of ['S-10', 'ABC-123', '152512-080', 'v1.28', '1.2.3', '3.10.2017', 'fs.exists', 'server.listen', 'limit=ALL', 'TCP/IP']) assert.ok(isIdentifier(term), term);
+  for (const term of ['S-10', 'ABC-123', '152512-080', 'v1.28', '1.2.3', '3.10.2017', 'fs.exists', 'server.listen', 'limit=ALL', 'TCP/IP', 'a.b.c']) assert.ok(isIdentifier(term), term);
   for (const term of ['keep-alive', 'tasa-arvosuunnitelma', 'Digitraffic-User', 'e.g', 'a-1'.slice(0, 1)]) assert.ok(!isIdentifier(term), term);
   assert.deepEqual(queryTokens('seal 152511-080 keep-alive v1.28.'), ['seal', '152511-080', 'keep', 'alive', 'v1.28']);
   assert.deepEqual(queryTokens('S_IWUSR -excluded-term fs.exists'), ['S_IWUSR', 'term', 'fs.exists'], 'a negated word is dropped as the fallback always did');

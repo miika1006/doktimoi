@@ -14,7 +14,8 @@ const PART = /[\p{L}\p{N}_]+/gu;
 /**
  * Tells whether a compound of parts is an identifier to keep whole: a part holds a digit
  * (`ABC-123`, `152511-080`, `v1.28`, `3.10.2017`), or a separator other than `-` joins parts of
- * which one has two characters or more (`server.listen`, `limit=ALL`). Hyphenated words
+ * which one has two characters or more, or three parts (`server.listen`, `limit=ALL`, `a.b.c`);
+ * `e.g` stays two one-letter words, which searches drop. Hyphenated words
  * (`keep-alive`, `tasa-arvosuunnitelma`) stay words: their parts are words of their own.
  * @example isIdentifier('S-10') // true
  * @example isIdentifier('keep-alive') // false
@@ -23,7 +24,7 @@ export function isIdentifier(compound) {
   const parts = compound.match(PART) ?? [];
   if (parts.length < 2 || compound.length < 3) return false;
   if (parts.some(part => /\p{N}/u.test(part))) return true;
-  return /[.:/=]/.test(compound) && parts.some(part => part.length > 1);
+  return /[.:/=]/.test(compound) && (parts.some(part => part.length > 1) || parts.length > 2);
 }
 
 /**
