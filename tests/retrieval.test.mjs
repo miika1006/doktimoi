@@ -686,6 +686,32 @@ test('a Finnish query matches inflected and graded forms when no passage holds i
   assert.deepEqual((await project.search(['offer shop'])).payload.results.map(item => item.source), ['notes.md']);
 });
 
+test('beside a phrasing that matches as typed, inflected hits count only where another list finds them too', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kirje.md'), '# Kirje\n\nTavallinen tiedoksianto toimitetaan kirjeellä, ja se on voimassa toistaiseksi.\n');
+  await fs.writeFile(path.join(root, 'hinnasto.md'), '# Hinnasto\n\nKaupan tarjouksen voimassaolo päättyy, kun tarjous on hyväksytty tai se on peruttu kirjallisesti.\n');
+  const typed = async () => (await project.search(['tiedoksianto kirje', 'tarjous kauppa'])).payload.results.map(item => item.source);
+  // The second phrasing matches only inflected, in a passage no other list found: it takes no slot.
+  assert.deepEqual(await typed(), ['kirje.md']);
+  // A passage both lists find is confirmed and ranks first.
+  await fs.writeFile(path.join(root, 'molemmat.md'), '# Molemmat\n\nTiedoksianto kirje lähetetään, ja kaupan tarjouksen ehdot ovat liitteenä tässä asiakirjassa.\n');
+  assert.deepEqual(await typed(), ['molemmat.md', 'kirje.md']);
+  // Without a phrasing that matches as typed, the inflected matches stay.
+  assert.deepEqual((await project.search(['tarjous kauppa'])).payload.results.map(item => item.source).sort(), ['hinnasto.md', 'molemmat.md']);
+});
+
+test('in the partial-term fallback an unconfirmed inflected hit stays only when its terms weigh as much as the as-typed hits', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kirja.md'), '# Kirja\n\nHarmaahaikara pakattiin laatikkoon, ja kuljettaja vei sen varastoon iltavuorossa.\n');
+  for (const name of ['a', 'b', 'c']) await fs.writeFile(path.join(root, `${name}.md`), `# ${name}\n\nTämän erän käsittely alkaa, kun kuljettaja on kuitannut saapumisen varastoon.\n`);
+  await fs.writeFile(path.join(root, 'hinta.md'), '# Hinta\n\nMarraskuun lähetyksen enimmäishinta määräytyy sopimuksen mukaan, eikä siihen lisätä kuluja.\n');
+  const sources = async query => (await project.search([query])).payload.results.map(item => item.source);
+  // The as-typed hit holds a rare word; hits that hold only a common word in another form drop.
+  assert.deepEqual(await sources('harmaahaikara erään'), ['kirja.md']);
+  // The as-typed hits hold only a common word (on); rarer words in other forms (marraskuun, lähetyksen) keep their hit.
+  assert.ok((await sources('on marraskuussa lähetyksestä')).includes('hinta.md'));
+});
+
 test('weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks', async t => {
   const { root, project } = await fixture(t);
   await fs.writeFile(path.join(root, 'laki.md'), '# Laki\n\nLuovutuslupa myönnetään kirjallisesti.\n\nEscaped max\\_size stays.\n');

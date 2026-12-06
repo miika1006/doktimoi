@@ -29,8 +29,8 @@ const KEEP_TEXT_BYTES = 2500;
 // Case id -> why its output changed on purpose; such a case is reported but does not fail the check.
 export const INTENTIONAL = {
   'fi-v1': 'T4: the term signals of Q3 and Q4 take output budget, so the capped ledger passage of Q1 ends a few lines earlier',
-  'fi-search-1': 'T7: no passage has every term as typed; the partial-term fallback also ranks chunks by inflected forms of the terms (erään: erä)',
-  'fi-brief-1': 'T7: as fi-search-1',
+  'fi-search-1': 'T7: no passage has every term as typed; the partial-term fallback also ranks chunks by inflected forms of the terms (erään: erä). T7b: those inflected-only hits weigh less than the as-typed hit (Harmaahaikara) and drop, so only the ledger shows',
+  'fi-brief-1': 'T7: as fi-search-1. T7b: identical to the fixture again, since the inflected-only hits (erä) weigh less than the as-typed hit (Harmaahaikara)',
   'fi-search-3': 'T7: the partial-term fallback found nothing as typed; inflected forms (märälle, erälle, luovutusluvan) now find the circulars, K-09 holding the answer',
   'fi-brief-3': 'T7: as fi-search-3',
   'fi-search-4': 'T7: the partial-term fallback also ranks inflected forms (marraskuun, lähetyksestä) and now shows liitteet/S-10.xlsx, the source of the answer',
