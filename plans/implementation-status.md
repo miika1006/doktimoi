@@ -26,7 +26,9 @@ into the development branch.
 | 3 | T3 + T8 | `wp/g-select` | merged (search 112→125 covered; meeting replay -4 lines accepted) |
 | 3 | T4 absence signals, auto hint, labeled semantic hits | `wp/h-absence` | merged |
 | 4 | T2: the first round searches; T4 stop rule; T5: one syntax, lighter instructions | `wp/m-skill` | merged (agent-level check pending: run guide) |
-| 4 | T7 inflection-robust search | `wp/j-inflect` | merged (own stemmers, no third-party code; tokens up, accuracy first) |
+| 4 | T7 inflection-robust search | `wp/j-inflect` | merged (own stemmers, no third-party code) |
+| 4 | T7b: fewer inflected-only hits (token cut at equal coverage) | `wp/k-tokens` | merged |
+| — | CI fix: LibreOffice Impress, Windows test cleanup | `wp/l-ci` | merged |
 | 4 | Run guide for agent benchmarks on the user's computer | — | draft in plans/run-guide.md |
 
 Held-out corpora live in `benchmarks/corpora/<name>/` (`docs/`, `sources.json` with SHA-256 hashes,
