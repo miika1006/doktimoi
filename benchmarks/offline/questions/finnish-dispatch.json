@@ -1,0 +1,169 @@
+{
+  "corpus": "finnish-dispatch",
+  "role": "dev",
+  "languages": [
+    "fi"
+  ],
+  "written": "2026-12-05",
+  "location": "benchmarks/finnish-dispatch/corpus.zip",
+  "note": "Converted from benchmarks/finnish-dispatch/lookup.mjs (measured in benchmarks/claude/retrieval-0157-2026-11-30-windows). The only query is the question text as measured there, so the English questions query the Finnish documents in English; held-out sets write queries in the documents' language. The phrases are the lookup test's weak checks (78 matches any 78 in the passage).",
+  "questions": [
+    {
+      "id": "fd-01",
+      "ask": "Montako tallennetta Harmaahaikara-erään pakattiin?",
+      "lang": "fi",
+      "queries": [
+        "Montako tallennetta Harmaahaikara-erään pakattiin?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "paivakirjat/Kide/2025-11.txt",
+          "phrase": "Niteitä 37"
+        }
+      ],
+      "answer": "37 (ledger line 82: Niteitä 37).",
+      "tags": []
+    },
+    {
+      "id": "fd-02",
+      "ask": "152511-080",
+      "lang": "fi",
+      "queries": [
+        "152511-080"
+      ],
+      "exact": "152511-080",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "kuitit/L-50.png",
+          "phrase": "PAJU 4"
+        }
+      ],
+      "answer": "PAJU 4 (receipt L-50).",
+      "tags": [
+        "ocr"
+      ]
+    },
+    {
+      "id": "fd-03",
+      "ask": "Kuka saa antaa märälle erälle luovutusluvan marraskuussa?",
+      "lang": "fi",
+      "queries": [
+        "Kuka saa antaa märälle erälle luovutusluvan marraskuussa?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "kiertokirjeet/K-09.docx",
+          "phrase": "36 tunnin"
+        }
+      ],
+      "answer": "A conservator's written permission, after a closed wait of at least 36 hours (circular K-09).",
+      "tags": [
+        "office"
+      ]
+    },
+    {
+      "id": "fd-04",
+      "ask": "Mikä on marraskuun enimmäisveloitus yhdestä lähetyksestä?",
+      "lang": "fi",
+      "queries": [
+        "Mikä on marraskuun enimmäisveloitus yhdestä lähetyksestä?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "liitteet/S-10.xlsx",
+          "phrase": "78"
+        }
+      ],
+      "answer": "EUR 78 per seal (EUR 13 per package, capped; tariff S-10 row 3).",
+      "tags": [
+        "office",
+        "table"
+      ]
+    },
+    {
+      "id": "fd-05",
+      "ask": "How many recordings were in the Harmaahaikara delivery?",
+      "lang": "en",
+      "queries": [
+        "How many recordings were in the Harmaahaikara delivery?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "paivakirjat/Kide/2025-11.txt",
+          "phrase": "Niteitä 37"
+        }
+      ],
+      "answer": "37 (ledger line 82: Niteitä 37).",
+      "tags": [
+        "cross-language"
+      ]
+    },
+    {
+      "id": "fd-06",
+      "ask": "Which unloading door was used for seal 152511-080?",
+      "lang": "en",
+      "queries": [
+        "Which unloading door was used for seal 152511-080?"
+      ],
+      "exact": "152511-080",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "kuitit/L-50.png",
+          "phrase": "PAJU 4"
+        }
+      ],
+      "answer": "PAJU 4 (receipt L-50).",
+      "tags": [
+        "cross-language",
+        "ocr"
+      ]
+    },
+    {
+      "id": "fd-07",
+      "ask": "Who can authorize release of moisture-exposed goods in November?",
+      "lang": "en",
+      "queries": [
+        "Who can authorize release of moisture-exposed goods in November?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "kiertokirjeet/K-09.docx",
+          "phrase": "36 tunnin"
+        }
+      ],
+      "answer": "A conservator's written permission, after a closed wait of at least 36 hours (circular K-09).",
+      "tags": [
+        "cross-language",
+        "office"
+      ]
+    },
+    {
+      "id": "fd-08",
+      "ask": "What is the maximum handling charge for one affected shipment in November?",
+      "lang": "en",
+      "queries": [
+        "What is the maximum handling charge for one affected shipment in November?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "liitteet/S-10.xlsx",
+          "phrase": "78"
+        }
+      ],
+      "answer": "EUR 78 per seal (EUR 13 per package, capped; tariff S-10 row 3).",
+      "tags": [
+        "cross-language",
+        "office",
+        "table"
+      ]
+    }
+  ]
+}

@@ -37,13 +37,32 @@ export function commandWords(command, unwrap = true) {
   return words;
 }
 
+/**
+ * The CLI arguments of a doktimoi invocation, through Node and the script or through the plugin's
+ * `bin/doktimoi` launcher (bare on the Bash tool's PATH in Claude Code), else null.
+ * @example doktimoiArgs(['doktimoi', 'files', '/w/docs']) // ['files', '/w/docs']
+ */
+export function doktimoiArgs(words) {
+  if (!words?.length) return null;
+  if (/^node(?:\.exe)?$/i.test(words[0]) && /[\\/]scripts[\\/]doktimoi\.mjs$/.test(words[1] ?? '')) return words.slice(2);
+  return /(?:^|[\\/])doktimoi$/.test(words[0]) ? words.slice(1) : null;
+}
+
+// The CLI's usage text and index status show no document content.
+function doktimoiInfo(command) {
+  const args = doktimoiArgs(commandWords(command));
+  if (!args) return false;
+  return args.length === 1 ? ['help', '--help', '-h'].includes(args[0]) : args.length === 2 && (args[0] === 'status' || ['--help', '-h'].includes(args[1]));
+}
+
 // A filename listing may be capped with head reading stdin, never an additional file.
 function listsFilenames(command) {
   const outer = commandWords(command, false);
   if (outer?.length === 3 && /(?:^|\/)(?:ba|z|da)?sh$/.test(outer[0]) && ['-lc', '-c'].includes(outer[1])) return listsFilenames(outer[2]);
   const listing = command.replace(/\s*\|\s*head\s+(?:-n\s+|-)[1-9]\d*\s*$/, '');
   const words = commandWords(listing);
-  if (/^node(?:\.exe)?$/i.test(words?.[0] ?? '') && /[\\/]scripts[\\/]doktimoi\.mjs$/.test(words[1]) && words[2] === 'files') return words.length === 4;
+  const args = doktimoiArgs(words);
+  if (args?.[0] === 'files') return args.length === 2;
   // A find that only selects and prints names (optionally after cd) lists files; actions such as -exec read or change them.
   const find = listing.replace(/^cd "?[^"|;&<>`$]+"? && (?=find )/, '');
   if (/^find /.test(find)) return !/[|;&<>`$]|-(?:exec|execdir|ok|okdir|delete|fprint\w*|fls)\b/.test(find.replace(/"%[ps](?: %[ps])*\\n"/, ''));
@@ -217,7 +236,9 @@ function canonicalAuditPath(file, paths) {
 
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
+  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0 };
+  // The plugin arm is the Doktimoi arm reached through the installed plugin, so the same commands are allowed.
+  const treatment = ['doktimoi', 'plugin'].includes(mode);
   const seen = new Set();
   const returnedPaths = new Set();
   const paths = workspace && /^[A-Za-z]:[\\/]/.test(workspace) ? path.win32 : path;
@@ -233,6 +254,13 @@ export function auditRun(raw, mode, competitor, workspace) {
     if (['web_search', 'mcp_tool_call', 'file_change', 'subagent'].includes(item.type)) audit.violations.push({ id: item.id, type: item.type });
     // The host refused the call, so nothing entered the context; keep the attempt for review.
     if (item.type === 'denied_tool') audit.deniedAttempts.push({ id: item.id, command: item.command });
+    if (item.type === 'skill') {
+      // Only the plugin arm offers the Skill tool, and only doktimoi's own skill belongs to the arm.
+      if (mode !== 'plugin' || !/^(?:doktimoi:)?doktimoi$/.test(item.skill)) audit.violations.push({ id: item.id, skill: item.skill });
+      else if (item.exit_code === 0) audit.skillLoads++;
+      else audit.operationErrors.push({ id: item.id, exitCode: item.exit_code, messages: [] });
+      continue;
+    }
     if (item.type !== 'command_execution') continue;
     const command = item.command ?? '', output = item.aggregated_output ?? '';
     if (mode === 'competitor') {
@@ -275,7 +303,10 @@ export function auditRun(raw, mode, competitor, workspace) {
         else audit.violations.push({ id: item.id, command });
       }
     }
-    const doktimoi = /[\\/]scripts[\\/]doktimoi\.mjs/.test(command) && /\b(search|read|batch)\b/.test(command);
+    // A bare launcher command that ran was approved by the plugin's hook: Claude's allow-list has only Bash(node:*).
+    const launcher = /^\s*(?:\S*[\\/]bin[\\/])?doktimoi\s/.test(command);
+    if (launcher) audit.launcherCommands++;
+    const doktimoi = (launcher || /[\\/]scripts[\\/]doktimoi\.mjs/.test(command)) && /\b(search|read|batch)\b/.test(command);
     // Conservative trace audit, not a shell security boundary: mixed commands need manual review.
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
@@ -300,8 +331,9 @@ export function auditRun(raw, mode, competitor, workspace) {
         if (item.exit_code === 0 && !/^(?:doktimoi:|\[Error:)|Embedding error:/m.test(output)) audit.successfulHybridCommands++;
       }
     }
-    else if (mode === 'doktimoi') {
+    else if (treatment) {
       if (/\bcat\b/.test(command) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(command) && !command.includes('/docs/')) audit.referenceReads++;
+      else if (doktimoiInfo(command)) audit.referenceReads++;
       else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
       else if (listsFilenames(command)) audit.filenameCommands++;
       else audit.violations.push({ id: item.id, command });
@@ -314,7 +346,7 @@ export function auditRun(raw, mode, competitor, workspace) {
     if (seen.has(command)) audit.repeatedCommands++;
     seen.add(command);
   }
-  audit.passed = !audit.violations.length && (mode !== 'doktimoi' || audit.doktimoiCommands > 0) && (mode !== 'competitor' || audit.successfulCompetitorCommands > 0 && audit.skillReads > 0 && (competitor?.retrieval !== 'hybrid' || audit.successfulHybridCommands > 0));
+  audit.passed = !audit.violations.length && (!treatment || audit.doktimoiCommands > 0) && (mode !== 'competitor' || audit.successfulCompetitorCommands > 0 && audit.skillReads > 0 && (competitor?.retrieval !== 'hybrid' || audit.successfulHybridCommands > 0));
   return audit;
 }
 
@@ -434,6 +466,7 @@ function claudeItem({ name, input }) {
   if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)) return { type: 'file_change' };
   if (name.startsWith('mcp__')) return { type: 'mcp_tool_call' };
   if (['Agent', 'Task'].includes(name)) return { type: 'subagent' };
+  if (name === 'Skill') return { type: 'skill', skill: String(input?.skill ?? '') };
   return { type: 'other_tool', name };
 }
 
@@ -490,7 +523,8 @@ async function main() {
   const pairs = Number(values.pairs);
   if (!['codex', 'claude'].includes(values.agent)) throw new Error('--agent must be codex or claude');
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
-  if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi or competitor');
+  if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin or batch-plugin');
+  if (values.arm.endsWith('plugin') && values.agent !== 'claude') throw new Error('--arm plugin and batch-plugin load the Claude Code plugin; use --agent claude');
   if (values.arm === 'competitor' && !values.competitor) throw new Error('--arm competitor requires --competitor');
   if (values.competitor && !['both', 'competitor'].includes(values.arm)) throw new Error('Competitors require --arm both or competitor');
   const competitorText = values.competitor ? await fs.readFile(path.resolve(values.competitor), 'utf8') : null;
@@ -537,6 +571,11 @@ async function main() {
       implementation[`${dir}/${file}`] = createHash('sha256').update(await fs.readFile(path.join(skill, dir, file))).digest('hex');
     }
   }
+  // The plugin arm also runs the hooks, the launcher and the manifest, so their bytes identify the run too.
+  if (values.arm.endsWith('plugin')) {
+    const pluginFiles = [...(await fs.readdir(path.join(repo, 'hooks'))).sort().map(file => `hooks/${file}`), 'bin/doktimoi', '.claude-plugin/plugin.json'];
+    for (const file of pluginFiles) implementation[`plugin/${file}`] = createHash('sha256').update(await fs.readFile(path.join(repo, file))).digest('hex');
+  }
   const version = spawnSync(values.agent, ['--version'], { encoding: 'utf8' });
   if (version.status !== 0) throw new Error(version.stderr || `${values.agent} CLI unavailable`);
   let report = {
@@ -569,6 +608,7 @@ async function main() {
     const arms = ['baseline', 'batched', 'doktimoi'];
     const order = values.arm === 'batch-study' ? arms.map((_, i) => arms[(i + pair - 1) % arms.length])
       : values.arm === 'batch-doktimoi' ? ['doktimoi']
+      : values.arm === 'batch-plugin' ? ['plugin']
       : values.arm === 'both' ? (pair % 2 ? ['baseline', treatment] : [treatment, 'baseline']) : [values.arm];
     for (const mode of order) {
       const name = `${pair}-${mode}`;
@@ -606,11 +646,13 @@ async function main() {
             if (!nativeEvidence) throw new Error(`${name}: hybrid sandbox preflight failed; review native evidence before running any agent`);
           }
         }
-        if (mode === 'doktimoi' && values.prepared) {
+        // The plugin arm searches the same prebuilt index as the Doktimoi arm.
+        const indexed = mode === 'doktimoi' || mode === 'plugin';
+        if (indexed && values.prepared) {
           const started = performance.now();
           await fs.cp(path.join(values.prepared, '.doktimoi'), path.join(workspace, 'docs/.doktimoi'), { recursive: true });
           indexCopyMs = Math.round(performance.now() - started);
-        } else if (mode === 'doktimoi') {
+        } else if (indexed) {
           const started = performance.now();
           const build = spawnSync(process.execPath, [cli, 'build', path.join(workspace, 'docs')], { env, encoding: 'utf8', timeout: 600000 });
           buildMs = Math.round(performance.now() - started);
@@ -636,9 +678,7 @@ async function main() {
         }
         const instructions = mode === 'competitor'
           ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
-          : ['baseline', 'batched'].includes(mode)
-          ? `Use ordinary local file tools such as ${values.agent === 'claude' ? 'Read, Grep and Glob' : 'rg and sed'}. Do not use doktimoi or any prebuilt search index.`
-          : `Read and use the doktimoi skill at ${path.join(skill, 'SKILL.md')} for document content searches and reads. ${values.retrieval === 'hybrid' ? 'A semantic index is already built with user-approved local embeddings. Use hybrid mode for topical questions, putting the natural-language question first; exact mode remains available for literal verification.' : 'A lexical index is already built; no setup or semantic model is needed.'} <skill> is ${skill}; <folder> is ${path.join(workspace, 'docs')}.`;
+          : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
         // Claude's permission rules match the command text, so one stable executable spelling keeps approved calls approved.
         const node = values.agent === 'claude' && mode !== 'competitor'
           ?`Node ${process.version} is first on PATH; run Node commands as plain \`node\`, as a single command without cd or chaining.`
@@ -682,10 +722,10 @@ async function main() {
         }
         report.runs.push({ pair, mode, elapsedMs, buildMs, embedMs, indexCopyMs, preflightMs, setupMs, ...metrics, audit });
         await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
-        if (!audit.passed || (mode === 'doktimoi' && values.retrieval === 'hybrid' && !audit.successfulHybridCommands)) throw new Error(`${name} violated tool-use isolation or did not successfully use requested hybrid retrieval; review its recorded commands`);
+        if (!audit.passed || (indexed && values.retrieval === 'hybrid' && !audit.successfulHybridCommands)) throw new Error(`${name} violated tool-use isolation or did not successfully use requested hybrid retrieval; review its recorded commands`);
         console.log(`${name}: ${metrics.totalTokens} tokens, ${(elapsedMs / 1000).toFixed(1)} s; build ${(buildMs / 1000).toFixed(1)} s; embed ${(embedMs / 1000).toFixed(1)} s`);
       } finally {
-        if (mode === 'doktimoi') spawnSync(process.execPath, [cli, 'stop', path.join(workspace, 'docs')], { env, stdio: 'ignore', timeout: 30000 });
+        if (['doktimoi', 'plugin'].includes(mode)) spawnSync(process.execPath, [cli, 'stop', path.join(workspace, 'docs')], { env, stdio: 'ignore', timeout: 30000 });
         await fs.rm(workspace, { recursive: true, force: true });
       }
     }
@@ -693,13 +733,30 @@ async function main() {
 }
 
 /**
+ * The arm's instructions in the prompt, for every arm but a competitor. The plugin arm does not
+ * name doktimoi or SKILL.md: as for a user who installed the plugin, its session context and the
+ * skill description must lead the agent to the skill, which defines `<skill>` and `<folder>` itself.
+ * @example armInstructions('plugin', { agent: 'claude', retrieval: 'lexical' }) // 'A lexical index is already built; ...'
+ */
+export function armInstructions(mode, { agent, retrieval, skill, docs }) {
+  if (['baseline', 'batched'].includes(mode)) return `Use ordinary local file tools such as ${agent === 'claude' ? 'Read, Grep and Glob' : 'rg and sed'}. Do not use doktimoi or any prebuilt search index.`;
+  const index = retrieval === 'hybrid' ? 'A semantic index is already built with user-approved local embeddings. Use hybrid mode for topical questions, putting the natural-language question first; exact mode remains available for literal verification.' : 'A lexical index is already built; no setup or semantic model is needed.';
+  if (mode === 'plugin') return index;
+  return `Read and use the doktimoi skill at ${path.join(skill, 'SKILL.md')} for document content searches and reads. ${index} <skill> is ${skill}; <folder> is ${docs}.`;
+}
+
+/**
  * Claude Code arguments for one fresh, non-persisted run. Only project settings load, so the
  * user's plugins and hooks stay out; tools are allow-listed because skipping permissions is not
  * used. The treatment arm may run only Node (the doktimoi CLI), read its skill files and list file
  * names; Grep and Read of the corpus are denied there, because read-only tools need no approval.
+ * The plugin arm adds this checkout as a plugin (hooks, the Skill tool, the bin/ launcher) and
+ * otherwise keeps the Doktimoi arm's allow-list and denies; its hook approves bare `doktimoi` commands.
  */
-function claudeArgs(values, mode, docs) {
+export function claudeArgs(values, mode, docs) {
   if (mode === 'batched') mode = 'baseline';
+  const plugin = mode === 'plugin';
+  if (plugin) mode = 'doktimoi';
   const absolute = `/${docs.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)}`;
   // Competitor commands vary in spelling, so Bash is open there and the trace audit enforces the allowed calls, as with Codex.
   // Office sources are zip archives that Read cannot open; tasks allow reading their XML with Python.
@@ -708,8 +765,8 @@ function claudeArgs(values, mode, docs) {
   const corpus = readdirSync(docs).filter(entry => entry !== '.doktimoi').map(entry => `Read(${absolute}/${entry}${statSync(path.join(docs, entry)).isDirectory() ? '/**' : ''})`);
   const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
   return ['-p', '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
-    '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence',
-    '--allowedTools', ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', 'Agent', 'Edit', 'Write', 'NotebookEdit', 'Skill', 'Workflow', ...denied];
+    ...(plugin ? ['--plugin-dir', path.resolve(repo)] : []), '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence',
+    '--allowedTools', ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', 'Agent', 'Edit', 'Write', 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

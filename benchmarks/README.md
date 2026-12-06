@@ -138,6 +138,12 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
 - The control uses the agent's own file tools; the Doktimoi arm loads the real SKILL.md
   and uses its CLI. Competitor arms read the competitor's own SKILL.md and may run only
   its configured commands plus targeted reads; adapters are in each study's `configs/`.
+- The plugin arm (Claude Code only) runs this checkout as a plugin (`--plugin-dir`). Its
+  hooks, the Skill tool and the `bin/doktimoi` launcher are live, and the allow-list,
+  denies and limits are the Doktimoi arm's. The prompt names the prebuilt index but not
+  doktimoi or SKILL.md, so the session context must lead the agent to the skill, as it
+  would for a user. The audit counts Skill loads, launcher commands (only the hook can
+  approve them) and refused calls. No run has been recorded yet.
 - **Total tokens = provider input + output.** Cached input is part of input and counted
   once; reasoning is part of output. Index building is timed separately, never in agent time.
 - Every run keeps its prompt, answer, raw events, stderr, timings and hashes. The trace
@@ -168,7 +174,7 @@ node benchmarks/check-answers.mjs benchmarks/claude/NEW_DIR
 node benchmarks/claude/summarize-runs.mjs benchmarks/claude/NEW_DIR
 ```
 
-Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--task PATH` for another task, `--competitor CONFIG --arm
+Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--arm plugin` (Claude only) for the plugin arm, or `--arm batch-plugin` for the plugin arm with the batching prompt that `batch-doktimoi` uses. Use `--task PATH` for another task, `--competitor CONFIG --arm
 competitor` for a competitor and, with consent to a local model, `--retrieval hybrid
 --prepared DIR` for a prepared semantic index. Output folders must be new; `--resume`
 continues only when every recorded hash matches. After a new run in the same environment,
