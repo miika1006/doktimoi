@@ -919,8 +919,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Fusing normalized hits into queries that do match was measured and not kept: on Finnish
       // law it traded one covered question for another at more tokens.
       const typed = lists.some(list => list.length);
+      const lexLens = lists.map(l => l.length);
+      const keyed = new Set();
       if (inflected) for (const [i, query] of queries.entries()) {
-        if (!lists[i].length) lists[i] = await ranked(count => index.normalized(query, count));
+        if (!lists[i].length) keyed.add(lists[i] = await ranked(count => index.normalized(query, count)));
       }
       const matched = lists.some(list => list.length);
       // Key matches of some phrasings add to the partial-term fallback, never replace it: one
@@ -945,7 +947,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       else if (!matched || partialToo) {
         const terms = fallbackTerms(queries);
         const partial = [terms.length ? await ranked(count => index.anyTerm(terms, count)) : []];
-        if (inflected && terms.length) partial.push(await ranked(count => index.normalizedAnyTerm(terms, count)));
+        if (inflected && terms.length) {
+          const list = await ranked(count => index.normalizedAnyTerm(terms, count));
+          keyed.add(list);
+          partial.push(list);
+        }
         lists.push(...partial);
         const some = partial.some(list => list.length);
         if (!matched) {
@@ -970,7 +976,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const previous = fused.get(row.id);
         fused.set(row.id, { row, rank: (previous?.rank ?? 0) + 1 / (60 + rank + 1) });
       });
-      const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row);
+      // Key matches are an expansion: beside any as-typed match they only confirm (a passage two
+      // lists found) or fill a list of their own, so an inflected hit no other list found does not
+      // take a slot from the as-typed evidence.
+      const typedHits = lists.some(list => list.length && !keyed.has(list));
+      const votes = new Map();
+      for (const list of lists) for (const row of list) votes.set(row.id, (votes.get(row.id) ?? 0) + 1);
+      const keyOnly = new Set();
+      if (typedHits) for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1) keyOnly.add(row.id);
+      const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
+      if (process.env.DK_DEBUG) process.stderr.write('DKDEBUG ' + JSON.stringify({ queries, lexLens, typed, partialToo, matched, lists: lists.map(l => l.map(r => r.id)), found: found.map(r => r.id) }) + '\n');
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length);
