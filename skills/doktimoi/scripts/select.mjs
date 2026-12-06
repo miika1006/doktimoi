@@ -12,6 +12,8 @@ const ITEM = /^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|[a-z][.)]\s|\|)|^row \d+:|^\S+!?[A
 const RECORD = / \| /;
 const BLANK = /^\s*$/;
 const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
+// A Markdown link reference definition holds only a link target; the paragraphs show the link text.
+const REFERENCE = /^ {0,3}\[[^\]]+\]:\s*\S+(?:\s+["'(].*)?$/;
 // Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
 const NOTE = /^\s*(?:>|:::|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
 // Sentences that limit the one before. shortcut: English and Finnish words; the plan's adjacency
@@ -36,6 +38,9 @@ const ADJACENT = 3, WHOLE_TOP = 2;
 // The top chunks are shown whole first, in rank order, while they fit this share of the budget:
 // cutting the passages around a match loses the lines agents cite (PDF pages, tables, prose).
 const DEPTH = 0.7;
+// Only the first TOP chunks are filled up to whole; lower chunks show their matching units (short
+// ones stay whole). Whole, they filled the budget with text around the match (offline metric, t11).
+const TOP = 3;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -111,11 +116,12 @@ export function units(text, tokens) {
   // Table padding is not shown (compactTables), so it does not count.
   const cost = (from, to) => tokens(lines.slice(from, to + 1).map(line => /^\s*\|/.test(line) ? line.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' ') : line).join('\n'));
   return result.map(unit => ({ ...unit, tokens: cost(unit.start, unit.end) }))
-    .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start ? splitLines(unit) : [unit]);
+    // A comment stays one unit: split into lines it would be shown as text.
+    .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start && unit.kind !== 'comment' ? splitLines(unit) : [unit]);
 
   function paragraph(start, end) {
     const span = lines.slice(start, end + 1);
-    if (span.every(line => COMMENT_ONLY.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
+    if (span.every(line => COMMENT_ONLY.test(line) || REFERENCE.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
       push(start, end, 'comment');
       return;
     }
@@ -255,7 +261,7 @@ export function plan(analysed, budget = 1600) {
   // Depth first: the top chunks whole, in rank order, while they fit a share of the budget.
   const depth = DEPTH * budget;
   let used = 0;
-  for (const [index, entry] of analysed.entries()) {
+  for (const [index, entry] of analysed.slice(0, TOP).entries()) {
     if (!entry.units.length || used + entry.tokens > depth) break;
     used += entry.tokens;
     steps.push({ ...whole(entry, index), optional: true });
@@ -265,7 +271,8 @@ export function plan(analysed, budget = 1600) {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
     // ranked by meaning (semantic search) and keeps its place.
     if (index >= KEEP && entry.best > 0 && entry.best < WEAK * top) return;
-    if (!entry.units.length) return;
+    // A chunk of only comments, link definitions and headings has nothing to show.
+    if (!entry.units.some(unit => !silent(unit))) return;
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
@@ -275,7 +282,8 @@ export function plan(analysed, budget = 1600) {
   // before the other chunks' best units.
   const first = [...cores][0];
   if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, { ...whole(analysed[first], first), optional: true });
-  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
+  const tops = [...cores].filter(index => index < TOP);
+  for (const index of tops.slice(0, WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
   for (const index of [...cores].slice(0, MORE_TOP)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
@@ -295,8 +303,8 @@ export function plan(analysed, budget = 1600) {
     const entry = analysed[index];
     for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
-  // Then the other chosen chunks whole, as search showed whole chunks before this plan.
-  for (const index of [...cores].slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
+  // Then the other top chunks whole.
+  for (const index of tops.slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
   return steps;
 }
 

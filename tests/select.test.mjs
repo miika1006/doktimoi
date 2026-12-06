@@ -45,3 +45,28 @@ test('display cleanup drops HTML comments but keeps links and every line', () =>
   assert.equal(clean, 'See [Pods](/docs/pods/) now.\n\n\nend');
   assert.equal(clean.split('\n').length, text.split('\n').length);
 });
+
+test('link reference definitions and long comments stay silent units, kept as blank lines', () => {
+  const definitions = Array.from({ length: 120 }, (_, i) => `[\`fs.option${i}()\`]: fs.md#fsoption${i}-path-callback`);
+  const text = ['Use [`fs.option3()`][] to read.', '', ...definitions].join('\n');
+  const list = units(text, tokens);
+  assert.deepEqual(list.map(unit => [unit.kind, unit.start, unit.end]), [['text', 0, 0], ['comment', 2, 121]]);
+  // A query term inside a definition does not make it a match.
+  const analysed = analyse([{ text }], ['fs.option3'], tokens);
+  const selection = applyPlan(plan(analysed, 1600), () => true);
+  const shown = display(analysed[0], selection.get(0), index => String(index + 1));
+  assert.equal(shown.split('\n')[0], 'Use [`fs.option3()`][] to read.');
+  assert.doesNotMatch(shown, /fs\.md#/);
+  // A chunk of only definitions has nothing to show.
+  const only = analyse([{ text: 'Intro mentions fs.option3 here.' }, { text: definitions.join('\n') }], ['fs.option3'], tokens);
+  assert.ok(plan(only, 1600).every(step => step.chunk === 0));
+});
+
+test('only the first three chunks are shown whole; lower chunks show their matching units', () => {
+  const chunk = k => ({ text: [`Intro of part ${k} with the QUOKKA permit.`, '', ...Array.from({ length: 12 }, (_, i) => `Filler ${k}.${i} about routine matters of the office, the staff rota and the weekly lunch menu, nothing else.`)].join('\n\n') });
+  // Above SHORT_TOKENS, so a chunk is not shown whole for being short.
+  const analysed = analyse(Array.from({ length: 5 }, (_, k) => chunk(k)), ['quokka permit'], tokens);
+  const selection = applyPlan(plan(analysed, 1600), () => true);
+  for (const k of [0, 1, 2]) assert.equal(selection.get(k).size, 13, `chunk ${k} whole`);
+  for (const k of [3, 4]) assert.deepEqual([...selection.get(k)], [0], `chunk ${k} by its match`);
+});

@@ -337,6 +337,112 @@ mean reciprocal rank in the first ten wins, another than the default only by 0.0
 **Not done:** host-suggested vocabulary (needs the user's consent, "later" in the plan) and
 smaller embedding models (need a model download).
 
+## Leaner output (plan T11)
+
+[`t11.json`](t11.json) is the same measurement against [`t10.json`](t10.json), same machine and
+Node (results hash `697bff510fa0`). The goal was fewer output tokens at equal accuracy. Tuned on
+kubernetes, finnish-dispatch, fi-law, mixed-notes and node-api; go-docs, open-records and
+pdf-office were the gate, read as aggregates only. Selection only changes what is shown, not the
+index, so the converter version stays 32.
+
+**Kept** (`scripts/select.mjs`):
+
+- **Only the first three ranked chunks are filled up to whole.** Lower chunks still show their best
+  unit and every other matching unit, but not the text around them (a chunk of at most 200 tokens
+  is still shown whole). Before, the plan showed any chunk
+  whole in rank order while it fit 70 % of the budget, and filled the rest of the chosen chunks
+  up to whole at the end.
+- **Markdown link reference definitions are silent**, as comments are. They hold only link
+  targets, and the paragraphs keep the link text. They are kept as blank lines, so line numbers
+  stay. A query term inside a definition (`[`server.listen()`]: #serverlisten`) no longer makes
+  the definition a match. node-api's T10 search outputs printed 2,381 tokens of them, T11 none.
+- **A comment stays one unit.** A comment or definition block over 320 tokens was split into
+  lines and then shown as text lines. A chunk with only comments, definitions and headings is
+  no longer a result.
+
+| Corpus | Path | Covered, baseline → T10 → T11 | Phrases | Tokens, baseline → T10 → T11 | T11 − T10 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| kubernetes | search | 17 → 20 → 20 | 17 → 20 → 20 | 15,922 → 19,548 → 19,504 | −44 |
+| | legacy batch | 17 → 20 → 20 | 17 → 20 → 20 | 15,982 → 19,608 → 19,564 | −44 |
+| | v1 batch | 20 → 20 → 20 | 20 → 20 → 20 | 14,110 → 20,394 → 20,327 | −67 |
+| finnish-dispatch | search | 4 → 5 → 5 | 4 → 5 → 5 | 2,384 → 4,438 → 4,438 | 0 |
+| | legacy batch | 4 → 5 → 5 | 4 → 5 → 5 | 2,408 → 4,462 → 4,462 | 0 |
+| | v1 batch | 2 → 5 → 5 | 2 → 5 → 5 | 4,520 → 4,425 → 4,425 | 0 |
+| fi-law | search | 17 → 17 → 17 | 21 → 22 → 22 | 23,208 → 23,756 → 23,410 | −346 |
+| | legacy batch | 17 → 17 → 17 | 21 → 22 → 22 | 23,286 → 23,834 → 23,488 | −346 |
+| | v1 batch | 13 → 17 → 17 | 17 → 22 → 22 | 26,408 → 24,953 → 24,602 | −351 |
+| mixed-notes | search | 17 → 18 → 18 | 25 → 27 → 27 | 12,248 → 16,240 → 14,475 | −1,765 |
+| | legacy batch | 17 → 18 → 18 | 25 → 27 → 27 | 12,320 → 16,312 → 14,547 | −1,765 |
+| | v1 batch | 13 → 18 → 18 | 21 → 27 → 27 | 14,475 → 16,918 → 15,213 | −1,705 |
+| node-api | search | 17 → 19 → 19 | 26 → 29 → 29 | 26,480 → 30,240 → 27,687 | −2,553 |
+| | legacy batch | 17 → 19 → 19 | 26 → 29 → 29 | 26,555 → 30,315 → 27,762 | −2,553 |
+| | v1 batch | 12 → 19 → 19 | 21 → 29 → 29 | 32,308 → 31,900 → 29,228 | −2,672 |
+| go-docs | search | 14 → 17 → 17 | 24 → 28 → 28 | 27,770 → 33,342 → 33,201 | −141 |
+| | legacy batch | 14 → 17 → 17 | 24 → 28 → 28 | 27,842 → 33,414 → 33,273 | −141 |
+| | v1 batch | 13 → 16 → 16 | 23 → 27 → 27 | 34,601 → 34,731 → 34,452 | −279 |
+| open-records | search | 9 → 14 → 14 | 16 → 24 → 24 | 25,679 → 26,653 → 26,653 | 0 |
+| | legacy batch | 9 → 14 → 14 | 16 → 24 → 24 | 25,739 → 26,713 → 26,713 | 0 |
+| | v1 batch | 7 → 13 → 13 | 14 → 23 → 23 | 22,755 → 26,734 → 26,454 | −280 |
+| pdf-office | search | 15 → 15 → 15 | 29 → 29 → 29 | 24,344 → 25,561 → 25,561 | 0 |
+| | legacy batch | 15 → 15 → 15 | 29 → 29 → 29 | 24,416 → 25,633 → 25,633 | 0 |
+| | v1 batch | 10 → 15 → 15 | 21 → 29 → 29 | 26,389 → 26,076 → 26,076 | 0 |
+
+- **Totals:** search 179,778 → 174,929 tokens (−2.7 %), dev corpora 94,222 → 89,514 (−5.0 %),
+  gate corpora 85,556 → 85,415. No question loses a visible phrase on any path and no output gets
+  longer. False absence claims stay 0, and the correct absence signals are equal on every corpus.
+- **Replays unchanged:** 70, 71 and 43 fully visible cited ranges, 1,061, 1,395 and 318 visible
+  cited lines, receipts 18/18 files, the same replayed tokens. They use `--limit 2` or `3`, so
+  every chunk there is a top chunk.
+- **Where it acts:** mixed-notes and node-api, whose searches rank many small sections of one long
+  page. finnish-dispatch and pdf-office do not change: their lower chunks are short (shown whole
+  by `SHORT_TOKENS`), PDF pages or ledgers, and node-api's link definitions have no counterpart there.
+- **validate-retrieval** 20/20. **Golden parity:** 33 Kubernetes and small-corpus cases change on
+  purpose (`TOP_WHOLE` in `INTENTIONAL`): lower chunks are no longer filled up whole. The 14 other
+  differences of the full check were there before (the same 14 on `637d521`).
+
+**Option not shipped: show lower chunks by their best unit only.** With the first three chunks
+the only ones that show more than their best unit (no other matching units below), the weak cut
+at 0.7 instead of 0.45 of the best chunk's best unit (unless a unit holds every term of one
+query) and more units only for the first two chunks (`MORE_TOP` 2), search falls to 80,055 tokens
+on the dev corpora (−15 % against T10, every dev gate and replay equal) and 79,058 on the gate
+corpora (−7.6 %). But go-docs loses two covered questions (17 → 15, phrases 28 → 25) and
+open-records one (14 → 13, 24 → 23), so it would trade accuracy for tokens. On the gate
+aggregates, the weak cut at 0.7 alone costs open-records one phrase and go-docs one, and dropping
+the lower chunks' other matching units costs go-docs two phrases, also when only units with a
+query term the best unit lacks are kept.
+
+**Measured and not kept** (dev corpora, search, against T10 unless noted):
+
+- *Smaller budget:* 75 % of the budget keeps every dev phrase (dev −16 %), but the replays drop
+  (heldout 71 → 70 fully visible ranges, meeting 43 → 39); 50 % loses six dev questions.
+- *Weak chunks out of the depth phase:* the meeting replay drops (a chunk that answers a one-word
+  identifier query scores below the chunks of the other query). Exempting chunks where one unit
+  holds every term of a query fixes the replay, but on the gate corpora go-docs and pdf-office
+  outputs grow (+320 and +620 tokens): the freed depth budget goes to more chunks' units.
+- *Whole display of ranks 1–2 only up to a size:* 400 or 600 tokens drop the replays (batch 70 → 68
+  or 69, heldout 71 → 64); 800 changes little.
+- *No weak-cut exemption for rank 1 (`KEEP` 1):* loses fl-20 and drops the replays; only when
+  chunk 0 is the best by a factor of two: −660 tokens in all, too little for another rule.
+- *Lower chunks that add no new query term dropped (below 0.8–0.9 of the best):* loses mn-19,
+  na-16 and network-additive.
+- *Short lower chunks shown by their best unit:* loses na-16.
+- *Front matter shown only when it matches:* −145 tokens on mixed-notes; not kept, since record
+  folders can keep their facts there.
+- *Near-duplicate passages* (word-set overlap of 70 % or more within one output) hold about 3,900
+  tokens over all T10 dev search outputs; *breadcrumbs repeated* from the previous result 236,
+  *blank runs* of removed comments 108. Too little for a rule; most outputs that fill their budget would
+  show other text instead.
+
+**Where the tokens still go:** on the dev corpora, the positive searches have shown all their
+visible phrases after 56 % of their output tokens, in plan order (40,279 of 72,504, estimated per
+chunk); the rest is mostly the top chunks shown whole. That whole
+display is what the replays protect: the recorded agents cited 70 % of the lines the first round
+showed, code and shortcodes included, because they cite whole sections. Cutting it needs a
+replay or agent run that shows agents do without those lines.
+
+**Not checked:** agent behaviour with the shorter outputs (that needs the agent benchmark);
+semantic and hybrid searches, whose meaning-only chunks the plan treats as before.
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and

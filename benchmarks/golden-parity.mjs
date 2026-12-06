@@ -27,6 +27,7 @@ const COMMANDS = ['search', 'batch', 'read', 'files', 'status'];
 // Outputs up to this size are kept whole in the fixture, so a difference can be shown, not only detected.
 const KEEP_TEXT_BYTES = 2500;
 // Case id -> why its output changed on purpose; such a case is reported but does not fail the check.
+const TOP_WHOLE = 'T11: only the first three ranked chunks are filled up whole; lower chunks show their matching units, so the budget left goes to other passages or stays unused';
 export const INTENTIONAL = {
   'fi-v1': 'T4: the term signals of Q3 and Q4 take output budget, so the capped ledger passage of Q1 ends a few lines earlier',
   'fi-search-1': 'T7: no passage has every term as typed; the partial-term fallback also ranks chunks by inflected forms of the terms (erään: erä). T7b: those inflected-only hits weigh less than the as-typed hit (Harmaahaikara) and drop, so only the ledger shows',
@@ -36,10 +37,41 @@ export const INTENTIONAL = {
   'fi-search-4': 'T7: the partial-term fallback also ranks inflected forms (marraskuun, lähetyksestä) and now shows liitteet/S-10.xlsx, the source of the answer',
   'fi-brief-4': 'T7: as fi-search-4',
   'edge-digits-hyphen': 'T10: the identifier 152511-080 is one term: on Kubernetes, where it is absent, no passage with only 080 shows and the signal names it absent',
-  'edge-dots': 'T10: a.b.c and kubectl.kubernetes.io are one term each in the partial-term fallback, so passages with a.b.c rank instead of any passage with kubectl or kubernetes',
+  'edge-dots': 'T10: a.b.c and kubectl.kubernetes.io are one term each in the partial-term fallback, so passages with a.b.c rank instead of any passage with kubectl or kubernetes. T11: only the first three ranked chunks are filled up whole; lower chunks show their matching units, so the budget left goes to other passages or stays unused',
   'edge-slash': 'T10: apps/v1 and batch/v1 are one term each, so the fallback ranks passages with apps/v1 instead of any v1; the signal names batch/v1 absent',
   'edge-email': 'T10: googlegroups.com is one term in the fallback and the signals, which reorders the passages that hold only kubernetes or security',
-  'edge-version': 'T10: 1.29 and v1.30 are one term each in the fallback, so passages with v1.30 or 1.29 rank instead of passages with any v1 or 29',
+  'edge-version': 'T10: 1.29 and v1.30 are one term each in the fallback, so passages with v1.30 or 1.29 rank instead of passages with any v1 or 29. T11: only the first three ranked chunks are filled up whole; lower chunks show their matching units, so the budget left goes to other passages or stays unused',
+  'edge-apostrophe': TOP_WHOLE,
+  'edge-budget-cap': TOP_WHOLE,
+  'edge-caret': TOP_WHOLE,
+  'edge-colon': TOP_WHOLE,
+  'edge-contraction': TOP_WHOLE,
+  'edge-diacritics': TOP_WHOLE,
+  'edge-exclude': TOP_WHOLE,
+  'edge-hyphen': TOP_WHOLE,
+  'edge-near-call': TOP_WHOLE,
+  'edge-next': TOP_WHOLE,
+  'edge-or-word': TOP_WHOLE,
+  'edge-parens': TOP_WHOLE,
+  'edge-path': TOP_WHOLE,
+  'edge-plus': TOP_WHOLE,
+  'edge-quote-negation': TOP_WHOLE,
+  'edge-quoted-term': TOP_WHOLE,
+  'edge-scope': TOP_WHOLE,
+  'edge-star': TOP_WHOLE,
+  'edge-two-phrasings': TOP_WHOLE,
+  'val-batch-3': TOP_WHOLE,
+  'val-refined-secret-pod-access': TOP_WHOLE,
+  'val-search-network-additive': TOP_WHOLE,
+  'val-search-network-plugin': TOP_WHOLE,
+  'val-v1-grouped': TOP_WHOLE,
+  'val-v1-network-additive': TOP_WHOLE,
+  'val-v1-network-plugin': TOP_WHOLE,
+  'val-wide-cpu-limit': TOP_WHOLE,
+  'val-wide-network-additive': TOP_WHOLE,
+  'val-wide-network-plugin': TOP_WHOLE,
+  'val-wide-rollout-limit': TOP_WHOLE,
+  'val-wide-secret-pod-access': TOP_WHOLE,
 };
 
 /** The validation queries of benchmarks/validate-retrieval.mjs. */
