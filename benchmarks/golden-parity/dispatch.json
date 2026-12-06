@@ -1,0 +1,714 @@
+{
+ "corpus": "dispatch",
+ "build": {
+  "files": 441,
+  "chunks": 444,
+  "changed": 441,
+  "removed": 0,
+  "hashedBytes": 12590557,
+  "unsupported": [],
+  "warnings": [
+   {
+    "file": "kiertokirjeet/K-03.docx",
+    "warning": "Word: layout and tracked changes are not fully represented."
+   },
+   {
+    "file": "kiertokirjeet/K-09.docx",
+    "warning": "Word: layout and tracked changes are not fully represented."
+   },
+   {
+    "file": "kiertokirjeet/K-12.docx",
+    "warning": "Word: layout and tracked changes are not fully represented."
+   },
+   {
+    "file": "kuitit/L-49.png",
+    "warning": "Image: OCR may misread text; diagrams require visual inspection."
+   },
+   {
+    "file": "kuitit/L-50.png",
+    "warning": "Image: OCR may misread text; diagrams require visual inspection."
+   },
+   {
+    "file": "kuitit/L-51.png",
+    "warning": "Image: OCR may misread text; diagrams require visual inspection."
+   },
+   {
+    "file": "liitteet/S-04.xlsx",
+    "warning": "Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection."
+   },
+   {
+    "file": "liitteet/S-10.xlsx",
+    "warning": "Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection."
+   },
+   {
+    "file": "liitteet/S-12.xlsx",
+    "warning": "Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection."
+   }
+  ]
+ },
+ "cases": [
+  {
+   "id": "fi-search-1",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Montako tallennetta Harmaahaikara-erään pakattiin?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:82-84"
+   ],
+   "sha256": "5610d3714710524239daa727a4ce64c64b027645feea1b3b2518214ef6cb2e85",
+   "bytes": 628,
+   "stdout": "paivakirjat/Kide/2025-11.txt:82-84\n … kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n081. 2025-11-25 | Vuoro aamu | Sinetti 152511-081 | Lähettäjä Kide | Määränpää Joki | Niteitä 26 | Laatikko 416 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n082. 2025-11-26 | Vuoro aamu | Sinetti 152511-082 | Lähettäjä Kide … \n[Excerpt; expand before relying on omitted conditions.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-brief-1",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Montako tallennetta Harmaahaikara-erään pakattiin?",
+    "--brief"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:1-152"
+   ],
+   "sha256": "2f01ad5d8b7034864ec4fd88f94a67c3ff67ddf8685dd9fb57c7e066e70a3672",
+   "bytes": 282,
+   "stdout": "paivakirjat/Kide/2025-11.txt:1-152\n  … kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko …\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-2",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "152511-080",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-11.txt:81-83"
+   ],
+   "sha256": "ac7f1370ae9e67c9422c093a5d8a3eded616c224738e3661ef3421c000306b18",
+   "bytes": 833,
+   "stdout": "kuitit/L-50.png:ocr-lines:1-6\nImage OCR (confidence 93)\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n\npaivakirjat/Kide/2025-11.txt:81-83\n … 2025-11-23 | Vuoro päivä | Sinetti 152511-079 | Lähettäjä Kide | Määränpää Lehto | Niteitä 43 | Laatikko 382 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n080. 2025-11-19 | Vuoro ilta | Erikoiserä: kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n081. 2025-11-25 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n"
+  },
+  {
+   "id": "fi-brief-2",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "152511-080",
+    "--brief"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-11.txt:1-152"
+   ],
+   "sha256": "397983f2b931c6edd43509585d2facc3cb79bfae4182d07b1bf01678605fcedb",
+   "bytes": 318,
+   "stdout": "kuitit/L-50.png:ocr-lines:1-6 — Image OCR (confidence 93)\n  VASTAANOTTOKUITTI Sinetti: 152511-080 Purkupaikka: PAJU 4 Kolleja: 7 Kosteuskortti: VIOLETTI\npaivakirjat/Kide/2025-11.txt:1-152\n  … kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko …\n"
+  },
+  {
+   "id": "fi-search-3",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Kuka saa antaa märälle erälle luovutusluvan marraskuussa?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-brief-3",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Kuka saa antaa märälle erälle luovutusluvan marraskuussa?",
+    "--brief"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-search-4",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Mikä on marraskuun enimmäisveloitus yhdestä lähetyksestä?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "50037d3122d256b9a88987a25a58d13ba23e36ae3b43de3fad4971a4b5280ae5",
+   "bytes": 1955,
+   "stdout": "kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 8 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nkiertokirjeet/K-03.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-03 | Voimaan 2025-03-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 3 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Hyllytys. Erä vapautetaan aikaisintaan 12 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n\nkiertokirjeet/K-09.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-09 | Voimaan 2025-09-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 5 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan 36 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-brief-4",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Mikä on marraskuun enimmäisveloitus yhdestä lähetyksestä?",
+    "--brief"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "a3a1e995e9b9c02b5fe3dcaa41b0ad0ae64d55ff7ea51bcb404a8b8740673234",
+   "bytes": 600,
+   "stdout": "kiertokirjeet/K-12.docx:extracted-lines:1-9\n  … Jos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 …\nkiertokirjeet/K-03.docx:extracted-lines:1-9\n  … Jos pakkauksen kosteuskortti on violetti, käsittelyluokka on Hyllytys. Erä vapautetaan aikaisintaan 12 …\nkiertokirjeet/K-09.docx:extracted-lines:1-9\n  … Jos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan …\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-5",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "How many recordings were in the Harmaahaikara delivery?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:82-84"
+   ],
+   "sha256": "5610d3714710524239daa727a4ce64c64b027645feea1b3b2518214ef6cb2e85",
+   "bytes": 628,
+   "stdout": "paivakirjat/Kide/2025-11.txt:82-84\n … kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n081. 2025-11-25 | Vuoro aamu | Sinetti 152511-081 | Lähettäjä Kide | Määränpää Joki | Niteitä 26 | Laatikko 416 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n082. 2025-11-26 | Vuoro aamu | Sinetti 152511-082 | Lähettäjä Kide … \n[Excerpt; expand before relying on omitted conditions.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-6",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Which unloading door was used for seal 152511-080?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:81-83",
+    "kuitit/L-50.png:ocr-lines:1-6"
+   ],
+   "sha256": "62dd3a2421cc94318e947b86ffeea87bbc912d66b95aa42081a104bdbea803da",
+   "bytes": 952,
+   "stdout": "paivakirjat/Kide/2025-11.txt:81-83\n … 2025-11-23 | Vuoro päivä | Sinetti 152511-079 | Lähettäjä Kide | Määränpää Lehto | Niteitä 43 | Laatikko 382 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n080. 2025-11-19 | Vuoro ilta | Erikoiserä: kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n081. 2025-11-25 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\nkuitit/L-50.png:ocr-lines:1-6\nImage OCR (confidence 93)\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-7",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Who can authorize release of moisture-exposed goods in November?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-search-8",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "What is the maximum handling charge for one affected shipment in November?",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "50037d3122d256b9a88987a25a58d13ba23e36ae3b43de3fad4971a4b5280ae5",
+   "bytes": 1955,
+   "stdout": "kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 8 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nkiertokirjeet/K-03.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-03 | Voimaan 2025-03-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 3 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Hyllytys. Erä vapautetaan aikaisintaan 12 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n\nkiertokirjeet/K-09.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-09 | Voimaan 2025-09-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 5 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan 36 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-9",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "luovutuslupa",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-search-10",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "märkä erä",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "50037d3122d256b9a88987a25a58d13ba23e36ae3b43de3fad4971a4b5280ae5",
+   "bytes": 1955,
+   "stdout": "kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 8 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nkiertokirjeet/K-03.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-03 | Voimaan 2025-03-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 3 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Hyllytys. Erä vapautetaan aikaisintaan 12 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n\nkiertokirjeet/K-09.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-09 | Voimaan 2025-09-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 5 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan 36 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: as above]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-11",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Harmaahaikara",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:82-84"
+   ],
+   "sha256": "78dce51776ae5ca0f906343e179b8719f2181aaf3e9edd33f009a9177cf6c14f",
+   "bytes": 509,
+   "stdout": "paivakirjat/Kide/2025-11.txt:82-84\n … kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n081. 2025-11-25 | Vuoro aamu | Sinetti 152511-081 | Lähettäjä Kide | Määränpää Joki | Niteitä 26 | Laatikko 416 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n082. 2025-11-26 | Vuoro aamu | Sinetti 152511-082 | Lähettäjä Kide … \n[Excerpt; expand before relying on omitted conditions.]\n"
+  },
+  {
+   "id": "fi-search-12",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "enimmäisveloitus",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-search-13",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "purkuovi sinetti",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Virta/2025-12.txt:3-5",
+    "paivakirjat/Ilta/2025-04.txt:3-5",
+    "paivakirjat/Lehto/2024-01.txt:3-5",
+    "paivakirjat/Lumi/2024-07.txt:3-5"
+   ],
+   "sha256": "73abee25728a40275ac50a22408e04251dccb23935ae25ea4027ea779ac92f4c",
+   "bytes": 2151,
+   "stdout": "paivakirjat/Virta/2025-12.txt:3-5\n … 2025-12-01 | Vuoro ilta | Sinetti 272512-001 | Lähettäjä Virta | Määränpää Kide | Niteitä 66 | Laatikko 442 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2025-12-02 | Vuoro ilta | Sinetti 272512-002 | Lähettäjä Virta | Määränpää Kide | Niteitä 17 | Laatikko 360 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2025-12-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Ilta/2025-04.txt:3-5\n … 2025-04-01 | Vuoro aamu | Sinetti 122504-001 | Lähettäjä Ilta | Määränpää Kide | Niteitä 54 | Laatikko 197 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2025-04-02 | Vuoro aamu | Sinetti 122504-002 | Lähettäjä Ilta | Määränpää Hieta | Niteitä 68 | Laatikko 809 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2025-04-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Lehto/2024-01.txt:3-5\n … 2024-01-01 | Vuoro päivä | Sinetti 182401-001 | Lähettäjä Lehto | Määränpää Kide | Niteitä 18 | Laatikko 840 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2024-01-02 | Vuoro päivä | Sinetti 182401-002 | Lähettäjä Lehto | Määränpää Sumu | Niteitä 16 | Laatikko 617 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2024-01-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Lumi/2024-07.txt:3-5\n … 2024-07-01 | Vuoro aamu | Sinetti 192407-001 | Lähettäjä Lumi | Määränpää Taika | Niteitä 48 | Laatikko 958 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2024-07-02 | Vuoro päivä | Sinetti 192407-002 | Lähettäjä Lumi | Määränpää Niitty | Niteitä 46 | Laatikko 829 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2024-07-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n[More matches available.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+  },
+  {
+   "id": "fi-search-14",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "Niteitä",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Virta/2025-12.txt:3-5",
+    "paivakirjat/Ilta/2025-04.txt:3-5",
+    "paivakirjat/Lehto/2024-01.txt:3-5",
+    "paivakirjat/Lumi/2024-07.txt:3-5"
+   ],
+   "sha256": "0cfbbd0bea9fd2f3b4b59b0373ec48cfa66a0cdc64ee1690b183bf70ec640c7b",
+   "bytes": 2032,
+   "stdout": "paivakirjat/Virta/2025-12.txt:3-5\n … 2025-12-01 | Vuoro ilta | Sinetti 272512-001 | Lähettäjä Virta | Määränpää Kide | Niteitä 66 | Laatikko 442 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2025-12-02 | Vuoro ilta | Sinetti 272512-002 | Lähettäjä Virta | Määränpää Kide | Niteitä 17 | Laatikko 360 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2025-12-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Ilta/2025-04.txt:3-5\n … 2025-04-01 | Vuoro aamu | Sinetti 122504-001 | Lähettäjä Ilta | Määränpää Kide | Niteitä 54 | Laatikko 197 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2025-04-02 | Vuoro aamu | Sinetti 122504-002 | Lähettäjä Ilta | Määränpää Hieta | Niteitä 68 | Laatikko 809 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2025-04-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Lehto/2024-01.txt:3-5\n … 2024-01-01 | Vuoro päivä | Sinetti 182401-001 | Lähettäjä Lehto | Määränpää Kide | Niteitä 18 | Laatikko 840 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2024-01-02 | Vuoro päivä | Sinetti 182401-002 | Lähettäjä Lehto | Määränpää Sumu | Niteitä 16 | Laatikko 617 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2024-01-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n\npaivakirjat/Lumi/2024-07.txt:3-5\n … 2024-07-01 | Vuoro aamu | Sinetti 192407-001 | Lähettäjä Lumi | Määränpää Taika | Niteitä 48 | Laatikko 958 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n002. 2024-07-02 | Vuoro päivä | Sinetti 192407-002 | Lähettäjä Lumi | Määränpää Niitty | Niteitä 46 | Laatikko 829 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n003. 2024-07-03 | Vuoro … \n[Excerpt; expand before relying on omitted conditions.]\n[More matches available.]\n"
+  },
+  {
+   "id": "fi-search-15",
+   "args": [
+    "search",
+    "{root}",
+    "--query",
+    "kosteusvaurio",
+    "--limit",
+    "4",
+    "--budget",
+    "1600"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
+   "bytes": 161,
+   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+  },
+  {
+   "id": "fi-v1",
+   "args": [
+    "batch",
+    "{root}",
+    "--requests",
+    "{\"v\":1,\"questions\":[{\"ask\":\"Montako tallennetta Harmaahaikara-erään pakattiin?\"},{\"ask\":\"152511-080\"},{\"ask\":\"Kuka saa antaa märälle erälle luovutusluvan marraskuussa?\"},{\"ask\":\"Mikä on marraskuun enimmäisveloitus yhdestä lähetyksestä?\"}]}"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:1-152",
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-03.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "30925b061876869b328f4d3cce477d189d0b52d3ef6a45b8a068e5f1daee0778",
+   "bytes": 16329
+  },
+  {
+   "id": "fi-exact-seal",
+   "args": [
+    "search",
+    "{root}",
+    "--mode",
+    "exact",
+    "--query",
+    "152511-080"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-11.txt:82"
+   ],
+   "sha256": "eab89c35f02911ccea9bf5858be84a02e59548b663da77b3eb97ff743825195c",
+   "bytes": 281,
+   "stdout": "kuitit/L-50.png\n  ocr-lines:1-6: Sinetti: 152511-080\npaivakirjat/Kide/2025-11.txt\n  82: 080. 2025-11-19 | Vuoro ilta | Erikoiserä: kuvatallenteet Harmaahaikara | Sinetti 152511-080 | Lähettäjä Kide | Määränpää Laine | Niteitä 37 | Laatikko 681 | Vastaanotto vahvistettu.\n"
+  },
+  {
+   "id": "fi-exact-count",
+   "args": [
+    "search",
+    "{root}",
+    "--mode",
+    "exact",
+    "--query",
+    "Niteitä 37"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Aava/2024-01.txt:43",
+    "paivakirjat/Aava/2024-01.txt:110",
+    "paivakirjat/Aava/2024-03.txt:43",
+    "paivakirjat/Aava/2024-03.txt:104",
+    "paivakirjat/Aava/2024-03.txt:135",
+    "paivakirjat/Aava/2024-04.txt:53",
+    "paivakirjat/Aava/2024-04.txt:56",
+    "paivakirjat/Aava/2024-04.txt:115",
+    "paivakirjat/Aava/2024-04.txt:141",
+    "paivakirjat/Aava/2024-06.txt:9",
+    "paivakirjat/Aava/2024-07.txt:5",
+    "paivakirjat/Aava/2024-07.txt:46",
+    "paivakirjat/Aava/2024-07.txt:72",
+    "paivakirjat/Aava/2024-07.txt:81",
+    "paivakirjat/Aava/2024-08.txt:49",
+    "paivakirjat/Aava/2024-09.txt:47",
+    "paivakirjat/Aava/2024-09.txt:141"
+   ],
+   "sha256": "f202b1e1034329609520cd90ee117c5e7ad4ddb4b9da7a0dd469fa3faa8e4679",
+   "bytes": 3631
+  },
+  {
+   "id": "fi-exact-door",
+   "args": [
+    "search",
+    "{root}",
+    "--mode",
+    "exact",
+    "--query",
+    "PAJU 4",
+    "--path",
+    "kuitit"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-50.png:ocr-lines:1-6"
+   ],
+   "sha256": "6e5c04888c16c09cada222a97d5941bac93afe213136f285e82b5b7ba671cae8",
+   "bytes": 53,
+   "stdout": "kuitit/L-50.png\n  ocr-lines:1-6: Purkupaikka: PAJU 4\n"
+  },
+  {
+   "id": "fi-exact-docx",
+   "args": [
+    "search",
+    "{root}",
+    "--mode",
+    "exact",
+    "--query",
+    "36 tunnin",
+    "--path",
+    "kiertokirjeet"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "e06de82485c8dc81c423b6d38c058505e3118775a8208a93fae9d6b69607b51d",
+   "bytes": 228,
+   "stdout": "kiertokirjeet/K-09.docx\n  extracted-lines:1-9: Jos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan 36 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n"
+  },
+  {
+   "id": "fi-read-png",
+   "args": [
+    "read",
+    "{root}",
+    "kuitit/L-50.png"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-50.png:ocr-lines:1-6"
+   ],
+   "sha256": "a887a6ab91780d50cf2abb39fcc842e0f932c1d2b7607bb5049a1710dbcef45a",
+   "bytes": 326,
+   "stdout": "kuitit/L-50.png:ocr-lines:1-6\nImage OCR (confidence 93)\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n"
+  },
+  {
+   "id": "fi-read-docx",
+   "args": [
+    "read",
+    "{root}",
+    "kiertokirjeet/K-09.docx"
+   ],
+   "exit": 0,
+   "refs": [
+    "kiertokirjeet/K-09.docx:extracted-lines:1-9"
+   ],
+   "sha256": "2ad2b82cf16d9d89e117ebef1fd7473b6e5351e89adee2b645d8a41ad4232ede",
+   "bytes": 650,
+   "stdout": "kiertokirjeet/K-09.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-09 | Voimaan 2025-09-01\n\nTämä painos korvaa edellisen voimaantulopäivästään lähtien.\n\nVastaanottajan huomautusaika on 5 arkipäivää. Laskenta alkaa toimitusta seuraavasta arkipäivästä.\n\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Suljettu odotus. Erä vapautetaan aikaisintaan 36 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n\nLähettäjän veloitus määräytyy voimassa olevan sopimusliitteen mukaan. Vuorokirjan nidemäärä ei ole kolliluku.\n[Extraction: Word: layout and tracked changes are not fully represented.]\n"
+  },
+  {
+   "id": "fi-read-xlsx",
+   "args": [
+    "read",
+    "{root}",
+    "liitteet/S-10.xlsx"
+   ],
+   "exit": 0,
+   "refs": [
+    "liitteet/S-10.xlsx:Soveltaminen!rows:1-2"
+   ],
+   "sha256": "e9d81a8a4c41f42691d45ad764457912c83a3e5c16baa271010cec437e87c6a8",
+   "bytes": 588,
+   "stdout": "liitteet/S-10.xlsx:Soveltaminen!rows:1-2\nSoveltaminen\nA1=\"Voimassa alkaen\" | B1=\"2025-10-01\"\nA2=\"Velotus koskee käsittelyä vastaanottopisteessä. Katto koskee yhtä sinettiä.\"\n[Extraction: Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.]\n[Excel formula results are cached, not recalculated. First of 2 passages; next: read \"liitteet/S-10.xlsx:Hinnasto!rows:1-4\". Search with --path for other sections. Sheets: liitteet/S-10.xlsx:Soveltaminen!rows:1-2; liitteet/S-10.xlsx:Hinnasto!rows:1-4.]\n"
+  },
+  {
+   "id": "fi-read-txt",
+   "args": [
+    "read",
+    "{root}",
+    "paivakirjat/Kide/2025-11.txt:1-30"
+   ],
+   "exit": 0,
+   "refs": [
+    "paivakirjat/Kide/2025-11.txt:1-23"
+   ],
+   "sha256": "f248e44aca10d23f52ef2d16147dec97732f8a7e76c6e7cdc7958b05d438f580",
+   "bytes": 4270
+  },
+  {
+   "id": "fi-files",
+   "args": [
+    "files",
+    "{root}"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "f49868b4a00ec9f3c40f691bee3fa665e0119371b85bc92018b63e9472691154",
+   "bytes": 2316,
+   "stdout": "441 sources\nkiertokirjeet/K-03.docx\nkiertokirjeet/K-09.docx\nkiertokirjeet/K-12.docx\n  kiertokirjeet/ fields: Kiertokirje, Voimaan\nkuitit/L-49.png\nkuitit/L-50.png\nkuitit/L-51.png\n  kuitit/ fields: Sinetti, Purkupaikka, Kolleja, Kosteuskortti\nliitteet/S-04.xlsx\nliitteet/S-10.xlsx\nliitteet/S-12.xlsx\n  liitteet/ fields: Luokka, EUR / kolli, Enintään EUR / sinetti, Voimassa alkaen\npaivakirjat/Aava/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Aava/ fields: Vuoro, Sinetti, Lähettäjä, Määränpää, Niteitä, Laatikko, Vastaanotto, @date\npaivakirjat/Hieta/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Hieta/ fields: as above\npaivakirjat/Ilta/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Ilta/ fields: as above\npaivakirjat/Joki/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Joki/ fields: as above\npaivakirjat/Kaski/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Kaski/ fields: as above\npaivakirjat/Kide/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Kide/ fields: Vuoro, Sinetti, Lähettäjä, Määränpää, Niteitä, Laatikko, Vastaanotto, @date, Erikoiserä\npaivakirjat/Koivu/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Koivu/ fields: Vuoro, Sinetti, Lähettäjä, Määränpää, Niteitä, Laatikko, Vastaanotto, @date\npaivakirjat/Laine/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Laine/ fields: as above\npaivakirjat/Lehto/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Lehto/ fields: as above\npaivakirjat/Lumi/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Lumi/ fields: as above\npaivakirjat/Meri/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Meri/ fields: as above\npaivakirjat/Niitty/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Niitty/ fields: as above\npaivakirjat/Paju/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Paju/ fields: as above\npaivakirjat/Ranta/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Ranta/ fields: as above\npaivakirjat/Salo/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Salo/ fields: as above\npaivakirjat/Sumu/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Sumu/ fields: as above\npaivakirjat/Taika/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Taika/ fields: as above\npaivakirjat/Virta/ 24 files: 2024-01.txt … 2025-12.txt\n  paivakirjat/Virta/ fields: as above\n"
+  },
+  {
+   "id": "fi-files-kuitit",
+   "args": [
+    "files",
+    "{root}/kuitit"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "dffd535f8c0e13d09585192c447c15791b57ebae5eaa841f7acc07fab6796116",
+   "bytes": 131,
+   "stdout": "3 sources in kuitit\nkuitit/L-49.png\nkuitit/L-50.png\nkuitit/L-51.png\n  kuitit/ fields: Sinetti, Purkupaikka, Kolleja, Kosteuskortti\n"
+  },
+  {
+   "id": "fi-files-liitteet",
+   "args": [
+    "files",
+    "{root}/liitteet"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "8ad44909df3af402cbb554e6d24f8855f9ab399d3bcb50db5441bd35efd8495e",
+   "bytes": 162,
+   "stdout": "3 sources in liitteet\nliitteet/S-04.xlsx\nliitteet/S-10.xlsx\nliitteet/S-12.xlsx\n  liitteet/ fields: Luokka, EUR / kolli, Enintään EUR / sinetti, Voimassa alkaen\n"
+  },
+  {
+   "id": "fi-status",
+   "args": [
+    "status",
+    "{root}"
+   ],
+   "exit": 0,
+   "refs": [],
+   "sha256": "926a6fc204042326a1ea46e7824ddea72ec065674f43b54a65d34a7335f42cc9",
+   "bytes": 360,
+   "stdout": "Index: 441 sources, 444 chunks, 9 extraction warnings, updated {time}\nExtraction warnings: 3 routine OCR notes (text read from images or scanned pages may contain recognition errors; not indexing failures); 6 other format caveats (build lists them)\nCoverage: 441 indexed, 0 failed, 0 skipped, 0 unsupported\nSemantic search: off (keyword only)\nIndex lock: free\n"
+  },
+  {
+   "id": "rec-receipts-doktimoi-1-doktimoi-2",
+   "args": [
+    "batch",
+    "{root}",
+    "--requests",
+    "{\"v\":1,\"questions\":[{\"ask\":\"Which receiving slip has the most packages; its dispatch, disposition, waiting time and fee\",\"compare\":{\"op\":\"max\",\"in\":{\"paths\":[\"kuitit/\"]},\"field\":\"Kolleja\",\"unit\":\"kolli\"},\"join\":{\"left\":\"Sinetti\",\"in\":{\"paths\":[\"paivakirjat/\"]},\"right\":\"Sinetti\"},\"asOf\":{\"field\":\"@date\"},\"editions\":[{\"in\":{\"paths\":[\"kiertokirjeet/\"]},\"start\":\"Voimaan\",\"match\":\"Kosteuskortti\"},{\"in\":{\"paths\":[\"liitteet/\"]},\"start\":\"Voimassa alkaen\",\"charge\":{\"row\":\"Luokka\",\"rate\":\"EUR / kolli\",\"cap\":\"Enintään EUR / sinetti\",\"currency\":\"EUR\",\"group\":\"Sinetti\"}}]}]}"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-49.png:ocr-lines:1-6",
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "kuitit/L-51.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-12.txt:82",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "liitteet/S-12.xlsx:Soveltaminen!rows:1-2",
+    "liitteet/S-12.xlsx:Hinnasto!rows:1-4"
+   ],
+   "sha256": "933102fdd16f438d796aa165d93306e76cd7c06ad0e296f0cfa13526c477825d",
+   "bytes": 2184,
+   "stdout": "Q1 evidence OCR operands confidence 92 max 9 kolli (1/3) kuitit/L-51.png:ocr-lines:1-6 if Palautus: min(9 × EUR 15, EUR 120) = EUR 120 E1 E2 E3 E4 E5 E6 E7 E8 no image check needed\n\nE1 kuitit/L-49.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152510-080\nPurkupaikka: TAMMI 2\nKolleja: 4\n\nKosteuskortti: VIOLETTI\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n[Visual: .doktimoi/visuals/aa66d011a66177b473de4a9931afcd9731f60bc276ad169fe4fb28d5ba28e550.png]\n\nE2 kuitit/L-50.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n\nE3 kuitit/L-51.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152512-080\nPurkupaikka: KOIVU 6\nKolleja: 9\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/56518628cf73af78023fb0fd4316e3f7d18fa863729f6fb142923994ece99b65.png]\n\nE4 paivakirjat/Kide/2025-12.txt:82\n080. 2025-12-24 | Vuoro aamu | Sinetti 152512-080 | Lähettäjä Kide | Määränpää Taika | Niteitä 59 | Laatikko 716 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n\nE5 kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nE6 kiertokirjeet/K-12.docx:extracted-lines:1-9\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n[Extraction: as above]\n\nE7 liitteet/S-12.xlsx:Soveltaminen!rows:1-2\nA1=\"Voimassa alkaen\" | B1=\"2025-12-01\"\nA2=\"Velotus koskee käsittelyä vastaanottopisteessä. Katto koskee yhtä sinettiä.\"\n[Extraction: Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.]\n\nE8 liitteet/S-12.xlsx:Hinnasto!rows:1-4\nA1=\"Luokka\" | B1=\"EUR / kolli\" | C1=\"Enintään EUR / sinetti\"\nA2=\"Normaali\" | B2=2 | C2=30\nA3=\"Suljettu odotus\" | B3=17 | C3=99\nA4=\"Palautus\" | B4=15 | C4=120\n[Extraction: as above]\n"
+  },
+  {
+   "id": "rec-receipts-doktimoi-2-doktimoi-2",
+   "args": [
+    "batch",
+    "{root}",
+    "--requests",
+    "{\"v\":1,\"questions\":[{\"ask\":\"Largest Kolleja receiving slip; its dispatch; disposition, waiting hours and fee in force when shipped\",\"compare\":{\"op\":\"max\",\"in\":{\"paths\":[\"kuitit/\"]},\"field\":\"Kolleja\",\"unit\":\"kolli\"},\"join\":{\"left\":\"Sinetti\",\"in\":{\"paths\":[\"paivakirjat/\"]},\"right\":\"Sinetti\"},\"asOf\":{\"field\":\"@date\"},\"editions\":[{\"in\":{\"paths\":[\"kiertokirjeet/\"]},\"start\":\"Voimaan\",\"match\":\"Kosteuskortti\"},{\"in\":{\"paths\":[\"liitteet/\"]},\"start\":\"Voimassa alkaen\",\"charge\":{\"row\":\"Luokka\",\"rate\":\"EUR / kolli\",\"cap\":\"Enintään EUR / sinetti\",\"currency\":\"EUR\",\"group\":\"Sinetti\"}}]}]}"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-49.png:ocr-lines:1-6",
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "kuitit/L-51.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-12.txt:82",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "liitteet/S-12.xlsx:Soveltaminen!rows:1-2",
+    "liitteet/S-12.xlsx:Hinnasto!rows:1-4"
+   ],
+   "sha256": "933102fdd16f438d796aa165d93306e76cd7c06ad0e296f0cfa13526c477825d",
+   "bytes": 2184,
+   "stdout": "Q1 evidence OCR operands confidence 92 max 9 kolli (1/3) kuitit/L-51.png:ocr-lines:1-6 if Palautus: min(9 × EUR 15, EUR 120) = EUR 120 E1 E2 E3 E4 E5 E6 E7 E8 no image check needed\n\nE1 kuitit/L-49.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152510-080\nPurkupaikka: TAMMI 2\nKolleja: 4\n\nKosteuskortti: VIOLETTI\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n[Visual: .doktimoi/visuals/aa66d011a66177b473de4a9931afcd9731f60bc276ad169fe4fb28d5ba28e550.png]\n\nE2 kuitit/L-50.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n\nE3 kuitit/L-51.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152512-080\nPurkupaikka: KOIVU 6\nKolleja: 9\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/56518628cf73af78023fb0fd4316e3f7d18fa863729f6fb142923994ece99b65.png]\n\nE4 paivakirjat/Kide/2025-12.txt:82\n080. 2025-12-24 | Vuoro aamu | Sinetti 152512-080 | Lähettäjä Kide | Määränpää Taika | Niteitä 59 | Laatikko 716 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n\nE5 kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nE6 kiertokirjeet/K-12.docx:extracted-lines:1-9\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n[Extraction: as above]\n\nE7 liitteet/S-12.xlsx:Soveltaminen!rows:1-2\nA1=\"Voimassa alkaen\" | B1=\"2025-12-01\"\nA2=\"Velotus koskee käsittelyä vastaanottopisteessä. Katto koskee yhtä sinettiä.\"\n[Extraction: Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.]\n\nE8 liitteet/S-12.xlsx:Hinnasto!rows:1-4\nA1=\"Luokka\" | B1=\"EUR / kolli\" | C1=\"Enintään EUR / sinetti\"\nA2=\"Normaali\" | B2=2 | C2=30\nA3=\"Suljettu odotus\" | B3=17 | C3=99\nA4=\"Palautus\" | B4=15 | C4=120\n[Extraction: as above]\n"
+  },
+  {
+   "id": "rec-receipts-doktimoi-3-doktimoi-2",
+   "args": [
+    "batch",
+    "{root}",
+    "--requests",
+    "{\"v\":1,\"questions\":[{\"ask\":\"Largest Kolleja receiving slip, its dispatch, disposition, waiting time and fee\",\"compare\":{\"op\":\"max\",\"in\":{\"paths\":[\"kuitit\"]},\"field\":\"Kolleja\",\"unit\":\"kolli\"},\"join\":{\"left\":\"Sinetti\",\"in\":{\"paths\":[\"paivakirjat\"]},\"right\":\"Sinetti\"},\"asOf\":{\"field\":\"@date\"},\"editions\":[{\"in\":{\"paths\":[\"kiertokirjeet\"]},\"start\":\"Voimaan\",\"match\":\"Kosteuskortti\"},{\"in\":{\"paths\":[\"liitteet\"]},\"start\":\"Voimassa alkaen\",\"charge\":{\"row\":\"Luokka\",\"rate\":\"EUR / kolli\",\"cap\":\"Enintään EUR / sinetti\",\"currency\":\"EUR\",\"group\":\"Sinetti\"}}]}]}"
+   ],
+   "exit": 0,
+   "refs": [
+    "kuitit/L-49.png:ocr-lines:1-6",
+    "kuitit/L-50.png:ocr-lines:1-6",
+    "kuitit/L-51.png:ocr-lines:1-6",
+    "paivakirjat/Kide/2025-12.txt:82",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "kiertokirjeet/K-12.docx:extracted-lines:1-9",
+    "liitteet/S-12.xlsx:Soveltaminen!rows:1-2",
+    "liitteet/S-12.xlsx:Hinnasto!rows:1-4"
+   ],
+   "sha256": "933102fdd16f438d796aa165d93306e76cd7c06ad0e296f0cfa13526c477825d",
+   "bytes": 2184,
+   "stdout": "Q1 evidence OCR operands confidence 92 max 9 kolli (1/3) kuitit/L-51.png:ocr-lines:1-6 if Palautus: min(9 × EUR 15, EUR 120) = EUR 120 E1 E2 E3 E4 E5 E6 E7 E8 no image check needed\n\nE1 kuitit/L-49.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152510-080\nPurkupaikka: TAMMI 2\nKolleja: 4\n\nKosteuskortti: VIOLETTI\n[Extraction: Image: OCR may misread text; diagrams require visual inspection.]\n[Visual: .doktimoi/visuals/aa66d011a66177b473de4a9931afcd9731f60bc276ad169fe4fb28d5ba28e550.png]\n\nE2 kuitit/L-50.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152511-080\nPurkupaikka: PAJU 4\nKolleja: 7\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/19496856f3a54e26e22094ce1fb381b00a3b5d53708f89a8b3e8943842c54d69.png]\n\nE3 kuitit/L-51.png:ocr-lines:1-6\nVASTAANOTTOKUITTI\nSinetti: 152512-080\nPurkupaikka: KOIVU 6\nKolleja: 9\n\nKosteuskortti: VIOLETTI\n[Extraction: as above]\n[Visual: .doktimoi/visuals/56518628cf73af78023fb0fd4316e3f7d18fa863729f6fb142923994ece99b65.png]\n\nE4 paivakirjat/Kide/2025-12.txt:82\n080. 2025-12-24 | Vuoro aamu | Sinetti 152512-080 | Lähettäjä Kide | Määränpää Taika | Niteitä 59 | Laatikko 716 | Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.\n\nE5 kiertokirjeet/K-12.docx:extracted-lines:1-9\nAineistopalvelut | Kiertokirje K-12 | Voimaan 2025-12-01\n[Extraction: Word: layout and tracked changes are not fully represented.]\n\nE6 kiertokirjeet/K-12.docx:extracted-lines:1-9\nJos pakkauksen kosteuskortti on violetti, käsittelyluokka on Palautus. Erä vapautetaan aikaisintaan 48 tunnin kuluttua ja ainoastaan konservaattorin kirjallisella luvalla.\n[Extraction: as above]\n\nE7 liitteet/S-12.xlsx:Soveltaminen!rows:1-2\nA1=\"Voimassa alkaen\" | B1=\"2025-12-01\"\nA2=\"Velotus koskee käsittelyä vastaanottopisteessä. Katto koskee yhtä sinettiä.\"\n[Extraction: Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.]\n\nE8 liitteet/S-12.xlsx:Hinnasto!rows:1-4\nA1=\"Luokka\" | B1=\"EUR / kolli\" | C1=\"Enintään EUR / sinetti\"\nA2=\"Normaali\" | B2=2 | C2=30\nA3=\"Suljettu odotus\" | B3=17 | C3=99\nA4=\"Palautus\" | B4=15 | C4=120\n[Extraction: as above]\n"
+  }
+ ]
+}

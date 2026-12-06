@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkReachable, download } from '../skills/doktimoi/scripts/network.mjs';
 import { createExtraction, TESSDATA_URL } from '../skills/doktimoi/scripts/extraction.mjs';
-import { guardModelDownload } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { guardModelDownload } from '../skills/doktimoi/semantic/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(root, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');

@@ -3,6 +3,7 @@
 // index build time, per-process BM25 search latency, output size and top-5 source hits.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -12,10 +13,15 @@ import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 
 const [output, meme] = process.argv.slice(2);
 assert.ok(output && meme, 'Usage: qmd-rust-latency.mjs NEW_OUTPUT_DIR ABSOLUTE_MEME_EXE');
-await fs.mkdir(output);
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const cli = path.join(repo, 'skills/doktimoi/scripts/doktimoi.mjs');
 const qmd = path.join(repo, 'skills/doktimoi/node_modules/@tobilu/qmd/dist/cli/qmd.js');
+// Doktimoi no longer depends on QMD, so a normal install lacks it; fail before creating the output folder.
+if (!existsSync(qmd)) {
+  console.error(`QMD is not installed: this comparison runs its CLI from ${qmd}. Doktimoi no longer depends on QMD; install @tobilu/qmd 2.8.3 there (with its native better-sqlite3 and sqlite-vec builds) to rerun the comparison.`);
+  process.exit(1);
+}
+await fs.mkdir(output);
 const queries = JSON.parse(await fs.readFile(path.join(repo, 'benchmarks/validation-queries.json'), 'utf8'));
 const work = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-qmd-rust-'));
 const docs = path.join(work, 'docs');
