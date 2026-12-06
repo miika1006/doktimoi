@@ -35,7 +35,7 @@ const KEEP = 2, WEAK = 0.7;
 // ... only the first TOP chunks are shown whole or with more than their best unit, ...
 const TOP = 3;
 // ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
-const MORE_TOP = 3, MORE = 0.5;
+const MORE_TOP = 2, MORE = 0.5;
 // ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
 // filled up to whole when the budget allows.
 const ADJACENT = 3, WHOLE_TOP = 2;

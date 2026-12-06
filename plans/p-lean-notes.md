@@ -21,3 +21,8 @@ Dev runs (search tokens kube/fi-law/mixed/node; base 19548/23756/16240/30240):
   longer split into lines (a long comment or definition block was split and shown as text
   lines); a chunk with only silent units is not a core. node-api search 25198 -> 23614, v1
   26470 -> 24940, mixed-notes -67, others equal, gates OK.
+- Short chunks below TOP shown by their best unit too: loses na-16. Rejected.
+- KEEP=1 only when chunk 0 is the top by a factor 2 (0.5): -660 total, gates OK but replay
+  tokens move; at 0.7 replays drop. Rejected as too small for an extra rule.
+- MORE_TOP 3 -> 2 (more units only for the chunks also filled whole): kube -313, fi-law -159,
+  mixed -173, node -596, gates OK. Kept. ADJACENT 2 (-175 total) and MORE 0.7 (-570) not kept.
