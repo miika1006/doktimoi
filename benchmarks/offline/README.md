@@ -1,8 +1,9 @@
 # Offline retrieval metric: baseline
 
-5 December 2026. Doktimoi 0.15.15 (skill folder at commit `3fef177`), measured by
-[`offline-metric.mjs`](../offline-metric.mjs) at commit `5597b67` on Linux x64 with Node 22.23.5.
-No agent or model is involved. The full report is [`baseline.json`](baseline.json).
+6 December 2026. Doktimoi 0.15.15 (skill folder at commit `edbb30b`), measured by
+[`offline-metric.mjs`](../offline-metric.mjs) at commit `4b551dc` (the metric is unchanged since
+`5597b67`) on Linux x64 with Node 22.23.5. No agent or model is involved. The full report is
+[`baseline.json`](baseline.json).
 
 The metric runs the doktimoi CLI the way an agent does, on a fresh copy of each corpus that is
 verified against its `sources.json`. For every question it runs up to four paths at default
@@ -58,14 +59,14 @@ of their questions has an exact literal:
 | open-records | search | 9/16 | 3 | 16/27 | 25,679 | 1,261 | 0 |
 | | legacy batch | 9/16 | 3 | 16/27 | 25,739 | 1,264 | 0 |
 | | v1 batch | 7/16 | 4 | 14/27 | 22,755 | 1,346 | 0 |
-| pdf-office | search | 15/19 | 3 | 29/34 | 24,328 | 620 | 0 |
-| | legacy batch | 15/19 | 3 | 29/34 | 24,400 | 621 | 0 |
-| | v1 batch | 10/19 | 3 | 21/34 | 26,245 | 943 | 0 |
+| pdf-office | search | 15/19 | 3 | 29/34 | 24,344 | 620 | 0 |
+| | legacy batch | 15/19 | 3 | 29/34 | 24,416 | 621 | 0 |
+| | v1 batch | 10/19 | 3 | 21/34 | 26,389 | 943 | 0 |
 
 - **Tokens** sum over all questions of the path. **Tokens per phrase** divides the positive
   questions' tokens by the visible phrases.
 - **Held-out totals:** search covers 89 of 115 positive questions (141/176 phrases) with
-  139,713 tokens, and v1 covers 68 (117/176) with 156,792 tokens.
+  139,729 tokens, and v1 covers 68 (117/176) with 156,936 tokens.
 - **Negatives:** none of the 28 negative held-out questions got an absence claim on any path,
   since every output showed passages. For 17 of them no passage had every term, and search
   said so (`No passage has every term of a query; these match some terms.`). v1 printed
@@ -128,23 +129,13 @@ round are classified in [`plans/followup-classification.md`](../../plans/followu
     once (`[Extraction: as above]`).
   - 0.15.15 sometimes widens an excerpt within a passage. This adds tokens and shows the 3 extra
     heldout lines.
-- **OCR:** pdf-office has scanned pages. Its build makes 42 OCR calls with Doktimoi's default OCR
+- **OCR:** pdf-office has scanned pages, some stored as JPEG 2000 or CCITT images that pdf.js
+  decodes with its WebAssembly decoders. Its build makes 44 OCR calls with Doktimoi's default OCR
   languages (`eng+fin`). finnish-dispatch makes 3 OCR calls. OCR results are cached inside each
   index, so every fresh copy runs OCR again. The output is the same each time.
-- **Blank images in two PDFs:** pdf.js cannot decode the JBIG2 and JPEG 2000 images of 11 pages,
-  because Doktimoi does not pass it `wasmUrl`. They are pages 7–14 of
-  `federal-register-2020-17221.pdf` and pages 1–3 of `bod-15-01.pdf`, and pdf.js logs
-  `JBig2 failed to initialize` and `OpenJPEG failed to initialize` on stderr. Doktimoi renders
-  those images blank before OCR:
-  - A test render of page 8 of the Federal Register notice had 2,223 dark pixels, and 27,188 with
-    `wasmUrl`.
-  - Page 1 of `bod-15-01.pdf`, a scan with a text layer, had 0 and 16,501.
-
-  Both files have a text layer that holds every expected phrase, so the questions are
-  unaffected. Text that exists only in those images is missing from the index.
-- **Deterministic:** two full runs gave the same results hash (`50867cddbc75…`, in full in
-  `baseline.json`) and byte-identical outputs. A run takes about 6.2 minutes. About 2 minutes go to
-  building the Kubernetes index and 1.5 minutes to the pdf-office build with its OCR.
+- **Deterministic:** two full runs gave the same results hash (`bc5e141bd2ea…`, in full in
+  `baseline.json`) and byte-identical outputs. A run takes about 7 minutes. About 2 minutes go
+  to building the Kubernetes index and 2 minutes to the pdf-office build with its OCR.
 
 ## What is not checked
 

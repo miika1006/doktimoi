@@ -4,8 +4,8 @@
   "implementation": {
     "cli": "skills/doktimoi/scripts/doktimoi.mjs",
     "version": "0.15.15",
-    "head": "5597b67a6613736a6c3f14544644a485fe1cb1d1",
-    "skillCommit": "3fef1777135cb8cb292ac42311aedf03c7b19566",
+    "head": "4b551dc9f7d0b0af65cc3594098118efec4126d0",
+    "skillCommit": "edbb30bd646dde6ec11156962ed61ad233dbd3c6",
     "skillDirty": false
   },
   "tokenizer": "o200k_base",
@@ -7193,18 +7193,18 @@
       "unverifiedSources": 16,
       "build": {
         "files": 16,
-        "chunks": 193,
+        "chunks": 196,
         "changed": 16,
         "removed": 0,
         "hashedBytes": 5625362,
         "index": "full",
-        "ocrCalls": 42,
-        "ocrCacheHits": 2,
+        "ocrCalls": 44,
+        "ocrCacheHits": 0,
         "unsupported": 0,
-        "warnings": 58,
+        "warnings": 61,
         "warningKinds": {
           "Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects": 2,
-          "PDF page N: OCR may misread text; check the page for critical facts.": 41,
+          "PDF page N: OCR may misread text; check the page for critical facts.": 44,
           "PDF: reading order, tables and diagrams may need visual verification.": 12,
           "Unrecognised paragraph style: 'Title' (Style ID: Title)": 1,
           "Word: layout and tracked changes are not fully represented.": 2
@@ -8057,12 +8057,12 @@
               "outputSha256": "6c0d62eb7e1e2e001a00bbc36024fdddeedf4f859a25c32b5631b6aec170521c"
             },
             "batch-v1": {
-              "tokens": 1531,
+              "tokens": 1580,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "cdff368407deadf0ade2ca79f04427e95ef2762bf1a356caae26dd324f952929"
+              "outputSha256": "d65f4e9a3b640b098751d5a1d46817d1c872ced0617cdb2cb929c4faaccf1952"
             }
           }
         },
@@ -8075,28 +8075,28 @@
           ],
           "paths": {
             "search": {
-              "tokens": 1270,
+              "tokens": 1278,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "f0f38caf3a19d931c38bf3b1ba9a4ff2959cf517823c8e4a3047d3d7512c10c0"
+              "outputSha256": "435af451ca3ebdef317efde817767f52103661cdebe3d1f7a41b515cf1cbcc67"
             },
             "batch-legacy": {
-              "tokens": 1273,
+              "tokens": 1281,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "a047d1cb2d718d83a702e14123f83bfd0b18ed271801378140839c8e9fc8955c"
+              "outputSha256": "e4177cbd4263ee1a4f02a79a923513784be1225da51cf9df6ed74f9272fcafbf"
             },
             "batch-v1": {
-              "tokens": 1592,
+              "tokens": 1600,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "df1b6394bfd593809ba41a6016c81c238616be56fec1127dc5b12e9091aa984c"
+              "outputSha256": "2747191aeb90f89189b52b2cafed2f6672cc23eb5aad300ba2de844320a6f1e6"
             }
           }
         },
@@ -8109,28 +8109,28 @@
           ],
           "paths": {
             "search": {
-              "tokens": 1525,
+              "tokens": 1533,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "c4a40afc9e72a1e2243de2a1d409cceadebb8b3fbc70c34d81ea711f4fb1421b"
+              "outputSha256": "fbfa861d48d15ddc292426e0d1a8bd4b1db31823d0cb10ceb9a0f58cf4ebcd94"
             },
             "batch-legacy": {
-              "tokens": 1528,
+              "tokens": 1536,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "51efae90e45b6e250238bd252d36153a39b0eefdbfff601799e767124917f1a4"
+              "outputSha256": "07efedc6ce67c55b61565e0c9de3b1267811563a13c2e2d5e1deb71195db3f5e"
             },
             "batch-v1": {
-              "tokens": 1500,
+              "tokens": 1587,
               "exit": 0,
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "ead0b487152859b48025cbfa95dc593a5ee7660e0aefced62ae9d845baa52bf5"
+              "outputSha256": "49fdda285c0b7d5ca50dc318927c604618fabe2ea9a66ad5b568cbf77d33d3ff"
             }
           }
         },
@@ -8164,7 +8164,7 @@
               "visible": [],
               "covered": false,
               "claims": [],
-              "outputSha256": "6f58d6d9453fa54d4c62e30c0e2a79c9c7c6b1189fe9e23a9c13b8ab8631e80c"
+              "outputSha256": "6e29e6aa186774a82645beac31b36a94365d17e705a64522b99bc817a2a1a5db"
             }
           }
         },
@@ -8213,7 +8213,7 @@
           "partial": 3,
           "phrases": 34,
           "visiblePhrases": 29,
-          "tokens": 24328,
+          "tokens": 24344,
           "positiveTokens": 17966,
           "negatives": 5,
           "absenceClaims": 0,
@@ -8251,7 +8251,7 @@
           "partial": 3,
           "phrases": 34,
           "visiblePhrases": 29,
-          "tokens": 24400,
+          "tokens": 24416,
           "positiveTokens": 18023,
           "negatives": 5,
           "absenceClaims": 0,
@@ -8289,7 +8289,7 @@
           "partial": 3,
           "phrases": 34,
           "visiblePhrases": 21,
-          "tokens": 26245,
+          "tokens": 26389,
           "positiveTokens": 19800,
           "negatives": 5,
           "absenceClaims": 0,
@@ -9111,94 +9111,94 @@
     ]
   },
   "errors": [],
-  "resultsSha256": "50867cddbc757b04678dbcfdc61e81d7befb2c108c58aa166d8c43440cf4b99d",
+  "resultsSha256": "bc5e141bd2ea7557955993aeb55b7f4e444fecbd94823703e9b0274adc50d2ec",
   "runtime": {
     "node": "v22.23.5",
     "platform": "linux-x64",
     "corpora": {
       "finnish-dispatch": {
         "paths": {
-          "search": 789,
-          "batch-legacy": 385,
-          "batch-v1": 383,
-          "exact": 159
+          "search": 801,
+          "batch-legacy": 405,
+          "batch-v1": 410,
+          "exact": 200
         },
-        "copyMs": 1089,
-        "buildMs": 5673,
-        "replayMs": 3446
+        "copyMs": 731,
+        "buildMs": 5371,
+        "replayMs": 3612
       },
       "kubernetes": {
         "paths": {
-          "search": 1630,
-          "batch-legacy": 1087,
-          "batch-v1": 1387,
-          "exact": 3143
+          "search": 1778,
+          "batch-legacy": 1194,
+          "batch-v1": 1451,
+          "exact": 3521
         },
-        "copyMs": 544,
-        "buildMs": 116062,
-        "replayMs": 2332
+        "copyMs": 550,
+        "buildMs": 121209,
+        "replayMs": 2486
       },
       "fi-law": {
         "paths": {
-          "search": 1654,
-          "batch-legacy": 1261,
-          "batch-v1": 2547
+          "search": 1715,
+          "batch-legacy": 1345,
+          "batch-v1": 2717
         },
-        "copyMs": 80,
-        "buildMs": 29804,
+        "copyMs": 95,
+        "buildMs": 30484,
         "replayMs": 0
       },
       "go-docs": {
         "paths": {
-          "search": 1839,
-          "batch-legacy": 1390,
-          "batch-v1": 2246
+          "search": 2064,
+          "batch-legacy": 1628,
+          "batch-v1": 2553
         },
-        "copyMs": 113,
-        "buildMs": 15562,
+        "copyMs": 131,
+        "buildMs": 15243,
         "replayMs": 0
       },
       "mixed-notes": {
         "paths": {
-          "search": 1547,
-          "batch-legacy": 1138,
-          "batch-v1": 1370
+          "search": 1747,
+          "batch-legacy": 1267,
+          "batch-v1": 1567
         },
-        "copyMs": 208,
-        "buildMs": 3048,
+        "copyMs": 221,
+        "buildMs": 3695,
         "replayMs": 0
       },
       "node-api": {
         "paths": {
-          "search": 1871,
-          "batch-legacy": 1406,
-          "batch-v1": 5407
+          "search": 2054,
+          "batch-legacy": 1525,
+          "batch-v1": 5297
         },
-        "copyMs": 84,
-        "buildMs": 37026,
+        "copyMs": 89,
+        "buildMs": 38598,
         "replayMs": 0
       },
       "open-records": {
         "paths": {
-          "search": 1482,
-          "batch-legacy": 1147,
-          "batch-v1": 1293
+          "search": 2248,
+          "batch-legacy": 1787,
+          "batch-v1": 1978
         },
-        "copyMs": 21,
-        "buildMs": 4544,
+        "copyMs": 31,
+        "buildMs": 5119,
         "replayMs": 0
       },
       "pdf-office": {
         "paths": {
-          "search": 1587,
-          "batch-legacy": 1245,
-          "batch-v1": 1474
+          "search": 1956,
+          "batch-legacy": 1600,
+          "batch-v1": 1816
         },
-        "copyMs": 16,
-        "buildMs": 93706,
+        "copyMs": 29,
+        "buildMs": 117184,
         "replayMs": 0
       }
     },
-    "totalMs": 369577
+    "totalMs": 405683
   }
 }
