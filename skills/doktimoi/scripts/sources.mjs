@@ -6,6 +6,7 @@ import { textRecords, tableRecords } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
+import { vocabulary, xmlFormats } from './xmldoc.mjs';
 
 // Markdown variants whose embedded code or components are kept as source text.
 const markdownVariants = {
@@ -20,7 +21,7 @@ const excelFormats = new Set(['.xlsx', '.xlsm', '.xltx', '.xltm', '.xlsb', '.xls
 const powerPointFormats = new Set(['.pptx', '.pptm', '.potx', '.potm', '.ppsx', '.ppsm', '.ppt']);
 const MACROS = 'Macros are neither run nor indexed.';
 const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
-export const supported = new Set([...textFormats, ...markupFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -31,7 +32,7 @@ export function documentError(source, error) {
   if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
       ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
   if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+  return /^(?:Invalid (?:XML document|notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
 }
 
 export async function safePath(root, relative) {
@@ -51,6 +52,16 @@ export async function safePath(root, relative) {
 async function readUserIgnore(root) {
   const text = await ifMissing(fs.readFile(await safePath(root, '.doktimoiignore'), 'utf8'), '');
   return ignore().add(text.replace(/^\uFEFF/, ''));
+}
+
+/** Reads the first 4 KiB of a file, enough for an XML declaration, comments, a document type and the root element. */
+async function xmlHead(file) {
+  const handle = await fs.open(file, 'r');
+  try {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(4096), 0, 4096, 0);
+    const head = buffer.subarray(0, bytesRead);
+    return head[0] === 0xff && head[1] === 0xfe ? head.toString('utf16le') : head.toString('utf8');
+  } finally { await handle.close(); }
 }
 
 export async function inventory(root) {
@@ -91,6 +102,8 @@ export async function inventory(root) {
       }
       else if (entry.isFile() && (!gitFiles || gitFiles.has(relative))) {
         if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
+        // XML is indexed only when its root names a document vocabulary, never configuration or data.
+        else if (path.extname(entry.name).toLowerCase() === '.xml' && vocabulary(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
         else unsupported.push(relative);
       }
     }
@@ -177,6 +190,12 @@ async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
   if (textFormats.has(extension)) return { chunks: chunkMarkdown(utf8(buffer), source), warnings: markdownVariants[extension] ? [markdownVariants[extension]] : [] };
   if (markupFormats.has(extension)) return markup(source, buffer, markupFormats.get(extension));
+  if (extension === '.xml' && !source.toLowerCase().endsWith('.drawio.xml') || xmlFormats.has(extension)) {
+    const kind = vocabulary((buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
+    if (!kind) throw new Error('Invalid XML document: not DocBook, DITA, JATS or Akoma Ntoso');
+    const result = await (await import('./xmldoc.mjs')).xmldoc(source, buffer, kind);
+    return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings, ...(result.unextracted && { unextracted: true }) };
+  }
   if (extension === '.html' || extension === '.htm') {
     const result = (await import('./html.mjs')).html(buffer);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };

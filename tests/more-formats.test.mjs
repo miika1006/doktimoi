@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
+import { convert, documentError, inventory } from '../skills/doktimoi/scripts/sources.mjs';
 import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { UNREADABLE_IMAGE, createExtraction, officeCandidates, unreadableImage } from '../skills/doktimoi/scripts/extraction.mjs';
 import { decide } from '../hooks/pretooluse.mjs';
@@ -670,4 +670,68 @@ test('scanned TIFF pages render and cite page by page; BMP and GIF images decode
   assert.equal(page.location, 'page:2:ocr-lines:1-1');
   assert.match(page.warning, /TIFF page 1: OCR unavailable/);
   await assert.rejects(project.read('broken.tif'), /broken\.tif: failed: corrupt TIFF directory/);
+});
+
+const docbook = `<?xml version="1.0" encoding="UTF-8"?>
+<!-- Approval guide -->
+<book xmlns="http://docbook.org/ns/docbook" xmlns:xi="http://www.w3.org/2001/XInclude" xmlns:xlink="http://www.w3.org/1999/xlink" version="5.0">
+  <info><title>Approval Guide</title><author><personname>Ann</personname></author></info>
+  <chapter><title>Limits</title>
+    <para>Managers approve up to 8400&nbsp;EUR.<footnote><para>Amounts include VAT.</para></footnote> See <link xlink:href="https://example.com">the site</link>.</para>
+    <itemizedlist><listitem><para>Never approve your own DOCBOOKMARKER request.</para></listitem><listitem><para>Escalate within 72 hours.</para></listitem></itemizedlist>
+    <section><title>Caps</title>
+      <table><title>Caps by role</title><tgroup cols="2"><thead><row><entry>Role</entry><entry>Cap</entry></row></thead><tbody><row><entry>Manager</entry><entry>8400</entry></row></tbody></tgroup></table>
+      <programlisting>approve --cap 8400
+  --role manager</programlisting>
+      <warning><para>Caps change yearly.</para></warning>
+      <mediaobject><imageobject><imagedata fileref="caps.png"/></imageobject><textobject><phrase>Cap chart</phrase></textobject></mediaobject>
+      <indexterm><primary>caps</primary></indexterm>
+    </section>
+  </chapter>
+  <xi:include href="appendix.xml"/>
+</book>
+`;
+
+test('DocBook, DITA, JATS and Akoma Ntoso documents chunk by their own sections', async () => {
+  const book = await convert('guide.xml', Buffer.from(docbook));
+  assert.deepEqual(book.chunks.map(c => [c.location, c.heading, c.text]), [
+    ['extracted-lines:1-8', 'Approval Guide > Limits', '# Approval Guide\n\n## Limits\n\nManagers approve up to 8400 EUR. [note: Amounts include VAT.] See [the site](https://example.com).\n\n- Never approve your own DOCBOOKMARKER request.\n- Escalate within 72 hours.'],
+    ['extracted-lines:10-25', 'Approval Guide > Limits > Caps', '### Caps\n\nCaps by role\n\n| Role | Cap |\n| --- | --- |\n| Manager | 8400 |\n\n```\napprove --cap 8400\n  --role manager\n```\n\nWarning: Caps change yearly.\n\n[image: "Cap chart"; "caps.png"]']]);
+  assert.deepEqual(book.warnings, ['DocBook: indexed from its XML structure; metadata, DTD entities and conditional processing are not applied, and 1 referenced image is not OCRed.', 'Unextracted include: appendix.xml']);
+  assert.equal(book.unextracted, true);
+
+  const task = await convert('approve.dita', Buffer.from(`<?xml version="1.0"?><!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="approve"><title>Approving a request</title><shortdesc>Managers approve requests up to the cap.</shortdesc><prolog><author>Ann</author></prolog>
+<taskbody><steps><step><cmd>Open the request.</cmd><info><p>Check the amount.</p></info></step><step><cmd>Click <uicontrol>Approve</uicontrol>.</cmd></step></steps>
+<result><p>The request is approved.</p><note conref="shared.dita#notes/cap"/></result></taskbody></task>`));
+  assert.equal(task.chunks[0].text, '# Approving a request\n\nManagers approve requests up to the cap.\n\n1. Open the request.\n   Check the amount.\n2. Click Approve.\n\nThe request is approved.');
+  assert.equal(task.warnings[1], 'DITA: 1 conref not resolved; the referenced content is not indexed here.');
+
+  const article = await convert('caps.xml', Buffer.from(`<?xml version="1.0"?><!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD v1.2 20190208//EN" "JATS-archivearticle1.dtd">
+<article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article" dtd-version="1.2"><front><journal-meta><journal-title-group><journal-title>Journal</journal-title></journal-title-group></journal-meta>
+<article-meta><title-group><article-title>Approval caps in practice</article-title></title-group><contrib-group><contrib><name><surname>Smith</surname></name></contrib></contrib-group><abstract><p>We study caps.</p></abstract></article-meta></front>
+<body><sec><label>1.</label><title>Introduction</title><p>Caps limit spending <xref ref-type="bibr" rid="r1">[1]</xref>.</p></sec></body>
+<back><ref-list><title>References</title><ref id="r1"><label>1</label><mixed-citation>Doe J. Caps. 2020.</mixed-citation></ref></ref-list></back></article>`));
+  assert.deepEqual(article.chunks.map(c => [c.heading, c.text]), [['Approval caps in practice > Abstract', '# Approval caps in practice\n\n## Abstract\n\nWe study caps.'],
+    ['Approval caps in practice > 1. Introduction', '## 1. Introduction\n\nCaps limit spending [1].'], ['Approval caps in practice > References', '## References\n\n1 Doe J. Caps. 2020.']]);
+
+  const act = await convert('act.xml', Buffer.from(`<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0"><act name="act"><meta><identification source="#s"/></meta>
+<body><chapter><num>Chapter 1</num><heading>Approvals</heading><section><num>1.</num><heading>Caps</heading>
+<subsection><num>(1)</num><content><p>A manager may approve up to 8400 euros.</p></content></subsection>
+<subsection><num>(2)</num><intro><p>Exceptions:</p></intro><paragraph><num>(a)</num><content><p>emergencies;</p></content></paragraph></subsection></section></chapter></body></act></akomaNtoso>`));
+  assert.deepEqual(act.chunks.map(c => [c.heading, c.text]), [['Chapter 1 Approvals > 1. Caps',
+    '# Chapter 1 Approvals\n\n## 1. Caps\n\n(1) A manager may approve up to 8400 euros.\n\n(2) Exceptions:\n\n(a) emergencies;']]);
+});
+
+test('only XML in a document vocabulary is indexed; passages read back and broken documents fail alone', async t => {
+  const { root, project } = await folder(t, { 'guide.xml': docbook, 'pom.xml': '<?xml version="1.0"?><project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion></project>',
+    'config/app.xml': '<configuration><appSettings/></configuration>', 'broken.dita': '<topic><title>Broken</title>', 'entities.xml': '<!DOCTYPE book PUBLIC "-//OASIS//DTD DocBook XML V4.5//EN" "docbookx.dtd" [<!ENTITY product "Doktimoi">]><book><title>&product;</title></book>' });
+  assert.deepEqual(await inventory(root), { files: ['broken.dita', 'entities.xml', 'guide.xml'], unsupported: ['config/app.xml', 'pom.xml'] });
+  const { payload } = await project.search(['DOCBOOKMARKER']);
+  const item = payload.results.find(result => result.source === 'guide.xml');
+  assert.equal(reference(item), 'guide.xml:extracted-lines:1-8');
+  assert.match((await project.read(reference(item))).text, /^# Approval Guide\n\n## Limits\n\nManagers approve up to 8400/);
+  await assert.rejects(project.read('broken.dita'), /broken\.dita: failed: .*Invalid XML: unclosed xml tag/);
+  await assert.rejects(project.read('entities.xml'), /entities\.xml: failed: XML DTDs\/entities are not allowed/);
+  await assert.rejects(project.sync({ verify: true, strict: true, paths: ['guide.xml'] }), /unextracted guide\.xml/);
 });
