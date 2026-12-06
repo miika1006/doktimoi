@@ -1,0 +1,361 @@
+// Query-focused selection shared by search, legacy batch and v1 batch. A ranked chunk is split
+// into units that can be shown on their own (paragraph, list item, table row, record line, code
+// block); the plan spends the budget first on the best unit of several chunks, then on more of the
+// top chunks. Every unit keeps whole source lines, so shown text still reads back with `read`.
+
+const FENCE = /^\s*(`{3,}|~{3,})/;
+const HEADING = /^#{1,6}\s/;
+// A line that starts an item of a list, table or record block.
+const ITEM = /^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|[a-z][.)]\s|\|)|^row \d+:|^\S+!?[A-Z]+\d+=|^\d{1,4}\.\s/;
+const RECORD = / \| /;
+const BLANK = /^\s*$/;
+const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
+// Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
+const NOTE = /^\s*(?:>|:::|\{\{[<%]\s*(?:note|warning|caution|alert)|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
+// Sentences that limit the one before. shortcut: English and Finnish words; the plan's adjacency
+// phase adds the next unit for every other language.
+const QUALIFIER = /^\s*(?:[-*]\s+)?(?:except\b|exceptions?\b|unless\b|only (?:if|when)\b|however\b|but\b|provided that\b|note that\b|if\b[^.]{0,80}\b(?:not|cannot)\b|poikkeu|edellytyksenä\b|kuitenkin\b|jos\b|paitsi\b|lukuun ottamatta\b|ei kuitenkaan\b)/iu;
+// Units larger than this are split into lines, so one long block cannot take the whole budget.
+const SPLIT_TOKENS = 320;
+// Chunks this small are shown whole: cutting them saves little and loses conditions.
+const SHORT_TOKENS = 200;
+// A core passage may pull in the items its lead line introduces up to this size.
+const FOLLOW_TOKENS = 250;
+export const TUNE = JSON.parse(process.env.DOKTIMOI_TUNE ?? '{}');
+TUNE.firstWhole ??= 0.4; TUNE.weak ??= 0.45; TUNE.more ??= 0.5; TUNE.wholeTop ??= 2; TUNE.adjacent ??= 0; TUNE.keep ??= 3; TUNE.early ??= 1; TUNE.wholeRest ??= 2;
+
+const fold = text => String(text).normalize('NFC').toLowerCase();
+const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
+
+/**
+ * Tells whether a word of the text matches a query term: equal, or sharing a prefix of all but
+ * the last three letters (at least four), which catches plurals and most inflected forms in
+ * languages that inflect by suffix without a stemmer per language.
+ * @example termMatches('throttled', 'throttling') // true
+ */
+export function termMatches(word, term) {
+  if (word === term) return true;
+  if (term.length < 4 || /^\d+$/.test(term)) return false;
+  const need = Math.max(4, term.length - 3);
+  return word.length >= need && word.slice(0, need) === term.slice(0, need);
+}
+
+/** Query terms: distinct words of all queries, without one-letter words and negated terms. */
+export function queryTerms(queries) {
+  const terms = queries.flatMap(query => query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(wordsOf));
+  return [...new Set(terms.filter(term => term.length > 1 || /\d/.test(term)))];
+}
+
+/**
+ * Splits chunk text into units. Each unit is a line range with the line indexes it needs as
+ * context: the header row of a table, the line before a list, the parent of a nested item and the
+ * nearest heading above it inside the chunk.
+ * @example units('Intro:\n\n- a\n- b').map(u => [u.start, u.end]) // [[0, 0], [2, 2], [3, 3]]
+ */
+export function units(text, tokens) {
+  const lines = text.split('\n');
+  const result = [];
+  let heading = -1;
+  const push = (start, end, kind, ctx = []) => {
+    const unit = { start, end, kind, ctx: [...new Set([...(heading >= 0 && heading < start ? [heading] : []), ...ctx])] };
+    result.push(unit);
+    return unit;
+  };
+  for (let i = 0; i < lines.length;) {
+    if (BLANK.test(lines[i])) { i++; continue; }
+    const fence = FENCE.exec(lines[i]);
+    if (fence) {
+      let end = i + 1;
+      while (end < lines.length && !lines[end].trimStart().startsWith(fence[1])) end++;
+      end = Math.min(end, lines.length - 1);
+      push(i, end, 'code');
+      i = end + 1;
+      continue;
+    }
+    if (HEADING.test(lines[i])) {
+      push(i, i, 'heading');
+      heading = i;
+      i++;
+      continue;
+    }
+    let end = i;
+    while (end + 1 < lines.length && !BLANK.test(lines[end + 1]) && !FENCE.test(lines[end + 1]) && !HEADING.test(lines[end + 1])) end++;
+    paragraph(i, end);
+    i = end + 1;
+  }
+  // Table padding is not shown (compactTables), so it does not count.
+  const cost = (from, to) => tokens(lines.slice(from, to + 1).map(line => /^\s*\|/.test(line) ? line.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' ') : line).join('\n'));
+  return result.map(unit => ({ ...unit, tokens: cost(unit.start, unit.end) }))
+    .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start ? splitLines(unit) : [unit]);
+
+  function paragraph(start, end) {
+    const span = lines.slice(start, end + 1);
+    if (span.every(line => COMMENT_ONLY.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
+      push(start, end, 'comment');
+      return;
+    }
+    const marked = span.filter(line => ITEM.test(line)).length;
+    const records = span.filter(line => RECORD.test(line) && !/^\s/.test(line)).length;
+    if (span.length < 2 || Math.max(marked, records) < 2) { push(start, end, NOTE.test(span[0]) ? 'note' : 'text'); return; }
+    // Items start at a marker line, or at every record line when no line has a marker; other lines
+    // continue the item above. A first line unlike the items (a column list) leads them.
+    const isItem = marked >= 2 ? line => ITEM.test(line) : line => RECORD.test(line) && !/^\s/.test(line);
+    let first = start;
+    while (first <= end && !isItem(lines[first])) first++;
+    const lead = first > start ? push(start, first - 1, 'lead') : null;
+    const table = /^\s*\|/.test(lines[first] ?? '');
+    let header = null;
+    if (table && first + 1 <= end && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[first + 1])) {
+      header = push(first, first + 1, 'header', lead ? [lead.start, lead.end].filter((v, k, a) => a.indexOf(v) === k) : []);
+      first += 2;
+    }
+    const shared = header ? [header.start, header.start + 1] : lead && lead.end - lead.start < 2 ? range(lead.start, lead.end) : [];
+    const parents = [];
+    for (let line = first; line <= end;) {
+      let stop = line;
+      while (stop + 1 <= end && !isItem(lines[stop + 1])) stop++;
+      const indent = /^\s*/.exec(lines[line])[0].length;
+      while (parents.length && parents.at(-1).indent >= indent) parents.pop();
+      push(line, stop, 'item', [...shared, ...parents.map(parent => parent.line)]);
+      parents.push({ indent, line });
+      line = stop + 1;
+    }
+  }
+
+  function splitLines(unit) {
+    const parts = [];
+    for (let line = unit.start; line <= unit.end; line++) {
+      if (BLANK.test(lines[line])) continue;
+      parts.push({ start: line, end: line, kind: unit.kind === 'code' ? 'code-line' : 'line', ctx: unit.ctx, tokens: cost(line, line) });
+    }
+    return parts;
+  }
+}
+
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+
+/** Words shared by two code blocks over the words of either: 1 for identical blocks. */
+function similarity(a, b) {
+  const [x, y] = [new Set(wordsOf(a)), new Set(wordsOf(b))];
+  if (!x.size || !y.size) return 0;
+  let shared = 0;
+  for (const word of x) if (y.has(word)) shared++;
+  return shared / (x.size + y.size - shared);
+}
+
+/**
+ * Prepares chunks for planning: units, the score of each unit for the query terms and, for a code
+ * block that repeats an earlier one of the same chunk (tabs of one example), the unit it repeats.
+ */
+export function analyse(chunks, queries, tokens) {
+  const terms = queryTerms(queries);
+  const pairs = queries.flatMap(query => {
+    const words = query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(wordsOf);
+    return words.slice(1).map((word, k) => [words[k], word]);
+  });
+  const analysed = chunks.map(chunk => {
+    const lines = chunk.text.split('\n');
+    const list = units(chunk.text, tokens);
+    for (const [k, unit] of list.entries()) {
+      unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
+      unit.matched = terms.filter(term => unit.words.some(word => termMatches(word, term)));
+      if (unit.kind === 'code' && unit.end - unit.start >= 2) {
+        const body = lines.slice(unit.start + 1, unit.end).join('\n');
+        const earlier = list.slice(0, k).find(other => other.kind === 'code' && similarity(lines.slice(other.start + 1, other.end).join('\n'), body) >= 0.8);
+        if (earlier) unit.repeats = earlier;
+      }
+    }
+    return { chunk, lines, units: list, tokens: tokens(chunk.text) };
+  });
+  // Terms in few of the candidate chunks decide more than terms all of them share. Counting chunks,
+  // not units, keeps a name repeated on every row of one table from looking common.
+  const weight = new Map(terms.map(term => {
+    const df = analysed.filter(entry => entry.units.some(unit => unit.matched.includes(term))).length;
+    return [term, df ? Math.log(1 + analysed.length / df) : 0];
+  }));
+  for (const entry of analysed) {
+    for (const unit of entry.units) {
+      let score = unit.matched.reduce((sum, term) => sum + weight.get(term), 0);
+      for (const [a, b] of pairs) {
+        const at = unit.words.findIndex((word, k) => termMatches(word, a) && unit.words.slice(k + 1, k + 4).some(next => termMatches(next, b)));
+        if (at >= 0) score += 0.5 * Math.min(weight.get(a) ?? 0, weight.get(b) ?? 0);
+      }
+      // Long units match more terms by chance.
+      unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.repeats ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
+    }
+    entry.best = Math.max(0, ...entry.units.map(unit => unit.score));
+  }
+  return analysed;
+}
+
+/** Lines a unit shows: its own and its context. */
+const linesOf = unit => [...unit.ctx, ...range(unit.start, unit.end)];
+
+/** Units a plan never adds by itself: they repeat text shown elsewhere or say nothing. */
+const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.repeats;
+
+/**
+ * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
+ * steps in order and skips a step that does not fit its budget.
+ * @param {ReturnType<typeof analyse>} analysed chunks in rank order
+ * @returns {{ chunk: number, lines: number[] }[]}
+ */
+export function plan(analysed, budget = 1600) {
+  const steps = [];
+  const top = Math.max(0, ...analysed.map(entry => entry.best));
+  const whole = (entry, index) => ({ chunk: index, lines: entry.units.filter(unit => !silent(unit) || unit.kind === 'heading').flatMap(linesOf) });
+  const withFollowers = (entry, unit) => {
+    const lines = linesOf(unit);
+    const at = entry.units.indexOf(unit);
+    const next = entry.units[at + 1];
+    const text = k => entry.lines[k] ?? '';
+    // A table header, a column list or a line ending in a colon introduces the items after it.
+    const introduces = unit.kind === 'header' || unit.kind === 'lead' || /:\s*$/.test(text(unit.end));
+    if (introduces) {
+      let size = unit.tokens;
+      for (const later of entry.units.slice(at + 1)) {
+        if (later.kind === 'heading' || size + later.tokens > FOLLOW_TOKENS && size > unit.tokens) break;
+        if (silent(later)) continue;
+        if (later.kind !== 'item' && later.kind !== 'line' && size > unit.tokens) break;
+        lines.push(...linesOf(later));
+        size += later.tokens;
+      }
+      return lines;
+    }
+    // The note or exception after a passage limits it.
+    if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
+    return lines;
+  };
+  const cores = new Set();
+  analysed.forEach((entry, index) => {
+    // Weak chunks below the best ones would mostly add noise.
+    if (index >= TUNE.keep && entry.best < TUNE.weak * top) return;
+    if (!entry.units.length) return;
+    cores.add(index);
+    if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
+    const best = entry.units.reduce((a, b) => b.score > a.score ? b : a);
+    steps.push({ chunk: index, lines: withFollowers(entry, best) });
+  });
+  // The top chunk usually holds the answer; a small one is worth showing whole before anything else.
+  const first = [...cores][0];
+  if (first !== undefined && analysed[first].tokens <= TUNE.firstWhole * budget) steps.splice(Math.min(TUNE.early, steps.length), 0, whole(analysed[first], first));
+  for (const index of cores) {
+    const entry = analysed[index];
+    if (entry.tokens <= SHORT_TOKENS) continue;
+    const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= TUNE.more * entry.best).sort((a, b) => b.score - a.score);
+    for (const unit of ordered) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
+  }
+  for (const index of [...cores].slice(0, TUNE.wholeTop)) steps.push(whole(analysed[index], index));
+  // Unknown languages: the unit after a selected one often carries its condition.
+  for (const index of [...cores].slice(0, TUNE.adjacent)) {
+    const entry = analysed[index];
+    for (const unit of entry.units.filter(unit => unit.score > 0)) {
+      const next = entry.units[entry.units.indexOf(unit) + 1];
+      if (next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
+    }
+  }
+  for (const index of [...cores].slice(TUNE.wholeTop, TUNE.wholeRest)) steps.push(whole(analysed[index], index));
+  return steps;
+}
+
+/**
+ * Applies plan steps in order, keeping each that `fits` the selection so far. Returns the selected
+ * line indexes of each chunk (only chunks with a selection).
+ * @param {(selection: Map<number, Set<number>>) => boolean} fits
+ */
+export function applyPlan(steps, fits) {
+  const selection = new Map();
+  for (const step of steps) {
+    const before = selection.get(step.chunk);
+    const after = new Set(before ?? []);
+    let added = false;
+    for (const line of step.lines) if (!after.has(line)) { after.add(line); added = true; }
+    if (!added) continue;
+    selection.set(step.chunk, after);
+    if (!fits(selection)) {
+      if (before) selection.set(step.chunk, before); else selection.delete(step.chunk);
+    }
+  }
+  return selection;
+}
+
+/**
+ * Runs of selected lines. Blank lines between selected lines join their runs, and so do gaps of
+ * one or two lines, whose marker would cost as much as the lines.
+ * @returns {[number, number][]} inclusive line index ranges
+ */
+export function runs(entry, selected) {
+  const sorted = [...selected].sort((a, b) => a - b);
+  const result = [];
+  for (const line of sorted) {
+    const last = result.at(-1);
+    const gap = last ? entry.lines.slice(last[1] + 1, line) : [];
+    if (last && (gap.every(text => BLANK.test(text)) || gap.length <= 2 && gap.join('').length <= 120)) last[1] = line;
+    else result.push([line, line]);
+  }
+  return result;
+}
+
+/** Tells whether the selection shows every unit of the chunk that says something. */
+export function complete(entry, selected) {
+  return entry.units.every(unit => silent(unit) && unit.kind !== 'heading' || range(unit.start, unit.end).every(line => selected.has(line)));
+}
+
+/**
+ * Renders the selected lines of a chunk for search output: runs in source order, an omission
+ * marker between runs that names the source lines left out (or their count for converted text),
+ * and display cleanup that keeps every shown line on its own line number.
+ * @param {(index: number) => string} lineName the source line number of a line index, or '' when lines have none
+ */
+export function display(entry, selected, lineName) {
+  const parts = [];
+  const shown = runs(entry, selected);
+  const omitted = (from, to) => {
+    if (from > to) return;
+    const lines = entry.lines.slice(from, to + 1);
+    if (lines.every(text => BLANK.test(text))) return;
+    // A left-out comment keeps its lines as blank lines, so later lines keep their numbers.
+    const covered = entry.units.filter(unit => unit.start <= to && unit.end >= from && lines.slice(unit.start - from, unit.end - from + 1).some(text => !BLANK.test(text)));
+    if (covered.length && covered.every(unit => unit.kind === 'comment')) { parts.push(lines.map(() => '').join('\n')); return; }
+    const repeat = covered.length === 1 && covered[0].repeats;
+    const name = lineName(from) ? `lines ${lineName(from)}-${lineName(to)}` : `${to - from + 1} lines`;
+    parts.push(`[… ${name}${repeat ? `: code like ${lineName(repeat.start) ? `line ${lineName(repeat.start)}` : 'above'}` : ''}]`);
+  };
+  let next = 0;
+  for (const [from, to] of shown) {
+    omitted(next, from - 1);
+    parts.push(cleanRun(entry, from, to, lineName));
+    next = to + 1;
+  }
+  omitted(next, entry.lines.length - 1);
+  return parts.join('\n');
+}
+
+/** Display text of lines from..to, with T8 cleanup that never moves a line. */
+function cleanRun(entry, from, to, lineName) {
+  const lines = entry.lines.slice(from, to + 1);
+  for (const unit of entry.units) {
+    if (unit.start < from || unit.end > to) continue;
+    if (unit.kind === 'comment') for (let k = unit.start; k <= unit.end; k++) lines[k - from] = '';
+    if (unit.repeats && unit.end > unit.start) {
+      const like = lineName(unit.repeats.start) ? `line ${lineName(unit.repeats.start)}` : 'the one above';
+      lines[unit.start - from] = `[Code block like ${like}]`;
+      for (let k = unit.start + 1; k <= unit.end; k++) lines[k - from] = '';
+    }
+  }
+  return cleanText(lines.join('\n'));
+}
+
+/**
+ * Display cleanup of Markdown that keeps line breaks: link targets go (the link text stays),
+ * inline HTML comments go, and reference definitions become blank lines.
+ * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
+ */
+export function cleanText(text) {
+  return text
+    .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]/g, '').length ? match.replace(/[^\n]+/g, '') : '')
+    .replace(/^[ \t]*\[[^\]\n]+\]:[ \t]+\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm, '')
+    .replace(/(!?)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"\n]*")?\)/g, (_, image, label) => image && !label ? '' : label)
+    .replace(/\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\[[^\[\]\n]*\]/g, '$1')
+    .replace(/[ \t]+$/gm, '');
+}

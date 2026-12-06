@@ -11,6 +11,7 @@ import { addLanguage, languageShares } from './language.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+import { analyse, applyPlan, complete, display, plan } from './select.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
 // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
@@ -217,7 +218,7 @@ export function render(payload) {
   const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
   if (payload.note) text += `\n[${payload.note}]`;
@@ -658,7 +659,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * Searches the index. `scope`, `paths` and `exclude` are root-relative (or absolute) folder or
        * file prefixes; `maxBytes` caps the rendered results so batch searches can share one output.
        */
-      async search(queries, { mode = 'lexical', brief = false, limit = brief ? 10 : 4, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], outerPaths = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
+      async search(queries, { mode = 'lexical', brief = false, limit = 10, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], outerPaths = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
         if (!['lexical', 'auto', 'hybrid', 'exact'].includes(mode)) throw new Error('mode must be lexical, auto, hybrid or exact');
         const maxQueries = mode === 'exact' ? MAX_EXACT_PHRASES : MAX_PHRASINGS;
         if (!Array.isArray(queries) || !queries.length || queries.length > maxQueries || queries.some(q => typeof q !== 'string' || !q.trim() || /[\r\n]/.test(q))) {
@@ -889,29 +890,54 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     async function find(queries, { mode, brief, limit, budget, wanted, maxBytes, stale, vectorFailure }) {
       const { found, note, vector } = await rankCandidates(queries, mode, wanted, vectorFailure);
-      const results = [];
-      let omitted = 0, skipped = 0;
+      const items = [];
+      let skipped = 0;
       const query = queries.join(' ');
       const verified = new Map();
       for (const row of found) {
-        if (results.length >= limit) break;
+        if (items.length >= limit) break;
         const { id } = row;
         // A lock-free query can meet an index another process is rewriting; retry after syncing,
         // or, while an update runs, leave out what changed rather than wait for it.
         if (!metadata.has(id) && !stale) throw sourceChanged(`Index changed during search: ${id}; retry`);
         const item = metadata.has(id) && await evidence(id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
         if (!item) { skipped++; continue; }
-        let candidate = brief ? { ...item, text: snippet(item.text, query) } : item;
-        const fitting = list => fits(render({ brief, results: list }), budget - 100, maxBytes - 400);
-        if (!brief && !fitting(mergeAdjacent([...results, candidate]))) {
-          candidate = citedExcerpt(item, excerpt(item.text, query, 600, index.db));
-        }
-        if (!fitting(brief ? [...results, candidate] : mergeAdjacent([...results, candidate]))) { omitted++; continue; }
-        results.push(candidate);
+        items.push(item);
       }
-      const payload = { ...(brief && { brief }), results: brief ? results : mergeAdjacent(results), more: omitted > 0 || found.length - skipped > results.length, vector };
+      let results;
+      if (brief) {
+        results = [];
+        for (const item of items) {
+          const candidate = { ...item, text: snippet(item.text, query) };
+          if (fits(render({ brief, results: [...results, candidate] }), budget - 100, maxBytes - 400)) results.push(candidate);
+        }
+      } else results = selectResults(items, queries, budget, list => fits(render({ results: list }), budget - 100, maxBytes - 400));
+      const shown = new Set(results.flatMap(idsOf)).size;
+      const payload = { ...(brief && { brief }), results, more: found.length - skipped > shown, vector };
       payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       return payload;
+    }
+
+    /**
+     * Picks what to show of ranked chunks with the shared query-focused plan (select.mjs): whole
+     * chunks where they fit, otherwise their best units with omission markers that name the lines
+     * left out. Falls back to the old snippet when not even the best unit fits.
+     */
+    function selectResults(items, queries, budget, fitting) {
+      const analysed = analyse(items, queries, tokens);
+      const lineName = entry => {
+        const span = LINE_SPAN.exec(entry.chunk.location);
+        return index => span ? String(Number(span[2]) + index) : '';
+      };
+      const build = selection => mergeAdjacent([...selection.keys()].sort((a, b) => a - b).map(index => {
+        const entry = analysed[index], selected = selection.get(index);
+        const text = display(entry, selected, lineName(entry));
+        return complete(entry, selected) ? { ...entry.chunk, text } : { ...entry.chunk, text, excerpt: true, marked: true };
+      }));
+      const selection = applyPlan(plan(analysed, budget), selection => fitting(build(selection)));
+      if (selection.size || !items.length) return build(selection);
+      const clipped = citedExcerpt(items[0], excerpt(items[0].text, queries.join(' '), 600, index.db));
+      return fitting([clipped]) ? [clipped] : [];
     }
 
     /** Cuts a chunk to one line around its best match for brief results, past the headings the result line already names. */
@@ -1366,7 +1392,7 @@ async function searchEach(project, requests, values, notices) {
 
 /** Maps the CLI search options to search() options. */
 function searchOptions(values) {
-  return { mode: values.mode, brief: values.brief, budget: Number(values.budget ?? (values.brief ? 800 : 1600)), limit: Number(values.limit ?? (values.brief ? 10 : 4)),
+  return { mode: values.mode, brief: values.brief, budget: Number(values.budget ?? (values.brief ? 800 : 1600)), limit: Number(values.limit ?? 10),
     paths: values.path ?? [], exclude: values.exclude ?? [] };
 }
 
@@ -1713,7 +1739,7 @@ Options:
   --budget N       output tokens, 256-${MAX_BUDGET} (default 1600); larger values are capped so one
                    call's output stays inline; batch and --next split ${MAX_BUDGET} across their
                    searches; a read of several references shares it (default ${MAX_BUDGET}) in order
-  --limit N        ranked results, 1-20 (default 4, with --brief 10); exact matches use the output budget
+  --limit N        ranked chunks to select from, 1-20 (default 10); exact matches use the output budget
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
   --from N         read: start at line N of the returned text, where line 1 is the first
