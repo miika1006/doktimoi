@@ -156,6 +156,9 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 }
 
 
+// Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
+const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
+
 /**
  * Renders Word tables as pipe tables, one row per line with the first row as header. The GFM
  * plugin keeps a table without a header row as raw HTML and breaks rows at cell paragraphs;
@@ -275,7 +278,7 @@ async function convertFile(source, buffer, extraction) {
       includeEmbeddedStyleMap: false,
       // Word's built-in title styles are headings; comments are kept after the text, each marked
       // where it is anchored, since reviewers' remarks can qualify a passage.
-      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'comment-reference => sup'],
+      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
@@ -302,6 +305,10 @@ async function convertFile(source, buffer, extraction) {
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     wordTables(converter);
+    // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
+    converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
+      replacement: content => content.replace(/\[(\\?\[[^\]]*\]?)\]\([^)]*\)/, '$1') });
+    converter.addRule('back-link', { filter: node => node.nodeName === 'A' && node.textContent.trim() === '↑', replacement: () => '' });
     // Italics mark titles and template instructions in Word; the underscores around every run
     // cost tokens and split phrases without adding meaning. Bold stays: it marks terms and labels.
     converter.addRule('plain-emphasis', { filter: ['em', 'i'], replacement: content => content });
@@ -350,7 +357,7 @@ async function convertFile(source, buffer, extraction) {
         if (value === undefined) continue;
         const cells = rows.get(row) ?? [];
         cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
-          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
+          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
         rows.set(row, cells);
       }
       const entries = [...rows].sort(([a], [b]) => a - b);

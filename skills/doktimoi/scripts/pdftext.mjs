@@ -57,7 +57,7 @@ function order(runs) {
   const result = [], buckets = gutters.map(() => []).concat([[]]);
   const flush = () => buckets.forEach((bucket, column) => { result.push(...bucket.map(line => finish(line, column))); bucket.length = 0; });
   for (const line of lines) {
-    if (line.runs.some(run => gutters.some(([from, to]) => run.along < to && run.end > from))) { flush(); result.push(finish(line, -1)); continue; }
+    if (line.runs.some(run => gutters.some(([from, to]) => run.along < from && run.end > to))) { flush(); result.push(finish(line, -1)); continue; }
     const pieces = buckets.map(() => []);
     for (const run of line.runs) {
       const middle = (run.along + run.end) / 2;
@@ -164,10 +164,11 @@ function columns(lines) {
 /** Joins a line's runs with spaces where the glyphs have a gap. */
 function finish(line, column) {
   let text = '', end;
-  let chars = 0, bold = 0;
+  let chars = 0, bold = 0, cells = 1;
   const sizes = new Map();
   for (const run of line.runs) {
     if (end !== undefined && run.along - end > 0.15 * run.size && !text.endsWith(' ') && !run.str.startsWith(' ')) text += ' ';
+    if (end !== undefined && run.along - end > run.size) cells++;
     text += run.str;
     end = Math.max(end ?? -Infinity, run.end);
     const count = run.str.replace(/\s/g, '').length;
@@ -177,7 +178,7 @@ function finish(line, column) {
     sizes.set(key, (sizes.get(key) ?? 0) + count);
   }
   const size = [...sizes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? line.size;
-  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, left: line.runs[0].along, column };
+  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left: line.runs[0].along, column };
 }
 
 const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
@@ -234,11 +235,14 @@ export function documentText(pages) {
       // Some layouts justify columns vertically, so line gaps vary; a gap only counts when the
       // gaps around it are regular, not one wide gap next to a narrow one.
       const regular = [gapAt(k - 1), gapAt(k + 1)].every(other => other === undefined || other >= 0.8 * lead);
-      const wide = gap > 1.3 * lead && regular;
+      // Rows of one table (cells apart on both lines) stay together across a wider gap, such as
+      // the space before a totals row.
+      const rows = prior && prior.cells >= 3 && line.cells >= 3;
+      const wide = gap > 1.3 * lead && regular && !rows;
       // The next column continues the sentence the last one ended in.
       const continues = prior && gap <= 0 && !/[.!?:;]$/.test(prior.text) && /^\p{Ll}/u.test(line.text);
       const indent = prior && line.column === prior.column ? line.left - margin(line.column) : 0;
-      const indented = indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
+      const indented = !rows && indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
       const breaks = !prior || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
         || heading !== result.at(-1).heading || heading && level(line) !== level(prior);
       if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [] });
