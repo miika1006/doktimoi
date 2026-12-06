@@ -41,9 +41,10 @@ For feature planning, product fit or source-repository mapping, read
 Answer at the requested depth with sources and conditions.
 
 Batch 3–4 independent questions per call and submit independent batches in parallel. Each legacy array entry can set its own search options.
+Results show the best passages of up to 10 ranked chunks; `[… lines a-b]` marks lines left out, which `read` returns.
 
 ```sh
-<doktimoi> batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]' --limit 2
+<doktimoi> batch "<folder>" --requests '[{"queries":["first terms"]},{"queries":["second terms","alternate phrasing"]}]'
 <doktimoi> search "<folder>" --query "terms"
 <doktimoi> read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
 <doktimoi> files "<folder>"

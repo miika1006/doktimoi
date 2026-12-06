@@ -141,7 +141,8 @@ test('batches reuse unused output space for later complete passages', async t =>
     requests.push({ queries: [`SMALL_${i}`] });
   }
   const paragraph = 'BALANCED ' + 'A complete condition applies only after authorization. '.repeat(35);
-  await fs.writeFile(path.join(root, 'long.md'), `# Long\n\n${paragraph}\n\n${paragraph}`);
+  // The two paragraphs differ: a passage repeated word for word is shown once.
+  await fs.writeFile(path.join(root, 'long.md'), `# Long\n\n${paragraph}\n\nSecond ${paragraph}`);
   requests.push({ queries: ['BALANCED'], limit: 2 });
   const { output } = await execute(project, { command: 'batch', values: {}, input: JSON.stringify(requests) });
   assert.equal((output.match(/A complete condition applies only after authorization\./g) ?? []).length, 70);
@@ -155,7 +156,8 @@ test('a brief batch request gets the brief default of ten results', async t => {
   for (let i = 0; i < 6; i++) await fs.writeFile(path.join(root, `${i}.md`), `# Note ${i}\n\nLOCATE_TERM appears in note ${i}.`);
   const run = async request => (await execute(project, { command: 'batch', values: {}, input: JSON.stringify([request]) })).output;
   assert.equal((await run({ queries: ['LOCATE_TERM'], brief: true })).match(/^\d\.md:/gm).length, 6);
-  assert.equal((await run({ queries: ['LOCATE_TERM'] })).match(/^\d\.md:/gm).length, 4);
+  assert.equal((await run({ queries: ['LOCATE_TERM'], limit: 4 })).match(/^\d\.md:/gm).length, 4);
+  assert.equal((await run({ queries: ['LOCATE_TERM'] })).match(/^\d\.md:/gm).length, 6);
   await assert.rejects(run({ queries: ['LOCATE_TERM'], path: ['0.md'] }), /Unknown batch request key "path"; use queries, paths/);
 });
 
