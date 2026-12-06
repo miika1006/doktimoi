@@ -18,15 +18,15 @@ into the development branch.
 
 | Wave | Package | Branch | Status |
 | --- | --- | --- | --- |
-| 1 | Own `node:sqlite` index layer replacing QMD, semantic search as a separately installed package, index text copies off disk (6.1, T1, T9) | `wp/a-store` | in progress |
-| 1 | Offline metric for all search paths, baseline, follow-up classification of recorded runs, plugin arm in the agent benchmark runner (phase 0) | `wp/b-metric` | in progress |
-| 1 | English held-out corpora with answer keys (API reference, PDF and Office mix) | `wp/c1-corpora-en` | in progress |
+| 1 | Own `node:sqlite` index layer replacing QMD, semantic package, index text off disk (6.1, T1, T9) | `wp/a-store` | merged |
+| 1 | Offline metric for all search paths, baseline, follow-up classification of recorded runs, plugin arm in the agent benchmark runner (phase 0) | `wp/b-metric` | merged |
+| 1 | English held-out corpora with answer keys (API reference, PDF and Office mix) | `wp/c1-corpora-en` | merged (+ go-docs) |
 | 1 | Finnish, records and mixed-language held-out corpora with answer keys: fi-law, mixed-notes, open-records | `wp/c2-corpora-fi` | merged |
-| 2 | T6: `files` lists fields only from tables, plus the sources' language | — | after `wp/a-store` |
-| 3 | T3: query-focused selection on every search path; T8: render cleanups | — | after wave 1 |
-| 3 | T4: absence signals; `NO_MATCH_HINT` suggests auto instead of hybrid; semantic fallback hits labeled | — | after wave 1 |
+| 2 | T6: `files` fields from tables only, sources' language | `wp/f-files` | merged |
+| 3 | T3 + T8 | `wp/g-select` | fixing pdf-office regression (15→12) before merge |
+| 3 | T4 absence signals, auto hint, labeled semantic hits | `wp/h-absence` | merged |
 | 4 | T2: the first round searches; T4 stop rule; T5: one syntax, lighter instructions | — | after wave 3 |
-| 4 | T7: inflection-robust search | — | after T4 |
+| 4 | T7 inflection-robust search | `wp/j-inflect` | fixing mixed-notes v1 regression before merge |
 | 4 | Run guide for agent benchmarks on the user's computer | — | after wave 4 |
 
 Held-out corpora live in `benchmarks/corpora/<name>/` (`docs/`, `sources.json` with SHA-256 hashes,
@@ -43,3 +43,6 @@ only on the dev corpora (Kubernetes, finnish-dispatch).
 Work-package branches are local until merged; backup copies are pushed as
 `claude/nifty-knuth-l0fz2b-wp-*` (the proxy refuses branch deletion, so they are removed on GitHub). If the container was replaced, unmerged work is
 lost and the package restarts from this file and the plan.
+
+Also merged: image-extraction fix (`wp/d-pptx`), many new file types (`wp/e-formats`).
+Rule: no merge that lowers any corpus × path coverage; agents batch tool calls to save tokens.
