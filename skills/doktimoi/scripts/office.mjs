@@ -1,7 +1,7 @@
 import path from 'node:path';
 import JSZip from 'jszip';
 import { DOMParser } from '@xmldom/xmldom';
-import { NO_TEXT } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, unreadableImage } from './extraction.mjs';
 
 const MAX_PART = 64 * 1024 * 1024;
 export const elements = (node, name) => Array.from(node.getElementsByTagName('*')).filter(n => n.localName === name);
@@ -44,7 +44,7 @@ async function archive(buffer) {
       return [node.getAttribute('Id'), { path: resolved, type: node.getAttribute('Type'), external }];
     }));
   }
-  return { read, document, relationships };
+  return { read, document, relationships, has: part => !!zip.file(part) };
 }
 
 function paragraph(node) {
@@ -72,15 +72,19 @@ function content(doc) {
   return prose.join('\n');
 }
 
-async function images(pkg, doc, part, location, extraction, warnings, suffix = '') {
+/**
+ * OCRs the images a part shows. `report.warnings` gets the OCR notes, `report.skippedImages` one
+ * note per image that could not be read, which costs the document only that image.
+ */
+async function images(pkg, doc, part, location, extraction, report, suffix = '') {
+  const { warnings } = report;
   const rels = await pkg.relationships(part);
   const chunks = [];
   for (const [index, blip] of elements(doc, 'blip').entries()) {
     const id = relationId(blip, 'embed') || relationId(blip, 'link');
     if (!id) continue;
     const rel = rels.get(id);
-    if (!rel) throw new Error(`Missing image relationship ${id} in ${part}`);
-    if (rel.external) { warnings.push(`External image not fetched: ${part} (${id})`); continue; }
+    if (rel?.external) { warnings.push(`External image not fetched: ${part} (${id})`); continue; }
     const anchor = ancestor(blip, 'twoCellAnchor') || ancestor(blip, 'oneCellAnchor');
     const from = anchor && elements(anchor, 'from')[0];
     let cell = '';
@@ -91,7 +95,17 @@ async function images(pkg, doc, part, location, extraction, warnings, suffix = '
       while (number) { number--; letters = String.fromCharCode(65 + number % 26) + letters; number = Math.floor(number / 26); }
       cell = `!${letters}${row + 1}`;
     }
-    const result = await extraction.ocr(await pkg.read(rel.path));
+    let result;
+    try {
+      // Real files reference pictures the decoder cannot read (EMF, WMF, TIFF, corrupt data) and parts that are gone.
+      if (!rel) throw unreadableImage(`relationship ${id} is missing`);
+      if (!pkg.has(rel.path)) throw unreadableImage('the image part is missing');
+      result = await extraction.ocr(await pkg.read(rel.path));
+    } catch (error) {
+      if (error.code !== UNREADABLE_IMAGE) throw error;
+      report.skippedImages.push(`Image not extracted: ${location}${cell}:image:${index + 1}${rel ? ` (${rel.path})` : ''}; ${error.message}.`);
+      continue;
+    }
     chunks.push({ location: `${location}${cell}:image:${index + 1}:ocr-lines`,
       heading: `${location}${cell} image ${index + 1} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
       text: result.text || NO_TEXT, visual: result.visual, regions: result.regions, confidence: result.confidence });
@@ -101,7 +115,7 @@ async function images(pkg, doc, part, location, extraction, warnings, suffix = '
 }
 
 export async function powerpoint(buffer, extraction) {
-  const pkg = await archive(buffer), segments = [], warnings = [];
+  const pkg = await archive(buffer), segments = [], report = { warnings: [], skippedImages: [] };
   const main = 'ppt/presentation.xml';
   const doc = await pkg.document(main), rels = await pkg.relationships(main);
   for (const [index, slide] of elements(doc, 'sldId').entries()) {
@@ -112,22 +126,22 @@ export async function powerpoint(buffer, extraction) {
     const hidden = ['0', 'false'].includes(slideDoc.documentElement.getAttribute('show')) ? ' (hidden)' : '';
     const text = content(slideDoc);
     if (text) segments.push({ text, location: `${location}:extracted-lines`, heading: `Slide ${index + 1}${hidden}` });
-    segments.push(...await images(pkg, slideDoc, rel.path, location, extraction, warnings, hidden));
+    segments.push(...await images(pkg, slideDoc, rel.path, location, extraction, report, hidden));
     for (const note of (await pkg.relationships(rel.path)).values()) {
       if (note.type.endsWith('/notesSlide') && !note.external) {
         const notes = await pkg.document(note.path);
         const body = content(notes);
         if (body) segments.push({ text: body, location: `${location}:notes-lines`, heading: `Slide ${index + 1} speaker notes${hidden}` });
-        segments.push(...await images(pkg, notes, note.path, `${location}:notes`, extraction, warnings, hidden));
+        segments.push(...await images(pkg, notes, note.path, `${location}:notes`, extraction, report, hidden));
       }
     }
   }
-  warnings.push('PowerPoint: text order is XML order; layout/master content, charts, SmartArt, animations and media may need inspection.');
-  return { segments, warnings };
+  report.warnings.push('PowerPoint: text order is XML order; layout/master content, charts, SmartArt, animations and media may need inspection.');
+  return { segments, ...report };
 }
 
 export async function spreadsheetImages(buffer, extraction) {
-  const pkg = await archive(buffer), segments = [], warnings = [];
+  const pkg = await archive(buffer), segments = [], report = { warnings: [], skippedImages: [] };
   const missingCaches = new Map();
   const main = 'xl/workbook.xml';
   const doc = await pkg.document(main), rels = await pkg.relationships(main);
@@ -144,10 +158,10 @@ export async function spreadsheetImages(buffer, extraction) {
       const drawingDoc = await pkg.document(target.path);
       const state = sheet.getAttribute('state');
       const name = sheet.getAttribute('name') + (state && state !== 'visible' ? ` (${state})` : '');
-      segments.push(...await images(pkg, drawingDoc, target.path, `sheet:${name}:drawing:${index + 1}`, extraction, warnings));
+      segments.push(...await images(pkg, drawingDoc, target.path, `sheet:${name}:drawing:${index + 1}`, extraction, report));
     }
   }
-  return { segments, warnings, missingCaches };
+  return { segments, ...report, missingCaches };
 }
 
 export function legacyHasDrawings(buffer, XLSX) {

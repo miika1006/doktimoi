@@ -12,6 +12,9 @@ import { download } from './network.mjs';
 const run = promisify(execFile);
 const require = createRequire(import.meta.url);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
+// An error that concerns one image's bytes, not the run: a document skips that image and keeps its text.
+export const UNREADABLE_IMAGE = 'DOKTIMOI_UNREADABLE_IMAGE';
+export const unreadableImage = (message, cause) => Object.assign(new Error(message, { cause }), { code: UNREADABLE_IMAGE });
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
 export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
@@ -56,6 +59,24 @@ export function ocrRegions(data, dimensions) {
   }
   return regions;
 }
+
+/**
+ * Decodes an image locally (never fetching URLs) and re-encodes it as PNG for OCR and later
+ * inspection. A failure here concerns the bytes alone: the decoder has no EMF, WMF or TIFF
+ * support, and data can be empty, corrupt or too large. Loading the decoder stays outside, as a
+ * broken installation must still abort the update.
+ */
+async function decodeImage(buffer) {
+  const { loadImage, createCanvas } = await import('@napi-rs/canvas');
+  try {
+    const image = await loadImage(buffer);
+    if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
+    const canvas = createCanvas(image.width, image.height);
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    return { buffer: canvas.toBuffer('image/png'), dimensions: [image.width, image.height] };
+  } catch (error) { throw unreadableImage(error.message, error); }
+}
+
 export function createExtraction(assetDir) {
   const { languages, mode } = extractionConfig();
   let worker, unavailable;
@@ -73,14 +94,7 @@ export function createExtraction(assetDir) {
     let visual, cacheFile, dimensions;
     if (assetDir) {
       await fs.mkdir(assetDir, { recursive: true });
-      // Decode locally: normalize images for OCR and later inspection, never fetch URLs.
-      const { loadImage, createCanvas } = await import('@napi-rs/canvas');
-      const image = await loadImage(buffer);
-      if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
-      dimensions = [image.width, image.height];
-      const canvas = createCanvas(image.width, image.height);
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      buffer = canvas.toBuffer('image/png');
+      ({ buffer, dimensions } = await decodeImage(buffer));
       const imageHash = hash(buffer);
       visual = `.doktimoi/visuals/${imageHash}.png`;
       const dest = path.join(assetDir, `${imageHash}.png`);
@@ -124,9 +138,14 @@ export function createExtraction(assetDir) {
   async function pdf(buffer) {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+    // Scans store pages as JPEG 2000, JBIG2 or CCITT fax images, which pdf.js decodes only with its
+    // WebAssembly decoders; without them such pages render blank and OCR finds no text.
+    // shortcut: pdf.js skips an image it cannot decode with only a console warning, so OCR misses it
+    // unnoted; note the gap if pdf.js ever reports such failures per page.
     const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false,
       cMapUrl: path.join(base, 'cmaps').replaceAll('\\', '/') + '/', cMapPacked: true,
-      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false });
+      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false,
+      wasmUrl: path.join(base, 'wasm').replaceAll('\\', '/') + '/' });
     const doc = await task.promise;
     const segments = [], warnings = [];
     try {
