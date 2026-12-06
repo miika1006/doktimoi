@@ -15,7 +15,7 @@ For missing dependencies/indexes or changing semantic search, read
 
 ## Retrieve evidence in few calls
 
-Search right away; do not list files or read sources first.
+Search right away (record questions: see below); do not list files or read sources first.
 
 ```sh
 <doktimoi> search "<folder>" --query "first terms" --query "alternate phrasing" --next --query "second question terms"
@@ -37,11 +37,8 @@ Search right away; do not list files or read sources first.
   phrase), ignoring case.
 - **Record questions** (largest, smallest or latest record; an identifier such as a
   seal, order or ticket followed into another source; the rule or price in force on a
-  date): do not search and read step by step. Run `files`, then send the one v1 request
-  its output describes, built from its `fields:` labels. The excerpts are the evidence:
-  do not re-read those sources; open an image only when the answer line ends with
-  `inspect`; a `partial` line ends with its next step, so take it. Read the v1 section
-  of [retrieve.md](references/retrieve.md) only when a line is unclear.
+  date): do not search and read step by step. Run `files` and send the one v1 request
+  its output describes, built from its `fields:` labels.
 - For feature planning, product fit, gap analysis or source-repository mapping, read
   [retrieve.md](references/retrieve.md) first.
 
@@ -52,17 +49,16 @@ governing clause and its exceptions are visible.
 
 ## When the folder does not say
 
-- `No line of the N indexed sources contains "X"` (exact mode) is as strong as grep.
-- `In no source as typed: X` (search or v1) means no indexed text holds the word X.
-  If a second search with other words (a synonym, the documents' language) also
-  leaves the point's key term in no source, the folder does not document it.
-- Then stop searching for that point: answer that the documents do not say, quote the
-  signal, and go on with the other points. Not documented is not a product gap.
+- The folder does not document a point when exact mode prints `No line of the N
+  indexed sources contains "X"` for its literal (as strong as grep), or when two
+  searches in different words (a synonym, the documents' language) both list its key
+  term as `In no source as typed: X` (search or v1: no indexed text holds the word).
+- Then stop searching for that point: answer that the documents do not say it,
+  quoting the signal, and go on. That is not proof of a product gap.
 - `No passage has every term` or `First result lacks: X` is weaker: rephrase once at
   most, then answer from what was shown and name what stays unverified.
-- A signal covers indexed text only: when it names `OCR or partial text in N sources`
-  that could hold the point, read or inspect those first; `in scope` covers the
-  `--path` scope only.
+- Signals cover indexed text only: if the `OCR or partial text` sources they name
+  could hold the point, read those first; `in scope` covers only the `--path` scope.
 
 ## Reading and correctness
 

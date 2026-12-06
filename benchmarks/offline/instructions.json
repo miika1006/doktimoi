@@ -6,8 +6,8 @@
       "tokens": 70
     },
     "skillBody": {
-      "chars": 5597,
-      "tokens": 1306
+      "chars": 5318,
+      "tokens": 1233
     },
     "claude.sessionStartIndexed": {
       "chars": 690,
@@ -56,12 +56,12 @@
       "tokens": 1018
     },
     "files.kubernetes": {
-      "chars": 29498,
-      "tokens": 7041
+      "chars": 29725,
+      "tokens": 7092
     },
     "files.open-records": {
-      "chars": 1523,
-      "tokens": 421
+      "chars": 1750,
+      "tokens": 470
     }
   },
   "texts": {
