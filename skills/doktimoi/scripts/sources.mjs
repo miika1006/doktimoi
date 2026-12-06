@@ -160,8 +160,10 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 // and leave the source unextracted, so coverage notes and build --strict report the gap.
 const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
 
-const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
-  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions,
+// A segment with `headings` (an array shared by the segments of one document) keeps its Markdown
+// heading path across segments, after its own heading: `Page 3 > Required Actions`.
+const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location, segment.headings)
+  .map(chunk => ({ ...chunk, heading: segment.headings && chunk.heading ? `${segment.heading} > ${chunk.heading}` : segment.heading, visual: segment.visual, regions: segment.regions,
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
 
 export async function convert(source, buffer, extraction) {

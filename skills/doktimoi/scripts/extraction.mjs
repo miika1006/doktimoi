@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { download } from './network.mjs';
+import { boldFont, documentText, pageLines } from './pdftext.mjs';
 
 const run = promisify(execFile);
 const require = createRequire(import.meta.url);
@@ -31,10 +32,30 @@ export async function atomicWrite(file, content) {
   }
 }
 
+/**
+ * OCR lines the native text layer lacks. A line is a copy when it equals a native line or when
+ * each of its words lies in a run of three words that the native text has in the same order, so
+ * typography (quotes, dashes, spacing) and other line breaks (OCR reading two columns as one line)
+ * do not make a copy look new. A changed number, sign or word keeps the line, and so does a short
+ * line, which can be a fragment that lost its qualifier.
+ */
 export function additionalOcrLines(ocrText, nativeText) {
   const normalize = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  const fold = text => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"').replace(/[\u2010-\u2015]/g, '-');
+  // Words with their inner punctuation (10.00, 2018-23-51, a@b.gov) and a leading minus sign; single
+  // letters are mostly misread bullets.
+  const words = text => (fold(text).match(/(?<![\p{L}\p{N}])-?[\p{L}\p{N}]+(?:[.,:/'@-][\p{L}\p{N}]+)*/gu) ?? []).filter(word => word.replace(/^-/, '').length > 1);
   const native = new Set(nativeText.split('\n').map(normalize));
-  return ocrText.split('\n').filter(line => normalize(line) && !native.has(normalize(line))).join('\n');
+  const sequence = words(nativeText);
+  const triples = new Set(sequence.slice(2).map((word, k) => `${sequence[k]} ${sequence[k + 1]} ${word}`));
+  return ocrText.split('\n').filter(line => {
+    if (!normalize(line) || native.has(normalize(line))) return false;
+    const list = words(line);
+    if (list.length < 3) return true;
+    const covered = list.map(() => false);
+    for (let k = 0; k + 2 < list.length; k++) if (triples.has(`${list[k]} ${list[k + 1]} ${list[k + 2]}`)) covered[k] = covered[k + 1] = covered[k + 2] = true;
+    return !covered.every(Boolean);
+  }).join('\n');
 }
 export function extractionConfig() {
   const languages = process.env.DOKTIMOI_OCR_LANGUAGES ?? 'eng+fin';
@@ -146,26 +167,23 @@ export function createExtraction(assetDir, ocrCache) {
     // WebAssembly decoders; without them such pages render blank and OCR finds no text.
     // shortcut: pdf.js skips an image it cannot decode with only a console warning, so OCR misses it
     // unnoted; note the gap if pdf.js ever reports such failures per page.
-    const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false,
+    const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false, fontExtraProperties: true,
       cMapUrl: path.join(base, 'cmaps').replaceAll('\\', '/') + '/', cMapPacked: true,
       standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false,
       wasmUrl: path.join(base, 'wasm').replaceAll('\\', '/') + '/' });
     const doc = await task.promise;
-    const segments = [], warnings = [];
+    const pages = [], warnings = [];
     try {
       for (let number = 1; number <= doc.numPages; number++) {
         const page = await doc.getPage(number);
         const content = await page.getTextContent();
-        let text = '', y;
-        for (const item of content.items) {
-          if (!('str' in item)) continue;
-          if (y !== undefined && Math.abs(item.transform[5] - y) > 2 && !text.endsWith('\n')) text += '\n';
-          text += item.str + (item.hasEOL ? '\n' : ' ');
-          y = item.transform[5];
-        }
-        text = text.trim();
-        if (text) segments.push({ text, location: `page:${number}:extracted-lines`, heading: `Page ${number}` });
+        // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
+        const isBold = fontName => { try { return boldFont(page.commonObjs.get(fontName)); } catch { return false; } };
+        const lines = pageLines(content.items, isBold);
+        const text = lines.map(line => line.text).join('\n');
+        const entry = { number, lines };
+        pages.push(entry);
         const hasImages = operations.fnArray.some(op => [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject].includes(op));
         if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
           const viewport = page.getViewport({ scale: 2.5 });
@@ -174,16 +192,15 @@ export function createExtraction(assetDir, ocrCache) {
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
             const result = await ocr(surface.canvas.toBuffer('image/png'));
+            entry.visual = result.visual;
             if (result.unavailable) {
-              if (!text) segments.push({ text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual });
-              else segments.at(-1).visual = result.visual;
+              if (!text) entry.ocr = { text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual };
               warnings.push(`PDF page ${number}: OCR unavailable; ${result.unavailable}.`);
             } else {
               // Avoid repeating the native text layer when OCR sees the same lines.
               const extra = additionalOcrLines(result.text, text);
-              if (extra || !text) segments.push({ text: extra || NO_TEXT,
-                location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence });
-              else segments.at(-1).visual = result.visual;
+              if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
+                location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
               if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
             }
           } finally { doc.canvasFactory.destroy(surface); }
@@ -192,6 +209,15 @@ export function createExtraction(assetDir, ocrCache) {
         }
         page.cleanup();
       }
+      // Headings, running headers and hyphenation are decided over the whole document. Headings
+      // carry over page breaks, so a page continuing a section is found under its heading.
+      const texts = documentText(pages.map(entry => entry.lines));
+      const headings = [];
+      const segments = pages.flatMap((entry, k) => {
+        const native = texts[k] ? [{ text: texts[k], location: `page:${entry.number}:extracted-lines`, heading: `Page ${entry.number}`, headings,
+          ...(entry.visual && !entry.ocr && { visual: entry.visual }) }] : [];
+        return [...native, ...(entry.ocr ? [entry.ocr] : [])];
+      });
       warnings.push('PDF: reading order, tables and diagrams may need visual verification.');
       return { segments, warnings };
     } finally { await task.destroy(); }
