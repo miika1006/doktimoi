@@ -342,7 +342,7 @@ export function auditRun(raw, mode, competitor, workspace) {
     const messages = output.match(/^(?:doktimoi:|\[Error:).*$/gm) ?? [];
     if (item.exit_code !== 0 || messages.length) audit.operationErrors.push({ id: item.id, exitCode: item.exit_code, messages });
     if (/Output cap reached|\[Continue:|^Q\d+ partial output_cap/m.test(output)) audit.cappedOutputs++;
-    audit.emptySearches += (output.match(/No matching evidence\.|^Q\d+ no_evidence\b/gm) ?? []).length;
+    audit.emptySearches += (output.match(/No matching evidence\.|^No passage matches any query term\.$|^No line of the \d+ indexed sources?(?: in scope)? contains .* \(case-insensitive\)\.$|^Q\d+ no_evidence\b/gm) ?? []).length;
     if (seen.has(command)) audit.repeatedCommands++;
     seen.add(command);
   }

@@ -4,7 +4,7 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
 
 export function renderRetrieval({ questions, evidence }) {
-  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value),
+  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' '));
   const warned = new Set();
   let heading;
@@ -106,16 +106,17 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     }
     return queue;
   });
-  const questions = rawQuestions.map((_, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
+  // Term signals (absent and rare query words) stay with their question whatever its status.
+  const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
   const result = { questions, evidence: [], metrics };
   const fits = () => {
     const text = renderRetrieval(result);
     return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;
   };
   const completed = (i, evidence) => {
-    const { status, reason, value, continuation } = rawQuestions[i];
+    const { status, reason, value, terms, continuation } = rawQuestions[i];
     return { ordinal: `Q${i + 1}`, status, evidence,
-      ...(reason && { reason }), ...(value !== undefined && { value }), ...(continuation && { continuation }) };
+      ...(reason && { reason }), ...(value !== undefined && { value }), ...(terms && { terms }), ...(continuation && { continuation }) };
   };
   const printed = new Set();
   // A passage too large for the whole budget still prints as a cut excerpt, so the question is not left without evidence.

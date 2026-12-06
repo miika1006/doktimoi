@@ -90,10 +90,11 @@ export async function retrieveQuestions(request, options, project) {
     });
     const selection = applyPlan(plan(analysed, share), selection => estimate(piecesOf(selection)) <= share);
     const pieces = piecesOf(selection);
-    return { pieces, tokens: pieces.length ? estimate(pieces) : 0 };
+    return { pieces, tokens: pieces.length ? estimate(pieces) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
   }
 
   async function run(q) {
+    let chosen;
     const names = project.available;
     const normalize = list => (list ?? []).map(project.prefixOf);
     const cli = normalize(options.paths), question = normalize(q.paths);
@@ -210,7 +211,7 @@ export async function retrieveQuestions(request, options, project) {
     } else if (!q.compare && !q.lookup) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
-      const { found, vector, note } = await project.rank(queries, wanted);
+      const { found, vector, note, signal } = await project.rank(queries, wanted);
       const ranks = [], items = [];
       for (const [rank, row] of found.entries()) {
         if (items.length >= MAX_CHUNKS) break;
@@ -218,7 +219,7 @@ export async function retrieveQuestions(request, options, project) {
         ranks.push(rank + 1);
       }
       const share = shareFor();
-      const chosen = await selectPieces(items, queries, share);
+      chosen = await selectPieces(items, queries, share);
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
       for (const seed of [...answer.evidence]) {
@@ -252,6 +253,11 @@ export async function retrieveQuestions(request, options, project) {
       }
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
+      // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
+      // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
+      // The signal describes the first chunk the answer shows.
+      const terms = signal?.(chosen?.first !== undefined ? [found[ranks[chosen.first] - 1].id] : []);
+      if (terms) answer.terms = terms;
       delete answer.selected;
     }
     if (coverage || project.stale) {

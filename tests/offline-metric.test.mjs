@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { PATHS, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, judgeAbsence, pathArgs,
+import { PATHS, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
   shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
@@ -81,6 +81,21 @@ test('absence claims are found in every output form and judged against the quest
   assert.deepEqual(parseAbsenceClaims('No matching evidence.\n[Lexical search ANDs the terms of a query.]'), [{ kind: 'no-match' }]);
   assert.deepEqual(parseAbsenceClaims('Q1 evidence E1\nQ2 no_evidence'), [{ kind: 'no-match' }]);
   assert.deepEqual(parseAbsenceClaims('guide/install.md:1-11\nText.\n[No passage has every term of a query; these match some terms.]'), []);
+  assert.deepEqual(parseAbsenceClaims("No passage matches any query term.\n[No query term is in any passage: try other word forms. In no source as typed: kuka, märälle. OCR or partial text in 1 source: a.png.]"),
+    [{ kind: 'terms', terms: ['kuka', 'märälle'] }]);
+  assert.deepEqual(parseAbsenceClaims('No passage matches any query term.\n[No query term is in any passage.]'), [{ kind: 'no-match' }], 'without a term list it is a bare claim');
+  assert.deepEqual(parseAbsenceClaims('Q1 no_evidence In no source in scope as typed: zebracorn.\nQ2 no_evidence'), [{ kind: 'terms', terms: ['zebracorn'] }, { kind: 'no-match' }]);
+  assert.deepEqual(parseAbsenceClaims('No line of the 12 indexed sources contains "PIO-1384" or "a.b" (case-insensitive).\n[OCR or partial text in 2 sources: a.pdf, b.png.]'),
+    [{ kind: 'exact', terms: ['PIO-1384', 'a.b'] }]);
+  assert.deepEqual(parseAbsenceClaims('a.md\n  3: alpha\n[No line contains "beta gamma". OCR or partial text in 1 source: c.docx.]'), [{ kind: 'exact', terms: ['beta gamma'] }]);
+  assert.deepEqual(parseWeakSignals('[No passage has every term of a query; these match some terms. Rare: abc (1 source), xyz (2 sources). First result lacks: vero, summa.]'),
+    { partial: true, lacks: ['vero', 'summa'], rare: ['abc', 'xyz'] });
+  assert.ok(signalTokens('x\n[No passage has every term. In no source as typed: zebracorn.]') > 0);
+  assert.equal(signalTokens('x\n[No passage has every term of a query.]'), 0);
+  const termNegative = { kind: 'negative', absence: 'terms', absentTerms: ['ruby on rails'] };
+  assert.equal(absenceSignal(termNegative, [{ kind: 'terms', terms: ['rails'], correct: true }]), true, 'a word of a multi-word absent term counts');
+  assert.equal(absenceSignal(termNegative, [{ kind: 'terms', terms: ['django'], correct: true }]), false);
+  assert.equal(absenceSignal({ kind: 'positive' }, []), null);
   const negative = { kind: 'negative', absence: 'fact', expected: [] };
   const positive = { kind: 'positive', expected: [{ source: 'notes/kokous.md', phrase: '4 750 euroa' }] };
   assert.deepEqual(judgeAbsence([{ kind: 'no-match' }], negative), [{ kind: 'no-match', correct: true }]);
@@ -217,13 +232,20 @@ test('offline metric measures the fixture corpus end to end and replays a record
   const byId = Object.fromEntries(corpus.questions.map(q => [q.id, q.paths]));
   for (const id of ['t-01', 't-03', 't-07']) assert.equal(byId[id].search.covered, true, id);
   assert.deepEqual(byId['t-02'].search.visible, [true, false], 'multi-source coverage is reported per phrase');
-  for (const name of PATHS) assert.deepEqual(byId['t-04'][name].claims, [{ kind: 'no-match', correct: true }], name);
-  assert.deepEqual(byId['t-06'].search.claims, [{ kind: 'no-match', correct: false }], 'an English query on a Finnish source makes a false absence claim');
+  for (const name of ['search', 'batch-legacy', 'batch-v1']) assert.deepEqual(byId['t-04'][name].claims, [{ kind: 'terms', terms: ['zebracorn', 'quota'], correct: true }], name);
+  assert.deepEqual(byId['t-04'].exact.claims, [{ kind: 'exact', terms: ['zebracorn'], correct: true }]);
+  for (const name of PATHS) if (byId['t-04'][name]) assert.equal(byId['t-04'][name].absenceSignal, true, name);
+  assert.deepEqual(byId['t-06'].search.claims, [{ kind: 'terms', terms: ['purchase', 'approval', 'threshold'], correct: true }],
+    'an English query on a Finnish source names its absent words instead of claiming the fact absent');
+  assert.deepEqual(byId['t-05'].search.weak, { partial: true, lacks: [], rare: ['quillfeather'] });
   assert.equal(byId['t-01'].exact.covered, true);
   assert.equal(byId['t-02'].exact, undefined, 'exact mode runs only for questions with a literal');
   assert.equal(corpus.paths.search.partial, 1);
-  assert.equal(corpus.paths.search.falseAbsence, 1);
-  assert.equal(corpus.paths.search.correctAbsence, 1);
+  assert.equal(corpus.paths.search.falseAbsence, 0);
+  assert.equal(corpus.paths.search.correctAbsence, 2);
+  assert.deepEqual([corpus.paths.search.termSignals, corpus.paths.search.factSignals], [1, 1]);
+  assert.ok(corpus.paths.search.signalTokens > 0);
+  assert.match(corpus.claimsCheckedAgainst, /converted text of every indexed source/);
   assert.equal(corpus.paths.search.tokens, corpus.questions.reduce((sum, q) => sum + q.paths.search.tokens, 0));
 
   const [run] = report.replay.runs;

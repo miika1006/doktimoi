@@ -359,6 +359,26 @@ class Index {
       .all(terms.map(term => `"${term.toLowerCase()}"*`).join(' OR '), limit).map(row => ({ id: row.id }));
   }
 
+  /**
+   * Names of the active chunks holding a query term as the lexical search matches it (a prefix of
+   * a stemmed, case- and diacritic-folded word; CJK as a character phrase), for the document
+   * frequencies of absence signals. Empty for a term the tokenizer drops.
+   */
+  termChunks(term) {
+    const match = termMatch(term);
+    if (!match) return [];
+    return this.sql(`WITH matches AS MATERIALIZED (SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?)
+      SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1`).all(match).map(row => row.id);
+  }
+
+  /** Tells whether an active chunk holds a query term as the lexical search matches it (see termChunks). */
+  chunkHasTerm(name, term) {
+    const match = termMatch(term);
+    if (!match) return false;
+    return !!this.sql(`SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ?
+      AND rowid = (SELECT id FROM chunks WHERE name = ? AND active = 1)`).get(match, name);
+  }
+
   recordHashes() { return new Set(this.sql('SELECT hash FROM records').all().map(row => row.hash)); }
 
   /** The bytes of a stored record file, or undefined. */
@@ -484,6 +504,18 @@ const sanitizeTerm = term => term.replace(/[^\p{L}\p{N}'_]/gu, '').toLowerCase()
 const splitCompoundTerm = term => term.split(SEPARATOR_RUN).map(sanitizeTerm).filter(Boolean);
 
 const sanitizePhrase = phrase => normalizeCjkForFTS(phrase).split(/\s+/).flatMap(splitCompoundTerm).join(' ');
+
+/**
+ * The FTS5 expression of one query term as buildFTS5Query writes it: a prefix term, or a phrase
+ * when the tokenizer splits it; null when nothing searchable is left.
+ * @example termMatch('Kubernetes') // '"kubernetes"*'
+ */
+export function termMatch(term) {
+  if (CJK_CHAR.test(term)) { const phrase = sanitizePhrase(term); return phrase ? `"${phrase}"` : null; }
+  const parts = splitCompoundTerm(term);
+  if (!parts.length) return null;
+  return parts.length > 1 ? `"${parts.join(' ')}"` : `"${parts[0]}"*`;
+}
 
 /**
  * Translates a lexical query to FTS5, exactly as QMD 2.9.0 did: plain terms become prefix terms,
