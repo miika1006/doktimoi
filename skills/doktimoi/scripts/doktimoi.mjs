@@ -635,7 +635,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             },
             readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative,
             rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure),
-            selectExcerpt: (item, query) => excerpt(item.text, query, 600, index.db),
+            tokens,
             checkInventory: async wanted => {
               const listing = await inventory(root);
               const same = (a, b) => JSON.stringify(a.filter(wanted).sort()) === JSON.stringify(b.filter(wanted).sort());

@@ -7,11 +7,15 @@ export function renderRetrieval({ questions, evidence }) {
   const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value),
     ...q.evidence, q.continuation].filter(Boolean).join(' '));
   const warned = new Set();
+  let heading;
   for (const item of evidence) {
     lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
-    if (item.known) lines.push('[unchanged]');
+    if (item.known) { lines.push('[unchanged]'); heading = undefined; }
     else {
-      if (item.context?.length) lines.push(headingLine(item.context));
+      // Pieces of one section follow each other; their shared heading line prints once.
+      const line = item.context?.length ? headingLine(item.context) : undefined;
+      if (line && line !== heading) lines.push(line);
+      heading = line;
       lines.push(compactTables(item.text));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);

@@ -1,5 +1,10 @@
 import path from 'node:path';
 import { folded, recordQuestion } from './records.mjs';
+import { analyse, applyPlan, plan, runs } from './select.mjs';
+import { renderRetrieval } from './pack-retrieval.mjs';
+
+// Ranked chunks a prose question selects from, as many as search considers by default.
+const MAX_CHUNKS = 10;
 
 const under = (source, prefix) => source === prefix || source.startsWith(prefix + '/');
 const refOf = item => item.source + ':' + item.location.replace(/^lines:/, '');
@@ -24,37 +29,16 @@ function paragraphs(item) {
   return blocks;
 }
 
-// Keep the governing paragraph intact; tokenized matching and line locators come from the same verified chunk.
-function rankedParagraphs(item, queries, selectExcerpt) {
-  const blocks = paragraphs(item);
-  if (!blocks.length) return [];
-  const terms = [...new Set(queries.flatMap(words))];
-  const snippet = selectExcerpt(item, queries.join(' ')).replace(/^\s*…\s*|\s*…\s*$/g, '').trim();
-  const best = blocks.map(block => {
-    const body = folded(block.text);
-    const score = terms.reduce((sum, term) => sum + (body.includes(term) ? 1 : 0), 0);
-    return { block, score: score + (snippet && block.text.includes(snippet) ? 1 : 0) };
-  }).sort((a, b) => b.score - a.score);
-  const selected = best.filter(e => e.score >= Math.max(1, best[0].score - 1) || e === best[0]).map(e => e.block);
-  const qualifier = /^(?:except\b|exception\b|unless\b|only (?:if|when)\b|however\b|provided that\b|poikkeus\b|edellytyksenä\b)/iu;
-  for (const seed of [...selected]) {
-    const next = blocks[blocks.indexOf(seed) + 1];
-    if (!next || !(qualifier.test(next.text) || /:\s*$/.test(seed.text) && /^\s*(?:[-*]|\d+[.)])\s/.test(next.text))) continue;
-    seed.proofGroup ??= seed.ref;
-    next.proofGroup = seed.proofGroup;
-    if (!selected.includes(next)) selected.push(next);
-  }
-  return selected;
-}
-
 export async function retrieveQuestions(request, options, project) {
-  const result = [], checks = [];
+  const result = [], checks = [], spent = [];
+  let headingOf;
   for (const question of request.questions) {
     try { result.push(await run(question)); }
     catch (error) {
       if (error.code !== 'DOKTIMOI_SOURCE_CHANGED' || !(project.stale || project.finalAttempt)) throw error;
       result.push({ status: 'partial', evidence: [], reason: 'stale_inventory', continuation: 'retry after refresh' });
     }
+    if (spent.length < result.length) spent.push(result.at(-1).evidence?.length ? estimate(result.at(-1).evidence) : 0);
   }
   // A later question may run long enough for a losing file from an earlier
   // comparison to change. Recheck their union at the end of the request.
@@ -69,6 +53,45 @@ export async function retrieveQuestions(request, options, project) {
     }
   }
   return result;
+
+  // Questions share the output budget in order; an answer that needs less lends the rest to later ones.
+  function shareFor() {
+    const total = Math.min(6000, options.budget ?? 1600 * request.questions.length);
+    const left = total - spent.reduce((sum, value) => sum + value, 0);
+    const remaining = request.questions.length - spent.length;
+    return Math.max(256, Math.floor(left / Math.max(1, remaining))) - 60;
+  }
+
+  /** Tokens of one question's evidence rendered alone, as the packer prints it. */
+  function estimate(evidence) {
+    const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
+    const text = renderRetrieval({ questions: [{ ordinal: 'Q1', status: 'evidence', evidence: items.map(item => item.id) }], evidence: items });
+    return Buffer.byteLength(text) > 20000 ? Infinity : project.tokens(text);
+  }
+
+  /**
+   * Picks verbatim pieces of the ranked chunks with the shared plan (select.mjs), within `share`
+   * tokens. Each piece is a run of whole source lines, so it reads back exactly; the pieces of one
+   * chunk form one proof group and print in source order.
+   */
+  async function selectPieces(items, queries, share) {
+    const analysed = analyse(items, queries, project.tokens);
+    const contexts = [];
+    for (const item of items) contexts.push(await headingOf(item));
+    const piecesOf = selection => [...selection.keys()].sort((a, b) => a - b).flatMap(index => {
+      const entry = analysed[index], item = items[index];
+      const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
+      // The heading line above the piece already names the chunk's own headings.
+      const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
+      return runs(entry, new Set(lines)).map(([from, to]) => {
+        const offset = entry.lines.slice(0, from).reduce((sum, line) => sum + line.length + 1, 0);
+        return { ...piece(item, entry.lines.slice(from, to + 1).join('\n'), offset), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+      });
+    });
+    const selection = applyPlan(plan(analysed, share), selection => estimate(piecesOf(selection)) <= share);
+    const pieces = piecesOf(selection);
+    return { pieces, tokens: pieces.length ? estimate(pieces) : 0 };
+  }
 
   async function run(q) {
     const names = project.available;
@@ -127,6 +150,7 @@ export async function retrieveQuestions(request, options, project) {
       headingCache.set(key, context);
       return context;
     }
+    headingOf = headingContext;
     const coverageWanted = source => allow(source) && (q.refs
       ? q.refs.some(ref => ref === source || ref.startsWith(source + ':') || project.metadata.get(ref)?.source === source)
       : !selectors.length || selectors.some(s => selected(s, source)));
@@ -187,17 +211,16 @@ export async function retrieveQuestions(request, options, project) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
       const { found, vector, note } = await project.rank(queries, wanted);
-      const ranks = [], related = [];
+      const ranks = [], items = [];
       for (const [rank, row] of found.entries()) {
-        if (ranks.length >= 10) break;
-        const item = await evidence(row.id);
-        const [best, ...associated] = rankedParagraphs(item, queries, project.selectExcerpt);
-        related.push(...associated);
-        if (!best) continue;
-        answer.evidence.push(best);
+        if (items.length >= MAX_CHUNKS) break;
+        items.push(await evidence(row.id));
         ranks.push(rank + 1);
       }
-      answer.evidence.push(...related);
+      const share = shareFor();
+      const chosen = await selectPieces(items, queries, share);
+      answer.evidence.push(...chosen.pieces);
+      spent.push(chosen.tokens);
       for (const seed of [...answer.evidence]) {
         seed.context = await headingContext(seed);
         // Follow explicit dependencies only, and at most one reference for each hit.
@@ -215,8 +238,14 @@ export async function retrieveQuestions(request, options, project) {
         }
         const linked = await evidence(destination.id);
         seed.proofGroup ??= seed.ref;
-        answer.evidence.push({ ...linked, proofGroup: seed.proofGroup });
+        const candidate = { ...linked, proofGroup: seed.proofGroup, context: await headingContext(linked) };
+        // The selection already filled this question's share; a linked passage that does not fit
+        // would only turn the answer into a cut one, so it is offered as a read instead.
+        if (estimate([...answer.evidence, candidate]) <= share) answer.evidence.push(candidate);
+        else answer.linked = (answer.linked ?? []).concat(linked.ref);
       }
+      if (answer.linked && !answer.continuation) answer.continuation = 'read ' + answer.linked[0];
+      delete answer.linked;
       answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note };
       if (note?.startsWith('Vector fallback failed')) {
         answer.status = 'partial'; answer.reason = note; answer.continuation = 'retry semantic search';
