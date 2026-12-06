@@ -443,6 +443,77 @@ replay or agent run that shows agents do without those lines.
 **Not checked:** agent behaviour with the shorter outputs (that needs the agent benchmark);
 semantic and hybrid searches, whose meaning-only chunks the plan treats as before.
 
+## PDF and Office extraction (plan T12)
+
+[`t12.json`](t12.json) is the same measurement against [`t11.json`](t11.json), same machine and
+Node (results hash `20f02b46f8b4`, skill commit `f294f52`). The user asked for work on
+pdf-office, so its per-question outputs were read; go-docs and open-records stayed blind (totals
+only). Extraction and chunking change, so the converter version is 33.
+
+**Diagnosis of pdf-office at T11** (search path; v1 alike):
+
+| Question | T11 | Cause |
+| --- | --- | --- |
+| po-02 | 2 of 3 phrases | Ranking and vocabulary: the queries say *remediated*, *calendar*; `bod-15-01.pdf` says *mitigated within 30 days*. Half the output was an OCR copy of `bod-19-02.pdf` page 3 (extraction). |
+| po-05 | 1 of 2 | Answer key: the expected sentence is shown, from `bod-20-01.pdf` page 6; the key wants the Word template's copy, whose Scope section ranks lower. Word italics and link runs cost tokens. |
+| po-14 | 0 of 2 | Selection and ranking: the `Risk` sheet ranks fourth, so only its best line shows, the column header, which ties with the long guidance cell `A4` and is shorter. Cells padded with hundreds of spaces (`Introduction!A6`). |
+| po-19 | 1 of 2 | Extraction, then ranking: the heading *Action One - Identify and Submit a Lead Point of Contact* was a plain line of a page-long chunk. It is now a heading, but its section has neither *Securing* nor *supersedes* and does not rank. |
+| po-01, 03, 07, 09 | covered, 640–1,490 tokens | Extraction: OCR text of scanned pages with a text layer repeated the native lines with other line breaks and quotes; pdf.js space runs printed triple spaces. |
+| po-10, 11, 12, 23 | covered, 800–1,560 | Extraction and chunking: Federal Register running headers (*VerDate…*, *jbell on…*, the page header) on every page; page 2 one 9,347-character paragraph. |
+| po-08 | covered | Table rows were whole; the senate table (rotated page) printed cells in reverse order. |
+| po-17 | covered | Fine; the Word change-history table was raw HTML. |
+| po-20–24 | negatives | Absence signals correct; nothing to fix. |
+
+**Kept:**
+
+- **PDF lines from geometry** (`scripts/pdftext.mjs`): pdf.js runs are grouped by baseline in
+  the text's own direction (rotated pages read row by row), superscripts join their line, and a
+  space goes where glyphs have a gap. Prose columns are found by gutters that no line crosses,
+  with prose on both sides, and read column by column; gaps between table columns hold short
+  cells, so rows stay one line, also when the stream draws them column by column.
+- **Paragraphs and headings:** a line gap clearly wider than the page's usual one (ignored where
+  vertically justified columns vary their gaps), an indented first line or a move to the next
+  column (unless the sentence goes on) starts a paragraph; table rows stay together. Bold lines
+  (font names, with `fontExtraProperties`) where most text is not bold, and lines 1.2 times the
+  body size, become Markdown headings, and their path carries over pages: `Page 3 > Required Actions`.
+- **Running headers and footers:** a short block first or last on a page that repeats (digits
+  aside) on at least 40 % of three or more pages is kept on its first page only; page numbers
+  on none. **Hyphenation:** a word split at a line end is joined, unless the document writes it
+  with a hyphen elsewhere; soft hyphens always join.
+- **OCR copies:** an OCR line is dropped when each of its words lies in a three-word run of the
+  native text (quotes, dashes and spacing folded), so another line break does not make it new.
+  Changed numbers, signs or words keep a line, as before.
+- **Word:** tables become pipe tables with one row per line (the GFM plugin kept tables without
+  a header row as HTML); italics are plain text; the Title and Subtitle styles are headings;
+  comments are kept after the text with their mark (`[RV1]`). **Spreadsheets:** runs of spaces
+  in shown cell values become one space (records keep the value).
+
+| Corpus | Path | Covered, T11 → T12 | Phrases | Tokens, T11 → T12 |
+| --- | --- | ---: | ---: | ---: |
+| pdf-office | search | 15 → 15 of 19 | 29 → 29 | 25,561 → 24,769 (−3.1 %) |
+| | legacy batch | 15 → 15 | 29 → 29 | 25,633 → 24,841 |
+| | v1 batch | 15 → 15 | 29 → 29 | 26,076 → 24,894 (−4.5 %) |
+| kubernetes, finnish-dispatch, fi-law, mixed-notes, node-api, go-docs, open-records | every path | equal | equal | equal |
+
+- **No coverage gain.** The four uncovered questions are ranking or answer-key cases (above);
+  tokens fall 3–5 % and every visible phrase stays. Per question: po-01 1,488 → 794, po-03
+  1,124 → 838, po-07 1,467 → 1,136, po-09 639 → 440, po-22 1,386 → 1,164; po-11 797 → 1,490
+  and po-17 499 → 1,158 rise, since smaller chunks now pass the weak cut and fill the budget.
+- **Unchanged:** false absence claims 0, correct absence signals equal, the replays identical
+  (70, 71, 43 fully visible ranges; receipts 18/18). finnish-dispatch (Word, Excel, PNG) and
+  open-records (one workbook) give identical outputs. validate-retrieval 20/20. Golden parity:
+  the same 14 unexpected differences as before (file listings and ledger selection, none from
+  converted files); no new ones.
+- **Index:** pdf-office 196 → 258 chunks, 668 → 791 KB; build 116 → 114 s, nearly all OCR (44
+  calls). Other corpora unchanged.
+- **Measured and not kept:** the first version broke a paragraph at every indented line, which
+  split the NICS Totals row from its table and lost po-08; table rows are now exempt.
+- **Not solved:** po-02 and po-19 need ranking or vocabulary help, po-14 a selection that
+  prefers a guidance cell over a tied header, po-05 a key that accepts the PDF's copy. Scanned
+  pages with a text layer are still OCRed (most of the build time); their text layers carry
+  misreads (*Cl SA*, *Infonnation*) that OCR lines keep beside them. PDF tables are rows of
+  space-separated cells, without column headers per cell. PowerPoint was not changed.
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and
