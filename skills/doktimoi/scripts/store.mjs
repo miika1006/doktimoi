@@ -79,10 +79,14 @@ function enableWal(db) {
  * `semantic` when that legacy index had semantic search turned on.
  */
 export function indexFormat(db) {
-  if (db.prepare('PRAGMA application_id').get().application_id === APPLICATION_ID) return { kind: 'doktimoi' };
-  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(row => row.name);
-  if (!tables.length) return { kind: 'empty' };
-  return { kind: 'legacy', semantic: tables.some(name => ['vectors_by_collection', 'vectors_vec'].includes(name)) };
+  const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(row => row.name));
+  const ours = db.prepare('PRAGMA application_id').get().application_id === APPLICATION_ID;
+  // An earlier version run on this index after a downgrade adds QMD's tables, which hold the
+  // chunk text in plain form: such an index is replaced like QMD's own.
+  if (ours && !tables.has('documents')) return { kind: 'doktimoi' };
+  if (!tables.size) return { kind: 'empty' };
+  const semantic = tables.has('vectors_by_collection') || tables.has('vectors_vec') || (ours && !!db.prepare("SELECT 1 FROM meta WHERE key = 'semantic'").get());
+  return { kind: 'legacy', semantic };
 }
 
 const SCHEMA = `

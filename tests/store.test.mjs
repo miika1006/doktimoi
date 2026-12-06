@@ -76,6 +76,31 @@ test('an earlier version\'s index is recognized, with or without semantic search
   }
 });
 
+test('an index that an earlier version wrote its own tables into after a downgrade is replaced, keeping semantic search on', async t => {
+  const { dir } = await temp(t, 'doktimoi-store-');
+  const cache = path.join(dir, '.doktimoi');
+  await fs.mkdir(cache);
+  const file = path.join(cache, 'index.sqlite');
+  const index = openIndex(file);
+  index.enableSemantic();
+  index.update({ writes: [{ id: 'a', body: 'kept words' }], manifest: '{"version":2,"files":{}}' });
+  // QMD adds its tables, with the chunk text in plain form, to whatever database it opens.
+  index.db.exec("CREATE TABLE content (hash TEXT PRIMARY KEY, doc TEXT); CREATE TABLE documents (id INTEGER PRIMARY KEY); INSERT INTO content VALUES ('h', 'PodDisruptionBudget plain text')");
+  assert.deepEqual(indexFormat(index.db), { kind: 'legacy', semantic: true });
+  index.close();
+  assert.equal(openIndex(file), null);
+  await fs.writeFile(path.join(cache, 'manifest.json'), '{"version":2,"files":{}}');
+
+  const replaced = await openIndexReplacingLegacy(cache);
+  try {
+    assert.deepEqual(indexFormat(replaced.db), { kind: 'doktimoi' });
+    assert.equal(replaced.semantic(), true);
+    assert.equal(replaced.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name IN ('content', 'documents')").get().n, 0);
+    assert.deepEqual([replaced.manifest(), replaced.activeNames().size], [undefined, 0]);
+  } finally { replaced.close(); }
+  assert.equal((await fs.readFile(file)).includes('PodDisruptionBudget'), false);
+});
+
 test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, exclusions, and operators as plain words', async t => {
   const cases = {
     'pod disruption': '"pod"* AND "disruption"*',
