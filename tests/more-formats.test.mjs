@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
 import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { UNREADABLE_IMAGE, officeCandidates, unreadableImage } from '../skills/doktimoi/scripts/extraction.mjs';
+import { UNREADABLE_IMAGE, createExtraction, officeCandidates, unreadableImage } from '../skills/doktimoi/scripts/extraction.mjs';
 import { decide } from '../hooks/pretooluse.mjs';
 
 /** Creates a temporary folder holding `files` (name → string or Buffer) and opens it as a project. */
@@ -610,4 +610,64 @@ test('whole reads of the new binary document formats get the doktimoi reminder',
   }
   await fs.writeFile(path.join(base, 'docs', 'small.srt'), 'stub');
   assert.ok(!reminded('small.srt'), 'small text formats can be read directly');
+});
+
+// Two 64x32 CCITT Group 4 pages, the usual encoding of scanned documents: a black square on the left, then on the right.
+const faxTiff = () => Buffer.from('SUkqACAAAAAmoHhv/LUf//////////////+P8AEAEAAJAAABAwABAAAAQAAAAAEBAwABAAAAIAAAAAIBAwABAAAAAQAAAAMBAwABAAAABAAAAAYBAwABAAAAAQAAABEBBAABAAAACAAAABYBAwABAAAAIAAAABcBBAABAAAAFwAAABwBAwABAAAAAQAAAMAAAAAAAAAAAAAAAAAAAAAAAElJKgAgAAAAJqB4b/yGoo///////////////8f4AIAICQAAAQMAAQAAAEAAAAABAQMAAQAAACAAAAACAQMAAQAAAAEAAAADAQMAAQAAAAQAAAAGAQMAAQAAAAEAAAARAQQAAQAAAKgAAAAWAQMAAQAAACAAAAAXAQQAAQAAABgAAAAcAQMAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', 'base64');
+
+test('scanned TIFF pages render and cite page by page; BMP and GIF images decode for OCR', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-tiff-'));
+  const saved = { ...process.env };
+  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
+  // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  const { loadImage, createCanvas } = await import('../skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  /** Counts dark pixels in the left and right halves of a page image the conversion saved. */
+  const dark = async visual => {
+    const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(visual))));
+    const context = createCanvas(image.width, image.height).getContext('2d');
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data, halves = [0, 0];
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 128) halves[(i / 4) % image.width < image.width / 2 ? 0 : 1]++;
+    return [image.width, image.height, ...halves];
+  };
+  const extraction = createExtraction(path.join(dir, 'visuals'));
+  try {
+    const scan = await convert('scan.tiff', faxTiff(), extraction);
+    assert.deepEqual(scan.chunks.map(c => [c.location, c.heading]), [['page:1:ocr-lines:1-1', 'Page 1 OCR (unavailable)'], ['page:2:ocr-lines:1-1', 'Page 2 OCR (unavailable)']]);
+    // Each page renders at its own pixel size with the square where the scan has it.
+    assert.deepEqual(await dark(scan.chunks[0].visual), [64, 32, 576, 0]);
+    assert.deepEqual(await dark(scan.chunks[1].visual), [64, 32, 0, 576]);
+    assert.match(scan.warnings[0], /^TIFF page 1: OCR unavailable; /);
+    assert.equal(scan.warnings.at(-1), 'TIFF: pages are OCRed as images; layout and diagrams need visual inspection.');
+
+    // A 24-bit BMP, stored bottom-up: black left half, white right half.
+    const bmp = Buffer.alloc(54 + 8 * 8 * 3);
+    bmp.fill(0xff, 54);
+    bmp.write('BM', 0, 'latin1'); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+    bmp.writeInt32LE(8, 18); bmp.writeInt32LE(8, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+    for (let row = 0; row < 8; row++) bmp.fill(0, 54 + row * 24, 54 + row * 24 + 12);
+    const gif = Buffer.from('R0lGODdhQAAgAIEAAAAAAP///wAAAAAAACwAAAAAQAAgAEAIgwADCBxIsKDBgwgTKlwoEIDDhxAjSnzIsKLFABMzarzIMaHGjxE7iiwIsiSAkSgxmvyYcuRKli1jypxJsybKlxttLsSZUedOnhJ9KgQaVChCoiGNHkQKUanTp1CjSnXJ1OFUlVWvVrU6devJrlu1hgWblSxTsWWlekV71izSq3Djwg0IADs=', 'base64');
+    for (const [name, bytes, expected] of [['chart.bmp', bmp, [8, 8, 32, 0]], ['chart.gif', gif, [64, 32, 576, 0]]]) {
+      const image = await convert(name, bytes, extraction);
+      assert.deepEqual(image.chunks.map(c => c.location), ['ocr-lines:1-1'], name);
+      assert.deepEqual(await dark(image.chunks[0].visual), expected, name);
+      assert.match(image.warnings[0], /^Image OCR unavailable; /, name);
+    }
+    assert.ok((await convert('anim.gif', gif, extraction)).warnings.includes('GIF: only the first frame is OCRed.'));
+  } finally { await extraction.close(); }
+
+  // Encodings pdf.js cannot decode and broken directories fail as one unreadable image.
+  const jpeg2000 = faxTiff();
+  for (let entry = 0x20 + 2; entry < 0x20 + 2 + jpeg2000.readUInt16LE(0x20) * 12; entry += 12) if (jpeg2000.readUInt16LE(entry) === 259) jpeg2000.writeUInt16LE(34712, entry + 8);
+  for (const [bytes, message] of [[jpeg2000, /^TIFF compression 34712 is not supported$/], [Buffer.from('II*\0\xff\xff\0\0', 'latin1'), /^corrupt TIFF directory$/],
+    [Buffer.from('MM\0+\0\b\0\0\0\0\0\0\0\0\0\0', 'latin1'), /^TIFF BigTIFF is not supported$/], [Buffer.from('not a tiff'), /^not a TIFF file$/]]) {
+    await assert.rejects(convert('scan.tif', bytes, ocrStub), error => error.code === UNREADABLE_IMAGE && message.test(error.message) && documentError('scan.tif', error), message);
+  }
+  const { project } = await folder(t, { 'scan.tiff': faxTiff(), 'broken.tif': Buffer.from('II*\0\xff\xff\0\0', 'latin1'), 'notes.md': '# Notes\n\nTIFFNOTEMARKER\n' });
+  assert.match((await project.search(['TIFFNOTEMARKER'])).payload.note, /Incomplete coverage: failed broken\.tif \(\+1 other sources\)/);
+  const page = await project.read('scan.tiff:page:2:ocr-lines:1-1');
+  assert.equal(page.location, 'page:2:ocr-lines:1-1');
+  assert.match(page.warning, /TIFF page 1: OCR unavailable/);
+  await assert.rejects(project.read('broken.tif'), /broken\.tif: failed: corrupt TIFF directory/);
 });

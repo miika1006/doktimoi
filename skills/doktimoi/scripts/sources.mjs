@@ -19,7 +19,8 @@ const wordFormats = new Set(['.docx', '.docm', '.dotx', '.dotm', '.doc', '.rtf']
 const excelFormats = new Set(['.xlsx', '.xlsm', '.xltx', '.xltm', '.xlsb', '.xls', '.ods']);
 const powerPointFormats = new Set(['.pptx', '.pptm', '.potx', '.potm', '.ppsx', '.ppsm', '.ppt']);
 const MACROS = 'Macros are neither run nor indexed.';
-export const supported = new Set([...textFormats, ...markupFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -205,11 +206,18 @@ async function convertFile(source, buffer, extraction) {
     const result = await (await import('./opendocument.mjs')).odt(buffer, extraction);
     return { chunks: [...chunkMarkdown(result.text, source, 'extracted-lines'), ...segmentChunks(source, result.segments)], ...withSkippedImages(result.skippedImages, result.warnings) };
   }
-  if (['.png', '.jpg', '.jpeg', '.webp'].includes(extension)) {
+  if (imageFormats.has(extension)) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
-      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
+      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.',
+        ...(extension === '.gif' ? ['GIF: only the first frame is OCRed.'] : [])] };
+  }
+  // Scanned TIFF pages become PDF page images with the scan's own compressed data, rendered and OCRed page by page.
+  if (extension === '.tif' || extension === '.tiff') {
+    const result = await extraction.pdf((await import('./tiff.mjs')).tiffPdf(buffer).pdf);
+    return { chunks: segmentChunks(source, result.segments), warnings: [...result.warnings.filter(warning => !warning.startsWith('PDF: ')).map(warning => warning.replace(/^PDF page/, 'TIFF page')),
+      'TIFF: pages are OCRed as images; layout and diagrams need visual inspection.'] };
   }
   if (wordFormats.has(extension)) {
     if (extension === '.rtf' && !/^\s*\{\\rtf/.test(buffer.subarray(0, 64).toString('latin1'))) throw new Error('Invalid RTF document');
