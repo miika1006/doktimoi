@@ -291,7 +291,8 @@ test('downloaded Word and Excel fixtures produce searchable source-backed eviden
   const { payload } = await project.search(['AutoGen']);
   assert.equal(payload.results[0].source, 'example.docx');
   assert.match(payload.results[0].location, /^extracted-lines:/);
-  assert.match(payload.results[0].text, /multiple agents/);
+  // The Title style is the document's heading, so the abstract below it comes as the next passage.
+  assert.ok(payload.results.some(result => result.source === 'example.docx' && /multiple agents/.test(result.text)));
   const result = await project.search(['6ff4173b-42a5-4784-9b19-f49caff4d93d']);
   assert.equal(result.payload.results[0].source, 'example.xlsx');
 });

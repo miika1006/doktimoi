@@ -156,12 +156,41 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 }
 
 
+// Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
+const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
+
+/**
+ * Renders Word tables as pipe tables, one row per line with the first row as header. The GFM
+ * plugin keeps a table without a header row as raw HTML and breaks rows at cell paragraphs;
+ * Word tables have neither header markup nor single-paragraph cells.
+ */
+function wordTables(converter) {
+  const cellText = content => content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|');
+  const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
+    .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
+  const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
+  converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
+    const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
+    return ` ${cellText(content)} |${' |'.repeat(span - 1)}`;
+  } });
+  converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
+    const table = tableOf(node);
+    const rows = table ? Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table) : [];
+    const columns = Math.max(1, ...rows.map(width));
+    const line = `|${content.replace(/\n+/g, ' ')}${' |'.repeat(Math.max(0, columns - width(node)))}`;
+    return `\n${line}${rows[0] === node ? `\n|${' --- |'.repeat(columns)}` : ''}`;
+  } });
+  converter.addRule('word-table', { filter: 'table', replacement: content => `\n\n${content.replace(/\n{2,}/g, '\n').trim()}\n\n` });
+}
+
 // Images that could not be read lead the warnings, since a search result shows only their start,
 // and leave the source unextracted, so coverage notes and build --strict report the gap.
 const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
 
-const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
-  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions,
+// A segment with `headings` (an array shared by the segments of one document) keeps its Markdown
+// heading path across segments, after its own heading: `Page 3 > Required Actions`.
+const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location, segment.headings)
+  .map(chunk => ({ ...chunk, heading: segment.headings && chunk.heading ? `${segment.heading} > ${chunk.heading}` : segment.heading, visual: segment.visual, regions: segment.regions,
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
 
 export async function convert(source, buffer, extraction) {
@@ -247,6 +276,9 @@ async function convertFile(source, buffer, extraction) {
     const result = await mammoth.convertToHtml({ buffer }, {
       externalFileAccess: false,
       includeEmbeddedStyleMap: false,
+      // Word's built-in title styles are headings; comments are kept after the text, each marked
+      // where it is anchored, since reviewers' remarks can qualify a passage.
+      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
@@ -272,6 +304,14 @@ async function convertFile(source, buffer, extraction) {
     converter.use(gfm.gfm);
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
+    wordTables(converter);
+    // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
+    converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
+      replacement: content => content.replace(/\[(\\?\[[^\]]*\]?)\]\([^)]*\)/, '$1') });
+    converter.addRule('back-link', { filter: node => node.nodeName === 'A' && node.textContent.trim() === '↑', replacement: () => '' });
+    // Italics mark titles and template instructions in Word; the underscores around every run
+    // cost tokens and split phrases without adding meaning. Bold stays: it marks terms and labels.
+    converter.addRule('plain-emphasis', { filter: ['em', 'i'], replacement: content => content });
     const text = converter.turndown(result.value);
     return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.filter(image => !image.skipped).map(image => ({ text: image.text || NO_TEXT,
       location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions, confidence: image.confidence })))],
@@ -317,7 +357,7 @@ async function convertFile(source, buffer, extraction) {
         if (value === undefined) continue;
         const cells = rows.get(row) ?? [];
         cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
-          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
+          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
         rows.set(row, cells);
       }
       const entries = [...rows].sort(([a], [b]) => a - b);
