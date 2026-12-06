@@ -143,7 +143,7 @@ once at the end.
 | | v1 batch | 13 → 12 of 20 | 21 → 20 | 14,677 → 14,769 |
 
 - **English is unchanged:** kubernetes, node-api, go-docs, open-records and pdf-office give
-  byte-identical outputs, and so do the replays. A language needs 5 % of a folder's chunks
+  byte-identical outputs, and the replays are identical. A language needs 5 % of a folder's chunks
   before queries use its keys, so a few misdetected chunks change nothing.
 - **False absence claims stay 0.** A word that occurs in some inflected form is no longer
   reported "in no source" (fd-01: erään, as erä), and the term negatives keep their signals.
@@ -156,7 +156,8 @@ once at the end.
   against kansalaisuus), split compounds (ylityökorvaus), k deletion (aika: ajan) and
   cross-language questions.
 - **Index:** fi-law 6.0 → 7.4 MB and build 1.6 → 2.4 s; finnish-dispatch 10.7 → 13.0 MB,
-  build 4.7 → 5.1 s; kubernetes unchanged (12.5 MB, 5.7 s).
+  build 4.7 → 5.1 s; kubernetes about the same (12.8 → 12.5 MB, 6.1 → 5.7 s, run-to-run noise).
+  One build each on this machine.
 
 ## Notes
 
