@@ -47,10 +47,15 @@ npm ci --prefix "<skill>"
 node "<skill>/scripts/doktimoi.mjs" build "<folder>"
 ```
 
-Indexed: `.md`, `.markdown`, `.txt`, `.text`, `.rst`, `.adoc`, `.asciidoc`, `.docx`,
-`.doc`, `.xlsx`, `.xls`, `.pptx`, `.pdf`, `.html`/`.htm`, `.png`, `.jpg`, `.jpeg`,
-`.webp`, `.drawio`/`.drawio.xml`, `.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml` and
-`.json`. Symlinks, hidden paths, dependency/build directories and ignored files are
+Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.adoc`,
+`.asciidoc`, `.tex`/`.latex`, `.org`, `.wiki`/`.mediawiki`, `.textile`, `.docx`, `.docm`,
+`.dotx`, `.dotm`, `.doc`, `.rtf`, `.odt`, `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlsb`,
+`.xls`, `.ods`, `.pptx`, `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm`, `.ppt`, `.odp`,
+`.pdf`, `.epub`, `.html`/`.htm`, `.ipynb`, `.eml`, `.mbox`, `.vtt`, `.srt`, `.png`,
+`.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`,
+`.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
+`.dbk`/`.docbook`, and `.xml` whose root is DocBook, DITA, JATS or Akoma Ntoso (other
+XML is unsupported). Symlinks, hidden paths, dependency/build directories and ignored files are
 skipped; in Git repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that
 folder) also excludes paths, even tracked ones, without touching `.gitignore`; edits
@@ -62,8 +67,8 @@ also fail on unsupported, skipped or deliberately unextracted inputs. Source fil
 may be cheaper; decide by content volume and question, not file count.
 
 Use the same quoted commands in PowerShell, macOS or Linux, with Windows paths such
-as `"C:\Docs\Product"`; Bash and Python are not required. Legacy `.doc` (and images
-in legacy `.xls`) need LibreOffice; if it is not in the standard Windows/macOS
+as `"C:\Docs\Product"`; Bash and Python are not required. Legacy `.doc`, `.ppt` and
+`.rtf` (and images in `.xls` and `.xlsb`) need LibreOffice; if it is not in the standard Windows/macOS
 location, set `DOKTIMOI_SOFFICE` to the executable path (`soffice.exe` on Windows).
 Without it such files are skipped with a warning; run `build` after installing it.
 Microsoft Office is not used.

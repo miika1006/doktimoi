@@ -12,9 +12,11 @@ The saving was 15–34% on other tasks; Codex, last measured on older versions, 
 and used more tokens on two Finnish archive tasks.
 [Measured results](#measured-results)
 
-Supports Markdown, plain text, Word (`.docx`/`.doc`), Excel (`.xlsx`/`.xls`),
-PowerPoint (`.pptx`), PDF, HTML, RST, AsciiDoc, draw.io, Mermaid, SVG, CSV/TSV, YAML,
-JSON and PNG/JPEG/WebP images. Search runs locally: BM25 keyword search on SQLite's
+Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
+(including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
+EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma Ntoso,
+Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
+CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
 full-text index through Node's built-in `node:sqlite`, and optional semantic search.
 Rankings follow [QMD](https://github.com/tobi/qmd), which earlier versions were built on.
 Doktimoi retrieves; your assistant writes the answer.

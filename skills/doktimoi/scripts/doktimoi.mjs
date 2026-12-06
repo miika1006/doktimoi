@@ -18,6 +18,7 @@ let encoder;
 const stamp = stat => [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
 const since = started => Math.round((performance.now() - started) * 100) / 100;
 const EXCEL_NOTE = 'Excel formula results are cached, not recalculated.';
+const SPREADSHEET = /\.(?:xls[xmb]?|xlt[xm]|ods)$/i;
 export function checkRuntime(version = process.versions.node) {
   const [major, minor, patch] = version.split('.').map(Number);
   if ((major === 22 && (minor > 22 || (minor === 22 && patch >= 2))) || (major === 24 && minor >= 15) || major >= 26) return;
@@ -136,7 +137,7 @@ const updatingNote = skipped => `${UPDATING_NOTE}${skipped ? ` ${skipped} ${skip
 
 /** Renders one read result with its notes; `extra` is a call-wide note placed before the continuation. */
 function renderRead(item, extra) {
-  return render({ results: [item], note: [/\.xlsx?$/i.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined });
+  return render({ results: [item], note: [SPREADSHEET.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined });
 }
 
 /**
@@ -265,7 +266,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 26, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 27, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -906,7 +907,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         results.push(candidate);
       }
       const payload = { ...(brief && { brief }), results: brief ? results : mergeAdjacent(results), more: omitted > 0 || found.length - skipped > results.length, vector };
-      payload.note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, note, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       return payload;
     }
 
@@ -973,7 +974,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (disposition && ['failed', 'skipped'].includes(disposition.outcome)) throw new Error(`${ref}: ${disposition.outcome}: ${disposition.warnings[0]}`);
       if (manifest.unsupported?.includes(ref)) throw new Error(`${ref}: unsupported source format`);
       let nextPassage = fileChunks?.length > 1 && `First of ${fileChunks.length} passages; next: read "${reference({ source: ref, location: fileChunks[1].location })}". Search with --path for other sections.`;
-      if (fileChunks?.length && /\.xlsx?$/i.test(ref)) {
+      if (fileChunks?.length && SPREADSHEET.test(ref)) {
         const sheets = new Map();
         for (const item of fileChunks) {
           const sheet = /^(.*)!rows:/.exec(item.location)?.[1];
@@ -1103,7 +1104,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           bytes += size;
         }
       }
-      const note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      const note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       return { exact: true, results, more, note };
     }
 
