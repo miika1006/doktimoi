@@ -239,12 +239,13 @@ export function plan(analysed, budget = 1600) {
   };
   const cores = new Set();
   analysed.forEach((entry, index) => {
-    // Weak chunks below the best ones would mostly add noise.
-    if (index >= TUNE.keep && entry.best < TUNE.weak * top) return;
+    // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
+    // ranked by meaning (semantic search) and keeps its place.
+    if (index >= TUNE.keep && entry.best > 0 && entry.best < TUNE.weak * top) return;
     if (!entry.units.length) return;
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
-    const best = entry.units.reduce((a, b) => b.score > a.score ? b : a);
+    const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
   });
   // The top chunk usually holds the answer; a small one is worth showing whole before anything else.
@@ -343,7 +344,7 @@ export function display(entry, selected, lineName) {
 }
 
 /** Display text of lines from..to, with T8 cleanup that never moves a line. */
-function cleanRun(entry, from, to, lineName) {
+export function cleanRun(entry, from, to, lineName) {
   const lines = entry.lines.slice(from, to + 1);
   for (const unit of entry.units) {
     if (unit.start < from || unit.end > to) continue;

@@ -11,7 +11,7 @@ import { addLanguage, languageShares } from './language.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
-import { analyse, applyPlan, complete, display, plan } from './select.mjs';
+import { analyse, applyPlan, cleanRun, complete, display, plan, runs } from './select.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
 // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
@@ -930,9 +930,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         return index => span ? String(Number(span[2]) + index) : '';
       };
       const build = selection => mergeAdjacent([...selection.keys()].sort((a, b) => a - b).map(index => {
-        const entry = analysed[index], selected = selection.get(index);
-        const text = display(entry, selected, lineName(entry));
-        return complete(entry, selected) ? { ...entry.chunk, text } : { ...entry.chunk, text, excerpt: true, marked: true };
+        const entry = analysed[index], selected = selection.get(index), name = lineName(entry);
+        if (complete(entry, selected)) return { ...entry.chunk, text: display(entry, selected, name) };
+        const shown = runs(entry, selected);
+        // One shown run of source lines cites exactly those lines, as a clipped excerpt always has.
+        if (shown.length === 1 && name(0)) {
+          const [from, to] = shown[0];
+          return { ...entry.chunk, location: `lines:${name(from)}-${name(to)}`, text: cleanRun(entry, from, to, name), excerpt: true };
+        }
+        return { ...entry.chunk, text: display(entry, selected, name), excerpt: true, marked: true };
       }));
       const selection = applyPlan(plan(analysed, budget), selection => fitting(build(selection)));
       if (selection.size || !items.length) return build(selection);
@@ -1739,7 +1745,7 @@ Options:
   --budget N       output tokens, 256-${MAX_BUDGET} (default 1600); larger values are capped so one
                    call's output stays inline; batch and --next split ${MAX_BUDGET} across their
                    searches; a read of several references shares it (default ${MAX_BUDGET}) in order
-  --limit N        ranked chunks to select from, 1-20 (default 10); exact matches use the output budget
+  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
   --from N         read: start at line N of the returned text, where line 1 is the first
