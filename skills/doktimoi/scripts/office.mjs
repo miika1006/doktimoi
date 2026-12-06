@@ -50,6 +50,9 @@ async function archive(buffer) {
 function paragraph(node) {
   let text = '';
   for (const child of Array.from(node.childNodes ?? [])) {
+    // Paragraph properties list tab stops as <a:tab> elements (LibreOffice writes a dozen), and a
+    // slide number field holds a placeholder such as <number>: layout, not text.
+    if (child.localName === 'pPr' || (child.localName === 'fld' && child.getAttribute('type') === 'slidenum')) continue;
     if (child.localName === 't') text += child.textContent;
     else if (child.localName === 'br') text += '\n';
     else if (child.localName === 'tab') text += '\t';

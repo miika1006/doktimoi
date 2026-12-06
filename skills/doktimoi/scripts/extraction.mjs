@@ -224,7 +224,10 @@ export const TESSDATA_URL = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data';
 
 // Use a private profile with macros disabled, so an open LibreOffice cannot intercept conversion.
 export async function legacyOffice(buffer, extension) {
-  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx"], ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx"] }[extension];
+  // .rtf and .ppt go through LibreOffice like legacy Word and Excel; .xlsb only for its images, which SheetJS does not read.
+  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx", "Writer"], ".rtf": ["docx:Office Open XML Text", ".docx", "Writer"],
+    ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"], ".xlsb": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"],
+    ".ppt": ["pptx:Impress MS PowerPoint 2007 XML", ".pptx", "Impress"] }[extension];
   if (!conversion) throw new Error("Unsupported legacy Office conversion");
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-doc-'));
   try {
@@ -240,7 +243,7 @@ export async function legacyOffice(buffer, extension) {
         await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
           '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch (e) {
-        if (e.code === 'ENOENT') throw Object.assign(new Error(`Legacy ${extension} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        if (e.code === 'ENOENT') throw Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
         throw e;
       }
       const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
@@ -248,7 +251,7 @@ export async function legacyOffice(buffer, extension) {
       });
       if (output) return output;
     }
-    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${extension === '.xls' ? 'Calc' : 'Writer'}`);
+    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${conversion[2]}`);
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 }
 

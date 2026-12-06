@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { convert } from '../skills/doktimoi/scripts/sources.mjs';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
 import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { UNREADABLE_IMAGE, officeCandidates, unreadableImage } from '../skills/doktimoi/scripts/extraction.mjs';
+import { decide } from '../hooks/pretooluse.mjs';
 
 /** Creates a temporary folder holding `files` (name → string or Buffer) and opens it as a project. */
 async function folder(t, files) {
@@ -403,4 +407,207 @@ test('subtitle cues without valid timings are reported and files without cues fa
   assert.equal((await project.read('meeting.srt:5-7')).text, '2\n00:00:10,000 --> 00:00:14,000\nThe SUBTITLEMARKER vote passed.');
   assert.match(payload.note, /failed broken\.vtt/);
   await assert.rejects(project.read('broken.vtt'), /failed: Invalid subtitles/);
+});
+
+const zipFile = async (files, base) => {
+  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const zip = base ? await JSZip.loadAsync(base) : new JSZip();
+  for (const [name, content] of Object.entries(files)) {
+    zip.file(name, typeof content === 'function' ? content(await zip.file(name).async('string')) : content, name === 'mimetype' ? { compression: 'STORE' } : {});
+  }
+  return zip.generateAsync({ type: 'nodebuffer' });
+};
+const ODF_NS = ['office:office:1.0', 'style:style:1.0', 'text:text:1.0', 'table:table:1.0', 'draw:drawing:1.0', 'svg:svg-compatible:1.0', 'presentation:presentation:1.0']
+  .map(entry => entry.split(':')).map(([prefix, name, version]) => `xmlns:${prefix}="urn:oasis:names:tc:opendocument:xmlns:${name}:${version}"`).join(' ') + ' xmlns:xlink="http://www.w3.org/1999/xlink"';
+/** Builds an OpenDocument package from the body of its content.xml and further parts. */
+const odfPackage = (type, content, parts = {}) => zipFile({ mimetype: `application/vnd.oasis.opendocument.${type}`,
+  'content.xml': `<?xml version="1.0" encoding="UTF-8"?><office:document-content ${ODF_NS} office:version="1.3">${content}</office:document-content>`,
+  'META-INF/manifest.xml': '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml"/></manifest:manifest>', ...parts });
+// An EMF header record: Office's vector format, which the image decoder lacks.
+const emf = Buffer.alloc(108);
+emf.writeUInt32LE(1, 0); emf.writeUInt32LE(108, 4); emf.write(' EMF', 40, 'latin1');
+/** OCR that reads every picture as the approval cap, except EMF pictures, which it cannot decode, like the real decoder. */
+const ocrStub = { ocr: async buffer => {
+  if (buffer.subarray(40, 44).toString('latin1') === ' EMF') throw unreadableImage('Unsupported image type');
+  return { text: `APPROVAL_CAP ${buffer.length < 64 ? buffer.toString('latin1') : 'image'}`, confidence: 88 };
+} };
+
+const odtFixture = () => odfPackage('text', `<office:automatic-styles><text:list-style style:name="L1">
+<text:list-level-style-number text:level="1" style:num-format="1" style:num-suffix="."/><text:list-level-style-number text:level="2" style:num-format="a" style:num-suffix=")"/>
+</text:list-style></office:automatic-styles><office:body><office:text>
+<text:tracked-changes><text:changed-region text:id="c1"><text:deletion><text:p>REMOVEDCLAUSE</text:p></text:deletion></text:changed-region></text:tracked-changes>
+<text:table-of-content><text:index-body><text:p>Expense policy 1</text:p></text:index-body></text:table-of-content>
+<text:h text:outline-level="1">Expense policy</text:h>
+<text:p>Managers approve up to 8400 EUR.<text:note text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p>Amounts include VAT.</text:p></text:note-body></text:note><text:change text:change-id="c1"/> Code:<text:tab/>A1<text:s text:c="3"/>B2<text:line-break/>Second line<office:annotation><text:p>Reviewer comment</text:p></office:annotation></text:p>
+<text:h text:outline-level="2">Steps</text:h>
+<text:list text:style-name="L1"><text:list-item><text:p>Submit the claim</text:p><text:list><text:list-item><text:p>Attach receipts</text:p></text:list-item></text:list></text:list-item><text:list-item><text:p>Wait for approval</text:p></text:list-item></text:list>
+<text:p>ODTMARKER interlude.</text:p>
+<text:list text:style-name="L1" text:continue-numbering="true"><text:list-item><text:p>Archive the receipts</text:p></text:list-item></text:list>
+<table:table table:name="Limits"><table:table-header-rows><table:table-row><table:table-cell><text:p>Role</text:p></table:table-cell><table:table-cell><text:p>Cap | EUR</text:p></table:table-cell></table:table-row></table:table-header-rows>
+<table:table-row><table:table-cell><text:p>Manager</text:p></table:table-cell><table:table-cell><text:p>8400</text:p><text:p>per claim</text:p></table:table-cell></table:table-row></table:table>
+<text:p><draw:frame draw:name="Chart"><draw:image xlink:href="Pictures/chart.png"/><svg:title>Approval chart</svg:title></draw:frame></text:p>
+<text:p><draw:frame><draw:image xlink:href="Pictures/logo.emf"/></draw:frame></text:p>
+</office:text></office:body>`, {
+  'styles.xml': `<office:document-styles ${ODF_NS}><office:styles><text:outline-style style:name="Outline"><text:outline-level-style text:level="1" style:num-format="1" style:num-suffix="."/>
+<text:outline-level-style text:level="2" style:num-format="1" text:display-levels="2" style:num-suffix="."/></text:outline-style></office:styles></office:document-styles>`,
+  'Pictures/chart.png': 'chart.png', 'Pictures/logo.emf': emf,
+});
+
+test('OpenDocument text keeps numbered headings, lists, tables, footnotes and image evidence', async () => {
+  const result = await convert('policy.odt', await odtFixture(), ocrStub);
+  const text = result.chunks.filter(c => c.location.startsWith('extracted-lines:')).map(c => c.text).join('\n\n');
+  assert.equal(text, `# 1. Expense policy
+
+Managers approve up to 8400 EUR.[^1] Code:\tA1   B2
+Second line
+
+[^1]: Amounts include VAT.
+
+## 1.1. Steps
+
+1. Submit the claim
+   a) Attach receipts
+2. Wait for approval
+
+ODTMARKER interlude.
+
+3. Archive the receipts
+
+| Role | Cap \\| EUR |
+| --- | --- |
+| Manager | 8400<br>per claim |
+
+[Image 1: "Approval chart"; OCR indexed separately]
+
+[Image 2; not extracted]`);
+  assert.deepEqual(result.chunks.map(c => [c.location, c.heading]), [['extracted-lines:1-6', '1. Expense policy'], ['extracted-lines:8-24', '1. Expense policy > 1.1. Steps'],
+    ['image:1:ocr-lines:1-1', 'Image 1 OCR (confidence 88)']]);
+  assert.equal(result.chunks[2].text, 'APPROVAL_CAP chart.png');
+  assert.equal(result.warnings[0], 'Image not extracted: image:2 (Pictures/logo.emf); Unsupported image type.');
+  assert.ok(result.warnings.includes('OpenDocument: tracked changes are shown as accepted; deleted text is not indexed.'));
+  assert.equal(result.unextracted, true);
+  assert.ok(!/REMOVEDCLAUSE|Reviewer comment|Expense policy 1/.test(text), 'deleted text, comments and generated indexes are left out');
+});
+
+test('OpenDocument presentations cite slides, notes and pictures; spreadsheets cite cells', async () => {
+  const frame = (body, extra = '') => `<draw:frame${extra}>${body}</draw:frame>`;
+  const box = text => frame(`<draw:text-box><text:p>${text}</text:p></draw:text-box>`);
+  const odp = await odfPackage('presentation', `<office:automatic-styles><style:style style:name="dp2" style:family="drawing-page"><style:drawing-page-properties presentation:visibility="hidden"/></style:style></office:automatic-styles>
+<office:body><office:presentation>
+<draw:page draw:name="Intro">${box('Approval rules')}${frame('<table:table><table:table-row><table:table-cell><text:p>Product</text:p></table:table-cell><table:table-cell><text:p>Annual EUR</text:p></table:table-cell></table:table-row><table:table-row><table:table-cell><text:p>Enterprise</text:p></table:table-cell><table:table-cell><text:p>24000</text:p></table:table-cell></table:table-row></table:table>')}
+${frame('<draw:image xlink:href="Pictures/cap.svm"/><draw:image xlink:href="Pictures/cap.png"/>')}
+<presentation:notes><draw:page-thumbnail/>${box('ODPNOTEMARKER: proposal only.')}${frame('<draw:text-box><text:p><text:page-number>&lt;number&gt;</text:page-number></text:p></draw:text-box>', ' presentation:class="page-number"')}</presentation:notes></draw:page>
+<draw:page draw:name="Backup" draw:style-name="dp2"><draw:custom-shape><text:p>Hidden backup slide</text:p></draw:custom-shape>${frame('<draw:image xlink:href="Pictures/old.emf"/>')}</draw:page>
+</office:presentation></office:body>`, { 'Pictures/cap.png': 'cap.png', 'Pictures/old.emf': emf });
+  const deck = await convert('deck.odp', odp, ocrStub);
+  assert.deepEqual(deck.chunks.map(c => [c.location, c.heading, c.text]), [
+    ['slide:1:extracted-lines:1-7', 'Slide 1', 'Approval rules\n\n| Product | Annual EUR |\n| --- | --- |\n| Enterprise | 24000 |\n\n[Image 1; OCR indexed separately]'],
+    ['slide:1:image:1:ocr-lines:1-1', 'Slide 1 image 1 OCR (confidence 88)', 'APPROVAL_CAP cap.png'],
+    ['slide:1:notes-lines:1-1', 'Slide 1 speaker notes', 'ODPNOTEMARKER: proposal only.'],
+    ['slide:2:extracted-lines:1-3', 'Slide 2 (hidden)', 'Hidden backup slide\n\n[Image 1; not extracted]']]);
+  assert.equal(deck.warnings[0], 'Image not extracted: slide:2:image:1 (Pictures/old.emf); Unsupported image type.');
+  assert.equal(deck.unextracted, true);
+
+  const ods = await odfPackage('spreadsheet', `<office:body><office:spreadsheet><table:table table:name="Caps">
+<table:table-row><table:table-cell office:value-type="string"><text:p>Role</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>Cap</text:p></table:table-cell></table:table-row>
+<table:table-row table:number-rows-repeated="2"><table:table-cell table:number-columns-repeated="3"/></table:table-row>
+<table:table-row><table:table-cell office:value-type="string"><text:p>Manager</text:p></table:table-cell><table:table-cell office:value-type="float" office:value="8400"><text:p>8400</text:p></table:table-cell>
+<table:table-cell table:number-columns-repeated="2"/><table:table-cell>${frame('<draw:image xlink:href="Pictures/cap.png"/>')}</table:table-cell></table:table-row>
+</table:table></office:spreadsheet></office:body>`, { 'Pictures/cap.png': 'cap.png', 'styles.xml': `<office:document-styles ${ODF_NS}/>` });
+  const sheet = await convert('caps.ods', ods, ocrStub);
+  assert.deepEqual(sheet.chunks.map(c => [c.location, c.text]), [['Caps!rows:1-4', 'A1="Role" | B1="Cap"\nA4="Manager" | B4=8400'],
+    ['sheet:Caps!E4:image:1:ocr-lines:1-1', 'APPROVAL_CAP cap.png']]);
+  assert.match(sheet.warnings[0], /^OpenDocument spreadsheet: formulas are not recalculated/);
+});
+
+test('Office macro-enabled files, templates, slide shows and binary workbooks use their format converters', async () => {
+  const docx = await fs.readFile(new URL('../examples/formats/image-policy.docx', import.meta.url));
+  const xlsx = await fs.readFile(new URL('../examples/extended/image-policy.xlsx', import.meta.url));
+  const pptx = await fs.readFile(new URL('../examples/extended/image-policy.pptx', import.meta.url));
+  const contentType = (from, to) => ({ '[Content_Types].xml': types => types.replace(from, to) });
+  for (const [name, base, type] of [['policy.docm', docx, 'ms-word.document.macroEnabled.main'], ['policy.dotx', docx, 'openxmlformats-officedocument.wordprocessingml.template.main']]) {
+    const result = await convert(name, await zipFile(contentType('openxmlformats-officedocument.wordprocessingml.document.main', type), base), ocrStub);
+    assert.ok(result.chunks.some(c => c.location.startsWith('extracted-lines:') && /manager must approve/.test(c.text)), name);
+    assert.ok(result.chunks.some(c => c.location === 'image:1:ocr-lines:1-1'), name);
+    assert.equal(result.warnings.includes('Macros are neither run nor indexed.'), name.endsWith('m'), name);
+  }
+  for (const name of ['caps.xlsm', 'caps.xltx', 'caps.xltm']) {
+    const result = await convert(name, xlsx, ocrStub);
+    assert.ok(result.chunks.some(c => /!rows:/.test(c.location) && /NATIVE_XLSX_MARKER/.test(c.text)), name);
+    assert.ok(result.chunks.some(c => /^sheet:Approval Policy:drawing:1!D5:image:1:ocr-lines:/.test(c.location)), name);
+  }
+  for (const name of ['deck.pptm', 'deck.potx', 'deck.ppsx', 'deck.ppsm', 'deck.potm']) {
+    const result = await convert(name, pptx, ocrStub);
+    assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:extracted-lines:') && c.text.includes('72 hours') && c.text.includes('24000')), name);
+    assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:notes-lines:') && c.text.includes('not yet shipped')), name);
+  }
+  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Role', 'Cap'], ['Manager', 8400]]), 'Caps');
+  const binary = await convert('caps.xlsb', XLSX.write(workbook, { type: 'buffer', bookType: 'xlsb' }), ocrStub);
+  assert.deepEqual(binary.chunks.map(c => [c.location, c.text]), [['Caps!rows:1-2', 'A1="Role" | B1="Cap"\nA2="Manager" | B2=8400']]);
+  for (const [name, bytes, message] of [['caps.xlsm', Buffer.from('not a zip'), /^Invalid XLSM archive$/], ['policy.rtf', Buffer.from('plain text'), /^Invalid RTF document$/],
+    ['deck.ppt', Buffer.from('not a compound file'), /^Invalid PPT presentation$/], ['policy.odt', await zipFile({ mimetype: 'application/vnd.oasis.opendocument.text' }), /^Invalid OpenDocument: content.xml is missing$/],
+    ['locked.odt', await odfPackage('text', '<office:body><office:text/></office:body>', { 'META-INF/manifest.xml': '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml"><manifest:encryption-data/></manifest:file-entry></manifest:manifest>' }), /password-protected/]]) {
+    await assert.rejects(convert(name, bytes, ocrStub), error => message.test(error.message) && documentError(name, error), name);
+  }
+});
+
+test('OpenDocument passages read back by reference; unreadable pictures and files fail alone; RTF and PPT wait for LibreOffice', async t => {
+  const previous = process.env.DOKTIMOI_SOFFICE;
+  process.env.DOKTIMOI_SOFFICE = path.join(os.tmpdir(), 'missing-libreoffice', 'soffice.exe');
+  t.after(() => { if (previous === undefined) delete process.env.DOKTIMOI_SOFFICE; else process.env.DOKTIMOI_SOFFICE = previous; });
+  const odt = await odfPackage('text', `<office:body><office:text><text:h text:outline-level="1">Retention</text:h><text:p>ODTREADMARKER: keep audit logs for 400 days.</text:p>
+<text:p><draw:frame><draw:image xlink:href="Pictures/logo.emf"/></draw:frame></text:p></office:text></office:body>`, { 'Pictures/logo.emf': emf });
+  const cfb = Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(504)]);
+  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Cap', 8400]]), 'Caps');
+  // Only LibreOffice maps the drawings of a binary workbook to its sheets.
+  const pictures = await zipFile({ 'xl/drawings/drawing1.xml': '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"/>' }, XLSX.write(workbook, { type: 'buffer', bookType: 'xlsb' }));
+  const { project } = await folder(t, { 'retention.odt': odt, 'broken.odp': Buffer.from('PK\u0003\u0004 truncated'), 'broken.ods': 'not a zip', 'policy.rtf': '{\\rtf1\\ansi RTFMARKER}', 'deck.ppt': cfb, 'pictures.xlsb': pictures });
+  const { payload } = await project.search(['ODTREADMARKER']);
+  const item = payload.results.find(result => result.source === 'retention.odt');
+  assert.equal(reference(item), 'retention.odt:extracted-lines:1-5');
+  const read = await project.read(reference(item));
+  assert.equal(read.text, '# Retention\n\nODTREADMARKER: keep audit logs for 400 days.\n\n[Image 1; not extracted]');
+  assert.match(read.warning, /Image not extracted: image:1 \(Pictures\/logo\.emf\)/);
+  assert.match(payload.note, /Incomplete coverage: failed broken\.odp \(\+5 other sources\)/);
+  await assert.rejects(project.read('broken.odp'), /broken\.odp: failed: Corrupted zip/);
+  await assert.rejects(project.read('broken.ods'), /broken\.ods: failed: Invalid ODS archive/);
+  await assert.rejects(project.read('policy.rtf'), /policy\.rtf: skipped: RTF requires LibreOffice/);
+  await assert.rejects(project.read('deck.ppt'), /deck\.ppt: skipped: Legacy \.ppt requires LibreOffice/);
+  await assert.rejects(project.read('pictures.xlsb'), /pictures\.xlsb: skipped: An \.xlsb with images requires LibreOffice/);
+  await assert.rejects(project.sync({ verify: true, strict: true, paths: ['retention.odt'] }), /unextracted retention\.odt/);
+});
+
+test('RTF and legacy PPT convert through LibreOffice', {
+  skip: process.env.DOKTIMOI_TEST_OCR !== '1' && 'Set DOKTIMOI_TEST_OCR=1 with LibreOffice', timeout: 300000,
+}, async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-libreoffice-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const rtf = await convert('policy.rtf', Buffer.from('{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\f0\\pard\n{\\b Approval policy}\\par\nManagers approve up to 8400 EUR.\\par\n}'), ocrStub);
+  assert.deepEqual(rtf.chunks.map(c => [c.location, c.text]), [['extracted-lines:1-3', '**Approval policy**\n\nManagers approve up to 8400 EUR.']]);
+  // A legacy deck is made from the PowerPoint example, as a binary .ppt is too large to keep in the repository.
+  await fs.copyFile(new URL('../examples/extended/image-policy.pptx', import.meta.url), path.join(dir, 'deck.pptx'));
+  execFileSync(officeCandidates().at(-1), [`-env:UserInstallation=${pathToFileURL(path.join(dir, 'profile')).href}`, '--headless', '--norestore', '--convert-to', 'ppt', '--outdir', dir, path.join(dir, 'deck.pptx')], { stdio: 'ignore', timeout: 120000 });
+  const deck = await convert('deck.ppt', await fs.readFile(path.join(dir, 'deck.ppt')), ocrStub);
+  assert.deepEqual(deck.chunks.filter(c => !c.location.includes(':image:')).map(c => [c.location, c.text]), [
+    ['slide:1:extracted-lines:1-1', 'Image-only approval rule'],
+    ['slide:2:extracted-lines:1-4', 'NATIVE_PPTX_MARKER: escalation within 72 hours\nTable 1\nrow 1: 1="Product" | 2="Annual EUR"\nrow 2: 1="Enterprise" | 2="24000"'],
+    ['slide:2:notes-lines:1-1', 'SPEAKER_NOTES_MARKER: proposal only, not yet shipped.']]);
+});
+
+test('whole reads of the new binary document formats get the doktimoi reminder', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-more-hook-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  await fs.mkdir(path.join(base, 'docs', '.doktimoi'), { recursive: true });
+  const reminded = file => /indexed by doktimoi/.test(decide({ tool_name: 'Read', tool_input: { file_path: path.join(base, 'docs', file) }, cwd: base },
+    path.resolve(import.meta.dirname, '..'))?.hookSpecificOutput?.additionalContext ?? '');
+  for (const file of ['a.docm', 'a.dotx', 'a.xlsm', 'a.xlsb', 'a.xltx', 'a.pptm', 'a.potx', 'a.ppsx', 'a.ppt', 'a.odt', 'a.ods', 'a.odp', 'a.rtf', 'a.epub']) {
+    await fs.writeFile(path.join(base, 'docs', file), 'stub');
+    assert.ok(reminded(file), file);
+  }
+  await fs.writeFile(path.join(base, 'docs', 'small.srt'), 'stub');
+  assert.ok(!reminded('small.srt'), 'small text formats can be read directly');
 });

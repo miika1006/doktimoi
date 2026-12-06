@@ -1,7 +1,7 @@
 import Turndown from 'turndown';
 import { utf8 } from './extraction.mjs';
 
-function listLabel(number, type) {
+export function listLabel(number, type) {
   if (number < 1n) return String(number);
   if (type === 'a' || type === 'A') {
     let label = '';

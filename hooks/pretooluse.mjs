@@ -230,7 +230,8 @@ function output(fields) { return { hookSpecificOutput: { hookEventName: 'PreTool
 const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR]\w*|--recursive)\b|\b(xargs\s+|-exec\s+)grep\b|\bfindstr\b[^|;&\n]*\/s\b|\b(Get-ChildItem|gci|dir|ls)\b[^;\n]*\|\s*(Select-String|sls)\b/i;
 const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
-const DOCUMENT_FILE = /\.(pdf|docx?|xlsx?|pptx?)$/i;
+// Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
+const DOCUMENT_FILE = /\.(?:pdf|doc[xm]?|dot[xm]|xls[xmb]?|xlt[xm]|ppt[xm]?|pot[xm]|pps[xm]|od[tsp]|rtf|epub)$/i;
 const LARGE_FILE_BYTES = 50_000;
 
 runHook(import.meta.url, 'doktimoi hook', (input, pluginRoot) => {
