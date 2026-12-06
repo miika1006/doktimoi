@@ -17,3 +17,7 @@ Dev runs (search tokens kube/fi-law/mixed/node; base 19548/23756/16240/30240):
 - Clean implementation (TOP=3, WEAK=0.7 with query-complete exemption, other matching units
   only for the first WHOLE_TOP chunks): 16998/22508/13805/25198, finnish-dispatch equal,
   replays equal (70/71/43, 18/18).
+- Markdown link reference definitions are silent units (as comments), and comment units are no
+  longer split into lines (a long comment or definition block was split and shown as text
+  lines); a chunk with only silent units is not a core. node-api search 25198 -> 23614, v1
+  26470 -> 24940, mixed-notes -67, others equal, gates OK.

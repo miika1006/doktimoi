@@ -12,6 +12,8 @@ const ITEM = /^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|[a-z][.)]\s|\|)|^row \d+:|^\S+!?[A
 const RECORD = / \| /;
 const BLANK = /^\s*$/;
 const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
+// A Markdown link reference definition: only a link target, whose text the paragraphs already show.
+const REFERENCE = /^ {0,3}\[[^\]]+\]:\s*\S+(?:\s+["'(].*)?$/;
 // Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
 const NOTE = /^\s*(?:>|:::|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
 // Sentences that limit the one before. shortcut: English and Finnish words; the plan's adjacency
@@ -115,11 +117,11 @@ export function units(text, tokens) {
   // Table padding is not shown (compactTables), so it does not count.
   const cost = (from, to) => tokens(lines.slice(from, to + 1).map(line => /^\s*\|/.test(line) ? line.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' ') : line).join('\n'));
   return result.map(unit => ({ ...unit, tokens: cost(unit.start, unit.end) }))
-    .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start ? splitLines(unit) : [unit]);
+    .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start && unit.kind !== 'comment' ? splitLines(unit) : [unit]);
 
   function paragraph(start, end) {
     const span = lines.slice(start, end + 1);
-    if (span.every(line => COMMENT_ONLY.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
+    if (span.every(line => COMMENT_ONLY.test(line) || REFERENCE.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
       push(start, end, 'comment');
       return;
     }
@@ -261,7 +263,7 @@ export function plan(analysed, budget = 1600) {
   };
   // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
   // ranked by meaning (semantic search) and keeps its place.
-  const core = analysed.map((entry, index) => entry.units.length > 0 && !(index >= KEEP && entry.best > 0 && entry.best < WEAK * top && !entry.answers));
+  const core = analysed.map((entry, index) => entry.units.some(unit => !silent(unit)) && !(index >= KEEP && entry.best > 0 && entry.best < WEAK * top && !entry.answers));
   // Depth first: the top chunks whole, in rank order, while they fit a share of the budget. Lower
   // chunks show their best unit only: whole, they mostly filled the budget with text no answer used.
   const depth = DEPTH * budget;
