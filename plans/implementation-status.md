@@ -31,7 +31,7 @@ into the development branch.
 | — | CI fix: LibreOffice Impress, Windows test cleanup | `wp/l-ci` | merged |
 | 4 | Run guide for agent benchmarks on the user's computer | — | complete in [run-guide.md](run-guide.md); R5 (auto arm), R6 (held-out corpora) and R7 (sub-agent arm) runnable since `wp/n-runner` |
 | 5 | Leaner search output (T11, -2.7% at equal coverage; 11.5% option loses go-docs/open-records answers) | `wp/p-lean` | merged |
-| 5 | PDF and Office extraction (T12; pdf-office no longer blind) | `wp/q-pdf` | in progress (agent; resume from its WIP commits, gate vs t11.json, converterVersion 33) |
+| 5 | PDF and Office extraction (T12; pdf-office no longer blind) | `wp/q-pdf` | merged (pdf-office 15/19 unchanged, tokens -3 to -4.5%; po-02, po-14, po-19 need ranking/selection) |
 
 Held-out corpora live in `benchmarks/corpora/<name>/` (`docs/`, `sources.json` with SHA-256 hashes,
 license, `README.md`, `questions.json`). Questions are written before any tuning; changes are tuned
