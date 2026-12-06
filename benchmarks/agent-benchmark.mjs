@@ -929,7 +929,7 @@ export function armInstructions(mode, { agent, retrieval, skill, docs }) {
   const index = indexInstructions(retrieval);
   if (mode === 'plugin') return index;
   // The sub-agent's own instructions name the skill and the folder (subagentDefinition).
-  if (mode === 'subagent') return `You cannot read the documentation yourself. Delegate every search and read to the ${SUBAGENT_NAME} agent with the Agent tool (subagent_type "${SUBAGENT_NAME}"): tell it what evidence to find; it returns verbatim excerpts with source references. Call it again for gaps, and in parallel for independent questions. Answer only from the excerpts it returns and cite their references.`;
+  if (mode === 'subagent') return `You cannot read the documentation yourself. Delegate every search and read to the ${SUBAGENT_NAME} agent with the Agent tool (subagent_type "${SUBAGENT_NAME}"): tell it what evidence to find; it returns verbatim excerpts with source references. Call it again for gaps, and in parallel for independent questions. Answer only from the excerpts it returns and cite their references. A task rule against other agents does not cover this retriever.`;
   return `Read and use the doktimoi skill at ${path.join(skill, 'SKILL.md')} for document content searches and reads. ${index} <skill> is ${skill}; <folder> is ${docs}.`;
 }
 

@@ -176,9 +176,15 @@ node benchmarks/claude/summarize-runs.mjs benchmarks/claude/NEW_DIR
 
 Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--arm plugin` (Claude only) for the plugin arm, or `--arm batch-plugin` for the plugin arm with the batching prompt that `batch-doktimoi` uses. Use `--task PATH` for another task, `--competitor CONFIG --arm
 competitor` for a competitor and, with consent to a local model, `--retrieval hybrid
---prepared DIR` for a prepared semantic index. Output folders must be new; `--resume`
-continues only when every recorded hash matches. After a new run in the same environment,
-delete the older run and update these documents.
+--prepared DIR` for a prepared semantic index, or `--retrieval auto --prepared DIR` (the prompt
+names no mode; the audit records each auto search's fallback; auto never embeds by itself).
+`--arm subagent` or `batch-subagent` (Claude only) delegates retrieval to a sub-agent on
+`--subagent-model` (default `haiku`) and reports tokens per model. `--corpus
+benchmarks/corpora/NAME --task benchmarks/corpora/NAME/task.md` runs a held-out corpus, graded
+with `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR`.
+`--offline-replay exclude` keeps a folder out of the offline metric's replay. Output folders
+must be new; `--resume` continues only when every recorded hash matches. After a new run in the
+same environment, delete the older run and update these documents.
 
 The pending agent runs for the development branch (plugin arm before and after, same-day
 reruns, SKILL.md ablation, Codex, auto mode) are listed in order, with their checks, in the
