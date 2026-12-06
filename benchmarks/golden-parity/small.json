@@ -13,9 +13,9 @@
    "refs": [
     "concepts/workloads/pods/disruptions.md:133-145"
    ],
-   "sha256": "8d4426067de452601365a2f9c51934a04c73d34e4acd17ef211d23fc48cd46b7",
-   "bytes": 930,
-   "stdout": "concepts/workloads/pods/disruptions.md:133-145\nPod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` Unhealthy Pod Eviction Policy\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become healthy\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\nterminated, honoring the\n`terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).\n"
+   "sha256": "a002c9606be608b3f3960a4232a2e5d345ccd68b40e2b78f8a11d3275bee11f7",
+   "bytes": 1137,
+   "stdout": "concepts/workloads/pods/disruptions.md:133-145\nPod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` [Unhealthy Pod Eviction Policy](/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy)\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod)\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\n[terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination), honoring the\n`terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).\n"
   },
   {
    "id": "val-wide-pdb-rollout",
@@ -33,9 +33,9 @@
    "refs": [
     "concepts/workloads/pods/disruptions.md:133-145"
    ],
-   "sha256": "8d4426067de452601365a2f9c51934a04c73d34e4acd17ef211d23fc48cd46b7",
-   "bytes": 930,
-   "stdout": "concepts/workloads/pods/disruptions.md:133-145\nPod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` Unhealthy Pod Eviction Policy\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become healthy\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\nterminated, honoring the\n`terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).\n"
+   "sha256": "a002c9606be608b3f3960a4232a2e5d345ccd68b40e2b78f8a11d3275bee11f7",
+   "bytes": 1137,
+   "stdout": "concepts/workloads/pods/disruptions.md:133-145\nPod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` [Unhealthy Pod Eviction Policy](/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy)\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod)\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\n[terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination), honoring the\n`terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).\n"
   },
   {
    "id": "val-brief-pdb-rollout",
@@ -104,9 +104,9 @@
    "refs": [
     "concepts/workloads/pods/disruptions.md:92-131"
    ],
-   "sha256": "0957697e9b2aef559e9a07cecb096fbd8f6cda7584e88a8b59f09c9b06b0a935",
-   "bytes": 2242,
-   "stdout": "concepts/workloads/pods/disruptions.md:92-131\n## Pod disruption budgets\n\n{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the Eviction API\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have.  For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time.  If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\nInvoluntary disruptions cannot be prevented by PDBs; however they\ndo count against the budget.\n"
+   "sha256": "867c92b3a4193ce87a46f92d514d7e297e98cfd4f174e16c7d893d34dc78a666",
+   "bytes": 2350,
+   "stdout": "concepts/workloads/pods/disruptions.md:92-131\n## Pod disruption budgets\n\n{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the [Eviction API](/docs/tasks/administer-cluster/safely-drain-node/#eviction-api)\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have.  For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time.  If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\n[Involuntary disruptions](#voluntary-and-involuntary-disruptions) cannot be prevented by PDBs; however they\ndo count against the budget.\n"
   },
   {
    "id": "val-wide-pdb-failure",
@@ -124,9 +124,9 @@
    "refs": [
     "concepts/workloads/pods/disruptions.md:92-131"
    ],
-   "sha256": "0957697e9b2aef559e9a07cecb096fbd8f6cda7584e88a8b59f09c9b06b0a935",
-   "bytes": 2242,
-   "stdout": "concepts/workloads/pods/disruptions.md:92-131\n## Pod disruption budgets\n\n{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the Eviction API\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have.  For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time.  If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\nInvoluntary disruptions cannot be prevented by PDBs; however they\ndo count against the budget.\n"
+   "sha256": "867c92b3a4193ce87a46f92d514d7e297e98cfd4f174e16c7d893d34dc78a666",
+   "bytes": 2350,
+   "stdout": "concepts/workloads/pods/disruptions.md:92-131\n## Pod disruption budgets\n\n{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the [Eviction API](/docs/tasks/administer-cluster/safely-drain-node/#eviction-api)\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have.  For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time.  If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\n[Involuntary disruptions](#voluntary-and-involuntary-disruptions) cannot be prevented by PDBs; however they\ndo count against the budget.\n"
   },
   {
    "id": "val-brief-pdb-failure",
@@ -194,11 +194,10 @@
    "exit": 0,
    "refs": [
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/workloads/controllers/deployment.md:1189-1199",
-    "concepts/workloads/controllers/deployment.md:1201-1216"
+    "concepts/workloads/controllers/deployment.md:1189-1310"
    ],
-   "sha256": "d137ddb50d64dc2e914bb079b1a10f02267e620965c635259ddbed62c84ab21b",
-   "bytes": 3036
+   "sha256": "3bdb5db0fe68be3299977603ce1e91352a3c03d5b56f96a88f3842e0e66ef731",
+   "bytes": 4351
   },
   {
    "id": "val-wide-rollout-limit",
@@ -215,11 +214,10 @@
    "exit": 0,
    "refs": [
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/workloads/controllers/deployment.md:1189-1199",
-    "concepts/workloads/controllers/deployment.md:1201-1216"
+    "concepts/workloads/controllers/deployment.md:1189-1310"
    ],
-   "sha256": "d137ddb50d64dc2e914bb079b1a10f02267e620965c635259ddbed62c84ab21b",
-   "bytes": 3036
+   "sha256": "3bdb5db0fe68be3299977603ce1e91352a3c03d5b56f96a88f3842e0e66ef731",
+   "bytes": 4351
   },
   {
    "id": "val-brief-rollout-limit",
@@ -252,10 +250,10 @@
    "refs": [
     "concepts/workloads/controllers/statefulset.md:347-364",
     "concepts/workloads/controllers/deployment.md:1191-1199",
-    "concepts/workloads/controllers/deployment.md:1203-1216"
+    "concepts/workloads/controllers/deployment.md:1203-1310"
    ],
-   "sha256": "9c18e4fac468973b90d5cd4cb2bad60947af3dc9e5aba75d8695b05589021938",
-   "bytes": 3288
+   "sha256": "57651219268dcbb72a7413ed0bf25cddae0c424db3723207881b55f46e103836",
+   "bytes": 4716
   },
   {
    "id": "val-exact-rollout-limit",
@@ -387,8 +385,8 @@
    "refs": [
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126"
    ],
-   "sha256": "da9b642f2cbb280a73c01b215575bf8e83a197c4b8c8efd2fb919087ed24eff7",
-   "bytes": 3154
+   "sha256": "27f4198fc852d2d8bdf5e4087f89663cafd75bc37214930c931572a9a80fa0ae",
+   "bytes": 3241
   },
   {
    "id": "val-wide-zone-loss",
@@ -406,8 +404,8 @@
    "refs": [
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126"
    ],
-   "sha256": "da9b642f2cbb280a73c01b215575bf8e83a197c4b8c8efd2fb919087ed24eff7",
-   "bytes": 3154
+   "sha256": "27f4198fc852d2d8bdf5e4087f89663cafd75bc37214930c931572a9a80fa0ae",
+   "bytes": 3241
   },
   {
    "id": "val-brief-zone-loss",
@@ -477,9 +475,9 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:474-500"
    ],
-   "sha256": "7b607b2925356d09cf8b364141c6f94a29f93167a7f1058cc5ccf6bd0854fad3",
-   "bytes": 1337,
-   "stdout": "concepts/workloads/pods/pod-lifecycle.md:474-500\nContainer probes\n### Types of probe\n\nThe kubelet can optionally perform and react to three kinds of probes on running\ncontainers:\n\n`livenessProbe`\n: Indicates whether the container is running. If\n  the liveness probe fails, the kubelet kills the container, and the container\n  is subjected to its restart policy. If a container does not\n  provide a liveness probe, the default state is `Success`.\n\n`readinessProbe`\n: Indicates whether the container is ready to respond to requests.\n  If the readiness probe fails, the endpoints controller removes the Pod's IP\n  address from the endpoints of all Services that match the Pod. The default\n  state of readiness before the initial delay is `Failure`. If a container does\n  not provide a readiness probe, the default state is `Success`.\n\n`startupProbe`\n: Indicates whether the application within the container is started.\n  All other probes are disabled if a startup probe is provided, until it succeeds.\n  If the startup probe fails, the kubelet kills the container, and the container\n is subjected to its restart policy. If a container does not\n  provide a startup probe, the default state is `Success`.\n\nFor more information about how to set up a liveness, readiness, or startup probe,\nsee Configure Liveness, Readiness and Startup Probes.\n"
+   "sha256": "f9e21dd5663c83ba442107c736913f174bbb6a0596518e90ae0934f9abc0f4d8",
+   "bytes": 1459,
+   "stdout": "concepts/workloads/pods/pod-lifecycle.md:474-500\nContainer probes\n### Types of probe\n\nThe kubelet can optionally perform and react to three kinds of probes on running\ncontainers:\n\n`livenessProbe`\n: Indicates whether the container is running. If\n  the liveness probe fails, the kubelet kills the container, and the container\n  is subjected to its [restart policy](#restart-policy). If a container does not\n  provide a liveness probe, the default state is `Success`.\n\n`readinessProbe`\n: Indicates whether the container is ready to respond to requests.\n  If the readiness probe fails, the endpoints controller removes the Pod's IP\n  address from the endpoints of all Services that match the Pod. The default\n  state of readiness before the initial delay is `Failure`. If a container does\n  not provide a readiness probe, the default state is `Success`.\n\n`startupProbe`\n: Indicates whether the application within the container is started.\n  All other probes are disabled if a startup probe is provided, until it succeeds.\n  If the startup probe fails, the kubelet kills the container, and the container\n is subjected to its [restart policy](#restart-policy). If a container does not\n  provide a startup probe, the default state is `Success`.\n\nFor more information about how to set up a liveness, readiness, or startup probe,\nsee [Configure Liveness, Readiness and Startup Probes](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).\n"
   },
   {
    "id": "val-wide-startup",
@@ -497,9 +495,9 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:474-500"
    ],
-   "sha256": "7b607b2925356d09cf8b364141c6f94a29f93167a7f1058cc5ccf6bd0854fad3",
-   "bytes": 1337,
-   "stdout": "concepts/workloads/pods/pod-lifecycle.md:474-500\nContainer probes\n### Types of probe\n\nThe kubelet can optionally perform and react to three kinds of probes on running\ncontainers:\n\n`livenessProbe`\n: Indicates whether the container is running. If\n  the liveness probe fails, the kubelet kills the container, and the container\n  is subjected to its restart policy. If a container does not\n  provide a liveness probe, the default state is `Success`.\n\n`readinessProbe`\n: Indicates whether the container is ready to respond to requests.\n  If the readiness probe fails, the endpoints controller removes the Pod's IP\n  address from the endpoints of all Services that match the Pod. The default\n  state of readiness before the initial delay is `Failure`. If a container does\n  not provide a readiness probe, the default state is `Success`.\n\n`startupProbe`\n: Indicates whether the application within the container is started.\n  All other probes are disabled if a startup probe is provided, until it succeeds.\n  If the startup probe fails, the kubelet kills the container, and the container\n is subjected to its restart policy. If a container does not\n  provide a startup probe, the default state is `Success`.\n\nFor more information about how to set up a liveness, readiness, or startup probe,\nsee Configure Liveness, Readiness and Startup Probes.\n"
+   "sha256": "f9e21dd5663c83ba442107c736913f174bbb6a0596518e90ae0934f9abc0f4d8",
+   "bytes": 1459,
+   "stdout": "concepts/workloads/pods/pod-lifecycle.md:474-500\nContainer probes\n### Types of probe\n\nThe kubelet can optionally perform and react to three kinds of probes on running\ncontainers:\n\n`livenessProbe`\n: Indicates whether the container is running. If\n  the liveness probe fails, the kubelet kills the container, and the container\n  is subjected to its [restart policy](#restart-policy). If a container does not\n  provide a liveness probe, the default state is `Success`.\n\n`readinessProbe`\n: Indicates whether the container is ready to respond to requests.\n  If the readiness probe fails, the endpoints controller removes the Pod's IP\n  address from the endpoints of all Services that match the Pod. The default\n  state of readiness before the initial delay is `Failure`. If a container does\n  not provide a readiness probe, the default state is `Success`.\n\n`startupProbe`\n: Indicates whether the application within the container is started.\n  All other probes are disabled if a startup probe is provided, until it succeeds.\n  If the startup probe fails, the kubelet kills the container, and the container\n is subjected to its [restart policy](#restart-policy). If a container does not\n  provide a startup probe, the default state is `Success`.\n\nFor more information about how to set up a liveness, readiness, or startup probe,\nsee [Configure Liveness, Readiness and Startup Probes](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).\n"
   },
   {
    "id": "val-brief-startup",
@@ -568,9 +566,9 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:612-634"
    ],
-   "sha256": "1dc2d4233987c30b50fb1077d326b689d190d17e6cd3234e749ff8ca21f70806",
-   "bytes": 1624,
-   "stdout": "concepts/workloads/pods/pod-lifecycle.md:612-634\nTermination of Pods {#pod-termination}\n1. At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane\n   evaluates whether to remove that shutting-down Pod from EndpointSlice (and Endpoints) objects,\n   where those objects represent a {{< glossary_tooltip term_id=\"service\" text=\"Service\" >}}\n   with a configured {{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}.\n   {{< glossary_tooltip text=\"ReplicaSets\" term_id=\"replica-set\" >}} and other workload resources\n   no longer treat the shutting-down Pod as a valid, in-service replica.\n\n   Pods that shut down slowly should not continue to serve regular traffic and should start\n   terminating and finish processing open connections.  Some applications need to go beyond\n   finishing open connections and need more graceful termination, for example, session draining\n   and completion.\n\n   Any endpoints that represent the terminating Pods are not immediately removed from\n   EndpointSlices, and a status indicating terminating state\n   is exposed from the EndpointSlice API (and the legacy Endpoints API).\n   Terminating endpoints always have their `ready` status as `false` (for backward compatibility\n   with versions before 1.26), so load balancers will not use it for regular traffic.\n\n   If traffic draining on terminating Pod is needed, the actual readiness can be checked as a\n   condition `serving`.  You can find more details on how to implement connections draining in the\n   tutorial Pods And Endpoints Termination Flow\n\n   <a id=\"pod-termination-beyond-grace-period\" />\n"
+   "sha256": "fd1fed8b2680f99cf41223e69030e9918bdcf2e347f89b8e8a9576c8627722dc",
+   "bytes": 1754,
+   "stdout": "concepts/workloads/pods/pod-lifecycle.md:612-634\nTermination of Pods {#pod-termination}\n1. At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane\n   evaluates whether to remove that shutting-down Pod from EndpointSlice (and Endpoints) objects,\n   where those objects represent a {{< glossary_tooltip term_id=\"service\" text=\"Service\" >}}\n   with a configured {{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}.\n   {{< glossary_tooltip text=\"ReplicaSets\" term_id=\"replica-set\" >}} and other workload resources\n   no longer treat the shutting-down Pod as a valid, in-service replica.\n\n   Pods that shut down slowly should not continue to serve regular traffic and should start\n   terminating and finish processing open connections.  Some applications need to go beyond\n   finishing open connections and need more graceful termination, for example, session draining\n   and completion.\n\n   Any endpoints that represent the terminating Pods are not immediately removed from\n   EndpointSlices, and a status indicating [terminating state](/docs/concepts/services-networking/endpoint-slices/#conditions)\n   is exposed from the EndpointSlice API (and the legacy Endpoints API).\n   Terminating endpoints always have their `ready` status as `false` (for backward compatibility\n   with versions before 1.26), so load balancers will not use it for regular traffic.\n\n   If traffic draining on terminating Pod is needed, the actual readiness can be checked as a\n   condition `serving`.  You can find more details on how to implement connections draining in the\n   tutorial [Pods And Endpoints Termination Flow](/docs/tutorials/services/pods-and-endpoint-termination-flow/)\n\n   <a id=\"pod-termination-beyond-grace-period\" />\n"
   },
   {
    "id": "val-wide-terminating-endpoints",
@@ -588,9 +586,9 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:612-634"
    ],
-   "sha256": "1dc2d4233987c30b50fb1077d326b689d190d17e6cd3234e749ff8ca21f70806",
-   "bytes": 1624,
-   "stdout": "concepts/workloads/pods/pod-lifecycle.md:612-634\nTermination of Pods {#pod-termination}\n1. At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane\n   evaluates whether to remove that shutting-down Pod from EndpointSlice (and Endpoints) objects,\n   where those objects represent a {{< glossary_tooltip term_id=\"service\" text=\"Service\" >}}\n   with a configured {{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}.\n   {{< glossary_tooltip text=\"ReplicaSets\" term_id=\"replica-set\" >}} and other workload resources\n   no longer treat the shutting-down Pod as a valid, in-service replica.\n\n   Pods that shut down slowly should not continue to serve regular traffic and should start\n   terminating and finish processing open connections.  Some applications need to go beyond\n   finishing open connections and need more graceful termination, for example, session draining\n   and completion.\n\n   Any endpoints that represent the terminating Pods are not immediately removed from\n   EndpointSlices, and a status indicating terminating state\n   is exposed from the EndpointSlice API (and the legacy Endpoints API).\n   Terminating endpoints always have their `ready` status as `false` (for backward compatibility\n   with versions before 1.26), so load balancers will not use it for regular traffic.\n\n   If traffic draining on terminating Pod is needed, the actual readiness can be checked as a\n   condition `serving`.  You can find more details on how to implement connections draining in the\n   tutorial Pods And Endpoints Termination Flow\n\n   <a id=\"pod-termination-beyond-grace-period\" />\n"
+   "sha256": "fd1fed8b2680f99cf41223e69030e9918bdcf2e347f89b8e8a9576c8627722dc",
+   "bytes": 1754,
+   "stdout": "concepts/workloads/pods/pod-lifecycle.md:612-634\nTermination of Pods {#pod-termination}\n1. At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane\n   evaluates whether to remove that shutting-down Pod from EndpointSlice (and Endpoints) objects,\n   where those objects represent a {{< glossary_tooltip term_id=\"service\" text=\"Service\" >}}\n   with a configured {{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}.\n   {{< glossary_tooltip text=\"ReplicaSets\" term_id=\"replica-set\" >}} and other workload resources\n   no longer treat the shutting-down Pod as a valid, in-service replica.\n\n   Pods that shut down slowly should not continue to serve regular traffic and should start\n   terminating and finish processing open connections.  Some applications need to go beyond\n   finishing open connections and need more graceful termination, for example, session draining\n   and completion.\n\n   Any endpoints that represent the terminating Pods are not immediately removed from\n   EndpointSlices, and a status indicating [terminating state](/docs/concepts/services-networking/endpoint-slices/#conditions)\n   is exposed from the EndpointSlice API (and the legacy Endpoints API).\n   Terminating endpoints always have their `ready` status as `false` (for backward compatibility\n   with versions before 1.26), so load balancers will not use it for regular traffic.\n\n   If traffic draining on terminating Pod is needed, the actual readiness can be checked as a\n   condition `serving`.  You can find more details on how to implement connections draining in the\n   tutorial [Pods And Endpoints Termination Flow](/docs/tutorials/services/pods-and-endpoint-termination-flow/)\n\n   <a id=\"pod-termination-beyond-grace-period\" />\n"
   },
   {
    "id": "val-brief-terminating-endpoints",
@@ -659,9 +657,9 @@
    "refs": [
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "dae2632213713dffc03cdc09f0402cfd9638778f37e91b37c2ba4e7ac2b733d6",
-   "bytes": 2200,
-   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\nstalled\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
+   "sha256": "864ff60a4b03010ecb414c60de77ab27a708e6eacffa428ad074514fbbeebd24",
+   "bytes": 2314,
+   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\n[stalled](https://github.com/kubernetes/enhancements/tree/a47155b340/keps/sig-node/2570-memory-qos#latest-update-stalled)\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
   },
   {
    "id": "val-wide-cpu-limit",
@@ -679,9 +677,9 @@
    "refs": [
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "dae2632213713dffc03cdc09f0402cfd9638778f37e91b37c2ba4e7ac2b733d6",
-   "bytes": 2200,
-   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\nstalled\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
+   "sha256": "864ff60a4b03010ecb414c60de77ab27a708e6eacffa428ad074514fbbeebd24",
+   "bytes": 2314,
+   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\n[stalled](https://github.com/kubernetes/enhancements/tree/a47155b340/keps/sig-node/2570-memory-qos#latest-update-stalled)\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
   },
   {
    "id": "val-brief-cpu-limit",
@@ -750,9 +748,9 @@
    "refs": [
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "dae2632213713dffc03cdc09f0402cfd9638778f37e91b37c2ba4e7ac2b733d6",
-   "bytes": 2200,
-   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\nstalled\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
+   "sha256": "864ff60a4b03010ecb414c60de77ab27a708e6eacffa428ad074514fbbeebd24",
+   "bytes": 2314,
+   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\n[stalled](https://github.com/kubernetes/enhancements/tree/a47155b340/keps/sig-node/2570-memory-qos#latest-update-stalled)\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
   },
   {
    "id": "val-wide-oom",
@@ -770,9 +768,9 @@
    "refs": [
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "dae2632213713dffc03cdc09f0402cfd9638778f37e91b37c2ba4e7ac2b733d6",
-   "bytes": 2200,
-   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\nstalled\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
+   "sha256": "864ff60a4b03010ecb414c60de77ab27a708e6eacffa428ad074514fbbeebd24",
+   "bytes": 2314,
+   "stdout": "concepts/configuration/manage-resources-containers.md:27-67\n## Requests and limits\n\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\n[stalled](https://github.com/kubernetes/enhancements/tree/a47155b340/keps/sig-node/2570-memory-qos#latest-update-stalled)\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
   },
   {
    "id": "val-brief-oom",
@@ -842,8 +840,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:255-281",
     "tasks/run-application/horizontal-pod-autoscale.md:89-121"
    ],
-   "sha256": "2bee3941246e38a134c9a0b77007c437767703ea5dcdd15ad85cdc55373851bb",
-   "bytes": 3308
+   "sha256": "40c704430b18903b5b834cb803aafe5ac2c8365a442b703b9623edf88af0a602",
+   "bytes": 3539
   },
   {
    "id": "val-wide-hpa-requests",
@@ -862,8 +860,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:255-281",
     "tasks/run-application/horizontal-pod-autoscale.md:89-121"
    ],
-   "sha256": "2bee3941246e38a134c9a0b77007c437767703ea5dcdd15ad85cdc55373851bb",
-   "bytes": 3308
+   "sha256": "40c704430b18903b5b834cb803aafe5ac2c8365a442b703b9623edf88af0a602",
+   "bytes": 3539
   },
   {
    "id": "val-brief-hpa-requests",
@@ -1120,8 +1118,8 @@
     "concepts/services-networking/network-policies.md:244-252",
     "concepts/services-networking/network-policies.md:51-81"
    ],
-   "sha256": "036d234d7b5a460ada36b16cbc8901ccec00cb012874e58f389a55bb365af896",
-   "bytes": 2887
+   "sha256": "ae9c981e041e6795b1627ba0d74a28b4536e2ec45f96e256f108d0c7d5f95985",
+   "bytes": 3325
   },
   {
    "id": "val-wide-network-additive",
@@ -1141,8 +1139,8 @@
     "concepts/services-networking/network-policies.md:244-252",
     "concepts/services-networking/network-policies.md:51-81"
    ],
-   "sha256": "036d234d7b5a460ada36b16cbc8901ccec00cb012874e58f389a55bb365af896",
-   "bytes": 2887
+   "sha256": "ae9c981e041e6795b1627ba0d74a28b4536e2ec45f96e256f108d0c7d5f95985",
+   "bytes": 3325
   },
   {
    "id": "val-brief-network-additive",
@@ -1175,10 +1173,10 @@
    "refs": [
     "concepts/services-networking/network-policies.md:226-232",
     "concepts/services-networking/network-policies.md:246-252",
-    "concepts/services-networking/network-policies.md:59-81"
+    "concepts/services-networking/network-policies.md:53-81"
    ],
-   "sha256": "1e1f8c6dfd97158713c859341905e97ce84d8a76f09ecfdbc9b40ecdd719b3a4",
-   "bytes": 3074
+   "sha256": "c7624c4565ab96a23702ffff9586780c4f413afbef5f091ae8535b891151078f",
+   "bytes": 3529
   },
   {
    "id": "val-exact-network-additive",
@@ -1216,8 +1214,8 @@
     "concepts/services-networking/network-policies.md:51-81",
     "concepts/services-networking/network-policies.md:264-279"
    ],
-   "sha256": "29871a985679433a6551927a710aa3ea0a7884b3197fe8bf96b47fdcf3cf59a5",
-   "bytes": 5379
+   "sha256": "2487d5db5b9897bea148d094858917ab8d46871e3ac02635597a335646b333ea",
+   "bytes": 5585
   },
   {
    "id": "val-wide-network-both-ends",
@@ -1237,8 +1235,8 @@
     "concepts/services-networking/network-policies.md:51-81",
     "concepts/services-networking/network-policies.md:264-279"
    ],
-   "sha256": "29871a985679433a6551927a710aa3ea0a7884b3197fe8bf96b47fdcf3cf59a5",
-   "bytes": 5379
+   "sha256": "2487d5db5b9897bea148d094858917ab8d46871e3ac02635597a335646b333ea",
+   "bytes": 5585
   },
   {
    "id": "val-brief-network-both-ends",
@@ -1269,13 +1267,12 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/network-policies.md:144-171",
-    "concepts/services-networking/network-policies.md:186-203",
+    "concepts/services-networking/network-policies.md:144-203",
     "concepts/services-networking/network-policies.md:53-81",
     "concepts/services-networking/network-policies.md:266-279"
    ],
-   "sha256": "11e73a5731647894d28c14e2230cf4fa882a6ebe5c8d99c4e0fddf37b4d5416a",
-   "bytes": 5657
+   "sha256": "5782a7efa56dd0450dec5418363e9f6c7d0cfc4fdbd9dee5e8b6a9089fb50406",
+   "bytes": 5771
   },
   {
    "id": "val-exact-network-both-ends",
@@ -1309,12 +1306,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/network-policies.md:45-49",
-    "concepts/services-networking/network-policies.md:264-307",
-    "concepts/services-networking/network-policies.md:1-44"
+    "concepts/services-networking/network-policies.md:1-49",
+    "concepts/services-networking/network-policies.md:264-307"
    ],
-   "sha256": "a66034c07029adc7aa7ee00dae57128493b6bcd83288585712b7d14bf7c8eb0f",
-   "bytes": 2788
+   "sha256": "b20ba143eac2fa6b23dcad98e751143023c30d438a845b8073013434e0ddf0b3",
+   "bytes": 4399
   },
   {
    "id": "val-wide-network-plugin",
@@ -1330,12 +1326,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/network-policies.md:45-49",
-    "concepts/services-networking/network-policies.md:264-307",
-    "concepts/services-networking/network-policies.md:1-44"
+    "concepts/services-networking/network-policies.md:1-49",
+    "concepts/services-networking/network-policies.md:264-307"
    ],
-   "sha256": "a66034c07029adc7aa7ee00dae57128493b6bcd83288585712b7d14bf7c8eb0f",
-   "bytes": 2788
+   "sha256": "b20ba143eac2fa6b23dcad98e751143023c30d438a845b8073013434e0ddf0b3",
+   "bytes": 4399
   },
   {
    "id": "val-brief-network-plugin",
@@ -1370,11 +1365,11 @@
     "concepts/services-networking/network-policies.md:47-49",
     "concepts/services-networking/network-policies.md:283-307",
     "concepts/services-networking/network-policies.md:266-279",
-    "concepts/services-networking/network-policies.md:1-2",
-    "concepts/services-networking/network-policies.md:9-17"
+    "concepts/services-networking/network-policies.md:1-17",
+    "concepts/services-networking/network-policies.md:21-42"
    ],
-   "sha256": "843bbec1ddb5b5b7b6c26e93c309123040656c8eb958d4bb611ed0cf949b59c7",
-   "bytes": 3260
+   "sha256": "6d228034f1bde70a9023861a6ad25252a915beaff85035c676e8343fb76c6d5c",
+   "bytes": 4744
   },
   {
    "id": "val-exact-network-plugin",
@@ -1500,9 +1495,9 @@
    "refs": [
     "concepts/configuration/secret.md:1-53"
    ],
-   "sha256": "d8189d30df445b35bb5137eaa4c946f9e83b12c9b866669fdeafc3586cd3586a",
-   "bytes": 2135,
-   "stdout": "concepts/configuration/secret.md:1-53\nSecrets\n---\nreviewers:\n  - mikedanese\ntitle: Secrets\napi_metadata:\n- apiVersion: \"v1\"\n  kind: \"Secret\"\ncontent_type: concept\nfeature:\n  title: Secret and configuration management\n  description: >\n    Deploy and update Secrets and application configuration without rebuilding your image\n    and without exposing Secrets in your stack configuration.\nweight: 30\n---\n\n\n\nA Secret is an object that contains a small amount of sensitive data such as\na password, a token, or a key. Such information might otherwise be put in a\n{{< glossary_tooltip term_id=\"pod\" >}} specification or in a\n{{< glossary_tooltip text=\"container image\" term_id=\"image\" >}}. Using a\nSecret means that you don't need to include confidential data in your\napplication code.\n\nBecause Secrets can be created independently of the Pods that use them, there\nis less risk of the Secret (and its data) being exposed during the workflow of\ncreating, viewing, and editing Pods. Kubernetes, and applications that run in\nyour cluster, can also take additional precautions with Secrets, such as avoiding\nwriting sensitive data to nonvolatile storage.\n\nSecrets are similar to {{< glossary_tooltip text=\"ConfigMaps\" term_id=\"configmap\" >}}\nbut are specifically intended to hold confidential data.\n\n{{< caution >}}\nKubernetes Secrets are, by default, stored unencrypted in the API server's underlying data store\n(etcd). Anyone with API access can retrieve or modify a Secret, and so can anyone with access to etcd.\nAdditionally, anyone who is authorized to create a Pod in a namespace can use that access to read\nany Secret in that namespace; this includes indirect access such as the ability to create a\nDeployment.\n\nIn order to safely use Secrets, take at least the following steps:\n\n1. Enable Encryption at Rest for Secrets.\n1. Enable or configure RBAC rules with\n   least-privilege access to Secrets.\n1. Restrict Secret access to specific containers.\n1. Consider using external Secret store providers.\n\nFor more guidelines to manage and improve the security of your Secrets, refer to\nGood practices for Kubernetes Secrets.\n\n{{< /caution >}}\n"
+   "sha256": "4e9e9b3998b4f4cf4cd21c0f8ca1ea4f57c552b85b7cbcabb65d15cb83d0fe21",
+   "bytes": 2390,
+   "stdout": "concepts/configuration/secret.md:1-53\nSecrets\n---\nreviewers:\n  - mikedanese\ntitle: Secrets\napi_metadata:\n- apiVersion: \"v1\"\n  kind: \"Secret\"\ncontent_type: concept\nfeature:\n  title: Secret and configuration management\n  description: >\n    Deploy and update Secrets and application configuration without rebuilding your image\n    and without exposing Secrets in your stack configuration.\nweight: 30\n---\n\n\n\nA Secret is an object that contains a small amount of sensitive data such as\na password, a token, or a key. Such information might otherwise be put in a\n{{< glossary_tooltip term_id=\"pod\" >}} specification or in a\n{{< glossary_tooltip text=\"container image\" term_id=\"image\" >}}. Using a\nSecret means that you don't need to include confidential data in your\napplication code.\n\nBecause Secrets can be created independently of the Pods that use them, there\nis less risk of the Secret (and its data) being exposed during the workflow of\ncreating, viewing, and editing Pods. Kubernetes, and applications that run in\nyour cluster, can also take additional precautions with Secrets, such as avoiding\nwriting sensitive data to nonvolatile storage.\n\nSecrets are similar to {{< glossary_tooltip text=\"ConfigMaps\" term_id=\"configmap\" >}}\nbut are specifically intended to hold confidential data.\n\n{{< caution >}}\nKubernetes Secrets are, by default, stored unencrypted in the API server's underlying data store\n(etcd). Anyone with API access can retrieve or modify a Secret, and so can anyone with access to etcd.\nAdditionally, anyone who is authorized to create a Pod in a namespace can use that access to read\nany Secret in that namespace; this includes indirect access such as the ability to create a\nDeployment.\n\nIn order to safely use Secrets, take at least the following steps:\n\n1. [Enable Encryption at Rest](/docs/tasks/administer-cluster/encrypt-data/) for Secrets.\n1. [Enable or configure RBAC rules](/docs/reference/access-authn-authz/authorization/) with\n   least-privilege access to Secrets.\n1. Restrict Secret access to specific containers.\n1. [Consider using external Secret store providers](https://secrets-store-csi-driver.sigs.k8s.io/concepts.html#provider-for-the-secrets-store-csi-driver).\n\nFor more guidelines to manage and improve the security of your Secrets, refer to\n[Good practices for Kubernetes Secrets](/docs/concepts/security/secrets-good-practices).\n\n{{< /caution >}}\n"
   },
   {
    "id": "val-wide-secret-pod-access",
@@ -1520,9 +1515,9 @@
    "refs": [
     "concepts/configuration/secret.md:1-53"
    ],
-   "sha256": "d8189d30df445b35bb5137eaa4c946f9e83b12c9b866669fdeafc3586cd3586a",
-   "bytes": 2135,
-   "stdout": "concepts/configuration/secret.md:1-53\nSecrets\n---\nreviewers:\n  - mikedanese\ntitle: Secrets\napi_metadata:\n- apiVersion: \"v1\"\n  kind: \"Secret\"\ncontent_type: concept\nfeature:\n  title: Secret and configuration management\n  description: >\n    Deploy and update Secrets and application configuration without rebuilding your image\n    and without exposing Secrets in your stack configuration.\nweight: 30\n---\n\n\n\nA Secret is an object that contains a small amount of sensitive data such as\na password, a token, or a key. Such information might otherwise be put in a\n{{< glossary_tooltip term_id=\"pod\" >}} specification or in a\n{{< glossary_tooltip text=\"container image\" term_id=\"image\" >}}. Using a\nSecret means that you don't need to include confidential data in your\napplication code.\n\nBecause Secrets can be created independently of the Pods that use them, there\nis less risk of the Secret (and its data) being exposed during the workflow of\ncreating, viewing, and editing Pods. Kubernetes, and applications that run in\nyour cluster, can also take additional precautions with Secrets, such as avoiding\nwriting sensitive data to nonvolatile storage.\n\nSecrets are similar to {{< glossary_tooltip text=\"ConfigMaps\" term_id=\"configmap\" >}}\nbut are specifically intended to hold confidential data.\n\n{{< caution >}}\nKubernetes Secrets are, by default, stored unencrypted in the API server's underlying data store\n(etcd). Anyone with API access can retrieve or modify a Secret, and so can anyone with access to etcd.\nAdditionally, anyone who is authorized to create a Pod in a namespace can use that access to read\nany Secret in that namespace; this includes indirect access such as the ability to create a\nDeployment.\n\nIn order to safely use Secrets, take at least the following steps:\n\n1. Enable Encryption at Rest for Secrets.\n1. Enable or configure RBAC rules with\n   least-privilege access to Secrets.\n1. Restrict Secret access to specific containers.\n1. Consider using external Secret store providers.\n\nFor more guidelines to manage and improve the security of your Secrets, refer to\nGood practices for Kubernetes Secrets.\n\n{{< /caution >}}\n"
+   "sha256": "4e9e9b3998b4f4cf4cd21c0f8ca1ea4f57c552b85b7cbcabb65d15cb83d0fe21",
+   "bytes": 2390,
+   "stdout": "concepts/configuration/secret.md:1-53\nSecrets\n---\nreviewers:\n  - mikedanese\ntitle: Secrets\napi_metadata:\n- apiVersion: \"v1\"\n  kind: \"Secret\"\ncontent_type: concept\nfeature:\n  title: Secret and configuration management\n  description: >\n    Deploy and update Secrets and application configuration without rebuilding your image\n    and without exposing Secrets in your stack configuration.\nweight: 30\n---\n\n\n\nA Secret is an object that contains a small amount of sensitive data such as\na password, a token, or a key. Such information might otherwise be put in a\n{{< glossary_tooltip term_id=\"pod\" >}} specification or in a\n{{< glossary_tooltip text=\"container image\" term_id=\"image\" >}}. Using a\nSecret means that you don't need to include confidential data in your\napplication code.\n\nBecause Secrets can be created independently of the Pods that use them, there\nis less risk of the Secret (and its data) being exposed during the workflow of\ncreating, viewing, and editing Pods. Kubernetes, and applications that run in\nyour cluster, can also take additional precautions with Secrets, such as avoiding\nwriting sensitive data to nonvolatile storage.\n\nSecrets are similar to {{< glossary_tooltip text=\"ConfigMaps\" term_id=\"configmap\" >}}\nbut are specifically intended to hold confidential data.\n\n{{< caution >}}\nKubernetes Secrets are, by default, stored unencrypted in the API server's underlying data store\n(etcd). Anyone with API access can retrieve or modify a Secret, and so can anyone with access to etcd.\nAdditionally, anyone who is authorized to create a Pod in a namespace can use that access to read\nany Secret in that namespace; this includes indirect access such as the ability to create a\nDeployment.\n\nIn order to safely use Secrets, take at least the following steps:\n\n1. [Enable Encryption at Rest](/docs/tasks/administer-cluster/encrypt-data/) for Secrets.\n1. [Enable or configure RBAC rules](/docs/reference/access-authn-authz/authorization/) with\n   least-privilege access to Secrets.\n1. Restrict Secret access to specific containers.\n1. [Consider using external Secret store providers](https://secrets-store-csi-driver.sigs.k8s.io/concepts.html#provider-for-the-secrets-store-csi-driver).\n\nFor more guidelines to manage and improve the security of your Secrets, refer to\n[Good practices for Kubernetes Secrets](/docs/concepts/security/secrets-good-practices).\n\n{{< /caution >}}\n"
   },
   {
    "id": "val-brief-secret-pod-access",
@@ -1597,8 +1592,8 @@
     "concepts/configuration/secret.md:186-225",
     "concepts/configuration/secret.md:1-53"
    ],
-   "sha256": "8cd0835d02e39dbda7ec0af55cf246a7c0857f42e3f1f87b95bf2ee841190d92",
-   "bytes": 4090
+   "sha256": "7955f12abb8ce7ccd31d82fbecdc2135293d6037ae4abb0e29c07b036b5f3a03",
+   "bytes": 4821
   },
   {
    "id": "val-search-pv-delete",
@@ -1612,9 +1607,9 @@
    "refs": [
     "concepts/storage/persistent-volumes.md:201-210"
    ],
-   "sha256": "fce7e1173a9bfe718f994e1b108f1af870046654242aa748f00ab49bf4115f89",
-   "bytes": 629,
-   "stdout": "concepts/storage/persistent-volumes.md:201-210\nLifecycle of a volume and claim > Reclaiming\n#### Delete\n\nFor volume plugins that support the `Delete` reclaim policy, deletion removes\nboth the PersistentVolume object from Kubernetes, as well as the associated\nstorage asset in the external infrastructure. Volumes that were dynamically provisioned\ninherit the reclaim policy of their StorageClass, which\ndefaults to `Delete`. The administrator should configure the StorageClass\naccording to users' expectations; otherwise, the PV must be edited or\npatched after it is created. See\nChange the Reclaim Policy of a PersistentVolume.\n"
+   "sha256": "f72957a2f0236ad4daadbdd22c435032b02a77702a5564937c1f99070816751d",
+   "bytes": 708,
+   "stdout": "concepts/storage/persistent-volumes.md:201-210\nLifecycle of a volume and claim > Reclaiming\n#### Delete\n\nFor volume plugins that support the `Delete` reclaim policy, deletion removes\nboth the PersistentVolume object from Kubernetes, as well as the associated\nstorage asset in the external infrastructure. Volumes that were dynamically provisioned\ninherit the [reclaim policy of their StorageClass](#reclaim-policy), which\ndefaults to `Delete`. The administrator should configure the StorageClass\naccording to users' expectations; otherwise, the PV must be edited or\npatched after it is created. See\n[Change the Reclaim Policy of a PersistentVolume](/docs/tasks/administer-cluster/change-pv-reclaim-policy/).\n"
   },
   {
    "id": "val-wide-pv-delete",
@@ -1632,9 +1627,9 @@
    "refs": [
     "concepts/storage/persistent-volumes.md:201-210"
    ],
-   "sha256": "fce7e1173a9bfe718f994e1b108f1af870046654242aa748f00ab49bf4115f89",
-   "bytes": 629,
-   "stdout": "concepts/storage/persistent-volumes.md:201-210\nLifecycle of a volume and claim > Reclaiming\n#### Delete\n\nFor volume plugins that support the `Delete` reclaim policy, deletion removes\nboth the PersistentVolume object from Kubernetes, as well as the associated\nstorage asset in the external infrastructure. Volumes that were dynamically provisioned\ninherit the reclaim policy of their StorageClass, which\ndefaults to `Delete`. The administrator should configure the StorageClass\naccording to users' expectations; otherwise, the PV must be edited or\npatched after it is created. See\nChange the Reclaim Policy of a PersistentVolume.\n"
+   "sha256": "f72957a2f0236ad4daadbdd22c435032b02a77702a5564937c1f99070816751d",
+   "bytes": 708,
+   "stdout": "concepts/storage/persistent-volumes.md:201-210\nLifecycle of a volume and claim > Reclaiming\n#### Delete\n\nFor volume plugins that support the `Delete` reclaim policy, deletion removes\nboth the PersistentVolume object from Kubernetes, as well as the associated\nstorage asset in the external infrastructure. Volumes that were dynamically provisioned\ninherit the [reclaim policy of their StorageClass](#reclaim-policy), which\ndefaults to `Delete`. The administrator should configure the StorageClass\naccording to users' expectations; otherwise, the PV must be edited or\npatched after it is created. See\n[Change the Reclaim Policy of a PersistentVolume](/docs/tasks/administer-cluster/change-pv-reclaim-policy/).\n"
   },
   {
    "id": "val-brief-pv-delete",
@@ -1703,9 +1698,9 @@
    "refs": [
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "7b55c271c40692708f3bc4f7197e14be7a5b9a8b3ea6bd76f725f481d0e58c06",
-   "bytes": 2094,
-   "stdout": "concepts/workloads/controllers/statefulset.md:387-436\n## PersistentVolumeClaim retention\n\n{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}\n\nThe optional `.spec.persistentVolumeClaimRetentionPolicy` field controls if\nand how PVCs are deleted during the lifecycle of a StatefulSet. You must enable the\n`StatefulSetAutoDeletePVC` feature gate\non the API server and the controller manager to use this field.\nOnce enabled, there are two policies you can configure for each StatefulSet:\n\n`whenDeleted`\n: configures the volume retention behavior that applies when the StatefulSet is deleted\n\n`whenScaled`\n: configures the volume retention behavior that applies when the replica count of\n  the StatefulSet   is reduced; for example, when scaling down the set.\n\nFor each policy that you can configure, you can set the value to either `Delete` or `Retain`.\n\n`Delete`\n: The PVCs created from the StatefulSet `volumeClaimTemplate` are deleted for each Pod\n  affected by the policy. With the `whenDeleted` policy all PVCs from the\n  `volumeClaimTemplate` are deleted after their Pods have been deleted. With the\n  `whenScaled` policy, only PVCs corresponding to Pod replicas being scaled down are\n  deleted, after their Pods have been deleted.\n\n`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.\n\nBear in mind that these policies **only** apply when Pods are being removed due to the\nStatefulSet being deleted or scaled down. For example, if a Pod associated with a StatefulSet\nfails due to node failure, and the control plane creates a replacement Pod, the StatefulSet\nretains the existing PVC.  The existing volume is unaffected, and the cluster will attach it to\nthe node where the new Pod is about to launch.\n\nThe default for policies is `Retain`, matching the StatefulSet behavior before this new feature.\n\nHere is an example policy.\n\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\n...\nspec:\n  persistentVolumeClaimRetentionPolicy:\n    whenDeleted: Retain\n    whenScaled: Delete\n...\n```\n"
+   "sha256": "360a3d517b737f0fe47f518928986784c38bb164f929a63895ef4a248a2dfe43",
+   "bytes": 2157,
+   "stdout": "concepts/workloads/controllers/statefulset.md:387-436\n## PersistentVolumeClaim retention\n\n{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}\n\nThe optional `.spec.persistentVolumeClaimRetentionPolicy` field controls if\nand how PVCs are deleted during the lifecycle of a StatefulSet. You must enable the\n`StatefulSetAutoDeletePVC` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\non the API server and the controller manager to use this field.\nOnce enabled, there are two policies you can configure for each StatefulSet:\n\n`whenDeleted`\n: configures the volume retention behavior that applies when the StatefulSet is deleted\n\n`whenScaled`\n: configures the volume retention behavior that applies when the replica count of\n  the StatefulSet   is reduced; for example, when scaling down the set.\n\nFor each policy that you can configure, you can set the value to either `Delete` or `Retain`.\n\n`Delete`\n: The PVCs created from the StatefulSet `volumeClaimTemplate` are deleted for each Pod\n  affected by the policy. With the `whenDeleted` policy all PVCs from the\n  `volumeClaimTemplate` are deleted after their Pods have been deleted. With the\n  `whenScaled` policy, only PVCs corresponding to Pod replicas being scaled down are\n  deleted, after their Pods have been deleted.\n\n`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.\n\nBear in mind that these policies **only** apply when Pods are being removed due to the\nStatefulSet being deleted or scaled down. For example, if a Pod associated with a StatefulSet\nfails due to node failure, and the control plane creates a replacement Pod, the StatefulSet\nretains the existing PVC.  The existing volume is unaffected, and the cluster will attach it to\nthe node where the new Pod is about to launch.\n\nThe default for policies is `Retain`, matching the StatefulSet behavior before this new feature.\n\nHere is an example policy.\n\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\n...\nspec:\n  persistentVolumeClaimRetentionPolicy:\n    whenDeleted: Retain\n    whenScaled: Delete\n...\n```\n"
   },
   {
    "id": "val-wide-pvc-retain",
@@ -1723,9 +1718,9 @@
    "refs": [
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "7b55c271c40692708f3bc4f7197e14be7a5b9a8b3ea6bd76f725f481d0e58c06",
-   "bytes": 2094,
-   "stdout": "concepts/workloads/controllers/statefulset.md:387-436\n## PersistentVolumeClaim retention\n\n{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}\n\nThe optional `.spec.persistentVolumeClaimRetentionPolicy` field controls if\nand how PVCs are deleted during the lifecycle of a StatefulSet. You must enable the\n`StatefulSetAutoDeletePVC` feature gate\non the API server and the controller manager to use this field.\nOnce enabled, there are two policies you can configure for each StatefulSet:\n\n`whenDeleted`\n: configures the volume retention behavior that applies when the StatefulSet is deleted\n\n`whenScaled`\n: configures the volume retention behavior that applies when the replica count of\n  the StatefulSet   is reduced; for example, when scaling down the set.\n\nFor each policy that you can configure, you can set the value to either `Delete` or `Retain`.\n\n`Delete`\n: The PVCs created from the StatefulSet `volumeClaimTemplate` are deleted for each Pod\n  affected by the policy. With the `whenDeleted` policy all PVCs from the\n  `volumeClaimTemplate` are deleted after their Pods have been deleted. With the\n  `whenScaled` policy, only PVCs corresponding to Pod replicas being scaled down are\n  deleted, after their Pods have been deleted.\n\n`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.\n\nBear in mind that these policies **only** apply when Pods are being removed due to the\nStatefulSet being deleted or scaled down. For example, if a Pod associated with a StatefulSet\nfails due to node failure, and the control plane creates a replacement Pod, the StatefulSet\nretains the existing PVC.  The existing volume is unaffected, and the cluster will attach it to\nthe node where the new Pod is about to launch.\n\nThe default for policies is `Retain`, matching the StatefulSet behavior before this new feature.\n\nHere is an example policy.\n\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\n...\nspec:\n  persistentVolumeClaimRetentionPolicy:\n    whenDeleted: Retain\n    whenScaled: Delete\n...\n```\n"
+   "sha256": "360a3d517b737f0fe47f518928986784c38bb164f929a63895ef4a248a2dfe43",
+   "bytes": 2157,
+   "stdout": "concepts/workloads/controllers/statefulset.md:387-436\n## PersistentVolumeClaim retention\n\n{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}\n\nThe optional `.spec.persistentVolumeClaimRetentionPolicy` field controls if\nand how PVCs are deleted during the lifecycle of a StatefulSet. You must enable the\n`StatefulSetAutoDeletePVC` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\non the API server and the controller manager to use this field.\nOnce enabled, there are two policies you can configure for each StatefulSet:\n\n`whenDeleted`\n: configures the volume retention behavior that applies when the StatefulSet is deleted\n\n`whenScaled`\n: configures the volume retention behavior that applies when the replica count of\n  the StatefulSet   is reduced; for example, when scaling down the set.\n\nFor each policy that you can configure, you can set the value to either `Delete` or `Retain`.\n\n`Delete`\n: The PVCs created from the StatefulSet `volumeClaimTemplate` are deleted for each Pod\n  affected by the policy. With the `whenDeleted` policy all PVCs from the\n  `volumeClaimTemplate` are deleted after their Pods have been deleted. With the\n  `whenScaled` policy, only PVCs corresponding to Pod replicas being scaled down are\n  deleted, after their Pods have been deleted.\n\n`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.\n\nBear in mind that these policies **only** apply when Pods are being removed due to the\nStatefulSet being deleted or scaled down. For example, if a Pod associated with a StatefulSet\nfails due to node failure, and the control plane creates a replacement Pod, the StatefulSet\nretains the existing PVC.  The existing volume is unaffected, and the cluster will attach it to\nthe node where the new Pod is about to launch.\n\nThe default for policies is `Retain`, matching the StatefulSet behavior before this new feature.\n\nHere is an example policy.\n\n```yaml\napiVersion: apps/v1\nkind: StatefulSet\n...\nspec:\n  persistentVolumeClaimRetentionPolicy:\n    whenDeleted: Retain\n    whenScaled: Delete\n...\n```\n"
   },
   {
    "id": "val-brief-pvc-retain",
@@ -1795,13 +1790,12 @@
     "concepts/workloads/pods/disruptions.md:133-145",
     "concepts/workloads/pods/disruptions.md:92-131",
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/workloads/controllers/deployment.md:1189-1199",
-    "concepts/workloads/controllers/deployment.md:1201-1216",
+    "concepts/workloads/controllers/deployment.md:1189-1310",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126"
    ],
-   "sha256": "164ea2f205c553d03b37f01e67cd3c90f2511588074430ee8a4209d7c6832235",
-   "bytes": 10552
+   "sha256": "9c1c69e08bf052908e1e721035492de739e73b14bcd3ffb2dd2cddfc8a130941",
+   "bytes": 12269
   },
   {
    "id": "val-batch-2",
@@ -1820,8 +1814,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:255-281",
     "tasks/run-application/horizontal-pod-autoscale.md:89-121"
    ],
-   "sha256": "59dd80d4fde2a2579c0806c0c910c457f04f0627b66a173a0abd173636a157b0",
-   "bytes": 10688
+   "sha256": "3615b267f5dcd1c5c3b29d10359bfb54afe0af8bd1ebc93450809a8bd6411cb2",
+   "bytes": 11399
   },
   {
    "id": "val-batch-3",
@@ -1842,12 +1836,11 @@
     "concepts/services-networking/network-policies.md:142-203",
     "concepts/services-networking/network-policies.md:51-81",
     "concepts/services-networking/network-policies.md:264-279",
-    "concepts/services-networking/network-policies.md:45-49",
-    "concepts/services-networking/network-policies.md:264-307",
-    "concepts/services-networking/network-policies.md:1-44"
+    "concepts/services-networking/network-policies.md:1-49",
+    "concepts/services-networking/network-policies.md:264-307"
    ],
-   "sha256": "eed44771aef958cf3302a54cbeb1ebf8e1a28123cc92dc100d62f30319415d6b",
-   "bytes": 15650
+   "sha256": "c36a437b207c604c5e41cfd7464ad21fb24cd11fbc569470fb16445a2c0c8f5a",
+   "bytes": 17905
   },
   {
    "id": "val-batch-4",
@@ -1864,8 +1857,8 @@
     "concepts/storage/persistent-volumes.md:201-210",
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "aec621512f989a2a38744adef53f501eb6f50a7095ccaaa50add4e569aed4998",
-   "bytes": 7343
+   "sha256": "bb7870adfc592985cf7470b373bcc3d3db38b77e9c832978b5cf13358a350f84",
+   "bytes": 7740
   },
   {
    "id": "val-v1-grouped",
@@ -1881,11 +1874,11 @@
     "concepts/workloads/pods/disruptions.md:94-131",
     "concepts/workloads/controllers/statefulset.md:347-364",
     "concepts/workloads/controllers/deployment.md:1191-1199",
-    "concepts/workloads/controllers/deployment.md:1203-1216",
+    "concepts/workloads/controllers/deployment.md:1203-1310",
     "concepts/scheduling-eviction/topology-spread-constraints.md:78-93"
    ],
-   "sha256": "6b9cd2af7a42f2c694643da344b8abb6e2dca5f817947ff38e89e1f9d656676a",
-   "bytes": 8091
+   "sha256": "a04d64bdbde6e1a24159371d522a6561fb8d4ffcf855560d4c64a27c938207a4",
+   "bytes": 9519
   },
   {
    "id": "edge-quote-negation",
@@ -1896,17 +1889,14 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/deployment.md:1183-1199",
+    "concepts/workloads/controllers/deployment.md:1183-1310",
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/workloads/controllers/deployment.md:1201-1310",
     "misc/plain.txt:1-2",
     "concepts/workloads/controllers/statefulset.md:156-164",
-    "concepts/workloads/controllers/deployment.md:1071-1090",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:580-603",
-    "concepts/workloads/controllers/deployment.md:320-325"
+    "concepts/workloads/controllers/deployment.md:1071-1090"
    ],
-   "sha256": "a9345ef576e35f81ca052dfbc66a6b3c12447356c8dcc345f9eee0c69793b490",
-   "bytes": 4696
+   "sha256": "c177b578e3be396b71891f82823fb284e7f4363d50ea72433788e2f09eac6acb",
+   "bytes": 6063
   },
   {
    "id": "edge-hyphen",
@@ -1922,8 +1912,8 @@
     "concepts/workloads/pods/disruptions.md:317-325",
     "concepts/workloads/pods/disruptions.md:21-65"
    ],
-   "sha256": "aff44fdd3b7932fa6da8ef728aeb5e289c46607c564cd759028c91b352cd96cf",
-   "bytes": 4425
+   "sha256": "c2bcae36de4b20156c65b088550b21d0a68f4066876e6b6044da3360e96b3014",
+   "bytes": 6787
   },
   {
    "id": "edge-hyphen-tool",
@@ -1936,12 +1926,12 @@
    "refs": [
     "concepts/services-networking/network-policies.md:438-462",
     "misc/syntax.md:1-7",
-    "concepts/configuration/manage-resources-containers.md:832-833",
+    "concepts/configuration/manage-resources-containers.md:815-857",
     "concepts/configuration/manage-resources-containers.md:278-279",
     "concepts/configuration/manage-resources-containers.md:331-333"
    ],
-   "sha256": "9beb60c5839da8ff771c35f39e842b293e670c1e08ff59a11c14f0e698661c17",
-   "bytes": 3395
+   "sha256": "cf321786a0cd8881fac7d4e2a7d2e31e06c9b30bd1258aeefd62dbe991c19e9c",
+   "bytes": 5604
   },
   {
    "id": "edge-operators",
@@ -1955,9 +1945,9 @@
     "misc/syntax.md:1-7",
     "concepts/workloads/pods/pod-lifecycle.md:52-77"
    ],
-   "sha256": "61df6aac6096a5400f784287c8fa7700e11521ef84c875aa439629a580be55f3",
-   "bytes": 1773,
-   "stdout": "misc/syntax.md:1-7\n# Query syntax notes\n\n## Operators\n\nThe words AND, OR, NOT and NEAR appear here as plain words in prose.\nA \"quoted phrase\", node's name, pod-disruption and kube-proxy, don't and won't.\nVersion 1.29 and v1.30, a.b.c, __init__, snake_case, C++ and 100% utilization.\n\nconcepts/workloads/pods/pod-lifecycle.md:52-77\nPod lifetime\n### Pods and fault recovery {#pod-fault-recovery}\n\nIf one of the containers in the Pod fails, then Kubernetes may try to restart that\nspecific container.\nRead How Pods handle problems with containers to learn more.\n\nPods can however fail in a way that the cluster cannot recover from, and in that case\nKubernetes does not attempt to heal the Pod further; instead, Kubernetes deletes the\nPod and relies on other components to provide automatic healing.\n\nIf a Pod is scheduled to a {{< glossary_tooltip text=\"node\" term_id=\"node\" >}} and that\nnode then fails, the Pod is treated as unhealthy and Kubernetes eventually deletes the Pod.\nA Pod won't survive an {{< glossary_tooltip text=\"eviction\" term_id=\"eviction\" >}} due to\na lack of resources or Node maintenance.\n\nKubernetes uses a higher-level abstraction, called a\n{{< glossary_tooltip term_id=\"controller\" text=\"controller\" >}}, that handles the work of\nmanaging the relatively disposable Pod instances.\n\nA given Pod (as defined by a UID) is never \"rescheduled\" to a different node; instead,\nthat Pod can be replaced by a new, near-identical Pod. If you make a replacement Pod, it can\neven have same name (as in `.metadata.name`) that the old Pod had, but the replacement\nwould have a different `.metadata.uid` from the old Pod.\n\nKubernetes does not guarantee that a replacement for an existing Pod would be scheduled to\nthe same node as the old Pod that was being replaced.\n"
+   "sha256": "a9fa8e14ec9c4e387e5e87f4e81e1a176aff3f2da4696f5498619a48173a1255",
+   "bytes": 1796,
+   "stdout": "misc/syntax.md:1-7\n# Query syntax notes\n\n## Operators\n\nThe words AND, OR, NOT and NEAR appear here as plain words in prose.\nA \"quoted phrase\", node's name, pod-disruption and kube-proxy, don't and won't.\nVersion 1.29 and v1.30, a.b.c, __init__, snake_case, C++ and 100% utilization.\n\nconcepts/workloads/pods/pod-lifecycle.md:52-77\nPod lifetime\n### Pods and fault recovery {#pod-fault-recovery}\n\nIf one of the containers in the Pod fails, then Kubernetes may try to restart that\nspecific container.\nRead [How Pods handle problems with containers](#container-restarts) to learn more.\n\nPods can however fail in a way that the cluster cannot recover from, and in that case\nKubernetes does not attempt to heal the Pod further; instead, Kubernetes deletes the\nPod and relies on other components to provide automatic healing.\n\nIf a Pod is scheduled to a {{< glossary_tooltip text=\"node\" term_id=\"node\" >}} and that\nnode then fails, the Pod is treated as unhealthy and Kubernetes eventually deletes the Pod.\nA Pod won't survive an {{< glossary_tooltip text=\"eviction\" term_id=\"eviction\" >}} due to\na lack of resources or Node maintenance.\n\nKubernetes uses a higher-level abstraction, called a\n{{< glossary_tooltip term_id=\"controller\" text=\"controller\" >}}, that handles the work of\nmanaging the relatively disposable Pod instances.\n\nA given Pod (as defined by a UID) is never \"rescheduled\" to a different node; instead,\nthat Pod can be replaced by a new, near-identical Pod. If you make a replacement Pod, it can\neven have same name (as in `.metadata.name`) that the old Pod had, but the replacement\nwould have a different `.metadata.uid` from the old Pod.\n\nKubernetes does not guarantee that a replacement for an existing Pod would be scheduled to\nthe same node as the old Pod that was being replaced.\n"
   },
   {
    "id": "edge-or-word",
@@ -1970,13 +1960,12 @@
    "refs": [
     "concepts/workloads/controllers/statefulset.md:345-364",
     "concepts/workloads/controllers/deployment.md:1183-1310",
+    "concepts/workloads/controllers/deployment.md:327-332",
     "concepts/workloads/controllers/deployment.md:442-444",
-    "concepts/workloads/controllers/deployment.md:649-654",
-    "concepts/workloads/controllers/statefulset.md:172-189",
-    "concepts/workloads/controllers/statefulset.md:291-294"
+    "concepts/workloads/controllers/deployment.md:649-654"
    ],
-   "sha256": "ccc017cb90752d4cc61269b8ea29150e9429da8208f3e9fdc6caed466b07de7e",
-   "bytes": 5916
+   "sha256": "465601da38ff243076fe3c183ce59e88c50d4ab6c7297f06fd18b66d92d1d58c",
+   "bytes": 6269
   },
   {
    "id": "edge-quoted-term",
@@ -1990,16 +1979,13 @@
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "misc/plain.txt:1-2",
     "concepts/scheduling-eviction/topology-spread-constraints.md:625-630",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:345-346",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:335-354",
     "concepts/scheduling-eviction/topology-spread-constraints.md:532-578",
     "concepts/scheduling-eviction/topology-spread-constraints.md:48-74",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:501-531",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:474-499",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:390-425",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:150-160"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:501-531"
    ],
-   "sha256": "49e023bfa7ca7de4fbe371ae10d4952eb794524b02de165071047e4209a6f664",
-   "bytes": 5074
+   "sha256": "41fbec10e286ee9622a27977296dfa0152bec0a0b45f67e2f24d7260fe41d4e1",
+   "bytes": 5998
   },
   {
    "id": "edge-apostrophe",
@@ -2013,8 +1999,8 @@
     "concepts/workloads/pods/disruptions.md:234-264",
     "concepts/configuration/manage-resources-containers.md:775-814"
    ],
-   "sha256": "9c89fc79980bd2d38e3b6a625a57e0ac4b2425bfe15c70e69473b3e0ed377f12",
-   "bytes": 3370
+   "sha256": "899ebd44bf3887f125c4d5d9e82b2e47bae9b99854e8a29d1dc7dd118933fc77",
+   "bytes": 3828
   },
   {
    "id": "edge-star",
@@ -2026,17 +2012,14 @@
    "exit": 0,
    "refs": [
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/workloads/controllers/deployment.md:1201-1310",
-    "concepts/workloads/controllers/deployment.md:1183-1199",
+    "concepts/workloads/controllers/deployment.md:1183-1310",
     "concepts/workloads/pods/pod-lifecycle.md:264-266",
     "concepts/workloads/controllers/deployment.md:327-332",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "concepts/workloads/controllers/deployment.md:649-696",
-    "misc/plain.txt:1-2",
-    "tasks/run-application/horizontal-pod-autoscale.md:338-348"
+    "misc/plain.txt:1-2"
    ],
-   "sha256": "aaea4006457cf8b5fe59b417ea0e2d1f5904de49eb9f913e36f4ee812b8c71be",
-   "bytes": 5864
+   "sha256": "feabd71a76cb18fb9ca42c46d3d842c9ac9a1cc483d47051e4a70a5f0b6e8d25",
+   "bytes": 5788
   },
   {
    "id": "edge-parens",
@@ -2047,12 +2030,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/pods/disruptions.md:133-145",
-    "concepts/workloads/pods/disruptions.md:234-264",
-    "concepts/workloads/pods/disruptions.md:92-131"
+    "concepts/workloads/pods/disruptions.md:92-145",
+    "concepts/workloads/pods/disruptions.md:234-264"
    ],
-   "sha256": "26dfc61f348da0e594f7e0eed9ce217fbd3cfcddbe3a79f063f96d8656546af7",
-   "bytes": 3745
+   "sha256": "944aec5c4300c9f32f90d76f6425451c631afaf1610220d146b17b18b5caad79",
+   "bytes": 5540
   },
   {
    "id": "edge-diacritics",
@@ -2098,11 +2080,10 @@
     "misc/plain.txt:1-2",
     "concepts/workloads/controllers/deployment.md:1347-1354",
     "concepts/workloads/pods/disruptions.md:92-131",
-    "concepts/workloads/pods/disruptions.md:138-141",
-    "concepts/workloads/controllers/statefulset.md:481-483"
+    "concepts/workloads/pods/disruptions.md:138-141"
    ],
-   "sha256": "1a46a18bcf6df789b7764944058cfd12171c988061d28a699d3e8cc47577b589",
-   "bytes": 5174
+   "sha256": "610e185bfbf8ea1d270460feb15d92468362c626ef4d854e556000ae64a872e3",
+   "bytes": 5456
   },
   {
    "id": "edge-colon",
@@ -2116,12 +2097,12 @@
     "concepts/workloads/controllers/statefulset.md:66-137",
     "concepts/workloads/controllers/deployment.md:1201-1310",
     "concepts/workloads/controllers/deployment.md:467-468",
-    "concepts/workloads/controllers/deployment.md:598-598",
+    "concepts/workloads/controllers/deployment.md:598-599",
     "concepts/workloads/controllers/deployment.md:494-536",
     "concepts/workloads/controllers/deployment.md:298-298"
    ],
-   "sha256": "1b062756adef74c4b2baed0823189522ecda0385119b70603966a505d3adc39d",
-   "bytes": 4704
+   "sha256": "a5f06867a889cb3c41eacaa0957014f7f00d3943b954269b5a8c7ac92b4e4736",
+   "bytes": 5645
   },
   {
    "id": "edge-one-letter",
@@ -2133,16 +2114,13 @@
    "exit": 0,
    "refs": [
     "concepts/storage/persistent-volumes.md:670-695",
-    "concepts/workloads/pods/disruptions.md:147-157",
+    "concepts/workloads/pods/disruptions.md:147-188",
     "concepts/configuration/manage-resources-containers.md:928-930",
     "concepts/configuration/manage-resources-containers.md:594-597",
-    "concepts/storage/persistent-volumes.md:1-28",
-    "concepts/storage/persistent-volumes.md:1015-1040",
-    "concepts/storage/persistent-volumes.md:826-839",
-    "concepts/workloads/controllers/statefulset.md:465-479"
+    "concepts/storage/persistent-volumes.md:1-28"
    ],
-   "sha256": "8e53436513319d41a85c4ae976987eb2d509af184b747f6f3ea3674f844291d7",
-   "bytes": 5575
+   "sha256": "e276a5b959d67d434e3d18aea99668f2903202a755c558bb26df8f4937459d14",
+   "bytes": 5181
   },
   {
    "id": "edge-only-negative",
@@ -2153,9 +2131,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
-   "bytes": 161,
-   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+   "sha256": "18b1f1fafc58d1534c03750636e08b71be1b2ec0be9756c20b756abd838a43b6",
+   "bytes": 129,
+   "stdout": "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language.]\n"
   },
   {
    "id": "edge-open-quote",
@@ -2166,10 +2144,9 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/configuration/manage-resources-containers.md:563-592",
+    "concepts/configuration/manage-resources-containers.md:563-625",
     "concepts/configuration/manage-resources-containers.md:859-869",
-    "concepts/configuration/manage-resources-containers.md:594-625",
-    "concepts/workloads/controllers/deployment.md:967-973",
+    "concepts/workloads/controllers/deployment.md:967-1031",
     "concepts/configuration/secret.md:465-471",
     "concepts/configuration/manage-resources-containers.md:928-936",
     "concepts/configuration/manage-resources-containers.md:335-372",
@@ -2177,8 +2154,8 @@
     "concepts/configuration/manage-resources-containers.md:683-686",
     "concepts/workloads/controllers/deployment.md:916-965"
    ],
-   "sha256": "761e880bce3ff1d677c13fcb571a47ef94a1954b2d9a0a3b4f6decb638e91565",
-   "bytes": 5788
+   "sha256": "e720d02b108056189c4f508085d0a9333e52ebcee5dde5e6f393c1f444003720",
+   "bytes": 6838
   },
   {
    "id": "edge-dots",
@@ -2276,11 +2253,10 @@
     "misc/plain.txt:1-2",
     "concepts/workloads/controllers/deployment.md:1347-1354",
     "concepts/workloads/pods/disruptions.md:92-131",
-    "concepts/workloads/pods/disruptions.md:138-141",
-    "concepts/workloads/controllers/statefulset.md:481-483"
+    "concepts/workloads/pods/disruptions.md:138-141"
    ],
-   "sha256": "e2899e5a289d53bd2f2c6b08334ac6aca317188c787ebc385bbcc6016ed61349",
-   "bytes": 5293
+   "sha256": "fcb67ba97e058a183db27c0a5812632bf566ecb4c6de021b4159561738df1cd7",
+   "bytes": 5605
   },
   {
    "id": "edge-near-call",
@@ -2294,11 +2270,14 @@
     "misc/syntax.md:1-7",
     "concepts/workloads/pods/pod-lifecycle.md:52-77",
     "concepts/scheduling-eviction/topology-spread-constraints.md:427-430",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:196-245",
+    "concepts/configuration/manage-resources-containers.md:637-641",
+    "concepts/storage/persistent-volumes.md:741-753",
     "concepts/scheduling-eviction/topology-spread-constraints.md:167-170",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:432-472"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:432-445"
    ],
-   "sha256": "ba81811a9477b81203ef6061f0ece51b7d8c137ece4cd9b950f5e1c1073a15fb",
-   "bytes": 3306
+   "sha256": "98174e0f01cf9ae1345bb52e6fb53238f9743e3757fc5a65c2f89e42746a0bf2",
+   "bytes": 6048
   },
   {
    "id": "edge-caret",
@@ -2320,8 +2299,8 @@
     "concepts/workloads/pods/pod-lifecycle.md:26-50",
     "concepts/workloads/pods/pod-lifecycle.md:52-77"
    ],
-   "sha256": "1ee3493f1fa3d559cd89e862aea4ba78b747f195053aea975630f11ea8bbcb29",
-   "bytes": 5176
+   "sha256": "93a0aab6a5610357c6ea8ef6062a0bfdb944bae311279f02432e85a8d57d1900",
+   "bytes": 6083
   },
   {
    "id": "edge-plus",
@@ -2334,17 +2313,13 @@
    "refs": [
     "concepts/workloads/controllers/statefulset.md:465-479",
     "concepts/workloads/controllers/deployment.md:1126-1140",
-    "concepts/workloads/controllers/deployment.md:698-721",
-    "concepts/workloads/controllers/deployment.md:649-696",
+    "concepts/workloads/controllers/deployment.md:649-721",
     "concepts/workloads/controllers/deployment.md:289-289",
     "concepts/workloads/controllers/deployment.md:334-350",
-    "concepts/workloads/controllers/deployment.md:1330-1338",
-    "concepts/workloads/controllers/deployment.md:458-458",
-    "tasks/run-application/horizontal-pod-autoscale.md:241-253",
-    "concepts/workloads/controllers/deployment.md:153-162"
+    "concepts/workloads/controllers/deployment.md:1330-1338"
    ],
-   "sha256": "5e255ddebc14b0b34b36db2d203e69b665d433de4ad01a1a23b152b1b5845cd3",
-   "bytes": 5520
+   "sha256": "4d9694db2e26a2bd425583af1d85324e77172b705e8792e3c859c4dacc91d565",
+   "bytes": 6350
   },
   {
    "id": "edge-column-filter",
@@ -2374,11 +2349,10 @@
     "concepts/workloads/controllers/deployment.md:1347-1354",
     "concepts/workloads/controllers/statefulset.md:1-28",
     "concepts/workloads/controllers/statefulset.md:66-137",
-    "tasks/run-application/horizontal-pod-autoscale.md:350-355",
-    "concepts/workloads/controllers/deployment.md:1142-1162"
+    "tasks/run-application/horizontal-pod-autoscale.md:350-355"
    ],
-   "sha256": "7fd96ded75ac6e29eaad2fe7f4e2877e5f0aeab458749e77218140442ce720f0",
-   "bytes": 4861
+   "sha256": "08b1b1a00d2f4232d048ff53bd7dbb89b2328072d9b1f2e49e221d4e824b17cb",
+   "bytes": 5569
   },
   {
    "id": "edge-email",
@@ -2390,13 +2364,14 @@
    "exit": 0,
    "refs": [
     "concepts/configuration/secret.md:641-683",
-    "concepts/configuration/secret.md:59-69",
-    "concepts/services-networking/network-policies.md:438-445",
+    "concepts/configuration/secret.md:55-69",
+    "concepts/configuration/secret.md:309-310",
+    "concepts/services-networking/network-policies.md:438-462",
     "concepts/configuration/secret.md:227-238",
-    "concepts/configuration/secret.md:50-51"
+    "concepts/configuration/secret.md:1-53"
    ],
-   "sha256": "c3f06bc3e6c5d9a8a64fad7eddf91ffa4eb76dee8fb3a4b01577e0cbd9a3386e",
-   "bytes": 4203
+   "sha256": "35d79f440320086ca5a4acfd89bfb17707078e5e0ec411140f100b9a9fb5b4fe",
+   "bytes": 6959
   },
   {
    "id": "edge-percent",
@@ -2446,11 +2421,10 @@
     "misc/plain.txt:1-2",
     "concepts/workloads/controllers/deployment.md:1347-1354",
     "concepts/workloads/pods/disruptions.md:92-131",
-    "concepts/workloads/pods/disruptions.md:138-141",
-    "concepts/workloads/controllers/statefulset.md:481-483"
+    "concepts/workloads/pods/disruptions.md:138-141"
    ],
-   "sha256": "e2899e5a289d53bd2f2c6b08334ac6aca317188c787ebc385bbcc6016ed61349",
-   "bytes": 5293
+   "sha256": "fcb67ba97e058a183db27c0a5812632bf566ecb4c6de021b4159561738df1cd7",
+   "bytes": 5605
   },
   {
    "id": "edge-hybrid-missing",
@@ -2484,8 +2458,8 @@
     "concepts/workloads/pods/disruptions.md:92-145",
     "concepts/workloads/pods/disruptions.md:234-264"
    ],
-   "sha256": "dce36d5e383ef33ee71c89d6da37ed2294cee2f3c8d5863f5f1d7359a6706d19",
-   "bytes": 3532
+   "sha256": "944aec5c4300c9f32f90d76f6425451c631afaf1610220d146b17b18b5caad79",
+   "bytes": 5540
   },
   {
    "id": "edge-next",
@@ -2505,22 +2479,19 @@
     "concepts/workloads/controllers/deployment.md:1183-1199",
     "concepts/workloads/controllers/statefulset.md:305-343",
     "tasks/run-application/horizontal-pod-autoscale.md:241-253",
-    "concepts/workloads/controllers/statefulset.md:366-370",
+    "concepts/workloads/controllers/statefulset.md:366-384",
     "concepts/workloads/controllers/deployment.md:334-350",
     "concepts/workloads/controllers/statefulset.md:345-364",
     "concepts/workloads/controllers/deployment.md:723-805",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:345-354",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:390-425",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:335-354",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:390-430",
     "concepts/scheduling-eviction/topology-spread-constraints.md:532-578",
     "concepts/scheduling-eviction/topology-spread-constraints.md:262-333",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:48-74",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:501-507",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:150-160",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:427-430"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:501-507"
    ],
-   "sha256": "cc8be3b1a61f87bbd1b1895f5d699315a42bb8cfe51a1f8a486468f1154ab0ea",
-   "bytes": 12126
+   "sha256": "73eea2b9b386854f8e2eaa5f4f28067038bfc18f83dc3dcde840c7c2f30b37d9",
+   "bytes": 12873
   },
   {
    "id": "edge-path",
@@ -2543,8 +2514,8 @@
     "concepts/workloads/pods/pod-lifecycle.md:52-56",
     "concepts/workloads/pods/pod-lifecycle.md:129-140"
    ],
-   "sha256": "ea16cf3118196539dad10d4488884192d86a908ce26899d9ec3d91f9823ac567",
-   "bytes": 5723
+   "sha256": "3b5b05fcd008e012cab6870c185fb61f75ad53dfc903f6c892f898aa6e964186",
+   "bytes": 6328
   },
   {
    "id": "edge-path-file",
@@ -2564,8 +2535,8 @@
     "concepts/workloads/controllers/deployment.md:327-369",
     "concepts/workloads/controllers/deployment.md:164-247"
    ],
-   "sha256": "e7ab9311d5a47f04a5822bf0469b808a452d08613bd84fe1e4895dd1d62f49a7",
-   "bytes": 4332
+   "sha256": "2847c50c64a817943bf5d77899560fec48dd8cd050719907feab1a49237b60e0",
+   "bytes": 5415
   },
   {
    "id": "edge-exclude",
@@ -2579,19 +2550,15 @@
    ],
    "exit": 0,
    "refs": [
-    "tasks/run-application/horizontal-pod-autoscale.md:49-87",
-    "tasks/run-application/horizontal-pod-autoscale.md:23-31",
+    "tasks/run-application/horizontal-pod-autoscale.md:1-87",
     "tasks/run-application/horizontal-pod-autoscale.md:129-165",
     "tasks/run-application/horizontal-pod-autoscale.md:180-181",
     "tasks/run-application/horizontal-pod-autoscale.md:255-281",
     "tasks/run-application/horizontal-pod-autoscale.md:107-111",
-    "tasks/run-application/horizontal-pod-autoscale.md:499-528",
-    "tasks/run-application/horizontal-pod-autoscale.md:601-613",
-    "tasks/run-application/horizontal-pod-autoscale.md:395-431",
-    "tasks/run-application/horizontal-pod-autoscale.md:283-323"
+    "tasks/run-application/horizontal-pod-autoscale.md:499-528"
    ],
-   "sha256": "d0b09dfaba3d983b8185316f619f575ff1728d8f3e59195b30888cb64f2a2546",
-   "bytes": 5994
+   "sha256": "7ba76f9c95455e78d0a2d4346f380dd8bc5344f1706c1359a9ee768c06443661",
+   "bytes": 6004
   },
   {
    "id": "edge-unknown-path",
@@ -2622,14 +2589,14 @@
    "refs": [
     "concepts/workloads/controllers/deployment.md:1183-1199",
     "concepts/workloads/controllers/statefulset.md:305-343",
-    "concepts/workloads/controllers/statefulset.md:366-370",
-    "concepts/workloads/controllers/deployment.md:334-350",
+    "concepts/workloads/controllers/statefulset.md:366-384",
+    "concepts/workloads/controllers/deployment.md:334-343",
     "concepts/workloads/controllers/statefulset.md:345-364",
     "concepts/workloads/controllers/deployment.md:723-805",
     "concepts/workloads/controllers/deployment.md:1201-1310"
    ],
-   "sha256": "ea81361eff0425f95f1f320bd70f150dfb75232542d8736b095fb8bdf6f4f1e9",
-   "bytes": 5387
+   "sha256": "e1fc539342d59a66ea483633fde26d5742bb3aa10a9cb84df5b177c3ebb57a2d",
+   "bytes": 6740
   },
   {
    "id": "edge-verify",
@@ -2647,11 +2614,10 @@
     "misc/plain.txt:1-2",
     "concepts/workloads/controllers/deployment.md:1347-1354",
     "concepts/workloads/pods/disruptions.md:92-131",
-    "concepts/workloads/pods/disruptions.md:138-141",
-    "concepts/workloads/controllers/statefulset.md:481-483"
+    "concepts/workloads/pods/disruptions.md:138-141"
    ],
-   "sha256": "1a46a18bcf6df789b7764944058cfd12171c988061d28a699d3e8cc47577b589",
-   "bytes": 5174
+   "sha256": "610e185bfbf8ea1d270460feb15d92468362c626ef4d854e556000ae64a872e3",
+   "bytes": 5456
   },
   {
    "id": "edge-budget-cap",
@@ -2669,26 +2635,19 @@
    "refs": [
     "concepts/workloads/controllers/deployment.md:1066-1069",
     "concepts/workloads/controllers/deployment.md:1183-1187",
-    "concepts/workloads/controllers/deployment.md:494-536",
-    "concepts/workloads/controllers/deployment.md:854-875",
-    "concepts/workloads/controllers/deployment.md:576-579",
-    "concepts/workloads/controllers/deployment.md:625-647",
+    "concepts/workloads/controllers/deployment.md:446-647",
+    "concepts/workloads/controllers/deployment.md:854-914",
     "concepts/workloads/controllers/deployment.md:723-805",
     "concepts/workloads/controllers/deployment.md:164-247",
-    "concepts/workloads/controllers/deployment.md:877-884",
     "concepts/workloads/controllers/deployment.md:1092-1096",
-    "concepts/workloads/controllers/deployment.md:446-449",
-    "concepts/workloads/controllers/deployment.md:538-539",
     "concepts/workloads/controllers/deployment.md:1047-1048",
-    "concepts/workloads/controllers/deployment.md:916-926",
+    "concepts/workloads/controllers/deployment.md:916-965",
     "concepts/workloads/controllers/deployment.md:371-425",
     "concepts/workloads/controllers/deployment.md:986-1014",
-    "concepts/workloads/controllers/deployment.md:277-280",
-    "concepts/workloads/controllers/deployment.md:1340-1345",
-    "concepts/workloads/controllers/deployment.md:32-42"
+    "concepts/workloads/controllers/deployment.md:277-280"
    ],
-   "sha256": "8b6d95d8cc177cbe8eafbdd7922f3cf424d8eb99acff7658f9375090d515eeec",
-   "bytes": 10078
+   "sha256": "e24efc6dd217e43d3907e5b970c985525d17745fe5b4ffdbaa763b86a0c5b66c",
+   "bytes": 19640
   },
   {
    "id": "edge-small-budget",
@@ -2821,9 +2780,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d8f8d84d38d55a0e36608de08cdba4f2f05a886a74823d85f080c2fa4f4fb0c6",
-   "bytes": 22,
-   "stdout": "No matching evidence.\n"
+   "sha256": "68c1baeb4b3036015418231abd27b182b891a4426b9526b7b3bc79d785930b88",
+   "bytes": 89,
+   "stdout": "No line of the 14 indexed sources contains \"zebra-crossing-unlikely\" (case-insensitive).\n"
   },
   {
    "id": "read-range",

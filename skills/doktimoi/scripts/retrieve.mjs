@@ -88,9 +88,14 @@ export async function retrieveQuestions(request, options, project) {
         return { ...piece(item, entry.lines.slice(from, to + 1).join('\n'), offset), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
-    const selection = applyPlan(plan(analysed, share), selection => estimate(piecesOf(selection)) <= share);
+    const steps = plan(analysed, share);
+    const selection = applyPlan(steps, selection => estimate(piecesOf(selection)) <= share);
+    // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
+    // answer shows evidence or reports output_cap instead of looking like no evidence.
+    if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
     const pieces = piecesOf(selection);
-    return { pieces, tokens: pieces.length ? estimate(pieces) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
+    const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
+    return { pieces, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
   }
 
   async function run(q) {
@@ -222,6 +227,8 @@ export async function retrieveQuestions(request, options, project) {
       chosen = await selectPieces(items, queries, share);
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
+      // Matching passages left out for the budget: say so, and where to read on.
+      if (chosen.cut) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.cut; }
       for (const seed of [...answer.evidence]) {
         seed.context = await headingContext(seed);
         // Follow explicit dependencies only, and at most one reference for each hit.

@@ -207,7 +207,8 @@ const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!u
 
 /**
  * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
- * steps in order and skips a step that does not fit its budget.
+ * steps in order and skips a step that does not fit its budget. Steps marked `optional` only fill
+ * in the rest of a chunk; leaving out any other step means matching evidence was cut.
  * @param {ReturnType<typeof analyse>} analysed chunks in rank order
  * @returns {{ chunk: number, lines: number[] }[]}
  */
@@ -243,7 +244,7 @@ export function plan(analysed, budget = 1600) {
   for (const [index, entry] of analysed.entries()) {
     if (!entry.units.length || used + entry.tokens > depth) break;
     used += entry.tokens;
-    steps.push(whole(entry, index));
+    steps.push({ ...whole(entry, index), optional: true });
   }
   const cores = new Set();
   analysed.forEach((entry, index) => {
@@ -259,8 +260,8 @@ export function plan(analysed, budget = 1600) {
   // The top chunk usually holds the answer: a small one is shown whole right after its best unit,
   // before the other chunks' best units.
   const first = [...cores][0];
-  if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, whole(analysed[first], first));
-  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
+  if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, { ...whole(analysed[first], first), optional: true });
+  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
   for (const index of [...cores].slice(0, MORE_TOP)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
@@ -281,7 +282,7 @@ export function plan(analysed, budget = 1600) {
     for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
   // Then the other chosen chunks whole, as search showed whole chunks before this plan.
-  for (const index of [...cores].slice(WHOLE_TOP)) steps.push(whole(analysed[index], index));
+  for (const index of [...cores].slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
   return steps;
 }
 
