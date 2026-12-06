@@ -52,12 +52,12 @@ export function pageLines(items, isBold = () => false) {
 function order(runs) {
   const lines = baselines(runs);
   const gutters = columns(lines);
-  if (!gutters.length) return lines.map(finish);
+  if (!gutters.length) return lines.map(line => finish(line, 0));
   // A line crossing a gutter spans the columns (a title, a wide table); it ends the column band above it.
   const result = [], buckets = gutters.map(() => []).concat([[]]);
-  const flush = () => { for (const bucket of buckets) { result.push(...bucket.map(finish)); bucket.length = 0; } };
+  const flush = () => buckets.forEach((bucket, column) => { result.push(...bucket.map(line => finish(line, column))); bucket.length = 0; });
   for (const line of lines) {
-    if (line.runs.some(run => gutters.some(([from, to]) => run.along < to && run.end > from))) { flush(); result.push(finish(line)); continue; }
+    if (line.runs.some(run => gutters.some(([from, to]) => run.along < to && run.end > from))) { flush(); result.push(finish(line, -1)); continue; }
     const pieces = buckets.map(() => []);
     for (const run of line.runs) {
       const middle = (run.along + run.end) / 2;
@@ -125,7 +125,7 @@ function columns(lines) {
   for (const line of lines) {
     const marked = new Uint8Array(width + 1);
     for (const run of line.runs) {
-      const pad = 0.3 * run.size;
+      const pad = 0.15 * run.size;
       for (let x = Math.max(0, Math.floor(run.along - pad - from)); x <= Math.min(width, Math.ceil(run.end + pad - from)); x++) marked[x] = 1;
     }
     for (let x = 0; x <= width; x++) cover[x] += marked[x];
@@ -137,7 +137,7 @@ function columns(lines) {
     if (cover[x] > allowed) { x++; continue; }
     let end = x;
     while (end + 1 <= width && cover[end + 1] <= allowed) end++;
-    if (end - x + 1 >= 0.5 * size && x > 0.15 * width && end < 0.85 * width) gutters.push([from + x, from + end + 1]);
+    if (end - x + 1 >= 0.4 * size && x > 0.15 * width && end < 0.85 * width) gutters.push([from + x, from + end + 1]);
     x = end + 1;
   }
   // Every column must hold prose: several lines with a fair number of characters each.
@@ -162,7 +162,7 @@ function columns(lines) {
 }
 
 /** Joins a line's runs with spaces where the glyphs have a gap. */
-function finish(line) {
+function finish(line, column) {
   let text = '', end;
   let chars = 0, bold = 0;
   const sizes = new Map();
@@ -177,7 +177,7 @@ function finish(line) {
     sizes.set(key, (sizes.get(key) ?? 0) + count);
   }
   const size = [...sizes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? line.size;
-  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars };
+  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, left: line.runs[0].along, column };
 }
 
 const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
@@ -218,12 +218,28 @@ export function documentText(pages) {
       if (gap > 0 && gap < 3 * lines[k].size && Math.abs(lines[k - 1].size - lines[k].size) < 1) gaps.push(gap);
     }
     const lead = median(gaps) ?? 1.2 * body;
+    const gapAt = k => k > 0 && k < lines.length && lines[k].column === lines[k - 1].column ? lines[k - 1].perp - lines[k].perp : undefined;
+    // The usual left edge of each column; a first line indented from it starts a paragraph.
+    const margins = new Map();
+    for (const line of lines) {
+      const key = `${line.column}:${Math.round(line.left)}`;
+      margins.set(key, (margins.get(key) ?? 0) + 1);
+    }
+    const margin = column => Number([...margins].filter(([key]) => key.startsWith(`${column}:`)).sort((a, b) => b[1] - a[1])[0]?.[0].split(':')[1]);
     const result = [];
     for (const [k, line] of lines.entries()) {
       const prior = lines[k - 1];
       const heading = isHeading(line);
       const gap = prior ? prior.perp - line.perp : 0;
-      const breaks = !prior || gap <= 0 || gap > 1.3 * lead || Math.abs(prior.size - line.size) > 0.15 * body
+      // Some layouts justify columns vertically, so line gaps vary; a gap only counts when the
+      // gaps around it are regular, not one wide gap next to a narrow one.
+      const regular = [gapAt(k - 1), gapAt(k + 1)].every(other => other === undefined || other >= 0.8 * lead);
+      const wide = gap > 1.3 * lead && regular;
+      // The next column continues the sentence the last one ended in.
+      const continues = prior && gap <= 0 && !/[.!?:;]$/.test(prior.text) && /^\p{Ll}/u.test(line.text);
+      const indent = prior && line.column === prior.column ? line.left - margin(line.column) : 0;
+      const indented = indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
+      const breaks = !prior || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
         || heading !== result.at(-1).heading || heading && level(line) !== level(prior);
       if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [] });
       result.at(-1).lines.push(line.text);
