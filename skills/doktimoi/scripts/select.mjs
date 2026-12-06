@@ -22,7 +22,7 @@ const SHORT_TOKENS = 200;
 // A core passage may pull in the items its lead line introduces up to this size.
 const FOLLOW_TOKENS = 250;
 export const TUNE = JSON.parse(process.env.DOKTIMOI_TUNE ?? '{}');
-TUNE.firstWhole ??= 0.4; TUNE.weak ??= 0.45; TUNE.more ??= 0.5; TUNE.wholeTop ??= 2; TUNE.adjacent ??= 0; TUNE.keep ??= 3; TUNE.early ??= 1; TUNE.wholeRest ??= 2;
+TUNE.firstWhole ??= 0.4; TUNE.weak ??= 0.45; TUNE.more ??= 0.5; TUNE.wholeTop ??= 2; TUNE.adjacent ??= 0; TUNE.keep ??= 2; TUNE.early ??= 1; TUNE.moreTop ??= 3; TUNE.wholeRest ??= 2;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -167,6 +167,17 @@ export function analyse(chunks, queries, tokens) {
     }
     return { chunk, lines, units: list, tokens: tokens(chunk.text) };
   });
+  // The same passage in several chunks (copies, or a field listed for several objects) is worth
+  // showing once: later copies are left out like a repeated code block.
+  const seen = new Set();
+  for (const entry of analysed) {
+    for (const unit of entry.units) {
+      const key = entry.lines.slice(unit.start, unit.end + 1).join(' ').replace(/\s+/g, ' ').trim();
+      if (key.length < 40 || unit.kind === 'heading') continue;
+      if (seen.has(key)) unit.copy = true;
+    }
+    for (const unit of entry.units) seen.add(entry.lines.slice(unit.start, unit.end + 1).join(' ').replace(/\s+/g, ' ').trim());
+  }
   // Terms in few of the candidate chunks decide more than terms all of them share. Counting chunks,
   // not units, keeps a name repeated on every row of one table from looking common.
   const weight = new Map(terms.map(term => {
@@ -181,7 +192,7 @@ export function analyse(chunks, queries, tokens) {
         if (at >= 0) score += 0.5 * Math.min(weight.get(a) ?? 0, weight.get(b) ?? 0);
       }
       // Long units match more terms by chance.
-      unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.repeats ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
+      unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.repeats || unit.copy ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
     }
     entry.best = Math.max(0, ...entry.units.map(unit => unit.score));
   }
@@ -192,7 +203,7 @@ export function analyse(chunks, queries, tokens) {
 const linesOf = unit => [...unit.ctx, ...range(unit.start, unit.end)];
 
 /** Units a plan never adds by itself: they repeat text shown elsewhere or say nothing. */
-const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.repeats;
+const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.repeats || !!unit.copy;
 
 /**
  * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
@@ -239,7 +250,7 @@ export function plan(analysed, budget = 1600) {
   // The top chunk usually holds the answer; a small one is worth showing whole before anything else.
   const first = [...cores][0];
   if (first !== undefined && analysed[first].tokens <= TUNE.firstWhole * budget) steps.splice(Math.min(TUNE.early, steps.length), 0, whole(analysed[first], first));
-  for (const index of cores) {
+  for (const index of [...cores].slice(0, TUNE.moreTop)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
     const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= TUNE.more * entry.best).sort((a, b) => b.score - a.score);
@@ -336,6 +347,7 @@ function cleanRun(entry, from, to, lineName) {
   const lines = entry.lines.slice(from, to + 1);
   for (const unit of entry.units) {
     if (unit.start < from || unit.end > to) continue;
+    if (TUNE.noclean) continue;
     if (unit.kind === 'comment') for (let k = unit.start; k <= unit.end; k++) lines[k - from] = '';
     if (unit.repeats && unit.end > unit.start) {
       const like = lineName(unit.repeats.start) ? `line ${lineName(unit.repeats.start)}` : 'the one above';
@@ -352,6 +364,7 @@ function cleanRun(entry, from, to, lineName) {
  * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
  */
 export function cleanText(text) {
+  if (TUNE.noclean) return text;
   return text
     .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]/g, '').length ? match.replace(/[^\n]+/g, '') : '')
     .replace(/^[ \t]*\[[^\]\n]+\]:[ \t]+\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm, '')
