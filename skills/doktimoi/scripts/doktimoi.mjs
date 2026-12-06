@@ -1500,11 +1500,15 @@ async function recordLabels(record, manifest, sources) {
       const tabular = record.table || record.ocr || record.fields.some(field => field.header || field.path);
       const listed = record.fields.filter(field => (tabular || !field.segment && FORM_LABEL.test(field.label)) && columnName(field.label));
       if (!tabular && listed.length < 2) continue;
-      for (const label of new Set(listed.map(field => field.label))) own.set(label, (own.get(label) ?? 0) + 1);
+      for (const label of new Set(listed.map(field => field.label))) {
+        const entry = own.get(label) ?? { count: 0, sheet: true };
+        own.set(label, { count: entry.count + 1, sheet: entry.sheet && record.sheet != null });
+      }
     }
-    // A label on few rows of its source is a note above a table (a spreadsheet title, a stray cell), not a column.
-    const most = Math.max(0, ...own.values());
-    for (const [label, count] of own) if (count >= most / 4) counts.set(label, (counts.get(label) ?? 0) + count);
+    // A spreadsheet label on few rows is a note above the table (a title, a stray cell), not a column.
+    // Other sources keep rare labels: a ledger's occasional field is still a field.
+    const most = Math.max(0, ...[...own.values()].map(entry => entry.count));
+    for (const [label, { count, sheet }] of own) if (!sheet || count >= most / 4) counts.set(label, (counts.get(label) ?? 0) + count);
   }
   return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label);
 }
