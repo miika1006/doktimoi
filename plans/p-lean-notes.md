@@ -11,3 +11,9 @@ Dev runs (search tokens kube/fi-law/mixed/node; base 19548/23756/16240/30240):
   exemption: 17374/22674/14271/25910 (0.6), 16998/22674/14190/25214 (0.7), gates OK.
 - Cutting non-novel chunks below 0.8-0.9 of top loses mn-19, na-16, network-additive. Rejected.
 - Markdown reference definitions as silent units: node-api -190 more (budget refills).
+- Whole display of ranks 1-2 only up to 400/600/800 tokens: replays drop at 400 and 600
+  (batch 70->68/69, heldout 71->64), 800 changes little. Rejected.
+- KEEP=1 (weak cut also at rank 1): loses fl-20, replays drop. Rejected.
+- Clean implementation (TOP=3, WEAK=0.7 with query-complete exemption, other matching units
+  only for the first WHOLE_TOP chunks): 16998/22508/13805/25198, finnish-dispatch equal,
+  replays equal (70/71/43, 18/18).
