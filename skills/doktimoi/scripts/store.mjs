@@ -9,12 +9,16 @@
  * Text is stored deflated with its bits flipped and the FTS5 table is contentless, so a grep or
  * Glob for source text finds the sources, not index copies; only the full-text index's terms,
  * lowercased and without diacritics, stay readable in the file.
+ *
+ * A second contentless table holds the stem keys (stem.mjs) of chunks in inflecting languages
+ * other than English, searched only for queries the lexical index cannot match as typed.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { WORD, keyFunction, normalizeText } from './stem.mjs';
 
 const require = createRequire(import.meta.url);
 // 'dkti': marks a database written by this module; QMD's index and empty files lack it.
@@ -89,6 +93,19 @@ export function indexFormat(db) {
   return { kind: 'legacy', semantic };
 }
 
+// The normalized index: chunk text as stem keys (stem.mjs) in the chunk's language, for queries
+// whose words occur only inflected. `chunk_norm` names each chunk's key language ('' for none,
+// such as English, which porter already stems) with the text hash and key version it was written
+// for, so an update rewrites stale keys even when the chunk text is unchanged.
+const NORMALIZED_SCHEMA = `
+  CREATE VIRTUAL TABLE IF NOT EXISTS chunks_norm USING fts5(body, tokenize='unicode61', content='', contentless_delete=1);
+  CREATE TABLE IF NOT EXISTS chunk_norm (id INTEGER PRIMARY KEY, lang TEXT NOT NULL, hash TEXT NOT NULL);
+  CREATE INDEX IF NOT EXISTS chunk_norm_by_lang ON chunk_norm(lang);`;
+// Bump with any change to the keys stem.mjs writes, so every chunk's keys are written again.
+const NORM_VERSION = 1;
+// The share of chunks a language needs before searches reduce query words to its keys.
+const NORM_MIN_SHARE = 0.05;
+
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
   CREATE TABLE chunks (
@@ -101,6 +118,7 @@ const SCHEMA = `
   CREATE INDEX chunks_by_hash ON chunks(hash);
   CREATE INDEX chunks_by_active ON chunks(active, name);
   CREATE VIRTUAL TABLE chunks_fts USING fts5(filepath, title, body, tokenize='porter unicode61', content='', contentless_delete=1);
+${NORMALIZED_SCHEMA}
   CREATE TABLE records (hash TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE ocr (key TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE vectors (
@@ -136,6 +154,8 @@ export function openIndex(file, { create = true, readOnly = false } = {}) {
     }
     const version = db.prepare('PRAGMA user_version').get().user_version;
     if (version !== SCHEMA_VERSION) throw new Error(`Index format ${version} is newer than this doktimoi supports; update the plugin, or remove the disposable .doktimoi folder and build again`);
+    // Indexes of earlier versions lack the normalized tables; the next full update fills them.
+    if (!readOnly && !hasTable(db, 'chunk_norm')) transaction(db, () => db.exec(NORMALIZED_SCHEMA));
     return new Index(db);
   } catch (error) { if (db.isOpen) db.close(); throw error; }
 }
@@ -198,6 +218,8 @@ async function removeLegacy(target) {
   }
 }
 
+const hasTable = (db, name) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name);
+
 /** Runs `work` in one IMMEDIATE transaction, so concurrent writers queue and a failure leaves nothing behind. */
 function transaction(db, work) {
   db.exec('BEGIN IMMEDIATE');
@@ -227,7 +249,8 @@ const unpack = data => unpackBytes(data).toString('utf8');
 
 class Index {
   #statements = new Map();
-  constructor(db) { this.db = db; }
+  #normalized;
+  constructor(db) { this.db = db; this.#normalized = hasTable(db, 'chunk_norm'); }
 
   /** A cached prepared statement. */
   sql(text) {
@@ -279,8 +302,9 @@ class Index {
   }
 
   /**
-   * Applies an index update in one transaction: indexes `writes` ({ id, body } of new chunks; a
-   * chunk already active with the same text is left as it is), deactivates the `obsolete` chunk
+   * Applies an index update in one transaction: indexes `writes` ({ id, body, lang } of new
+   * chunks, `lang` the stem.mjs language of their normalized keys, if any; a chunk already active
+   * with the same text and keys is left as it is), deactivates the `obsolete` chunk
    * names, stores and removes record files and writes the manifest. Fails, changing nothing,
    * unless exactly `expected` chunks end up active.
    *
@@ -292,12 +316,12 @@ class Index {
   update({ writes = [], obsolete = [], expected, manifest, records }) {
     const select = this.sql('SELECT id, hash, active FROM chunks WHERE name = ?');
     return transaction(this.db, () => {
-      for (const { id: name, body } of writes) {
+      for (const { id: name, body, lang } of writes) {
         // QMD indexed the text as read back from a UTF-8 chunk file: lone surrogates become U+FFFD.
         const content = Buffer.from(body).toString('utf8');
         const digest = hash(content);
         const row = select.get(name);
-        if (row?.active === 1 && row.hash === digest) continue;
+        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); continue; }
         let id = row?.id;
         if (row) {
           this.sql('UPDATE chunks SET hash = ?, body = ?, active = 1 WHERE id = ?').run(digest, pack(content), id);
@@ -307,12 +331,14 @@ class Index {
         }
         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
           .run(id, normalizeCjkForFTS(`docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(content));
+        this.#normalize(id, content, digest, lang);
       }
       for (const name of obsolete) {
         const row = select.get(name);
         if (row?.active !== 1) continue;
         this.sql('UPDATE chunks SET active = 0 WHERE id = ?').run(row.id);
         this.sql('DELETE FROM chunks_fts WHERE rowid = ?').run(row.id);
+        this.#normalize(row.id);
       }
       if (expected !== undefined) {
         const active = this.sql('SELECT COUNT(*) AS n FROM chunks WHERE active = 1').get().n;
@@ -361,22 +387,98 @@ class Index {
 
   /**
    * Names of the active chunks holding a query term as the lexical search matches it (a prefix of
-   * a stemmed, case- and diacritic-folded word; CJK as a character phrase), for the document
-   * frequencies of absence signals. Empty for a term the tokenizer drops.
+   * a stemmed, case- and diacritic-folded word; CJK as a character phrase) or, for a single word,
+   * as the normalized search matches it (any inflected form), for the document frequencies of
+   * absence signals. Empty for a term the tokenizer drops.
    */
   termChunks(term) {
     const match = termMatch(term);
-    if (!match) return [];
-    return this.sql(`WITH matches AS MATERIALIZED (SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?)
-      SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1`).all(match).map(row => row.id);
+    const lexical = match ? this.sql(`WITH matches AS MATERIALIZED (SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ?)
+      SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1`).all(match).map(row => row.id) : [];
+    // A word that occurs only inflected is not absent: the normalized search finds it.
+    const normalized = this.#normalizedTermChunks(term);
+    return normalized.length ? [...new Set([...lexical, ...normalized])] : lexical;
   }
 
   /** Tells whether an active chunk holds a query term as the lexical search matches it (see termChunks). */
   chunkHasTerm(name, term) {
     const match = termMatch(term);
-    if (!match) return false;
-    return !!this.sql(`SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ?
-      AND rowid = (SELECT id FROM chunks WHERE name = ? AND active = 1)`).get(match, name);
+    if (match && this.sql(`SELECT 1 FROM chunks_fts WHERE chunks_fts MATCH ?
+      AND rowid = (SELECT id FROM chunks WHERE name = ? AND active = 1)`).get(match, name)) return true;
+    const words = term.match(WORD) ?? [];
+    if (words.length !== 1 || !this.#normalized) return false;
+    const row = this.sql(`SELECT n.lang AS lang FROM chunk_norm n JOIN chunks c ON c.id = n.id WHERE c.name = ? AND c.active = 1`).get(name);
+    const key = row?.lang && keyFunction(row.lang);
+    return !!key && !!this.sql('SELECT 1 FROM chunks_norm WHERE chunks_norm MATCH ? AND rowid = (SELECT id FROM chunks WHERE name = ?)').get(`"${key(words[0])}"*`, name);
+  }
+
+  /**
+   * Writes the normalized keys of a chunk in `lang` unless they are current, or removes them
+   * (no `content`, or no key language). Runs inside update's transaction.
+   */
+  #normalize(id, content, digest, lang) {
+    if (!this.#normalized) return;
+    const key = content !== undefined && keyFunction(lang) ? lang : '';
+    const tag = `${digest ?? ''}.${NORM_VERSION}`;
+    const stored = this.sql('SELECT lang, hash FROM chunk_norm WHERE id = ?').get(id);
+    if (content !== undefined && stored?.lang === key && stored.hash === tag) return;
+    if (stored?.lang) this.sql('DELETE FROM chunks_norm WHERE rowid = ?').run(id);
+    if (content === undefined) { if (stored) this.sql('DELETE FROM chunk_norm WHERE id = ?').run(id); return; }
+    if (key) this.sql('INSERT INTO chunks_norm (rowid, body) VALUES (?, ?)').run(id, normalizeText(content, key));
+    this.sql('INSERT OR REPLACE INTO chunk_norm (id, lang, hash) VALUES (?, ?, ?)').run(id, key, tag);
+  }
+
+  /**
+   * Languages of active chunks with normalized keys that hold at least `minShare` of the active
+   * chunks: a few misdetected chunks in an English folder must not turn on inflected search there.
+   * Empty when the folder has none (e.g. English only).
+   */
+  normLanguages(minShare = NORM_MIN_SHARE) {
+    if (!this.#normalized) return [];
+    const rows = this.sql(`SELECT n.lang AS lang, COUNT(*) AS n FROM chunk_norm n JOIN chunks c ON c.id = n.id
+      WHERE c.active = 1 GROUP BY n.lang ORDER BY n.lang`).all();
+    const total = rows.reduce((sum, row) => sum + row.n, 0);
+    return rows.filter(row => row.lang && row.n >= total * minShare).map(row => row.lang);
+  }
+
+  /** Runs a MATCH per key language on the normalized index and merges the hits by BM25 score. */
+  #normalizedMatches(build, limit, minShare = NORM_MIN_SHARE) {
+    const rows = [];
+    for (const lang of this.normLanguages(minShare)) {
+      const match = build(keyFunction(lang));
+      if (!match) continue;
+      rows.push(...this.sql(`WITH matches AS MATERIALIZED (
+          SELECT rowid, bm25(chunks_norm) AS score FROM chunks_norm WHERE chunks_norm MATCH ?)
+        SELECT c.name AS id, m.score AS score FROM matches m JOIN chunk_norm n ON n.id = m.rowid AND n.lang = ?
+        JOIN chunks c ON c.id = m.rowid WHERE c.active = 1 ORDER BY m.score, c.name LIMIT ?`).all(match, lang, limit));
+    }
+    const seen = new Set();
+    return rows.sort((a, b) => a.score - b.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .filter(row => !seen.has(row.id) && seen.add(row.id)).slice(0, limit).map(row => ({ id: row.id }));
+  }
+
+  /**
+   * Ranks active chunks by BM25 on their normalized keys for a query in the lexical syntax, every
+   * word reduced to its key in each language of the folder (see buildNormalizedQuery), so that
+   * `tarjous kauppa` finds "tarjouksen kaupan". Empty without normalized chunks.
+   * @returns {{ id: string }[]}
+   */
+  normalized(query, limit) { return this.#normalizedMatches(key => buildNormalizedQuery(query, key), limit); }
+
+  /** Like anyTerm on the normalized keys: chunks holding any of the terms in some inflected form. */
+  normalizedAnyTerm(terms, limit) {
+    return this.#normalizedMatches(key => {
+      const keys = [...new Set(terms.flatMap(term => term.match(WORD) ?? []).map(key))];
+      return keys.length ? keys.map(item => `"${item}"*`).join(' OR ') : null;
+    }, limit);
+  }
+
+  /** Names of active chunks holding a single query word in some inflected form (normalized keys). */
+  #normalizedTermChunks(term) {
+    const words = term.match(WORD) ?? [];
+    if (words.length !== 1) return [];
+    // Every language counts here, however rare: absence is claimed only when no form is found.
+    return this.#normalizedMatches(key => `"${key(words[0])}"*`, 1e9, 0).map(row => row.id);
   }
 
   recordHashes() { return new Set(this.sql('SELECT hash FROM records').all().map(row => row.hash)); }
@@ -527,6 +629,37 @@ export function termMatch(term) {
  */
 export function buildFTS5Query(query) {
   const positive = [], negative = [];
+  for (const { negated, quoted, text } of parseQuery(query)) {
+    let term;
+    if (quoted) {
+      const sanitized = text && sanitizePhrase(text);
+      if (sanitized) term = `"${sanitized}"`;
+    } else if (CJK_CHAR.test(text)) {
+      const sanitized = sanitizePhrase(text);
+      if (sanitized) term = `"${sanitized}"`;
+    } else {
+      const parts = splitCompoundTerm(text);
+      // A term with no separator keeps its prefix match, so a word still finds longer words starting with it.
+      if (parts.length) term = parts.length > 1 ? `"${parts.join(' ')}"` : `"${parts[0]}"*`;
+    }
+    if (term) (negated ? negative : positive).push(term);
+  }
+  return joinTerms(positive, negative);
+}
+
+/** Positives ANDed, then each negative as NOT; null without a positive term, since FTS5 NOT needs a left side. */
+function joinTerms(positive, negative) {
+  if (!positive.length) return null;
+  return negative.reduce((result, term) => `${result} NOT ${term}`, positive.join(' AND '));
+}
+
+/**
+ * Splits a lexical query into its items as QMD 2.9.0 read them: quoted phrases (trimmed) and
+ * whitespace-separated words, each with a leading `-` marking exclusion.
+ * @example parseQuery('a -"b c"') // [{ negated: false, quoted: false, text: 'a' }, { negated: true, quoted: true, text: 'b c' }]
+ */
+function parseQuery(query) {
+  const items = [];
   const s = query.trim();
   let i = 0;
   while (i < s.length) {
@@ -534,31 +667,35 @@ export function buildFTS5Query(query) {
     if (i >= s.length) break;
     const negated = s[i] === '-';
     if (negated) i++;
-    let term;
     if (s[i] === '"') {
       const start = ++i;
       while (i < s.length && s[i] !== '"') i++;
-      const phrase = s.slice(start, i).trim();
+      items.push({ negated, quoted: true, text: s.slice(start, i).trim() });
       i++;
-      const sanitized = phrase && sanitizePhrase(phrase);
-      if (sanitized) term = `"${sanitized}"`;
     } else {
       const start = i;
       while (i < s.length && !/[\s"]/.test(s[i])) i++;
-      const word = s.slice(start, i);
-      if (CJK_CHAR.test(word)) {
-        const sanitized = sanitizePhrase(word);
-        if (sanitized) term = `"${sanitized}"`;
-      } else {
-        const parts = splitCompoundTerm(word);
-        // A term with no separator keeps its prefix match, so a word still finds longer words starting with it.
-        if (parts.length) term = parts.length > 1 ? `"${parts.join(' ')}"` : `"${parts[0]}"*`;
-      }
+      items.push({ negated, quoted: false, text: s.slice(start, i) });
     }
-    if (term) (negated ? negative : positive).push(term);
   }
-  if (!positive.length) return null;
-  return negative.reduce((result, term) => `${result} NOT ${term}`, positive.join(' AND '));
+  return items;
+}
+
+/**
+ * Translates a lexical query to FTS5 on the normalized index: every word becomes its key from
+ * `key` (see stem.mjs), a single word a prefix term and several words (quoted or joined by a
+ * separator) a phrase, `-` excluding as in buildFTS5Query. CJK text has no key and is left out.
+ * @example buildNormalizedQuery('kaupan -"uudet tarjoukset"', keyFunction('fi')) // '"kaup"* NOT "uut tarjous"'
+ */
+export function buildNormalizedQuery(query, key) {
+  const positive = [], negative = [];
+  for (const { negated, quoted, text } of parseQuery(query)) {
+    if (CJK_CHAR.test(text)) continue;
+    const keys = (text.normalize('NFC').match(WORD) ?? []).map(key);
+    if (!keys.length) continue;
+    (negated ? negative : positive).push(quoted || keys.length > 1 ? `"${keys.join(' ')}"` : `"${keys[0]}"*`);
+  }
+  return joinTerms(positive, negative);
 }
 
 /**
