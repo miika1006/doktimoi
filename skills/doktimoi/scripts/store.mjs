@@ -74,7 +74,7 @@ function enableWal(db) {
 
 /**
  * Tells what an index file holds: `doktimoi` (this module's format), `empty` (a new or blank
- * file), or `legacy` (QMD's index of Doktimoi 0.15 and earlier, or anything else), with
+ * file), or `legacy` (QMD's index of Doktimoi 0.15.15 and earlier, or anything else), with
  * `semantic` when that legacy index had semantic search turned on.
  */
 export function indexFormat(db) {
@@ -135,7 +135,7 @@ export function openIndex(file, { create = true, readOnly = false } = {}) {
   } catch (error) { if (db.isOpen) db.close(); throw error; }
 }
 
-// What doktimoi 0.15 and earlier kept beside QMD's database: text copies of chunks and records, OCR results, the manifest.
+// What doktimoi 0.15.15 and earlier kept beside QMD's database: text copies of chunks and records, OCR results, the manifest.
 const LEGACY_ENTRIES = ['chunks', 'records', 'ocr', 'manifest.json', 'dirty'];
 const exists = file => fs.lstat(file).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; });
 
@@ -146,7 +146,7 @@ export async function hasLegacyFiles(cache) {
 }
 
 /**
- * Opens a folder's index for writing, first replacing an index of doktimoi 0.15 and earlier
+ * Opens a folder's index for writing, first replacing an index of doktimoi 0.15.15 and earlier
  * (QMD's database beside chunk, record and OCR files). Its OCR results move into the new
  * database and semantic search stays on if it was; the next sync rebuilds everything else from
  * the sources, and embeddings are created again. Call it holding the index lock.

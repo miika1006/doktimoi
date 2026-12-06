@@ -4,7 +4,7 @@
  * an embedded query. It is a separate package because its runtime is large: install it with
  * `npm ci --prefix <this folder>` only after the user agrees to semantic search.
  *
- * The pipeline reproduces QMD 2.9.0, which embedded the folders of Doktimoi 0.15 and earlier:
+ * The pipeline reproduces QMD 2.9.0, which embedded the folders of Doktimoi 0.15.15 and earlier:
  * the same default model and model cache, prompt formats, fingerprint, token chunking
  * (900 tokens, 135 overlapping), context truncation, and nearest chunk per document.
  */
@@ -161,12 +161,12 @@ export function cosineDistance(a, b) {
  * Failed pieces are retried up to three times; a text left with only some of its pieces
  * loses them, so it counts as pending until a later run completes it.
  * @param {{ maxDurationMs?: number }} [options] 0 for no limit; the default stops after 30 minutes
- * @returns {Promise<{ docsProcessed: number, chunksEmbedded: number, errors: number, durationMs: number }>}
+ * @returns {Promise<{ docsProcessed: number, chunksEmbedded: number, errors: number, durationMs: number, nothingToDo: boolean }>}
  */
 async function embedPending(index, backend, model, print, { maxDurationMs = DEFAULT_MAX_DURATION_MS } = {}) {
   const started = Date.now();
   const docs = index.pendingDocuments(model, print);
-  if (!docs.length) return { docsProcessed: 0, chunksEmbedded: 0, errors: 0, durationMs: 0 };
+  if (!docs.length) return { docsProcessed: 0, chunksEmbedded: 0, errors: 0, durationMs: 0, nothingToDo: true };
   const expired = () => maxDurationMs > 0 && Date.now() - started > maxDurationMs;
   const failed = new Map();
   let embedded = 0, sinceRetry = 0;
@@ -229,7 +229,7 @@ async function embedPending(index, backend, model, print, { maxDurationMs = DEFA
     await retry(true);
     for (const [hash, total] of expected) embedded = Math.max(0, embedded - index.removeIncompleteVectors(hash, model, total));
   }
-  return { docsProcessed: docs.length, chunksEmbedded: embedded, errors: failed.size, durationMs: Date.now() - started };
+  return { docsProcessed: docs.length, chunksEmbedded: embedded, errors: failed.size, durationMs: Date.now() - started, nothingToDo: false };
 }
 
 // Markdown break points by quality: headings first, then code fences, rules, paragraphs, list items, lines.

@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, safePath } from '../skills/doktimoi/scripts/sources.mjs';
+import { hash } from '../skills/doktimoi/scripts/extraction.mjs';
+import { openDatabase, openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
 const XLSX = require('xlsx');
@@ -65,10 +67,12 @@ test('an older converter cache is regenerated without changing its sources', asy
   await fs.writeFile(path.join(root, 'policy.md'), '# Policy\n\nPreserve the original rule.');
   let project = await openProject(root);
   try { await project.sync(); } finally { await project.close(); }
-  const file = path.join(root, '.doktimoi/manifest.json');
-  const manifest = JSON.parse(await fs.readFile(file, 'utf8'));
-  delete manifest.converter;
-  await fs.writeFile(file, JSON.stringify(manifest));
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try {
+    const manifest = JSON.parse(index.manifest());
+    delete manifest.converter;
+    index.update({ manifest: JSON.stringify(manifest) });
+  } finally { index.close(); }
   project = await openProject(root);
   try { assert.equal((await project.sync()).changed, 1); } finally { await project.close(); }
 });
@@ -192,7 +196,8 @@ test('cached text tampering is detected before returning evidence', async t => {
   await fs.writeFile(path.join(root, 'notes.md'), '# Access\n\nNever log DB_PASSWORD.');
   const first = await project.search(['DB_PASSWORD']);
   const id = first.payload.results[0].id;
-  await fs.writeFile(path.join(root, '.doktimoi/chunks', `${id}.md`), '# Changed\n\nAlways log DB_PASSWORD.');
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try { index.update({ writes: [{ id, body: '# Changed\n\nAlways log DB_PASSWORD.' }] }); } finally { index.close(); }
   await assert.rejects(project.search(['DB_PASSWORD']), /modified/);
 });
 
@@ -378,27 +383,50 @@ test('empty search output retains incomplete-extraction warnings', () => {
   assert.match(render({ results: [], more: true, note: 'OCR is disabled.' }), /OCR is disabled/);
 });
 
-test('an incomplete database rebuild fails and retries after unreadable chunks recover', {
-  skip: process.platform === 'win32' && 'Windows chmod does not remove read access',
-}, async t => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-skipped-'));
-  await fs.writeFile(path.join(root, 'policy.md'), '# Policy\n\nZEBRASKIPPED requires approval.');
-  let project = await openProject(root);
-  let chunk;
+test('an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on', async t => {
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-legacy-')));
+  const cache = path.join(root, '.doktimoi');
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const image = await fs.readFile(new URL('../examples/formats/approval.png', import.meta.url));
+  await fs.writeFile(path.join(root, 'approval.png'), image);
+  await fs.writeFile(path.join(root, 'guide.md'), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
+  for (const dir of ['chunks', 'records', 'ocr', 'visuals']) await fs.mkdir(path.join(cache, dir), { recursive: true });
+  // What doktimoi 0.15.15 left: QMD's database with semantic search on, text copies, records, OCR results, the manifest.
+  const legacy = openDatabase(path.join(cache, 'index.sqlite'));
+  legacy.exec('CREATE TABLE documents (id INTEGER PRIMARY KEY, path TEXT); CREATE TABLE vectors_by_collection (id TEXT)');
+  legacy.close();
+  // The OCR cache is keyed by the hash of the image as re-encoded to PNG for the visuals folder.
+  const { createCanvas, loadImage } = require('@napi-rs/canvas');
+  const decoded = await loadImage(image);
+  const canvas = createCanvas(decoded.width, decoded.height);
+  canvas.getContext('2d').drawImage(decoded, 0, 0);
+  const key = `${hash(canvas.toBuffer('image/png'))}-eng`;
+  const cached = JSON.stringify({ version: 3, regions: [], text: 'CACHED_OCR_MARKER approval limit', confidence: 91 });
+  await fs.writeFile(path.join(cache, 'ocr', `${key}.json`), cached);
+  await fs.writeFile(path.join(cache, 'chunks', `${'a'.repeat(32)}.md`), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
+  await fs.writeFile(path.join(cache, 'records', `${'b'.repeat(64)}.json`), '{}');
+  await fs.writeFile(path.join(cache, 'manifest.json'), JSON.stringify({ version: 2, converter: '{"version":25}', files: {} }));
+  await fs.writeFile(path.join(cache, 'dirty'), 'updating\n');
+  // Without the cached result OCR would be unavailable: no language data is reachable here.
+  const env = { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_LANG_PATH: path.join(root, 'no-data'), DOKTIMOI_OCR_CACHE: path.join(root, 'no-cache') };
+  const saved = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
+  Object.assign(process.env, env);
+  t.after(() => { for (const [name, value] of Object.entries(saved)) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
+  const project = await openProject(root);
   try {
-    const result = await project.search(['ZEBRASKIPPED']);
-    chunk = path.join(root, '.doktimoi/chunks', result.payload.results[0].id + '.md');
+    assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
+    const update = await project.sync();
+    assert.deepEqual([update.index, update.ocrCalls, update.ocrCacheHits], ['full', 0, 1]);
+    assert.equal((await project.search(['CACHED_OCR_MARKER'])).payload.results[0].source, 'approval.png');
+    assert.equal((await project.search(['LEGACY_GUIDE_MARKER'])).payload.results[0].source, 'guide.md');
   } finally { await project.close(); }
-  t.after(async () => { await fs.chmod(chunk, 0o600); await fs.rm(root, { recursive: true, force: true }); });
-  await fs.chmod(chunk, 0);
-  await fs.unlink(path.join(root, '.doktimoi/index.sqlite'));
-  project = await openProject(root);
-  try { await assert.rejects(project.search(['ZEBRASKIPPED']), /Index update skipped/); }
-  finally { await project.close(); }
-  await fs.chmod(chunk, 0o600);
-  project = await openProject(root);
-  try { assert.match((await project.search(['ZEBRASKIPPED'])).payload.results[0].text, /requires approval/); }
-  finally { await project.close(); }
+  const index = openIndex(path.join(cache, 'index.sqlite'));
+  try {
+    assert.equal(index.semantic(), true);
+    assert.equal(index.unembedded(), index.activeNames().size);
+    assert.equal(index.ocr(key), cached);
+  } finally { index.close(); }
+  assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
 });
 
 test('stemmed excerpts survive long words without reverting to unrelated headings', async t => {
@@ -444,8 +472,8 @@ test('a legacy DOC without LibreOffice is skipped with a warning instead of fail
 test('read accepts a line range inside a chunk and open removes orphaned temp files', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-test-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  await fs.mkdir(path.join(root, '.doktimoi', 'chunks'), { recursive: true });
-  const orphan = path.join(root, '.doktimoi', 'manifest.json.dead.tmp');
+  await fs.mkdir(path.join(root, '.doktimoi'), { recursive: true });
+  const orphan = path.join(root, '.doktimoi', 'server.json.dead.tmp');
   await fs.writeFile(orphan, 'partial');
   await fs.writeFile(path.join(root, 'guide.md'), '# Intro\n\nHello.\n\n# Limits\n\nLIMIT_RULE applies.\n');
   const project = await openProject(root);
@@ -930,8 +958,7 @@ test('search metrics say which mode ran and whether vectors took part', async t 
 });
 
 test('an excerpt adds the line holding a rare query term that the snippet window missed', () => {
-  const Database = require('better-sqlite3');
-  const db = new Database(':memory:');
+  const db = openDatabase(':memory:');
   const lines = Array.from({ length: 80 }, (_, i) => i < 3 ? `The access policy applies to every access request, access review ${i} and access log.` : `Filler line ${i} about routine matters.`);
   lines[60] = 'Role: inventory manager signs the quokka register.';
   const text = lines.join('\n');

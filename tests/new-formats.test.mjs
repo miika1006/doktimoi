@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
 import { UNREADABLE_IMAGE, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openProject, render, tokens, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const model = '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="request" value="Request" vertex="1" parent="1"/><object id="manager" label="&lt;b&gt;Manager&lt;/b&gt;" rule="Not the requester"><mxCell style="html=1" vertex="1" parent="1"/></object><mxCell id="edge" value="requires approval" edge="1" source="request" target="manager" parent="1"/></root></mxGraphModel>';
 
@@ -232,7 +233,8 @@ test('plain documentation and TSV refresh additions, changes, deletions and cach
     const deleted = await project.search(['CHANGED_MARKER']);
     assert.equal(deleted.payload.results.length, 0);
     assert.equal(deleted.metrics.removed, 1);
-    assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/chunks')), []);
+    const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+    try { assert.equal(index.activeNames().size, 0); } finally { index.close(); }
   }
 });
 
