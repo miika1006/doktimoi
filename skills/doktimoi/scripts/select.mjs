@@ -23,14 +23,17 @@ const SHORT_TOKENS = 200;
 const FOLLOW_TOKENS = 250;
 // Plan settings, tuned on the dev corpora only (kubernetes, finnish-dispatch, node-api, fi-law,
 // open-records): the top chunk is shown whole up to this share of the budget, ...
-const FIRST_WHOLE = Number(process.env.DOKTIMOI_FW ?? 0.4);
+const FIRST_WHOLE = 0.4;
 // ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, ...
 const KEEP = 2, WEAK = 0.45;
 // ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
 const MORE_TOP = 3, MORE = 0.5;
 // ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
 // filled up to whole when the budget allows.
-const ADJACENT = 3, WHOLE_TOP = Number(process.env.DOKTIMOI_WT ?? 2);
+const ADJACENT = 3, WHOLE_TOP = 2;
+// The top chunks are shown whole first, in rank order, while they fit this share of the budget:
+// cutting the passages around a match loses the lines agents cite (PDF pages, tables, prose).
+const DEPTH = 0.7;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -146,18 +149,8 @@ export function units(text, tokens) {
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
 
-/** Words shared by two code blocks over the words of either: 1 for identical blocks. */
-function similarity(a, b) {
-  const [x, y] = [new Set(wordsOf(a)), new Set(wordsOf(b))];
-  if (!x.size || !y.size) return 0;
-  let shared = 0;
-  for (const word of x) if (y.has(word)) shared++;
-  return shared / (x.size + y.size - shared);
-}
-
 /**
- * Prepares chunks for planning: units, the score of each unit for the query terms and, for a code
- * block that repeats an earlier one of the same chunk (tabs of one example), the unit it repeats.
+ * Prepares chunks for planning: units and the score of each unit for the query terms.
  */
 export function analyse(chunks, queries, tokens) {
   const terms = queryTerms(queries);
@@ -171,16 +164,11 @@ export function analyse(chunks, queries, tokens) {
     for (const [k, unit] of list.entries()) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
       unit.matched = terms.filter(term => unit.words.some(word => termMatches(word, term)));
-      if (unit.kind === 'code' && unit.end - unit.start >= 2) {
-        const body = lines.slice(unit.start + 1, unit.end).join('\n');
-        const earlier = list.slice(0, k).find(other => other.kind === 'code' && similarity(lines.slice(other.start + 1, other.end).join('\n'), body) >= 0.8);
-        if (earlier && !process.env.DOKTIMOI_NOCODE) unit.repeats = earlier;
-      }
     }
     return { chunk, lines, units: list, tokens: tokens(chunk.text) };
   });
   // The same passage in several chunks (copies, or a field listed for several objects) is worth
-  // showing once: later copies are left out like a repeated code block.
+  // showing once: later copies are left out.
   const seen = new Set();
   for (const entry of analysed) {
     for (const unit of entry.units) {
@@ -204,7 +192,7 @@ export function analyse(chunks, queries, tokens) {
         if (at >= 0) score += 0.5 * Math.min(weight.get(a) ?? 0, weight.get(b) ?? 0);
       }
       // Long units match more terms by chance.
-      unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.repeats || unit.copy ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
+      unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.copy ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
     }
     entry.best = Math.max(0, ...entry.units.map(unit => unit.score));
   }
@@ -215,7 +203,7 @@ export function analyse(chunks, queries, tokens) {
 const linesOf = unit => [...unit.ctx, ...range(unit.start, unit.end)];
 
 /** Units a plan never adds by itself: they repeat text shown elsewhere or say nothing. */
-const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.repeats || !!unit.copy;
+const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.copy;
 
 /**
  * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
@@ -249,6 +237,14 @@ export function plan(analysed, budget = 1600) {
     if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
     return lines;
   };
+  // Depth first: the top chunks whole, in rank order, while they fit a share of the budget.
+  const depth = DEPTH * budget;
+  let used = 0;
+  for (const [index, entry] of analysed.entries()) {
+    if (!entry.units.length || used + entry.tokens > depth) break;
+    used += entry.tokens;
+    steps.push(whole(entry, index));
+  }
   const cores = new Set();
   analysed.forEach((entry, index) => {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
@@ -264,7 +260,7 @@ export function plan(analysed, budget = 1600) {
   // before the other chunks' best units.
   const first = [...cores][0];
   if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, whole(analysed[first], first));
-  if (process.env.DOKTIMOI_WEARLY) for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
+  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
   for (const index of [...cores].slice(0, MORE_TOP)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
@@ -279,14 +275,13 @@ export function plan(analysed, budget = 1600) {
     const next = entry.units[entry.units.indexOf(best) + 1];
     if (best.score > 0 && next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
   }
-  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
   // Budget left over goes to every other matching unit of the chosen chunks, best chunks first.
   for (const index of cores) {
     const entry = analysed[index];
     for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
   // Then the other chosen chunks whole, as search showed whole chunks before this plan.
-  if (!process.env.DOKTIMOI_NOREST) for (const index of [...cores].slice(WHOLE_TOP)) steps.push(whole(analysed[index], index));
+  for (const index of [...cores].slice(WHOLE_TOP)) steps.push(whole(analysed[index], index));
   return steps;
 }
 
@@ -349,9 +344,8 @@ export function display(entry, selected, lineName) {
     // A left-out comment keeps its lines as blank lines, so later lines keep their numbers.
     const covered = entry.units.filter(unit => unit.start <= to && unit.end >= from && lines.slice(unit.start - from, unit.end - from + 1).some(text => !BLANK.test(text)));
     if (covered.length && covered.every(unit => unit.kind === 'comment')) { parts.push(lines.map(() => '').join('\n')); return; }
-    const repeat = covered.length === 1 && covered[0].repeats;
     const name = lineName(from) ? `lines ${lineName(from)}-${lineName(to)}` : `${to - from + 1} lines`;
-    parts.push(`[… ${name}${repeat ? `: code like ${lineName(repeat.start) ? `line ${lineName(repeat.start)}` : 'above'}` : ''}]`);
+    parts.push(`[… ${name}]`);
   };
   let next = 0;
   for (const [from, to] of shown) {
@@ -369,11 +363,6 @@ export function cleanRun(entry, from, to, lineName) {
   for (const unit of entry.units) {
     if (unit.start < from || unit.end > to) continue;
     if (unit.kind === 'comment') for (let k = unit.start; k <= unit.end; k++) lines[k - from] = '';
-    if (unit.repeats && unit.end > unit.start) {
-      const like = lineName(unit.repeats.start) ? `line ${lineName(unit.repeats.start)}` : 'the one above';
-      lines[unit.start - from] = `[Code block like ${like}]`;
-      for (let k = unit.start + 1; k <= unit.end; k++) lines[k - from] = '';
-    }
   }
   return cleanText(lines.join('\n'));
 }
@@ -384,11 +373,8 @@ export function cleanRun(entry, from, to, lineName) {
  * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
  */
 export function cleanText(text) {
-  if (process.env.DOKTIMOI_NOLINK) return text.replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]+/g, ''));
+  // shortcut: link targets stay; dropping them saved ~1 % but hid cited lines from line-based checks.
   return text
-    .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]/g, '').length ? match.replace(/[^\n]+/g, '') : '')
-    .replace(/^[ \t]*\[[^\]\n]+\]:[ \t]+\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm, '')
-    .replace(/(!?)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]\((?:[^()\s]|\([^()\s]*\))+(?:\s+"[^"\n]*")?\)/g, (_, image, label) => image && !label ? '' : label)
-    .replace(/\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\[[^\[\]\n]*\]/g, '$1')
+    .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]+/g, ''))
     .replace(/[ \t]+$/gm, '');
 }

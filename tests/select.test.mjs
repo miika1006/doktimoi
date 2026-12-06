@@ -39,20 +39,9 @@ test('the plan shows the best row of a long table with its header, and the excep
   assert.match(display(permit[0], applyPlan(plan(permit, 300), small).get(0), name), /The QUOKKA permit lasts a year\.\n\nUnless revoked by the board\./);
 });
 
-test('a code block repeating an earlier one of the chunk is replaced by a pointer that keeps line numbers', () => {
-  const code = ['```js', 'const value = compute(input, options);', 'console.log(value);', '```'];
-  const text = ['Example QUOKKA:', '', ...code, '', ...code.map(line => line.replace('js', 'cjs')), '', 'Done.'].join('\n');
-  const [entry] = analyse([{ text }], ['quokka'], tokens);
-  const all = new Set(text.split('\n').keys());
-  const shown = display(entry, all, index => String(index + 1)).split('\n');
-  assert.equal(shown.length, text.split('\n').length);
-  assert.equal(shown[7], '[Code block like line 3]');
-  assert.equal(shown.at(-1), 'Done.');
-});
-
-test('display cleanup drops link targets, comments and reference definitions but keeps every line', () => {
-  const text = 'See [Pods](/docs/pods/ "title") and [`server.timeout`][] <!-- hidden -->now.\n<!-- a\nb -->\n[ref]: https://example.com\n![](img.png) end';
+test('display cleanup drops HTML comments but keeps links and every line', () => {
+  const text = 'See [Pods](/docs/pods/) <!-- hidden -->now.\n<!-- a\nb -->\nend';
   const clean = cleanText(text);
-  assert.equal(clean, 'See Pods and `server.timeout` now.\n\n\n\n end');
+  assert.equal(clean, 'See [Pods](/docs/pods/) now.\n\n\nend');
   assert.equal(clean.split('\n').length, text.split('\n').length);
 });
