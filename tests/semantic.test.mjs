@@ -122,6 +122,7 @@ test('auto-mode meaning matches are labelled as possibly lacking the fact, besid
   assert.match(render(mixed.payload), /Results 2, 3 match only by meaning and may lack the fact\. In no source as typed: kitty\. Rare: purr \(1 source\)\.\]$/);
   // With semantic search on, a lexical miss suggests auto, not hybrid.
   assert.equal(render((await project.search(['zebra'])).payload), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language, or --mode auto. In no source as typed: zebra.]");
+  assert.match(render((await project.search(['kitty purr'], { limit: 1 })).payload), /these match some terms\. Use fewer or rarer terms, or one --query per phrasing, or --mode auto\. /);
   assert.equal(render((await project.search(['kitty'], { mode: 'hybrid', limit: 1 })).payload).split('\n').at(-1), '[In no source as typed: kitty.]');
 });
 
