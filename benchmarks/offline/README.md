@@ -163,6 +163,48 @@ pdf-office stayed blind.
 - **Index:** fi-law 6.0 → 7.4 MB, build 1.6 → 2.4–2.8 s; finnish-dispatch 10.7 → 13.0 MB,
   build 4.7 → 5.1–5.6 s; kubernetes about the same (12.8 → 12.5 MB). Single builds, noisy.
 
+## Fewer inflected-only hits (plan T7b)
+
+[`t7b.json`](t7b.json) is the same measurement after T3+T8 (shared result selection), with
+converter version 31, against [`t3.json`](t3.json). Key (stem) matches are now an expansion of
+the as-typed search, not candidates of equal standing:
+
+- Beside a phrasing that matches every term as typed, a passage that only one key list found is
+  dropped; one that another list also found stays and ranks higher (mn-16).
+- In the partial-term fallback, such a passage stays when the IDF weight of the query terms it
+  holds is at least that of the best as-typed hit. As-typed partial hits can hold only common
+  words (fd-04: *on*), and then the inflected ones point to the answer (`liitteet/S-10.xlsx`).
+
+| Corpus | Path | Covered | Phrases | Tokens |
+| --- | --- | ---: | ---: | ---: |
+| finnish-dispatch | search, legacy batch | 5 of 8 | 5 | 7,158 → 6,672 |
+| | v1 batch | 5 of 8 | 5 | 7,243 → 6,705 |
+| fi-law | search, legacy batch | 17 of 26 | 22 | 25,622 → 23,756 |
+| | v1 batch | 17 of 26 | 22 | 26,834 → 24,953 |
+| mixed-notes | search, legacy batch | 18 of 24 | 27 | 16,615 → 16,215 |
+| | v1 batch | 18 of 24 | 27 | 17,265 → 16,895 |
+
+- **Nothing else changes:** every question keeps its visible phrases, absence claims and weak
+  signals; false absence claims stay 0. Kubernetes, node-api, go-docs, open-records and
+  pdf-office (no key languages) and the replays are identical. go-docs, open-records and
+  pdf-office were run only as the final gate.
+- **Where the tokens go:** fl-17 1,489 → 155, fl-03 1,089 → 689, fl-07 1,233 → 1,101, mn-17
+  1,068 → 658, fd-01 812 → 326 (search; v1 alike). These are the passages a second phrasing
+  found only inflected while the first matched as typed, and the inflected *erä* hits beside
+  the rare as-typed *Harmaahaikara*.
+- **Measured and not kept:**
+  - Partial-term fallback hits as excerpts around their matching lines (key-aware): fi-law
+    search −4,550 tokens against T7 with equal coverage, but the replay of recorded Kubernetes
+    runs showed fewer cited lines (batch task 70 → 63 fully visible ranges, heldout 71 → 66).
+  - Dropping every unconfirmed key-only hit, also in the fallback: 486 tokens fewer on
+    finnish-dispatch, but fd-04 no longer shows `S-10.xlsx`. Weighing by the number of query
+    terms held instead of their IDF did not separate fd-04 from fd-01.
+  - Snowball stemmers (from `0e20231`) with the new fusion, on T7: fi-law search 22 → 21
+    phrases, v1 15 → 13 of 26 (fl-12, fl-15).
+  - Before the T3 merge, printing the best-matching lines of a long ledger paragraph that v1 cut
+    from the top covered fd-01 and fd-05 on v1; T3's `select.mjs` already splits long units into
+    lines, so it was dropped.
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and
