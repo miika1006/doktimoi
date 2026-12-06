@@ -918,10 +918,14 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const inflected = index.normLanguages().length > 0;
       // Fusing normalized hits into queries that do match was measured and not kept: on Finnish
       // law it traded one covered question for another at more tokens.
+      const typed = lists.some(list => list.length);
       if (inflected) for (const [i, query] of queries.entries()) {
         if (!lists[i].length) lists[i] = await ranked(count => index.normalized(query, count));
       }
       const matched = lists.some(list => list.length);
+      // Key matches of some phrasings add to the partial-term fallback, never replace it: one
+      // inflected match must not hide the passage that holds most terms of the other phrasings.
+      const partialToo = !typed && lists.some(list => !list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
       const semantic = (mode === 'hybrid' || (mode === 'auto' && !matched)) && index.semantic();
       if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
@@ -938,16 +942,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       });
       let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
-      else if (!matched) {
+      else if (!matched || partialToo) {
         const terms = fallbackTerms(queries);
         const partial = [terms.length ? await ranked(count => index.anyTerm(terms, count)) : []];
         if (inflected && terms.length) partial.push(await ranked(count => index.normalizedAnyTerm(terms, count)));
         lists.push(...partial);
         const some = partial.some(list => list.length);
-        termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
-        note = some ? OR_FALLBACK : noMatchHint(index.semantic(), termless);
+        if (!matched) {
+          termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
+          note = some ? OR_FALLBACK : noMatchHint(index.semantic(), termless);
+        }
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
-        if (semantic) {
+        if (semantic && !matched) {
           try {
             const keyword = new Set(lists.flat().map(row => row.id));
             lists.push(await vector());
