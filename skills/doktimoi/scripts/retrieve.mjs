@@ -226,7 +226,7 @@ export async function retrieveQuestions(request, options, project) {
       // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
       // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
       const terms = signal?.(ranks.length ? [found[ranks[0] - 1].id] : []);
-      if (terms && (answer.status === 'no_evidence' || answer.status === 'evidence')) answer.reason = terms;
+      if (terms) answer.terms = terms;
       delete answer.selected;
     }
     if (coverage || project.stale) {
