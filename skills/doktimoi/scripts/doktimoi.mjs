@@ -167,12 +167,6 @@ const PARTIAL_TEXT = /OCR|not (?:fully )?(?:indexed|represented|fetched|extracte
 // A term in at most this many sources is reported as rare beside a weak match.
 const RARE_SOURCES = 2;
 const MAX_SIGNAL_TERMS = 12;
-// Pseudo-relevance feedback for a search no passage fully matches: the first FEEDBACK_DOCS partial
-// matches give up to FEEDBACK_TERMS words, picked among the FEEDBACK_CANDIDATES most frequent ones
-// they share, and held by at most FEEDBACK_MAX_SHARE of the folder's chunks.
-const FEEDBACK = process.env.DOKTIMOI_FEEDBACK !== '0';
-const FEEDBACK_DOCS = Number(process.env.DOKTIMOI_FEEDBACK_DOCS ?? 3), FEEDBACK_TERMS = Number(process.env.DOKTIMOI_FEEDBACK_TERMS ?? 5);
-const FEEDBACK_CANDIDATES = 30, FEEDBACK_MAX_SHARE = 0.1;
 const AUTO_FALLBACK = 'No passage has every term of a query; these match some terms or the meaning of the first query.';
 const OR_FALLBACK = 'No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.';
 const SOURCE_CHANGED = 'DOKTIMOI_SOURCE_CHANGED';
@@ -950,7 +944,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (!rows.length && metadata.size) throw new Error('Semantic search returned no candidates; check model/GPU availability');
         return rows;
       });
-      let note, meaningOnly, expanded, termless = false;
+      let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
       else if (!matched || partialToo) {
         const terms = fallbackTerms(queries);
@@ -966,18 +960,6 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
           // Where vectors exist the weak match names auto, so SKILL.md need not teach it to everyone.
           note = some ? (index.semantic() ? OR_FALLBACK.replace(/\.$/, ', or --mode auto.') : OR_FALLBACK) : noMatchHint(index.semantic(), termless);
-        }
-        // No passage has every term and no semantic index helps: words that the best partial
-        // matches share stand in for the missing ones (pseudo-relevance feedback).
-        if (!matched && !semantic && some && FEEDBACK) {
-          const feedback = expansionTerms(partial[0].slice(0, FEEDBACK_DOCS), terms);
-          if (process.env.DOKTIMOI_DEBUG_FEEDBACK) process.stderr.write(`feedback ${JSON.stringify(partial[0].slice(0, FEEDBACK_DOCS).map(r => metadata.get(r.id)?.source))} ${JSON.stringify(feedback)}\n`);
-          if (feedback.length) {
-            const known = new Set(lists.flat().map(row => row.id));
-            const list = await ranked(count => index.anyTerm([...terms, ...feedback], count));
-            lists.push(list);
-            expanded = { terms: feedback, list, only: new Set(list.map(row => row.id).filter(id => !known.has(id))) };
-          }
         }
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
         if (semantic && !matched) {
@@ -1012,7 +994,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const idf = new Map(words.map(term => [term, Math.log((metadata.size + 1) / (index.termChunks(term).length + 1))]));
           const weight = id => words.reduce((sum, term) => sum + (index.chunkHasTerm(id, term) ? idf.get(term) : 0), 0);
           let best = 0;
-          for (const list of lists) if (!keyed.has(list) && list !== expanded?.list) for (const row of list) best = Math.max(best, weight(row.id));
+          for (const list of lists) if (!keyed.has(list)) for (const row of list) best = Math.max(best, weight(row.id));
           weak = id => weight(id) < best;
         }
         for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1 && weak(row.id)) keyOnly.add(row.id);
@@ -1025,37 +1007,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
       // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
       const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
-      return { found, note, signal, termless, meaningOnly, expanded, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
-    }
-
-    /**
-     * Expansion terms from the feedback chunks (RM3-style): words weighted by their share of each
-     * chunk's words and the chunk's rank, kept only when at least two feedback chunks hold them
-     * and at most a tenth of the folder does, then ordered by that weight times their IDF. Query
-     * words and their forms are left out. Deterministic: ties go to the word in code point order.
-     */
-    function expansionTerms(rows, terms) {
-      if (rows.length < 2) return [];
-      const asked = terms.map(term => term.toLowerCase());
-      const own = word => asked.some(term => word === term || (Math.min(word.length, term.length) >= 4 && (word.startsWith(term.slice(0, -2)) || term.startsWith(word.slice(0, -2)))));
-      const weight = new Map(), holders = new Map();
-      rows.forEach((row, rank) => {
-        const body = index.body(row.id) ?? '';
-        const words = (body.toLowerCase().match(/[\p{L}][\p{L}\p{N}]{2,}/gu) ?? []);
-        const counts = new Map();
-        for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
-        for (const [word, count] of counts) {
-          weight.set(word, (weight.get(word) ?? 0) + count / words.length / (rank + 1));
-          holders.set(word, (holders.get(word) ?? 0) + 1);
-        }
-      });
-      const candidates = [...weight].filter(([word]) => holders.get(word) >= 2 && !own(word))
-        .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, FEEDBACK_CANDIDATES);
-      return candidates.map(([word, w]) => {
-        const df = index.termChunks(word).length;
-        return { word, df, score: w * Math.log((metadata.size + 1) / (df + 1)) };
-      }).filter(item => item.df <= FEEDBACK_MAX_SHARE * metadata.size)
-        .sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1)).slice(0, FEEDBACK_TERMS).map(item => item.word);
+      return { found, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
     }
 
     /**
@@ -1130,7 +1082,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
 
     async function find(queries, { mode, brief, limit, budget, wanted, maxBytes, stale, vectorFailure }) {
-      const { found, note, signal, termless, meaningOnly, expanded, vector } = await rankCandidates(queries, mode, wanted, vectorFailure, stale);
+      const { found, note, signal, termless, meaningOnly, vector } = await rankCandidates(queries, mode, wanted, vectorFailure, stale);
       const items = [];
       let skipped = 0;
       const query = queries.join(' ');
@@ -1159,11 +1111,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const related = meaningOnly && payload.results.flatMap((item, i) => idsOf(item).every(id => meaningOnly.has(id)) ? [i + 1] : []);
       const relatedNote = related?.length && (related.length === payload.results.length ? 'All results match only by meaning and may lack the fact.'
         : `${related.length === 1 ? 'Result' : 'Results'} ${related.join(', ')} ${related.length === 1 ? 'matches' : 'match'} only by meaning and may lack the fact.`);
-      // Feedback hits hold words of the top passages, not of the query: say so, as for meaning.
-      const fed = expanded && payload.results.flatMap((item, i) => idsOf(item).every(id => expanded.only.has(id)) ? [i + 1] : []);
-      const fedNote = fed?.length && `${fed.length === payload.results.length ? 'All results match' : `${fed.length === 1 ? 'Result' : 'Results'} ${fed.join(', ')} ${fed.length === 1 ? 'matches' : 'match'}`} only words of the top passages (${expanded.terms.join(', ')}), not the query, and may lack the fact.`;
       if (termless && !payload.results.length) payload.empty = 'No passage matches any query term.';
-      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, fedNote, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       const signalText = signal(payload.results.length ? idsOf(payload.results[0]) : []);
       if (signalText) payload.signal = signalText;
       return payload;
