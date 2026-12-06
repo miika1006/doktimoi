@@ -347,8 +347,9 @@ index, so the converter version stays 32.
 
 **Kept** (`scripts/select.mjs`):
 
-- **Only the first three ranked chunks are shown whole.** Lower chunks still show their best unit
-  and every other matching unit, but not the text around them. Before, the plan showed any chunk
+- **Only the first three ranked chunks are filled up to whole.** Lower chunks still show their best
+  unit and every other matching unit, but not the text around them (a chunk of at most 200 tokens
+  is still shown whole). Before, the plan showed any chunk
   whole in rank order while it fit 70 % of the budget, and filled the rest of the chosen chunks
   up to whole at the end.
 - **Markdown link reference definitions are silent**, as comments are. They hold only link

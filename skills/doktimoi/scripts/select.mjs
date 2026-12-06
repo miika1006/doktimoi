@@ -38,8 +38,8 @@ const ADJACENT = 3, WHOLE_TOP = 2;
 // The top chunks are shown whole first, in rank order, while they fit this share of the budget:
 // cutting the passages around a match loses the lines agents cite (PDF pages, tables, prose).
 const DEPTH = 0.7;
-// Only the first TOP chunks are ever shown whole; lower chunks show their matching units. Whole,
-// they filled the budget with text around the match that no answer used (offline metric, t11).
+// Only the first TOP chunks are filled up to whole; lower chunks show their matching units (short
+// ones stay whole). Whole, they filled the budget with text around the match (offline metric, t11).
 const TOP = 3;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
