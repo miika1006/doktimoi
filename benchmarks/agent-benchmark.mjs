@@ -545,7 +545,7 @@ async function main() {
     model: values.model, reasoningEffort: values.effort,
     arm: values.arm,
     competitor: competitorEvidence,
-    retrieval: values.retrieval, embeddingModel: competitor ? null : values.retrieval === 'hybrid' ? (process.env.QMD_EMBED_MODEL ?? 'QMD default; see embed log') : null,
+    retrieval: values.retrieval, embeddingModel: competitor ? null : values.retrieval === 'hybrid' ? (process.env.QMD_EMBED_MODEL ?? 'semantic package default; see embed log') : null,
     forceCpu: competitor ? null : process.env.QMD_FORCE_CPU ?? null,
     preparedIndex: values.prepared ? path.resolve(values.prepared) : null,
     runnerSha256: createHash('sha256').update(await fs.readFile(fileURLToPath(import.meta.url))).digest('hex'),
