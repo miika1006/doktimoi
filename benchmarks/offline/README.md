@@ -113,7 +113,7 @@ only the signals were added.
   and v1 (baseline 0). **Fact negatives (13):** 4 get a correct term signal (a word of the
   question is in no source), 3 more only a weak-match signal (no passage has every term, or the
   first result lacks a term), 6 nothing: all their words occur somewhere.
-- **Cost:** the signal sentences take 1,890 o200k tokens over all 182 search outputs (1,297 on
+- **Cost:** the signal sentences take 1,890 o200k tokens over all 171 search outputs (1,297 on
   positives, 1.0 % of their 129,892 tokens; 593 on negatives), in 62 outputs. finnish-dispatch
   pays most (450), since its queries are whole questions whose every word is listed.
 - **How claims are judged:** the metric checks every claimed term or phrase against the raw text
