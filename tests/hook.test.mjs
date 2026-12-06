@@ -40,8 +40,8 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     const search = result.additionalContext.match(/same turn[^:]*: (node "[^"]+" search "[^"]+" --query "terms" --next --query "more terms")/)[1];
     assert.ok(allowed(decide(bash(search.replace('"terms"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested search is auto-approved');
     assert.match(result.additionalContext, /2-3 distinctive words the documents contain, in their language/);
-    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (node "[^"]+" files "[^"]+") first/)[1];
-    assert.ok(allowed(decide(bash(files, indexed), pluginRoot)), 'the suggested files command is auto-approved');
+    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first instead of search\./)[1];
+    assert.ok(allowed(decide(bash(search.replace(/ search .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
     // Index text is stored inside index.sqlite, so file tools no longer list chunks; the old warning is gone.
     assert.doesNotMatch(result.additionalContext, /also list the index|fingerprints/);
@@ -122,7 +122,7 @@ test('Claude Code sessions and reminders show the short doktimoi command, others
   }
   const root = await fs.realpath(indexed);
   assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (if doktimoi is not found: node "${script}").`));
-  assert.ok(context().includes(`run doktimoi files "${root}" first`));
+  assert.ok(context().includes(`run files "${root}" first instead of search.`));
   assert.ok(reminder().includes(`: doktimoi search "${root}" --query`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
   assert.ok(allowed(decide(bash(`doktimoi search "${root}" --query "drain node" --next --query "more terms"`, indexed), pluginRoot)), 'the suggested short search is approved');

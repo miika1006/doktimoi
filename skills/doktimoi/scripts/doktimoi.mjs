@@ -1928,7 +1928,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
+  batch ROOT                 Run a v1 request (record questions) from --requests JSON or stdin
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
@@ -1941,9 +1941,9 @@ Commands:
   help                       Show this text (also --help or -h with any command)
 
 Options:
-  --requests JSON  batch: [{"queries":["terms"],"paths":["known/file.md"]},...]; each request
-                   has its own queries, paths, exclude, mode, limit, brief, budget and strictPaths
-                   Or {"v":1,"questions":[{"ask":"question"}]} for scoped prose, refs or records
+  --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
+                   comparisons, joins and dated rules (files prints the template under field
+                   labels); legacy [{"queries":["terms"]},...] arrays still work
   --strict         build: fail on incomplete source coverage
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled

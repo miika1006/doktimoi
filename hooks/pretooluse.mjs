@@ -21,7 +21,7 @@ export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
-    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run ${invocation(pluginRoot)} files "${root}" first instead.`);
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first instead of search.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
     return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. ${firstSearch(children[0], pluginRoot, true)}`);
