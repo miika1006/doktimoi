@@ -1,54 +1,85 @@
 # Offline retrieval metric: baseline
 
 5 December 2026. Doktimoi 0.15.15 (skill folder at commit `3fef177`), measured by
-[`offline-metric.mjs`](../offline-metric.mjs) at commit `b80cb20` on Linux x64, Node 22.23.5.
+[`offline-metric.mjs`](../offline-metric.mjs) at commit `5597b67` on Linux x64 with Node 22.23.5.
 No agent or model is involved. The full report is [`baseline.json`](baseline.json).
 
-The metric runs the doktimoi CLI as an agent does, on a fresh copy of each corpus that is
-verified against its `sources.json`. For every question it runs four paths at default budgets:
-`search` with one `--query` per phrasing, a legacy `batch` array, a v1 `batch` question and
-`search --mode exact` when the question has a literal. It records:
+The metric runs the doktimoi CLI the way an agent does, on a fresh copy of each corpus that is
+verified against its `sources.json`. For every question it runs up to four paths at default
+budgets: `search` with one `--query` per phrasing, a legacy `batch` array, a v1 `batch`
+question, and `search --mode exact` when the question has a literal. It records:
 
-- whether each expected phrase is visible in a passage of the expected source (whitespace and
-  case normalized). A question is covered when all its phrases are visible, partial when some are;
-- the output's o200k tokens, counted as Claude Code shows the output (without the final newline);
-- absence claims ("No matching evidence.", v1 `no_evidence`): correct on negative questions,
+- **Visibility:** whether each expected phrase is visible in a passage of the expected source,
+  with whitespace and case normalized. A question is covered when all its phrases are visible,
+  and partial when only some are.
+- **Tokens:** the output's o200k tokens, counted as Claude Code shows the output (without the
+  final newline).
+- **Absence claims** ("No matching evidence.", v1 `no_evidence`): correct on negative questions,
   false on positive ones.
+- **Build summary:** the index build's counts (files, chunks, OCR calls) and warning kinds.
 
-It then replays the first retrieval round (the first model round with a doktimoi `search`,
-`batch` or `read`) of every recorded Claude Doktimoi-arm run against a local index of the same
-corpus, and reports how much of the final answer's cited lines (or, for JSON answers, cited files)
-that round already showed.
+It then replays the first retrieval round of every recorded Claude Doktimoi-arm run against a
+local index of the same corpus. That round is the first model round with a doktimoi `search`,
+`batch` or `read`. The metric reports how much of the final answer's cited lines that round
+already showed (cited files, for JSON answers).
 
 ## Results
 
+Dev corpora, which changes are tuned on:
+
 | Corpus | Path | Covered | Partial | Phrases | Tokens | Tokens per phrase | False absence |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| kubernetes (dev) | search | 17/20 | 0 | 17/20 | 15,922 | 937 | 0 |
+| kubernetes | search | 17/20 | 0 | 17/20 | 15,922 | 937 | 0 |
 | | legacy batch | 17/20 | 0 | 17/20 | 15,982 | 940 | 0 |
 | | v1 batch | 20/20 | 0 | 20/20 | 14,110 | 706 | 0 |
 | | exact | 20/20 | 0 | 20/20 | 2,375 | 119 | 0 |
-| finnish-dispatch (dev) | search | 4/8 | 0 | 4/8 | 2,384 | 596 | 2 |
+| finnish-dispatch | search | 4/8 | 0 | 4/8 | 2,384 | 596 | 2 |
 | | legacy batch | 4/8 | 0 | 4/8 | 2,408 | 602 | 2 |
 | | v1 batch | 2/8 | 0 | 2/8 | 4,520 | 2,260 | 2 |
 | | exact | 0/2 | 0 | 0/2 | 236 | - | 0 |
-| fi-law (held-out) | search | 17/21 | 1 | 21/26 | 23,208 | 814 | 0 |
+
+Held-out corpora (`benchmarks/corpora/`), whose questions were written before any tuning. None
+of their questions has an exact literal:
+
+| Corpus | Path | Covered | Partial | Phrases | Tokens | Tokens per phrase | False absence |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| fi-law | search | 17/21 | 1 | 21/26 | 23,208 | 814 | 0 |
 | | legacy batch | 17/21 | 1 | 21/26 | 23,286 | 817 | 0 |
 | | v1 batch | 13/21 | 2 | 17/26 | 26,408 | 1,116 | 0 |
-| mixed-notes (held-out) | search | 17/20 | 2 | 25/29 | 12,248 | 407 | 0 |
+| go-docs | search | 14/19 | 1 | 24/30 | 27,770 | 961 | 0 |
+| | legacy batch | 14/19 | 1 | 24/30 | 27,842 | 963 | 0 |
+| | v1 batch | 13/19 | 3 | 23/30 | 34,601 | 1,198 | 0 |
+| mixed-notes | search | 17/20 | 2 | 25/29 | 12,248 | 407 | 0 |
 | | legacy batch | 17/20 | 2 | 25/29 | 12,320 | 409 | 0 |
 | | v1 batch | 13/20 | 4 | 21/29 | 14,475 | 523 | 0 |
-| open-records (held-out) | search | 9/16 | 3 | 16/27 | 25,679 | 1,261 | 0 |
+| node-api | search | 17/20 | 1 | 26/30 | 26,480 | 839 | 0 |
+| | legacy batch | 17/20 | 1 | 26/30 | 26,555 | 841 | 0 |
+| | v1 batch | 12/20 | 4 | 21/30 | 32,308 | 1,260 | 0 |
+| open-records | search | 9/16 | 3 | 16/27 | 25,679 | 1,261 | 0 |
 | | legacy batch | 9/16 | 3 | 16/27 | 25,739 | 1,264 | 0 |
 | | v1 batch | 7/16 | 4 | 14/27 | 22,755 | 1,346 | 0 |
+| pdf-office | search | 15/19 | 3 | 29/34 | 24,328 | 620 | 0 |
+| | legacy batch | 15/19 | 3 | 29/34 | 24,400 | 621 | 0 |
+| | v1 batch | 10/19 | 3 | 21/34 | 26,245 | 943 | 0 |
 
-Tokens are all questions of the path; tokens per phrase divides the positive questions' tokens by
-the visible phrases. The 13 negative questions of the held-out corpora got no absence claim on any
-path: search falls back to passages with some of the terms. Over the three held-out corpora search
-covers 43/57 positive questions with 61,135 tokens and v1 33/57 with 63,638 tokens.
+- **Tokens** sum over all questions of the path. **Tokens per phrase** divides the positive
+  questions' tokens by the visible phrases.
+- **Held-out totals:** search covers 89 of 115 positive questions (141/176 phrases) with
+  139,713 tokens, and v1 covers 68 (117/176) with 156,792 tokens.
+- **Negatives:** none of the 28 negative held-out questions got an absence claim on any path,
+  since every output showed passages. For 17 of them no passage had every term, and search
+  said so (`No passage has every term of a query; these match some terms.`). v1 printed
+  evidence for all 28 without that note. Rejecting a false premise is left to the agent.
 
-First-round sufficiency, three runs per task (Kubernetes runs on the pinned corpus, receipts on
-finnish-dispatch):
+Held-out coverage by question tag (a question can have several):
+
+| Tag | qualifier | table | multi-source | records | pdf | office | code | cross-language |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| search | 35/47 | 22/31 | 4/16 | 9/16 | 11/14 | 7/9 | 4/5 | 6/6 |
+| v1 batch | 26/47 | 16/31 | 4/16 | 7/16 | 6/14 | 7/9 | 2/5 | 3/6 |
+
+First-round sufficiency, three runs per task. The Kubernetes runs used the pinned corpus, and
+receipts used finnish-dispatch:
 
 | Recorded runs | First-round calls | Tokens, replayed (recorded) | Cited ranges fully visible | Cited lines visible, replayed (recorded) | Visible in all recorded calls |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -59,68 +90,123 @@ finnish-dispatch):
 | [receipts-doktimoi](../claude/receipts-doktimoi-0157-2026-11-30-windows/) | 3 | 872 (959) | JSON answer | files 18/18 (18/18) | 18/18 |
 
 Tokens are the mean first-round output per run. The hybrid runs need the semantic index, which
-the metric never builds, so only their recorded outputs are scored.
+the metric never builds, so only their recorded outputs are scored. The calls after the first
+round are classified in [`plans/followup-classification.md`](../../plans/followup-classification.md).
 
 ## Notes
 
-- **Plan section 2.6 is reproduced.** It reported 15,923 tokens and 17/20 for search and 14,113
-  tokens and 20/20 for v1. The same passages are visible here; the token difference (1 and 3) is
-  the final newline of each output, which the plan counted and Claude Code's tool results drop
-  (none of the recorded results ends with one). With the newline the totals match exactly.
-- **v1 wins on Kubernetes but loses on the held-out corpora** (33/57 against 43/57 covered). Its
-  sentence selection drops table rows and qualifiers that search shows in full passages, for
-  example the `**MQTT** | 5 | IP` row of mixed-notes `mn-01`. On finnish-dispatch `fd-01` and
-  `fd-05` v1 shows the first 1,600 tokens of a 152-line ledger chunk (`partial output_cap`) and not
-  line 82, which search shows as an excerpt.
-- **Exact mode for Kubernetes uses the expected phrase as its literal**, so 20/20 checks the
+- **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and
+  20/20 for v1 with 14,113 tokens. The same passages are visible here. The token differences
+  (1 and 3) are the final newline of each output: the plan counted it, but Claude Code's tool
+  results drop it (none of the recorded results ends with one). Counting the newline, the
+  totals match exactly.
+- **v1 wins on Kubernetes but loses on the held-out corpora** (68 against 89 of 115 covered,
+  with 12 % more tokens). The tags show where: qualifiers, tables, PDF pages, code and
+  cross-language questions. Its sentence selection drops table rows and qualifiers that search
+  shows in full passages, such as the `**MQTT** | 5 | IP` row of mixed-notes `mn-01`. On long
+  table chunks it shows the chunk from the top until its output cap (`partial output_cap`):
+  - For pdf-office `po-08`, v1 shows 1,598 tokens of state rows without the Totals row. Search
+    shows that row in a 182-token excerpt.
+  - For finnish-dispatch `fd-01` and `fd-05`, v1 shows the top of a 152-line ledger chunk until
+    its cap (1,599 tokens) but not line 82. Search shows line 82 in a 214-token excerpt.
+- **Multi-source questions are weak on every path** (4/16 covered). For 9 of the other 12, the
+  first round shows only some of the expected passages.
+- **Exact mode for Kubernetes uses the expected phrase as its literal,** so 20/20 checks the
   verification path and its cost, not retrieval. On finnish-dispatch the literal is the seal
   number, and exact mode lists only the matching line, not the unloading bay on the next line.
-- **False absence claims**: the Finnish and the English permission question of finnish-dispatch
-  (`fd-03`, `fd-07`) get "No matching evidence." on every path, although `K-09.docx` holds the
-  answer. The recorded lookup run (`retrieval-0157`) found nothing for them either.
-- **Replay against recorded runs**: the replayed first round shows the same cited lines as the
-  recorded one (within 2 lines per run). It is slightly shorter because 0.15.15 prints repeated
-  extraction notes once (`[Extraction: as above]`) and the recorded results end with a host line
-  ("Shell cwd was reset to …").
-- **Deterministic**: two full runs gave the same results hash (`a171980bb076`) and byte-identical
-  outputs. A run takes about 3.5 minutes, 2 of them building the Kubernetes index.
+- **False absence claims:** both the Finnish and the English permission question of
+  finnish-dispatch (`fd-03`, `fd-07`) get "No matching evidence." on every path, although
+  `K-09.docx` holds the answer. The recorded lexical lookup
+  ([`retrieval-0157`](../claude/retrieval-0157-2026-11-30-windows/finnish-lexical.json)) returned
+  nothing for them either. Its semantic modes ranked `K-09.docx` first for the English question
+  only.
+- **The replay matches the recorded runs.** The recorded runs used Doktimoi 0.15.7. The replayed
+  first round shows the same cited lines, apart from 3 more lines (of 2,569) in the heldout runs.
+  Its output is slightly shorter overall:
+  - The recorded results end with a host line ("Shell cwd was reset to …").
+  - 0.15.15 drops the padding of Markdown table cells and prints a repeated extraction note only
+    once (`[Extraction: as above]`).
+  - 0.15.15 sometimes widens an excerpt within a passage. This adds tokens and shows the 3 extra
+    heldout lines.
+- **OCR:** pdf-office has scanned pages. Its build makes 42 OCR calls with Doktimoi's default OCR
+  languages (`eng+fin`). finnish-dispatch makes 3 OCR calls. OCR results are cached inside each
+  index, so every fresh copy runs OCR again. The output is the same each time.
+- **Blank images in two PDFs:** pdf.js cannot decode the JBIG2 and JPEG 2000 images of 11 pages,
+  because Doktimoi does not pass it `wasmUrl`. They are pages 7–14 of
+  `federal-register-2020-17221.pdf` and pages 1–3 of `bod-15-01.pdf`, and pdf.js logs
+  `JBig2 failed to initialize` and `OpenJPEG failed to initialize` on stderr. Doktimoi renders
+  those images blank before OCR:
+  - A test render of page 8 of the Federal Register notice had 2,223 dark pixels, and 27,188 with
+    `wasmUrl`.
+  - Page 1 of `bod-15-01.pdf`, a scan with a text layer, had 0 and 16,501.
+
+  Both files have a text layer that holds every expected phrase, so the questions are
+  unaffected. Text that exists only in those images is missing from the index.
+- **Deterministic:** two full runs gave the same results hash (`50867cddbc75…`, in full in
+  `baseline.json`) and byte-identical outputs. A run takes about 6.2 minutes. About 2 minutes go to
+  building the Kubernetes index and 1.5 minutes to the pdf-office build with its OCR.
 
 ## What is not checked
 
-- A visible phrase is evidence in the output, not a correct answer; agent accuracy needs the
+- A visible phrase is evidence in the output, not a correct answer. Agent accuracy needs the
   agent benchmark.
-- Phrases are checked against the source text only for Markdown and plain-text sources. In
-  spreadsheets, Office files and images the phrase must match Doktimoi's converted text.
-- An absent term is verified only against text sources (Markdown, CSV, HTML and similar).
-- Each question uses the queries as written, at default budgets and limits.
-- The replay maps the recorded command onto the local copy; it cannot replay a first round that
+- Before scoring, the metric checks each phrase against the raw source only for Markdown,
+  plain-text, reStructuredText and AsciiDoc sources. It checks absent terms against all text
+  sources, including CSV, HTML, YAML, JSON and XML, but not against Office files, PDFs or images.
+  The report counts the sources it cannot check (`unverifiedSources`: all 16 of pdf-office, 9 of
+  finnish-dispatch, 1 of open-records).
+- [`verify-questions.mjs`](../corpora/verify-questions.mjs) checks phrases and absent terms of the
+  held-out corpora against Doktimoi's converted text of every source. All six corpora passed with
+  this checkout, pdf-office with the same OCR language data. The dev corpora have no such script.
+  The Kubernetes phrases are all in Markdown. The finnish-dispatch phrases in a PNG, a Word file
+  and an Excel file were checked with `doktimoi read`, and all hold.
+- Each question uses its queries as written, at default budgets and limits.
+- The replay maps the recorded command onto the local copy. It cannot replay a first round that
   uses shell syntax the parser refuses, and it does not replay later rounds.
 
 ## Reproduce
 
 ```sh
 npm ci --prefix skills/doktimoi
-# finnish-dispatch has receipt images: OCR needs eng and fin language data. Where the default
-# download host is blocked, point DOKTIMOI_OCR_LANG_PATH at a folder with <lang>.traineddata.gz.
+# finnish-dispatch and pdf-office need OCR language data (fin, eng). Where the default download
+# host is blocked, point DOKTIMOI_OCR_LANG_PATH at a folder with <lang>.traineddata.gz files.
 node benchmarks/offline-metric.mjs --output report.json
 node benchmarks/offline-metric.mjs --cli /path/to/other/checkout/skills/doktimoi/scripts/doktimoi.mjs --output other.json
 ```
 
-`--corpus NAME` limits the corpora, `--paths search,batch-v1` the paths, `--no-replay` skips the
-recorded runs and `--outputs DIR` saves every CLI output. The question sets are
-[`questions/kubernetes.json`](questions/kubernetes.json) (from `validation-queries.json`),
-[`questions/finnish-dispatch.json`](questions/finnish-dispatch.json) (from
-`finnish-dispatch/lookup.mjs`) and every `benchmarks/corpora/<name>/questions.json`. The results
-hash covers everything except the implementation and timings, so two checkouts with equal results
-have equal hashes.
+- **Options:** `--corpus NAME` limits the corpora, `--paths search,batch-v1` the paths, and
+  `--no-replay` skips the recorded runs. `--outputs DIR` saves every CLI output.
+- **Question sets:** [`questions/kubernetes.json`](questions/kubernetes.json) (from
+  `validation-queries.json`), [`questions/finnish-dispatch.json`](questions/finnish-dispatch.json)
+  (from `finnish-dispatch/lookup.mjs`) and every `benchmarks/corpora/<name>/questions.json`.
+- **Results hash:** it covers everything except the implementation and timings, so two checkouts
+  with equal results have equal hashes.
+- **Comparing checkouts:** `--cli` measures another checkout's CLI with this checkout's metric,
+  questions and corpora.
 
 ## Question format
 
-A question set is a JSON object: `corpus` (lowercase name), `role` (`dev` or `heldout`),
-`languages`, `written` (date), optional `location` (repository path of a corpus folder or ZIP;
-default the folder of the file) and `questions`. Each question has `id`, `ask` (the user's
-question, at most 512 characters), `lang`, `queries` (1–4 first-round queries), optional `exact`
-(a literal for exact mode), `kind` (`positive` or `negative`), `expected` (`source` relative to
-`docs/` and a verbatim `phrase`; required for positives), for negatives `absence` (`terms` with
-`absentTerms`, or `fact`), and optional `tags`. The metric rejects a set that breaks these rules
-and excludes a question whose phrase or absent term does not hold in the corpus.
+A question set is a JSON object with these fields:
+
+- `corpus`: lowercase name.
+- `role`: `dev` or `heldout`.
+- `languages`.
+- `written`: date.
+- `location` (optional): repository path of a corpus folder or ZIP. The default is the folder of
+  the file.
+- `questions`.
+
+Each question has these fields:
+
+- `id`.
+- `ask`: the user's question, at most 512 characters.
+- `lang`.
+- `queries`: 1–4 first-round queries.
+- `exact` (optional): a literal for exact mode.
+- `kind`: `positive` or `negative`.
+- `expected`: `source` relative to `docs/` and a verbatim `phrase`. Required for positives.
+- `absence` (negatives): `terms` with `absentTerms`, or `fact`.
+- `tags` (optional).
+
+The metric rejects a set that breaks these rules. It excludes a question whose phrase or absent
+term does not hold in the corpus.
