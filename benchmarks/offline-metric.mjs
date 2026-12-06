@@ -9,7 +9,7 @@
  * working across storage and output changes, and --cli measures another checkout.
  *
  * node benchmarks/offline-metric.mjs [--cli PATH] [--corpus NAME]... [--questions FILE]...
- *   [--paths search,batch-legacy,batch-v1,exact] [--runs DIR]... [--no-replay]
+ *   [--paths search,batch-legacy,batch-v1,exact] [--runs DIR]... [--replay-exclude NAME]... [--no-replay]
  *   [--output FILE] [--outputs DIR] [--work DIR] [--keep]
  */
 import fs from 'node:fs/promises';
@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { verifyCorpus } from './agent-benchmark.mjs';
+import { verifyCorpus, OFFLINE_REPLAY_FILE } from './agent-benchmark.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -647,13 +647,27 @@ async function saveOutput(base, parts, text) {
   await fs.writeFile(file, `${text}\n`);
 }
 
-/** Lists recorded Doktimoi-arm (and plugin-arm) Claude runs with the corpus manifest they used. */
-async function discoverRuns(directories) {
-  const runs = [];
-  for (const directory of directories) {
-    for (const folder of (await fs.readdir(directory).catch(() => [])).sort()) {
+/**
+ * Lists recorded Doktimoi-arm (and plugin-arm) Claude runs with the corpus manifest they used.
+ * Each `--runs` entry is a folder of run folders or one run folder (it holds summary.json). While
+ * scanning a folder of run folders, a run folder is left out when its offline-replay.json says
+ * `"replay": false` (the runner's `--offline-replay exclude`) or its name matches an `exclude`
+ * pattern (`*` matches any characters); a run folder named directly is always replayed.
+ */
+export async function discoverRuns(directories, { exclude = [] } = {}) {
+  const runs = [], excluded = [];
+  const patterns = exclude.map(pattern => new RegExp(`^${pattern.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`));
+  for (const entry of directories) {
+    const single = existsSync(path.join(entry, 'summary.json'));
+    const [directory, folders] = single ? [path.dirname(path.resolve(entry)), [path.basename(path.resolve(entry))]] : [entry, (await fs.readdir(entry).catch(() => [])).sort()];
+    for (const folder of folders) {
       const summaryFile = path.join(directory, folder, 'summary.json');
       if (!existsSync(summaryFile)) continue;
+      if (!single) {
+        const optOut = existsSync(path.join(directory, folder, OFFLINE_REPLAY_FILE)) && JSON.parse(await fs.readFile(path.join(directory, folder, OFFLINE_REPLAY_FILE), 'utf8'));
+        const reason = optOut?.replay === false ? `${OFFLINE_REPLAY_FILE}: ${optOut.reason ?? 'replay false'}` : patterns.some(pattern => pattern.test(folder)) ? 'matches --replay-exclude' : null;
+        if (reason) { excluded.push({ folder, reason }); continue; }
+      }
       const summary = JSON.parse(await fs.readFile(summaryFile, 'utf8'));
       if (!summary.claude) continue;
       for (const run of [...summary.runs].sort((a, b) => a.pair - b.pair || a.mode.localeCompare(b.mode))) {
@@ -663,7 +677,7 @@ async function discoverRuns(directories) {
       }
     }
   }
-  return runs;
+  return { runs, excluded };
 }
 
 /**
@@ -773,7 +787,7 @@ export async function runMetric(options = {}) {
   const report = { metric: 'doktimoi offline retrieval metric', format: 1, implementation: implementation(cli), tokenizer: 'o200k_base',
     paths, corpora: [], replay: null, errors: [] };
   const runtime = { node: process.version, platform: `${process.platform}-${process.arch}`, corpora: {} };
-  const runs = options.replay === false ? [] : await discoverRuns(options.runs ?? [path.join(repo, 'benchmarks', 'claude')]);
+  const { runs, excluded } = options.replay === false ? { runs: [], excluded: [] } : await discoverRuns(options.runs ?? [path.join(repo, 'benchmarks', 'claude')], { exclude: options.replayExclude });
   const replayed = [];
   try {
     const entries = [];
@@ -847,6 +861,7 @@ export async function runMetric(options = {}) {
   }
   if (runs.length) report.replay = { method: 'first model round with a doktimoi search, batch or read call, replayed against the local index; visibility of the final answer\'s cited lines (prose answers) or files (JSON answers)',
     tasks: summarizeReplay(replayed), runs: replayed.sort((a, b) => a.folder.localeCompare(b.folder) || a.pair - b.pair) };
+  if (excluded.length) report.replayExcluded = excluded;
   report.resultsSha256 = sha256(JSON.stringify({ ...report, implementation: undefined }));
   report.runtime = { ...runtime, totalMs: Math.round(performance.now() - started) };
   return report;
@@ -893,6 +908,7 @@ export function formatReport(report) {
       'ranges = cited ranges fully visible in the replay; 1st, rec 1st, rec all = share of cited lines (or cited files) visible');
     for (const run of report.replay.runs.filter(run => run.skipped)) out.push(`not replayed ${run.folder} ${run.pair}-${run.mode}: ${run.skipped}`);
   }
+  for (const { folder, reason } of report.replayExcluded ?? []) out.push(`excluded from replay ${folder}: ${reason}`);
   const corpora = Object.entries(report.runtime.corpora).map(([name, time]) => `${name} build ${((time.buildMs ?? 0) / 1000).toFixed(1)} s, searches ${(Object.values(time.paths).reduce((a, b) => a + b, 0) / 1000).toFixed(1)} s, replay ${((time.replayMs ?? 0) / 1000).toFixed(1)} s`);
   out.push('', `Runtime ${(report.runtime.totalMs / 1000).toFixed(1)} s (${corpora.join('; ')}). Results ${report.resultsSha256.slice(0, 12)}.`);
   for (const error of report.errors) out.push(`ERROR ${error}`);
@@ -902,11 +918,11 @@ export function formatReport(report) {
 async function main() {
   const { values } = parseArgs({ options: {
     cli: { type: 'string' }, corpus: { type: 'string', multiple: true }, questions: { type: 'string', multiple: true },
-    paths: { type: 'string' }, runs: { type: 'string', multiple: true }, 'no-replay': { type: 'boolean', default: false },
+    paths: { type: 'string' }, runs: { type: 'string', multiple: true }, 'replay-exclude': { type: 'string', multiple: true }, 'no-replay': { type: 'boolean', default: false },
     output: { type: 'string' }, outputs: { type: 'string' }, work: { type: 'string' }, keep: { type: 'boolean', default: false },
   } });
   const report = await runMetric({ cli: values.cli, corpora: values.corpus, questions: values.questions, paths: values.paths?.split(','),
-    runs: values.runs, replay: !values['no-replay'], outputs: values.outputs, work: values.work, keep: values.keep });
+    runs: values.runs, replayExclude: values['replay-exclude'], replay: !values['no-replay'], outputs: values.outputs, work: values.work, keep: values.keep });
   if (values.output) await fs.writeFile(values.output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(formatReport(report));
   if (report.errors.length) process.exitCode = 1;

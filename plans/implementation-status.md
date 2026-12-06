@@ -29,7 +29,7 @@ into the development branch.
 | 4 | T7 inflection-robust search | `wp/j-inflect` | merged (own stemmers, no third-party code) |
 | 4 | T7b: fewer inflected-only hits (token cut at equal coverage) | `wp/k-tokens` | merged |
 | — | CI fix: LibreOffice Impress, Windows test cleanup | `wp/l-ci` | merged |
-| 4 | Run guide for agent benchmarks on the user's computer | — | complete in [run-guide.md](run-guide.md); R5 (auto arm) and R6 (held-out corpora) blocked by the runner |
+| 4 | Run guide for agent benchmarks on the user's computer | — | complete in [run-guide.md](run-guide.md); R5 (auto arm), R6 (held-out corpora) and R7 (sub-agent arm) runnable since `wp/n-runner` |
 
 Held-out corpora live in `benchmarks/corpora/<name>/` (`docs/`, `sources.json` with SHA-256 hashes,
 license, `README.md`, `questions.json`). Questions are written before any tuning; changes are tuned
@@ -64,7 +64,7 @@ differently** (how), **deferred** (to the user's agent runs, step in [run-guide.
 | --- | --- | --- |
 | 1 Metrics: tokens, cost, rounds, tool errors, time, both arms | done (tooling); deferred (results) | runner records all; results R1, R2, R4 |
 | 1 Accuracy next to tokens, for both arms | deferred | R1–R4; checkers exist only for the Kubernetes and dispatch tasks |
-| 1 Negative questions: correct "not documented", in how many rounds | done differently; deferred | offline: absence signals on 28 held-out negatives (term negatives 15/15, fact negatives 4/13 with a term signal); agent level only through the two absent Kubernetes pages (R1), since R6 is blocked |
+| 1 Negative questions: correct "not documented", in how many rounds | done differently; deferred | offline: absence signals on 28 held-out negatives (term negatives 15/15, fact negatives 4/13 with a term signal); agent level through the two absent Kubernetes pages (R1) and the held-out negatives once R6 runs |
 | T1 Text copies off disk (`chunks/`, `records/` into SQLite), `converterVersion` | done | `5372061`; chunks, records, OCR, manifest in `index.sqlite` in a form grep cannot match; test `store.test.mjs` |
 | T1 Acceptance: grep/Glob return only sources, tests on 3 OSes, validation 20/20 | done | test above, CI on Linux, Windows, macOS, 20/20; agent-level Glob check in R1 |
 | T2 Session and subagent start name a first search and the query rule; load skill and search in one turn | done | `818fccc`, `bb9495f` |
@@ -92,18 +92,18 @@ differently** (how), **deferred** (to the user's agent runs, step in [run-guide.
 | 5.3 Offline metric for all corpora and paths (visible phrase, tokens per phrase, absence precision, false absence, first-round replay) | done differently | new `offline-metric.mjs` instead of extending `validate-retrieval.mjs`; also an exact path |
 | 5.4 Agent runs, three pairs, both arms, plugin arm | deferred | R1–R4 |
 | 5.5 Classify follow-up calls by cause | done; deferred for new runs | [followup-classification.md](followup-classification.md) (68 calls); new runs in "After the runs" |
-| 5.x Agent runs on the held-out corpora | not done | runner lacks a list-manifest reader, task prompts and an answer checker (run guide R6) |
+| 5.x Agent runs on the held-out corpora | ready to run | list manifests in `verifyCorpus`, `benchmarks/corpora/*/task.md` (make-task.mjs), `benchmarks/corpora/check-answers.mjs`; runs pending (run guide R6) |
 | 6.1 Own `node:sqlite` layer, golden tests for identical top-k, vectors in the same DB | done | `5372061`, `benchmarks/golden-parity/` (k8s 245/245, dispatch 35/35, small 157/157) |
 | 6.1 FTS5 on 3 OSes in CI; ExperimentalWarning silenced on Node 22 | done | CI matrix; `store.mjs` filters only the SQLite warning |
 | 6.2 Auto stays optional; semantic code in its own package | done | `skills/doktimoi/semantic/` |
 | 6.2 Auto text only in folders with a semantic index | done differently | via `files` output and the weak-match hint, not a marker file read by the session-start hook |
 | 6.2 No-match hint suggests auto, not hybrid | done | `noMatchHint` |
 | 6.2 Auto fallback hits labelled; lexical absence signal kept | done | "match only by meaning and may lack the fact" |
-| 6.2 Agent-level auto arm on Kubernetes, Finnish and held-out with negatives; keep or remove | deferred; blocked | runner has no `--retrieval auto` (R5); held-out part also blocked (R6) |
+| 6.2 Agent-level auto arm on Kubernetes, Finnish and held-out with negatives; keep or remove | ready to run (after consent) | `--retrieval auto --prepared DIR`; runs pending (run guide R5) |
 | 6.2 If auto stays: install question recommends semantic search for varied or multilingual folders | not done | waits for R5 |
 | 6.2 Smaller multilingual or static embedding models, with consent | not done | optional |
 | 6.2 Folder-statistics expansion (pseudo-relevance feedback, co-occurrence terms) | not done | |
-| 6.2 Sub-agent orchestration arm with a cheaper model | not done | no runner arm |
+| 6.2 Sub-agent orchestration arm with a cheaper model | ready to run; stream format unverified | `--arm subagent`/`batch-subagent`, `--subagent-model`, excerpt verification, per-model tokens (run guide R7, pilot first) |
 | 6.3 No language change; SEA only if Node install errors dominate | done (no action) | |
 | 6.4 Folder profile: languages, record schemas | done | T6 language line, T7 keys, `files` fields |
 | 6.4 Folder profile: identifier forms kept whole (`ABC-123`, versions) | not done | |

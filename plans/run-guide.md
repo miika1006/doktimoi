@@ -16,8 +16,9 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 | [R2. Same-day Doktimoi vs file tools](#r2-same-day-doktimoi-vs-file-tools-readme-rows-and-ablation-reference) | 30 (min. 12) | 45 min (15) | the README rows; ablation reference B0 | ready |
 | [R3. SKILL.md ablation](#r3-skillmd-ablation) | 66 + up to 66 + 12 | 1.5 h + 1.5 h + 15 min | which SKILL.md blocks stay (T5 item 4) | ready |
 | [R4. Codex](#r4-codex-macos) | 36 (min. 12) | 1 h | the Codex README rows on the new version | ready |
-| [R5. Auto mode (opt-in)](#r5-auto-mode-opt-in-needs-consent) | 12 + 2 embeddings | 15 min + embedding time | keep or remove auto mode (plan 6.2) | blocked: runner has no auto arm |
-| [R6. Held-out corpora](#r6-held-out-corpora-under-benchmarkscorpora) | — | — | generalization beyond the dev corpora (plan 5) | blocked: runner cannot read these corpora |
+| [R5. Auto mode (opt-in)](#r5-auto-mode-opt-in-needs-consent) | 12 + 2 embeddings (+ 6 + 2 after R6) | 15 min + embedding time | keep or remove auto mode (plan 6.2) | ready after the consent step |
+| [R6. Held-out corpora](#r6-held-out-corpora-under-benchmarkscorpora) | 36 (min. 18) | 2–3 h (1–1.5 h) | generalization beyond the dev corpora (plan 5) | ready |
+| [R7. Sub-agent orchestration](#r7-sub-agent-orchestration-claude) | 1 pilot + 12 | 2 min + 20 min | whether a cheaper retrieval sub-agent keeps accuracy at a lower model-weighted cost (plan 6.2) | ready; stream format unverified until the pilot |
 
 "Agent time" comes from the recorded runs' means (Kubernetes memo 80–130 s, held-out memo
 80–100 s, meeting 50 s, receipts 20–30 s). Add index builds (Kubernetes about 6 s, 87 s on
@@ -126,6 +127,7 @@ control arms) or only doktimoi (plugin arms). Anything else: stop and fix the se
 | meeting: Finnish PDB question | `--task benchmarks/meeting-question.fi.md` | by hand: the three PDB cases in each answer, with citations | no checker |
 | receipts: records question | `--task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH"` | `node benchmarks/finnish-dispatch/check.mjs --receipts DIR` (exact values and sources) | prose outside the JSON |
 | finnish (Codex only) | `--task benchmarks/finnish-dispatch/task.fi.md --corpus "$DISPATCH"` | `node benchmarks/finnish-dispatch/check.mjs DIR` | — |
+| corpus-NAME: held-out questions (R6) | `--corpus benchmarks/corpora/NAME --task benchmarks/corpora/NAME/task.md` | `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR` (per question: supported, review, value missing, uncited, false absence; negatives stated absent; invalid citations and Markdown ranges); by hand: every `review` and `answered` item against `questions.json` | claim support inside a range; qualifiers beyond the key value; ranges of converted formats |
 
 For every folder also run `node benchmarks/claude/summarize-runs.mjs DIR` (tokens, seconds,
 cost, rounds, calls, failed audits, denied calls, errors). Report each arm's accuracy next to
@@ -247,6 +249,17 @@ each new `summary.json`. Deleting the 0157 folders changes the offline metric's 
 breaks links in `benchmarks/offline/README.md` and `plans/followup-classification.md`: point
 those links at the commit, and note that later offline results replay the new runs.
 
+**Offline replay set.** `offline-metric.mjs` replays every Claude Doktimoi or plugin run under
+`benchmarks/claude/` unless a run folder opts out. Opt out when recording with
+`--offline-replay exclude` (the runner writes `offline-replay.json` with `"replay": false`), or
+later by adding that file to the folder by hand (it is not run data, so this edits no recorded
+result). For a one-off report use `--replay-exclude 'ablation-*'` (repeatable, `*` matches
+anything). A folder named directly with `--runs benchmarks/claude/FOLDER` is always replayed, so
+an excluded folder can be included deliberately; the report lists every excluded folder.
+Keep the R2 folders in the replay (they become the new baseline); exclude ablation, bisect,
+pilot and sub-agent folders (sub-agent runs are never replayed anyway, and auto or hybrid runs
+are listed as not replayed because the replay has no semantic index).
+
 ## R3. SKILL.md ablation
 
 Each variant drops one block of SKILL.md and nothing else.
@@ -274,8 +287,8 @@ for UNIT in query-rule scope results exact records planning read-and-stop absenc
   npm ci --prefix ../dk-abl-$UNIT/skills/doktimoi
   node benchmarks/skill-ablation.mjs --unit $UNIT --checkout ../dk-abl-$UNIT
   R=../dk-abl-$UNIT/benchmarks/agent-benchmark.mjs
-  node $R --agent claude --arm batch-doktimoi --pairs 3 --output $C/ablation-kube-$UNIT-$DATE-$OS
-  node $R --agent claude --arm batch-doktimoi --pairs 3 --task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH" --output $C/ablation-receipts-$UNIT-$DATE-$OS
+  node $R --agent claude --arm batch-doktimoi --pairs 3 --offline-replay exclude --output $C/ablation-kube-$UNIT-$DATE-$OS
+  node $R --agent claude --arm batch-doktimoi --pairs 3 --offline-replay exclude --task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH" --output $C/ablation-receipts-$UNIT-$DATE-$OS
 done
 ```
 
@@ -294,16 +307,28 @@ done
 **Supersedes:** nothing recorded. The variant folders are dropped variants: commit them once
 (the decision's evidence), delete them in the next commit, and name that commit in the
 `removedRuns` of the folders that stay. If the confirmed variant ships, its 12 runs become the
-new Doktimoi-arm result and supersede R2's `doktimoi` runs (same rule). Keep the ablation
-folders out of `benchmarks/claude/` while the offline metric runs, or pass `--no-replay`; it
-replays every Doktimoi run it finds there.
+new Doktimoi-arm result and supersede R2's `doktimoi` runs (same rule). Add
+`--offline-replay exclude` to every ablation command above so the offline metric does not
+replay variant SKILL.md runs as if they were the shipped skill (see "Offline replay set" in R2);
+the confirm runs of a shipped variant keep the default `include`.
 
 ## R4. Codex (macOS)
 
 The plan calls for Codex where results already exist: the README's Codex rows are Doktimoi
-0.14.4–0.14.7. Codex cannot run the plugin arm (the runner refuses it; `codex exec
---ignore-user-config` loads no hooks), so T2 and the session-start text stay unmeasured on
-Codex; these runs measure SKILL.md and the CLI (T3–T7, T5 body). Same tasks as the recorded
+0.14.4–0.14.7. Codex does not run the plugin arm, so T2 and the session-start text stay
+unmeasured on Codex; these runs measure SKILL.md and the CLI (T3–T7, T5 body).
+
+Why there is no Codex plugin arm (checked against the Codex source, not run): Codex plugins
+are installed per user (`codex plugin marketplace add`, `codex plugin add`) into `CODEX_HOME`
+and enabled through `config.toml`, while the runner passes `--ignore-user-config` so that user
+settings, rules and plugins stay out of both arms. A plugin arm would need a throwaway
+`CODEX_HOME` holding a copy of the login (`auth.json`, since auth also reads `CODEX_HOME`), a
+plugin installed there from a local marketplace pointing at this checkout (the installed copy
+must then be hashed, not the checkout), and hooks run with `--dangerously-bypass-hook-trust`
+(current Codex source; the hook trust is otherwise interactive). None of these is verifiable
+without Codex installed, and copying credentials is not a cheap change, so the runner keeps
+refusing `--arm plugin` with Codex. Lift it on a Mac with Codex once those three steps have been
+tried by hand. Same tasks as the recorded
 study, `--arm batch-study`, all arms the same day: 4 tasks × 9 = **36 runs**.
 
 ```sh
@@ -341,15 +366,20 @@ or fewer tokens, or more accurate at the same cost. Otherwise remove semantic se
 (`embed`, `disable-semantic`, auto and hybrid modes, their texts). Accuracy: the task checks
 above, plus whether an auto fallback answer cites a meaning-only hit as fact.
 
-**Blocked:** the runner has no auto arm. `--retrieval` accepts only `lexical` or `hybrid`;
-`hybrid` tells the agent to use hybrid mode (`armInstructions`) and fails a run without a
-successful hybrid command; `--prepared` requires `hybrid`. Needed in `agent-benchmark.mjs`:
-`--retrieval auto` that embeds or uses `--prepared` as hybrid does, says only that a semantic
-index exists (no mode named, in the Doktimoi and plugin arms), counts `--mode auto` commands and
-auto-fallback outputs in the audit instead of requiring hybrid ones, and records the embedding
-model.
+**What the runner does with `--retrieval auto`.** The Doktimoi, plugin and sub-agent arms say
+only that a semantic index exists with user-approved embeddings; no mode is named, so whether
+the agent chooses auto (as SKILL.md and the CLI's hints suggest in a folder with vectors) is part
+of the result. Auto needs `--prepared FOLDER`: the runner never embeds for auto, so the model
+download stays the consent step below. Before each agent turn it checks the run's copy of the
+index (semantic search on, no chunk without vectors, at least one vector model) and stops with an
+error naming the missing part, so a run without a semantic index cannot silently measure lexical
+search. The audit records `autoCommands` and, per auto search, what it fell back to
+(`autoOutcomes`: `lexical` = every query matched, `partial` = partial-term fallback, `semantic` =
+the vector fallback ran, `failed` = a vector error, `meaningOnlyNotes` = results labelled
+"match only by meaning"); a failed vector fallback stops the step. Each run records
+`vectorModels`, and `embeddingModel` is recorded per folder.
 
-Prepare now (works today, after consent):
+Prepare (after consent):
 
 ```sh
 npm ci --prefix ../dk-after/skills/doktimoi/semantic
@@ -357,22 +387,45 @@ mkdir -p ../dk-sem && cp -r examples/kubernetes/docs ../dk-sem/kube && cp -r "$D
 for d in kube dispatch; do
   node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$d
   node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$d   # downloads the model once; Kubernetes took 5.1 min on the maintainer's machine, hours on CPU only
+  node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$d
 done
 ```
 
-Then, once the runner has the auto arm, 4 tasks × 3 = **12 runs**, compared with R2's lexical
-`doktimoi` runs (same day if possible):
+Then 4 tasks × 3 = **12 runs**, compared with R2's lexical `doktimoi` runs (same day if
+possible):
 
 ```sh
 R=../dk-after/benchmarks/agent-benchmark.mjs
-node $R --agent claude --arm batch-doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --output $C/kube-auto-$DATE-$OS
-node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --task benchmarks/heldout-task.md --output $C/heldout-auto-$DATE-$OS
-node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --task benchmarks/meeting-question.fi.md --output $C/meeting-auto-$DATE-$OS
-node $R --agent claude --arm batch-doktimoi --retrieval auto --prepared ../dk-sem/dispatch --pairs 3 --task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH" --output $C/receipts-auto-$DATE-$OS
+node $R --agent claude --arm batch-doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --offline-replay exclude --output $C/kube-auto-$DATE-$OS
+node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --offline-replay exclude --task benchmarks/heldout-task.md --output $C/heldout-auto-$DATE-$OS
+node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/kube --pairs 3 --offline-replay exclude --task benchmarks/meeting-question.fi.md --output $C/meeting-auto-$DATE-$OS
+node $R --agent claude --arm batch-doktimoi --retrieval auto --prepared ../dk-sem/dispatch --pairs 3 --offline-replay exclude --task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH" --output $C/receipts-auto-$DATE-$OS
 ```
 
-The plan also asks for the held-out corpora with their negative questions (blocked, R6) and,
-on Codex, the same arm (`--agent codex`, Mac). Also rerun `node benchmarks/validate-retrieval.mjs`
+Read the outcome per folder: `node -e 'const s=require("./'$C'/kube-auto-'$DATE'-'$OS'/summary.json");for(const r of s.runs)console.log(r.pair,r.audit.autoCommands,JSON.stringify(r.audit.autoOutcomes),r.vectorModels)'`.
+A folder where no run used auto (`autoCommands` 0 everywhere) measured lexical search: report
+that as the result (agents do not pick auto unprompted), not as an auto measurement.
+
+**Held-out corpora with negatives (after R6):** the plan's auto decision also needs the
+negative questions. Embed two copies, the multilingual corpora where vocabulary varies most
+(fi-law and mixed-notes; 2 more embeddings), and compare with R6's lexical `doktimoi` runs,
+2 × 3 = **6 runs**:
+
+```sh
+for N in fi-law mixed-notes; do
+  cp -r benchmarks/corpora/$N/docs ../dk-sem/$N
+  node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$N
+  node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$N
+  node ../dk-after/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$N
+  node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/$N --pairs 3 --offline-replay exclude --corpus benchmarks/corpora/$N --task benchmarks/corpora/$N/task.md --output $C/corpus-$N-auto-$DATE-$OS
+done
+```
+
+Accuracy there: `check-answers.mjs` of R6, with `falseAbsence` and `answered` (negatives given an
+answer) weighed most: auto's risk is that meaning-only neighbours hide an absence (plan 6.2).
+
+On Codex the same arm runs with `--agent codex` (Mac; the runner checks native inference in the
+workspace sandbox with one hybrid search before each Doktimoi run). Also rerun `node benchmarks/validate-retrieval.mjs`
 in all three modes for a new `retrieval-*` folder.
 
 **Supersedes:** `benchmarks/claude/hybrid-0157-2026-11-30-windows/` and
@@ -382,23 +435,114 @@ hybrid is not recommended. Codex hybrid folders under `mac-2026-11-22/` follow t
 
 ## R6. Held-out corpora under benchmarks/corpora/
 
-**Blocked; the runner cannot use these corpora yet.** Missing:
+The six corpora (fi-law, go-docs, mixed-notes, node-api, open-records, pdf-office) have
+`questions.json` written before tuning (143 questions, 28 negative). The runner now verifies
+their list manifests (`[{local, url, sha256, license}]`; hashes checked, no byte counts needed;
+the recorded files are unchanged), and each corpus has a committed `task.md` built by
+`benchmarks/corpora/make-task.mjs` from all of its questions, unchanged and in file order, with
+one answer section per question (`## id`, `Answer:`, `Sources:`) and `NOT DOCUMENTED` for points
+the documents lack. The task does not say which questions are negative.
+`node benchmarks/corpora/make-task.mjs --check` confirms the tasks match the questions.
 
-1. **Manifest format.** `verifyCorpus` needs `sources.json` as
-   `{revision, files: [{path: "docs/…", bytes, sha256}]}` (the Kubernetes format). The six
-   corpora use a list `[{local, url, sha256, license}]` without `bytes`; only
-   `offline-metric.mjs` reads it.
-2. **Task prompts.** No task file exists per corpus. `questions.json` holds offline-metric
-   questions (143, 28 negative); an agent task needs a prompt (for example 8–10 questions with
-   two negatives, one cited answer each), written and committed before any run.
-3. **Answer checker.** `check-answers.mjs` is fixed to `examples/kubernetes` and the
-   ten-section memo, and `qualifier-check.mjs` to the Kubernetes production task. Nothing grades
-   an agent answer against `questions.json` (`answer`, `expected` sources) or checks "not
-   documented" on the negatives.
+**Blind corpora.** go-docs, open-records and pdf-office have never been looked at through
+retrieval output. Their runs spend that: record them, but do not tune on their answers, traces or
+replays. If a later change is tuned on them, say in its commit that they are no longer blind.
 
-Once these exist: per corpus `--corpus benchmarks/corpora/NAME --task TASK`, `--arm both`
-(6 runs), Claude first, Codex where the Claude result is mixed. pdf-office needs the OCR data
-from the prerequisites (44 OCR calls per build).
+Per corpus, Doktimoi against the ordinary-file control, `--arm both`, 3 pairs = 6 runs;
+6 corpora = **36 runs**. Minimum: the three blind corpora, **18 runs**. Claude first; Codex
+(`--agent codex`, same flags) only for a corpus where the Claude result is mixed.
+
+```sh
+R=../dk-after/benchmarks/agent-benchmark.mjs
+for N in go-docs open-records pdf-office fi-law mixed-notes node-api; do
+  node $R --agent claude --arm both --pairs 3 --corpus benchmarks/corpora/$N --task benchmarks/corpora/$N/task.md --output $C/corpus-$N-$DATE-$OS
+  node benchmarks/corpora/check-answers.mjs benchmarks/corpora/$N $C/corpus-$N-$DATE-$OS
+done
+```
+
+pdf-office needs the OCR data from the prerequisites (44 OCR calls per build); its `*.build.log`
+must show no OCR warning. Each task holds 20–26 questions, so a run is longer than the memo
+tasks; expect 2–5 min per run (not measured yet).
+
+**Accuracy check:** `benchmarks/corpora/check-answers.mjs CORPUS DIR` grades every answer
+against `questions.json` and prints per-arm totals (`--json` for the full report). Per positive
+question: `supported` (an expected source is cited, the key value, which is the first number of
+the reference answer with number words counted, is stated, no absence claim), `review` (cited,
+but the reference answer has no number: compare the prose with `questions.json` `answer` by
+hand), `value_missing`, `uncited`, `false_absence`. Per negative: `absence_stated` or `answered`
+(check by hand that the answer is not invented). It also counts cited paths that are not corpus
+sources and Markdown line ranges past the end of the file. Report per arm: supported, reviewed
+correct (by hand), false absences, negatives stated absent, invalid citations, with
+`summarize-runs.mjs` tokens. **Not checked:** claim support inside a cited range, qualifiers
+beyond the key value, and line ranges of converted formats (PDF, Office, HTML).
+
+**Decides:** per corpus, Doktimoi generalizes when its supported plus reviewed-correct count is
+at least the control's, it has no more false absences and no fewer negatives stated absent, at
+lower or equal mean tokens. A corpus where Doktimoi loses accuracy is a negative result to report
+as plainly, and the follow-up is classified as in
+[followup-classification.md](followup-classification.md) before any retrieval change.
+
+**Supersedes:** nothing recorded. The Doktimoi runs of these folders enter the offline replay
+(they use corpora the metric measures); pass `--offline-replay exclude` if you do not want the
+blind corpora's first rounds replayed.
+
+## R7. Sub-agent orchestration (Claude)
+
+Plan 6.2 ("Kielimalli työkalun sisällä"): retrieval and extraction go to a sub-agent on a
+smaller, cheaper model; the main agent receives only verbatim, cited excerpts. `--arm subagent`
+(and `batch-subagent` with the batching prompt) starts Claude Code with `--agents` defining one
+sub-agent, `doktimoi-retriever`, on `--subagent-model` (default `haiku`). The sub-agent gets the
+Doktimoi arm's instructions (SKILL.md, folder, Node rules) and must return `EXCERPT <reference>` …
+`END EXCERPT` blocks copied verbatim, or `NO EVIDENCE: …`. The main agent's prompt says it cannot
+read the documents itself and must delegate with the Agent tool. Permissions are the Doktimoi
+arm's plus `Agent` (permission rules apply to the sub-agent too).
+
+After each run the runner reads every excerpt's reference with `doktimoi read` in the run's
+folder and checks that the excerpt text occurs verbatim (`N-subagent.excerpts.json`; summary
+`excerpts`: returned, verified, unverified, returns without any excerpt block). The audit fails a
+run whose main agent runs a command itself, calls another sub-agent, or whose sub-agent never ran
+doktimoi. `modelUsage` in each run gives input, cache-read, cache-write and output tokens and the
+cost per model, since Opus and Haiku tokens cost differently; `totalTokens` still sums all models.
+
+**Pilot first (1 run, unverified parts).** The flags exist in Claude Code 2.1.337 (`claude
+--help`: `--agents`, `--tools`), but no run has checked the event stream. The audit assumes that
+sub-agent tool calls appear in `stream-json` with `parent_tool_use_id` set to the Agent call, that
+the tool is named `Agent` (or `Task`) with `subagent_type`, that `"model": "haiku"` in `--agents`
+selects Haiku, and that `modelUsage` lists the Haiku model separately.
+
+```sh
+R=../dk-after/benchmarks/agent-benchmark.mjs
+node $R --agent claude --arm batch-subagent --pairs 1 --offline-replay exclude --output $C/pilot-subagent-$DATE-$OS
+```
+
+Check in its `summary.json`: `audit.subagentCalls` ≥ 1, `audit.doktimoiCommands` ≥ 1,
+`audit.mainAgentCommands` 0, two models under `modelUsage`, `excerpts.verified` close to
+`excerpts.returned`. If the audit fails with `doktimoiCommands` 0 while the answer cites
+excerpts, the stream does not show sub-agent calls (or marks them differently): stop and adapt
+`claudeToCodexEvents` to the recorded events before the full step. Delete the pilot folder after
+the full run and name its commit in `removedRuns`.
+
+Then 4 tasks × 3 = **12 runs**, compared with R2's `doktimoi` runs:
+
+```sh
+node $R --agent claude --arm batch-subagent --pairs 3 --offline-replay exclude --output $C/kube-subagent-$DATE-$OS
+node $R --agent claude --arm batch-subagent --pairs 3 --offline-replay exclude --task benchmarks/finnish-dispatch/receipts.en.md --corpus "$DISPATCH" --output $C/receipts-subagent-$DATE-$OS
+node $R --agent claude --arm subagent --pairs 3 --offline-replay exclude --task benchmarks/heldout-task.md --output $C/heldout-subagent-$DATE-$OS
+node $R --agent claude --arm subagent --pairs 3 --offline-replay exclude --task benchmarks/meeting-question.fi.md --output $C/meeting-subagent-$DATE-$OS
+```
+
+**Accuracy check:** the task checks in "Accuracy checks per task" (qualifier screen /18 on kube,
+exact values on receipts, citations on heldout, the three cases on meeting), plus the excerpt
+verification rate. A dropped qualifier is the plan's named risk: compare the qualifier screen
+with R2 run by run. **Not checked:** whether the sub-agent left out relevant excerpts (only what
+it returned is verified).
+
+**Decides:** keep orchestration as a documented option only if every task's accuracy is at
+least R2's Doktimoi arm and the model-weighted cost (sum of `modelUsage[*].cost_usd`, an API
+price equivalent) is lower; report total tokens too, since they may rise across models.
+Otherwise record the negative result and change no default.
+
+**Supersedes:** nothing recorded (new arm).
 
 ## Optional: the everyday-setup row
 
@@ -445,6 +589,8 @@ row and keep its version label.
 | Builds fail, an index error, or tokens up on every task with equal rounds | store layer (`node:sqlite` index, text off disk) | `5372061` |
 | R3: a unit's removal shows no loss | delete that block from SKILL.md (ablation result) | new commit |
 | R5: auto not at least as accurate at equal tokens | remove semantic search entirely (plan 6.2) | new commit; `skills/doktimoi/semantic/` |
+| R6: Doktimoi below the control on a held-out corpus | classify the follow-ups first; then the retrieval part they name (T3, T4, T6, T7) | per the classification |
+| R7: sub-agent arm loses a qualifier or costs more | no change (orchestration stays undocumented) | — |
 
 Revert a work package with `git revert -m 1 <merge>` and bump `converterVersion` if chunking or
 ranking changes. Later merges build on earlier ones (T7b on T7 and T3), so revert the smallest
