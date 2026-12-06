@@ -186,7 +186,7 @@ export async function retrieveQuestions(request, options, project) {
     } else if (!q.compare && !q.lookup) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
-      const { found, vector, note } = await project.rank(queries, wanted);
+      const { found, vector, note, signal } = await project.rank(queries, wanted);
       const ranks = [], related = [];
       for (const [rank, row] of found.entries()) {
         if (ranks.length >= 10) break;
@@ -223,6 +223,8 @@ export async function retrieveQuestions(request, options, project) {
       }
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
+      // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
+      if (signal && (answer.status === 'no_evidence' || answer.status === 'evidence')) answer.reason = signal;
       delete answer.selected;
     }
     if (coverage || project.stale) {
