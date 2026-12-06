@@ -63,9 +63,9 @@ export async function retrieveQuestions(request, options, project) {
   }
 
   /** Tokens of one question's evidence rendered alone, as the packer prints it. */
-  function estimate(evidence) {
+  function estimate(evidence, terms) {
     const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
-    const text = renderRetrieval({ questions: [{ ordinal: 'Q1', status: 'evidence', evidence: items.map(item => item.id) }], evidence: items });
+    const text = renderRetrieval({ questions: [{ ordinal: 'Q1', status: 'evidence', evidence: items.map(item => item.id), ...(terms && { terms }) }], evidence: items });
     return Buffer.byteLength(text) > 20000 ? Infinity : project.tokens(text);
   }
 
@@ -74,7 +74,7 @@ export async function retrieveQuestions(request, options, project) {
    * tokens. Each piece is a run of whole source lines, so it reads back exactly; the pieces of one
    * chunk form one proof group and print in source order.
    */
-  async function selectPieces(items, queries, share) {
+  async function selectPieces(items, queries, share, terms) {
     const analysed = analyse(items, queries, project.tokens);
     const contexts = [];
     for (const item of items) contexts.push(await headingOf(item));
@@ -89,13 +89,13 @@ export async function retrieveQuestions(request, options, project) {
       });
     });
     const steps = plan(analysed, share);
-    const selection = applyPlan(steps, selection => estimate(piecesOf(selection)) <= share);
+    const selection = applyPlan(steps, selection => estimate(piecesOf(selection), terms) <= share);
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
     // answer shows evidence or reports output_cap instead of looking like no evidence.
     if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
     const pieces = piecesOf(selection);
     const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
-    return { pieces, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
+    return { pieces, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
   }
 
   async function run(q) {
@@ -224,7 +224,9 @@ export async function retrieveQuestions(request, options, project) {
         ranks.push(rank + 1);
       }
       const share = shareFor();
-      chosen = await selectPieces(items, queries, share);
+      // The question line carries the term signal of the first shown chunk, usually the top one;
+      // counting it keeps the packer from cutting the last selected piece.
+      chosen = await selectPieces(items, queries, share, found.length ? signal?.([found[0].id]) : undefined);
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
       // Matching passages left out for the budget: say so, and where to read on.
