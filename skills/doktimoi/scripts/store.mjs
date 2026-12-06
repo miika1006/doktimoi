@@ -6,8 +6,9 @@
  * Lexical search reproduces the QMD 2.9.0 index Doktimoi used before, so rankings stay
  * identical: the same FTS5 columns and values (filepath `docs/<chunk>.md`, title, body), the
  * `porter unicode61` tokenizer, bm25 weights 1.5/4.0/1.0, QMD's query syntax and its tie order.
- * Text is stored deflated and the FTS5 table is contentless, so file tools such as grep and
- * Glob never match index internals in place of the sources.
+ * Text is stored deflated with its bits flipped and the FTS5 table is contentless, so a grep or
+ * Glob for source text finds the sources, not index copies; only the full-text index's terms,
+ * lowercased and without diacritics, stay readable in the file.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -206,8 +207,19 @@ function transaction(db, work) {
   }
 }
 
-const pack = text => deflateRawSync(Buffer.from(text, 'utf8'));
-const unpack = data => inflateRawSync(data).toString('utf8');
+/** Flips every bit of a copy of `bytes`. */
+function invert(bytes) {
+  const out = Buffer.from(bytes);
+  for (let i = 0; i < out.length; i++) out[i] = ~out[i];
+  return out;
+}
+
+// Deflate keeps short incompressible text, often non-ASCII, as is in a stored block; flipping
+// the bits keeps that text from matching a grep of the sources too.
+const packBytes = bytes => invert(deflateRawSync(bytes));
+const unpackBytes = data => inflateRawSync(invert(data));
+const pack = text => packBytes(Buffer.from(text, 'utf8'));
+const unpack = data => unpackBytes(data).toString('utf8');
 
 class Index {
   #statements = new Map();
@@ -302,7 +314,7 @@ class Index {
         const active = this.sql('SELECT COUNT(*) AS n FROM chunks WHERE active = 1').get().n;
         if (active !== expected) throw new Error(`Index update left ${active} active chunks instead of ${expected}`);
       }
-      for (const [digest, bytes] of records?.put ?? []) this.sql('INSERT OR REPLACE INTO records (hash, data) VALUES (?, ?)').run(digest, deflateRawSync(bytes));
+      for (const [digest, bytes] of records?.put ?? []) this.sql('INSERT OR REPLACE INTO records (hash, data) VALUES (?, ?)').run(digest, packBytes(bytes));
       for (const digest of records?.remove ?? []) this.sql('DELETE FROM records WHERE hash = ?').run(digest);
       if (manifest !== undefined) {
         const set = this.sql('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)');
@@ -348,7 +360,7 @@ class Index {
   /** The bytes of a stored record file, or undefined. */
   record(digest) {
     const row = this.sql('SELECT data FROM records WHERE hash = ?').get(digest);
-    return row && inflateRawSync(row.data);
+    return row && unpackBytes(row.data);
   }
 
   /** A cached OCR result by `<image hash>-<languages>`, or undefined. */
