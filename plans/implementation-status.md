@@ -25,9 +25,9 @@ into the development branch.
 | 2 | T6: `files` fields from tables only, sources' language | `wp/f-files` | merged |
 | 3 | T3 + T8 | `wp/g-select` | merged (search 112→125 covered; meeting replay -4 lines accepted) |
 | 3 | T4 absence signals, auto hint, labeled semantic hits | `wp/h-absence` | merged |
-| 4 | T2: the first round searches; T4 stop rule; T5: one syntax, lighter instructions | — | after wave 3 |
+| 4 | T2: the first round searches; T4 stop rule; T5: one syntax, lighter instructions | `wp/m-skill` | merged (agent-level check pending: run guide) |
 | 4 | T7 inflection-robust search | `wp/j-inflect` | merged (own stemmers, no third-party code; tokens up, accuracy first) |
-| 4 | Run guide for agent benchmarks on the user's computer | — | after wave 4 |
+| 4 | Run guide for agent benchmarks on the user's computer | — | draft in plans/run-guide.md |
 
 Held-out corpora live in `benchmarks/corpora/<name>/` (`docs/`, `sources.json` with SHA-256 hashes,
 license, `README.md`, `questions.json`). Questions are written before any tuning; changes are tuned
