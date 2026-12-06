@@ -332,7 +332,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 32, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 31, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -528,9 +528,6 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         // Chunks, records and manifest change in one transaction: an interrupted update leaves the previous index whole.
         revision = index.update({ writes: ordered, obsolete, expected: wanted.size, manifest: JSON.stringify(next), records: { put: newRecords, remove: staleRecords } });
         indexMode = { index: full ? 'full' : 'incremental' };
-        // A full build chooses the ranking preset again; incremental updates keep it, so searches
-        // rank alike between builds.
-        if (full) { const tuning = performance.now(); indexMode.ranking = { ...index.tuneRanking(), ms: since(tuning) }; }
         const visuals = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.visual).filter(Boolean)));
         for (const name of await ifMissing(fs.readdir(visualDir), [])) {
           if (/^[a-f0-9]{64}\.png$/.test(name) && !visuals.has(`.doktimoi/visuals/${name}`)) { assertLock(); await fs.unlink(path.join(visualDir, name)); }
