@@ -11,7 +11,7 @@ const RECORD = / \| /;
 const BLANK = /^\s*$/;
 const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
 // Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
-const NOTE = /^\s*(?:>|:::|\{\{[<%]\s*(?:note|warning|caution|alert)|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
+const NOTE = /^\s*(?:>|:::|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
 // Sentences that limit the one before. shortcut: English and Finnish words; the plan's adjacency
 // phase adds the next unit for every other language.
 const QUALIFIER = /^\s*(?:[-*]\s+)?(?:except\b|exceptions?\b|unless\b|only (?:if|when)\b|however\b|but\b|provided that\b|note that\b|if\b[^.]{0,80}\b(?:not|cannot)\b|poikkeu|edellytyksenä\b|kuitenkin\b|jos\b|paitsi\b|lukuun ottamatta\b|ei kuitenkaan\b)/iu;
@@ -21,8 +21,16 @@ const SPLIT_TOKENS = 320;
 const SHORT_TOKENS = 200;
 // A core passage may pull in the items its lead line introduces up to this size.
 const FOLLOW_TOKENS = 250;
-export const TUNE = JSON.parse(process.env.DOKTIMOI_TUNE ?? '{}');
-TUNE.firstWhole ??= 0.4; TUNE.weak ??= 0.45; TUNE.more ??= 0.5; TUNE.wholeTop ??= 2; TUNE.adjacent ??= 0; TUNE.keep ??= 2; TUNE.early ??= 1; TUNE.moreTop ??= 3; TUNE.wholeRest ??= 2;
+// Plan settings, tuned on the dev corpora only (kubernetes, finnish-dispatch, node-api, fi-law,
+// open-records): the top chunk is shown whole up to this share of the budget, ...
+const FIRST_WHOLE = 0.4;
+// ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, ...
+const KEEP = 2, WEAK = 0.45;
+// ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
+const MORE_TOP = 3, MORE = 0.5;
+// ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
+// filled up to whole when the budget allows.
+const ADJACENT = 3, WHOLE_TOP = 2;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -241,32 +249,32 @@ export function plan(analysed, budget = 1600) {
   analysed.forEach((entry, index) => {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
     // ranked by meaning (semantic search) and keeps its place.
-    if (index >= TUNE.keep && entry.best > 0 && entry.best < TUNE.weak * top) return;
+    if (index >= KEEP && entry.best > 0 && entry.best < WEAK * top) return;
     if (!entry.units.length) return;
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
   });
-  // The top chunk usually holds the answer; a small one is worth showing whole before anything else.
+  // The top chunk usually holds the answer: a small one is shown whole right after its best unit,
+  // before the other chunks' best units.
   const first = [...cores][0];
-  if (first !== undefined && analysed[first].tokens <= TUNE.firstWhole * budget) steps.splice(Math.min(TUNE.early, steps.length), 0, whole(analysed[first], first));
-  for (const index of [...cores].slice(0, TUNE.moreTop)) {
+  if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, whole(analysed[first], first));
+  for (const index of [...cores].slice(0, MORE_TOP)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
-    const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= TUNE.more * entry.best).sort((a, b) => b.score - a.score);
+    const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= MORE * entry.best).sort((a, b) => b.score - a.score);
     for (const unit of ordered) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
-  for (const index of [...cores].slice(0, TUNE.wholeTop)) steps.push(whole(analysed[index], index));
-  // Unknown languages: the unit after a selected one often carries its condition.
-  for (const index of [...cores].slice(0, TUNE.adjacent)) {
+  // The unit after the best one often carries its condition. The qualifier words above know only
+  // a few languages; this adds the next unit in any language.
+  for (const index of [...cores].slice(0, ADJACENT)) {
     const entry = analysed[index];
-    for (const unit of entry.units.filter(unit => unit.score > 0)) {
-      const next = entry.units[entry.units.indexOf(unit) + 1];
-      if (next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
-    }
+    const best = entry.units.reduce((a, b) => b.score > a.score ? b : a);
+    const next = entry.units[entry.units.indexOf(best) + 1];
+    if (best.score > 0 && next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
   }
-  for (const index of [...cores].slice(TUNE.wholeTop, TUNE.wholeRest)) steps.push(whole(analysed[index], index));
+  for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
   return steps;
 }
 
@@ -348,7 +356,6 @@ export function cleanRun(entry, from, to, lineName) {
   const lines = entry.lines.slice(from, to + 1);
   for (const unit of entry.units) {
     if (unit.start < from || unit.end > to) continue;
-    if (TUNE.noclean) continue;
     if (unit.kind === 'comment') for (let k = unit.start; k <= unit.end; k++) lines[k - from] = '';
     if (unit.repeats && unit.end > unit.start) {
       const like = lineName(unit.repeats.start) ? `line ${lineName(unit.repeats.start)}` : 'the one above';
@@ -365,7 +372,6 @@ export function cleanRun(entry, from, to, lineName) {
  * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
  */
 export function cleanText(text) {
-  if (TUNE.noclean) return text;
   return text
     .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]/g, '').length ? match.replace(/[^\n]+/g, '') : '')
     .replace(/^[ \t]*\[[^\]\n]+\]:[ \t]+\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm, '')
