@@ -440,6 +440,37 @@ test('files names files separately when one listed folder holds different field 
   assert.doesNotMatch(listing, /mixed\/ fields:/);
 });
 
+test('files leaves out front matter keys, code and prose fragments and names the folder language', async t => {
+  const root = await folder(t, false);
+  await fs.mkdir(path.join(root, 'docs'));
+  await fs.mkdir(path.join(root, 'forms'));
+  await fs.writeFile(path.join(root, 'docs', 'guide.md'), [
+    '---', 'title: Pod Security', 'weight: 20', 'content_type: concept', 'reviewers:', '- someone', '---', '',
+    'To achieve this, you can: run the checks below. The cluster then rejects pods that break the policy',
+    'and records an event for each one. Note: the policy applies to every namespace.', '',
+    '```yaml', 'apiVersion: v1', 'kind: Pod', 'metadata:', '  name: demo', '```', '',
+    '   ```go', '   if err != nil {', '   message, err := greet("x")', '   ```', '',
+    '| Profile | Description |', '| --- | --- |', '| Baseline | Minimally restrictive |', '| Restricted | Hardened |', '',
+  ].join('\n'));
+  await fs.writeFile(path.join(root, 'forms', 'slip.txt'), 'LÄHETE\nSinetti: 152511-080\nPaketteja: 7\nVastaanottaja: Paju');
+  await fs.writeFile(path.join(root, 'forms', 'ohje.md'), 'Lähetys tarkistetaan aina ennen kuin se kuitataan vastaanotetuksi, ja poikkeamat kirjataan päiväkirjaan.');
+  assert.equal(run(['build', root]).status, 0);
+  const listing = run(['files', root]).stdout;
+  assert.match(listing, /^docs\/guide\.md\n {2}docs\/ fields: Profile, Description$/m);
+  assert.match(listing, /^forms\/slip\.txt\n {2}forms\/ fields: Sinetti, Paketteja, Vastaanottaja$/m);
+  assert.doesNotMatch(listing, /title|weight|content_type|reviewers|To achieve|Note|apiVersion|kind|metadata|if err|message/);
+  assert.match(listing, /^\d+ sources\nLanguage: (?:en|fi) \d+%, (?:en|fi) \d+%\n/);
+  const forms = run(['files', path.join(root, 'forms')]).stdout;
+  assert.match(forms, /^2 sources in forms\nLanguage: fi 100%\n/);
+});
+
+test('files has no language line when no text has a detectable language', async t => {
+  const root = await folder(t, false);
+  await fs.writeFile(path.join(root, 'table.csv'), 'id,qty\n1,4\n2,9\n');
+  assert.equal(run(['build', root]).status, 0);
+  assert.doesNotMatch(run(['files', root]).stdout, /Language:/);
+});
+
 test('a strict build names every incomplete source', async t => {
   const root = await folder(t, false);
   for (const name of ['one.exe', 'two.exe', 'three.exe']) await fs.writeFile(path.join(root, name), 'binary');

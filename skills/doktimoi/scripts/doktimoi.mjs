@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
+import { addLanguage, languageShares } from './language.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -307,7 +308,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 27, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 28, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -473,7 +474,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
+        // Text weight per detected language, so files can tell agents which language to query in.
+        const languages = result.chunks.reduce((weights, chunk) => addLanguage(weights, chunk.text), {});
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
@@ -1582,6 +1585,8 @@ async function listFiles({ manifest, record }, scope) {
   const sources = Object.keys(manifest.files ?? {}).filter(source => !scope || under(source, scope)).sort();
   const folders = Map.groupBy(sources, source => path.posix.dirname(source));
   const lines = [`${sources.length} sources${scope ? ` in ${scope}` : ''}`];
+  const language = languageLine(sources.map(source => manifest.files[source]));
+  if (language) lines.push(language);
   let previous;
   for (const [folder, names] of folders) {
     if (names.length <= FOLD_AT || folder === scope) lines.push(...names.map(name => {
@@ -1601,6 +1606,18 @@ async function listFiles({ manifest, record }, scope) {
     previous = labels;
   }
   return lines.join('\n');
+}
+
+/**
+ * Names the main languages of the listed sources' text, so first queries use the documents'
+ * language. Empty when no text has a detected language (code, tables of names, scans).
+ * @example languageLine([{ languages: { fi: 920, en: 80 }, chunks: [] }]) // 'Language: fi 92%, en 8%'
+ */
+function languageLine(entries) {
+  const weights = {};
+  for (const entry of entries) for (const [lang, weight] of Object.entries(entry?.languages ?? {})) weights[lang] = (weights[lang] ?? 0) + weight;
+  const shares = languageShares(weights);
+  return shares.length ? `Language: ${shares.map(([lang, share]) => `${lang} ${share}%`).join(', ')}` : '';
 }
 
 /**
@@ -1627,19 +1644,39 @@ async function recordLabels(record, manifest, sources) {
     const recordsHash = manifest.files[source]?.recordsHash;
     if (!/^[0-9a-f]{64}$/.test(recordsHash ?? '')) continue;
     const data = JSON.parse(await record(recordsHash) ?? '{"records":[]}');
+    const own = new Map();
     for (const record of data?.records ?? []) {
-      if (record.kind === 'header') continue;
-      // Prose yields sentence fragments as labels: a first word before a number, or one "x: y" line in a paragraph.
-      // Delimited rows, OCR, spreadsheets and structured data carry their labels by layout and always count.
-      // shortcut: a length and field-count heuristic, mark form records at conversion if noise labels remain.
+      // Front matter keys, code and sentence fragments in paragraphs are not fields a request can select.
+      if (record.kind === 'header' || record.meta || record.code || record.prose) continue;
+      // Delimited rows, OCR, spreadsheets and structured data carry their labels by layout.
+      // A plain-text form must look like one: at least two short labels of words, not a first word before a number.
       const tabular = record.table || record.ocr || record.fields.some(field => field.header || field.path);
-      const listed = record.fields.filter(field => (tabular || !field.segment) && field.label.length <= 40
-        && field.label.split(/\s+/).length <= 4 && !/^row \d+$/.test(field.label));
+      const listed = record.fields.filter(field => (tabular || !field.segment && FORM_LABEL.test(field.label)) && columnName(field.label));
       if (!tabular && listed.length < 2) continue;
-      for (const label of new Set(listed.map(field => field.label))) counts.set(label, (counts.get(label) ?? 0) + 1);
+      for (const label of new Set(listed.map(field => field.label))) {
+        const entry = own.get(label) ?? { count: 0, sheet: true };
+        own.set(label, { count: entry.count + 1, sheet: entry.sheet && record.sheet != null });
+      }
     }
+    // A spreadsheet label on few rows is a note above the table (a title, a stray cell), not a column.
+    // Other sources keep rare labels: a ledger's occasional field is still a field.
+    const most = Math.max(0, ...[...own.values()].map(entry => entry.count));
+    for (const [label, { count, sheet }] of own) if (!sheet || count >= most / 4) counts.set(label, (counts.get(label) ?? 0) + count);
   }
-  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label.slice(0, 40));
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label);
+}
+
+/**
+ * Tells whether a label reads as a column or form field name, not code, a link, markup or an
+ * HTML entity, a sentence or a list fragment ending in a comma. Labels are listed verbatim,
+ * since a v1 request matches them exactly.
+ * @example columnName('Date added') // true
+ * @example columnName('router.GET("/albums/') // false
+ */
+function columnName(label) {
+  const words = label.trim().split(/\s+/).length;
+  return /[\p{L}\p{N}@]/u.test(label) && label.length <= 40 && words <= 4 && !/^row \d+$/.test(label)
+    && !/[`{}<>"*]|&[a-z]+;|\]\(|\bhttps?\b|[,;]\s*$/i.test(label);
 }
 
 /**
@@ -1785,6 +1822,8 @@ const MAX_EXACT_PHRASES = 20;
 const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
 const MAX_FOLDER_LABELS = 10;
+// A form label is words, numbers and light punctuation; code (`x.y(`, `if err !`) and links are not.
+const FORM_LABEL = /^[\p{L}\p{N}][\p{L}\p{N} _.,'/()%#-]*$/u;
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
 ROOT is the indexed folder or a folder or file inside it: search then covers only that
