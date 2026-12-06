@@ -98,6 +98,32 @@ Tokens are the mean first-round output per run. The hybrid runs need the semanti
 the metric never builds, so only their recorded outputs are scored. The calls after the first
 round are classified in [`plans/followup-classification.md`](../../plans/followup-classification.md).
 
+## Absence signals (plan T4)
+
+[`t4.json`](t4.json) is the same measurement at commit `13e2e2c` (T4 signals, merged with T6),
+same machine and Node. Coverage, phrases and replays are unchanged on every corpus and path;
+only the signals were added.
+
+- **False absence claims: 0 on every corpus and path** (baseline: 2 on finnish-dispatch per
+  ranked path). `fd-03` and `fd-07` share no word with `K-09.docx` ("luovutusluvan" against
+  "luvalla"; English against Finnish). The output now says which words are in no source as
+  typed instead of "No matching evidence.", so it no longer claims the fact is absent. The
+  answer is still not retrieved.
+- **Term negatives (15 held-out):** 15/15 get a correct absence signal on search, legacy batch
+  and v1 (baseline 0). **Fact negatives (13):** 4 get a correct term signal (a word of the
+  question is in no source), 3 more only a weak-match signal (no passage has every term, or the
+  first result lacks a term), 6 nothing: all their words occur somewhere.
+- **Cost:** the signal sentences take 1,890 o200k tokens over all 182 search outputs (1,297 on
+  positives, 1.0 % of their 129,892 tokens; 593 on negatives), in 62 outputs. finnish-dispatch
+  pays most (450), since its queries are whole questions whose every word is listed.
+- **How claims are judged:** the metric checks every claimed term or phrase against the raw text
+  sources and the converted text of every indexed source (Office, PDF and OCR text included), as
+  a case-insensitive substring. `absenceSignal` counts a term negative only when a claim covers
+  one of its `absentTerms` (a word of a multi-word term counts).
+- **Not checked:** whether an agent reads the signals correctly or stops searching (that needs
+  the agent benchmark and the SKILL.md stop rule); "Rare" counts; OCR misreads that drop a word
+  (absence claims name such sources: "OCR or partial text in N sources").
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and
