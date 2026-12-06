@@ -951,7 +951,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const some = partial.some(list => list.length);
         if (!matched) {
           termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
-          note = some ? OR_FALLBACK : noMatchHint(index.semantic(), termless);
+          // Where vectors exist the weak match names auto, so SKILL.md need not teach it to everyone.
+          note = some ? (index.semantic() ? OR_FALLBACK.replace(/\.$/, ', or --mode auto.') : OR_FALLBACK) : noMatchHint(index.semantic(), termless);
         }
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
         if (semantic && !matched) {
@@ -1652,7 +1653,27 @@ async function status(root, scope) {
  */
 async function files(root, scope) {
   const state = await readIndexState(root) ?? { manifest: { files: {} }, record: () => undefined, close() {} };
-  try { return await listFiles(state, scope); } finally { state.close(); }
+  try {
+    const listing = await listFiles(state, scope);
+    // Guidance that only some folders need is printed here, where it applies, instead of costing
+    // every session that loads SKILL.md.
+    const notes = [state.semantic && SEMANTIC_NOTE, / fields: /.test(listing) && recordTemplate(root)].filter(Boolean);
+    return [listing, ...notes].join('\n\n');
+  } finally { state.close(); }
+}
+
+const SEMANTIC_NOTE = 'Semantic search is on: when lexical hits lack a full match or are off-topic, rerun the search or v1 batch with --mode auto before rephrasing.';
+
+/**
+ * The v1 request shape for record questions (largest, latest, lookup or join by identifier),
+ * printed only under a listing with field labels, where the agent builds it from those labels.
+ */
+function recordTemplate(root) {
+  const request = '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}';
+  return [
+    'Record questions (largest, smallest or latest record, an identifier followed into another source, the rule or price in force on a date): send one v1 request built from the fields: labels above, unchanged and in the sources\' language, without reading sources first. Keep only the parts the question needs; lookup ("in", "field", "value") replaces compare for a known value. A charge needs unit, copied from the rate label (GBP / box -> box). The answer excerpts are the evidence: do not re-read those sources; open an image only when a line ends with inspect; a partial line ends with its next step, so take it (v1 section of references/retrieve.md for unclear lines).',
+    `<doktimoi> batch "${root}" --requests '${request}'`,
+  ].join('\n');
 }
 
 async function listFiles({ manifest, record }, scope) {
@@ -1907,7 +1928,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
+  batch ROOT                 Run a v1 request (record questions) from --requests JSON or stdin
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
@@ -1920,9 +1941,9 @@ Commands:
   help                       Show this text (also --help or -h with any command)
 
 Options:
-  --requests JSON  batch: [{"queries":["terms"],"paths":["known/file.md"]},...]; each request
-                   has its own queries, paths, exclude, mode, limit, brief, budget and strictPaths
-                   Or {"v":1,"questions":[{"ask":"question"}]} for scoped prose, refs or records
+  --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
+                   comparisons, joins and dated rules (files prints the template under field
+                   labels); legacy [{"queries":["terms"]},...] arrays still work
   --strict         build: fail on incomplete source coverage
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled

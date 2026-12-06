@@ -163,6 +163,44 @@ pdf-office stayed blind.
 - **Index:** fi-law 6.0 → 7.4 MB, build 1.6 → 2.4–2.8 s; finnish-dispatch 10.7 → 13.0 MB,
   build 4.7 → 5.1–5.6 s; kubernetes about the same (12.8 → 12.5 MB). Single builds, noisy.
 
+## Fixed instruction cost (plan T5)
+
+[`instruction-cost.mjs`](../instruction-cost.mjs) counts the text Doktimoi puts in an agent's
+context on its own, without an agent or model: [`instructions-before.json`](instructions-before.json)
+is commit `8b86f92` (before T2, the T4 stop rule and T5), [`instructions.json`](instructions.json)
+is branch `wp/m-skill`. Tokens are o200k, the offline metric's tokenizer: an approximation,
+since Claude's tokenizer is not public, but the same text gives comparable differences. Paths are
+replaced by fixed placeholders (`/home/user/project/docs` and a plugin cache path) first.
+
+| Text | Paid | Before | After | Change |
+| --- | --- | ---: | ---: | ---: |
+| Skill description | every turn of every session with the plugin | 119 (560 chars) | 70 (299 chars) | −49 |
+| SKILL.md body | every turn after the skill loads | 1,626 | 1,233 | −393 |
+| Session/subagent start, indexed folder, Claude Code | every turn of the session | 160 | 175 | +15 |
+| Session/subagent start, indexed folder, Codex | every turn of the session | 148 | 163 | +15 |
+| Session start above indexed folders, Claude Code | every turn of the session | 125 | 169 | +44 |
+| Session start above indexed folders, Codex | every turn of the session | 113 | 157 | +44 |
+| Per-prompt reminder | each prompt | 23 | 23 | 0 |
+| Grep/Read reminder, Claude Code | each bypassing Grep or whole read | 132 | 125 | −7 |
+| Grep/Read reminder, Codex | each bypassing Grep or whole read | 166 | 159 | −7 |
+| `files`, open-records (record folder) | each `files` call | 148 | 471 | +323 |
+| `files`, Kubernetes (Markdown tables) | each `files` call | 6,770 | 7,091 | +321 |
+| `--help` | on request | 1,028 | 1,018 | −10 |
+
+- **What moved where:** the v1 record template and its reading rules left SKILL.md for the end of
+  `files` output, printed only when the listing has field labels, so only record questions pay
+  for it. The semantic `--mode auto` paragraph left SKILL.md; a folder with a semantic index gets
+  it from `files` and from the weak-match hint of a lexical search. The legacy JSON array, v1
+  prose scopes and fingerprints are no longer taught (the CLI still accepts them).
+- **What was added:** the session-start context names a first `search` command with the query
+  rule (T2), and SKILL.md has a stop rule on the absence signals (about 200 tokens, T4).
+- **Net, per task:** a six-round Kubernetes memo in the plugin arm pays about 393 × 5 + 49 × 6
+  − 15 × 6 ≈ 2,170 tokens less fixed text, before T2's expected saving of one whole round. A
+  records task pays about 320 more for the template, once, in its `files` output.
+- **Not checked here:** whether agents still find everything they need. The offline metric is
+  unchanged by these edits (results hash `32a4df5a4d44…`, the same as [`t3.json`](t3.json)); the
+  agent-level checks are in the [run guide](../../plans/run-guide.md).
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and

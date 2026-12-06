@@ -41,8 +41,9 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 
 - **Passages, not file names.** A search returns the relevant paragraphs with their
   source lines, so the agent does not follow a Grep hit with a file read.
-- **Several questions per call.** One `batch` call answers up to 20 questions, and the
-  skill tells the agent to send independent batches in the same round.
+- **Several questions per call.** One `search` call answers up to 20 questions
+  (`--query … --next --query …`), and the skill tells the agent to send independent calls
+  in the same round.
 - **Bounded output.** A call returns at most 6000 tokens and 20 KB, shared between its
   questions; a passage that does not fit is cut to an excerpt around the match.
 - **No repeated text.** Adjacent hits of one file merge into one result, and a `read`
@@ -122,7 +123,8 @@ Open your documentation folder and ask:
 - “Turn off semantic search for this folder” removes embeddings; keyword search stays.
 
 The skill selects retrieval depth from the task: one targeted lookup for a single
-question, batches for independent questions, and requirement/constraint discovery
+question, several questions per call for independent ones, a v1 request for record
+questions, and requirement/constraint discovery
 for feature planning. No mode switch is required. Retrieval budgets limit tool
 output; they do not shorten the requested plan or remove its details.
 
@@ -197,7 +199,7 @@ The hooks check for the index on every call, so they start working in the same s
 | Automatic approval of `search`, `read`, `files`, `status` | next tool call |
 | Reminders on folder-wide Grep and whole reads of large files | next tool call |
 | Background refresh after Claude edits a file | next edit |
-| Fuller session note, with the `files` command | next session, resume, `/clear` or compaction |
+| Fuller session note, with a first `search` command | next session, resume, `/clear` or compaction |
 
 Prompts that start with `/` get no reminder. Later sessions in the folder need no setup:
 the index refreshes in the background when a session starts or Claude edits a file, and
@@ -239,10 +241,11 @@ against 4 for keywords and 2 for always-on hybrid fusion. A hidden per-folder se
 the index open (and the model loaded, when enabled) and answers searches in parallel; it never
 creates an index or enables a model.
 
-`search` returns cited passages; `--next` and `batch --requests` answer several
-questions in one call, and `--mode exact` lists every matching line. `read` expands up to
+`search` returns cited passages; `--next` starts another question in the same call
+(`--query a --query "a alt" --next --query b`), and `--mode exact` lists every matching line. `read` expands up to
 20 references or Markdown/text line ranges, capped at 6000 tokens per call. `files`
-lists the indexed sources, folding large folders to a count. Searches
+lists the indexed sources, folding large folders to a count, with each folder's record
+field labels and, under them, the v1 request template for record questions. Searches
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
 use cached values, so check critical facts in the linked source.
 
@@ -252,11 +255,11 @@ with the host named instead of waiting: without OCR data the text is still index
 images are marked for the next `build`. The
 [setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
 
-Version 0.15.0 adds an optional v1 request for strict scopes, shared citations,
-record comparisons, joins and date-effective rules. For example:
+Version 0.15.0 adds an optional v1 request for record comparisons, joins and
+date-effective rules (it also takes strict scopes and prose questions). For example:
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"What is the approval limit?","queries":["approval limit"]}]}'
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which order is largest?","compare":{"op":"max","in":{"paths":["orders"]},"field":"Amount"}}]}'
 ```
 
 Each question reports `evidence`, `complete`, `partial`, `ambiguous` or

@@ -247,12 +247,21 @@ test('files lists indexed sources and folds large folders unless that folder is 
   assert.doesNotMatch(all.stdout, /\.doktimoi/);
   const logs = run(['files', path.join(root, 'logs')]).stdout;
   assert.match(logs, /^21 sources in logs\nlogs\/10\.md\n/);
+  // The record template is printed only under field labels, with this folder as its root.
+  assert.match(all.stdout, /\n\nRecord questions \(largest, smallest or latest record.*lookup \("in", "field", "value"\) replaces compare.*A charge needs unit.*\n<doktimoi> batch "[^"]+" --requests '\{"v":1,"questions":\[\{"ask":"<question>","compare".*"editions".*\}'\n?$/);
+  const template = all.stdout.match(/^<doktimoi> batch "([^"]+)" --requests '(.+)'$/m);
+  assert.equal(await fs.realpath(template[1]), await fs.realpath(root));
+  assert.equal(JSON.parse(template[2]).v, 1);
+  assert.doesNotMatch(logs, /Record questions|--requests/);
+  assert.doesNotMatch(all.stdout, /Semantic search is on/);
   assert.equal(await readInfo(root), null);
 });
 
 test('status reports a semantic folder server, its busy request and the held lock', async t => {
   const root = await folder(t, true);
   assert.match(run(['status', root]).stdout, /^Semantic search: on, 2 chunks not embedded yet.*\nIndex lock: free\nBackground server: not running$/m);
+  // Auto-mode guidance reaches only folders with a semantic index, through files and search hints.
+  assert.match(run(['files', root]).stdout, /\n\nSemantic search is on: when lexical hits lack a full match or are off-topic, rerun the search or v1 batch with --mode auto before rephrasing\.(\n|$)/);
   assert.equal(await readInfo(root), null);
   assert.equal(run(['search', root, '--query', 'SERVER_TOKEN']).status, 0);
   const info = await readInfo(root);
