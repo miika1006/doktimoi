@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { convert, documentError, inventory } from '../skills/doktimoi/scripts/sources.mjs';
 import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
@@ -584,13 +585,31 @@ test('OpenDocument passages read back by reference; unreadable pictures and file
 test('RTF and legacy PPT convert through LibreOffice', {
   skip: process.env.DOKTIMOI_TEST_OCR !== '1' && 'Set DOKTIMOI_TEST_OCR=1 with LibreOffice', timeout: 300000,
 }, async t => {
+  // Found as the conversion finds it: an installed copy first, else the executable on PATH.
+  const candidates = officeCandidates();
+  const soffice = candidates.slice(0, -1).find(candidate => existsSync(candidate)) ?? candidates.at(-1);
+  if (spawnSync(soffice, ['--version'], { stdio: 'ignore', timeout: 120000, windowsHide: true }).error?.code === 'ENOENT') {
+    t.skip(`LibreOffice not found (${soffice}); install it or set DOKTIMOI_SOFFICE`);
+    return;
+  }
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-libreoffice-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const rtf = await convert('policy.rtf', Buffer.from('{\\rtf1\\ansi{\\fonttbl\\f0\\fswiss Helvetica;}\\f0\\pard\n{\\b Approval policy}\\par\nManagers approve up to 8400 EUR.\\par\n}'), ocrStub);
   assert.deepEqual(rtf.chunks.map(c => [c.location, c.text]), [['extracted-lines:1-3', '**Approval policy**\n\nManagers approve up to 8400 EUR.']]);
   // A legacy deck is made from the PowerPoint example, as a binary .ppt is too large to keep in the repository.
   await fs.copyFile(new URL('../examples/extended/image-policy.pptx', import.meta.url), path.join(dir, 'deck.pptx'));
-  execFileSync(officeCandidates().at(-1), [`-env:UserInstallation=${pathToFileURL(path.join(dir, 'profile')).href}`, '--headless', '--norestore', '--convert-to', 'ppt', '--outdir', dir, path.join(dir, 'deck.pptx')], { stdio: 'ignore', timeout: 120000 });
+  const makeDeck = () => spawnSync(soffice, [`-env:UserInstallation=${pathToFileURL(path.join(dir, 'profile')).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
+    '--convert-to', 'ppt', '--outdir', dir, path.join(dir, 'deck.pptx')], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+  // As in the conversion itself, a fresh profile can make LibreOffice exit after creating it, so retry once.
+  let made = makeDeck();
+  if (!existsSync(path.join(dir, 'deck.ppt'))) made = makeDeck();
+  if (!existsSync(path.join(dir, 'deck.ppt'))) {
+    // Impress opens and writes decks; Writer and Calc alone (as some Linux packages install) cannot.
+    const reason = `LibreOffice made no deck.ppt (status ${made.status}${made.error ? `, ${made.error.message}` : ''}): ${`${made.stderr ?? ''}${made.stdout ?? ''}`.trim() || 'no output'}; is LibreOffice Impress installed?`;
+    if (process.env.CI) assert.fail(reason);
+    t.skip(reason);
+    return;
+  }
   const deck = await convert('deck.ppt', await fs.readFile(path.join(dir, 'deck.ppt')), ocrStub);
   assert.deepEqual(deck.chunks.filter(c => !c.location.includes(':image:')).map(c => [c.location, c.text]), [
     ['slide:1:extracted-lines:1-1', 'Image-only approval rule'],
