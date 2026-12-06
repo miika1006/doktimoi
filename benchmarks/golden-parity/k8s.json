@@ -73,11 +73,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/pods/disruptions.md:133-136"
+    "concepts/workloads/pods/disruptions.md:133-145"
    ],
-   "sha256": "e144bcc85a7e276ba2298e1e15c60bffb22600abf12b19430a38ee34beae3a06",
-   "bytes": 491,
-   "stdout": "Q1 evidence E1\n\nE1 concepts/workloads/pods/disruptions.md:133-136\nconcepts/workloads/pods/disruptions.md:92 ## Pod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n"
+   "sha256": "7003b156595179a2bd5895f3432a7b6e2e4f5c05970a078327210d084a0a2d07",
+   "bytes": 1201,
+   "stdout": "Q1 evidence E1\n\nE1 concepts/workloads/pods/disruptions.md:133-145\nconcepts/workloads/pods/disruptions.md:92 ## Pod disruption budgets\nPods which are deleted or unavailable due to a rolling upgrade to an application do count\nagainst the disruption budget, but workload resources (such as Deployment and StatefulSet)\nare not limited by PDBs when doing rolling upgrades. Instead, the handling of failures\nduring application updates is configured in the spec for the specific workload resource.\n\nIt is recommended to set `AlwaysAllow` [Unhealthy Pod Eviction Policy](/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy)\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod)\nbefore the drain can proceed.\n\nWhen a pod is evicted using the eviction API, it is gracefully\n[terminated](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination), honoring the\n`terminationGracePeriodSeconds` setting in its [PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).\n"
   },
   {
    "id": "val-exact-pdb-rollout",
@@ -164,11 +164,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/pods/disruptions.md:130-131"
+    "concepts/workloads/pods/disruptions.md:94-131"
    ],
-   "sha256": "794dfaac2867e5e0a2dcb6f5f5d2376b52d7663b28a665d66a31e6997f1dff99",
-   "bytes": 271,
-   "stdout": "Q1 evidence E1\n\nE1 concepts/workloads/pods/disruptions.md:130-131\nconcepts/workloads/pods/disruptions.md:92 ## Pod disruption budgets\n[Involuntary disruptions](#voluntary-and-involuntary-disruptions) cannot be prevented by PDBs; however they\ndo count against the budget.\n"
+   "sha256": "5c8c79a153595f2151a1fcb7b32fa840bcc42cb4f603616d4062adbfe65c9899",
+   "bytes": 2410,
+   "stdout": "Q1 evidence E1\n\nE1 concepts/workloads/pods/disruptions.md:94-131\nconcepts/workloads/pods/disruptions.md:92 ## Pod disruption budgets\n{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}\n\nKubernetes offers features to help you run highly available applications even when you\nintroduce frequent voluntary disruptions.\n\nAs an application owner, you can create a PodDisruptionBudget (PDB) for each application.\nA PDB limits the number of Pods of a replicated application that are down simultaneously from\nvoluntary disruptions. For example, a quorum-based application would\nlike to ensure that the number of replicas running is never brought below the\nnumber needed for a quorum. A web front end might want to\nensure that the number of replicas serving load never falls below a certain\npercentage of the total.\n\nCluster managers and hosting providers should use tools which\nrespect PodDisruptionBudgets by calling the [Eviction API](/docs/tasks/administer-cluster/safely-drain-node/#eviction-api)\ninstead of directly deleting pods or deployments.\n\nFor example, the `kubectl drain` subcommand lets you mark a node as going out of\nservice. When you run `kubectl drain`, the tool tries to evict all of the Pods on\nthe Node you're taking out of service. The eviction request that `kubectl` submits on\nyour behalf may be temporarily rejected, so the tool periodically retries all failed\nrequests until all Pods on the target node are terminated, or until a configurable timeout\nis reached.\n\nA PDB specifies the number of replicas that an application can tolerate having, relative to how\nmany it is intended to have.  For example, a Deployment which has a `.spec.replicas: 5` is\nsupposed to have 5 pods at any given time.  If its PDB allows for there to be 4 at a time,\nthen the Eviction API will allow voluntary disruption of one (but not two) pods at a time.\n\nThe group of pods that comprise the application is specified using a label selector, the same\nas the one used by the application's controller (deployment, stateful-set, etc).\n\nThe \"intended\" number of pods is computed from the `.spec.replicas` of the workload resource\nthat is managing those pods. The control plane discovers the owning workload resource by\nexamining the `.metadata.ownerReferences` of the Pod.\n\n[Involuntary disruptions](#voluntary-and-involuntary-disruptions) cannot be prevented by PDBs; however they\ndo count against the budget.\n"
   },
   {
    "id": "val-exact-pdb-failure",
@@ -205,10 +205,11 @@
     "concepts/workloads/controllers/statefulset.md:345-364",
     "concepts/workloads/controllers/deployment.md:1189-1199",
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:83-110",
-    "concepts/workloads/controllers/deployment.md:1201-1310"
+    "concepts/workloads/controllers/deployment.md:1201-1310",
+    "reference/kubernetes-api/workload-resources/deployment-v1.md:106-108"
    ],
-   "sha256": "2924bf51626df8331f4a9f96521374c36688e0a760cb11d8b76da9c45c30dd94",
-   "bytes": 4986
+   "sha256": "4ea35fc19f656eef85ad2b32ebea691e06c1b5320d19fb34cace6dbb5697c8d7",
+   "bytes": 6322
   },
   {
    "id": "val-wide-rollout-limit",
@@ -230,8 +231,8 @@
     "reference/kubernetes-api/workload-resources/deployment-v1.md:79-111",
     "reference/kubernetes-api/workload-resources/daemon-set-v1.md:75-105"
    ],
-   "sha256": "60164c6dbd7edfde09911ff9eba44042d3b1eebddff61c95369194c81f13b5ee",
-   "bytes": 12908
+   "sha256": "04387aee671fec756a344a006ec2e432765cf0c366dbfb37ee7c9e47c0a48b09",
+   "bytes": 11778
   },
   {
    "id": "val-brief-rollout-limit",
@@ -265,21 +266,15 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/statefulset.md:349-353",
-    "concepts/workloads/controllers/deployment.md:1191-1194",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:103-103",
+    "concepts/workloads/controllers/statefulset.md:347-364",
+    "concepts/workloads/controllers/deployment.md:1191-1199",
+    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:83-110",
     "concepts/workloads/controllers/deployment.md:1203-1206",
-    "reference/kubernetes-api/workload-resources/deployment-v1.md:101-101",
-    "reference/kubernetes-api/workload-resources/daemon-set-v1.md:95-95",
-    "concepts/workloads/controllers/statefulset.md:355-357",
-    "concepts/workloads/controllers/statefulset.md:359-364",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:101-101",
-    "concepts/workloads/controllers/deployment.md:1213-1213",
-    "reference/kubernetes-api/workload-resources/deployment-v1.md:106-106",
-    "reference/kubernetes-api/workload-resources/daemon-set-v1.md:100-100"
+    "concepts/workloads/controllers/deployment.md:1213-1216",
+    "reference/kubernetes-api/workload-resources/deployment-v1.md:106-108"
    ],
-   "sha256": "185046750ecf845918bb0cf4a6adf71dad138338c85b94e5ce5a9486f9802fc5",
-   "bytes": 6661
+   "sha256": "d9e3838671a64e6521660fa9fd919cddf4547b192859b54ab301d9660e603a15",
+   "bytes": 6299
   },
   {
    "id": "val-exact-rollout-limit",
@@ -316,11 +311,10 @@
    "exit": 0,
    "refs": [
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "0f9619c13269690db535fd347427a482ab14c8380dae777cf75ee1d1dd9631df",
-   "bytes": 1585,
-   "stdout": "concepts/scheduling-eviction/topology-spread-constraints.md:76-93\n`topologySpreadConstraints` field\n### Spread constraint definition\n\nYou can define one or multiple `topologySpreadConstraints` entries to instruct the\nkube-scheduler how to place each incoming Pod in relation to the existing Pods across\nyour cluster. Those fields are:\n\n- **maxSkew** describes the degree to which Pods may be unevenly distributed. You must\n  specify this field and the number must be greater than zero. Its semantics differ\n  according to the value of `whenUnsatisfiable`:\n\n  - if you select `whenUnsatisfiable: DoNotSchedule`, then `maxSkew` defines the\n    maximum permitted difference between the number of matching pods in the target\n    topology and the _global minimum_\n    (the minimum number of matching pods in an eligible domain or zero if the number of eligible domains is less than MinDomains).\n    For example, if you have 3 zones with 2, 2 and 1 matching pods respectively,\n    `MaxSkew` is set to 1 then the global minimum is 1.\n  - if you select `whenUnsatisfiable: ScheduleAnyway`, the scheduler gives higher\n    precedence to topologies that would help reduce the skew.\n\nreference/kubernetes-api/workload-resources/pod-v1.md:222-222\nPodSpec {#PodSpec} > Scheduling\n … The global minimum is the minimum number of matching pods in an eligible domain or zero if the number of eligible domains is less than MinDomains. For example, in a 3-zone cluster, MaxSkew is set to 1, and pods with the same labelSelector spread as 2/2 … \n[Excerpt; expand before relying on omitted conditions.]\n"
+   "sha256": "8439afaf0031b19753c443de441b660da08524f84a7bdc4cecfe52e81369fbc9",
+   "bytes": 4605
   },
   {
    "id": "val-wide-zone-skew",
@@ -339,8 +333,8 @@
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "a879292b9ea10cee2837a63487107fdc13cdeb4b34f12ea85d8fff601755140b",
-   "bytes": 8103
+   "sha256": "62ae6dd18a7c987b4e619e5efe52be2775ccf4922bb08fe7101ea0f1c4a80a1e",
+   "bytes": 8079
   },
   {
    "id": "val-brief-zone-skew",
@@ -370,13 +364,13 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/scheduling-eviction/topology-spread-constraints.md:86-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:249-249",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:250-251"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:78-93",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:220-222",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:230-233",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:249-253"
    ],
-   "sha256": "91bd32db868e758790518c7d2c5f0b4101174e8411ea1415084a3b4d456e7fd0",
-   "bytes": 3526
+   "sha256": "906c2a45406c3f4b41c59c2c6a5a0f04192eba047b2d4fc25c183132376ac592",
+   "bytes": 4830
   },
   {
    "id": "val-exact-zone-skew",
@@ -414,10 +408,10 @@
    "exit": 0,
    "refs": [
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "a9be91497e4031642f8840c3f17498b192625f3e1009b4b682276d88e3969296",
-   "bytes": 3728
+   "sha256": "a3692fc183bb95683c14ae50472a032c4cd9178e45c9dd4c4f2b2ca6b323a5fc",
+   "bytes": 5694
   },
   {
    "id": "val-wide-zone-loss",
@@ -436,8 +430,8 @@
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126",
     "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "51a83e4ae1302a33ea0dc270c1ec265e57fbd85cd1f209636b5872a2e05a92ed",
-   "bytes": 10246
+   "sha256": "64188ac89e833e3ab06817e184ac42ba1e53a1abf2ed26c52a18de803948e4e3",
+   "bytes": 10149
   },
   {
    "id": "val-brief-zone-loss",
@@ -468,12 +462,13 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/scheduling-eviction/topology-spread-constraints.md:107-115",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:86-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:95-126",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:78-93",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:222-224",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:247-251"
    ],
-   "sha256": "e907fe1918d3fb0226edaedc621de7b7e48ce91b711fdd15fe8dbe37dde4bc4b",
-   "bytes": 2975
+   "sha256": "fe9d21fd3a6d980167af8eef694e8ae7a9236e8e993dae0babcc70a9afe002bb",
+   "bytes": 6015
   },
   {
    "id": "val-exact-zone-loss",
@@ -509,11 +504,11 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:474-500",
     "reference/kubernetes-api/workload-resources/pod-v1.md:2321-2647",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2975",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-3303"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2649",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-2977"
    ],
-   "sha256": "5a1f2d5a4f047f14d2ca317f78dbedb0f7b8b778dc90ba112c2ef5b46f462328",
-   "bytes": 3442
+   "sha256": "7fdd87b60b50bd4578f3c51a76b048c9b1c67ca5d94469a705202fc9d8a1a07e",
+   "bytes": 3883
   },
   {
    "id": "val-wide-startup",
@@ -531,11 +526,11 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:474-500",
     "reference/kubernetes-api/workload-resources/pod-v1.md:2321-2647",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2975",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-3303"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2649",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-2977"
    ],
-   "sha256": "a7af79e80ed933ba4945b8b48d8f9520c92be98784f7eda394e11de93c564ab5",
-   "bytes": 19341
+   "sha256": "5f16d4645d8beab7c66da27f7e27437c2bc75b3702b49aca7a1e21cbf1a00065",
+   "bytes": 18342
   },
   {
    "id": "val-brief-startup",
@@ -567,11 +562,17 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/pods/pod-lifecycle.md:492-497"
+    "concepts/workloads/pods/pod-lifecycle.md:476-500",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2325-2325",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2332-2332",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2475-2475",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2515-2517",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2647-2647",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2649",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-2977"
    ],
-   "sha256": "0f4cfa7bb04ea7d5f89fae3e2e272abc646c5ff0c4557dd588894dea8b413d6e",
-   "bytes": 1864,
-   "stdout": "Q1 evidence E1 E2 E3\n\nE1 concepts/workloads/pods/pod-lifecycle.md:492-497\nconcepts/workloads/pods/pod-lifecycle.md:422,474 ## Container probes > ### Types of probe\n`startupProbe`\n: Indicates whether the application within the container is started.\n  All other probes are disabled if a startup probe is provided, until it succeeds.\n  If the startup probe fails, the kubelet kills the container, and the container\n is subjected to its [restart policy](#restart-policy). If a container does not\n  provide a startup probe, the default state is `Success`.\n\nE2 reference/kubernetes-api/workload-resources/pod-v1.md:2515-2515 (same text in reference/kubernetes-api/workload-resources/pod-v1.md:2843-2843, reference/kubernetes-api/workload-resources/pod-v1.md:3171-3171)\nreference/kubernetes-api/workload-resources/pod-v1.md:2205 ## PodStatus {#PodStatus}\n    Started indicates whether the container has finished its postStart lifecycle hook and passed its startup probe. Initialized as false, becomes true after startupProbe is considered successful. Resets to false when the container is restarted, or if kubelet loses state temporarily. In both cases, startup probes will run again. Is always true when no startupProbe is defined and container is running and has passed the postStart lifecycle hook. The null value must be treated the same as false.\n\nE3 reference/kubernetes-api/workload-resources/pod-v1.md:2647-2647 (same text in reference/kubernetes-api/workload-resources/pod-v1.md:2975-2975, reference/kubernetes-api/workload-resources/pod-v1.md:3303-3303)\nreference/kubernetes-api/workload-resources/pod-v1.md:2205 ## PodStatus {#PodStatus}\n      RecursiveReadOnly must be set to Disabled, Enabled, or unspecified (for non-readonly mounts). An IfPossible value in the original VolumeMount must be translated to Disabled or Enabled, depending on the mount result.\n"
+   "sha256": "7757b27c35ed4161cf7e8c158c75904b7b166be9fbe5b22204ce5da53f56883c",
+   "bytes": 4051
   },
   {
    "id": "val-exact-startup",
@@ -608,8 +609,8 @@
     "reference/kubernetes-api/workload-resources/pod-v1.md:1688-1713",
     "reference/kubernetes-api/workload-resources/pod-v1.md:992-1012"
    ],
-   "sha256": "5d741686dd4b85cc10adac9a9232a597e097218689ed3fdc8e8d2a22424f5ada",
-   "bytes": 4563
+   "sha256": "ce967c5fade1fdea711b5f71123a2f7d51f1e55b2463cc6f19c34dbd063a8551",
+   "bytes": 2967
   },
   {
    "id": "val-wide-termination-clock",
@@ -628,8 +629,8 @@
     "reference/kubernetes-api/workload-resources/pod-v1.md:1688-1713",
     "reference/kubernetes-api/workload-resources/pod-v1.md:992-1012"
    ],
-   "sha256": "5d741686dd4b85cc10adac9a9232a597e097218689ed3fdc8e8d2a22424f5ada",
-   "bytes": 4563
+   "sha256": "ce967c5fade1fdea711b5f71123a2f7d51f1e55b2463cc6f19c34dbd063a8551",
+   "bytes": 2967
   },
   {
    "id": "val-brief-termination-clock",
@@ -658,10 +659,13 @@
     "{\"v\":1,\"questions\":[{\"ask\":\"grace period countdown preStop\",\"queries\":[\"grace period countdown preStop\"]}]}"
    ],
    "exit": 0,
-   "refs": [],
-   "sha256": "0c062494939100d4f70b831eb1f19ec516317bd372526b50e6fc31ef7ae28808",
-   "bytes": 998,
-   "stdout": "Q1 evidence E1\n\nE1 reference/kubernetes-api/workload-resources/pod-v1.md:1701-1701 (same text in reference/kubernetes-api/workload-resources/pod-v1.md:1008-1008)\nreference/kubernetes-api/workload-resources/pod-v1.md:1189,1618 ## EphemeralContainer {#EphemeralContainer} > ### Not allowed\n    PreStop is called immediately before a container is terminated due to an API request or management event such as liveness/startup probe failure, preemption, resource contention, etc. The handler is not called if the container crashes or exits. The Pod's termination grace period countdown begins before the PreStop hook is executed. Regardless of the outcome of the handler, the container will eventually terminate within the Pod's termination grace period (unless delayed by finalizers). Other management of the container blocks until the hook completes or until the termination grace period is reached. More info: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/#container-hooks\n"
+   "refs": [
+    "reference/kubernetes-api/workload-resources/pod-v1.md:1688-1713",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:995-997",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:1010-1012"
+   ],
+   "sha256": "812933875347a05cd17555286139a7bf35c29b26988ae99abafa17f8eabdf3a3",
+   "bytes": 3177
   },
   {
    "id": "val-exact-termination-clock",
@@ -750,12 +754,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/endpoint-slices.md:110-115",
-    "concepts/workloads/pods/pod-lifecycle.md:624-628"
+    "concepts/services-networking/endpoint-slices.md:102-117",
+    "concepts/workloads/pods/pod-lifecycle.md:612-634"
    ],
-   "sha256": "93eeab4762bf9169448ae4174adbf6e66db92cf00c98f2f962682a49a1c4b2fb",
-   "bytes": 1380,
-   "stdout": "Q1 evidence E1 E2\n\nE1 concepts/services-networking/endpoint-slices.md:110-115\nconcepts/services-networking/endpoint-slices.md:27,86,100 ## EndpointSlice API {#endpointslice-resource} > ### Conditions > #### Serving\nAlthough `serving` is almost identical to `ready`, it was added to prevent breaking the existing meaning\nof `ready`. It may be unexpected for existing clients if `ready` could be `true` for terminating\nendpoints, since historically terminating endpoints were never included in the Endpoints or\nEndpointSlice API to begin with. For this reason, `ready` is _always_ `false` for terminating\nendpoints, and a new condition `serving` was added in v1.20 so that clients can track readiness\nfor terminating pods independent of the existing semantics for `ready`.\n\nE2 concepts/workloads/pods/pod-lifecycle.md:624-628\nconcepts/workloads/pods/pod-lifecycle.md:559 ## Termination of Pods {#pod-termination}\n   Any endpoints that represent the terminating Pods are not immediately removed from\n   EndpointSlices, and a status indicating [terminating state](/docs/concepts/services-networking/endpoint-slices/#conditions)\n   is exposed from the EndpointSlice API (and the legacy Endpoints API).\n   Terminating endpoints always have their `ready` status as `false` (for backward compatibility\n   with versions before 1.26), so load balancers will not use it for regular traffic.\n"
+   "sha256": "1725d1417b092756bea16faeb3ac7ff9c15fbaa786ed4c4b5f5002ff39ed617d",
+   "bytes": 2902
   },
   {
    "id": "val-exact-terminating-endpoints",
@@ -792,10 +795,14 @@
     "tasks/administer-cluster/cpu-management-policies.md:41-52",
     "concepts/security/security-checklist.md:138-152",
     "tasks/configure-pod-container/assign-pod-level-resources.md:121-182",
-    "tasks/configure-pod-container/assign-cpu-resource.md:66-127"
+    "tasks/configure-pod-container/assign-cpu-resource.md:66-127",
+    "concepts/configuration/manage-resources-containers.md:27-67",
+    "concepts/policy/node-resource-managers.md:62-129",
+    "concepts/policy/node-resource-managers.md:25-60",
+    "concepts/security/multi-tenancy.md:172-201"
    ],
-   "sha256": "563b9544be31ec41b55a9e6b03ff0f5e609cd7bcafbca880e0cdb85f0f10a940",
-   "bytes": 5863
+   "sha256": "f5564a043829c57c70bdf315aa32eb743df4f1466283694aa551b2aa13263a64",
+   "bytes": 6386
   },
   {
    "id": "val-wide-cpu-limit",
@@ -819,8 +826,8 @@
     "concepts/policy/node-resource-managers.md:25-129",
     "concepts/security/multi-tenancy.md:172-201"
    ],
-   "sha256": "90415cd1884d0041b664b0efafc61d956c6166c02a335b6a167f4be11645fa76",
-   "bytes": 14581
+   "sha256": "1bd09e861d52b06ad08f761261f5d9708af19b4d11ccd594cb2753fc0bf7d53f",
+   "bytes": 13737
   },
   {
    "id": "val-brief-cpu-limit",
@@ -856,22 +863,17 @@
    ],
    "exit": 0,
    "refs": [
-    "tasks/administer-cluster/cpu-management-policies.md:50-52",
-    "concepts/security/security-checklist.md:142-148",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:121-123",
-    "tasks/configure-pod-container/assign-cpu-resource.md:68-69",
+    "tasks/administer-cluster/cpu-management-policies.md:43-52",
+    "concepts/security/security-checklist.md:138-152",
+    "tasks/configure-pod-container/assign-pod-level-resources.md:122-182",
+    "tasks/configure-pod-container/assign-cpu-resource.md:122-122",
     "concepts/configuration/manage-resources-containers.md:43-46",
     "concepts/policy/node-resource-managers.md:80-87",
-    "concepts/policy/node-resource-managers.md:39-43",
-    "concepts/security/multi-tenancy.md:174-180",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:154-163",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:125-126",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:128-128",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:135-137",
-    "tasks/configure-pod-container/assign-pod-level-resources.md:141-143"
+    "concepts/policy/node-resource-managers.md:45-50",
+    "concepts/security/multi-tenancy.md:193-198"
    ],
-   "sha256": "9ff66454a9325b71adb14b92037350f07b9362af2a3f12c6cac671ac4632d2c8",
-   "bytes": 6769
+   "sha256": "234333a50964ab7d074e62c47c16aab1c3e25cded11c725a96504f629dad4280",
+   "bytes": 6588
   },
   {
    "id": "val-exact-cpu-limit",
@@ -958,12 +960,11 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/configuration/manage-resources-containers.md:48-53",
-    "concepts/configuration/manage-resources-containers.md:36-41"
+    "concepts/configuration/manage-resources-containers.md:29-67"
    ],
-   "sha256": "3c6e9748a66c81000c8f7198fc284e7f34b2754ad3c1c446e1691dc75e316468",
-   "bytes": 1161,
-   "stdout": "Q1 evidence E1 E2\n\nE1 concepts/configuration/manage-resources-containers.md:48-53\nconcepts/configuration/manage-resources-containers.md:27 ## Requests and limits\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\nE2 concepts/configuration/manage-resources-containers.md:36-41\nconcepts/configuration/manage-resources-containers.md:27 ## Requests and limits\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n"
+   "sha256": "eb4afa3120ca0b2c97ebaca184cddbe50f274d6c55098c82e8dabbbb206e2de5",
+   "bytes": 2389,
+   "stdout": "Q1 evidence E1\n\nE1 concepts/configuration/manage-resources-containers.md:29-67\nconcepts/configuration/manage-resources-containers.md:27 ## Requests and limits\nIf the node where a Pod is running has enough of a resource available, it's possible (and\nallowed) for a container to use more resource than its `request` for that resource specifies.\n\nFor example, if you set a `memory` request of 256 MiB for a container, and that container is in\na Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use\nmore RAM.\n\nLimits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}),\nand are ultimately enforced by the kernel. On Linux nodes, the Linux kernel\nenforces limits with\n{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}.\nThe behavior of `cpu` and `memory` limit enforcement is slightly different.\n\n`cpu` limits are enforced by CPU throttling. When a container approaches\nits `cpu` limit, the kernel will restrict access to the CPU corresponding to the\ncontainer's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.\nContainers may not use more CPU than is specified in their `cpu` limit.\n\n`memory` limits are enforced by the kernel with out of memory (OOM) kills. When\na container uses more than its `memory` limit, the kernel may terminate it. However,\nterminations only happen when the kernel detects memory pressure. Thus, a\ncontainer that over allocates memory may not be immediately killed. This means\n`memory` limits are enforced reactively. A container may use more memory than\nits `memory` limit, but if it does, it may get killed.\n\n{{< note >}}\nThere is an alpha feature `MemoryQoS` which attempts to add more preemptive\nlimit enforcement for memory (as opposed to reactive enforcement by the OOM\nkiller). However, this effort is\n[stalled](https://github.com/kubernetes/enhancements/tree/a47155b340/keps/sig-node/2570-memory-qos#latest-update-stalled)\ndue to a potential livelock situation a memory hungry can cause.\n{{< /note >}}\n\n{{< note >}}\nIf you specify a limit for a resource, but do not specify any request, and no admission-time\nmechanism has applied a default request for that resource, then Kubernetes copies the limit\nyou specified and uses it as the requested value for the resource.\n{{< /note >}}\n"
   },
   {
    "id": "val-exact-oom",
@@ -1000,10 +1001,10 @@
     "tasks/run-application/horizontal-pod-autoscale.md:255-281",
     "tasks/run-application/horizontal-pod-autoscale.md:89-121",
     "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:172-409",
-    "reference/instrumentation/metrics.md:412-3395"
+    "reference/instrumentation/metrics.md:1946-1948"
    ],
-   "sha256": "6f371b12bdf0b5837e7af26e19450c47c3c10016b3b86aeaa27962837fc348ed",
-   "bytes": 4855
+   "sha256": "7989312f9b369c3093babcf5f23a579952a31d4080adf30f945e039df6a2e42f",
+   "bytes": 6796
   },
   {
    "id": "val-wide-hpa-requests",
@@ -1024,8 +1025,8 @@
     "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:172-409",
     "reference/instrumentation/metrics.md:412-3395"
    ],
-   "sha256": "cbf48bbeba67244c1a8e167c48a051ac3b043df56b5dcfc06058061f252108fd",
-   "bytes": 17862
+   "sha256": "554518f84cf3614d8f6274600e3c2291cb5969b19690d65c7954bc0e2fa3a713",
+   "bytes": 19526
   },
   {
    "id": "val-brief-hpa-requests",
@@ -1057,17 +1058,17 @@
    ],
    "exit": 0,
    "refs": [
-    "tasks/run-application/horizontal-pod-autoscale.md:257-261",
-    "tasks/run-application/horizontal-pod-autoscale.md:99-102",
-    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:175-176",
-    "tasks/run-application/horizontal-pod-autoscale.md:263-274",
-    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:187-187",
-    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:189-190",
+    "tasks/run-application/horizontal-pod-autoscale.md:257-281",
+    "tasks/run-application/horizontal-pod-autoscale.md:89-121",
+    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:176-176",
+    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:181-181",
+    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:192-192",
+    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:204-207",
     "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:379-379",
-    "reference/kubernetes-api/workload-resources/horizontal-pod-autoscaler-v2.md:381-382"
+    "reference/instrumentation/metrics.md:1946-1948"
    ],
-   "sha256": "a80a9a215f316f1e319a79da42ebee0a77322a4e62371eb8749936980d53fdf3",
-   "bytes": 6707
+   "sha256": "2a002cbb07219c6e0ad02b1c4eb95bb7168c293f3cade13c280b61e5fa356b5f",
+   "bytes": 6403
   },
   {
    "id": "val-exact-hpa-requests",
@@ -1154,12 +1155,11 @@
    ],
    "exit": 0,
    "refs": [
-    "tasks/run-application/horizontal-pod-autoscale.md:188-191",
-    "tasks/run-application/horizontal-pod-autoscale.md:183-186"
+    "tasks/run-application/horizontal-pod-autoscale.md:167-202"
    ],
-   "sha256": "d5c937da088ed32befedfe7a250180e55089bdf98bf5af29ee0f1cdd74a12b6d",
-   "bytes": 960,
-   "stdout": "Q1 evidence E1 E2\n\nE1 tasks/run-application/horizontal-pod-autoscale.md:188-191\ntasks/run-application/horizontal-pod-autoscale.md:49,129 ## How does a HorizontalPodAutoscaler work? > ### Algorithm details\nFurthermore, if any not-yet-ready pods were present, and the workload would have\nscaled up without factoring in missing metrics or not-yet-ready pods,\nthe controller conservatively assumes that the not-yet-ready pods are consuming 0%\nof the desired metric, further dampening the magnitude of a scale up.\n\nE2 tasks/run-application/horizontal-pod-autoscale.md:183-186\ntasks/run-application/horizontal-pod-autoscale.md:49,129 ## How does a HorizontalPodAutoscaler work? > ### Algorithm details\nIf there were any missing metrics, the control plane recomputes the average more\nconservatively, assuming those pods were consuming 100% of the desired\nvalue in case of a scale down, and 0% in case of a scale up. This dampens\nthe magnitude of any potential scale.\n"
+   "sha256": "67ca6fbe7686969feddc58a291e9ae39d7c5d80731f0977a34003df8ec437e8e",
+   "bytes": 2201,
+   "stdout": "Q1 evidence E1\n\nE1 tasks/run-application/horizontal-pod-autoscale.md:167-202\ntasks/run-application/horizontal-pod-autoscale.md:49,129 ## How does a HorizontalPodAutoscaler work? > ### Algorithm details\nDue to technical constraints, the HorizontalPodAutoscaler controller\ncannot exactly determine the first time a pod becomes ready when\ndetermining whether to set aside certain CPU metrics. Instead, it\nconsiders a Pod \"not yet ready\" if it's unready and transitioned to\nready within a short, configurable window of time since it started.\nThis value is configured with the `--horizontal-pod-autoscaler-initial-readiness-delay`\nflag, and its default is 30 seconds.\nOnce a pod has become ready, it considers any transition to\nready to be the first if it occurred within a longer, configurable time\nsince it started. This value is configured with the\n`--horizontal-pod-autoscaler-cpu-initialization-period` flag, and its\ndefault is 5 minutes.\n\nThe \\\\( currentMetricValue \\over desiredMetricValue \\\\) base scale ratio is then\ncalculated, using the remaining pods not set aside or discarded from above.\n\nIf there were any missing metrics, the control plane recomputes the average more\nconservatively, assuming those pods were consuming 100% of the desired\nvalue in case of a scale down, and 0% in case of a scale up. This dampens\nthe magnitude of any potential scale.\n\nFurthermore, if any not-yet-ready pods were present, and the workload would have\nscaled up without factoring in missing metrics or not-yet-ready pods,\nthe controller conservatively assumes that the not-yet-ready pods are consuming 0%\nof the desired metric, further dampening the magnitude of a scale up.\n\nAfter factoring in the not-yet-ready pods and missing metrics, the\ncontroller recalculates the usage ratio. If the new ratio reverses the scale\ndirection, or is within the tolerance, the controller doesn't take any scaling\naction. In other cases, the new ratio is used to decide any change to the\nnumber of Pods.\n\nNote that the _original_ value for the average utilization is reported\nback via the HorizontalPodAutoscaler status, without factoring in the\nnot-yet-ready pods or missing metrics, even when the new usage ratio is\nused.\n"
   },
   {
    "id": "val-exact-hpa-missing",
@@ -1250,13 +1250,12 @@
    ],
    "exit": 0,
    "refs": [
-    "tasks/run-application/horizontal-pod-autoscale.md:461-486",
-    "tasks/run-application/horizontal-pod-autoscale.md:213-218",
-    "reference/command-line-tools-reference/kube-controller-manager.md:529-534"
+    "tasks/run-application/horizontal-pod-autoscale.md:457-486",
+    "tasks/run-application/horizontal-pod-autoscale.md:204-218",
+    "reference/command-line-tools-reference/kube-controller-manager.md:508-562"
    ],
-   "sha256": "4c35fa56320019acc3f29c91ebc0352c0d215ed303071fcf3493b32d0e0c35d6",
-   "bytes": 2362,
-   "stdout": "Q1 evidence E1 E2 E3\n\nE1 tasks/run-application/horizontal-pod-autoscale.md:461-486\ntasks/run-application/horizontal-pod-autoscale.md:379,455 ## Configurable scaling behavior > ### Default Behavior\n```yaml\nbehavior:\n  scaleDown:\n    stabilizationWindowSeconds: 300\n    policies:\n    - type: Percent\n      value: 100\n      periodSeconds: 15\n  scaleUp:\n    stabilizationWindowSeconds: 0\n    policies:\n    - type: Percent\n      value: 100\n      periodSeconds: 15\n    - type: Pods\n      value: 4\n      periodSeconds: 15\n    selectPolicy: Max\n```\nFor scaling down the stabilization window is _300_ seconds (or the value of the\n`--horizontal-pod-autoscaler-downscale-stabilization` flag if provided). There is only a single policy\nfor scaling down which allows a 100% of the currently running replicas to be removed which\nmeans the scaling target can be scaled down to the minimum allowed replicas.\nFor scaling up there is no stabilization window. When the metrics indicate that the target should be\nscaled up the target is scaled up immediately. There are 2 policies where 4 pods or a 100% of the currently\nrunning replicas may at most be added every 15 seconds till the HPA reaches its steady state.\n\nE2 tasks/run-application/horizontal-pod-autoscale.md:213-218\ntasks/run-application/horizontal-pod-autoscale.md:49,129 ## How does a HorizontalPodAutoscaler work? > ### Algorithm details\nFinally, right before HPA scales the target, the scale recommendation is recorded. The\ncontroller considers all recommendations within a configurable window choosing the\nhighest recommendation from within that window. This value can be configured using the\n`--horizontal-pod-autoscaler-downscale-stabilization` flag, which defaults to 5 minutes.\nThis means that scaledowns will occur gradually, smoothing out the impact of rapidly\nfluctuating metric values.\n\nE3 reference/command-line-tools-reference/kube-controller-manager.md:529-534\nreference/command-line-tools-reference/kube-controller-manager.md:37 ## {{% heading \"options\" %}}\n<tr>\n<td colspan=\"2\">--horizontal-pod-autoscaler-downscale-stabilization duration&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Default: 5m0s</td>\n</tr>\n<tr>\n<td></td><td style=\"line-height: 130%; word-wrap: break-word;\"><p>The period for which autoscaler will look backwards and not scale down below any recommendation it made during that period.</p></td>\n</tr>\n"
+   "sha256": "6d70c5087242fa51aab67ae0d30ace5b9ce3632feb107568ad2bf689d3468261",
+   "bytes": 5170
   },
   {
    "id": "val-exact-hpa-downscale",
@@ -1293,10 +1292,12 @@
     "concepts/services-networking/network-policies.md:224-232",
     "concepts/services-networking/network-policies.md:244-252",
     "tasks/administer-cluster/securing-a-cluster.md:150-163",
-    "concepts/security/multi-tenancy.md:236-241"
+    "concepts/security/multi-tenancy.md:208-241",
+    "reference/kubernetes-api/policy-resources/network-policy-v1.md:53-67",
+    "concepts/services-networking/network-policies.md:51-81"
    ],
-   "sha256": "b293487f4d83d9912a6872f1dae33b070fde1a0169c403fa0e731f1f0e56dd61",
-   "bytes": 2693
+   "sha256": "15244da159fcff50cb4c16cd7b3ed528f2bb6a83cfac23b9ed659257bd99a4a4",
+   "bytes": 7099
   },
   {
    "id": "val-wide-network-additive",
@@ -1318,12 +1319,10 @@
     "concepts/security/multi-tenancy.md:208-241",
     "reference/kubernetes-api/policy-resources/network-policy-v1.md:53-67",
     "concepts/services-networking/network-policies.md:51-81",
-    "concepts/security/multi-tenancy.md:172-201",
-    "reference/config-api/kubeadm-config.v1beta3.md:7-256",
-    "reference/instrumentation/metrics.md:412-3395"
+    "concepts/security/multi-tenancy.md:172-201"
    ],
-   "sha256": "ca544a3a00bb83a7b3d33ba2dad5e631244fce4cfc0c2efa45fdb2d4b3805037",
-   "bytes": 11562
+   "sha256": "0c63756bb86efbf8c0365caadf1ada230e7577e4f4bb38b8bdafeab19ed182aa",
+   "bytes": 10445
   },
   {
    "id": "val-brief-network-additive",
@@ -1361,23 +1360,16 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/network-policies.md:229-229",
-    "concepts/services-networking/network-policies.md:249-249",
-    "tasks/administer-cluster/securing-a-cluster.md:152-155",
+    "concepts/services-networking/network-policies.md:226-232",
+    "concepts/services-networking/network-policies.md:246-252",
+    "tasks/administer-cluster/securing-a-cluster.md:152-163",
     "concepts/security/multi-tenancy.md:236-241",
-    "reference/kubernetes-api/policy-resources/network-policy-v1.md:61-61",
-    "concepts/security/multi-tenancy.md:215-225",
-    "concepts/services-networking/network-policies.md:75-77",
-    "concepts/security/multi-tenancy.md:200-201",
-    "concepts/services-networking/network-policies.md:231-232",
-    "concepts/services-networking/network-policies.md:251-252",
-    "tasks/administer-cluster/securing-a-cluster.md:161-163",
-    "reference/kubernetes-api/policy-resources/network-policy-v1.md:66-67",
-    "concepts/security/multi-tenancy.md:227-229",
-    "concepts/security/multi-tenancy.md:231-234"
+    "reference/kubernetes-api/policy-resources/network-policy-v1.md:55-67",
+    "concepts/security/multi-tenancy.md:210-234",
+    "concepts/services-networking/network-policies.md:75-81"
    ],
-   "sha256": "be2d5850d9fd5166df40a32785cdb187ff913739ea54defd552c27826f2c6e7c",
-   "bytes": 7297
+   "sha256": "62514c848dd2393209e157822fbfdd82cd8e0f97f04cf60ac577dcc0d31166cd",
+   "bytes": 7307
   },
   {
    "id": "val-exact-network-additive",
@@ -1468,16 +1460,12 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/services-networking/network-policies.md:147-148",
-    "concepts/services-networking/network-policies.md:79-81",
-    "concepts/services-networking/network-policies.md:275-279",
-    "concepts/services-networking/network-policies.md:150-151",
-    "concepts/services-networking/network-policies.md:192-194",
-    "concepts/services-networking/network-policies.md:196-199"
+    "concepts/services-networking/network-policies.md:144-203",
+    "concepts/services-networking/network-policies.md:53-81",
+    "concepts/services-networking/network-policies.md:266-279"
    ],
-   "sha256": "7296a080294c377ca265222a5572b86313dbf540dce4c9e04496c42334c3a17a",
-   "bytes": 2487,
-   "stdout": "Q1 evidence E1 E2 E3 E4 E5 E6\n\nE1 concepts/services-networking/network-policies.md:147-148\nconcepts/services-networking/network-policies.md:142 ## Behavior of `to` and `from` selectors\n**podSelector**: This selects particular Pods in the same namespace as the NetworkPolicy which\nshould be allowed as ingress sources or egress destinations.\n\nE2 concepts/services-networking/network-policies.md:79-81\nconcepts/services-networking/network-policies.md:51 ## The two sorts of pod isolation\nFor a connection from a source pod to a destination pod to be allowed, both the egress policy on\nthe source pod and the ingress policy on the destination pod need to allow the connection. If\neither side does not allow the connection, it will not happen.\n\nE3 concepts/services-networking/network-policies.md:275-279\nconcepts/services-networking/network-policies.md:264 ## Network traffic filtering\nWhen a `deny all` network policy is defined, it is only guaranteed to deny TCP, UDP and SCTP\nconnections. For other protocols, such as ARP or ICMP, the behaviour is undefined.\nThe same applies to allow rules: when a specific pod is allowed as ingress source or egress destination,\nit is undefined what happens with (for example) ICMP packets. Protocols such as ICMP may be allowed by some\nnetwork plugins and denied by others.\n\nE4 concepts/services-networking/network-policies.md:150-151\nconcepts/services-networking/network-policies.md:142 ## Behavior of `to` and `from` selectors\n**namespaceSelector**: This selects particular namespaces for which all Pods should be allowed as\ningress sources or egress destinations.\n\nE5 concepts/services-networking/network-policies.md:192-194\nconcepts/services-networking/network-policies.md:142 ## Behavior of `to` and `from` selectors\n<a name=\"behavior-of-ipblock-selectors\"></a>\n**ipBlock**: This selects particular IP CIDR ranges to allow as ingress sources or egress\ndestinations. These should be cluster-external IPs, since Pod IPs are ephemeral and unpredictable.\n\nE6 concepts/services-networking/network-policies.md:196-199\nconcepts/services-networking/network-policies.md:142 ## Behavior of `to` and `from` selectors\nCluster ingress and egress mechanisms often require rewriting the source or destination IP\nof packets. In cases where this happens, it is not defined whether this happens before or\nafter NetworkPolicy processing, and the behavior may be different for different\ncombinations of network plugin, cloud provider, `Service` implementation, etc.\n"
+   "sha256": "5782a7efa56dd0450dec5418363e9f6c7d0cfc4fdbd9dee5e8b6a9089fb50406",
+   "bytes": 5771
   },
   {
    "id": "val-exact-network-both-ends",
@@ -1512,10 +1500,11 @@
    "exit": 0,
    "refs": [
     "concepts/services-networking/network-policies.md:1-49",
-    "concepts/services-networking/network-policies.md:264-307"
+    "concepts/services-networking/network-policies.md:264-307",
+    "concepts/security/multi-tenancy.md:208-234"
    ],
-   "sha256": "5cca321fb9d2a7b7948fd7bde8ffc4eb0bcc9d5fef8713750802f789334d7f93",
-   "bytes": 4455
+   "sha256": "95ca834bcf4e78623631f2a5be439bfe4b1588248d3eebdd337bb02ed1963df8",
+   "bytes": 6304
   },
   {
    "id": "val-wide-network-plugin",
@@ -1535,8 +1524,8 @@
     "concepts/services-networking/network-policies.md:264-307",
     "concepts/security/multi-tenancy.md:208-234"
    ],
-   "sha256": "9f442351b2e6f06fb6ae919fbee48c357c1da45f82391c05f094fd3f9d8c370f",
-   "bytes": 6334
+   "sha256": "95ca834bcf4e78623631f2a5be439bfe4b1588248d3eebdd337bb02ed1963df8",
+   "bytes": 6304
   },
   {
    "id": "val-brief-network-plugin",
@@ -1570,15 +1559,14 @@
    "exit": 0,
    "refs": [
     "concepts/services-networking/network-policies.md:47-49",
-    "concepts/services-networking/network-policies.md:301-307",
-    "concepts/services-networking/network-policies.md:266-268",
+    "concepts/services-networking/network-policies.md:283-307",
+    "concepts/services-networking/network-policies.md:266-279",
     "concepts/services-networking/network-policies.md:1-17",
-    "concepts/security/multi-tenancy.md:231-234",
-    "concepts/services-networking/network-policies.md:270-273",
-    "concepts/services-networking/network-policies.md:275-279"
+    "concepts/services-networking/network-policies.md:21-42",
+    "concepts/security/multi-tenancy.md:210-234"
    ],
-   "sha256": "f40800c6475f4ee268c64701965c1da00efb9376e3602837fab44a2611a12f29",
-   "bytes": 3231
+   "sha256": "e481c3508796febe55f5b97787befb71b84b18f6f103665f9f9b92b086c1bf15",
+   "bytes": 6702
   },
   {
    "id": "val-exact-network-plugin",
@@ -1665,13 +1653,10 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/configuration/secret.md:305-307",
-    "concepts/configuration/secret.md:245-253",
-    "concepts/configuration/secret.md:285-287"
+    "concepts/configuration/secret.md:242-307"
    ],
-   "sha256": "ac3bd191d7ca8f8c59567d43e8f7fded9096a8242af7b81c104988c6e7b5aff3",
-   "bytes": 1304,
-   "stdout": "Q1 evidence E1 E2 E3\n\nE1 concepts/configuration/secret.md:305-307\nconcepts/configuration/secret.md:131,240 ## Types of Secret {#secret-types} > ### Docker config Secrets\n{{< caution >}}\nThe `auth` value there is base64 encoded; it is obscured but not secret.\nAnyone who can read that Secret can learn the registry access bearer token.\n\nE2 concepts/configuration/secret.md:245-253\nconcepts/configuration/secret.md:131,240 ## Types of Secret {#secret-types} > ### Docker config Secrets\n- `kubernetes.io/dockercfg`: store a serialized `~/.dockercfg` which is the\n  legacy format for configuring Docker command line. The Secret\n  `data` field contains a `.dockercfg` key whose value is the content of a\n  base64 encoded `~/.dockercfg` file.\n- `kubernetes.io/dockerconfigjson`: store a serialized JSON that follows the\n  same format rules as the `~/.docker/config.json` file, which is a new format\n  for `~/.dockercfg`. The Secret `data` field must contain a\n  `.dockerconfigjson` key for which the value is the content of a base64\n  encoded `~/.docker/config.json` file.\n\nE3 concepts/configuration/secret.md:285-287\nconcepts/configuration/secret.md:131,240 ## Types of Secret {#secret-types} > ### Docker config Secrets\n```shell\nkubectl get secret secret-tiger-docker -o jsonpath='{.data.*}' | base64 -d\n```\n"
+   "sha256": "c7161ad024c1f136caab9da21fa660a958fbfd45ae9bfd1cc3e13638f5d828a9",
+   "bytes": 2534
   },
   {
    "id": "val-exact-secret-encoding",
@@ -1708,10 +1693,15 @@
     "concepts/containers/images.md:383-410",
     "tasks/inject-data-application/distribute-credentials-secure.md:36-82",
     "tasks/configure-pod-container/pull-image-private-registry.md:186-237",
-    "tasks/access-application-cluster/web-ui-dashboard.md:138-182"
+    "tasks/access-application-cluster/web-ui-dashboard.md:160-163",
+    "reference/access-authn-authz/service-accounts-admin.md:525-579",
+    "concepts/configuration/secret.md:35-40",
+    "tasks/configure-pod-container/configure-pod-configmap.md:162-240",
+    "concepts/policy/resource-quotas.md:471-582",
+    "reference/kubectl/generated/kubectl_create/_index.md:424-443"
    ],
-   "sha256": "480ef3446c2ecc8d7ec1d2fc299bf43a32d5cb1a17285cf8549362f0eb756273",
-   "bytes": 4693
+   "sha256": "6deae5089d2f3461dba922ddc6d0db7b6bbfce2a62fb8f339d5aaa8352894164",
+   "bytes": 6356
   },
   {
    "id": "val-wide-secret-pod-access",
@@ -1738,8 +1728,8 @@
     "reference/kubernetes-api/authentication-resources/service-account-v1.md:29-61",
     "reference/kubectl/generated/kubectl_create/_index.md:424-443"
    ],
-   "sha256": "08c73165fb717ad07cc74cd4055a93331364087a988b379791a6bd2f8eeab185",
-   "bytes": 19404
+   "sha256": "afc4f4703b53f28f906621531e13571cc18faca8891d0074e454ccc6139f46d8",
+   "bytes": 19379
   },
   {
    "id": "val-brief-secret-pod-access",
@@ -1777,20 +1767,17 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/containers/images.md:397-401",
-    "tasks/inject-data-application/distribute-credentials-secure.md:38-39",
-    "tasks/configure-pod-container/pull-image-private-registry.md:215-220",
-    "tasks/access-application-cluster/web-ui-dashboard.md:160-163",
+    "concepts/containers/images.md:385-410",
+    "tasks/inject-data-application/distribute-credentials-secure.md:38-82",
+    "tasks/configure-pod-container/pull-image-private-registry.md:188-237",
+    "tasks/access-application-cluster/web-ui-dashboard.md:160-166",
     "reference/access-authn-authz/service-accounts-admin.md:572-573",
     "concepts/configuration/secret.md:35-40",
     "tasks/configure-pod-container/configure-pod-configmap.md:169-171",
-    "concepts/policy/resource-quotas.md:572-574",
-    "reference/kubernetes-api/authentication-resources/service-account-v1.md:60-61",
-    "reference/kubectl/generated/kubectl_create/_index.md:426-443",
-    "concepts/containers/images.md:407-410"
+    "concepts/policy/resource-quotas.md:572-574"
    ],
-   "sha256": "f5d666faa639510bbe96897fbb72369a5cab15065f548003b99bf992349f61f4",
-   "bytes": 6707
+   "sha256": "8788e0f063f26d757c5cf953a6b820c8854e6c677a8ec5efb78cadb4c0d8de81",
+   "bytes": 6541
   },
   {
    "id": "val-exact-secret-pod-access",
@@ -1838,8 +1825,8 @@
     "concepts/configuration/secret.md:1-53",
     "reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1.md:563-625"
    ],
-   "sha256": "89e54665ab01a6e18bdd64f7d406bd9dc017b308b6570bc2c60fe33a0c27d50a",
-   "bytes": 17078
+   "sha256": "227c43a4073fe3a8761f7e17582063e91ceeb53e5e77a7cb571743525fa9477e",
+   "bytes": 17045
   },
   {
    "id": "val-search-pv-delete",
@@ -1945,8 +1932,8 @@
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:130-157",
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "8fe2c2db2187703c663b3d598e4159272ddda594c4627e21aea4ecbe2894eda8",
-   "bytes": 4564
+   "sha256": "9f156426ec252115a61e3efa090381f0cb59eda8999b48a0398537154819ff02",
+   "bytes": 4559
   },
   {
    "id": "val-wide-pvc-retain",
@@ -1965,8 +1952,8 @@
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:130-157",
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "8fe2c2db2187703c663b3d598e4159272ddda594c4627e21aea4ecbe2894eda8",
-   "bytes": 4564
+   "sha256": "9f156426ec252115a61e3efa090381f0cb59eda8999b48a0398537154819ff02",
+   "bytes": 4559
   },
   {
    "id": "val-brief-pvc-retain",
@@ -1996,15 +1983,11 @@
    ],
    "exit": 0,
    "refs": [
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:132-132",
-    "concepts/workloads/controllers/statefulset.md:413-415",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:139-139",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:143-143",
-    "concepts/workloads/controllers/statefulset.md:422-423"
+    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:130-157",
+    "concepts/workloads/controllers/statefulset.md:389-436"
    ],
-   "sha256": "53e76a956b0b259dc4405e78601a2d5e5b050d5734b19889b27b23fe3c669e66",
-   "bytes": 2071,
-   "stdout": "Q1 evidence E1 E2 E3 E4 E5\n\nE1 reference/kubernetes-api/workload-resources/stateful-set-v1.md:132-132\nreference/kubernetes-api/workload-resources/stateful-set-v1.md:61 ## StatefulSetSpec {#StatefulSetSpec}\n  persistentVolumeClaimRetentionPolicy describes the lifecycle of persistent volume claims created from volumeClaimTemplates. By default, all persistent volume claims are created as needed and retained until manually deleted. This policy allows the lifecycle to be altered, for example by deleting persistent volume claims when their stateful set is deleted, or when their pod is scaled down.\n\nE2 concepts/workloads/controllers/statefulset.md:413-415\nconcepts/workloads/controllers/statefulset.md:387 ## PersistentVolumeClaim retention\n`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.\n\nE3 reference/kubernetes-api/workload-resources/stateful-set-v1.md:139-139\nreference/kubernetes-api/workload-resources/stateful-set-v1.md:61 ## StatefulSetSpec {#StatefulSetSpec}\n    WhenDeleted specifies what happens to PVCs created from StatefulSet VolumeClaimTemplates when the StatefulSet is deleted. The default policy of `Retain` causes PVCs to not be affected by StatefulSet deletion. The `Delete` policy causes those PVCs to be deleted.\n\nE4 reference/kubernetes-api/workload-resources/stateful-set-v1.md:143-143\nreference/kubernetes-api/workload-resources/stateful-set-v1.md:61 ## StatefulSetSpec {#StatefulSetSpec}\n    WhenScaled specifies what happens to PVCs created from StatefulSet VolumeClaimTemplates when the StatefulSet is scaled down. The default policy of `Retain` causes PVCs to not be affected by a scaledown. The `Delete` policy causes the associated PVCs for any excess pods above the replica count to be deleted.\n\nE5 concepts/workloads/controllers/statefulset.md:422-423\nconcepts/workloads/controllers/statefulset.md:387 ## PersistentVolumeClaim retention\n  \nThe default for policies is `Retain`, matching the StatefulSet behavior before this new feature.\n"
+   "sha256": "f438eb17b2776902599aa20751a6f52799414164f9fcac170ad702a37ae5cfe5",
+   "bytes": 4707
   },
   {
    "id": "val-exact-pvc-retain",
@@ -2045,12 +2028,12 @@
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:83-110",
     "concepts/workloads/controllers/deployment.md:1201-1310",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-126",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "33ed7abc834b770d340d5a0c80b84eef479ed0ff3d77b026b2d9f52af1af289b",
-   "bytes": 13805
+   "sha256": "4eeae047d211bbf1aa166faae84f3d44d1c0374fad7911522f54c09c76986271",
+   "bytes": 18831
   },
   {
    "id": "val-batch-2",
@@ -2064,20 +2047,22 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:474-500",
     "reference/kubernetes-api/workload-resources/pod-v1.md:2321-2647",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2975",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-3303",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2649-2649",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:2977-2977",
     "reference/kubernetes-api/workload-resources/pod-v1.md:1688-1713",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:1008-1008",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:992-1012",
     "concepts/services-networking/endpoint-slices.md:100-117",
     "concepts/workloads/pods/pod-lifecycle.md:612-634",
     "tasks/administer-cluster/cpu-management-policies.md:41-52",
     "concepts/security/security-checklist.md:138-152",
     "tasks/configure-pod-container/assign-pod-level-resources.md:121-182",
     "tasks/configure-pod-container/assign-cpu-resource.md:66-127",
+    "concepts/configuration/manage-resources-containers.md:27-67",
+    "concepts/policy/node-resource-managers.md:62-129",
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "c3fe06add49858f55c161329fb13e17f957a4298e0af280f93833515092113c8",
-   "bytes": 15405
+   "sha256": "be0cb0d34517a26fd551ec3263f0fc8bfbe613163abdd2286e45503445bdd0ac",
+   "bytes": 16413
   },
   {
    "id": "val-batch-3",
@@ -2094,17 +2079,18 @@
     "tasks/run-application/horizontal-pod-autoscale.md:167-202",
     "tasks/run-application/horizontal-pod-autoscale.md:455-486",
     "tasks/run-application/horizontal-pod-autoscale.md:204-218",
-    "reference/command-line-tools-reference/kube-controller-manager.md:526-533",
+    "reference/command-line-tools-reference/kube-controller-manager.md:508-562",
     "concepts/services-networking/network-policies.md:224-232",
     "concepts/services-networking/network-policies.md:244-252",
     "tasks/administer-cluster/securing-a-cluster.md:150-163",
     "concepts/security/multi-tenancy.md:236-241",
+    "reference/kubernetes-api/policy-resources/network-policy-v1.md:53-67",
+    "concepts/security/multi-tenancy.md:208-234",
     "concepts/services-networking/network-policies.md:142-203",
-    "concepts/services-networking/network-policies.md:51-81",
-    "concepts/services-networking/network-policies.md:264-279"
+    "concepts/services-networking/network-policies.md:51-81"
    ],
-   "sha256": "7eac55ac754c06759c6a89a3937fe0f905ad4ac77f3acb3b19f53d16750e73d5",
-   "bytes": 16902
+   "sha256": "a8f591156f2c2cb73077a06d73db5aea20562d7b234494031ac1620736c41558",
+   "bytes": 19208
   },
   {
    "id": "val-batch-4",
@@ -2118,17 +2104,19 @@
    "refs": [
     "concepts/services-networking/network-policies.md:45-49",
     "concepts/services-networking/network-policies.md:264-307",
-    "concepts/services-networking/network-policies.md:16-23",
+    "concepts/services-networking/network-policies.md:1-44",
+    "concepts/security/multi-tenancy.md:208-234",
     "concepts/configuration/secret.md:240-307",
     "concepts/containers/images.md:383-410",
     "tasks/inject-data-application/distribute-credentials-secure.md:36-82",
     "tasks/configure-pod-container/pull-image-private-registry.md:186-237",
+    "concepts/configuration/secret.md:47-47",
     "concepts/storage/persistent-volumes.md:201-210",
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:130-157",
     "concepts/workloads/controllers/statefulset.md:387-436"
    ],
-   "sha256": "873481bc91c61cc00766e87bf85ee19a2d361fd60816e7783945353115cd4c92",
-   "bytes": 14870
+   "sha256": "5bcaf32edd4db7ee071de762a465691afc72caaac423442a8af86cf287d3345f",
+   "bytes": 15590
   },
   {
    "id": "val-v1-grouped",
@@ -2140,31 +2128,17 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/pods/disruptions.md:133-136",
-    "concepts/workloads/pods/disruptions.md:130-131",
-    "concepts/workloads/controllers/statefulset.md:349-353",
-    "concepts/workloads/controllers/deployment.md:1191-1194",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:103-103",
-    "concepts/workloads/controllers/deployment.md:1203-1206",
-    "reference/kubernetes-api/workload-resources/deployment-v1.md:101-101",
-    "reference/kubernetes-api/workload-resources/daemon-set-v1.md:95-95",
-    "concepts/workloads/controllers/statefulset.md:355-357",
-    "concepts/workloads/controllers/statefulset.md:359-364",
-    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:101-101",
-    "concepts/workloads/controllers/deployment.md:1213-1213",
-    "concepts/workloads/controllers/deployment.md:1218-1244",
-    "concepts/workloads/controllers/deployment.md:1280-1307",
-    "reference/kubernetes-api/workload-resources/deployment-v1.md:106-106",
-    "reference/kubernetes-api/workload-resources/deployment-v1.md:108-108",
-    "reference/kubernetes-api/workload-resources/daemon-set-v1.md:100-100",
-    "reference/kubernetes-api/workload-resources/daemon-set-v1.md:102-102",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:86-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:222-222",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:249-249",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:250-251"
+    "concepts/workloads/pods/disruptions.md:133-145",
+    "concepts/workloads/pods/disruptions.md:94-131",
+    "concepts/workloads/controllers/statefulset.md:347-364",
+    "concepts/workloads/controllers/deployment.md:1191-1199",
+    "reference/kubernetes-api/workload-resources/stateful-set-v1.md:83-110",
+    "concepts/workloads/controllers/deployment.md:1203-1310",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:78-93",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "952a8dcb5f4c1bebafadfa7f0f22c2a006bcb876843bed354b63c15630a9d863",
-   "bytes": 14102
+   "sha256": "b268866a7e77227f9661824acd30e71dd94a57b97e32930c41442ba1400c9ab0",
+   "bytes": 19011
   },
   {
    "id": "edge-quote-negation",
@@ -2177,10 +2151,16 @@
    "refs": [
     "concepts/workloads/controllers/deployment.md:1183-1199",
     "concepts/workloads/controllers/replicationcontroller.md:224-232",
-    "concepts/workloads/controllers/statefulset.md:345-364"
+    "concepts/workloads/controllers/statefulset.md:345-364",
+    "concepts/workloads/controllers/deployment.md:1201-1310",
+    "concepts/workloads/controllers/statefulset.md:156-164",
+    "concepts/workloads/controllers/replicationcontroller.md:197-208",
+    "concepts/workloads/controllers/replicationcontroller.md:273-275",
+    "reference/kubernetes-api/workload-resources/deployment-v1.md:90-99",
+    "reference/kubectl/quick-reference.md:273-276"
    ],
-   "sha256": "8f303203a2cd85c75bb89013a516342324c47c54e8e8a2b70aab1814a7ae9f27",
-   "bytes": 3113
+   "sha256": "541685459c26f9bc18ed9512d90d1f1252b8189f6a4813a5e8b96af091f66d6a",
+   "bytes": 6701
   },
   {
    "id": "edge-hyphen",
@@ -2194,10 +2174,16 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
     "concepts/workloads/pods/disruptions.md:133-145",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:531-538",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653"
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:586-593",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:706-713",
+    "concepts/workloads/pods/disruptions.md:92-131",
+    "tasks/run-application/configure-pdb.md:148-176",
+    "reference/kubectl/generated/kubectl_create/kubectl_create_poddisruptionbudget.md:30-40",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51"
    ],
-   "sha256": "b9f98ab653da16df51fa32dc85a1e0479f066e9b219b1578d6b226389a286c08",
-   "bytes": 2620
+   "sha256": "ad3c825a603327bc984a7d7cb1ef9c45a5aec30efea59fc538a6f4de3f8af4e7",
+   "bytes": 6180
   },
   {
    "id": "edge-hyphen-tool",
@@ -2210,10 +2196,13 @@
    "refs": [
     "reference/networking/virtual-ips.md:116-134",
     "reference/networking/virtual-ips.md:167-196",
-    "reference/networking/virtual-ips.md:65-83"
+    "reference/networking/virtual-ips.md:65-92",
+    "reference/networking/virtual-ips.md:335-345",
+    "reference/networking/virtual-ips.md:136-153",
+    "reference/networking/virtual-ips.md:94-114"
    ],
-   "sha256": "9637215fae6302941412639018b2f431d7ee8653f79dc9566d04d61a0b6db1c4",
-   "bytes": 3386
+   "sha256": "3c01b5bbef0af75dd05135a7a01d57be1059ec40aac67e21b7be7cfbcea16a42",
+   "bytes": 6271
   },
   {
    "id": "edge-operators",
@@ -2227,10 +2216,10 @@
     "tasks/run-application/configure-pdb.md:85-104",
     "contribute/new-content/new-features.md:41-69",
     "concepts/workloads/pods/pod-lifecycle.md:52-77",
-    "tasks/debug/debug-application/debug-running-pod.md:663-672"
+    "tasks/run-application/configure-pdb.md:106-146"
    ],
-   "sha256": "d1d5f8da45f6ac3ffc488bac3a33f6b0ebdf4fd5f40769ef462636d599d564ef",
-   "bytes": 5131
+   "sha256": "eac25e6d0013f33dbfefa1145876830708ee544cb6b1a476181e115f74635283",
+   "bytes": 6540
   },
   {
    "id": "edge-or-word",
@@ -2242,10 +2231,10 @@
    "exit": 0,
    "refs": [
     "tasks/run-application/configure-pdb.md:85-176",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:57-79"
+    "tasks/run-application/configure-pdb.md:280-300"
    ],
-   "sha256": "afeb3172d677b0e92100d7c9c346eb6af958dca35dd15f0e903bf6db90f464a0",
-   "bytes": 5815
+   "sha256": "2b3b20f809a5afe08e340a6584e80f0f0b921cd2848cf45c35046137b0d30e48",
+   "bytes": 6507
   },
   {
    "id": "edge-quoted-term",
@@ -2256,13 +2245,18 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:215-222",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:48-93",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263",
     "concepts/scheduling-eviction/topology-spread-constraints.md:625-630",
-    "concepts/scheduling-eviction/topology-spread-constraints.md:335-354"
+    "concepts/scheduling-eviction/topology-spread-constraints.md:345-346",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:532-578",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:501-531",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:474-499",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:390-425",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:150-160"
    ],
-   "sha256": "64ba2925f2fb492c106a97f2ec2b9796a5da581279944bc6f0bfbe5680564a4d",
-   "bytes": 3515
+   "sha256": "3f3725006fac06a184ee879a48c7a6d0f7a4fbcb29ad0a2059633a261809e8ec",
+   "bytes": 5997
   },
   {
    "id": "edge-apostrophe",
@@ -2276,11 +2270,14 @@
     "reference/labels-annotations-taints/_index.md:1041-1050",
     "reference/labels-annotations-taints/_index.md:2618-2626",
     "concepts/cluster-administration/node-shutdown.md:237-243",
-    "reference/labels-annotations-taints/_index.md:2638-2646"
+    "reference/labels-annotations-taints/_index.md:2638-2646",
+    "reference/labels-annotations-taints/_index.md:1789-1818",
+    "reference/kubernetes-api/cluster-resources/node-v1.md:111-145",
+    "reference/kubectl/quick-reference.md:413-430",
+    "concepts/architecture/nodes.md:356-369"
    ],
-   "sha256": "f21bae8c44f2e84fd610b23da5504cda5024b9b96c59cf01e1e1071915a7e969",
-   "bytes": 2204,
-   "stdout": "reference/labels-annotations-taints/_index.md:1041-1050\nLabels, annotations and taints used on API objects\n### scheduler.alpha.kubernetes.io/node-selector {#schedulerkubernetesnode-selector}\n\nType: Annotation\n\nExample: `scheduler.alpha.kubernetes.io/node-selector: \"name-of-node-selector\"`\n\nUsed on: Namespace\n\nThe [PodNodeSelector](/docs/reference/access-authn-authz/admission-controllers/#podnodeselector)\nuses this annotation key to assign node selectors to pods in namespaces.\n\nreference/labels-annotations-taints/_index.md:2618-2626\nLabels, annotations and taints used on API objects\n### alpha.jobset.sigs.k8s.io/node-selector\n\nType: Annotation\n\nExample: `alpha.jobset.sigs.k8s.io/node-selector: \"true\"`\n\nUsed on: Jobs, Pods\n\nThis label/annotation can be applied to a JobSet. When it's set, the JobSet controller modifies the Jobs and their corresponding Pods by adding node selectors and tolerations. This ensures exclusive job placement per topology domain, restricting the scheduling of these Pods to specific nodes based on the strategy.\n\nconcepts/cluster-administration/node-shutdown.md:237-243\nNon-graceful node shutdown handling {#non-graceful-node-shutdown}\n- Before adding the taint `node.kubernetes.io/out-of-service`, it should be verified\n  that the node is already in shutdown or power off state (not in the middle of restarting).\n- The user is required to manually remove the out-of-service taint after the pods are\n  moved to a new node and the user has checked that the shutdown node has been\n  recovered since the user was the one who originally added the taint.\n\n{{< /note >}}\n\nreference/labels-annotations-taints/_index.md:2638-2646\nLabels, annotations and taints used on API objects\n### alpha.jobset.sigs.k8s.io/no-schedule\n\nType: Taint\n\nExample: `alpha.jobset.sigs.k8s.io/no-schedule: \"NoSchedule\"`\n\nUsed on: Nodes\n\nThis taint is either set manually or automatically (for example, a cluster autoscaler) on the nodes. When `alpha.jobset.sigs.k8s.io/node-selector` is set to  `\"true\"`, the  JobSet controller adds a toleration to this node taint (along with the node selector to the label `alpha.jobset.sigs.k8s.io/namespaced-job` disucssed previously).\n[More matches available.]\n"
+   "sha256": "86f98c9f122ae13640d2775b50e7e53cd7c363fb74ae649537f8b1035dab06e1",
+   "bytes": 6380
   },
   {
    "id": "edge-star",
@@ -2294,10 +2291,14 @@
     "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md:227-231",
     "tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md:228-232",
     "concepts/workloads/controllers/statefulset.md:345-364",
-    "concepts/containers/images.md:215-232"
+    "concepts/containers/images.md:215-232",
+    "tasks/administer-cluster/topology-manager.md:252-276",
+    "concepts/workloads/controllers/deployment.md:1201-1310",
+    "tasks/administer-cluster/manage-resources/memory-constraint-namespace.md:1-18",
+    "tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md:1-18"
    ],
-   "sha256": "3f7d88e4eead25a2be811d984d26e8577dcaf6d96c3f1d7872275c90650b4cc2",
-   "bytes": 2803
+   "sha256": "ec4488503f4984e39194caefaf905fbf3818d7d76fb67a9572a8d402c6f7f12f",
+   "bytes": 6346
   },
   {
    "id": "edge-parens",
@@ -2311,10 +2312,14 @@
     "reference/labels-annotations-taints/_index.md:866-885",
     "reference/labels-annotations-taints/_index.md:305-317",
     "concepts/scheduling-eviction/node-pressure-eviction.md:536-542",
-    "concepts/scheduling-eviction/pod-priority-preemption.md:371-376"
+    "concepts/scheduling-eviction/pod-priority-preemption.md:371-376",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:1-36",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:81-93",
+    "concepts/workloads/pods/disruptions.md:143-145",
+    "concepts/workloads/pods/disruptions.md:234-264"
    ],
-   "sha256": "97a44a5e453e23d507dae796aad973fb1876bcececde31877906be45ef2d23d6",
-   "bytes": 2769
+   "sha256": "6a8a070b530d63794bd14671b21ea2c7724ce838f9a2e0b0d483b24e3799cec5",
+   "bytes": 6041
   },
   {
    "id": "edge-diacritics",
@@ -2325,11 +2330,16 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/deployment.md:723-852",
-    "reference/kubectl/generated/kubectl_rollout/kubectl_rollout_resume.md:1-30"
+    "concepts/workloads/controllers/deployment.md:807-852",
+    "reference/kubectl/generated/kubectl_rollout/kubectl_rollout_resume.md:1-37",
+    "concepts/workloads/controllers/deployment.md:723-729",
+    "reference/kubectl/generated/kubectl_rollout/_index.md:326-334",
+    "concepts/workloads/controllers/job.md:939-967",
+    "reference/kubectl/generated/kubectl_rollout/kubectl_rollout_pause.md:21-30",
+    "concepts/workloads/controllers/job.md:859-861"
    ],
-   "sha256": "89b28f7fc1e73b8028d85f3282598219222beda6ee7aced38965e4fc8bb59a6d",
-   "bytes": 5235
+   "sha256": "923100f1c8c41f76c71e394ad7a03fa943937d48abf62647a4df5f415084da19",
+   "bytes": 5635
   },
   {
    "id": "edge-cjk",
@@ -2340,9 +2350,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
-   "bytes": 161,
-   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+   "sha256": "c4538901b8d8112ebefe7fc7ea534a24b1ddded0c98d3a267a3eaf1d77628c51",
+   "bytes": 183,
+   "stdout": "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: 日本語, ドキュメント.]\n"
   },
   {
    "id": "edge-single",
@@ -2356,10 +2366,16 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483"
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
+    "reference/using-api/deprecation-guide.md:137-146",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:531-538",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:586-593",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:706-713",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:434-438"
    ],
-   "sha256": "76b4c4dfa7eeb8f66d80a04eb866d713364b0f0716fc74f8debf759c6ef69cd1",
-   "bytes": 2850
+   "sha256": "1fd8df324edbcde151448dfa0fec93ae1500ef9e831263a5e06f64373214b15e",
+   "bytes": 4512
   },
   {
    "id": "edge-colon",
@@ -2373,10 +2389,13 @@
     "reference/kubectl/generated/kubectl_expose/_index.md:37-60",
     "tutorials/stateless-application/guestbook.md:285-300",
     "reference/kubectl/generated/kubectl_proxy/_index.md:31-55",
-    "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:293-309"
+    "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:293-309",
+    "concepts/services-networking/service.md:482-512",
+    "concepts/services-networking/service.md:133-181",
+    "concepts/services-networking/ingress.md:547-635"
    ],
-   "sha256": "bf7d14fd54edcec171ff4a1a2ae8cddbcf02c55c264c528cda1ae8aea039f4a2",
-   "bytes": 3542
+   "sha256": "40b14329c0984d32d8eae4ce8fde53769fddd1c30a0b49f81ec3c54fcac48261",
+   "bytes": 5550
   },
   {
    "id": "edge-one-letter",
@@ -2390,10 +2409,12 @@
     "concepts/storage/persistent-volumes.md:670-695",
     "concepts/security/hardening-guide/authentication-mechanisms.md:30-49",
     "tasks/administer-cluster/kubeadm/kubeadm-upgrade.md:229-259",
-    "reference/using-api/cel.md:317-332"
+    "reference/using-api/cel.md:317-332",
+    "tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md:1038-1044",
+    "reference/using-api/deprecation-policy.md:119-120"
    ],
-   "sha256": "e00d01c8e07d89569640738c426a8bf534db60956575ae1c25156374a0a98583",
-   "bytes": 5057
+   "sha256": "d7a04724172caad21dd86caedf344a03155cfee44b126ca6e83979b6715ade27",
+   "bytes": 5651
   },
   {
    "id": "edge-only-negative",
@@ -2404,9 +2425,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
-   "bytes": 161,
-   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+   "sha256": "18b1f1fafc58d1534c03750636e08b71be1b2ec0be9756c20b756abd838a43b6",
+   "bytes": 129,
+   "stdout": "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language.]\n"
   },
   {
    "id": "edge-open-quote",
@@ -2419,11 +2440,14 @@
    "refs": [
     "reference/config-api/kubeadm-config.v1beta4.md:1696-1735",
     "reference/config-api/kubeadm-config.v1beta3.md:1310-1344",
-    "reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:194-194",
-    "reference/setup-tools/kubeadm/generated/kubeadm_init/_index.md:185-185"
+    "reference/setup-tools/kubeadm/generated/kubeadm_join/_index.md:148-153",
+    "reference/setup-tools/kubeadm/generated/kubeadm_init/_index.md:202-207",
+    "concepts/policy/resource-quotas.md:107-121",
+    "concepts/policy/resource-quotas.md:379-405",
+    "reference/config-api/apiserver-config.v1alpha1.md:709-711"
    ],
-   "sha256": "e6ecc8e77c355b1e852814a70bb11b74a85e8a6fcf25fe77104a8a2c8085bcd2",
-   "bytes": 3980
+   "sha256": "87924507de0732035ed18d1246b12d687c6f5261e5bce30c0185781d215559a3",
+   "bytes": 5358
   },
   {
    "id": "edge-dots",
@@ -2434,10 +2458,15 @@
    ],
    "exit": 0,
    "refs": [
-    "reference/labels-annotations-taints/_index.md:1497-1556"
+    "reference/labels-annotations-taints/_index.md:1497-1556",
+    "reference/kubectl/quick-reference.md:114-116",
+    "reference/labels-annotations-taints/_index.md:242-274",
+    "tasks/manage-kubernetes-objects/kustomization.md:1042-1047",
+    "reference/labels-annotations-taints/_index.md:785-795",
+    "reference/kubectl/generated/kubectl.md:21-30"
    ],
-   "sha256": "cf073e247069951d56572f7c7f90ddfd74abe4b813c3f7cf06e568318038594b",
-   "bytes": 2924
+   "sha256": "413773f6ffc45835d10f1c32263acad4fff3e67f307f311d4285d4bce100d533",
+   "bytes": 5934
   },
   {
    "id": "edge-underscores",
@@ -2449,12 +2478,14 @@
    "exit": 0,
    "refs": [
     "reference/setup-tools/kubeadm/kubeadm-init.md:1-13",
-    "concepts/workloads/pods/init-containers.md:180-254",
+    "concepts/workloads/pods/init-containers.md:180-273",
     "reference/config-api/kubeadm-config.v1beta3.md:489-505",
-    "reference/config-api/kubeadm-config.v1beta4.md:600-616"
+    "reference/config-api/kubeadm-config.v1beta4.md:600-616",
+    "reference/setup-tools/kubeadm/implementation-details.md:96-104",
+    "concepts/workloads/pods/init-containers.md:23-27"
    ],
-   "sha256": "ef91ff7feeb2ac94e9b177f6e385cd58f73d95c0a0539bdc85ca8f7683487991",
-   "bytes": 4635
+   "sha256": "84ac4facc018c46a3786a622c9e60576188443a97d3ec907b809d0a1bd0cab2e",
+   "bytes": 5594
   },
   {
    "id": "edge-contraction",
@@ -2468,10 +2499,13 @@
     "concepts/cluster-administration/admission-webhooks-good-practices.md:249-267",
     "tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md:1477-1521",
     "tasks/configure-pod-container/configure-pod-configmap.md:871-900",
-    "contribute/blog/submission.md:61-78"
+    "contribute/blog/submission.md:61-78",
+    "contribute/blog/submission.md:21-40",
+    "tasks/configure-pod-container/migrate-from-psp.md:322-345",
+    "concepts/services-networking/service.md:893-927"
    ],
-   "sha256": "8164f4650b7afad2b2b371eea95fb7b1d3f5c4c880fd5552760c1f8c9ad59a25",
-   "bytes": 5098
+   "sha256": "faa48363b1db5d59ffe0011557ecfde0bbb5c9bab58acccf98c9bbb18d75b5d9",
+   "bytes": 6278
   },
   {
    "id": "edge-upper-unicode",
@@ -2482,9 +2516,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "e5b42139e476020ee2250a1da99d4c79e2480c9825804f72acd3fa6960b3964d",
-   "bytes": 161,
-   "stdout": "No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n"
+   "sha256": "711fdec8219157d0817527a9cb46c4bed6da9e483b21f1382221c31ac12a2191",
+   "bytes": 167,
+   "stdout": "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: äöå, über.]\n"
   },
   {
    "id": "edge-version",
@@ -2496,11 +2530,13 @@
    "exit": 0,
    "refs": [
     "reference/using-api/deprecation-guide.md:27-49",
-    "reference/config-api/kubeconfig.v1.md:92-105"
+    "reference/config-api/kubeconfig.v1.md:92-105",
+    "tasks/administer-cluster/dns-debugging-resolution.md:203-255",
+    "reference/config-api/apiserver-config.v1alpha1.md:909-941",
+    "tasks/manage-kubernetes-objects/storage-version-migration.md:148-149"
    ],
-   "sha256": "e1198e5d2f9a1388ccc3c3cfb894f7c9c58a751d970f5c7de25c5f23ef45893d",
-   "bytes": 2233,
-   "stdout": "reference/using-api/deprecation-guide.md:27-49\nRemoved APIs by release > v1.32\n#### Flow control resources {#flowcontrol-resources-v132}\n\nThe **flowcontrol.apiserver.k8s.io/v1beta3** API version of FlowSchema and PriorityLevelConfiguration will no longer be served in v1.32.\n\n* Migrate manifests and API clients to use the **flowcontrol.apiserver.k8s.io/v1** API version, available since v1.29.\n* All existing persisted objects are accessible via the new API\n* Notable changes in **flowcontrol.apiserver.k8s.io/v1**:\n  * The PriorityLevelConfiguration `spec.limited.nominalConcurrencyShares` field only defaults to 30 when unspecified, and an explicit value of 0 is not changed to 30.\n\n### v1.29\n\nThe **v1.29** release stopped serving the following deprecated API versions:\n\n#### Flow control resources {#flowcontrol-resources-v129}\n\nThe **flowcontrol.apiserver.k8s.io/v1beta2** API version of FlowSchema and PriorityLevelConfiguration is no longer served as of v1.29.\n\n* Migrate manifests and API clients to use the **flowcontrol.apiserver.k8s.io/v1** API version, available since v1.29, or the **flowcontrol.apiserver.k8s.io/v1beta3** API version, available since v1.26.\n* All existing persisted objects are accessible via the new API\n* Notable changes in **flowcontrol.apiserver.k8s.io/v1**:\n  * The PriorityLevelConfiguration `spec.limited.assuredConcurrencyShares` field is renamed to `spec.limited.nominalConcurrencyShares` and only defaults to 30 when unspecified, and an explicit value of 0 is not changed to 30.\n* Notable changes in **flowcontrol.apiserver.k8s.io/v1beta3**:\n  * The PriorityLevelConfiguration `spec.limited.assuredConcurrencyShares` field is renamed to `spec.limited.nominalConcurrencyShares`\n\nreference/config-api/kubeconfig.v1.md:92-105\n## `AuthInfo`     {#AuthInfo}\n    \n\n**Appears in:**\n\n- [NamedAuthInfo](#NamedAuthInfo)\n\n\n<p>AuthInfo contains information that describes identity information.  This is use to tell the kubernetes cluster who you are.</p>\n\n\n<table class=\"table\">\n<thead><tr><th width=\"30%\">Field</th><th>Description</th></tr></thead>\n<tbody>\n[More matches available.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+   "sha256": "db7027600c9cb63d549535dc4bd4b25503bda708b30d58ddaba3465ca704a055",
+   "bytes": 5115
   },
   {
    "id": "edge-partial-terms",
@@ -2514,10 +2550,16 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483"
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
+    "reference/using-api/deprecation-guide.md:137-146",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:531-538",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:586-593",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:706-713",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:434-438"
    ],
-   "sha256": "205a3b414403bd2dd88256c38a7a45cba3781c729be8c37ab6c078bb28d1f213",
-   "bytes": 2969
+   "sha256": "31449dfef5300699b182d5c81f440c122ea365519ea0323c867dc97594f5b89d",
+   "bytes": 4661
   },
   {
    "id": "edge-near-call",
@@ -2530,11 +2572,10 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:52-77",
     "tasks/debug/debug-application/debug-running-pod.md:651-707",
-    "concepts/storage/projected-volumes.md:36-47",
-    "tasks/run-application/configure-pdb.md:85-104"
+    "concepts/storage/projected-volumes.md:36-47"
    ],
-   "sha256": "1eb9686b964d30794b7bdc3f33d1b719d5e47fdeacc1039d49671f39a3c0498e",
-   "bytes": 6137
+   "sha256": "5bf2c141f814cdd2d3a0523673392a8988c57d2f78ecc1cd3e8fa430db4d7be6",
+   "bytes": 4717
   },
   {
    "id": "edge-caret",
@@ -2545,11 +2586,14 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/scheduling-eviction/node-pressure-eviction.md:166-243",
-    "concepts/scheduling-eviction/node-pressure-eviction.md:64-70"
+    "concepts/scheduling-eviction/node-pressure-eviction.md:166-248",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:64-70",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:72-95",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:492-498",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:462-464"
    ],
-   "sha256": "811b28be44ca14c45665df6ec44b04e6a110e15b9b1109f09fd0ff2f6e1d41a5",
-   "bytes": 4231
+   "sha256": "837e75b8165430d9980e56efbb45e2107682b32e732b95065aad776562d0a141",
+   "bytes": 6174
   },
   {
    "id": "edge-plus",
@@ -2563,11 +2607,16 @@
     "reference/kubernetes-api/workload-resources/replica-set-v1.md:147-165",
     "concepts/workloads/controllers/replicaset.md:434-439",
     "concepts/workloads/controllers/replicaset.md:275-280",
-    "reference/kubernetes-api/workload-resources/replication-controller-v1.md:147-165"
+    "reference/kubernetes-api/workload-resources/replication-controller-v1.md:147-165",
+    "reference/kubernetes-api/workload-resources/replica-set-v1.md:439-448",
+    "concepts/workloads/controllers/replicationcontroller.md:265-271",
+    "reference/kubernetes-api/workload-resources/replica-set-v1.md:496-503",
+    "reference/kubernetes-api/workload-resources/replica-set-v1.md:29-51",
+    "reference/kubernetes-api/workload-resources/replica-set-v1.md:611-618",
+    "concepts/workloads/controllers/replicaset.md:323-327"
    ],
-   "sha256": "e2002321bce7196d2878c28e0280300ddde42467efdb5b0d1af74b75897e1f4a",
-   "bytes": 2338,
-   "stdout": "reference/kubernetes-api/workload-resources/replica-set-v1.md:147-165\n## ReplicaSetList {#ReplicaSetList}\n\nReplicaSetList is a collection of ReplicaSets.\n\n<hr>\n\n- **apiVersion**: apps/v1\n\n\n- **kind**: ReplicaSetList\n\n\n- **metadata** (<a href=\"{{< ref \"../common-definitions/list-meta#ListMeta\" >}}\">ListMeta</a>)\n\n  Standard list metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds\n\n- **items** ([]<a href=\"{{< ref \"../workload-resources/replica-set-v1#ReplicaSet\" >}}\">ReplicaSet</a>), required\n\n  List of ReplicaSets. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller\n\nconcepts/workloads/controllers/replicaset.md:434-439\nAlternatives to ReplicaSet\n### ReplicationController\n\nReplicaSets are the successors to [ReplicationControllers](/docs/concepts/workloads/controllers/replicationcontroller/).\nThe two serve the same purpose, and behave similarly, except that a ReplicationController does not support set-based\nselector requirements as described in the [labels user guide](/docs/concepts/overview/working-with-objects/labels/#label-selectors).\nAs such, ReplicaSets are preferred over ReplicationControllers\n\nconcepts/workloads/controllers/replicaset.md:275-280\nWriting a ReplicaSet manifest\n### Replicas\n\nYou can specify how many Pods should run concurrently by setting `.spec.replicas`. The ReplicaSet will create/delete\nits Pods to match this number.\n\nIf you do not specify `.spec.replicas`, then it defaults to 1.\n\nreference/kubernetes-api/workload-resources/replication-controller-v1.md:147-165\n## ReplicationControllerList {#ReplicationControllerList}\n\nReplicationControllerList is a collection of replication controllers.\n\n<hr>\n\n- **apiVersion**: v1\n\n\n- **kind**: ReplicationControllerList\n\n\n- **metadata** (<a href=\"{{< ref \"../common-definitions/list-meta#ListMeta\" >}}\">ListMeta</a>)\n\n  Standard list metadata. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds\n\n- **items** ([]<a href=\"{{< ref \"../workload-resources/replication-controller-v1#ReplicationController\" >}}\">ReplicationController</a>), required\n\n  List of replication controllers. More info: https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller\n[More matches available.]\n"
+   "sha256": "d48ae9cb8c2a1b9c40f4430adcf5bef56537f782a7bba39e70c6539251b2e943",
+   "bytes": 5330
   },
   {
    "id": "edge-column-filter",
@@ -2581,9 +2630,9 @@
     "reference/kubernetes-api/workload-resources/deployment-v1.md:1-26",
     "concepts/workloads/controllers/deployment.md:1-30"
    ],
-   "sha256": "30fe5dcb547e0eba5986cd1b19463bda094e49f9adb9f70f4391c386561662dd",
-   "bytes": 2445,
-   "stdout": "reference/kubernetes-api/workload-resources/deployment-v1.md:1-26\nDeployment\n---\napi_metadata:\n  apiVersion: \"apps/v1\"\n  import: \"k8s.io/api/apps/v1\"\n  kind: \"Deployment\"\ncontent_type: \"api_reference\"\ndescription: \"Deployment enables declarative updates for Pods and ReplicaSets.\"\ntitle: \"Deployment\"\nweight: 6\nauto_generated: true\n---\n\n<!--\nThe file is auto-generated from the Go source code of the component using a generic\n[generator](https://github.com/kubernetes-sigs/reference-docs/). To learn how\nto generate the reference documentation, please read\n[Contributing to the reference documentation](/docs/contribute/generate-ref-docs/).\nTo update the reference content, please follow the \n[Contributing upstream](/docs/contribute/generate-ref-docs/contribute-upstream/)\nguide. You can file document formatting bugs against the\n[reference-docs](https://github.com/kubernetes-sigs/reference-docs/) project.\n-->\n\n`apiVersion: apps/v1`\n\n`import \"k8s.io/api/apps/v1\"`\n\nconcepts/workloads/controllers/deployment.md:1-30\nDeployments\n---\nreviewers:\n- janetkuo\ntitle: Deployments\napi_metadata:\n- apiVersion: \"apps/v1\"\n  kind: \"Deployment\"\nfeature:\n  title: Automated rollouts and rollbacks\n  description: >\n    Kubernetes progressively rolls out changes to your application or its configuration, while monitoring application health to ensure it doesn't kill all your instances at the same time. If something goes wrong, Kubernetes will rollback the change for you. Take advantage of a growing ecosystem of deployment solutions.\ndescription: >-\n  A Deployment manages a set of Pods to run an application workload, usually one that doesn't maintain state.\ncontent_type: concept\nweight: 10\nhide_summary: true # Listed separately in section index\n---\n\n<!-- overview -->\n\nA _Deployment_ provides declarative updates for {{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} and\n{{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSets\" >}}.\n\nYou describe a _desired state_ in a Deployment, and the Deployment {{< glossary_tooltip term_id=\"controller\" >}} changes the actual state to the desired state at a controlled rate. You can define Deployments to create new ReplicaSets, or to remove existing Deployments and adopt all their resources with new Deployments.\n\n{{< note >}}\nDo not manage ReplicaSets owned by a Deployment. Consider opening an issue in the main Kubernetes repository if your use case is not covered below.\n{{< /note >}}\n\n<!-- body -->\n"
+   "sha256": "e916d4b19e4391c0c037c6736b2ceade00714c999bdcb95c9c3d4e9d4c66b4b9",
+   "bytes": 1849,
+   "stdout": "reference/kubernetes-api/workload-resources/deployment-v1.md:1-26\nDeployment\n---\napi_metadata:\n  apiVersion: \"apps/v1\"\n  import: \"k8s.io/api/apps/v1\"\n  kind: \"Deployment\"\ncontent_type: \"api_reference\"\ndescription: \"Deployment enables declarative updates for Pods and ReplicaSets.\"\ntitle: \"Deployment\"\nweight: 6\nauto_generated: true\n---\n\n\n\n\n\n\n\n\n\n\n\n\n`apiVersion: apps/v1`\n\n`import \"k8s.io/api/apps/v1\"`\n\nconcepts/workloads/controllers/deployment.md:1-30\nDeployments\n---\nreviewers:\n- janetkuo\ntitle: Deployments\napi_metadata:\n- apiVersion: \"apps/v1\"\n  kind: \"Deployment\"\nfeature:\n  title: Automated rollouts and rollbacks\n  description: >\n    Kubernetes progressively rolls out changes to your application or its configuration, while monitoring application health to ensure it doesn't kill all your instances at the same time. If something goes wrong, Kubernetes will rollback the change for you. Take advantage of a growing ecosystem of deployment solutions.\ndescription: >-\n  A Deployment manages a set of Pods to run an application workload, usually one that doesn't maintain state.\ncontent_type: concept\nweight: 10\nhide_summary: true # Listed separately in section index\n---\n\n\n\nA _Deployment_ provides declarative updates for {{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} and\n{{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSets\" >}}.\n\nYou describe a _desired state_ in a Deployment, and the Deployment {{< glossary_tooltip term_id=\"controller\" >}} changes the actual state to the desired state at a controlled rate. You can define Deployments to create new ReplicaSets, or to remove existing Deployments and adopt all their resources with new Deployments.\n\n{{< note >}}\nDo not manage ReplicaSets owned by a Deployment. Consider opening an issue in the main Kubernetes repository if your use case is not covered below.\n{{< /note >}}\n\n\n"
   },
   {
    "id": "edge-slash",
@@ -2609,12 +2658,15 @@
    "exit": 0,
    "refs": [
     "tasks/administer-cluster/configure-upgrade-etcd.md:154-171",
-    "concepts/security/cloud-native-security.md:202-212",
+    "concepts/security/cloud-native-security.md:202-224",
     "reference/labels-annotations-taints/_index.md:2066-2074",
-    "tasks/administer-cluster/securing-a-cluster.md:267-272"
+    "tasks/administer-cluster/securing-a-cluster.md:267-272",
+    "concepts/windows/intro.md:270-273",
+    "reference/labels-annotations-taints/_index.md:2232-2250",
+    "reference/labels-annotations-taints/_index.md:2502-2520"
    ],
-   "sha256": "52dcff52800db8a5e9216084df02083712bc912a7f11ca7139d793713e154975",
-   "bytes": 2870
+   "sha256": "42bda26172cfdd05ac47e0ecdccfa6fc104724bb8af679c58aaa6195296d8185",
+   "bytes": 5934
   },
   {
    "id": "edge-percent",
@@ -2628,10 +2680,12 @@
     "reference/config-api/kube-scheduler-config.v1.md:1244-1277",
     "reference/config-api/kube-scheduler-config.v1.md:526-570",
     "tasks/run-application/horizontal-pod-autoscale-walkthrough.md:332-395",
-    "tasks/run-application/horizontal-pod-autoscale-walkthrough.md:80-127"
+    "tasks/run-application/horizontal-pod-autoscale-walkthrough.md:80-127",
+    "tasks/run-application/horizontal-pod-autoscale.md:199-202",
+    "tasks/administer-cluster/memory-manager.md:153-160"
    ],
-   "sha256": "e2d8146de3b868401513f274579c8fb2db55edc94aa997364e524a65306b7640",
-   "bytes": 4828
+   "sha256": "46475b030b781a22b5cda05ca52e40baa7f300fdaa539a6b154254b38e0c6e3d",
+   "bytes": 5558
   },
   {
    "id": "edge-digits-hyphen",
@@ -2645,9 +2699,9 @@
     "reference/kubectl/generated/kubectl_kustomize/_index.md:408-410",
     "reference/labels-annotations-taints/_index.md:2401-2416"
    ],
-   "sha256": "efee2ff96e11ee18066f1a5ca1d5d4ba957c7824db1c1d292eb078ab75f2d33f",
-   "bytes": 1021,
-   "stdout": "reference/kubectl/generated/kubectl_kustomize/_index.md:408-410\n## {{% heading \"seealso\" %}}\n\n* [kubectl](../kubectl/)\t - kubectl controls the Kubernetes cluster manager\n\nreference/labels-annotations-taints/_index.md:2401-2416\nLabels, annotations and taints used on API objects\n### pod-security.kubernetes.io/audit\n\nType: Label\n\nExample: `pod-security.kubernetes.io/audit: \"baseline\"`\n\nUsed on: Namespace\n\nValue **must** be one of `privileged`, `baseline`, or `restricted` which correspond to\n[Pod Security Standard](/docs/concepts/security/pod-security-standards) levels.\nSpecifically, the `audit` label does not prevent the creation of a Pod in the labeled\nNamespace which does not meet the requirements outlined in the indicated level,\nbut adds an this annotation to the Pod.\n\nSee [Enforcing Pod Security at the Namespace Level](/docs/concepts/security/pod-security-admission)\nfor more information.\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n"
+   "sha256": "c9b36138c1f0ec813261fc1b1c189ea61be934d9805d3e640fc9b1fd1abca6fb",
+   "bytes": 1075,
+   "stdout": "reference/kubectl/generated/kubectl_kustomize/_index.md:408-410\n## {{% heading \"seealso\" %}}\n\n* [kubectl](../kubectl/)\t - kubectl controls the Kubernetes cluster manager\n\nreference/labels-annotations-taints/_index.md:2401-2416\nLabels, annotations and taints used on API objects\n### pod-security.kubernetes.io/audit\n\nType: Label\n\nExample: `pod-security.kubernetes.io/audit: \"baseline\"`\n\nUsed on: Namespace\n\nValue **must** be one of `privileged`, `baseline`, or `restricted` which correspond to\n[Pod Security Standard](/docs/concepts/security/pod-security-standards) levels.\nSpecifically, the `audit` label does not prevent the creation of a Pod in the labeled\nNamespace which does not meet the requirements outlined in the indicated level,\nbut adds an this annotation to the Pod.\n\nSee [Enforcing Pod Security at the Namespace Level](/docs/concepts/security/pod-security-admission)\nfor more information.\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. In no source as typed: 152511. Rare: 080 (2 sources).]\n"
   },
   {
    "id": "edge-auto-partial",
@@ -2664,10 +2718,16 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483"
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
+    "reference/using-api/deprecation-guide.md:137-146",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:531-538",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:586-593",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:706-713",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:434-438"
    ],
-   "sha256": "205a3b414403bd2dd88256c38a7a45cba3781c729be8c37ab6c078bb28d1f213",
-   "bytes": 2969
+   "sha256": "31449dfef5300699b182d5c81f440c122ea365519ea0323c867dc97594f5b89d",
+   "bytes": 4661
   },
   {
    "id": "edge-hybrid-missing",
@@ -2701,10 +2761,15 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
     "reference/labels-annotations-taints/_index.md:866-885",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51",
-    "reference/labels-annotations-taints/_index.md:305-317"
+    "reference/labels-annotations-taints/_index.md:305-317",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:536-542",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
+    "concepts/scheduling-eviction/pod-priority-preemption.md:371-376",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:1-36"
    ],
-   "sha256": "668a76f6a8edce6bed5bc4626afef6693d479214653ece67eaedb6e91996cff3",
-   "bytes": 3244
+   "sha256": "65683df4276614164d9dd5b496a65db281ef1eef68cc461dc76b3f16eae2fa14",
+   "bytes": 5865
   },
   {
    "id": "edge-next",
@@ -2725,13 +2790,21 @@
     "tutorials/stateful-application/basic-stateful-set.md:836-845",
     "concepts/workloads/controllers/deployment.md:1183-1187",
     "concepts/workloads/controllers/statefulset.md:333-343",
+    "tutorials/stateful-application/basic-stateful-set.md:581-610",
+    "tutorials/stateful-application/basic-stateful-set.md:660-675",
+    "concepts/workloads/management.md:261-285",
+    "tutorials/stateful-application/basic-stateful-set.md:847-853",
+    "concepts/workloads/controllers/statefulset.md:366-370",
+    "tasks/run-application/horizontal-pod-autoscale.md:241-253",
     "concepts/scheduling-eviction/topology-spread-constraints.md:335-354",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "concepts/scheduling-eviction/topology-spread-constraints.md:390-425",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:215-222"
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:262-333",
+    "concepts/scheduling-eviction/topology-spread-constraints.md:150-160"
    ],
-   "sha256": "a34fca5daa01e6936d74d9c586ac5e0cbd81b498ad0c731755b8d7687ef5781b",
-   "bytes": 7084
+   "sha256": "4092417d64cb7530742ac7d03c213eb3103929cda20cd2e225fad1463beba7b2",
+   "bytes": 12405
   },
   {
    "id": "edge-path",
@@ -2747,11 +2820,14 @@
    "refs": [
     "concepts/workloads/pods/pod-lifecycle.md:698-719",
     "concepts/workloads/pods/pod-lifecycle.md:363-379",
-    "concepts/workloads/controllers/statefulset.md:246-251",
-    "concepts/workloads/controllers/job.md:537-557"
+    "concepts/workloads/controllers/statefulset.md:246-261",
+    "concepts/workloads/controllers/job.md:537-557",
+    "concepts/workloads/pods/disruptions.md:266-278",
+    "concepts/workloads/controllers/statefulset.md:291-302",
+    "concepts/workloads/pods/_index.md:65-78"
    ],
-   "sha256": "180898c15008f3659cc8109da2eba8433d88f36246b54402411af8c64b369989",
-   "bytes": 4002
+   "sha256": "4bdaf7f9ae9c11a05a7009db918177cdb71b070745fcf85bf6b75332bc297805",
+   "bytes": 6409
   },
   {
    "id": "edge-path-file",
@@ -2767,13 +2843,12 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/deployment.md:1183-1187",
+    "concepts/workloads/controllers/deployment.md:1183-1199",
     "concepts/workloads/controllers/deployment.md:327-369",
-    "concepts/workloads/controllers/deployment.md:164-247",
-    "concepts/workloads/controllers/deployment.md:1189-1193"
+    "concepts/workloads/controllers/deployment.md:164-247"
    ],
-   "sha256": "b1d06338debdc0b8017601d1b50d95ff93183dafdf0614539dcc2ebbe0f19924",
-   "bytes": 6127
+   "sha256": "2847c50c64a817943bf5d77899560fec48dd8cd050719907feab1a49237b60e0",
+   "bytes": 5415
   },
   {
    "id": "edge-exclude",
@@ -2790,11 +2865,16 @@
     "reference/kubernetes-api/workload-resources/pod-v1.md:57-61",
     "reference/kubernetes-api/workload-resources/pod-v1.md:1882-1886",
     "reference/kubernetes-api/workload-resources/pod-v1.md:1981-1985",
-    "reference/kubernetes-api/workload-resources/pod-scheduling-context-v1alpha3.md:112-130"
+    "reference/kubernetes-api/workload-resources/pod-scheduling-context-v1alpha3.md:112-130",
+    "reference/kubernetes-api/workload-resources/pod-template-v1.md:71-89",
+    "reference/config-api/kube-scheduler-config.v1.md:1111-1121",
+    "tasks/configure-pod-container/static-pod.md:54-58",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51"
    ],
-   "sha256": "206b94216a9c3210de70db40f9b690a756f9c9b6bc38fe3c2eed7c2f14ba3619",
-   "bytes": 1130,
-   "stdout": "reference/kubernetes-api/workload-resources/pod-v1.md:57-61\n## PodSpec {#PodSpec}\n\nPodSpec is a description of a pod.\n\n<hr>\n\nreference/kubernetes-api/workload-resources/pod-v1.md:1882-1886\n## PodAffinity {#PodAffinity}\n\nPod affinity is a group of inter pod affinity scheduling rules.\n\n<hr>\n\nreference/kubernetes-api/workload-resources/pod-v1.md:1981-1985\n## PodAntiAffinity {#PodAntiAffinity}\n\nPod anti affinity is a group of inter pod anti affinity scheduling rules.\n\n<hr>\n\nreference/kubernetes-api/workload-resources/pod-scheduling-context-v1alpha3.md:112-130\n## PodSchedulingContextList {#PodSchedulingContextList}\n\nPodSchedulingContextList is a collection of Pod scheduling objects.\n\n<hr>\n\n- **apiVersion**: resource.k8s.io/v1alpha3\n\n\n- **kind**: PodSchedulingContextList\n\n\n- **metadata** (<a href=\"{{< ref \"../common-definitions/list-meta#ListMeta\" >}}\">ListMeta</a>)\n\n  Standard list metadata\n\n- **items** ([]<a href=\"{{< ref \"../workload-resources/pod-scheduling-context-v1alpha3#PodSchedulingContext\" >}}\">PodSchedulingContext</a>), required\n\n  Items is the list of PodSchedulingContext objects.\n[More matches available.]\n"
+   "sha256": "f32dd6ddc68aa17205f9d3388442a4d86550cde1a0f5fd9ec704f1b51a4acaaa",
+   "bytes": 4484
   },
   {
    "id": "edge-unknown-path",
@@ -2823,13 +2903,16 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/deployment.md:1183-1187",
-    "concepts/workloads/controllers/statefulset.md:333-343",
+    "concepts/workloads/controllers/deployment.md:1183-1199",
+    "concepts/workloads/controllers/statefulset.md:321-343",
     "concepts/workloads/management.md:261-285",
-    "concepts/workloads/controllers/statefulset.md:366-384"
+    "concepts/workloads/controllers/statefulset.md:366-384",
+    "concepts/workloads/controllers/replicationcontroller.md:224-232",
+    "concepts/workloads/controllers/deployment.md:334-343",
+    "concepts/workloads/controllers/deployment.md:723-805"
    ],
-   "sha256": "b579d5e4d591664babc889bd2585a392df1eabfd3f572e9af5f425d256701a4f",
-   "bytes": 3055
+   "sha256": "27065c002d1a2098467d0c9c75240c078a3ef2b4869d30f1d6f35e4bd4e42d7e",
+   "bytes": 6852
   },
   {
    "id": "edge-verify",
@@ -2845,10 +2928,16 @@
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:182-200",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:29-51",
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:99-119",
-    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483"
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:474-483",
+    "reference/using-api/deprecation-guide.md:137-146",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:531-538",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:646-653",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:586-593",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:706-713",
+    "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:434-438"
    ],
-   "sha256": "76b4c4dfa7eeb8f66d80a04eb866d713364b0f0716fc74f8debf759c6ef69cd1",
-   "bytes": 2850
+   "sha256": "1fd8df324edbcde151448dfa0fec93ae1500ef9e831263a5e06f64373214b15e",
+   "bytes": 4512
   },
   {
    "id": "edge-budget-cap",
@@ -2882,8 +2971,8 @@
     "reference/kubernetes-api/workload-resources/deployment-v1.md:268-273",
     "concepts/workloads/controllers/deployment.md:723-805"
    ],
-   "sha256": "f0e260bdfaac10b61ad06c4838385f1adf2365a105a426135aab833d7d40affa",
-   "bytes": 16118
+   "sha256": "42b406c53d41bb071267112b952a1e0f1f8907604fefca74b2b3bc3b55c9b253",
+   "bytes": 15252
   },
   {
    "id": "edge-small-budget",
@@ -2897,12 +2986,12 @@
    ],
    "exit": 0,
    "refs": [
-    "concepts/workloads/controllers/deployment.md:723-727",
-    "reference/kubectl/generated/kubectl_rollout/kubectl_rollout_status.md:32-37"
+    "concepts/workloads/controllers/deployment.md:723-805",
+    "concepts/workloads/controllers/deployment.md:494-536"
    ],
-   "sha256": "b3de72b348d5643c39f0a395cb737137b601ce43043963d08a1007a03c360f2e",
-   "bytes": 626,
-   "stdout": "concepts/workloads/controllers/deployment.md:723-727\n## Pausing and Resuming a rollout of a Deployment {#pausing-and-resuming-a-deployment}\n\nWhen you update a Deployment, or plan to, you can pause rollouts\nfor that Deployment before you trigger one or more updates. When\nyou're ready to apply those changes, you resume rollouts for the … \n[Excerpt; expand before relying on omitted conditions.]\n\nreference/kubectl/generated/kubectl_rollout/kubectl_rollout_status.md:32-37\n## {{% heading \"examples\" %}}\n\n```\n  # Watch the rollout status of a deployment\n  kubectl rollout status deployment/nginx\n```\n[More matches available.]\n"
+   "sha256": "ed5aa49502c18446f96e1be6e1bd4f4d7ceafc14544fa40af0e5b0e30aff5a67",
+   "bytes": 674,
+   "stdout": "concepts/workloads/controllers/deployment.md:723-805\n## Pausing and Resuming a rollout of a Deployment {#pausing-and-resuming-a-deployment}\n[… lines 724-803]\n  The initial state of the Deployment prior to pausing its rollout will continue its function, but new updates to\n  the Deployment will not have any effect as long as the Deployment rollout is paused.\n\nconcepts/workloads/controllers/deployment.md:494-536\nRolling Back a Deployment\n### Checking Rollout History of a Deployment\n[… lines 495-516]\n   ```shell\n   kubectl rollout history deployment/nginx-deployment --revision=2\n   ```\n\n   The output is similar to this:\n[… lines 522-536]\n[More matches available.]\n"
   },
   {
    "id": "edge-limit-20",
@@ -3061,9 +3150,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d8f8d84d38d55a0e36608de08cdba4f2f05a886a74823d85f080c2fa4f4fb0c6",
-   "bytes": 22,
-   "stdout": "No matching evidence.\n"
+   "sha256": "4bd08edb45cbdacb75b3754a7ef3f64faeb9be208e7e738d4a5d5f1aff8a40af",
+   "bytes": 73,
+   "stdout": "No line of the 409 indexed sources contains \"ÄÖÅ\" (case-insensitive).\n"
   },
   {
    "id": "exact-none",
@@ -3077,9 +3166,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d8f8d84d38d55a0e36608de08cdba4f2f05a886a74823d85f080c2fa4f4fb0c6",
-   "bytes": 22,
-   "stdout": "No matching evidence.\n"
+   "sha256": "43087351c24c41a2e057f5789a1adad4bdbadf52b953f49902203856fad6fd4c",
+   "bytes": 90,
+   "stdout": "No line of the 409 indexed sources contains \"zebra-crossing-unlikely\" (case-insensitive).\n"
   },
   {
    "id": "read-range",
@@ -3187,8 +3276,8 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "30e9ff40981c85d61b157de346bacd4f4c0a0461be9d49fde10c9abb10b7c184",
-   "bytes": 60087
+   "sha256": "e8336cae22a07df1dd0eb73b1e04a42a615c69d0497bc99a644e91b620ed9c6f",
+   "bytes": 26336
   },
   {
    "id": "files-scoped",
@@ -3198,9 +3287,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d1017a9da905c82c9e547b60ab4b55d1fb86815a42378fd8289f4683de12f3a3",
-   "bytes": 2309,
-   "stdout": "14 sources in concepts/workloads\nconcepts/workloads/controllers/cron-jobs.md\nconcepts/workloads/controllers/daemonset.md\nconcepts/workloads/controllers/deployment.md\nconcepts/workloads/controllers/job.md\nconcepts/workloads/controllers/replicaset.md\nconcepts/workloads/controllers/replicationcontroller.md\nconcepts/workloads/controllers/statefulset.md\n  cron-jobs.md fields: Entry, Description, Equivalent to, reviewers, title, api_metadata, kind, content_type, description, weight\n  daemonset.md fields: Toleration key, Effect, Details, reviewers, title, api_metadata, kind, description, content_type, weight\n  deployment.md fields: Labels, kind, Containers, nginx, Image, Port, type, replicas, Name, Namespace\n  job.md fields: kind, Pattern, metadata, name, spec, apiVersion, `.spec.completions`, `.spec.parallelism`, template, status\n  replicaset.md fields: tier, kind, kubectl proxy --port, curl -X DELETE  'localhost, reviewers, title, api_metadata, feature, anchor, description\n  replicationcontroller.md fields: reviewers, title, api_metadata, kind, content_type, weight, description, Name, Namespace, Selector\n  statefulset.md fields: kind, Cluster Domain, Service (ns/name), StatefulSet (ns/name), StatefulSet Domain, Pod DNS, Pod Hostname, apiVersion, spec, reviewers\nconcepts/workloads/management.md\n  concepts/workloads/ fields: app, tier, kubectl, grep, name, replicas, labels, track, image, title\nconcepts/workloads/pods/_index.md\nconcepts/workloads/pods/disruptions.md\nconcepts/workloads/pods/init-containers.md\nconcepts/workloads/pods/pod-lifecycle.md\nconcepts/workloads/pods/sidecar-containers.md\nconcepts/workloads/pods/user-namespaces.md\n  _index.md fields: kind, reviewers, title, api_metadata, content_type, weight, no_list, apiVersion, metadata, name\n  disruptions.md fields: node-2, node-3, node-1 *draining*, node-1, reviewers, title, content_type, weight, *no node*\n  init-containers.md fields: apiVersion, kind, metadata, name, spec, reviewers, title, content_type, weight, labels\n  pod-lifecycle.md fields: Description, Field name, Value, kind, crashLoopBackOff, maxContainerRestartPeriod, title, content_type, weight, math\n  sidecar-containers.md fields: title, content_type, weight\n  user-namespaces.md fields: title, reviewers, content_type, weight, min-kubernetes-server-version\n"
+   "sha256": "fb9c636d0d801423e2b6affb3c90b1f5a19cec2b2078f3e4ac583e0de05792af",
+   "bytes": 1147,
+   "stdout": "14 sources in concepts/workloads\nLanguage: en 100%\nconcepts/workloads/controllers/cron-jobs.md\nconcepts/workloads/controllers/daemonset.md\nconcepts/workloads/controllers/deployment.md\nconcepts/workloads/controllers/job.md\nconcepts/workloads/controllers/replicaset.md\nconcepts/workloads/controllers/replicationcontroller.md\nconcepts/workloads/controllers/statefulset.md\n  cron-jobs.md fields: Entry, Description, Equivalent to\n  daemonset.md fields: Toleration key, Effect, Details\n  job.md fields: Pattern, Single Job object, Use app unmodified?, batch.kubernetes.io/job-name, Name, Namespace, Selector, Labels, Annotations, Parallelism\n  statefulset.md fields: Cluster Domain, Service (ns/name), StatefulSet (ns/name), StatefulSet Domain, Pod DNS, Pod Hostname\nconcepts/workloads/management.md\nconcepts/workloads/pods/_index.md\nconcepts/workloads/pods/disruptions.md\nconcepts/workloads/pods/init-containers.md\nconcepts/workloads/pods/pod-lifecycle.md\nconcepts/workloads/pods/sidecar-containers.md\nconcepts/workloads/pods/user-namespaces.md\n  disruptions.md fields: node-2, node-3, node-1\n  pod-lifecycle.md fields: Description, Field name, Value\n"
   },
   {
    "id": "status",
@@ -3234,8 +3323,8 @@
     "reference/kubernetes-api/workload-resources/pod-v1.md:209-263",
     "concepts/scheduling-eviction/topology-spread-constraints.md:335-354"
    ],
-   "sha256": "13eed6fd7b2adfcc76d61fafae451b7b00d7c3770b167dde66aa2646ad2f7ebb",
-   "bytes": 9397
+   "sha256": "40bceb092cca71a6546abe062eeec523b4079794de2dfa5d585416a8470f50ff",
+   "bytes": 13471
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-2",
@@ -3258,8 +3347,8 @@
     "concepts/configuration/manage-resources-containers.md:27-67",
     "concepts/security/security-checklist.md:138-152"
    ],
-   "sha256": "facc6ff69efa86fe39108859af616084b9a2fec034cc035dde27a501aab17a5a",
-   "bytes": 12927
+   "sha256": "f0ab12f3ba131e3c45b9238097aa89f6b6eb956f9e017fcb694c6d7d2eb27bed",
+   "bytes": 12965
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-3",
@@ -3280,8 +3369,8 @@
     "concepts/storage/ephemeral-volumes.md:194-224",
     "concepts/storage/persistent-volumes.md:185-199"
    ],
-   "sha256": "6a5599b1f67ef460b923c70eb52cf2917c4357557994a8523c22d05c5408b02b",
-   "bytes": 10391
+   "sha256": "0f41fef17f8da2a69869f74b9849d197440b61734faa3fac773aa1cdb210ff11",
+   "bytes": 10373
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-4",
@@ -3302,8 +3391,8 @@
     "concepts/services-networking/network-policies.md:234-242",
     "concepts/services-networking/network-policies.md:254-262"
    ],
-   "sha256": "69caedf2bb9550f4315f873e1d24ee101f4404190e8d506ed8ac68804e939bcc",
-   "bytes": 9220
+   "sha256": "2bcba1ae97892fbad8640418e184a9e3ac59b359a72dcbbc266de3c9463600d1",
+   "bytes": 9147
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-5",
@@ -3326,8 +3415,8 @@
     "tasks/administer-cluster/encrypt-data.md:523-532",
     "concepts/workloads/pods/pod-lifecycle.md:636-645"
    ],
-   "sha256": "5a4574520a098366181091a76e5c9cd3c66d1447d6095f75c703e77f67e68ab3",
-   "bytes": 9976
+   "sha256": "bb2af025342f2fe9742babcea5b600debdb8e76045b6683939ee38cec8bd3854",
+   "bytes": 10016
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-6",
@@ -3348,8 +3437,8 @@
     "tasks/administer-cluster/encrypt-data.md:347-404",
     "concepts/security/multi-tenancy.md:208-234"
    ],
-   "sha256": "08cad8e59704f22523dc18c78ef57b4c1b47d6aa133bbab947a1a1dc05f059bf",
-   "bytes": 8140
+   "sha256": "491fac393cf390e768d19063bda9efb43fcf81966dda5d04abc1794dea626aad",
+   "bytes": 10639
   },
   {
    "id": "rec-batch-doktimoi-1-doktimoi-7",
@@ -3367,8 +3456,8 @@
     "reference/kubectl/quick-reference.md:179-271",
     "concepts/security/multi-tenancy.md:243-261"
    ],
-   "sha256": "59c3d41c0b8a8d324632dd3ca7fa7e024bce9b79ca546616b5295bedcc3fb765",
-   "bytes": 8183
+   "sha256": "ddcc8da9bd39aaf78b64ee4bb069b437590247994b88f6563c35cc3deb7585e3",
+   "bytes": 8211
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-1",
@@ -3391,8 +3480,8 @@
     "concepts/workloads/pods/pod-lifecycle.md:474-500",
     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:311-347"
    ],
-   "sha256": "044d47280b2578c2c9fa3a4249b7d4bdc6ce2f60acf471f830520f260afe81e6",
-   "bytes": 10107
+   "sha256": "c05534aaa647c16b1caf7b20c2662ca599c9580419d94d04d98e5c5a2b444d5a",
+   "bytes": 14181
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-2",
@@ -3415,8 +3504,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:167-202",
     "tasks/run-application/horizontal-pod-autoscale.md:455-486"
    ],
-   "sha256": "ac53bcd8e9771bb0f07683fb58e30a38b21d6f96cca340d88fd183f34ab6bb96",
-   "bytes": 12160
+   "sha256": "19bf0557a594e6fa7dc54f8ced39a4a8fdd3c4179052284bd66faf17e53172f1",
+   "bytes": 12198
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-3",
@@ -3439,8 +3528,8 @@
     "concepts/storage/ephemeral-volumes.md:194-224",
     "concepts/storage/persistent-volumes.md:710-718"
    ],
-   "sha256": "6bfe3419492e82d9d015e075464551c380c1ac399c342b59ec4a15d608404429",
-   "bytes": 10418
+   "sha256": "67a7ce06c66fad3f2862c4301e2dadc2199fa49fa660e2363a9cc6da2b62eba6",
+   "bytes": 10417
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-4",
@@ -3455,14 +3544,14 @@
    "exit": 0,
    "refs": [
     "concepts/scheduling-eviction/topology-spread-constraints.md:95-126",
-    "reference/kubernetes-api/workload-resources/pod-v1.md:226-231",
+    "reference/kubernetes-api/workload-resources/pod-v1.md:209-263",
     "concepts/scheduling-eviction/topology-spread-constraints.md:605-623",
     "concepts/workloads/controllers/deployment.md:1189-1310",
     "tasks/run-application/horizontal-pod-autoscale.md:89-121",
     "concepts/configuration/manage-resources-containers.md:215-228"
    ],
-   "sha256": "3f70e3d6ac74942db98b7d43a564880538159a7a120470acac8a852912c4f23f",
-   "bytes": 10343
+   "sha256": "cd22b6f07769258dcdecdd9659ace31182c265118712ef75641d7e8d60db3771",
+   "bytes": 12081
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-5",
@@ -3483,8 +3572,8 @@
     "reference/kubernetes-api/workload-resources/stateful-set-v1.md:130-157",
     "concepts/storage/persistent-volumes.md:185-210"
    ],
-   "sha256": "47123027e166106ea269ec61dc03c3e1f2a1c3b0537ab002a9013c235b6bd97e",
-   "bytes": 10556
+   "sha256": "6fadd3381ff4b1a3e28698868f777c7d5c04b5a2c4ee14dd706f2f01d6865a09",
+   "bytes": 10587
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-6",
@@ -3506,8 +3595,8 @@
     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:398-429",
     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:349-388"
    ],
-   "sha256": "f7c5dfe3abd11eac3350e4ee970264b8463438bd7bd717c02400fde92123e5f7",
-   "bytes": 13145
+   "sha256": "19b6a59c678e88845f450e2bd3c3acd27223c29aca7f734e97bbf93ab22b2c2a",
+   "bytes": 16961
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-7",
@@ -3528,8 +3617,8 @@
     "concepts/workloads/pods/disruptions.md:92-131",
     "reference/instrumentation/metrics.md:412-3395"
    ],
-   "sha256": "e301a9ba0822f861af97e0638c196b43fa296d30a89c0e112c16de9bbe8f1cdf",
-   "bytes": 7952
+   "sha256": "081f88f8a6d0df7a017800c03bf2115c917fea698b8b175b8383c573319b0bba",
+   "bytes": 10669
   },
   {
    "id": "rec-batch-doktimoi-2-doktimoi-8",
@@ -3559,9 +3648,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "aef720286e9c8d43fd347dab8ed55871773479502762a01ed41f1036210ce352",
-   "bytes": 273,
-   "stdout": "Q1\nNo matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]\n\nQ2 partial unknown_path No indexed source under --path tasks/administer-cluster/change-pv-reclaim-policy.md\n"
+   "sha256": "123da2e991fed1f455496f62544b1d0e20d2a675e051bf88963035abf19cf3c1",
+   "bytes": 270,
+   "stdout": "Q1\nNo matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, or one --query per phrasing. In no source in scope as typed: dns.]\n\nQ2 partial unknown_path No indexed source under --path tasks/administer-cluster/change-pv-reclaim-policy.md\n"
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-1",
@@ -3580,8 +3669,8 @@
     "concepts/workloads/controllers/deployment.md:1183-1187",
     "concepts/workloads/controllers/deployment.md:1201-1310"
    ],
-   "sha256": "cc430c197059b526eba3047a8c3bb89484bdb1c7f105b57a02bdf595b5ba93e9",
-   "bytes": 8647
+   "sha256": "1c2fb33b6946ea1fa6548116d2558170538ce025b93c545f2106875820cc64a9",
+   "bytes": 8717
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-2",
@@ -3602,8 +3691,8 @@
     "concepts/workloads/pods/pod-lifecycle.md:612-634",
     "concepts/services-networking/endpoint-slices.md:100-117"
    ],
-   "sha256": "a5770b37d39ae887f37f8ce9a6a24ae23224267dd928c63e900ae8193b0255da",
-   "bytes": 7593
+   "sha256": "f1ef1afd4c90171aa8e60fd10d6de15647cadc807d26560c642327a955cdf94c",
+   "bytes": 11667
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-3",
@@ -3646,8 +3735,8 @@
     "concepts/services-networking/network-policies.md:45-49",
     "concepts/services-networking/network-policies.md:281-307"
    ],
-   "sha256": "5871446bad9464a578cdad8e617578430385a38a06f07c5c83750e2575cf895b",
-   "bytes": 8620
+   "sha256": "b433676b70f6474f985ca35a7aba8a1132064e4031339e4ae512454d1deda6c4",
+   "bytes": 8614
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-5",
@@ -3668,8 +3757,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:89-121",
     "tasks/run-application/horizontal-pod-autoscale.md:129-165"
    ],
-   "sha256": "d71dff2a16fb534c2d05aea7813d178472c30176958cd3b7bef922a29ecacdda",
-   "bytes": 11474
+   "sha256": "f7c6531033bf6f7ad58b44ea116a524792b82db07a9c3e20b04ca4248495c862",
+   "bytes": 11399
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-6",
@@ -3690,8 +3779,8 @@
     "concepts/security/rbac-good-practices.md:93-98",
     "reference/access-authn-authz/authorization.md:79-106"
    ],
-   "sha256": "52cc03627ce70f6240aafd5aec5c1a5880ca7210f4e3d62175832b5c3df3dee9",
-   "bytes": 6638
+   "sha256": "9392f81812090f3f20de26cf5c9a7a2c1c0aa3a322df8d8a2ce1d46fe7b234b6",
+   "bytes": 6621
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-7",
@@ -3713,8 +3802,8 @@
     "tasks/administer-cluster/encrypt-data.md:347-404",
     "concepts/configuration/secret.md:448-463"
    ],
-   "sha256": "7a244c8baca27bc84d5122face89d456ae200254571087fb67f1c49d8714cd5d",
-   "bytes": 9318
+   "sha256": "21bfe9458b18e6836c34997542ad671311b37910d0d5e1b748e17fec27eac8f2",
+   "bytes": 9257
   },
   {
    "id": "rec-batch-doktimoi-3-doktimoi-8",
@@ -3750,8 +3839,8 @@
     "concepts/storage/persistent-volumes.md:185-199",
     "concepts/storage/storage-classes.md:126-135"
    ],
-   "sha256": "32c26d9fc9a31ddd878c7cade161a6b41f68a3e55fad57f7f76f6ab94728954d",
-   "bytes": 7695
+   "sha256": "53d20b3c4bc386b9736752e8a4b4d1ff623a7569e80c0a822217476f063be18c",
+   "bytes": 10429
   },
   {
    "id": "rec-heldout-1-doktimoi-1",
@@ -3773,8 +3862,8 @@
     "reference/kubernetes-api/workload-resources/cron-job-v1.md:57-90",
     "concepts/workloads/controllers/cron-jobs.md:211-244"
    ],
-   "sha256": "28b2141d5754e67611850d40aef01ebff69169a5759ad36844c9f028a82ab750",
-   "bytes": 12663
+   "sha256": "2cd4e29142b008eef7f56f676893131918ad8e23fb9457da88bf07de725d5648",
+   "bytes": 12659
   },
   {
    "id": "rec-heldout-1-doktimoi-2",
@@ -3794,8 +3883,8 @@
     "concepts/workloads/controllers/job.md:737-793",
     "concepts/workloads/controllers/job.md:504-557"
    ],
-   "sha256": "ba9e35b6ef94f7263597de3f81c3e4b5d7b36dbf4fd56a9219d9afef7fd07220",
-   "bytes": 10495
+   "sha256": "fe6b19d46a2ed330807c41218d7f64e7afc932ab00ea3729b64bff14ada385fb",
+   "bytes": 10567
   },
   {
    "id": "rec-heldout-1-doktimoi-3",
@@ -3838,8 +3927,8 @@
     "tutorials/configuration/updating-configuration-via-a-configmap.md:300-318",
     "tutorials/configuration/updating-configuration-via-a-configmap.md:723-734"
    ],
-   "sha256": "793b640c1fa2867e15f0c4a845d3b1534b15fb86e4d61484ea538c7e2ef492c6",
-   "bytes": 8135
+   "sha256": "0fec2a20c86723b4614f85c19b675abbd6495763ea15f20919983066f8f2b7a2",
+   "bytes": 8086
   },
   {
    "id": "rec-heldout-1-doktimoi-5",
@@ -3854,7 +3943,7 @@
    "exit": 0,
    "refs": [
     "concepts/scheduling-eviction/pod-priority-preemption.md:343-369",
-    "concepts/scheduling-eviction/node-pressure-eviction.md:325-331",
+    "concepts/scheduling-eviction/node-pressure-eviction.md:318-362",
     "concepts/scheduling-eviction/node-pressure-eviction.md:1-36",
     "concepts/scheduling-eviction/node-pressure-eviction.md:185-206",
     "concepts/security/pod-security-standards.md:313-456",
@@ -3863,8 +3952,8 @@
     "tasks/configure-pod-container/configure-service-account.md:67-100",
     "reference/access-authn-authz/service-accounts-admin.md:396-421"
    ],
-   "sha256": "bb2ac6516ee80439ddbe63699932e5087e17e4f577dc6bf22acbfe3282ce3303",
-   "bytes": 13026
+   "sha256": "60a1dd469edf71b66f4a73e36f96ddbb54bc8e34bfa904e446ee0a721659ea46",
+   "bytes": 17500
   },
   {
    "id": "rec-heldout-1-doktimoi-6",
@@ -3884,8 +3973,8 @@
     "concepts/configuration/configmap.md:299-328",
     "tutorials/security/cluster-level-pss.md:97-153"
    ],
-   "sha256": "99a061069e88252687ceff52ba2ef1b670dd8305cf39a9295c282a5059fe6eee",
-   "bytes": 8167
+   "sha256": "1746df46ceba96ddfce5f31a1edd47133adefff1c165aadf02b70b42d11fbd65",
+   "bytes": 11277
   },
   {
    "id": "rec-heldout-1-doktimoi-7",
@@ -3921,9 +4010,9 @@
     "concepts/security/pod-security-standards.md:313-456",
     "concepts/security/pod-security-standards.md:313-456"
    ],
-   "sha256": "eacf6b656cd80f54672486e7345207aae09f4e695e2af1823c5ffd5610f66ed0",
-   "bytes": 915,
-   "stdout": "Q1\ntutorials/security/seccomp.md:307-344 — Create a Pod with a seccomp profile that causes violation\n  … Pod before moving to the next section: ```shell kubectl delete pod violation …\n[More matches available.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.]\n\nQ2\nconcepts/policy/resource-quotas.md:48-77 — Resource Quotas\n  … Neither contention nor changes to quota will affect already created resources.\n\nQ3\nconcepts/security/pod-security-standards.md:313-456 — Profile Details > Restricted\n  … nowrap\">Seccomp (v1.19+)</td> <td> <p>Seccomp profile must be explicitly … … <li><code>RuntimeDefault</code></li> … <c\n[More matches available.]\n\nQ4\nconcepts/security/pod-security-standards.md:313-456 — Profile Details > Restricted\n  … p>Containers must be required to run as non-root users.</p …\n[More matches available.]\n"
+   "sha256": "80ca3477b005853fd8c773f62bc91098ad44c252f2830a7349348c42d66190c8",
+   "bytes": 959,
+   "stdout": "Q1\ntutorials/security/seccomp.md:307-344 — Create a Pod with a seccomp profile that causes violation\n  … Pod before moving to the next section: ```shell kubectl delete pod violation …\n[More matches available.]\n[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. First result lacks: policy, will, rejected.]\n\nQ2\nconcepts/policy/resource-quotas.md:48-77 — Resource Quotas\n  … Neither contention nor changes to quota will affect already created resources.\n\nQ3\nconcepts/security/pod-security-standards.md:313-456 — Profile Details > Restricted\n  … nowrap\">Seccomp (v1.19+)</td> <td> <p>Seccomp profile must be explicitly … … <li><code>RuntimeDefault</code></li> … <c\n[More matches available.]\n\nQ4\nconcepts/security/pod-security-standards.md:313-456 — Profile Details > Restricted\n  … p>Containers must be required to run as non-root users.</p …\n[More matches available.]\n"
   },
   {
    "id": "rec-heldout-1-doktimoi-9",
@@ -4045,8 +4134,8 @@
     "concepts/workloads/controllers/cron-jobs.md:176-188",
     "reference/kubernetes-api/workload-resources/cron-job-v1.md:57-90"
    ],
-   "sha256": "c8fefa44d08ba30bc3dfcec55e87f18f231b471131c492a88a12f48a345fb5e6",
-   "bytes": 10197
+   "sha256": "c931a8fe6d0ee25924c44f95b898a0ef1531221466db35571cc8e844e0e4bdde",
+   "bytes": 10193
   },
   {
    "id": "rec-heldout-2-doktimoi-2",
@@ -4112,8 +4201,8 @@
     "concepts/configuration/configmap.md:191-209",
     "concepts/configuration/configmap.md:299-328"
    ],
-   "sha256": "2b23157f1ad40b50bf3688a3708e1ae5c708be9359e0da25e443ad51a4491a09",
-   "bytes": 11145
+   "sha256": "e5053a359070f605c609a2752bb7d4edc9b5823dc19478f96e1bb524591c7487",
+   "bytes": 13281
   },
   {
    "id": "rec-heldout-2-doktimoi-5",
@@ -4130,15 +4219,15 @@
     "concepts/scheduling-eviction/pod-priority-preemption.md:343-369",
     "concepts/scheduling-eviction/node-pressure-eviction.md:1-36",
     "concepts/scheduling-eviction/node-pressure-eviction.md:1-36",
-    "reference/command-line-tools-reference/kubelet.md:279-298",
+    "reference/command-line-tools-reference/kubelet.md:286-298",
     "concepts/security/pod-security-standards.md:313-456",
     "tutorials/security/cluster-level-pss.md:97-153",
     "tasks/configure-pod-container/migrate-from-psp.md:247-272",
     "tasks/configure-pod-container/configure-service-account.md:67-100",
     "reference/access-authn-authz/service-accounts-admin.md:396-421"
    ],
-   "sha256": "5f34d6a65b1e9f56ce7d89be20c9b6cb5d934281100a0d5ede6aa5c73184283c",
-   "bytes": 14058
+   "sha256": "f0dc78fa3dbd62a82566178343d76d0d765b92d5b2698b7bd81912a0a40eabba",
+   "bytes": 15333
   },
   {
    "id": "rec-heldout-2-doktimoi-6",
@@ -4158,8 +4247,8 @@
     "tasks/configure-pod-container/migrate-from-psp.md:247-272",
     "concepts/scheduling-eviction/node-pressure-eviction.md:318-362"
    ],
-   "sha256": "7502fca36fa22f25a1f42adb4734bb3089fbff15bbd7a7bae75dc102a617fab7",
-   "bytes": 9764
+   "sha256": "f191b239dc5e9ff0e7d3d024e97bbb1dc6a4ca15b6520d679a83446f52153171",
+   "bytes": 9827
   },
   {
    "id": "rec-heldout-2-doktimoi-7",
@@ -4177,8 +4266,8 @@
     "concepts/security/pod-security-standards.md:313-456",
     "reference/kubernetes-api/workload-resources/job-v1.md:101-107"
    ],
-   "sha256": "0f4aba9d70caec961810792eb8ccd794abe97b36f52701c84e44c777c617baf4",
-   "bytes": 3061
+   "sha256": "fe9ab80d991b27db746ee672b38c6f76a3df2f0664eaebf111dce7aca478e7f0",
+   "bytes": 6086
   },
   {
    "id": "rec-heldout-2-doktimoi-8",
@@ -4192,9 +4281,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d8f8d84d38d55a0e36608de08cdba4f2f05a886a74823d85f080c2fa4f4fb0c6",
-   "bytes": 22,
-   "stdout": "No matching evidence.\n"
+   "sha256": "7d04db8b86be1ae07a894912d3bc840c48f88095458873f10ea058ba2ee91f91",
+   "bytes": 86,
+   "stdout": "No line of the 409 indexed sources contains \"user-facing warning\" (case-insensitive).\n"
   },
   {
    "id": "rec-heldout-2-doktimoi-9",
@@ -4288,9 +4377,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "d8f8d84d38d55a0e36608de08cdba4f2f05a886a74823d85f080c2fa4f4fb0c6",
-   "bytes": 22,
-   "stdout": "No matching evidence.\n"
+   "sha256": "d61526297ddbd7a0b6e43bb032b0055257d76cb59ddafaf117a6709db5a87ec6",
+   "bytes": 89,
+   "stdout": "No line of the 409 indexed sources contains \"Policy violations will\" (case-insensitive).\n"
   },
   {
    "id": "rec-heldout-2-doktimoi-13",
@@ -4300,9 +4389,9 @@
    ],
    "exit": 0,
    "refs": [],
-   "sha256": "5a2a1d38260e18fe2cca800e5b64e20d8c981e02d50a2fc0fbf49fc3ac1c0e43",
-   "bytes": 1342,
-   "stdout": "10 sources in concepts/security\nconcepts/security/api-server-bypass-risks.md\nconcepts/security/cloud-native-security.md\nconcepts/security/controlling-access.md\nconcepts/security/linux-kernel-security-constraints.md\nconcepts/security/multi-tenancy.md\nconcepts/security/pod-security-standards.md\nconcepts/security/rbac-good-practices.md\nconcepts/security/security-checklist.md\nconcepts/security/service-accounts.md\n  api-server-bypass-risks.md, linux-kernel-security-constraints.md fields: title, description, content_type, weight\n  cloud-native-security.md fields: title, linkTitle, weight\n  controlling-access.md fields: reviewers, title, content_type, weight\n  multi-tenancy.md fields: title, content_type, weight\n  pod-security-standards.md fields: Profile, Description, reviewers, title, description, content_type, weight\n  rbac-good-practices.md fields: reviewers, title, description, content_type, weight\n  security-checklist.md fields: title, description, content_type, weight, Kubernetes API as `system, kube-controller-manager as `system\n  service-accounts.md fields: Description, ServiceAccount, User or group, kind, title, description, api_metadata, content_type, weight, apiVersion\nconcepts/security/hardening-guide/authentication-mechanisms.md\n  concepts/security/hardening-guide/ fields: title, description, content_type, weight\n"
+   "sha256": "fd7ee0de2409da5743143cee6df1b79264fdab74f870567cf99ba863efa1b9ad",
+   "bytes": 624,
+   "stdout": "10 sources in concepts/security\nLanguage: en 100%\nconcepts/security/api-server-bypass-risks.md\nconcepts/security/cloud-native-security.md\nconcepts/security/controlling-access.md\nconcepts/security/linux-kernel-security-constraints.md\nconcepts/security/multi-tenancy.md\nconcepts/security/pod-security-standards.md\nconcepts/security/rbac-good-practices.md\nconcepts/security/security-checklist.md\nconcepts/security/service-accounts.md\n  pod-security-standards.md fields: Profile, Description\n  service-accounts.md fields: Description, ServiceAccount, User or group\nconcepts/security/hardening-guide/authentication-mechanisms.md\n"
   },
   {
    "id": "rec-heldout-2-doktimoi-14",
@@ -4321,8 +4410,8 @@
     "concepts/workloads/controllers/job.md:737-793",
     "reference/kubernetes-api/workload-resources/job-v1.md:101-107"
    ],
-   "sha256": "69532f67bdd0b23cc9927c9f25411e390875c604a8a4a83e3d53d663accbd161",
-   "bytes": 5403
+   "sha256": "25905b84c7b2354f93a942bb2bc19a8652bc8568113d579826e895e6ecee90e9",
+   "bytes": 10468
   },
   {
    "id": "rec-heldout-2-doktimoi-15",
@@ -4392,8 +4481,8 @@
     "concepts/workloads/pods/pod-lifecycle.md:474-500",
     "tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:1-41"
    ],
-   "sha256": "b2a0569c3eb091089808a143724aefbbd29fbc763723dfc3aec17f4cfec87353",
-   "bytes": 9835
+   "sha256": "474cc2ef63c717c1bc576b44ef6dc45df03719c1df398ce67518a0ecf4a3c184",
+   "bytes": 13914
   },
   {
    "id": "rec-hybrid-2-doktimoi-2-lexical",
@@ -4413,8 +4502,8 @@
     "reference/instrumentation/metrics.md:412-3395",
     "tasks/run-application/horizontal-pod-autoscale.md:455-486"
    ],
-   "sha256": "7dfdb1292bc789f1c2f3a14d62acaa65a5cb2c1f42f778877287e184831db35a",
-   "bytes": 7106
+   "sha256": "f918d66cf75b846015c508d5721f2181baf72f99d9585b806d0c392b99f348d0",
+   "bytes": 11283
   },
   {
    "id": "rec-hybrid-2-doktimoi-3-lexical",
@@ -4434,8 +4523,8 @@
     "tasks/administer-cluster/securing-a-cluster.md:251-265",
     "concepts/storage/ephemeral-volumes.md:194-224"
    ],
-   "sha256": "7d4f63f643f2fac2308ea8bc88c79aa209010626c88fdfdb23881b921142f886",
-   "bytes": 9169
+   "sha256": "3fe3cbc8ae6f6344c2f84cd4b2b0c980f9bbca2c777438ce5f9aa71d46927d54",
+   "bytes": 9230
   },
   {
    "id": "rec-hybrid-2-doktimoi-4-lexical",
@@ -4454,8 +4543,8 @@
     "tasks/run-application/horizontal-pod-autoscale.md:167-202",
     "reference/instrumentation/metrics.md:412-3395"
    ],
-   "sha256": "8748bbec96180a2805581bfe1321b6ac3d1feb951418fde0f1462472ad3e8d5e",
-   "bytes": 7738
+   "sha256": "9e8b998aa38d92136b639e7649d7c017ce78b038e16625496f95ffec0eca3084",
+   "bytes": 13211
   },
   {
    "id": "rec-hybrid-2-doktimoi-5-lexical",
@@ -4493,8 +4582,8 @@
     "concepts/scheduling-eviction/taint-and-toleration.md:261-290",
     "tasks/run-application/configure-pdb.md:148-176"
    ],
-   "sha256": "dff70500548cf893ff8787bf1c5890565a2d8dd88a57ae313b6938f78d831ddc",
-   "bytes": 4163
+   "sha256": "69e66b63364aafc23122357c32473054b317b378a5253b97a91d04fc92853fa6",
+   "bytes": 4273
   },
   {
    "id": "rec-hybrid-2-doktimoi-7",
@@ -4599,8 +4688,8 @@
     "concepts/storage/persistent-volumes.md:716",
     "concepts/storage/persistent-volumes.md:766"
    ],
-   "sha256": "e4127196dfa493bdac676afbd7b43ea163471b824a4634af9d344da49aa7fcac",
-   "bytes": 2566
+   "sha256": "7835bc46db21674ca222a24d364ef44b1baab271e9d9ae911f2964bbd98f6167",
+   "bytes": 2619
   },
   {
    "id": "rec-hybrid-2-doktimoi-9",
@@ -4644,8 +4733,8 @@
     "concepts/workloads/controllers/statefulset.md:47-64",
     "concepts/scheduling-eviction/topology-spread-constraints.md:605-623"
    ],
-   "sha256": "c98bbd83a2244a6dc078364f5813453895adc4758ed625e16afd42e20a0f0b4d",
-   "bytes": 3228
+   "sha256": "4b966a7fac87f98e5cab3636845b30827c9d0ce5428c0bfa21e034334d4dad76",
+   "bytes": 3327
   },
   {
    "id": "rec-hybrid-3-doktimoi-1-lexical",
@@ -4668,8 +4757,8 @@
     "concepts/scheduling-eviction/topology-spread-constraints.md:335-354",
     "reference/kubernetes-api/workload-resources/pod-v1.md:209-263"
    ],
-   "sha256": "93d77b4bc3e7e8677ed7fa4c1ce1716cafec991836b5dff5a8127a64de7772eb",
-   "bytes": 10734
+   "sha256": "bac57c673803ae19772d056796c5c5f011e7d6c831cc33dbc59c7b6f943d7e35",
+   "bytes": 14804
   },
   {
    "id": "rec-hybrid-3-doktimoi-2-lexical",
@@ -4691,8 +4780,8 @@
     "concepts/configuration/manage-resources-containers.md:94-110",
     "concepts/configuration/manage-resources-containers.md:278-279"
    ],
-   "sha256": "12a1970007209993b59c53c1e4fd586855331ef70b43bfb6fba282fbaa9302d4",
-   "bytes": 7668
+   "sha256": "c2180e139d10b5e5d311741336e7fca318f7bdd942ff25f7d0ec7e4c769e9d2b",
+   "bytes": 12195
   },
   {
    "id": "rec-hybrid-3-doktimoi-3-lexical",
@@ -4713,8 +4802,8 @@
     "concepts/services-networking/network-policies.md:120-140",
     "reference/kubernetes-api/workload-resources/pod-v1.md:403-557"
    ],
-   "sha256": "cc6c3f4a4d7d0a252ee06ed8954a2f5d164ea3011954e05b1ed993e97f0028a7",
-   "bytes": 8392
+   "sha256": "621ea8001aa3f026bb1ab5f9344c67e9c9d3aaee67ffba98e647460ec23e9ce9",
+   "bytes": 16430
   },
   {
    "id": "rec-hybrid-3-doktimoi-4-lexical",
@@ -4732,10 +4821,10 @@
     "concepts/storage/storage-classes.md:126-135",
     "concepts/workloads/controllers/statefulset.md:387-463",
     "concepts/services-networking/network-policies.md:120-140",
-    "reference/kubernetes-api/policy-resources/network-policy-v1.md:185-191"
+    "reference/kubernetes-api/policy-resources/network-policy-v1.md:140-209"
    ],
-   "sha256": "bb09d9b4c750ae136b77bacd166722fa5f216df67a7a27b960a2395478ade3fd",
-   "bytes": 7612
+   "sha256": "2370f55d47b1ae2a3c08f1300b0e730a94bb40b63d7b8c80578ba6591a733573",
+   "bytes": 10930
   },
   {
    "id": "rec-hybrid-3-doktimoi-5-lexical",
@@ -4756,8 +4845,8 @@
     "concepts/storage/persistent-volumes.md:185-199",
     "concepts/storage/storage-classes.md:126-135"
    ],
-   "sha256": "747bbb5188264a6b2526c784a06ce07d5853bb2941f12124f8ce6791025f214b",
-   "bytes": 7266
+   "sha256": "3ba272ece3998e9741e3035daaf10939140a6e10e38ef7aae3a399fc0482e1e2",
+   "bytes": 8964
   },
   {
    "id": "rec-hybrid-3-doktimoi-6-lexical",
@@ -4772,15 +4861,15 @@
    "exit": 0,
    "refs": [
     "tasks/configure-pod-container/assign-memory-resource.md:130-197",
-    "concepts/configuration/manage-resources-containers.md:27-67",
+    "concepts/configuration/manage-resources-containers.md:27-61",
     "concepts/workloads/pods/disruptions.md:21-65",
     "concepts/scheduling-eviction/topology-spread-constraints.md:76-93",
     "reference/instrumentation/metrics.md:412-3395",
     "concepts/workloads/controllers/deployment.md:1189-1199",
     "reference/kubernetes-api/workload-resources/deployment-v1.md:79-111"
    ],
-   "sha256": "d802f3875ec4544690458ff25902fba3e5d683d9bed81b62e9c39df740cbc167",
-   "bytes": 10815
+   "sha256": "ed47c3db08b2f367cb2c56ecf00bd21d6e8dcbf7000c805e97af909a120590b8",
+   "bytes": 17399
   },
   {
    "id": "rec-hybrid-3-doktimoi-7-lexical",
@@ -4800,8 +4889,8 @@
     "reference/labels-annotations-taints/_index.md:1105-1125",
     "concepts/configuration/manage-resources-containers.md:27-67"
    ],
-   "sha256": "239110453d0448cc4b4c4605abced8be4c62545cc89bb9465f5b72d2287713bb",
-   "bytes": 8358
+   "sha256": "37a9517683358cfce6fb683dcaf7d5788a9f3d4432e73242c6b095ec8b17c27c",
+   "bytes": 8356
   },
   {
    "id": "rec-hybrid-3-doktimoi-8-lexical",
@@ -4822,8 +4911,8 @@
     "tasks/run-application/configure-pdb.md:242-278",
     "tasks/administer-cluster/encrypt-data.md:145-175"
    ],
-   "sha256": "3772ae481816b4d0b1a05da0e7cd64b46995b1b439d3ecb5cdc6a8da768616be",
-   "bytes": 9415
+   "sha256": "4465f26bc1797003ba810310cc8337d0ffd20b0705b27ace2113b3bc3b542831",
+   "bytes": 9440
   },
   {
    "id": "rec-hybrid-3-doktimoi-9-lexical",
@@ -4844,8 +4933,8 @@
     "concepts/scheduling-eviction/topology-spread-constraints.md:262-333",
     "concepts/scheduling-eviction/topology-spread-constraints.md:390-425"
    ],
-   "sha256": "9e513fc9f5f7f3e4596d149cf5f5228622d8dba7d927de5b757c47beb3337cae",
-   "bytes": 11026
+   "sha256": "06aad2fb144c3ce950782c65b3e02dd5c141e0c49963667e5631c4df91aa516f",
+   "bytes": 15075
   },
   {
    "id": "rec-hybrid-3-doktimoi-10",
@@ -4926,7 +5015,7 @@
    "refs": [
     "reference/kubernetes-api/policy-resources/pod-disruption-budget-v1.md:57-79",
     "concepts/workloads/pods/disruptions.md:21-65",
-    "tasks/run-application/configure-pdb.md:106-113",
+    "tasks/run-application/configure-pdb.md:106-146",
     "concepts/workloads/pods/disruptions.md:133-145",
     "concepts/workloads/controllers/deployment.md:1183-1187",
     "concepts/workloads/controllers/deployment.md:1201-1310",
@@ -4937,8 +5026,8 @@
     "tasks/run-application/configure-pdb.md:148-176",
     "tasks/run-application/configure-pdb.md:242-278"
    ],
-   "sha256": "e0990ecc641c1775b7f40836280624c8852fe8139fd36e7eaa1ff74b54853a3b",
-   "bytes": 17922
+   "sha256": "5d72600b303796f544e21b2e6e3d5cc45caa99430e550dbf8588ceb30832829f",
+   "bytes": 18168
   },
   {
    "id": "rec-meeting-2-doktimoi-2",
@@ -5003,8 +5092,8 @@
     "reference/kubectl/generated/kubectl_drain/_index.md:49-119",
     "concepts/workloads/pods/disruptions.md:21-65"
    ],
-   "sha256": "cecc4f42ada1034424b892697fe5cfec1652ad9c9150731dfde47298092a9395",
-   "bytes": 15387
+   "sha256": "931f226f5e4ed27bf9b095f3440db56af9c0211e4e7b78520ce2ced1fe016d30",
+   "bytes": 15400
   },
   {
    "id": "rec-meeting-3-doktimoi-3",

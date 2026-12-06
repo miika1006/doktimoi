@@ -23,7 +23,7 @@ into the development branch.
 | 1 | English held-out corpora with answer keys (API reference, PDF and Office mix) | `wp/c1-corpora-en` | merged (+ go-docs) |
 | 1 | Finnish, records and mixed-language held-out corpora with answer keys: fi-law, mixed-notes, open-records | `wp/c2-corpora-fi` | merged |
 | 2 | T6: `files` fields from tables only, sources' language | `wp/f-files` | merged |
-| 3 | T3 + T8 | `wp/g-select` | fixing pdf-office regression (15→12) before merge |
+| 3 | T3 + T8 | `wp/g-select` | merged (search 112→125 covered; meeting replay -4 lines accepted) |
 | 3 | T4 absence signals, auto hint, labeled semantic hits | `wp/h-absence` | merged |
 | 4 | T2: the first round searches; T4 stop rule; T5: one syntax, lighter instructions | — | after wave 3 |
 | 4 | T7 inflection-robust search | `wp/j-inflect` | merged (own stemmers, no third-party code; tokens up, accuracy first) |

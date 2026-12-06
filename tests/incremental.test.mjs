@@ -18,7 +18,7 @@ async function folder(t, files, options) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-incr-')));
   await writeFiles(root, files);
   const state = { root, project: await openProject(root, options) };
-  t.after(async () => { await state.project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  t.after(async () => { await state.project.close(); closeDatabases(root); await fs.rm(root, { recursive: true, force: true }); });
   return state;
 }
 
@@ -29,11 +29,25 @@ async function writeFiles(root, files) {
   }
 }
 
-/** Opens the folder's index database beside the project's own connection; closed after the test. */
+/** Index connections that `database` opened, by folder. */
+const extraConnections = new Map();
+
+/**
+ * Opens the folder's index database beside the project's own connection; closed after the test.
+ * Windows cannot delete a database file that a connection holds open, so the folder cleanup and
+ * `rebuilt` close these first (see `closeDatabases`).
+ */
 function database(t, root) {
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  extraConnections.set(root, [...extraConnections.get(root) ?? [], index]);
   t.after(() => index.close());
   return index;
+}
+
+/** Closes the connections `database` opened on the folder's index. */
+function closeDatabases(root) {
+  for (const index of extraConnections.get(root) ?? []) index.close();
+  extraConnections.delete(root);
 }
 
 /**
@@ -69,6 +83,7 @@ async function snapshot(root, project) {
 /** Rebuilds the folder's whole index from scratch and returns its snapshot; the project is reopened. */
 async function rebuilt(state) {
   await state.project.close();
+  closeDatabases(state.root);
   await fs.rm(path.join(state.root, '.doktimoi'), { recursive: true, force: true });
   state.project = await openProject(state.root);
   assert.equal((await state.project.sync()).index, 'full');

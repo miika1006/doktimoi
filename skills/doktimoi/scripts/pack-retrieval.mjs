@@ -7,11 +7,15 @@ export function renderRetrieval({ questions, evidence }) {
   const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' '));
   const warned = new Set();
+  let heading;
   for (const item of evidence) {
     lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
-    if (item.known) lines.push('[unchanged]');
+    if (item.known) { lines.push('[unchanged]'); heading = undefined; }
     else {
-      if (item.context?.length) lines.push(headingLine(item.context));
+      // Pieces of one section follow each other; their shared heading line prints once.
+      const line = item.context?.length ? headingLine(item.context) : undefined;
+      if (line && line !== heading) lines.push(line);
+      heading = line;
       lines.push(compactTables(item.text));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
@@ -54,7 +58,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     // Record operations cite each operand separately, so only prose answers share copies.
     const prose = !(question.compare || question.lookup || question.editions || question.join);
     for (const raw of q.evidence ?? []) {
-      const { ref, text, context = [], warnings = [], visual, sourceHash, narrow } = raw;
+      const { ref, text, context = [], warnings = [], visual, sourceHash } = raw;
       const conversionHash = raw.conversionHash ?? digest(conversionSignature);
       const excerptHash = digest(JSON.stringify([ref, text, context, warnings, raw.visualHash ?? visual?.hash ?? (visual ? digest(JSON.stringify(visual)) : null)]));
       const key = [sourceHash, conversionHash, excerptHash].join('/');
@@ -73,7 +77,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         unique.set(key, id);
         const previous = known.filter(entry => entry.ref === ref);
         const same = previous.some(entry => entry.sourceHash === sourceHash && entry.conversionHash === conversionHash && entry.excerptHash === excerptHash);
-        const item = { id, ref, ...(same ? { known: true } : { text, context, warnings, visual, ...(narrow && { narrow }) }) };
+        const item = { id, ref, ...(same ? { known: true } : { text, context, warnings, visual }) };
         if (request.fingerprints) item.fingerprint = { ref, sourceHash, conversionHash, excerptHash };
         if (previous.length && !same) {
           const version = previous.filter(entry => entry.sourceHash === sourceHash);
@@ -120,15 +124,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const whole = items.get(id);
     if (result.evidence.some(item => item.id === id)) { questions[i] = { ...questions[i], evidence: [id] }; return; }
     if (whole.known || typeof whole.text !== 'string') return;
-    // A long ledger or table would show its top rows, which rarely hold the match: its best-matching
-    // lines go first, cited by their own lines.
-    if (whole.narrow) {
-      const lines = { ...whole, fingerprint: undefined, ref: whole.narrow.ref, text: `${whole.narrow.text}\n[Lines of ${whole.ref}; read it for the rest.]` };
-      questions[i] = { ...questions[i], evidence: [id] };
-      result.evidence.push(lines);
-      if (fits()) { items.set(id, lines); return; }
-      result.evidence.pop();
-    }
     const attempt = length => ({ ...whole, fingerprint: undefined, text: whole.text.slice(0, length) + CUT_NOTE });
     const fitsWith = length => {
       questions[i] = { ...questions[i], evidence: [id] };
@@ -212,7 +207,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
 function numberInQuestionOrder(result, items) {
   const order = [...new Set(result.questions.flatMap(question => question.evidence))];
   const renamed = new Map(order.map((id, index) => [id, `E${index + 1}`]));
-  result.evidence = order.map(id => { const { narrow, ...item } = items.get(id); return { ...item, id: renamed.get(id) }; });
+  result.evidence = order.map(id => ({ ...items.get(id), id: renamed.get(id) }));
   for (const question of result.questions) question.evidence = question.evidence.map(id => renamed.get(id));
 }
 
