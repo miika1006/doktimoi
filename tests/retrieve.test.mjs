@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { openProject, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 async function setup(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-questions-'));
@@ -64,10 +65,9 @@ test('auto mode with pending vector work answers a full-term lexical query witho
   const { project, root, write } = await setup(t);
   await write('catalog.md', '# Catalog\n\nCATALOG_TERM qualifies.');
   await project.sync();
-  const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
-  const Database = require('better-sqlite3');
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'));
-  try { db.exec('CREATE TABLE vectors_by_collection (id TEXT)'); } finally { db.close(); }
+  // Semantic search on with every chunk still to embed: a model would load to embed them.
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  try { index.enableSemantic(); } finally { index.close(); }
   const result = await project.retrieve({ v: 1, questions: [{ ask: 'CATALOG_TERM' }] }, { mode: 'auto' });
   assert.equal(result.metrics.questions[0].vector, false);
   assert.equal(project.modelLoaded(), false);

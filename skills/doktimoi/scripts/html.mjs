@@ -1,7 +1,7 @@
 import Turndown from 'turndown';
 import { utf8 } from './extraction.mjs';
 
-function listLabel(number, type) {
+export function listLabel(number, type) {
   if (number < 1n) return String(number);
   if (type === 'a' || type === 'A') {
     let label = '';
@@ -18,11 +18,12 @@ function listLabel(number, type) {
   return String(number);
 }
 
-// Parse static HTML without running scripts or loading linked resources.
-export function html(buffer) {
+// Parse static HTML without running scripts or loading linked resources. `title: false` drops the
+// <title> element, which in EPUB chapters usually repeats the book title.
+export function html(buffer, { title = true } = {}) {
   const converter = new Turndown({ headingStyle: 'atx', codeBlockStyle: 'fenced' });
-  converter.remove(['script', 'style', 'template']);
-  converter.addRule('title', { filter: 'title', replacement: content => `\n\n# ${content}\n\n` });
+  converter.remove(['script', 'style', 'template', ...(title ? [] : ['title'])]);
+  if (title) converter.addRule('title', { filter: 'title', replacement: content => `\n\n# ${content}\n\n` });
   converter.addRule('deleted', { filter: ['del', 's', 'strike'], replacement: content => `~~${content}~~` });
   converter.addRule('script-position', {
     filter: ['sup', 'sub'],

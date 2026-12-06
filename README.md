@@ -12,10 +12,14 @@ The saving was 15–34% on other tasks; Codex, last measured on older versions, 
 and used more tokens on two Finnish archive tasks.
 [Measured results](#measured-results)
 
-Supports Markdown, plain text, Word (`.docx`/`.doc`), Excel (`.xlsx`/`.xls`),
-PowerPoint (`.pptx`), PDF, HTML, RST, AsciiDoc, draw.io, Mermaid, SVG, CSV/TSV, YAML,
-JSON and PNG/JPEG/WebP images. Built on **[QMD](https://github.com/tobi/qmd)** (BM25
-keyword and optional semantic search); QMD retrieves, your assistant writes the answer.
+Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
+(including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
+EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma Ntoso,
+Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
+CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
+full-text index through Node's built-in `node:sqlite`, and optional semantic search.
+Rankings follow [QMD](https://github.com/tobi/qmd), which earlier versions were built on.
+Doktimoi retrieves; your assistant writes the answer.
 
 ## What Doktimoi adds
 
@@ -27,7 +31,8 @@ keyword and optional semantic search); QMD retrieves, your assistant writes the 
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
 
-For Markdown-only collections, QMD's own skill may be enough.
+For Markdown-only collections, a Markdown search tool such as
+[QMD](https://github.com/tobi/qmd) with its own skill may be enough.
 
 ## Where the token saving comes from
 
@@ -151,7 +156,7 @@ Type `/doktimoi` in Claude Code to see its commands with argument hints:
 | `/doktimoi:read <reference>...` | Prints source text by reference (`a.md:20-65`) |
 | `/doktimoi:files [folder]`, `/doktimoi:status [folder]` | List sources; show index, semantic search and server state |
 | `/doktimoi:build [folder]`, `/doktimoi:sync [folder]` | Create or update an index; index changed sources now |
-| `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (downloads a model) or off |
+| `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (installs its package, downloads a model) or off |
 | `/doktimoi:stop [folder]` | Stop the folder's background search server |
 
 The commands are only for you to type and add nothing to the model's context; the model
@@ -179,8 +184,9 @@ an indexed folder up to two levels below it.
    `/doktimoi:build <folder>`). Claude installs the npm dependencies if they are missing,
    checks OCR and builds the index. You approve `npm ci` and `build` as usual; only
    read-only commands on an existing index are approved automatically.
-2. Optionally run `/doktimoi:embed` for semantic search. It downloads a local model of a
-   few hundred MB; running the command is your consent. Keyword search works without it.
+2. Optionally run `/doktimoi:embed` for semantic search. It installs an optional package
+   (several hundred MB) and downloads a local model of a few hundred MB; running the
+   command is your consent. Keyword search works without it.
 3. Ask questions as usual. You do not need to mention doktimoi.
 
 The hooks check for the index on every call, so they start working in the same session:
@@ -222,8 +228,10 @@ folder.
 ## How it works
 
 The index is a disposable, machine-local `.doktimoi/` folder; source documents are never
-rewritten or uploaded. Keyword search needs no AI model. Optional semantic search runs a
-local embedding model only after you agree to download it. With it enabled, `--mode auto`
+rewritten or uploaded. It is one SQLite database, plus extracted images, and keeps no
+text copies of your documents for Grep or file listings to find. Keyword search needs no
+AI model. Optional semantic search runs a local embedding model only after you agree to
+install its package and download the model. With it enabled, `--mode auto`
 answers by keywords while a passage holds every search term and adds matches by meaning
 only when none does; in [passage tests](benchmarks/claude/retrieval-0157-2026-11-30-windows/README.md)
 it matched keyword search on English queries (20/20) and found 5 of 8 bilingual passages

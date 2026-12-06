@@ -190,8 +190,7 @@ export async function retrieveQuestions(request, options, project) {
       const ranks = [], related = [];
       for (const [rank, row] of found.entries()) {
         if (ranks.length >= 10) break;
-        const id = path.posix.basename(row.displayPath, '.md');
-        const item = await evidence(id);
+        const item = await evidence(row.id);
         const [best, ...associated] = rankedParagraphs(item, queries, project.selectExcerpt);
         related.push(...associated);
         if (!best) continue;

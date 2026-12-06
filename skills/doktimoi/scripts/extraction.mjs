@@ -77,7 +77,12 @@ async function decodeImage(buffer) {
   } catch (error) { throw unreadableImage(error.message, error); }
 }
 
-export function createExtraction(assetDir) {
+/**
+ * Extracts text from images and PDF pages. With `assetDir`, images are stored there as PNG for
+ * citation and `ocrCache` ({ get(key), put(key, text) }, the index's OCR table) keeps results by
+ * image hash and languages, so an unchanged image is never recognized again.
+ */
+export function createExtraction(assetDir, ocrCache) {
   const { languages, mode } = extractionConfig();
   let worker, unavailable;
   let queue = Promise.resolve();
@@ -91,7 +96,7 @@ export function createExtraction(assetDir) {
   async function ocr(buffer) {
     const digest = hash(buffer);
     if (seen.has(digest)) { stats.ocrCacheHits++; return seen.get(digest); }
-    let visual, cacheFile, dimensions;
+    let visual, cacheKey, dimensions;
     if (assetDir) {
       await fs.mkdir(assetDir, { recursive: true });
       ({ buffer, dimensions } = await decodeImage(buffer));
@@ -99,11 +104,10 @@ export function createExtraction(assetDir) {
       visual = `.doktimoi/visuals/${imageHash}.png`;
       const dest = path.join(assetDir, `${imageHash}.png`);
       if (!await unlinked(dest, 'visual')) await fs.writeFile(dest, buffer, { flag: 'wx' });
-      const cacheDir = path.join(path.dirname(assetDir), 'ocr');
-      await fs.mkdir(cacheDir, { recursive: true });
-      cacheFile = path.join(cacheDir, `${imageHash}-${languages}.json`);
-      if (await unlinked(cacheFile, 'OCR') && mode !== 'off') {
-        const cached = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
+      if (ocrCache) cacheKey = `${imageHash}-${languages}`;
+      const text = cacheKey && mode !== 'off' ? ocrCache.get(cacheKey) : undefined;
+      if (text !== undefined) {
+        const cached = JSON.parse(text);
         if (cached.version === 3 && Array.isArray(cached.regions) && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
           const result = { text: cached.text, confidence: cached.confidence, regions: cached.regions, visual };
           stats.ocrCacheHits++; seen.set(digest, result); return result;
@@ -131,7 +135,7 @@ export function createExtraction(assetDir) {
     const { data } = await worker.recognize(buffer, { rotateAuto: true }, { text: true, blocks: true });
     const regions = ocrRegions(data, dimensions);
     const result = { text: data.text.trim(), confidence: data.confidence, regions, visual };
-    if (cacheFile) await atomicWrite(cacheFile, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
+    if (cacheKey) ocrCache.put(cacheKey, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
     seen.set(digest, result);
     return result;
   }
@@ -224,7 +228,10 @@ export const TESSDATA_URL = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data';
 
 // Use a private profile with macros disabled, so an open LibreOffice cannot intercept conversion.
 export async function legacyOffice(buffer, extension) {
-  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx"], ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx"] }[extension];
+  // .rtf and .ppt go through LibreOffice like legacy Word and Excel; .xlsb only for its images, which SheetJS does not read.
+  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx", "Writer"], ".rtf": ["docx:Office Open XML Text", ".docx", "Writer"],
+    ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"], ".xlsb": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"],
+    ".ppt": ["pptx:Impress MS PowerPoint 2007 XML", ".pptx", "Impress"] }[extension];
   if (!conversion) throw new Error("Unsupported legacy Office conversion");
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-doc-'));
   try {
@@ -240,7 +247,7 @@ export async function legacyOffice(buffer, extension) {
         await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
           '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch (e) {
-        if (e.code === 'ENOENT') throw Object.assign(new Error(`Legacy ${extension} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        if (e.code === 'ENOENT') throw Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
         throw e;
       }
       const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
@@ -248,7 +255,7 @@ export async function legacyOffice(buffer, extension) {
       });
       if (output) return output;
     }
-    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${extension === '.xls' ? 'Calc' : 'Writer'}`);
+    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${conversion[2]}`);
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 }
 

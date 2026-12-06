@@ -6,6 +6,7 @@ import path from 'node:path';
 import { convert, safePath } from '../skills/doktimoi/scripts/sources.mjs';
 import { officeCandidates, additionalOcrLines, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const fixtures = new URL('../examples/formats/', import.meta.url);
 
@@ -42,18 +43,21 @@ test('OCR reads rotated UI labels and refreshes results from before automatic la
   ctx.fillText('Do not send. Limit: 8400 EUR.', 40, 145);
   const buffer = canvas.toBuffer('image/png');
   const assets = path.join(root, 'visuals');
+  // Stands in for the index's OCR table.
+  const ocrCache = new Map();
   const recognize = async () => {
-    const extraction = createExtraction(assets);
+    const extraction = createExtraction(assets, { get: key => ocrCache.get(key), put: (key, text) => ocrCache.set(key, text) });
     try { return { result: await extraction.ocr(buffer), stats: extraction.stats }; }
     finally { await extraction.close(); }
   };
   const first = await recognize();
   assert.match(first.result.text, /Do not send/);
   assert.match(first.result.text, /8400 EUR/);
-  const cache = path.join(root, 'ocr', (await fs.readdir(path.join(root, 'ocr')))[0]);
-  const stored = JSON.parse(await fs.readFile(cache, 'utf8'));
+  const [[key, text]] = ocrCache;
+  assert.match(key, /^[a-f0-9]{64}-[a-z+]+$/);
+  const stored = JSON.parse(text);
   assert.equal(stored.version, 3);
-  await fs.writeFile(cache, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
+  ocrCache.set(key, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
   const refreshed = await recognize();
   assert.equal(refreshed.stats.ocrCalls, 1);
   assert.match(refreshed.result.text, /Do not send/);
@@ -152,7 +156,8 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   for (const name of ['approval.png', 'guide.pdf', 'image-policy.docx', 'image-policy.doc']) await fs.unlink(path.join(root, name));
   await project.sync();
   assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/visuals')), []);
-  assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/ocr')), []);
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try { assert.deepEqual(index.ocrKeys(), []); } finally { index.close(); }
 });
 
 test('OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms', async () => {

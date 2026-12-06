@@ -12,7 +12,7 @@ import { once } from 'node:events';
 import { createHash } from 'node:crypto';
 import { checkRuntime, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { safePath } from '../skills/doktimoi/scripts/sources.mjs';
-import { hasSemanticIndex, unembeddedChunks } from '../skills/doktimoi/scripts/server.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
@@ -551,10 +551,14 @@ async function main() {
   if (!values.resume) await fs.mkdir(output); // Never overwrite earlier evidence.
   const corpus = await verifyCorpus(values.corpus);
   if (values.prepared) {
-    const prepared = JSON.parse(await fs.readFile(path.join(values.prepared, '.doktimoi/manifest.json'), 'utf8'));
-    const expected = JSON.parse(await fs.readFile(path.join(values.corpus, 'sources.json'), 'utf8'));
-    if (Object.keys(prepared.files).length !== corpus.files || expected.files.some(file => prepared.files[file.path.slice('docs/'.length)]?.hash !== file.sha256)) throw new Error('Prepared index does not match the pinned corpus');
-    if (!hasSemanticIndex(values.prepared) || unembeddedChunks(values.prepared) !== 0) throw new Error('Prepared semantic index is incomplete');
+    const index = openIndex(path.join(values.prepared, '.doktimoi', 'index.sqlite'), { readOnly: true });
+    if (index?.manifest() === undefined) { index?.close(); throw new Error('Prepared folder has no index built by this doktimoi version'); }
+    try {
+      const prepared = JSON.parse(index.manifest());
+      const expected = JSON.parse(await fs.readFile(path.join(values.corpus, 'sources.json'), 'utf8'));
+      if (Object.keys(prepared.files).length !== corpus.files || expected.files.some(file => prepared.files[file.path.slice('docs/'.length)]?.hash !== file.sha256)) throw new Error('Prepared index does not match the pinned corpus');
+      if (!index.semantic() || index.unembedded() !== 0) throw new Error('Prepared semantic index is incomplete');
+    } finally { index.close(); }
   }
   const task = await loadBenchmarkTask(values.task);
   const skill = path.join(repo, 'skills/doktimoi');
@@ -580,7 +584,7 @@ async function main() {
     model: values.model, reasoningEffort: values.effort,
     arm: values.arm,
     competitor: competitorEvidence,
-    retrieval: values.retrieval, embeddingModel: competitor ? null : values.retrieval === 'hybrid' ? (process.env.QMD_EMBED_MODEL ?? 'QMD default; see embed log') : null,
+    retrieval: values.retrieval, embeddingModel: competitor ? null : values.retrieval === 'hybrid' ? (process.env.QMD_EMBED_MODEL ?? 'semantic package default; see embed log') : null,
     forceCpu: competitor ? null : process.env.QMD_FORCE_CPU ?? null,
     preparedIndex: values.prepared ? path.resolve(values.prepared) : null,
     runnerSha256: createHash('sha256').update(await fs.readFile(fileURLToPath(import.meta.url))).digest('hex'),

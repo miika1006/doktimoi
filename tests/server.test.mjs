@@ -7,11 +7,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
 const skillRequire = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
-const Database = skillRequire('better-sqlite3');
 const lockfile = skillRequire('proper-lockfile');
 
 /** Runs the CLI and returns its stdout, stderr and exit code. */
@@ -20,21 +20,26 @@ function run(args, env = {}, input) {
   return { stdout: result.stdout, stderr: result.stderr, status: result.status };
 }
 
-/** Creates an indexed folder; `semantic` adds a stand-in vector table so it counts as semantic-enabled without a model. */
+/** Creates an indexed folder; `semantic` turns semantic search on without embedding anything, so no model is needed. */
 async function folder(t, semantic) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-server-')));
   await fs.writeFile(path.join(root, 'guide.md'), '# Guide\n\nSERVER_TOKEN needs approval.\n\n# Other\n\nUnrelated text.');
   assert.equal(run(['build', root]).status, 0);
   if (semantic) {
-    const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'));
-    db.exec('CREATE TABLE vectors_by_collection (id TEXT)');
-    db.close();
+    const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+    try { index.enableSemantic(); } finally { index.close(); }
   }
   t.after(async () => { await stopServer(root); await fs.rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); });
   return root;
 }
 
 const readInfo = root => fs.readFile(path.join(root, '.doktimoi', 'server.json'), 'utf8').then(JSON.parse).catch(() => null);
+
+/** Tells whether the folder's index has semantic search on, read beside any running server. */
+function semanticOn(root) {
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { readOnly: true });
+  try { return index.semantic(); } finally { index.close(); }
+}
 
 /** Sends one raw request line to a server and returns its parsed reply. */
 function request(info, body) {
@@ -92,9 +97,7 @@ test('lexical searches and the session-start hook reuse a server without enablin
   const state = JSON.parse((await request(warmed, { command: 'status', token: warmed.token })).output);
   assert.equal(state.modelLoaded, false);
   assert.match(run(['status', root]).stdout, /Semantic search: off/);
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
-  db.close();
+  assert.equal(semanticOn(root), false);
 });
 
 test('a lexical search falls back promptly when its server child exits before listening', async t => {
@@ -287,9 +290,7 @@ test('disable-semantic stops the server and leaves a working keyword-only index'
   assert.match(result.stdout, /Semantic search turned off/);
   assert.equal(await readInfo(root), null);
   assert.ok(!alive(info.pid));
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
-  db.close();
+  assert.equal(semanticOn(root), false);
   assert.match(run(['search', root, '--query', 'SERVER_TOKEN']).stdout, /needs approval/);
   const lexical = await readInfo(root);
   assert.ok(lexical);

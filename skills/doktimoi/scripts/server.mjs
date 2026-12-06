@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import childProcess, { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { createRequire, syncBuiltinESMExports } from 'node:module';
+import { syncBuiltinESMExports } from 'node:module';
 import { atomicWrite } from './extraction.mjs';
 
 /**
@@ -180,35 +180,6 @@ export async function serve(root, script, version, run, close, describe, idleMs 
   }
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, stop);
   resetIdle();
-}
-
-/**
- * Tells whether semantic search was enabled for the folder (its index has a vector table), read
- * directly from SQLite so that neither QMD nor the model loads.
- */
-export function hasSemanticIndex(root) {
-  return readIndex(root, db => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name IN ('vectors_by_collection', 'vectors_vec')").get()) ?? false;
-}
-
-/**
- * Counts indexed chunks that are not fully embedded yet (none or only some of their parts), read-only
- * like hasSemanticIndex; undefined when the index lacks the tables. Chunks embedded with an older model count as embedded.
- */
-export function unembeddedChunks(root) {
-  try {
-    return readIndex(root, db => db.prepare('SELECT COUNT(*) AS n FROM documents d WHERE d.active = 1 AND NOT EXISTS (SELECT 1 FROM content_vectors v WHERE v.hash = d.hash GROUP BY v.hash HAVING COUNT(*) >= MAX(v.total_chunks))').get().n);
-  } catch { return undefined; }
-}
-
-/** Runs `query` on the folder's index.sqlite opened read-only; null when there is no index. */
-function readIndex(root, query) {
-  const file = path.join(root, CACHE_DIR, 'index.sqlite');
-  if (!existsSync(file)) return null;
-  // better-sqlite3 is QMD's own driver, so resolve it from QMD rather than as a separate dependency.
-  const Database = createRequire(import.meta.resolve('@tobilu/qmd'))('better-sqlite3');
-  const db = new Database(file, { readonly: true, fileMustExist: true });
-  try { return query(db); }
-  finally { db.close(); }
 }
 
 /** Starts a detached server for the folder and returns its child process. */
