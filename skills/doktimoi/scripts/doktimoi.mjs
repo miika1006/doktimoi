@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
-import { STEM_LANGUAGES, WORD, keyFunction } from './stem.mjs';
+import { STEM_LANGUAGES } from './stem.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -215,7 +215,7 @@ async function removeOrphanTemps(dir) {
   }
 }
 
-export function excerpt(text, query, maxChars = 600, db, words = 48, key) {
+export function excerpt(text, query, maxChars = 600, db, words = 48) {
   const terms = (query.match(/[\p{L}\p{N}_]+/gu) ?? []).sort((a, b) => b.length - a.length);
   if (db && terms.length) {
     // Use the same Porter tokenizer as retrieval so inflected/prefix hits survive clipping.
@@ -228,8 +228,8 @@ export function excerpt(text, query, maxChars = 600, db, words = 48, key) {
       if (row?.text) return withMissingTerms(row.text, text, terms);
     } finally { db.exec('DELETE FROM temp.doktimoi_excerpt'); }
   }
+  const hit = snippetLine(text, terms.join(' '));
   const lines = text.split('\n');
-  const hit = (key && keyLine(lines, terms, key)) || snippetLine(text, terms.join(' '));
   const window = lines.slice(Math.max(0, hit - 2), hit + 2).join('\n');
   if (window.length <= maxChars) return window;
   const line = lines[hit - 1];
@@ -237,22 +237,6 @@ export function excerpt(text, query, maxChars = 600, db, words = 48, key) {
   const match = terms.map(term => lower.indexOf(term.toLowerCase())).find(index => index >= 0) ?? 0;
   const start = Math.max(0, match - Math.floor(maxChars / 3));
   return line.slice(start, start + maxChars);
-}
-
-/**
- * The 1-based line holding the most query terms in some inflected form, as the normalized index
- * matches them (a query key is a prefix of a word key), or 0 when no line holds any.
- * @example keyLine(['Kaupan tarjous', 'Muuta'], ['kauppa'], keyFunction('fi')) // 1
- */
-function keyLine(lines, terms, key) {
-  const wanted = [...new Set(terms.map(key))];
-  let best = 0, bestScore = 0;
-  lines.forEach((line, index) => {
-    const keys = (line.normalize('NFC').match(WORD) ?? []).map(key);
-    const score = wanted.filter(term => keys.some(word => word.startsWith(term))).length;
-    if (score > bestScore) { bestScore = score; best = index + 1; }
-  });
-  return best;
 }
 
 /**
@@ -1098,13 +1082,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const item = metadata.has(id) && await evidence(id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
         if (!item) { skipped++; continue; }
         let candidate = brief ? { ...item, text: snippet(item.text, query) } : item;
-        const keyLang = index.keyLanguage(id);
-        const cut = () => citedExcerpt(item, excerpt(item.text, query, 600, index.db, 48, keyLang && keyFunction(keyLang)));
-        // A passage that holds only some terms is a lead, not an answer: the lines around its
-        // matches tell the agent whether to read it, at a fraction of the whole passage's tokens.
-        if (!brief && note === OR_FALLBACK) candidate = cut();
         const fitting = list => fits(render({ brief, results: list }), budget - 100, maxBytes - 400);
-        if (!brief && !fitting(mergeAdjacent([...results, candidate]))) candidate = cut();
+        if (!brief && !fitting(mergeAdjacent([...results, candidate]))) {
+          candidate = citedExcerpt(item, excerpt(item.text, query, 600, index.db));
+        }
         if (!fitting(brief ? [...results, candidate] : mergeAdjacent([...results, candidate]))) { omitted++; continue; }
         results.push(candidate);
       }
