@@ -102,13 +102,13 @@ differently** (how), **deferred** (to the user's agent runs, step in [run-guide.
 | 6.2 Agent-level auto arm on Kubernetes, Finnish and held-out with negatives; keep or remove | ready to run (after consent) | `--retrieval auto --prepared DIR`; runs pending (run guide R5) |
 | 6.2 If auto stays: install question recommends semantic search for varied or multilingual folders | not done | waits for R5 |
 | 6.2 Smaller multilingual or static embedding models, with consent | not done | optional |
-| 6.2 Folder-statistics expansion (pseudo-relevance feedback, co-occurrence terms) | not done | |
+| 6.2 Folder-statistics expansion (pseudo-relevance feedback, co-occurrence terms) | measured, rejected | no coverage gain on any dev corpus; only added tokens to negative questions (benchmarks/offline/README.md, t10) |
 | 6.2 Sub-agent orchestration arm with a cheaper model | ready to run; stream format unverified | `--arm subagent`/`batch-subagent`, `--subagent-model`, excerpt verification, per-model tokens (run guide R7, pilot first) |
 | 6.3 No language change; SEA only if Node install errors dominate | done (no action) | |
 | 6.4 Folder profile: languages, record schemas | done | T6 language line, T7 keys, `files` fields |
-| 6.4 Folder profile: identifier forms kept whole (`ABC-123`, versions) | not done | |
+| 6.4 Folder profile: identifier forms kept whole (`ABC-123`, versions) | done | `scripts/terms.mjs`; finnish-dispatch tokens -33% at equal coverage (t10.json) |
 | 6.4 Folder profile: structural chunk boundaries | done differently | new formats chunk by their own titles, cells, cues and chapters (`fc1e57a` and others); no profile-driven choice |
-| 6.4 Self-tuning by known-item tests choosing chunking and weighting presets | not done | |
+| 6.4 Self-tuning by known-item tests choosing chunking and weighting presets | measured, rejected | probes did not predict output cost; chunking presets lost na-11 (t10) |
 | 6.4 Host-suggested vocabulary as data, with consent | not done | marked "later" in the plan |
 | 7 Phase gates 0–2, 4 (offline) | done | metric, golden parity, coverage gates; exception in T3 above |
 | 7 Phase 3 and 5 gates (agent runs) | deferred | R1–R3, R5 |
