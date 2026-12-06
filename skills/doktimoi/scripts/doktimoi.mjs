@@ -1104,7 +1104,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const candidate = { ...item, text: snippet(item.text, query) };
           if (fits(render({ brief, results: [...results, candidate] }), budget - 100, maxBytes - 400)) results.push(candidate);
         }
-      } else results = selectResults(items, queries, budget, list => fits(render({ results: list }), budget - 100, maxBytes - 400));
+      } else { const B = Math.round(budget * Number(process.env.DK_BSCALE ?? 1)); /* DEBUG-TEMP */ results = selectResults(items, queries, B, list => fits(render({ results: list }), B - 100, maxBytes - 400)); }
       const shown = new Set(results.flatMap(idsOf)).size;
       const payload = { ...(brief && { brief }), results, more: found.length - skipped > shown, vector };
       // Semantic fallback hits are neighbours in meaning, not evidence that the fact is there.
@@ -1125,6 +1125,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     function selectResults(items, queries, budget, fitting) {
       const analysed = analyse(items, queries, tokens);
+      globalThis.__dkDebug?.(analysed, budget, queries); // DEBUG-TEMP
       const lineName = entry => {
         const span = LINE_SPAN.exec(entry.chunk.location);
         return index => span ? String(Number(span[2]) + index) : '';

@@ -11,6 +11,7 @@ const HEADING = /^#{1,6}\s/;
 const ITEM = /^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|[a-z][.)]\s|\|)|^row \d+:|^\S+!?[A-Z]+\d+=|^\d{1,4}\.\s/;
 const RECORD = / \| /;
 const BLANK = /^\s*$/;
+const REFDEF = /^\s{0,3}\[[^\]]+\]:\s*\S+(?:\s+["'(].*)?$/; // DEBUG-TEMP
 const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
 // Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
 const NOTE = /^\s*(?:>|:::|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
@@ -27,7 +28,7 @@ const FOLLOW_TOKENS = 250;
 // open-records): the top chunk is shown whole up to this share of the budget, ...
 const FIRST_WHOLE = 0.4;
 // ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, ...
-const KEEP = 2, WEAK = 0.45;
+const KEEP = 2, WEAK = Number(process.env.DK_WEAK ?? 0.45); // DEBUG-TEMP
 // ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
 const MORE_TOP = 3, MORE = 0.5;
 // ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
@@ -35,7 +36,8 @@ const MORE_TOP = 3, MORE = 0.5;
 const ADJACENT = 3, WHOLE_TOP = 2;
 // The top chunks are shown whole first, in rank order, while they fit this share of the budget:
 // cutting the passages around a match loses the lines agents cite (PDF pages, tables, prose).
-const DEPTH = 0.7;
+const DEPTH = Number(process.env.DK_DEPTH ?? 0.7); // DEBUG-TEMP
+const ENV = process.env; // DEBUG-TEMP
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -115,6 +117,7 @@ export function units(text, tokens) {
 
   function paragraph(start, end) {
     const span = lines.slice(start, end + 1);
+    if (ENV.DK_REFDEF && span.every(line => REFDEF.test(line))) { push(start, end, 'comment'); return; }
     if (span.every(line => COMMENT_ONLY.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
       push(start, end, 'comment');
       return;
@@ -179,7 +182,11 @@ export function analyse(chunks, queries, tokens) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
       unit.matched = terms.filter(term => holds(unit.words, term));
     }
-    return { chunk, lines, units: list, tokens: tokens(chunk.text) };
+    const perQuery = queries.map(query => queryTerms([query])).filter(terms => terms.length);
+    const inChunk = new Set(list.flatMap(unit => unit.matched));
+    const answered = perQuery.map(terms => list.some(unit => terms.every(term => unit.matched.includes(term))));
+    const answers = ENV.DK_QC === 'unit' ? perQuery.some(terms => list.some(unit => terms.every(term => unit.matched.includes(term)))) : perQuery.some(terms => terms.every(term => inChunk.has(term)));
+    return { chunk, lines, units: list, tokens: tokens(chunk.text), answers, answered };
   });
   // The same passage in several chunks (copies, or a field listed for several objects) is worth
   // showing once: later copies are left out.
@@ -252,10 +259,31 @@ export function plan(analysed, budget = 1600) {
     if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
     return lines;
   };
+  const held = new Set();
+  const coreOf = analysed.map((entry, index) => {
+    if (!entry.units.length) return false;
+    const terms = entry.units.flatMap(unit => unit.matched);
+    const novel = terms.some(term => !held.has(term));
+    const weak = index >= KEEP && entry.best > 0 && entry.best < WEAK * top;
+    let keep = !weak || (ENV.DK_NOVEL && novel) || (ENV.DK_QC && entry.answers);
+    if (ENV.DK_NOVELCUT && index >= 3 && !novel && entry.best > 0 && entry.best < Number(ENV.DK_NOVELCUT) * top) keep = false;
+    if (keep) terms.forEach(term => held.add(term));
+    return keep;
+  });
+  const topSet = new Set();
+  if (ENV.DK_TOPSET) {
+    analysed.forEach((entry, index) => { if (index < Number(ENV.DK_TOPSET) && coreOf[index]) topSet.add(index); });
+    const nq = Math.max(0, ...analysed.map(entry => entry.answered.length));
+    for (let q = 0; q < nq; q++) { const at = analysed.findIndex((entry, index) => coreOf[index] && entry.answered[q]); if (at >= 0) topSet.add(at); }
+  }
+  const isTop = index => !ENV.DK_TOPSET || topSet.has(index);
   // Depth first: the top chunks whole, in rank order, while they fit a share of the budget.
   const depth = DEPTH * budget;
   let used = 0;
   for (const [index, entry] of analysed.entries()) {
+    if (ENV.DK_DEPTH_CORE && !coreOf[index]) continue;
+    if (index >= Number(ENV.DK_DEPTHN ?? 99)) break;
+    if (!isTop(index)) continue;
     if (!entry.units.length || used + entry.tokens > depth) break;
     used += entry.tokens;
     steps.push({ ...whole(entry, index), optional: true });
@@ -264,8 +292,7 @@ export function plan(analysed, budget = 1600) {
   analysed.forEach((entry, index) => {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
     // ranked by meaning (semantic search) and keeps its place.
-    if (index >= KEEP && entry.best > 0 && entry.best < WEAK * top) return;
-    if (!entry.units.length) return;
+    if (!coreOf[index]) return;
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
@@ -293,10 +320,11 @@ export function plan(analysed, budget = 1600) {
   // Budget left over goes to every other matching unit of the chosen chunks, best chunks first.
   for (const index of cores) {
     const entry = analysed[index];
+    if (index >= Number(ENV.DK_UNITN ?? 99) || !isTop(index)) continue;
     for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
   // Then the other chosen chunks whole, as search showed whole chunks before this plan.
-  for (const index of [...cores].slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
+  if (!ENV.DK_NOFILL) for (const index of [...cores].slice(WHOLE_TOP)) if (index < Number(ENV.DK_FILLN ?? 99) && isTop(index)) steps.push({ ...whole(analysed[index], index), optional: true });
   return steps;
 }
 
