@@ -180,6 +180,10 @@ competitor` for a competitor and, with consent to a local model, `--retrieval hy
 continues only when every recorded hash matches. After a new run in the same environment,
 delete the older run and update these documents.
 
+The pending agent runs for the development branch (plugin arm before and after, same-day
+reruns, SKILL.md ablation, Codex, auto mode) are listed in order, with their checks, in the
+[run guide](../plans/run-guide.md).
+
 ## Limits
 
 Three repetitions per arm and two corpora limit generalization. Caches are not flushed, cloud latency varies and neither machine was a dedicated test host. The Finnish task tests a synthetic workflow with a searchable shipment name, small Office files and legible scans. Other layouts, ambiguous requests, real-world OCR noise and tasks without shared identifiers can give different results.
