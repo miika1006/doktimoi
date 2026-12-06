@@ -1,4 +1,10 @@
+// A first line of ---, a YAML key on the next line and a closing --- or ... line.
+export const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
+
 // Spans are UTF-16 offsets into the owning chunk, the same units as String.slice.
+// Records from YAML front matter (`meta`), fenced code (`code`) or a paragraph that is mostly
+// not label: value lines (`prose`) stay available to record operations but are flagged, so a
+// folder listing names only the fields of forms and tables.
 export function textRecords(chunk) {
   const records = [];
   const ocr = /(?:^|:)ocr-lines:/.test(chunk.location);
@@ -6,12 +12,17 @@ export function textRecords(chunk) {
     ...(chunk.visual && { visual: chunk.visual }) };
   const first = Number(/^lines:(\d+)/.exec(chunk.location)?.[1]);
   let form = [], dates = [], dateCount = 0, lastEnd = 0, offsetLine = 0;
+  // Lines of the current block: all non-blank, non-table lines, and those that held a label: value pair.
+  let blockLines = 0, pairLines = 0, indented = 0, fence = null, area = null;
+  const frontEnd = ocr ? 0 : FRONT_MATTER.exec(chunk.text)?.[0].length ?? 0;
   // A Markdown table is a delimited row followed by a |---| rule; its rows take the header cells as labels.
   let headers = null, previousRow = null;
   const numbered = /^[ \t]*0*1[.)]\s/m.exec(chunk.text)?.index;
   const flush = () => {
-    if (form.length || dates.length) records.push({ ...base, fields: [...form, ...(dateCount === 1 ? dates : [])] });
-    form = []; dates = []; dateCount = 0;
+    if (form.length || dates.length) records.push({ ...base, fields: [...form, ...(dateCount === 1 ? dates : [])],
+      ...(area === 'meta' && { meta: true }), ...((area === 'code' || !area && indented === blockLines) && { code: true }),
+      ...(!area && indented < blockLines && pairLines * 2 < blockLines && { prose: true }) });
+    form = []; dates = []; dateCount = 0; blockLines = pairLines = indented = 0;
   };
   for (const match of chunk.text.matchAll(/[^\r\n]+/g)) {
     const gap = chunk.text.slice(lastEnd, match.index);
@@ -19,6 +30,14 @@ export function textRecords(chunk) {
     if (!ocr && /\n[ \t\r]*\n/.test(gap)) { flush(); headers = previousRow = null; }
     lastEnd = match.index + match[0].length;
     const line = match[0];
+    // Front matter, fences and their contents are their own blocks, whatever blank lines they hold.
+    const nextArea = match.index < frontEnd ? 'meta' : fence ? 'code' : null;
+    const marker = !ocr && /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (nextArea !== area) { flush(); headers = previousRow = null; area = nextArea; }
+    if (marker && !fence) { flush(); headers = previousRow = null; fence = marker; area = 'code'; continue; }
+    if (marker && fence && marker[0] === fence[0] && marker.length >= fence.length && !line.trim().slice(marker.length)) {
+      flush(); fence = null; area = null; continue;
+    }
     const delimited = !ocr && /\s\|\s/.test(line);
     const rule = !ocr && line.includes('|') && /^[\s|:-]*-{3,}[\s|:-]*$/.test(line);
     if (!delimited && !rule) headers = previousRow = null;
@@ -64,10 +83,14 @@ export function textRecords(chunk) {
       flush();
       if (lineDateCount === 1 && lineDates.length === 1) fields.push(lineDates[0]);
       // Keep even an unbound row so an extremum cannot silently omit it.
-      records.push({ ...base, ...(Number.isFinite(first) && { line: first + offsetLine }), fields, table: true,
+      records.push({ ...base, ...(Number.isFinite(first) && { line: first + offsetLine }), fields, table: true, ...(area && { [area]: true }),
         ...(match.index < numbered && !lineDateCount && !/[:=]/.test(line) && { kind: 'header' }) });
       if (!headers) previousRow = { cells, record: records.at(-1) };
     } else {
+      blockLines++;
+      if (fields.length) pairLines++;
+      // An indented code block: every line of the paragraph starts with a tab or four spaces.
+      if (!ocr && /^(?: {4}|\t)/.test(line)) indented++;
       form.push(...fields); dates.push(...lineDates); dateCount += lineDateCount;
     }
   }

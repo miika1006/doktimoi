@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import ignore from 'ignore';
-import { textRecords, tableRecords } from './source-records.mjs';
+import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
@@ -155,8 +155,6 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
   return chunks;
 }
 
-// A first line of ---, a YAML key on the next line and a closing --- or ... line.
-const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
 
 // Images that could not be read lead the warnings, since a search result shows only their start,
 // and leave the source unextracted, so coverage notes and build --strict report the gap.
