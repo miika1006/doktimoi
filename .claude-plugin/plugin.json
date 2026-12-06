@@ -1,7 +1,7 @@
 {
   "name": "doktimoi",
   "version": "0.15.15",
-  "description": "Search local documents, PDFs and images with OCR, source citations and a token budget, powered by QMD.",
+  "description": "Search local documents, PDFs and images with OCR, source citations and a token budget, on a local SQLite index.",
   "author": {
     "name": "miika1006"
   },
