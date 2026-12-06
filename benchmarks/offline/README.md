@@ -307,7 +307,7 @@ IDF), searched beside the query terms; hits found only that way were labelled "m
 of the top passages (…), not the query, and may lack the fact". Against the identifier commit it
 changed no coverage on any dev corpus or path and changed only negative questions: fi-law search
 +110 tokens, mixed-notes +120, node-api +1,150 (fl-24 to fl-26, mn-22, na-21, na-22). With five
-feedback passages and ten terms: equal coverage, node-api +1,080, mixed-notes −251. The weak
+feedback passages and ten terms: equal coverage, node-api +1,088, fi-law +120, mixed-notes −276. The weak
 positives it could reach (fd-04, fd-08) have feedback passages that are three template circulars
 whose shared words tie, so it expanded with template words. Code in `3832834`, reverted.
 
@@ -318,8 +318,8 @@ mean reciprocal rank in the first ten wins, another than the default only by 0.0
 
 - *BM25 column weights* (standard 1.5/4/1, flat 1.5/1/1, title 1.5/10/1), chosen at full builds
   (`fd55bef`): standard on four corpora, flat on node-api (MRR 0.749 → 0.763), which cost node-api
-  +451 search tokens at equal coverage. Applied to all corpora, flat gives fi-law −104 and
-  node-api +451, title node-api −721 and the others equal: coverage never moves with the weights,
+  +451 search tokens at equal coverage. Applied to all corpora, flat gives fi-law −104,
+  Kubernetes −9 and node-api +451, title node-api −721 and the others equal: coverage never moves with the weights,
   and the probes' MRR does not predict the output cost. Tuning took 140–580 ms per build.
 - *Chunking* (`ace4b2c`), chosen when every source is converted in one update and kept in the
   manifest: `sections` (today's chunks) or `merged` (parts of a section split at 2,400 characters
@@ -327,10 +327,10 @@ mean reciprocal rank in the first ten wins, another than the default only by 0.0
   against 0.845), merged on mixed-notes (0.860 → 0.877, −536 search tokens at equal coverage) and
   node-api (0.749 → 0.781), where na-11 is lost on every ranked path (19 → 18) and tokens rise by
   1,454. Probes cost 130–660 ms per first build.
-- *Chunk sizes for all corpora,* to see what any selector could gain: 1,200 characters saves
+- *Chunk sizes for all corpora* (against the identifier commit), to see what any selector could gain: 1,200 characters saves
   Kubernetes 3,486 search tokens, but the replays fall (batch task 70 → 34 fully visible cited
   ranges, heldout 71 → 33, meeting 43 → 24) and fi-law and node-api lose a question; 4,800 saves
-  mixed-notes 511 and costs Kubernetes 3,189, and node-api loses a question. The probes never
+  mixed-notes 536 and costs Kubernetes 3,189, and node-api loses a question. The probes never
   preferred 1,200, but a selector that is right on mixed-notes and wrong on node-api fails the
   gate.
 
