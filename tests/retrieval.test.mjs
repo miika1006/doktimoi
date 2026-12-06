@@ -669,6 +669,35 @@ test('a lexical search without a passage holding every term falls back to some t
   assert.equal(render(none), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: nothing_like_this, nor, that.]");
 });
 
+test('weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'laki.md'), '# Laki\n\nLuovutuslupa myönnetään kirjallisesti.\n\nEscaped max\\_size stays.\n');
+  await fs.writeFile(path.join(root, 'b.md'), '# B\n\nKirjallisesti tehty päätös. Common words here.\n');
+  await fs.writeFile(path.join(root, 'c.md'), '# C\n\nCommon words again.\n');
+  await fs.writeFile(path.join(root, 'd.md'), '# D\n\nCommon words once more.\n');
+  const note = async (queries, options) => render((await project.search(queries, options)).payload).split('\n').at(-1);
+  // lupa only continues another word, myönnetään is rare, zebra is nowhere; the result holds kirjallisesti but not common.
+  assert.equal(await note(['lupa myönnetään kirjallisesti zebra common']),
+    '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. In no source as typed: zebra. Only inside longer words: lupa (1 source). Rare: myönnetään (1 source), kirjallisesti (2 sources). First result lacks: common.]');
+  // A literal scan, not only the tokenizer, decides absence: the escaped Markdown form still counts.
+  assert.doesNotMatch(await note(['max_size zebra']), /In no source as typed: [^.]*max_size/);
+  // One query matched fully, another did not: only the unmatched one is reported.
+  assert.equal(await note(['common words', 'zebra words']), '[Query 2: no passage has every term. In no source as typed: zebra.]');
+  assert.equal(await note(['zebra'], { paths: ['b.md'] }), "[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source in scope as typed: zebra.]");
+  // A term in three of four sources is neither rare nor absent, so it is not named.
+  assert.equal(await note(['common again more']), '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. Rare: again (1 source), more (1 source). First result lacks: more.]');
+});
+
+test('exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nThe seal number ends with\nPAJU 4 at the door.\n');
+  await fs.copyFile(new URL('../examples/office/example.docx', import.meta.url), path.join(root, 'example.docx'));
+  const exact = async queries => render((await project.search(queries, { mode: 'exact' })).payload);
+  assert.equal(await exact(['ZEBRA-1']), 'No line of the 2 indexed sources contains "ZEBRA-1" (case-insensitive).\n[OCR or partial text in 1 source: example.docx.]');
+  assert.equal(await exact(['ends with PAJU 4']), 'No single line holds the phrase.\n["ends with PAJU 4" spans a line break in a.md:1-4.]');
+  assert.equal(await exact(['seal number', 'zebra-1']), 'a.md\n  3: The seal number ends with\n[No line contains "zebra-1". OCR or partial text in 1 source: example.docx.]');
+});
+
 test('one call stays below the inline output cap however large --budget is, and reads page on', async t => {
   const { root, project } = await fixture(t);
   const sentence = 'Keräilyssä käsipäätteellä varattu määrä vähennetään saldosta ennen siirtoa, ja hyllypaikan tarkistus tehdään tallennettaessa. ';
