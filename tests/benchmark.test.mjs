@@ -496,7 +496,7 @@ test('plugin arms refuse Codex before creating the output folder', async t => {
 
 test('every SKILL.md ablation unit removes exactly one block and keeps the rest', async () => {
   const { UNITS, ablate } = await import('../benchmarks/skill-ablation.mjs');
-  const skill = await (await import('node:fs/promises')).readFile(new URL('../skills/doktimoi/SKILL.md', import.meta.url), 'utf8');
+  const skill = (await (await import('node:fs/promises')).readFile(new URL('../skills/doktimoi/SKILL.md', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // Windows checkouts get CRLF; the CRLF case is checked below
   for (const { name, start } of UNITS) {
     const variant = ablate(skill, name);
     assert.ok(!variant.includes(start) && variant.length < skill.length, name);
