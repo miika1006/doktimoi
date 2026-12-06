@@ -30,6 +30,12 @@ test('detect is unknown for code, names, numbers and too little text', () => {
   }
 });
 
+test('detect is unknown for a data table whose codes or names happen to be function words', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => `row ${i}: 1="Senegal" | 2="SEN" | 3="${1990 + i}" | 4="${i * 7919}.5"`).join('\n');
+  assert.equal(detect(`columns: 1="Country Name" | 2="Country Code" | 3="Year" | 4="Value"\n${rows}`).lang, 'unknown');
+  assert.equal(detect(Array(40).fill('Sen').join(' ')).lang, 'unknown');
+});
+
 test('detect ignores code, links and template shortcodes around the prose', () => {
   const text = 'Käynnistä palvelu ja tarkista, että se vastaa.\n\n```sh\nif [ -f config.yaml ]; then kubectl apply -f config.yaml; fi\n```\n' +
     'Katso lisätietoja osoitteesta https://example.com/the/docs/for/this {{< glossary_tooltip text="the pod" term_id="pod" >}}.';

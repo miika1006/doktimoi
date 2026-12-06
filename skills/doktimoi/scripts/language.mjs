@@ -67,8 +67,7 @@ const UNKNOWN = Object.freeze({ lang: 'unknown', confidence: 0 });
 function prose(text) {
   return text.slice(0, SAMPLE)
     .replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`/g, ' ')
-    .replace(/\{\{[\s\S]*?\}\}|<[^>\n]*>|\b(?:https?|ftp):\/\/\S+|\S+@\S+\.\w+/g, ' ')
-    .toLowerCase();
+    .replace(/\{\{[\s\S]*?\}\}|<[^>\n]*>|\b(?:https?|ftp):\/\/\S+|\S+@\S+\.\w+/g, ' ');
 }
 
 /**
@@ -96,10 +95,14 @@ export function detect(text) {
   }
   const scores = Object.fromEntries(LANGUAGES.map(lang => [lang, 0]));
   let words = 0, functionWords = 0;
-  for (const [word] of sample.matchAll(/\p{L}+/gu)) {
+  const seen = new Set();
+  for (const [token] of sample.matchAll(/\p{L}+/gu)) {
+    // Acronyms and codes in capitals (SEN, DNS, VAT) are no function words of any language.
+    if (token.length > 1 && token === token.toUpperCase()) continue;
+    const word = token.toLowerCase();
     words++;
     const langs = lexicon.get(word);
-    if (langs) functionWords++;
+    if (langs) { functionWords++; seen.add(word); }
     if (langs) for (const lang of langs) scores[lang] += 1 / langs.length;
     if (word.length < 3) continue;
     for (const [pattern, weights] of CUES) if (pattern.test(word)) for (const lang in weights) scores[lang] += weights[lang];
@@ -109,7 +112,8 @@ export function detect(text) {
   const total = ranked.reduce((sum, [, score]) => sum + score, 0);
   // A short text needs a few cues; a long one needs cues and function words in proportion, as
   // prose in any of these languages has them, so code and tables of names or places stay unknown.
-  if (top < 1.5 || top < words * 0.05 || words >= 30 && functionWords < words * 0.04) return UNKNOWN;
+  // A repeated name that happens to be a function word (a column of one value) is not prose.
+  if (top < 1.5 || top < words * 0.05 || words >= 30 && (functionWords < words * 0.04 || seen.size < 3)) return UNKNOWN;
   const confidence = round((top - second) / top * 0.5 + top / total * 0.5);
   return confidence < 0.3 ? UNKNOWN : { lang, confidence };
 }
