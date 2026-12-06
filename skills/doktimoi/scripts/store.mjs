@@ -106,6 +106,14 @@ const NORMALIZED_SCHEMA = `
 const NORM_VERSION = 2;
 // The share of chunks a language needs before searches reduce query words to its keys.
 const NORM_MIN_SHARE = 0.05;
+// Ranking presets a folder's known-item tests choose from (tuneRanking): BM25 weights of the
+// filepath, title (heading path) and body columns. `standard` is QMD's.
+export const RANKING_PRESETS = Object.freeze({ standard: '1.5, 4.0, 1.0', flat: '1.5, 1.0, 1.0', title: '1.5, 10.0, 1.0' });
+// At most this many chunks give known-item probes (one heading and one body probe each), so
+// tuning stays a small part of a build.
+const PROBE_CHUNKS = 100;
+// Another preset must beat standard's mean reciprocal rank by this much, so near ties keep it.
+const PRESET_MARGIN = 0.01;
 
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
@@ -262,6 +270,68 @@ class Index {
 
   meta(key) { return this.sql('SELECT value FROM meta WHERE key = ?').get(key)?.value; }
 
+  /** The ranking preset the folder's known-item tests chose (tuneRanking), `standard` before any. */
+  ranking() {
+    const value = this.meta('ranking');
+    try { return value === undefined ? { preset: 'standard' } : JSON.parse(value); } catch { return { preset: 'standard' }; }
+  }
+
+  /** BM25 column weights of the chosen preset, as SQL arguments. */
+  weights() {
+    const preset = process.env.DOKTIMOI_RANKING ?? this.ranking().preset;
+    return RANKING_PRESETS[preset] ?? RANKING_PRESETS.standard;
+  }
+
+  /**
+   * Chooses the folder's ranking preset by known-item tests and stores it, so every search of
+   * this index ranks alike: from up to PROBE_CHUNKS chunks, evenly spaced in name (hash) order,
+   * the last heading of a chunk is a query that must find that chunk, and so are the two rarest
+   * of its eight longest body words outside that heading (each in two chunks or more). Heading
+   * probes favour heavy titles and body probes light ones where a document name repeats in every
+   * heading path, so the mix tells the folders apart. The preset with the best mean reciprocal
+   * rank among the first ten wins; another than standard only by PRESET_MARGIN.
+   * @returns {{ preset: string, probes: number, mrr: Record<string, number> }}
+   */
+  tuneRanking() {
+    const names = this.sql('SELECT name FROM chunks WHERE active = 1 ORDER BY name').all().map(row => row.name);
+    const step = Math.max(1, Math.ceil(names.length / PROBE_CHUNKS));
+    const count = this.sql('SELECT COUNT(*) AS n FROM chunks_fts WHERE chunks_fts MATCH ?');
+    const probes = [];
+    for (let at = 0; at < names.length; at += step) {
+      const body = this.body(names[at]);
+      if (!body) continue;
+      const newline = body.indexOf('\n');
+      const leaf = extractTitle(body, '-').split(' > ').at(-1);
+      const asked = [...new Set((leaf.toLowerCase().match(WORD) ?? []).filter(word => word.length > 1))].slice(0, 6);
+      if (leaf !== '-' && asked.length) probes.push({ kind: 'heading', match: buildFTS5Query(asked.join(' ')), target: names[at] });
+      const words = [...new Set(body.slice(newline < 0 ? body.length : newline).toLowerCase().match(/[\p{L}][\p{L}\p{N}]{4,}/gu) ?? [])]
+        .filter(word => !asked.includes(word)).sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).slice(0, 8);
+      const rare = words.map(word => ({ word, df: count.get(termMatch(word)).n })).filter(item => item.df >= 2)
+        .sort((a, b) => a.df - b.df || (a.word < b.word ? -1 : 1)).slice(0, 2);
+      if (rare.length === 2) probes.push({ kind: 'body', match: buildFTS5Query(rare.map(item => item.word).join(' ')), target: names[at] });
+    }
+    const mrr = {};
+    for (const [preset, weights] of Object.entries(RANKING_PRESETS)) {
+      const top = this.db.prepare(`WITH matches AS MATERIALIZED (
+          SELECT rowid, bm25(chunks_fts, ${weights}) AS score FROM chunks_fts WHERE chunks_fts MATCH ?)
+        SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1 ORDER BY m.score, c.name LIMIT 10`);
+      let sum = 0;
+      const byKind = {};
+      for (const probe of probes) {
+        const rank = probe.match ? top.all(probe.match).findIndex(row => row.id === probe.target) : -1;
+        if (rank >= 0) sum += 1 / (rank + 1);
+        byKind[probe.kind] = (byKind[probe.kind] ?? 0) + (rank >= 0 ? 1 / (rank + 1) : 0);
+      }
+      mrr[preset] = probes.length ? Math.round(sum / probes.length * 1e4) / 1e4 : 0;
+      if (process.env.DOKTIMOI_DEBUG_RANKING) process.stderr.write(`${preset} ${JSON.stringify(Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, Math.round(v / probes.filter(p => p.kind === k).length * 1e4) / 1e4])))}\n`);
+    }
+    let preset = 'standard';
+    for (const name of Object.keys(RANKING_PRESETS)) if (mrr[name] > mrr[preset] && mrr[name] >= mrr.standard + PRESET_MARGIN) preset = name;
+    const ranking = { preset, probes: probes.length, mrr };
+    this.sql("INSERT OR REPLACE INTO meta (key, value) VALUES ('ranking', ?)").run(JSON.stringify(ranking));
+    return ranking;
+  }
+
   /** The manifest JSON text, or undefined before the first build. */
   manifest() {
     const value = this.meta('manifest');
@@ -368,7 +438,7 @@ class Index {
     if (!match) return [];
     // MATERIALIZED keeps SQLite from folding the active filter into the MATCH scan.
     return this.sql(`WITH matches AS MATERIALIZED (
-        SELECT rowid, bm25(chunks_fts, 1.5, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ?)
+        SELECT rowid, bm25(chunks_fts, ${this.weights()}) AS score FROM chunks_fts WHERE chunks_fts MATCH ?)
       SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1
       ORDER BY m.score, c.name LIMIT ?`).all(match, limit).map(row => ({ id: row.id }));
   }
@@ -384,7 +454,7 @@ class Index {
     const match = terms.map(termMatch).filter(Boolean).join(' OR ');
     if (!match) return [];
     return this.sql(`WITH matches AS (
-        SELECT rowid, bm25(chunks_fts, 1.5, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score, rowid LIMIT ?)
+        SELECT rowid, bm25(chunks_fts, ${this.weights()}) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score, rowid LIMIT ?)
       SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1 ORDER BY m.score, c.id`)
       .all(match, limit).map(row => ({ id: row.id }));
   }
