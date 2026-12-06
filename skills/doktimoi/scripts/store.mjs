@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { WORD, keyFunction, normalizeText } from './stem.mjs';
+import { isIdentifier } from './terms.mjs';
 
 const require = createRequire(import.meta.url);
 // 'dkti': marks a database written by this module; QMD's index and empty files lack it.
@@ -374,15 +375,18 @@ class Index {
 
   /**
    * Ranks active chunks holding any of the terms by BM25, so chunks with more and rarer terms come
-   * first; terms hold only letters, digits and _ and cannot inject FTS syntax. Equal scores keep
-   * row ID order, exactly as Doktimoi's query on QMD's table returned them.
+   * first; a word is a prefix term and an identifier (terms.mjs) the phrase of its parts, written
+   * by termMatch, so no term can inject FTS syntax. Equal scores keep row ID order, exactly as
+   * Doktimoi's query on QMD's table returned them.
    * @returns {{ id: string }[]}
    */
   anyTerm(terms, limit) {
+    const match = terms.map(termMatch).filter(Boolean).join(' OR ');
+    if (!match) return [];
     return this.sql(`WITH matches AS (
         SELECT rowid, bm25(chunks_fts, 1.5, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score, rowid LIMIT ?)
       SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1 ORDER BY m.score, c.id`)
-      .all(terms.map(term => `"${term.toLowerCase()}"*`).join(' OR '), limit).map(row => ({ id: row.id }));
+      .all(match, limit).map(row => ({ id: row.id }));
   }
 
   /**
@@ -465,11 +469,17 @@ class Index {
    */
   normalized(query, limit) { return this.#normalizedMatches(key => buildNormalizedQuery(query, key), limit); }
 
-  /** Like anyTerm on the normalized keys: chunks holding any of the terms in some inflected form. */
+  /**
+   * Like anyTerm on the normalized keys: chunks holding any of the terms in some inflected form.
+   * An identifier stays the phrase of its parts' keys, as in anyTerm.
+   */
   normalizedAnyTerm(terms, limit) {
     return this.#normalizedMatches(key => {
-      const keys = [...new Set(terms.flatMap(term => term.match(WORD) ?? []).map(key))];
-      return keys.length ? keys.map(item => `"${item}"*`).join(' OR ') : null;
+      const items = [...new Set(terms.flatMap(term => {
+        const keys = (term.match(WORD) ?? []).map(key);
+        return isIdentifier(term) ? [`"${keys.join(' ')}"`] : keys.map(item => `"${item}"*`);
+      }))].filter(item => item !== '""');
+      return items.length ? items.join(' OR ') : null;
     }, limit);
   }
 
