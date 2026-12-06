@@ -124,6 +124,45 @@ only the signals were added.
   the agent benchmark and the SKILL.md stop rule); "Rare" counts; OCR misreads that drop a word
   (absence claims name such sources: "OCR or partial text in N sources").
 
+## Inflection-robust search (plan T7)
+
+[`t7.json`](t7.json) is the same measurement with the stem-key index (converter version 30),
+same machine and Node. Chunks in Finnish, Estonian, Swedish, German, French or Spanish get
+stem keys from Doktimoi's own light suffix strippers (`scripts/stem.mjs`); Finnish and Estonian
+keys also fold consonant gradation. A phrasing no passage matches as typed searches the keys;
+when some phrasings still match nothing, the partial-term fallback runs beside the key matches
+and RRF fuses both. Tuned on finnish-dispatch, fi-law, kubernetes and node-api, and on
+mixed-notes after its first blind run showed a loss (mn-18); go-docs, open-records and
+pdf-office stayed blind.
+
+| Corpus | Path | Covered | Phrases | Tokens |
+| --- | --- | ---: | ---: | ---: |
+| finnish-dispatch | search, legacy batch | 4 → 5 of 8 | 4 → 5 | 2,803 → 4,221 |
+| | v1 batch | 2 of 8 | 2 | 4,830 → 3,948 |
+| fi-law | search, legacy batch | 17 of 21 | 21 → 22 | 23,563 → 26,646 |
+| | v1 batch | 13 → 15 of 21 | 17 → 20 | 26,642 → 28,756 |
+| mixed-notes | search, legacy batch | 17 → 18 of 20 | 25 → 27 | 12,515 → 12,356 |
+| | v1 batch | 13 of 20 | 21 | 14,677 → 14,686 |
+
+- **English is unchanged:** kubernetes, node-api, go-docs, open-records and pdf-office give
+  byte-identical outputs, and the replays are identical. A language needs 5 % of a folder's
+  chunks before queries use its keys, so a few misdetected chunks change nothing.
+- **False absence claims stay 0.** A word that occurs in some inflected form is no longer
+  reported "in no source" (fd-01: erään, as erä), and the term negatives keep their signals.
+- **Gains:** fd-03 (märälle erälle luovutusluvan: the fallback now ranks `K-09.docx`), fl-12
+  and fl-15 on v1, mn-16 on search. No question is lost on any path.
+- **Tokens rise** where a phrasing or fallback that showed nothing now shows passages
+  (finnish-dispatch search +1,418, fi-law search +13 %). Measured and not kept, since each loses
+  coverage: key search only when no phrasing matches as typed (fi-law +1 %, but mn-16 lost),
+  and the key fallback only when the as-typed fallback is empty (finnish-dispatch 3,533 tokens,
+  but fl-12 lost on v1). Snowball stemmers with the same fusion covered less on fi-law (search
+  21 phrases, v1 13 of 21) at fewer tokens.
+- **Not solved:** vocabulary mismatches (enimmäisveloitus against katto, kansalaistaminen
+  against kansalaisuus), split compounds (ylityökorvaus), k deletion (aika: ajan) and
+  cross-language questions.
+- **Index:** fi-law 6.0 → 7.4 MB, build 1.6 → 2.4–2.8 s; finnish-dispatch 10.7 → 13.0 MB,
+  build 4.7 → 5.1–5.6 s; kubernetes about the same (12.8 → 12.5 MB). Single builds, noisy.
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and

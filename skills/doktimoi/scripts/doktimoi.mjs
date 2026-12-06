@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
-import { addLanguage, languageShares } from './language.mjs';
+import { detect, languageShares } from './language.mjs';
+import { STEM_LANGUAGES } from './stem.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -49,6 +50,26 @@ function clipLines(item, [start, end]) {
   const [, first, last] = /^lines:(\d+)-(\d+)$/.exec(item.location).map(Number);
   const [low, high] = [Math.max(start, first), Math.min(end, last)];
   return { ...item, location: `lines:${low}-${high}`, text: item.text.split('\n').slice(low - first, high - first + 1).join('\n') };
+}
+
+/**
+ * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
+ * language, else its source's main one, else the folder's, when that language has a stemmer, and
+ * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
+ * language by themselves, yet their words inflect like the prose around them.
+ * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
+ * changes; converterVersion bumps rewrite every chunk.
+ */
+function assignKeyLanguages(writes, files) {
+  const main = weights => Object.entries(weights ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const folder = {};
+  for (const file of Object.values(files)) for (const [lang, weight] of Object.entries(file.languages ?? {})) folder[lang] = (folder[lang] ?? 0) + weight;
+  const fallback = main(folder);
+  for (const write of writes) {
+    const lang = write.lang !== 'unknown' ? write.lang : main(write.languages) ?? fallback;
+    write.lang = STEM_LANGUAGES.includes(lang) ? lang : '';
+    delete write.languages;
+  }
 }
 
 /**
@@ -308,7 +329,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 28, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 30, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -475,18 +496,21 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
         // Text weight per detected language, so files can tell agents which language to query in.
-        const languages = result.chunks.reduce((weights, chunk) => addLanguage(weights, chunk.text), {});
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
+        const detected = result.chunks.map(chunk => detect(chunk.text).lang);
+        const languages = {};
+        result.chunks.forEach((chunk, i) => { if (detected[i] !== 'unknown') languages[detected[i]] = (languages[detected[i]] ?? 0) + chunk.text.length; });
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
           const id = hash(`${source}\0${chunk.location}\0${body}`).slice(0, 32);
-          writes.push({ id, body });
+          writes.push({ id, body, lang: detected[at], languages });
           return { id, location: chunk.location, heading: chunk.heading, visual: chunk.visual };
         }) };
         changed++;
       }
       } finally { await extraction.close(); }
+      assignKeyLanguages(writes, next.files);
       const removed = Object.keys(manifest.files).filter(source => !next.files[source]).length;
       const wanted = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.id)));
       const obsolete = [...active].filter(id => !wanted.has(id));
@@ -889,7 +913,19 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const lexical = query => ranked(count => index.lexical(query, count));
       const lists = [];
       for (const query of queries) lists.push(await lexical(query));
+      // A query whose words occur only inflected (Finnish `kauppa` for "kaupan") matches on the
+      // normalized keys. A query that matches as typed keeps exactly its lexical ranking.
+      const inflected = index.normLanguages().length > 0;
+      // Fusing normalized hits into queries that do match was measured and not kept: on Finnish
+      // law it traded one covered question for another at more tokens.
+      const typed = lists.some(list => list.length);
+      if (inflected) for (const [i, query] of queries.entries()) {
+        if (!lists[i].length) lists[i] = await ranked(count => index.normalized(query, count));
+      }
       const matched = lists.some(list => list.length);
+      // Key matches of some phrasings add to the partial-term fallback, never replace it: one
+      // inflected match must not hide the passage that holds most terms of the other phrasings.
+      const partialToo = !typed && lists.some(list => !list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
       const semantic = (mode === 'hybrid' || (mode === 'auto' && !matched)) && index.semantic();
       if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
@@ -906,13 +942,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       });
       let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
-      else if (!matched) {
+      else if (!matched || partialToo) {
         const terms = fallbackTerms(queries);
-        lists.push(terms.length ? await ranked(count => index.anyTerm(terms, count)) : []);
-        termless = !lists.at(-1).length && signalTerms(queries).every(term => !index.termChunks(term).length);
-        note = lists.at(-1).length ? OR_FALLBACK : noMatchHint(index.semantic(), termless);
+        const partial = [terms.length ? await ranked(count => index.anyTerm(terms, count)) : []];
+        if (inflected && terms.length) partial.push(await ranked(count => index.normalizedAnyTerm(terms, count)));
+        lists.push(...partial);
+        const some = partial.some(list => list.length);
+        if (!matched) {
+          termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
+          note = some ? OR_FALLBACK : noMatchHint(index.semantic(), termless);
+        }
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
-        if (semantic) {
+        if (semantic && !matched) {
           try {
             const keyword = new Set(lists.flat().map(row => row.id));
             lists.push(await vector());
@@ -943,9 +984,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /**
      * Reports query terms by the sources holding them: those in no source (checked by a literal,
      * case-insensitive scan of every indexed text, as grep would), those only inside longer words,
-     * rare ones, and the terms the first shown result lacks. The tokenizer stems English and
-     * matches word starts, so a term in no source as typed may still occur inflected; messages
-     * say "as typed". Absence is not claimed while the index is being updated. Returns a function
+     * rare ones, and the terms the first shown result lacks. A term counts as present in any
+     * form the lexical index (English stems, word starts) or the normalized index (stems of
+     * Finnish, Swedish, German, Estonian, French, Spanish) matches; other languages' inflected
+     * forms can escape both, so messages say "as typed". Absence is not claimed while the index is being updated. Returns a function
      * of the chunk IDs of the first shown result that gives the message, undefined when nothing is
      * worth reporting.
      */
