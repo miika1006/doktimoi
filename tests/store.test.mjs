@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { buildFTS5Query, termMatch, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../skills/doktimoi/scripts/store.mjs';
+import { fold, keyFunction, normalizeText } from '../skills/doktimoi/scripts/stem.mjs';
+import { buildFTS5Query, buildNormalizedQuery, termMatch, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../skills/doktimoi/scripts/store.mjs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
@@ -38,7 +39,9 @@ test('a new index has its schema, a contentless full-text table, its format mark
   const index = track(openIndex(file));
   const tables = index.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(row => row.name);
   // No chunks_fts_content table: the full-text index holds terms and positions, not the text.
-  assert.deepEqual(tables, ['chunks', 'chunks_fts', 'chunks_fts_config', 'chunks_fts_data', 'chunks_fts_docsize', 'chunks_fts_idx', 'meta', 'ocr', 'records', 'vectors']);
+  assert.deepEqual(tables, ['chunk_norm', 'chunks', 'chunks_fts', 'chunks_fts_config', 'chunks_fts_data', 'chunks_fts_docsize', 'chunks_fts_idx',
+    'chunks_norm', 'chunks_norm_config', 'chunks_norm_data', 'chunks_norm_docsize', 'chunks_norm_idx', 'meta', 'ocr', 'records', 'vectors']);
+  assert.match(index.db.prepare("SELECT sql FROM sqlite_master WHERE name = 'chunks_norm'").get().sql, /content='', contentless_delete=1/);
   assert.match(index.db.prepare("SELECT sql FROM sqlite_master WHERE name = 'chunks_fts'").get().sql, /tokenize='porter unicode61', content='', contentless_delete=1/);
   assert.equal(index.db.prepare('PRAGMA application_id').get().application_id, 0x646b7469);
   assert.equal(index.db.prepare('PRAGMA user_version').get().user_version, 1);
@@ -177,6 +180,69 @@ test('term lookups for absence signals match as lexical search does and see only
   index.update({ obsolete: ['a'] });
   assert.deepEqual(index.termChunks('update'), []);
   assert.equal(index.chunkHasTerm('a', 'rolling'), false);
+});
+
+test('stem keys join inflected and graded forms of Finnish words and leave other languages to their stemmers', () => {
+  const fi = keyFunction('fi');
+  for (const forms of [['tarjous', 'tarjouksen', 'tarjouksia'], ['kauppa', 'kaupan', 'kauppojen'], ['päätös', 'päätöksen'],
+    ['palkka', 'palkan', 'palkkaa'], ['lupa', 'luvan'], ['katu', 'kadun'], ['kunta', 'kunnan'], ['helsinki', 'helsingin']]) {
+    assert.equal(new Set(forms.map(fi)).size, 1, forms.join(' '));
+  }
+  assert.deepEqual([fold('kaupa'), fold('tarjouks'), fold('ab')], ['kaup', 'tarjous', 'ab']);
+  assert.equal(keyFunction('sv')('tjänsterna'), keyFunction('sv')('tjänst'));
+  assert.equal(keyFunction('de')('Häuser'), keyFunction('de')('Haus'.replace('a', 'ä') + 'er'));
+  assert.equal(keyFunction('en'), undefined, 'porter already stems English in the main index');
+  assert.equal(normalizeText('Kaupan 12 tarjoukset', 'fi'), 'kaup 12 tarjous');
+  assert.equal(buildNormalizedQuery('kaupan -"uudet tarjoukset" märälle-erälle 日本', fi), '"kaup"* AND "mär erä" NOT "ude tarjous"');
+  assert.equal(buildNormalizedQuery('-kaupan', fi), null);
+});
+
+test('normalized search finds inflected words in chunks of a stemmed language, and absence lookups see them', async t => {
+  const index = await newIndex(t);
+  index.update({ writes: [
+    { id: 'a', body: '# Hinnat\n\nKaupan tarjouksen voimassaolo päättyy.', lang: 'fi' },
+    { id: 'b', body: '# Muuta\n\nTarjous ilman kauppaa.', lang: 'fi' },
+    { id: 'c', body: '# Prices\n\nThe offer of the shop ends.', lang: '' },
+  ] });
+  assert.deepEqual(index.normLanguages(), ['fi']);
+  assert.deepEqual(ids(index.lexical('tarjous kauppa', 10)), ['b'], 'prefixes miss consonant gradation in a');
+  assert.deepEqual(ids(index.normalized('tarjous kauppa', 10)).sort(), ['a', 'b']);
+  assert.deepEqual(ids(index.normalized('tarjous -voimassaolo', 10)), ['b']);
+  assert.deepEqual(ids(index.normalized('offer shop', 10)), [], 'chunks without a key language are not in the normalized index');
+  assert.deepEqual(ids(index.normalizedAnyTerm(['kaupan', 'voimassaoloaika'], 10)).sort(), ['a', 'b']);
+  // A word that occurs only inflected is never reported absent.
+  assert.deepEqual(index.termChunks('tarjouksia').sort(), ['a', 'b']);
+  assert.equal(index.chunkHasTerm('b', 'kaupan'), true);
+  assert.equal(index.chunkHasTerm('c', 'kaupan'), false);
+  // Unchanged text with a new key language is written again; obsolete chunks leave the normalized index.
+  index.update({ writes: [{ id: 'b', body: '# Muuta\n\nTarjous ilman kauppaa.', lang: '' }], obsolete: ['a'] });
+  assert.deepEqual(ids(index.normalized('tarjous kauppa', 10)), []);
+  assert.deepEqual(index.normLanguages(), []);
+});
+
+test('a few chunks in another language do not turn on normalized search, and an index without its tables gains them', async t => {
+  const { dir, track } = await temp(t, 'doktimoi-store-');
+  const file = path.join(dir, 'index.sqlite');
+  const index = track(openIndex(file));
+  const writes = Array.from({ length: 30 }, (_, i) => ({ id: `e${i}`, body: `# E\n\nEnglish text ${i}.`, lang: '' }));
+  index.update({ writes: [...writes, { id: 'f', body: '# F\n\nKaupan tarjous.', lang: 'fi' }] });
+  assert.deepEqual(index.normLanguages(), [], 'one Finnish chunk in 31 is below the share');
+  assert.deepEqual(index.normLanguages(0), ['fi']);
+  assert.deepEqual(index.termChunks('kauppa'), ['f'], 'absence lookups use every language');
+  // An index written before the normalized tables existed opens with them, empty until the next writes.
+  index.db.exec('DROP TABLE chunks_norm; DROP TABLE chunk_norm');
+  index.close();
+  const reopened = track(openIndex(file));
+  assert.deepEqual(reopened.normLanguages(0), []);
+  reopened.update({ writes: [{ id: 'f', body: '# F\n\nKaupan tarjous.', lang: 'fi' }] });
+  assert.deepEqual(reopened.normLanguages(0), ['fi']);
+  reopened.close();
+  // A read-only open of an index without the tables searches lexically only.
+  const old = openDatabase(file);
+  old.exec('DROP TABLE chunks_norm; DROP TABLE chunk_norm');
+  old.close();
+  const readOnly = track(openIndex(file, { readOnly: true }));
+  assert.deepEqual([readOnly.normLanguages(0), readOnly.normalized('kauppa', 5), readOnly.termChunks('kauppa')], [[], [], []]);
 });
 
 test('an update indexes new text, skips unchanged text, replaces changed text and deactivates obsolete chunks, all or nothing', async t => {

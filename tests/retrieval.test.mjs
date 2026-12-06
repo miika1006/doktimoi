@@ -671,6 +671,21 @@ test('a lexical search without a passage holding every term falls back to some t
   assert.equal(render(none), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: nothing_like_this, nor, that.]");
 });
 
+test('a Finnish query matches inflected and graded forms when no passage holds its words as typed, and English is unchanged', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'hinnasto.md'), '# Hinnasto\n\nKaupan tarjouksen voimassaolo päättyy, kun tarjous on hyväksytty tai se on peruttu kirjallisesti.\n');
+  await fs.writeFile(path.join(root, 'ohje.md'), '# Ohje\n\nTämä ohje koskee kaikkia asiakkaita, ja se on voimassa toistaiseksi.\n');
+  await fs.writeFile(path.join(root, 'notes.md'), '# Notes\n\nThe offer of the shop is valid until it is accepted.\n');
+  const result = (await project.search(['tarjous kauppa'])).payload;
+  assert.deepEqual(result.results.map(item => item.source), ['hinnasto.md']);
+  assert.equal(result.note, undefined, 'a full match on normalized words is no partial-term fallback');
+  // Every word occurs somewhere in some form: no term is claimed absent, the missing one is.
+  const partial = render((await project.search(['kaupan tarjoukset zebrakauppias'])).payload);
+  assert.match(partial, /In no source as typed: zebrakauppias\./);
+  assert.doesNotMatch(partial, /as typed: [^.]*(?:kaupan|tarjoukset)/);
+  assert.deepEqual((await project.search(['offer shop'])).payload.results.map(item => item.source), ['notes.md']);
+});
+
 test('weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks', async t => {
   const { root, project } = await fixture(t);
   await fs.writeFile(path.join(root, 'laki.md'), '# Laki\n\nLuovutuslupa myönnetään kirjallisesti.\n\nEscaped max\\_size stays.\n');
