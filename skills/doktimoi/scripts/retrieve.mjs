@@ -186,7 +186,7 @@ export async function retrieveQuestions(request, options, project) {
     } else if (!q.compare && !q.lookup) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
-      const { found, vector, note } = await project.rank(queries, wanted);
+      const { found, vector, note, signal } = await project.rank(queries, wanted);
       const ranks = [], related = [];
       for (const [rank, row] of found.entries()) {
         if (ranks.length >= 10) break;
@@ -223,6 +223,10 @@ export async function retrieveQuestions(request, options, project) {
       }
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
+      // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
+      // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
+      const terms = signal?.(ranks.length ? [found[ranks[0] - 1].id] : []);
+      if (terms) answer.terms = terms;
       delete answer.selected;
     }
     if (coverage || project.stale) {

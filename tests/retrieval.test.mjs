@@ -663,10 +663,39 @@ test('a lexical search without a passage holding every term falls back to some t
   await fs.writeFile(path.join(root, 'plan.md'), '# Plan\n\nABC analyysi kestää 5–7 viikkoa.\n\n# Other\n\nXYZ luokitus.');
   const fallback = (await project.search(['ABC XYZ analyysi 5–7 vk'])).payload;
   assert.ok(fallback.results.length > 0);
-  assert.match(render(fallback), /\[No passage has every term of a query; these match some terms\./);
+  assert.match(render(fallback), /\[No passage has every term of a query; these match some terms\. .* In no source as typed: vk\. Rare: abc \(1 source\), xyz \(1 source\), analyysi \(1 source\)\.\]$/);
   assert.equal((await project.search(['ABC analyysi'])).payload.note, undefined);
   const none = (await project.search(['NOTHING_LIKE_THIS', 'NOR THAT'])).payload;
-  assert.equal(render(none), 'No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]');
+  assert.equal(render(none), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: nothing_like_this, nor, that.]");
+});
+
+test('weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'laki.md'), '# Laki\n\nLuovutuslupa myönnetään kirjallisesti.\n\nEscaped max\\_size stays.\n');
+  await fs.writeFile(path.join(root, 'b.md'), '# B\n\nKirjallisesti tehty päätös. Common words here.\n');
+  await fs.writeFile(path.join(root, 'c.md'), '# C\n\nCommon words again.\n');
+  await fs.writeFile(path.join(root, 'd.md'), '# D\n\nCommon words once more.\n');
+  const note = async (queries, options) => render((await project.search(queries, options)).payload).split('\n').at(-1);
+  // lupa only continues another word, myönnetään is rare, zebra is nowhere; the result holds kirjallisesti but not common.
+  assert.equal(await note(['lupa myönnetään kirjallisesti zebra common']),
+    '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. In no source as typed: zebra. Only inside longer words: lupa (1 source). Rare: myönnetään (1 source), kirjallisesti (2 sources). First result lacks: common.]');
+  // A literal scan, not only the tokenizer, decides absence: the escaped Markdown form still counts.
+  assert.doesNotMatch(await note(['max_size zebra']), /In no source as typed: [^.]*max_size/);
+  // One query matched fully, another did not: only the unmatched one is reported.
+  assert.equal(await note(['common words', 'zebra words']), '[Query 2: no passage has every term. In no source as typed: zebra.]');
+  assert.equal(await note(['zebra'], { paths: ['b.md'] }), "[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source in scope as typed: zebra.]");
+  // A term in three of four sources is neither rare nor absent, so it is not named.
+  assert.equal(await note(['common again more']), '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. Rare: again (1 source), more (1 source). First result lacks: more.]');
+});
+
+test('exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nThe seal number ends with\nPAJU 4 at the door.\n');
+  await fs.copyFile(new URL('../examples/office/example.docx', import.meta.url), path.join(root, 'example.docx'));
+  const exact = async queries => render((await project.search(queries, { mode: 'exact' })).payload);
+  assert.equal(await exact(['ZEBRA-1']), 'No line of the 2 indexed sources contains "ZEBRA-1" (case-insensitive).\n[OCR or partial text in 1 source: example.docx.]');
+  assert.equal(await exact(['ends with PAJU 4']), 'No single line holds the phrase.\n["ends with PAJU 4" spans a line break in a.md:1-4.]');
+  assert.equal(await exact(['seal number', 'zebra-1']), 'a.md\n  3: The seal number ends with\n[No line contains "zebra-1". OCR or partial text in 1 source: example.docx.]');
 });
 
 test('one call stays below the inline output cap however large --budget is, and reads page on', async t => {
@@ -884,7 +913,7 @@ test('several questions in one search call each get their own section, filters a
   await fs.writeFile(path.join(root, 'other.md'), '# Other\n\nALPHA_TERM elsewhere. BETA_TERM elsewhere.');
   const search = async values => (await execute(project, { command: 'search', values: { mode: 'lexical', brief: false, ...values } })).output;
   const output = await search({ questions: [['ALPHA_TERM'], ['NOTHING_SUCH', 'BETA_TERM']], brief: true, path: ['plans'] });
-  assert.equal(output, 'Q1\nplans/a.md:1-3 — A\n  ALPHA_TERM is planned.\n\nQ2\nplans/a.md:5-7 — B\n  BETA_TERM is planned.');
+  assert.equal(output, 'Q1\nplans/a.md:1-3 — A\n  ALPHA_TERM is planned.\n\nQ2\nplans/a.md:5-7 — B\n  BETA_TERM is planned.\n[Query 1: no passage has every term. In no source in scope as typed: nothing_such.]');
   const excluded = await search({ questions: [['ALPHA_TERM'], ['BETA_TERM']], exclude: ['plans'], budget: '9000' });
   assert.match(excluded, /^Q1\nother\.md:1-3\n[\s\S]*\n\nQ2\nother\.md:1-3\n[\s\S]*\n\[--budget capped at 6000 tokens per call\.\]$/);
   const exact = await search({ questions: [['alpha_term'], ['beta_term is']], mode: 'exact' });
@@ -908,11 +937,13 @@ test('exact mode lists matching lines of every format, readable by reference, sc
   const word = await exact(['multiple agents']);
   const [, location] = /^example\.docx\n {2}(extracted-lines:[\d-]+): /.exec(word);
   assert.match((await project.read(`example.docx:${location}`)).text, /multiple agents/);
-  assert.equal(await exact(['log.rest', 'exact_term'], { exclude: ['guide.md'] }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
-  assert.equal(await exact(['log.rest', 'exact_term'], { scope: 'sub' }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
-  assert.equal(await exact(['Log.Rest'], { paths: ['example.docx'] }), 'No matching evidence.');
+  assert.equal(await exact(['log.rest', 'exact_term'], { exclude: ['guide.md'] }),
+    'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line in scope contains "log.rest". OCR or partial text in 1 source: example.docx.]');
+  assert.equal(await exact(['log.rest', 'exact_term'], { scope: 'sub' }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line in scope contains "log.rest".]');
+  assert.equal(await exact(['Log.Rest'], { paths: ['example.docx'] }),
+    'No line of the 1 indexed source in scope contains "Log.Rest" (case-insensitive).\n[OCR or partial text in 1 source: example.docx.]');
   const phrases = [...Array.from({ length: 19 }, (_, i) => `absent_${i}`), 'exact_term'];
-  assert.equal(await exact(phrases), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
+  assert.equal(await exact(phrases), `sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line contains ${phrases.slice(0, 19).map(p => `"${p}"`).join(' or ')}. OCR or partial text in 1 source: example.docx.]`);
   await assert.rejects(exact([...phrases, 'one_more']), /1–20 single-line phrases in exact mode/);
   await assert.rejects(project.search(phrases.slice(0, 5)), /1–4 single-line queries per question; put other questions after --next/);
   await fs.writeFile(path.join(root, 'many.md'), `# Many\n\n${Array.from({ length: 400 }, (_, i) => `MANY_TERM line ${i} ${'filler words '.repeat(8)}`).join('\n')}\n`);

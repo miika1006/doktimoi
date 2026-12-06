@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { buildFTS5Query, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../skills/doktimoi/scripts/store.mjs';
+import { buildFTS5Query, termMatch, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../skills/doktimoi/scripts/store.mjs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
@@ -162,6 +162,21 @@ test('equal scores rank by chunk name in lexical search and by insertion order f
   assert.deepEqual(ids(index.lexical('identical', 10)), ['a1', 'b2', 'c3']);
   assert.deepEqual(ids(index.anyTerm(['identical', 'missing'], 10)), ['c3', 'a1', 'b2']);
   assert.deepEqual(ids(index.lexical('identical', 2)), ['a1', 'b2']);
+});
+
+test('term lookups for absence signals match as lexical search does and see only active chunks', async t => {
+  const index = await newIndex(t);
+  assert.deepEqual([termMatch('Updates'), termMatch('PIO-1384'), termMatch('日本'), termMatch('--')], ['"updates"*', '"pio 1384"', '"日 本"', null]);
+  index.update({ writes: [{ id: 'a', body: '# A\n\nRolling updates of Pods.' }, { id: 'b', body: '# B\n\nKäsittely PIO-1384.' }] });
+  assert.deepEqual(index.termChunks('update'), ['a'], 'a prefix of a stemmed word');
+  assert.deepEqual(index.termChunks('kasittely'), ['b'], 'diacritics are folded');
+  assert.deepEqual(index.termChunks('pio-1384'), ['b']);
+  assert.deepEqual(index.termChunks('zebra'), []);
+  assert.equal(index.chunkHasTerm('a', 'rolling'), true);
+  assert.equal(index.chunkHasTerm('a', 'pio'), false);
+  index.update({ obsolete: ['a'] });
+  assert.deepEqual(index.termChunks('update'), []);
+  assert.equal(index.chunkHasTerm('a', 'rolling'), false);
 });
 
 test('an update indexes new text, skips unchanged text, replaces changed text and deactivates obsolete chunks, all or nothing', async t => {

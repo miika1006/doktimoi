@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { openProject, render } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 import { cosineDistance, installCommand, installed } from '../skills/doktimoi/semantic/index.mjs';
 
@@ -107,6 +107,22 @@ test('a stand-in model embeds chunks, hybrid search fuses vector and keyword ran
   assert.equal(semanticLine(root), 'Semantic search: off (keyword only)');
   await assert.rejects(project.search(['kitty'], { mode: 'hybrid' }), /Semantic index missing/);
   assert.deepEqual(sources(await project.search(['chase'])), ['cats.md']);
+});
+
+test('auto-mode meaning matches are labelled as possibly lacking the fact, beside the lexical absence signal', async t => {
+  const { project } = await folder(t, { embedder: standIn() });
+  await project.sync();
+  await project.embed();
+  const meaning = await project.search(['kitty'], { mode: 'auto', limit: 3, budget: 4000 });
+  assert.equal(meaning.payload.results.length, 3);
+  assert.match(render(meaning.payload), /\[No passage has every term of a query; these match some terms or the meaning of the first query\. All results match only by meaning and may lack the fact\. In no source as typed: kitty\.\]$/);
+  // purr is a keyword of cats.md; the other two passages come from meaning alone.
+  const mixed = await project.search(['kitty purr'], { mode: 'auto', limit: 3, budget: 4000 });
+  assert.deepEqual(sources(mixed), ['cats.md', 'dogs.md', 'cars.md']);
+  assert.match(render(mixed.payload), /Results 2, 3 match only by meaning and may lack the fact\. In no source as typed: kitty\. Rare: purr \(1 source\)\.\]$/);
+  // With semantic search on, a lexical miss suggests auto, not hybrid.
+  assert.equal(render((await project.search(['zebra'])).payload), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language, or --mode auto. In no source as typed: zebra.]");
+  assert.equal(render((await project.search(['kitty'], { mode: 'hybrid', limit: 1 })).payload).split('\n').at(-1), '[In no source as typed: kitty.]');
 });
 
 test('without its optional package, semantic search names the install that needs the user\'s consent, and keyword search keeps working', {

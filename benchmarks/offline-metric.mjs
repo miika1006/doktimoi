@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { verifyCorpus } from './agent-benchmark.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(path.join(repo, 'skills', 'doktimoi', 'package.json'));
@@ -129,22 +130,58 @@ export function phraseVisible(passages, source, phrase) {
 }
 
 /**
- * The absence claims an output makes, as `{ kind, terms? }`: today the empty-result sentence of
- * search, legacy batch and exact mode, and v1's `no_evidence` status. A claim with `terms` says
- * those terms occur in no source. Extend this one function when the CLI gains new absence signals
- * (plan T4); judgeAbsence() already checks term claims against the corpus.
+ * The absence claims an output makes, as `{ kind, terms? }`. Bare claims (`no-match`) say that the
+ * folder has no evidence: "No matching evidence.", v1's `no_evidence` without a term signal, and
+ * the empty-result sentences when no term signal names what is absent. Term claims say that
+ * the listed words (`terms`: "In no source as typed: …") or phrases (`exact`: "No line of the N
+ * indexed sources contains …", "No line contains …") occur in no source; judgeAbsence() checks
+ * them against the corpus.
  */
 export function parseAbsenceClaims(output) {
   const claims = [];
+  const termLists = [...output.matchAll(/In no source(?: in scope)? as typed: ([^.\]\n]+)\./g)];
+  for (const [, list] of termLists) claims.push({ kind: 'terms', terms: list.split(', ') });
+  for (const [, list] of output.matchAll(/^No line of the \d+ indexed sources?(?: in scope)? contains (.+) \(case-insensitive\)\.$/gm)) claims.push({ kind: 'exact', terms: quotedPhrases(list) });
+  for (const [, list] of output.matchAll(/No line(?: in scope)? contains ("[^\n]*?")\.(?=\]| [A-Z]|$)/gm)) claims.push({ kind: 'exact', terms: quotedPhrases(list) });
   if (/^No matching evidence\.$/m.test(output)) claims.push({ kind: 'no-match' });
-  if (/^Q\d+ no_evidence\b/m.test(output)) claims.push({ kind: 'no-match' });
+  for (const [line] of output.matchAll(/^Q\d+ no_evidence\b.*$/gm)) if (!/In no source(?: in scope)? as typed: /.test(line)) claims.push({ kind: 'no-match' });
+  if (/^No passage matches any query term\.$/m.test(output) && !termLists.length) claims.push({ kind: 'no-match' });
   return claims;
+}
+
+/** The phrases of an exact-mode claim: `"a" or "b"`. */
+const quotedPhrases = list => [...list.matchAll(/"(.*?)"(?= or "|$)/g)].map(match => match[1]);
+
+/**
+ * Weak-match signals that are not absence claims: a fallback ranking (no passage held every term
+ * of a query), terms the first result lacks, and rare terms. They help on questions whose words
+ * all occur but whose fact does not.
+ */
+export function parseWeakSignals(output) {
+  return {
+    partial: /No passage has every term of a query|: no passage has every term\./.test(output),
+    lacks: [...output.matchAll(/First result lacks: ([^.\]\n]+)\./g)].flatMap(([, list]) => list.split(', ')),
+    rare: [...output.matchAll(/Rare: ([^.\]\n]+)\./g)].flatMap(([, list]) => list.split(', ').map(item => item.replace(/ \(\d+ sources?\)$/, ''))),
+  };
+}
+
+// Sentences of the T4 absence and weak-match signals, for their token cost.
+const SIGNAL_TEXT = [
+  /^No line of the \d+ indexed sources?(?: in scope)? contains .* \(case-insensitive\)\.$/gm, /^No passage matches any query term\.$/gm,
+  /(?:Query|Queries) [\d, ]+: no passage has every term\./g, /In no source(?: in scope)? as typed: [^.\]\n]+\./g,
+  /Only inside longer words: [^.\]\n]+\./g, /Rare: [^.\]\n]+\./g, /First result lacks: [^.\]\n]+\./g,
+  /OCR or partial text in \d+ sources?: [^\]\n]*?\.(?=\]|$| [A-Z])/gm, /No line(?: in scope)? contains "[^\n]*?"\.(?=\]| [A-Z]|$)/gm,
+];
+
+/** The o200k tokens an output spends on absence and weak-match signals. */
+export function signalTokens(output) {
+  return SIGNAL_TEXT.reduce((sum, pattern) => sum + [...output.matchAll(pattern)].reduce((n, [text]) => n + countTokens(` ${text}`), 0), 0);
 }
 
 /**
  * Marks each absence claim correct or false. A claim without terms is correct only for a negative
- * question; a term claim is false when a claimed term occurs in an expected phrase or a text source.
- * @param {(term: string) => boolean} occurs whether a term occurs in the corpus's text sources
+ * question; a term claim is false when a claimed term occurs in an expected phrase or the corpus.
+ * @param {(term: string) => boolean} occurs whether a term occurs in the corpus's text
  */
 export function judgeAbsence(claims, question, occurs = () => false) {
   return claims.map(claim => {
@@ -152,6 +189,35 @@ export function judgeAbsence(claims, question, occurs = () => false) {
     const occurring = claim.terms.filter(term => occurs(term) || (question.expected ?? []).some(item => normalize(item.phrase).includes(normalize(term))));
     return { ...claim, correct: !occurring.length, ...(occurring.length && { occurring }) };
   });
+}
+
+/**
+ * Tells whether an output gives a negative question a correct absence signal: a correct claim
+ * that covers one of its absentTerms (a claimed word of a multi-word term counts), or for a fact
+ * negative any correct claim. Null for positives.
+ */
+export function absenceSignal(question, claims) {
+  if (question.kind !== 'negative') return null;
+  const correct = claims.filter(claim => claim.correct);
+  if (question.absence !== 'terms') return correct.length > 0;
+  const words = new Set(question.absentTerms.flatMap(term => [normalize(term), ...normalize(term).split(/[^\p{L}\p{N}_]+/u)]).filter(Boolean));
+  return correct.some(claim => !claim.terms || claim.terms.some(term => words.has(normalize(term))));
+}
+
+/**
+ * The converted text of every active chunk in a folder's index, normalized as visibility
+ * comparisons are, so absence claims about Office, PDF and image sources are checked too; null
+ * when the index cannot be read with this checkout's store (another --cli format).
+ */
+function indexedText(root) {
+  let index;
+  try {
+    index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
+    if (!index) return null;
+    const bodies = index.bodies([...index.activeNames()]);
+    // Extracted text carries Markdown escapes (max\_size) that the CLI's literal scans ignore.
+    return [...bodies.values()].map(body => { const text = normalize(body); return `${text}\n${text.replace(/\\([\\`*_{}[\]()#+\-.!|~<>=])/g, '$1')}`; }).join('\n');
+  } catch { return null; } finally { index?.close(); }
 }
 
 /** CLI arguments of one search path for one question, or null when the path does not apply. */
@@ -510,7 +576,9 @@ async function checkQuestions(set, root, sources, occurs) {
 /** Sums one path's per-question results into the corpus row. */
 function summarizePath(questions, name) {
   const row = { questions: 0, positives: 0, covered: 0, partial: 0, phrases: 0, visiblePhrases: 0, tokens: 0, positiveTokens: 0,
-    negatives: 0, absenceClaims: 0, correctAbsence: 0, falseAbsence: 0, errors: 0, byTag: {} };
+    negatives: 0, absenceClaims: 0, correctAbsence: 0, falseAbsence: 0, errors: 0, signalTokens: 0, byTag: {},
+    // Negatives by kind: those with a correct absence signal, and fact negatives with only a weak-match signal.
+    termNegatives: 0, termSignals: 0, factNegatives: 0, factSignals: 0, factWeak: 0 };
   for (const q of questions) {
     const result = q.paths[name];
     if (!result) continue;
@@ -518,8 +586,13 @@ function summarizePath(questions, name) {
     row.tokens += result.tokens;
     if (result.exit !== 0) row.errors++;
     if (result.claims.some(claim => !claim.correct)) row.falseAbsence++;
+    row.signalTokens += result.signalTokens ?? 0;
     if (q.kind === 'negative') {
       row.negatives++;
+      const fact = q.absence === 'fact';
+      row[fact ? 'factNegatives' : 'termNegatives']++;
+      if (result.absenceSignal) row[fact ? 'factSignals' : 'termSignals']++;
+      else if (fact && result.weak && (result.weak.partial || result.weak.lacks.length)) row.factWeak++;
       if (result.claims.length) row.absenceClaims++;
       if (result.claims.length && result.claims.every(claim => claim.correct)) row.correctAbsence++;
       continue;
@@ -545,7 +618,7 @@ function summarizePath(questions, name) {
 async function measureQuestions(context, entry, root, sources, occurs, runtime) {
   const known = new Set(sources), questions = [];
   for (const q of entry.set.questions) {
-    const result = { id: q.id, kind: q.kind, lang: q.lang, tags: q.tags ?? [], paths: {} };
+    const result = { id: q.id, kind: q.kind, lang: q.lang, tags: q.tags ?? [], ...(q.absence && { absence: q.absence }), paths: {} };
     for (const name of context.paths) {
       const args = pathArgs(name, q, root);
       if (!args) continue;
@@ -553,9 +626,13 @@ async function measureQuestions(context, entry, root, sources, occurs, runtime) 
       runtime.paths[name] = (runtime.paths[name] ?? 0) + call.ms;
       const passages = parsePassages(call.stdout, known);
       const visible = (q.expected ?? []).map(item => phraseVisible(passages, item.source, item.phrase));
+      const claims = judgeAbsence(parseAbsenceClaims(call.visible), q, occurs);
+      const weak = parseWeakSignals(call.visible);
       result.paths[name] = { tokens: countTokens(call.visible), exit: call.exit, visible,
-        covered: q.kind === 'positive' && visible.every(Boolean),
-        claims: judgeAbsence(parseAbsenceClaims(call.visible), q, occurs), outputSha256: sha256(call.visible) };
+        covered: q.kind === 'positive' && visible.every(Boolean), claims,
+        ...(q.kind === 'negative' && { absenceSignal: absenceSignal(q, claims) }),
+        ...((weak.partial || weak.lacks.length || weak.rare.length) && { weak }), signalTokens: signalTokens(call.visible),
+        outputSha256: sha256(call.visible) };
       if (call.exit !== 0) result.paths[name].error = (call.stderr || call.error || '').slice(0, 500);
       if (context.outputs) await saveOutput(context.outputs, [entry.set.corpus, `${q.id}.${name}.txt`], call.visible);
     }
@@ -720,8 +797,8 @@ export async function runMetric(options = {}) {
         const sources = await listSources(root);
         const text = [];
         for (const source of sources) if (TEXT_SOURCE.test(source)) text.push(normalize(await fs.readFile(path.join(root, ...source.split('/')), 'utf8')));
-        const corpusText = text.join('\n');
-        // shortcut: literal substring check of text sources only; converted formats (Office, PDF, images) are not searched, upgrade if claims about them need verifying.
+        let corpusText = text.join('\n');
+        // Raw text sources first; after the build the index's converted text of every source is added.
         const occurs = term => corpusText.includes(normalize(term));
         corpusRow.sources = sources.length;
         corpusRow.unverifiedSources = sources.filter(source => !TEXT_SOURCE.test(source)).length;
@@ -737,6 +814,9 @@ export async function runMetric(options = {}) {
         if (build.exit !== 0) throw new Error(`build failed (${build.exit}): ${build.stderr.slice(0, 500) || build.error}`);
         corpusRow.build = summarizeBuild(build.stdout);
         corpusRow.ocrUnavailable = /OCR (?:is )?(?:unavailable|disabled)/i.test(build.visible);
+        const converted = indexedText(root);
+        corpusRow.claimsCheckedAgainst = converted === null ? 'raw text sources' : 'raw text sources and the converted text of every indexed source';
+        if (converted !== null) corpusText += `\n${converted}`;
         try {
           const invalid = new Set(questionErrors.map(error => error.slice(0, error.indexOf(':'))));
           step = performance.now();
@@ -780,20 +860,22 @@ export function formatReport(report) {
   const { version, skillCommit, skillDirty } = report.implementation;
   const out = [`Offline retrieval metric: doktimoi ${version ?? '?'} (${skillCommit?.slice(0, 7) ?? 'no git'}${skillDirty ? ', local changes' : ''}), ${report.tokenizer} tokens, default budgets`];
   out.push([pad('corpus', 18), pad('path', 13), pad('covered', 9, true), pad('partial', 8, true), pad('phrases', 9, true), pad('tokens', 8, true), pad('tok/phr', 8, true),
-    pad('neg claims', 11, true), pad('false abs', 10, true), pad('errors', 7, true)].join(' '));
+    pad('neg claims', 11, true), pad('false abs', 10, true), pad('neg signal', 11, true), pad('sig tok', 8, true), pad('errors', 7, true)].join(' '));
   for (const corpus of report.corpora) {
     if (corpus.error) { out.push(`${pad(corpus.name, 18)} ERROR ${corpus.error}`); continue; }
     for (const [name, row] of Object.entries(corpus.paths)) {
       if (!row.questions) continue;
       out.push([pad(corpus.name, 18), pad(name, 13), pad(row.positives ? `${row.covered}/${row.positives}` : '-', 9, true), pad(row.positives ? row.partial : '-', 8, true),
         pad(row.phrases ? `${row.visiblePhrases}/${row.phrases}` : '-', 9, true), pad(row.tokens, 8, true), pad(row.tokensPerCoveredPhrase ?? '-', 8, true),
-        pad(row.negatives ? `${row.correctAbsence}/${row.absenceClaims}/${row.negatives}` : '-', 11, true), pad(row.falseAbsence, 10, true), pad(row.errors, 7, true)].join(' '));
+        pad(row.negatives ? `${row.correctAbsence}/${row.absenceClaims}/${row.negatives}` : '-', 11, true), pad(row.falseAbsence, 10, true),
+        pad(row.negatives ? `${row.termSignals}/${row.termNegatives} ${row.factSignals}+${row.factWeak}/${row.factNegatives}` : '-', 11, true), pad(row.signalTokens, 8, true), pad(row.errors, 7, true)].join(' '));
     }
     if (corpus.ocrUnavailable) out.push(`${pad('', 18)} warning: OCR was unavailable when indexed; image text is missing`);
     if (corpus.excludedQuestions?.length) out.push(`${pad('', 18)} excluded invalid questions: ${corpus.excludedQuestions.join(', ')}`);
   }
   out.push('covered = positives with every expected phrase visible; partial = some but not all; tok/phr = tokens of positive questions per visible phrase',
-    'neg claims = correct/claimed/negative questions; false abs = questions with a false absence claim (positives: any "no evidence" claim)');
+    'neg claims = correct/claimed/negative questions; false abs = questions with a false absence claim (positives: any "no evidence" claim)',
+    'neg signal = term negatives with a correct absence signal/term negatives, fact negatives with one + with only a weak-match signal/fact negatives; sig tok = tokens of the signals');
   if (report.replay) {
     // Prose answers cite lines (share of cited lines shown); JSON answers cite files (files shown/cited).
     const seen = (lines, visibleLines, files, visibleFiles) => lines ? percent(visibleLines, lines) : files ? `${visibleFiles}/${files}` : '-';
