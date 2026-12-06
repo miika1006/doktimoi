@@ -243,6 +243,100 @@ the as-typed search, not candidates of equal standing:
     from the top covered fd-01 and fd-05 on v1; T3's `select.mjs` already splits long units into
     lines, so it was dropped.
 
+## Identifiers kept whole; feedback and self-tuning measured (plan 6.2, 6.4)
+
+[`t10.json`](t10.json) is the same measurement with converter version 32, same machine and Node,
+against [`t7b.json`](t7b.json). Three retrieval items of the plan were implemented behind this
+metric; one is kept. go-docs, open-records and pdf-office ran only as the final gate.
+
+**Kept: identifier forms stay one term** (`scripts/terms.mjs`). The lexical query already
+matched `S-10`, `152511-080`, `v1.28` or `fs.exists` as a phrase of their parts, but three other
+steps took each part as a term: the partial-term fallback (`080` matched any passage with that
+number, `152511` any seal of the series as a prefix), the absence signals (`Rare: 152511` and
+nothing about `080`) and the query-focused selection (a line with `10` scored like one with
+`S-10`). Now an identifier is a word run joined by `- . : / =` without spaces in which a part
+holds a digit, or a code separator joins a part of two characters or more (or three parts:
+`a.b.c`). It is one fallback term (the FTS phrase of its parts), one signal term (absent only
+when neither the phrase search nor the literal scan finds it) and one selection term (its parts
+in sequence). Hyphenated words (`keep-alive`, `tasa-arvosuunnitelma`) still split.
+
+| Corpus | Path | Covered | Phrases | Tokens |
+| --- | --- | ---: | ---: | ---: |
+| kubernetes | search, legacy batch, v1 batch, exact | 20 of 20 | 20 | equal |
+| finnish-dispatch | search | 5 of 8 | 5 | 6,672 → 4,438 |
+| | legacy batch | 5 of 8 | 5 | 6,696 → 4,462 |
+| | v1 batch | 5 of 8 | 5 | 6,705 → 4,425 |
+| fi-law | search, legacy batch, v1 batch | 17 of 21 | 22 | equal |
+| mixed-notes | search | 18 of 20 | 27 | 16,215 → 16,240 |
+| | legacy batch | 18 of 20 | 27 | 16,287 → 16,312 |
+| | v1 batch | 18 of 20 | 27 | 16,895 → 16,918 |
+| node-api | search | 19 of 20 | 29 | 30,248 → 30,240 |
+| | legacy batch | 19 of 20 | 29 | 30,323 → 30,315 |
+| | v1 batch | 19 of 20 | 29 | 31,901 → 31,900 |
+
+- **Where it acts:** fd-02 (`152511-080` alone) 1,482 → 364 tokens and fd-06 (the seal in an
+  English question) 1,577 → 461 on search, v1 alike: the ledger shows the seal's line instead of
+  the lines numbered 080, and the signal says `Rare: 152511-080 (2 sources)`. mn-07 adds 25 tokens:
+  `Query 1: no passage has every term. Rare: 3.10.2017 (1 source).`, a signal the parts (3, 10,
+  2017) were too common to give. na-02 and na-18 (`server.listen`, `fs.exists`) differ by a few
+  tokens in what the selection shows.
+- **Held-out, blind (go-docs, open-records, pdf-office together):** search 46 covered, 81 phrases,
+  85,530 → 85,556 tokens; legacy batch 85,734 → 85,760; v1 44 covered, 79 phrases, 87,568 → 87,541.
+  Coverage, correct absence signals (10) and false absence claims (0) are equal; 9 of their
+  outputs change.
+- **Unchanged:** false absence claims 0 on every corpus and path, correct absence signals equal,
+  the replays of the recorded runs identical (70, 71 and 43 fully visible cited ranges; receipts
+  18/18 files). validate-retrieval 20/20. The index itself is the same (Kubernetes 12,505,088
+  bytes before and after; builds within noise, Kubernetes 6.4 s), since only queries change; the
+  converter bump rebuilds existing indexes once.
+- **Golden parity:** five query-syntax edge cases change on purpose (`edge-digits-hyphen`,
+  `edge-dots`, `edge-slash`, `edge-email`, `edge-version`, reasons in `INTENTIONAL`): an absent
+  identifier is now named absent instead of showing passages with one of its parts. The other
+  differences of the full check were there before this change (14 on the base commit).
+- **Metric fix:** the signal parsers ended a term list at its first full stop, so `Rare: 3.10.2017`
+  read as `3`. A list now ends at a stop followed by a space, `]` or the line end. With the fix,
+  the base commit gives the T7b results hash (`70965c5aebb2`) unchanged.
+- **Limits:** `1.29` does not match `v1.29` (as in the lexical query already), and an identifier
+  is reported present when the literal scan finds it inside a longer one (`ABC-1234` for
+  `ABC-123`), so no false absence follows.
+
+**Rejected: pseudo-relevance feedback (RM3-style) for weak searches.** When no passage had every
+term and no semantic index existed, the first three partial-term matches gave up to five
+expansion words (shared by two of them, in at most a tenth of the folder, weighted by share times
+IDF), searched beside the query terms; hits found only that way were labelled "match only words
+of the top passages (…), not the query, and may lack the fact". Against the identifier commit it
+changed no coverage on any dev corpus or path and changed only negative questions: fi-law search
++110 tokens, mixed-notes +120, node-api +1,150 (fl-24 to fl-26, mn-22, na-21, na-22). With five
+feedback passages and ten terms: equal coverage, node-api +1,080, mixed-notes −251. The weak
+positives it could reach (fd-04, fd-08) have feedback passages that are three template circulars
+whose shared words tie, so it expanded with template words. Code in `3832834`, reverted.
+
+**Rejected: self-tuning by known-item tests.** Probes from up to 100 chunks per folder, evenly
+spaced in hash order: the last heading of a chunk as a query that must find the chunk, and the
+two rarest of its eight longest body words (each in two chunks or more). The option with the best
+mean reciprocal rank in the first ten wins, another than the default only by 0.01.
+
+- *BM25 column weights* (standard 1.5/4/1, flat 1.5/1/1, title 1.5/10/1), chosen at full builds
+  (`fd55bef`): standard on four corpora, flat on node-api (MRR 0.749 → 0.763), which cost node-api
+  +451 search tokens at equal coverage. Applied to all corpora, flat gives fi-law −104 and
+  node-api +451, title node-api −721 and the others equal: coverage never moves with the weights,
+  and the probes' MRR does not predict the output cost. Tuning took 140–580 ms per build.
+- *Chunking* (`ace4b2c`), chosen when every source is converted in one update and kept in the
+  manifest: `sections` (today's chunks) or `merged` (parts of a section split at 2,400 characters
+  joined again up to 4,800). Picks: sections on kubernetes (0.529 against 0.493) and fi-law (0.867
+  against 0.845), merged on mixed-notes (0.860 → 0.877, −536 search tokens at equal coverage) and
+  node-api (0.749 → 0.781), where na-11 is lost on every ranked path (19 → 18) and tokens rise by
+  1,454. Probes cost 130–660 ms per first build.
+- *Chunk sizes for all corpora,* to see what any selector could gain: 1,200 characters saves
+  Kubernetes 3,486 search tokens, but the replays fall (batch task 70 → 34 fully visible cited
+  ranges, heldout 71 → 33, meeting 43 → 24) and fi-law and node-api lose a question; 4,800 saves
+  mixed-notes 511 and costs Kubernetes 3,189, and node-api loses a question. The probes never
+  preferred 1,200, but a selector that is right on mixed-notes and wrong on node-api fails the
+  gate.
+
+**Not done:** host-suggested vocabulary (needs the user's consent, "later" in the plan) and
+smaller embedding models (need a model download).
+
 ## Notes
 
 - **Plan section 2.6 is reproduced.** The plan reported 17/20 for search with 15,923 tokens, and
