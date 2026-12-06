@@ -48,3 +48,5 @@ Also merged: image-extraction fix (`wp/d-pptx`), many new file types (`wp/e-form
 Rule: no merge that lowers any corpus × path coverage; agents batch tool calls to save tokens.
 
 Open question for later: the user will revisit licenses. Current non-MIT/Apache items: vendored Snowball stemmers (BSD-3, T7), mammoth (BSD-2), go-docs corpus (BSD-3 code samples / CC BY 4.0), two CC BY-SA files in open-records.
+
+License rule (user, 2026-12-06): no dependencies or vendored code under copyleft licenses such as MPL 2.0, LGPL 2.1/3.0, GPL 2.0/3.0 or AGPL 3.0. Permissive licenses (MIT, BSD, Apache, ISC) are fine. Current check: none in core or semantic installs; jszip is dual MIT OR GPL-3.0 and is used under MIT.
