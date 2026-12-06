@@ -1,9 +1,13 @@
 # Offline retrieval metric: baseline
 
-6 December 2026. Doktimoi 0.15.15 (skill folder at commit `edbb30b`), measured by
-[`offline-metric.mjs`](../offline-metric.mjs) at commit `4b551dc` (the metric is unchanged since
-`5597b67`) on Linux x64 with Node 22.23.5. No agent or model is involved. The full report is
-[`baseline.json`](baseline.json).
+6 December 2026. Doktimoi 0.15.15 with the node:sqlite index (skill folder at commit `30dbf89`),
+measured by [`offline-metric.mjs`](../offline-metric.mjs) at commit `06af71f` (the metric is
+unchanged since `5597b67`) on Linux x64 with Node 22.23.5. No agent or model is involved. The
+full report is [`baseline.json`](baseline.json).
+
+[`baseline-pre-sqlite.json`](baseline-pre-sqlite.json) is the same measurement of the QMD-based
+index just before the rewrite (commit `4b551dc`, skill folder `edbb30b`). Both have the same
+results hash: every output, build count and replay is identical. Only the runtime differs.
 
 The metric runs the doktimoi CLI the way an agent does, on a fresh copy of each corpus that is
 verified against its `sources.json`. For every question it runs up to four paths at default
@@ -134,8 +138,9 @@ round are classified in [`plans/followup-classification.md`](../../plans/followu
   languages (`eng+fin`). finnish-dispatch makes 3 OCR calls. OCR results are cached inside each
   index, so every fresh copy runs OCR again. The output is the same each time.
 - **Deterministic:** two full runs gave the same results hash (`bc5e141bd2ea…`, in full in
-  `baseline.json`) and byte-identical outputs. A run takes about 7 minutes. About 2 minutes go
-  to building the Kubernetes index and 2 minutes to the pdf-office build with its OCR.
+  `baseline.json`) and byte-identical outputs. A run takes about 3.2 minutes, 2 of them for the
+  pdf-office build with its OCR. Building the Kubernetes index takes 5 s, against 2 minutes
+  before the node:sqlite rewrite (a run then took about 7 minutes).
 
 ## What is not checked
 

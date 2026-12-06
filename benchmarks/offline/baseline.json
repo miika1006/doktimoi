@@ -4,8 +4,8 @@
   "implementation": {
     "cli": "skills/doktimoi/scripts/doktimoi.mjs",
     "version": "0.15.15",
-    "head": "4b551dc9f7d0b0af65cc3594098118efec4126d0",
-    "skillCommit": "edbb30bd646dde6ec11156962ed61ad233dbd3c6",
+    "head": "06af71fa8a7050f75cb91e51758259dc82020c1d",
+    "skillCommit": "30dbf896186fd2f9a09944514ed17e394d25793b",
     "skillDirty": false
   },
   "tokenizer": "o200k_base",
@@ -9118,87 +9118,87 @@
     "corpora": {
       "finnish-dispatch": {
         "paths": {
-          "search": 801,
-          "batch-legacy": 405,
-          "batch-v1": 410,
-          "exact": 200
+          "search": 846,
+          "batch-legacy": 409,
+          "batch-v1": 423,
+          "exact": 216
         },
-        "copyMs": 731,
-        "buildMs": 5371,
-        "replayMs": 3612
+        "copyMs": 787,
+        "buildMs": 4020,
+        "replayMs": 3800
       },
       "kubernetes": {
         "paths": {
-          "search": 1778,
-          "batch-legacy": 1194,
-          "batch-v1": 1451,
-          "exact": 3521
+          "search": 1602,
+          "batch-legacy": 1117,
+          "batch-v1": 1361,
+          "exact": 4066
         },
-        "copyMs": 550,
-        "buildMs": 121209,
-        "replayMs": 2486
+        "copyMs": 470,
+        "buildMs": 4888,
+        "replayMs": 1972
       },
       "fi-law": {
         "paths": {
-          "search": 1715,
-          "batch-legacy": 1345,
-          "batch-v1": 2717
+          "search": 1724,
+          "batch-legacy": 1359,
+          "batch-v1": 2248
         },
-        "copyMs": 95,
-        "buildMs": 30484,
+        "copyMs": 97,
+        "buildMs": 1421,
         "replayMs": 0
       },
       "go-docs": {
         "paths": {
-          "search": 2064,
-          "batch-legacy": 1628,
-          "batch-v1": 2553
+          "search": 1783,
+          "batch-legacy": 1440,
+          "batch-v1": 2143
         },
-        "copyMs": 131,
-        "buildMs": 15243,
+        "copyMs": 141,
+        "buildMs": 2048,
         "replayMs": 0
       },
       "mixed-notes": {
         "paths": {
-          "search": 1747,
-          "batch-legacy": 1267,
-          "batch-v1": 1567
+          "search": 1385,
+          "batch-legacy": 1074,
+          "batch-v1": 1230
         },
-        "copyMs": 221,
-        "buildMs": 3695,
+        "copyMs": 185,
+        "buildMs": 807,
         "replayMs": 0
       },
       "node-api": {
         "paths": {
-          "search": 2054,
-          "batch-legacy": 1525,
-          "batch-v1": 5297
+          "search": 1606,
+          "batch-legacy": 1323,
+          "batch-v1": 2633
         },
-        "copyMs": 89,
-        "buildMs": 38598,
+        "copyMs": 75,
+        "buildMs": 2670,
         "replayMs": 0
       },
       "open-records": {
         "paths": {
-          "search": 2248,
-          "batch-legacy": 1787,
-          "batch-v1": 1978
+          "search": 1371,
+          "batch-legacy": 1118,
+          "batch-v1": 1263
         },
-        "copyMs": 31,
-        "buildMs": 5119,
+        "copyMs": 14,
+        "buildMs": 783,
         "replayMs": 0
       },
       "pdf-office": {
         "paths": {
-          "search": 1956,
-          "batch-legacy": 1600,
-          "batch-v1": 1816
+          "search": 1752,
+          "batch-legacy": 1438,
+          "batch-v1": 1623
         },
-        "copyMs": 29,
-        "buildMs": 117184,
+        "copyMs": 13,
+        "buildMs": 116944,
         "replayMs": 0
       }
     },
-    "totalMs": 405683
+    "totalMs": 193675
   }
 }
