@@ -33,6 +33,8 @@ export const INTENTIONAL = {
   'fi-brief-1': 'T7: as fi-search-1',
   'fi-search-3': 'T7: the partial-term fallback found nothing as typed; inflected forms (märälle, erälle, luovutusluvan) now find the circulars, K-09 holding the answer',
   'fi-brief-3': 'T7: as fi-search-3',
+  'fi-search-4': 'T7: the partial-term fallback also ranks inflected forms (marraskuun, lähetyksestä) and now shows liitteet/S-10.xlsx, the source of the answer',
+  'fi-brief-4': 'T7: as fi-search-4',
 };
 
 /** The validation queries of benchmarks/validate-retrieval.mjs. */

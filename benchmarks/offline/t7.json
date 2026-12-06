@@ -4,8 +4,8 @@
   "implementation": {
     "cli": "skills/doktimoi/scripts/doktimoi.mjs",
     "version": "0.15.15",
-    "head": "0e202313a362d7a2040dff41fb0347a05e158ae8",
-    "skillCommit": "0e202313a362d7a2040dff41fb0347a05e158ae8",
+    "head": "388cddfd13202e48b392a556516f609ca4e9157c",
+    "skillCommit": "388cddfd13202e48b392a556516f609ca4e9157c",
     "skillDirty": false
   },
   "tokenizer": "o200k_base",
@@ -304,7 +304,7 @@
           ],
           "paths": {
             "search": {
-              "tokens": 665,
+              "tokens": 785,
               "exit": 0,
               "visible": [
                 false
@@ -317,7 +317,6 @@
                     "mikä",
                     "marraskuun",
                     "enimmäisveloitus",
-                    "yhdestä",
                     "lähetyksestä"
                   ],
                   "correct": true
@@ -325,14 +324,16 @@
               ],
               "weak": {
                 "partial": true,
-                "lacks": [],
+                "lacks": [
+                  "yhdestä"
+                ],
                 "rare": []
               },
-              "signalTokens": 62,
-              "outputSha256": "135ca653208b9c8e67d2eb8519d55c940b3d8d0735077ccc3e7faecc73e5e866"
+              "signalTokens": 66,
+              "outputSha256": "e916e1e98ac1263b6e49f25800a368aad1cb5e22edafcf0d44a04ddb1ca8fac7"
             },
             "batch-legacy": {
-              "tokens": 668,
+              "tokens": 788,
               "exit": 0,
               "visible": [
                 false
@@ -345,7 +346,6 @@
                     "mikä",
                     "marraskuun",
                     "enimmäisveloitus",
-                    "yhdestä",
                     "lähetyksestä"
                   ],
                   "correct": true
@@ -353,14 +353,16 @@
               ],
               "weak": {
                 "partial": true,
-                "lacks": [],
+                "lacks": [
+                  "yhdestä"
+                ],
                 "rare": []
               },
-              "signalTokens": 62,
-              "outputSha256": "9a42f49a4da616e05b938664391362e6503885c93098cd6c157b65a32a4d1533"
+              "signalTokens": 66,
+              "outputSha256": "0a8f1fe44f96f759ee7980d093037ad85208f9628c0613577e1bc578e0d31b66"
             },
             "batch-v1": {
-              "tokens": 503,
+              "tokens": 757,
               "exit": 0,
               "visible": [
                 false
@@ -373,14 +375,20 @@
                     "mikä",
                     "marraskuun",
                     "enimmäisveloitus",
-                    "yhdestä",
                     "lähetyksestä"
                   ],
                   "correct": true
                 }
               ],
-              "signalTokens": 62,
-              "outputSha256": "acd5f5eb10869996ceef1ee27f1f75124b1ac24e97c18160067fbae6763a40cd"
+              "weak": {
+                "partial": false,
+                "lacks": [
+                  "yhdestä"
+                ],
+                "rare": []
+              },
+              "signalTokens": 66,
+              "outputSha256": "616a92c99fada7feea0d526d0d37776baa80498a8036e53c0424c45685551bab"
             }
           }
         },
@@ -810,14 +818,14 @@
           "partial": 0,
           "phrases": 8,
           "visiblePhrases": 5,
-          "tokens": 4101,
-          "positiveTokens": 4101,
+          "tokens": 4221,
+          "positiveTokens": 4221,
           "negatives": 0,
           "absenceClaims": 0,
           "correctAbsence": 0,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 441,
+          "signalTokens": 445,
           "byTag": {
             "ocr": {
               "positives": 2,
@@ -841,7 +849,7 @@
           "factNegatives": 0,
           "factSignals": 0,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 820
+          "tokensPerCoveredPhrase": 844
         },
         "batch-legacy": {
           "questions": 8,
@@ -850,14 +858,14 @@
           "partial": 0,
           "phrases": 8,
           "visiblePhrases": 5,
-          "tokens": 4125,
-          "positiveTokens": 4125,
+          "tokens": 4245,
+          "positiveTokens": 4245,
           "negatives": 0,
           "absenceClaims": 0,
           "correctAbsence": 0,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 441,
+          "signalTokens": 445,
           "byTag": {
             "ocr": {
               "positives": 2,
@@ -881,7 +889,7 @@
           "factNegatives": 0,
           "factSignals": 0,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 825
+          "tokensPerCoveredPhrase": 849
         },
         "batch-v1": {
           "questions": 8,
@@ -890,14 +898,14 @@
           "partial": 0,
           "phrases": 8,
           "visiblePhrases": 2,
-          "tokens": 3694,
-          "positiveTokens": 3694,
+          "tokens": 3948,
+          "positiveTokens": 3948,
           "negatives": 0,
           "absenceClaims": 0,
           "correctAbsence": 0,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 434,
+          "signalTokens": 438,
           "byTag": {
             "ocr": {
               "positives": 2,
@@ -921,7 +929,7 @@
           "factNegatives": 0,
           "factSignals": 0,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 1847
+          "tokensPerCoveredPhrase": 1974
         },
         "exact": {
           "questions": 2,
@@ -2340,7 +2348,7 @@
           ],
           "paths": {
             "search": {
-              "tokens": 1279,
+              "tokens": 1089,
               "exit": 0,
               "visible": [
                 true,
@@ -2349,10 +2357,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "59a5d5ee1c04dfd62a0fd8e67d967fe3ad259c02bc1e8143c7279122fda26564"
+              "outputSha256": "cab92ce5bcd462ad41404e7ab9312bae1e74813ea51ca3c467f0053563c44ccc"
             },
             "batch-legacy": {
-              "tokens": 1282,
+              "tokens": 1092,
               "exit": 0,
               "visible": [
                 true,
@@ -2361,10 +2369,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "d4c28f2f17f25440ba27007ad66728d89f81a9d29cb9fafdade1884447ab1fa8"
+              "outputSha256": "ffab1ae15dff3506065ea21805250841e4bf328eb8a225fa4a8475dca5067556"
             },
             "batch-v1": {
-              "tokens": 1525,
+              "tokens": 1158,
               "exit": 0,
               "visible": [
                 true,
@@ -2373,7 +2381,7 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "66993aeadd3d9253c6df90f6a1297926591d7661d16f2bb22403a4045985a4a4"
+              "outputSha256": "4d7a16430d9005d248eb10d60a7e7658cebb1164e9ecd20a1904fc954ad4b7a9"
             }
           }
         },
@@ -2518,7 +2526,7 @@
           ],
           "paths": {
             "search": {
-              "tokens": 1121,
+              "tokens": 1495,
               "exit": 0,
               "visible": [
                 true,
@@ -2526,18 +2534,11 @@
               ],
               "covered": true,
               "claims": [],
-              "weak": {
-                "partial": true,
-                "lacks": [],
-                "rare": [
-                  "tauot"
-                ]
-              },
-              "signalTokens": 18,
-              "outputSha256": "7c6c24671d94567d5673f2aa97b79ddd5de2accf533abc313116e22679e52d0e"
+              "signalTokens": 0,
+              "outputSha256": "a1481933767eb9c5895344b318d4baa62bfe4b78b54b6248541413219e8b4389"
             },
             "batch-legacy": {
-              "tokens": 1124,
+              "tokens": 1498,
               "exit": 0,
               "visible": [
                 true,
@@ -2545,18 +2546,11 @@
               ],
               "covered": true,
               "claims": [],
-              "weak": {
-                "partial": true,
-                "lacks": [],
-                "rare": [
-                  "tauot"
-                ]
-              },
-              "signalTokens": 18,
-              "outputSha256": "02c638c5a4b17e309835b8121c06ac151813741ea1c95f8eb39fb394ca6cf585"
+              "signalTokens": 0,
+              "outputSha256": "4738429daf96aca0bdd3449dea75003856e121b2620057ddc03b66789e22f18d"
             },
             "batch-v1": {
-              "tokens": 1102,
+              "tokens": 1537,
               "exit": 0,
               "visible": [
                 true,
@@ -2564,15 +2558,8 @@
               ],
               "covered": true,
               "claims": [],
-              "weak": {
-                "partial": true,
-                "lacks": [],
-                "rare": [
-                  "tauot"
-                ]
-              },
-              "signalTokens": 18,
-              "outputSha256": "5cbc7038ac53b66573301480d7a1d369273f7ae22508c7c1d38584646a67bbfc"
+              "signalTokens": 0,
+              "outputSha256": "42dcc541a90baad6737e5586c9a1ae2b0808925e55eb04ab53c441b66165280c"
             }
           }
         },
@@ -2797,70 +2784,40 @@
           ],
           "paths": {
             "search": {
-              "tokens": 1051,
+              "tokens": 1479,
               "exit": 0,
               "visible": [
-                false,
+                true,
                 false
               ],
               "covered": false,
               "claims": [],
-              "weak": {
-                "partial": true,
-                "lacks": [
-                  "lähestymiskielto",
-                  "kesto"
-                ],
-                "rare": [
-                  "kansalaistaminen"
-                ]
-              },
-              "signalTokens": 24,
-              "outputSha256": "2bd28599a4a809069238df2f15558192e76e7faad3b48db8c012d0123d78e1f4"
+              "signalTokens": 0,
+              "outputSha256": "d200395b589c47216f7c7afd3d86d83609451f3d0a2b985181b4f56ed9912b11"
             },
             "batch-legacy": {
-              "tokens": 1054,
+              "tokens": 1482,
               "exit": 0,
               "visible": [
-                false,
+                true,
                 false
               ],
               "covered": false,
               "claims": [],
-              "weak": {
-                "partial": true,
-                "lacks": [
-                  "lähestymiskielto",
-                  "kesto"
-                ],
-                "rare": [
-                  "kansalaistaminen"
-                ]
-              },
-              "signalTokens": 24,
-              "outputSha256": "0d02c7f567605810fa25f55f2f87cd241e2edeba3d83dcc235db5e12f349ff9a"
+              "signalTokens": 0,
+              "outputSha256": "309b9cc684c819d7d7a68bef7d5030527fc27bf79be19659d1971132ecb3277c"
             },
             "batch-v1": {
-              "tokens": 1555,
+              "tokens": 1570,
               "exit": 0,
               "visible": [
-                false,
+                true,
                 true
               ],
-              "covered": false,
+              "covered": true,
               "claims": [],
-              "weak": {
-                "partial": false,
-                "lacks": [
-                  "lähestymiskielto",
-                  "kesto"
-                ],
-                "rare": [
-                  "kansalaistaminen"
-                ]
-              },
-              "signalTokens": 24,
-              "outputSha256": "6be76e26ad5222686eb0ce8225f9e85b54b6b38b796a9925bf8cb047845422e2"
+              "signalTokens": 0,
+              "outputSha256": "970fc5d5dac4e27247151fcd3c332083ad50919742ed1b821da8bf74d4b04edf"
             }
           }
         },
@@ -2955,7 +2912,7 @@
           ],
           "paths": {
             "search": {
-              "tokens": 543,
+              "tokens": 1487,
               "exit": 0,
               "visible": [
                 true
@@ -2963,10 +2920,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "779cb1f8ff66748d6f0866b12bfbb1308fc35d945595d57093d98c08a8a3a129"
+              "outputSha256": "08ffe5403132c2cc50d50d0fff1a964bc5ef647e0d2604780e60dfe8e22a2c07"
             },
             "batch-legacy": {
-              "tokens": 546,
+              "tokens": 1490,
               "exit": 0,
               "visible": [
                 true
@@ -2974,10 +2931,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "f29be831c4411259c605cbc68e956cca6da14f801be86727c127c42b6d083ae8"
+              "outputSha256": "6dbee1cad3f68e44e724dd24ae1bb8d38ea8e0153f96f99f16a1954bfb7909d9"
             },
             "batch-v1": {
-              "tokens": 821,
+              "tokens": 1574,
               "exit": 0,
               "visible": [
                 true
@@ -2985,7 +2942,7 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "e4ab0d1d34abdfc677448eb06450bcf0e630b674b45f56fefc6a5bc8287d339d"
+              "outputSha256": "587788a864e2829503957dbbe753b1c3dcb3ef43f23c60355ddbc0ac02bdfd38"
             }
           }
         },
@@ -3450,7 +3407,7 @@
                 ]
               },
               "signalTokens": 27,
-              "outputSha256": "b4137c78ea6d13c2603154463ae850f0918f5948b2eef2a25a2c631a13557130"
+              "outputSha256": "8ef336a1ebc937b4014cd8e4c077375e7397fee03f4820cabbda5141de4ced1d"
             },
             "batch-legacy": {
               "tokens": 531,
@@ -3477,7 +3434,7 @@
                 ]
               },
               "signalTokens": 27,
-              "outputSha256": "93f8016ffd37770650f99074b571619578e6939324b12633990e5cd8d2ec78db"
+              "outputSha256": "973f6c7035fca8a61e5b9b8a1bde07a1af0eed4518ac9f3cacdedbeaca56cb93"
             },
             "batch-v1": {
               "tokens": 1092,
@@ -3504,7 +3461,7 @@
                 ]
               },
               "signalTokens": 27,
-              "outputSha256": "02ff4657df230365dc9ea4e41a0b13826592af5acc4fba552c7bf57929b09642"
+              "outputSha256": "7731076e947de7a1fb57a1eb3ac7c439f3864533c33f31eb0f7cb49e9584bcf9"
             }
           }
         },
@@ -3580,7 +3537,7 @@
               ],
               "absenceSignal": true,
               "signalTokens": 14,
-              "outputSha256": "de688aa2799b1317411c7622d25ec00adf6995cf07b1b861740fde81b1bcca4c"
+              "outputSha256": "fac0829fd93603db75549d82c850320084dc545e64342bf2228d6fc86bddd3cf"
             }
           }
         },
@@ -3685,7 +3642,7 @@
                 "rare": []
               },
               "signalTokens": 11,
-              "outputSha256": "02c9e513ecd4fbcf9fd615bc8751f934b26af5c22deaa4d38e5ab1b78dfd9295"
+              "outputSha256": "44eec6fd0f14dccdb44f113c7a3917a5b37e6916ed5721ff78c2a3ffbf8fd3b1"
             },
             "batch-legacy": {
               "tokens": 1365,
@@ -3708,7 +3665,7 @@
                 "rare": []
               },
               "signalTokens": 11,
-              "outputSha256": "1345ec8d89d45978b58a464b6d2e76c8b62f138af66caccc7de55d3fb2fbb3c5"
+              "outputSha256": "ea9985a863739692c71899e1235253a9b3e8d6de5ffc09357322ecc623f13601"
             },
             "batch-v1": {
               "tokens": 1600,
@@ -3726,7 +3683,7 @@
               ],
               "absenceSignal": true,
               "signalTokens": 11,
-              "outputSha256": "69713cfc62f034858c5a1c675d255c00bd8facd7771f7be44582645ee7be4549"
+              "outputSha256": "eb57db12259bdd086023e1e0109d6a3183580dbdbf0c117f865a3b00b940b33c"
             }
           }
         }
@@ -3737,17 +3694,17 @@
           "questions": 26,
           "positives": 21,
           "covered": 17,
-          "partial": 1,
+          "partial": 2,
           "phrases": 26,
-          "visiblePhrases": 21,
-          "tokens": 25090,
-          "positiveTokens": 18544,
+          "visiblePhrases": 22,
+          "tokens": 26646,
+          "positiveTokens": 20100,
           "negatives": 5,
           "absenceClaims": 4,
           "correctAbsence": 4,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 240,
+          "signalTokens": 198,
           "byTag": {
             "qualifier": {
               "positives": 15,
@@ -3771,23 +3728,23 @@
           "factNegatives": 2,
           "factSignals": 1,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 883
+          "tokensPerCoveredPhrase": 914
         },
         "batch-legacy": {
           "questions": 26,
           "positives": 21,
           "covered": 17,
-          "partial": 1,
+          "partial": 2,
           "phrases": 26,
-          "visiblePhrases": 21,
-          "tokens": 25168,
-          "positiveTokens": 18607,
+          "visiblePhrases": 22,
+          "tokens": 26724,
+          "positiveTokens": 20163,
           "negatives": 5,
           "absenceClaims": 4,
           "correctAbsence": 4,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 240,
+          "signalTokens": 198,
           "byTag": {
             "qualifier": {
               "positives": 15,
@@ -3811,27 +3768,27 @@
           "factNegatives": 2,
           "factSignals": 1,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 886
+          "tokensPerCoveredPhrase": 917
         },
         "batch-v1": {
           "questions": 26,
           "positives": 21,
-          "covered": 14,
-          "partial": 3,
+          "covered": 15,
+          "partial": 2,
           "phrases": 26,
-          "visiblePhrases": 19,
-          "tokens": 27920,
-          "positiveTokens": 20465,
+          "visiblePhrases": 20,
+          "tokens": 28756,
+          "positiveTokens": 21301,
           "negatives": 5,
           "absenceClaims": 4,
           "correctAbsence": 4,
           "falseAbsence": 0,
           "errors": 0,
-          "signalTokens": 240,
+          "signalTokens": 198,
           "byTag": {
             "qualifier": {
               "positives": 15,
-              "covered": 8
+              "covered": 9
             },
             "table": {
               "positives": 2,
@@ -3839,7 +3796,7 @@
             },
             "multi-source": {
               "positives": 2,
-              "covered": 0
+              "covered": 1
             },
             "cross-language": {
               "positives": 3,
@@ -3851,7 +3808,7 @@
           "factNegatives": 2,
           "factSignals": 1,
           "factWeak": 0,
-          "tokensPerCoveredPhrase": 1077
+          "tokensPerCoveredPhrase": 1065
         },
         "exact": {
           "questions": 0,
@@ -6062,7 +6019,7 @@
           ],
           "paths": {
             "search": {
-              "tokens": 829,
+              "tokens": 907,
               "exit": 0,
               "visible": [
                 true
@@ -6070,10 +6027,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "5f47b09d9e0bf797d500f98d8641862bf8640580502955b61b785b392322a2ac"
+              "outputSha256": "d72952d6eb5d049521dab3f08267babfcb47983163cc26268b17b2d19a6ce618"
             },
             "batch-legacy": {
-              "tokens": 832,
+              "tokens": 910,
               "exit": 0,
               "visible": [
                 true
@@ -6081,10 +6038,10 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "68eb99fcd33a8714bb3a3a16f23c1615a7da33479894a0f611c365938e6ae8d6"
+              "outputSha256": "79683a94a21a5b7aaf5b720dffebe2a511f4e0ca3d942fc339b0438c22239f65"
             },
             "batch-v1": {
-              "tokens": 1597,
+              "tokens": 606,
               "exit": 0,
               "visible": [
                 true
@@ -6092,7 +6049,7 @@
               "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "7a95f321cd2b83b076e92827def8402cd11c6e57115bbb5fe8db369553fb741b"
+              "outputSha256": "b89fcd123837f46bde067348eb52d0849ede381f2d8016facafe7ad7addbb0e6"
             }
           }
         },
@@ -6105,37 +6062,37 @@
           ],
           "paths": {
             "search": {
-              "tokens": 648,
+              "tokens": 954,
               "exit": 0,
               "visible": [
-                false
+                true
               ],
-              "covered": false,
+              "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "7562b29b78a91cedbd0976a52140f1ade3d8aaa48aaac12493a8db981c09f0fe"
+              "outputSha256": "aac521cf48f63cd6686de0dcef047491738cee9725b103de2d5cfa76b2dd1358"
             },
             "batch-legacy": {
-              "tokens": 651,
+              "tokens": 957,
               "exit": 0,
               "visible": [
-                false
+                true
               ],
-              "covered": false,
+              "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "66ccfca978450ea96a82727c858e7afd62e21b51c7915e75144474080c0046c0"
+              "outputSha256": "04fed14a31b3ef851daec60626e9aa2bbc987a9162f98af033b59bdbaf57f2d1"
             },
             "batch-v1": {
-              "tokens": 674,
+              "tokens": 1582,
               "exit": 0,
               "visible": [
-                false
+                true
               ],
-              "covered": false,
+              "covered": true,
               "claims": [],
               "signalTokens": 0,
-              "outputSha256": "1ad4c3fe85bcf00654b9544ef9031f2971b48d9d18a1b81f82c3abd91a7c96b9"
+              "outputSha256": "0fc21429d560e415767ea86ab8a8866557b0f90f0996491dd0fc413147935f2e"
             }
           }
         },
@@ -6567,12 +6524,12 @@
         "search": {
           "questions": 24,
           "positives": 20,
-          "covered": 17,
+          "covered": 18,
           "partial": 2,
           "phrases": 29,
-          "visiblePhrases": 26,
-          "tokens": 11972,
-          "positiveTokens": 9745,
+          "visiblePhrases": 27,
+          "tokens": 12356,
+          "positiveTokens": 10129,
           "negatives": 4,
           "absenceClaims": 3,
           "correctAbsence": 3,
@@ -6582,7 +6539,7 @@
           "byTag": {
             "table": {
               "positives": 4,
-              "covered": 3
+              "covered": 4
             },
             "cross-language": {
               "positives": 3,
@@ -6607,12 +6564,12 @@
         "batch-legacy": {
           "questions": 24,
           "positives": 20,
-          "covered": 17,
+          "covered": 18,
           "partial": 2,
           "phrases": 29,
-          "visiblePhrases": 26,
-          "tokens": 12044,
-          "positiveTokens": 9805,
+          "visiblePhrases": 27,
+          "tokens": 12428,
+          "positiveTokens": 10189,
           "negatives": 4,
           "absenceClaims": 3,
           "correctAbsence": 3,
@@ -6622,7 +6579,7 @@
           "byTag": {
             "table": {
               "positives": 4,
-              "covered": 3
+              "covered": 4
             },
             "cross-language": {
               "positives": 3,
@@ -6647,12 +6604,12 @@
         "batch-v1": {
           "questions": 24,
           "positives": 20,
-          "covered": 12,
+          "covered": 13,
           "partial": 4,
           "phrases": 29,
-          "visiblePhrases": 20,
-          "tokens": 14769,
-          "positiveTokens": 11347,
+          "visiblePhrases": 21,
+          "tokens": 14686,
+          "positiveTokens": 11264,
           "negatives": 4,
           "absenceClaims": 3,
           "correctAbsence": 3,
@@ -6662,7 +6619,7 @@
           "byTag": {
             "table": {
               "positives": 4,
-              "covered": 2
+              "covered": 3
             },
             "cross-language": {
               "positives": 3,
@@ -6682,7 +6639,7 @@
           "factNegatives": 2,
           "factSignals": 1,
           "factWeak": 1,
-          "tokensPerCoveredPhrase": 567
+          "tokensPerCoveredPhrase": 536
         },
         "exact": {
           "questions": 0,
@@ -12260,94 +12217,94 @@
     ]
   },
   "errors": [],
-  "resultsSha256": "ae102fbca85a494f873dfcea3dcf67acd41e6ccfb8f81000d9a19a0c88a56feb",
+  "resultsSha256": "2fc099f035cd58be8a5c066691410427cd0dc608214183531181f0ddebedba12",
   "runtime": {
     "node": "v22.23.5",
     "platform": "linux-x64",
     "corpora": {
       "finnish-dispatch": {
         "paths": {
-          "search": 1512,
-          "batch-legacy": 1100,
-          "batch-v1": 1106,
-          "exact": 264
+          "search": 1649,
+          "batch-legacy": 1190,
+          "batch-v1": 1023,
+          "exact": 229
         },
-        "copyMs": 1077,
-        "buildMs": 5685,
-        "replayMs": 3910
+        "copyMs": 1302,
+        "buildMs": 6760,
+        "replayMs": 3761
       },
       "kubernetes": {
         "paths": {
-          "search": 1836,
-          "batch-legacy": 1338,
-          "batch-v1": 1543,
-          "exact": 4732
+          "search": 2347,
+          "batch-legacy": 1767,
+          "batch-v1": 2032,
+          "exact": 5232
         },
-        "copyMs": 551,
-        "buildMs": 7112,
-        "replayMs": 2507
+        "copyMs": 437,
+        "buildMs": 8850,
+        "replayMs": 2654
       },
       "fi-law": {
         "paths": {
-          "search": 2792,
-          "batch-legacy": 2425,
-          "batch-v1": 3120
+          "search": 3013,
+          "batch-legacy": 2491,
+          "batch-v1": 3266
         },
-        "copyMs": 94,
-        "buildMs": 2538,
+        "copyMs": 91,
+        "buildMs": 2797,
         "replayMs": 0
       },
       "go-docs": {
         "paths": {
-          "search": 2155,
-          "batch-legacy": 1775,
-          "batch-v1": 2450
+          "search": 2382,
+          "batch-legacy": 1919,
+          "batch-v1": 2668
         },
-        "copyMs": 116,
-        "buildMs": 2654,
+        "copyMs": 157,
+        "buildMs": 3168,
         "replayMs": 0
       },
       "mixed-notes": {
         "paths": {
-          "search": 1937,
-          "batch-legacy": 1613,
-          "batch-v1": 1810
+          "search": 2316,
+          "batch-legacy": 1690,
+          "batch-v1": 2025
         },
-        "copyMs": 205,
-        "buildMs": 1330,
+        "copyMs": 220,
+        "buildMs": 1364,
         "replayMs": 0
       },
       "node-api": {
         "paths": {
-          "search": 2087,
-          "batch-legacy": 1759,
-          "batch-v1": 3160
+          "search": 1980,
+          "batch-legacy": 1645,
+          "batch-v1": 2993
         },
-        "copyMs": 120,
-        "buildMs": 3778,
+        "copyMs": 104,
+        "buildMs": 4579,
         "replayMs": 0
       },
       "open-records": {
         "paths": {
-          "search": 2096,
-          "batch-legacy": 1798,
-          "batch-v1": 1909
+          "search": 1880,
+          "batch-legacy": 1581,
+          "batch-v1": 1756
         },
-        "copyMs": 21,
-        "buildMs": 1069,
+        "copyMs": 24,
+        "buildMs": 1090,
         "replayMs": 0
       },
       "pdf-office": {
         "paths": {
-          "search": 1992,
-          "batch-legacy": 1738,
-          "batch-v1": 1904
+          "search": 1670,
+          "batch-legacy": 1352,
+          "batch-v1": 1559
         },
-        "copyMs": 16,
-        "buildMs": 115925,
+        "copyMs": 15,
+        "buildMs": 116216,
         "replayMs": 0
       }
     },
-    "totalMs": 219705
+    "totalMs": 224099
   }
 }
