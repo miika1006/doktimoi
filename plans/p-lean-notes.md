@@ -26,3 +26,15 @@ Dev runs (search tokens kube/fi-law/mixed/node; base 19548/23756/16240/30240):
   tokens move; at 0.7 replays drop. Rejected as too small for an extra rule.
 - MORE_TOP 3 -> 2 (more units only for the chunks also filled whole): kube -313, fi-law -159,
   mixed -173, node -596, gates OK. Kept. ADJACENT 2 (-175 total) and MORE 0.7 (-570) not kept.
+
+## Blind gate (go-docs, open-records, pdf-office; aggregates only)
+- Full dev design (TOP 3 with lower chunks best unit only, WEAK 0.7, MORE_TOP 2): go-docs 17->15
+  covered (28->25 phrases), open-records 14->13. Not shippable.
+- Ablations on the gate aggregates: WEAK 0.7 costs open-records 1 and go-docs 1 phrase; lower
+  chunks without their other matching units cost go-docs 2 phrases (also when only units with a
+  query term the best unit lacks are kept). Weak chunks out of the depth phase raise go-docs and
+  pdf-office tokens (+320, +620). All rejected.
+- Kept: TOP 3 for whole display only (lower chunks keep every matching unit), link reference
+  definitions silent, comments not split, all-silent chunks not cores. Dev: kube -44, fi-law -346,
+  mixed -1765, node -2553, gates OK.
+- Front matter shown only when it matches: -145 on mixed-notes; dropped (records may keep facts there).

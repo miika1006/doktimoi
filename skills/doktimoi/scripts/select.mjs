@@ -12,7 +12,7 @@ const ITEM = /^\s*(?:[-*+•]\s|\d{1,3}[.)]\s|[a-z][.)]\s|\|)|^row \d+:|^\S+!?[A
 const RECORD = / \| /;
 const BLANK = /^\s*$/;
 const COMMENT_ONLY = /^\s*<!--[\s\S]*?-->\s*$/;
-// A Markdown link reference definition: only a link target, whose text the paragraphs already show.
+// A Markdown link reference definition holds only a link target; the paragraphs show the link text.
 const REFERENCE = /^ {0,3}\[[^\]]+\]:\s*\S+(?:\s+["'(].*)?$/;
 // Explicit note blocks. shortcut: a few languages' words; adjacency covers the others.
 const NOTE = /^\s*(?:>|:::|\*\*(?:note|warning|caution|important)\b|(?:note|warning|caution|important|huom(?:io|aa)?|varoitus|tärkeää|obs|hinweis|achtung|nota|attention|remarque)\b\s*[:!])/iu;
@@ -26,22 +26,21 @@ const SHORT_TOKENS = 200;
 // A core passage may pull in the items its lead line introduces up to this size.
 const FOLLOW_TOKENS = 250;
 // Plan settings, tuned on the dev corpora only (kubernetes, finnish-dispatch, node-api, fi-law,
-// open-records; WEAK and TOP on kubernetes, finnish-dispatch, fi-law, mixed-notes, node-api): the
-// top chunk is shown whole up to this share of the budget, ...
+// open-records): the top chunk is shown whole up to this share of the budget, ...
 const FIRST_WHOLE = 0.4;
-// ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, or a
-// unit that holds every term of one query, ...
-const KEEP = 2, WEAK = 0.7;
-// ... only the first TOP chunks are shown whole or with more than their best unit, ...
-const TOP = 3;
+// ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, ...
+const KEEP = 2, WEAK = 0.45;
 // ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
-const MORE_TOP = 2, MORE = 0.5;
+const MORE_TOP = 3, MORE = 0.5;
 // ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
 // filled up to whole when the budget allows.
 const ADJACENT = 3, WHOLE_TOP = 2;
 // The top chunks are shown whole first, in rank order, while they fit this share of the budget:
 // cutting the passages around a match loses the lines agents cite (PDF pages, tables, prose).
 const DEPTH = 0.7;
+// Only the first TOP chunks are ever shown whole; lower chunks show their matching units. Whole,
+// they filled the budget with text around the match that no answer used (offline metric, t11).
+const TOP = 3;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -117,6 +116,7 @@ export function units(text, tokens) {
   // Table padding is not shown (compactTables), so it does not count.
   const cost = (from, to) => tokens(lines.slice(from, to + 1).map(line => /^\s*\|/.test(line) ? line.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' ') : line).join('\n'));
   return result.map(unit => ({ ...unit, tokens: cost(unit.start, unit.end) }))
+    // A comment stays one unit: split into lines it would be shown as text.
     .flatMap(unit => unit.tokens > SPLIT_TOKENS && unit.end > unit.start && unit.kind !== 'comment' ? splitLines(unit) : [unit]);
 
   function paragraph(start, end) {
@@ -178,7 +178,6 @@ export function analyse(chunks, queries, tokens) {
     const words = query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(wordsOf);
     return words.slice(1).map((word, k) => [words[k], word]);
   });
-  const perQuery = queries.map(query => queryTerms([query])).filter(list => list.length);
   const analysed = chunks.map(chunk => {
     const lines = chunk.text.split('\n');
     const list = units(chunk.text, tokens);
@@ -186,9 +185,7 @@ export function analyse(chunks, queries, tokens) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
       unit.matched = terms.filter(term => holds(unit.words, term));
     }
-    // A chunk that answers one query in full is not weak, however the other queries score it.
-    const answers = perQuery.some(wanted => list.some(unit => wanted.every(term => unit.matched.includes(term))));
-    return { chunk, lines, units: list, tokens: tokens(chunk.text), answers };
+    return { chunk, lines, units: list, tokens: tokens(chunk.text) };
   });
   // The same passage in several chunks (copies, or a field listed for several objects) is worth
   // showing once: later copies are left out.
@@ -261,22 +258,21 @@ export function plan(analysed, budget = 1600) {
     if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
     return lines;
   };
-  // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
-  // ranked by meaning (semantic search) and keeps its place.
-  const core = analysed.map((entry, index) => entry.units.some(unit => !silent(unit)) && !(index >= KEEP && entry.best > 0 && entry.best < WEAK * top && !entry.answers));
-  // Depth first: the top chunks whole, in rank order, while they fit a share of the budget. Lower
-  // chunks show their best unit only: whole, they mostly filled the budget with text no answer used.
+  // Depth first: the top chunks whole, in rank order, while they fit a share of the budget.
   const depth = DEPTH * budget;
   let used = 0;
   for (const [index, entry] of analysed.slice(0, TOP).entries()) {
-    if (!core[index]) continue;
-    if (used + entry.tokens > depth) break;
+    if (!entry.units.length || used + entry.tokens > depth) break;
     used += entry.tokens;
     steps.push({ ...whole(entry, index), optional: true });
   }
   const cores = new Set();
   analysed.forEach((entry, index) => {
-    if (!core[index]) return;
+    // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
+    // ranked by meaning (semantic search) and keeps its place.
+    if (index >= KEEP && entry.best > 0 && entry.best < WEAK * top) return;
+    // A chunk of only comments, link definitions and headings has nothing to show.
+    if (!entry.units.some(unit => !silent(unit))) return;
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
@@ -302,12 +298,12 @@ export function plan(analysed, budget = 1600) {
     const next = entry.units[entry.units.indexOf(best) + 1];
     if (best.score > 0 && next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
   }
-  // Budget left over goes to every other matching unit of the first chosen chunks, best first.
-  for (const index of tops.slice(0, WHOLE_TOP)) {
+  // Budget left over goes to every other matching unit of the chosen chunks, best chunks first.
+  for (const index of cores) {
     const entry = analysed[index];
     for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
-  // Then the other top chunks whole, as search showed whole chunks before this plan.
+  // Then the other top chunks whole.
   for (const index of tops.slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
   return steps;
 }
