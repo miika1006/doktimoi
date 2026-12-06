@@ -224,7 +224,9 @@ export async function retrieveQuestions(request, options, project) {
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
       // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
-      if (signal && (answer.status === 'no_evidence' || answer.status === 'evidence')) answer.reason = signal;
+      // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
+      const terms = signal?.(ranks.length ? [found[ranks[0] - 1].id] : []);
+      if (terms && (answer.status === 'no_evidence' || answer.status === 'evidence')) answer.reason = terms;
       delete answer.selected;
     }
     if (coverage || project.stale) {

@@ -27,7 +27,9 @@ const COMMANDS = ['search', 'batch', 'read', 'files', 'status'];
 // Outputs up to this size are kept whole in the fixture, so a difference can be shown, not only detected.
 const KEEP_TEXT_BYTES = 2500;
 // Case id -> why its output changed on purpose; such a case is reported but does not fail the check.
-export const INTENTIONAL = {};
+export const INTENTIONAL = {
+  'fi-v1': 'T4: the term signals of Q3 and Q4 take output budget, so the capped ledger passage of Q1 ends a few lines earlier',
+};
 
 /** The validation queries of benchmarks/validate-retrieval.mjs. */
 const validation = JSON.parse(await fs.readFile(path.join(repo, 'benchmarks/validation-queries.json'), 'utf8'));
@@ -223,7 +225,9 @@ export function normalize(text, roots, command) {
 /** One case's comparable result: exit code, references, output hash, and the output itself when small. */
 export function summarize(id, args, exit, stdout, stderr) {
   const digest = createHash('sha256').update(stdout).digest('hex');
+  const before = withoutAbsenceSignals(stdout);
   return { id, args, exit, refs: refsOf(stdout), sha256: digest, bytes: Buffer.byteLength(stdout),
+    ...(before !== stdout && { sha256BeforeSignals: createHash('sha256').update(before).digest('hex') }),
     ...(Buffer.byteLength(stdout) <= KEEP_TEXT_BYTES && { stdout }), ...(stderr && { stderr }) };
 }
 
@@ -235,6 +239,34 @@ function runCli(args, root, roots) {
   return { exit: result.status, stdout: normalize(result.stdout, roots, args[0]), stderr: normalize(result.stderr, roots, args[0]) };
 }
 
+// The absence signals of plan item T4 (term frequencies, literal exact-mode absence, the auto
+// hint) were added on purpose after the fixtures were captured. An output that equals its
+// fixture once they are taken out again changed only by them.
+const SIGNAL_SENTENCES = [
+  / ?(?:Query|Queries) [\d, ]+: no passage has every term\./g,
+  / ?In no source(?: in scope)? as typed: [^.\]\n]*\./g,
+  / ?Only inside longer words: [^.\]\n]*\./g,
+  / ?Rare: [^.\]\n]*\./g,
+  / ?First result lacks: [^.\]\n]*\./g,
+  / ?OCR or partial text in \d+ sources?: [^\]\n]*?\.(?=\]|$| [A-Z])/gm,
+  / ?No line(?: in scope)? contains [^\]\n]*?\.(?=\]|$| [A-Z])/gm,
+  / ?(?:All results match|Results? [\d, ]+ match(?:es)?) only by meaning and may lack the fact\./g,
+];
+const OLD_HINT = 'Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.';
+
+/** An output as it was before the T4 absence signals: their sentences removed, the old empty-result line and hint back. */
+export function withoutAbsenceSignals(text) {
+  let out = text
+    .replace(/^(?:No passage matches any query term\.|No line of the \d+ indexed sources?(?: in scope)? contains .* \(case-insensitive\)\.)$/gm, 'No matching evidence.')
+    .replace(/No query term is in any passage: try other word forms, synonyms or the documents' language(?:\.|, or --mode auto\.)/g, OLD_HINT)
+    .replace(/Lexical search ANDs the terms of a query: use fewer or rarer terms, or one --query per phrasing(?:\.|, or --mode auto\.)/g, OLD_HINT);
+  for (const sentence of SIGNAL_SENTENCES) out = out.replace(sentence, '');
+  return out.replace(/\n\[\]$/gm, '');
+}
+
+/** A case result as a fixture stores it: a fresh capture needs no comparison hash. */
+const fixtureCase = ({ sha256BeforeSignals, ...rest }) => rest;
+
 /** Lists the differences between a captured and a current case result. */
 export function differences(expected, actual) {
   const problems = [];
@@ -245,7 +277,7 @@ export function differences(expected, actual) {
     const first = at >= 0 ? at : Math.min(expected.refs.length, actual.refs.length);
     problems.push(`refs differ from #${first + 1}: ${JSON.stringify(expected.refs.slice(first, first + 3))} -> ${JSON.stringify(actual.refs.slice(first, first + 3))}`);
   }
-  if (expected.sha256 !== actual.sha256) {
+  if (expected.sha256 !== actual.sha256 && expected.sha256 !== actual.sha256BeforeSignals) {
     problems.push(`output differs (${expected.bytes} -> ${actual.bytes} bytes)${expected.stdout !== undefined && actual.stdout !== undefined ? `:\n${lineDiff(expected.stdout, actual.stdout)}` : ''}`);
   }
   return problems;
@@ -310,7 +342,7 @@ async function main() {
       const fixture = path.join(fixtureDir, `${corpus}.json`);
       if (values.capture) {
         await fs.mkdir(fixtureDir, { recursive: true });
-        await fs.writeFile(fixture, `${JSON.stringify({ corpus, build: built, cases: results }, null, 1)}\n`);
+        await fs.writeFile(fixture, `${JSON.stringify({ corpus, build: built, cases: results.map(fixtureCase) }, null, 1)}\n`);
         console.log(`${corpus}: captured ${results.length} cases in ${seconds} s (build ${buildSeconds} s)`);
         continue;
       }
@@ -405,7 +437,7 @@ async function captureSmall() {
     await smallCorpus(root);
     const results = await runSmall(root);
     await fs.mkdir(fixtureDir, { recursive: true });
-    await fs.writeFile(path.join(fixtureDir, 'small.json'), `${JSON.stringify({ corpus: 'small', cases: results }, null, 1)}\n`);
+    await fs.writeFile(path.join(fixtureDir, 'small.json'), `${JSON.stringify({ corpus: 'small', cases: results.map(fixtureCase) }, null, 1)}\n`);
     console.log(`small: captured ${results.length} cases`);
   } finally { await fs.rm(root, { recursive: true, force: true, maxRetries: 5 }); }
 }

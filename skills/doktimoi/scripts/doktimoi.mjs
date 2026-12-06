@@ -246,7 +246,8 @@ function citedExcerpt(item, text) {
 }
 
 export function render(payload) {
-  if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (payload.note ? `\n[${payload.note}]` : '');
+  const note = noteOf(payload);
+  if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
   if (payload.exact) return renderMatches(payload);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
   const warned = new Set();
@@ -255,9 +256,12 @@ export function render(payload) {
     return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
-  if (payload.note) text += `\n[${payload.note}]`;
+  if (note) text += `\n[${note}]`;
   return text;
 }
+
+/** The note line of a payload: its general notes, then its absence signals (kept apart so batch prints a repeated general note once). */
+const noteOf = payload => [payload.note, payload.signal].filter(Boolean).join(' ');
 
 /**
  * Renders an exact listing like `rg -n`: each file once, then its matching lines.
@@ -266,7 +270,8 @@ export function render(payload) {
 function renderMatches(payload) {
   const text = payload.results.map(file => `${file.source}\n${file.lines.map(matchLine).join('\n')}`).join('\n');
   const more = payload.more ? `\n[${payload.more} more matching ${payload.more === 1 ? 'line' : 'lines'} not shown; narrow with --path, --exclude or a longer phrase.]` : '';
-  return `${text}${more}${payload.note ? `\n[${payload.note}]` : ''}`;
+  const note = noteOf(payload);
+  return `${text}${more}${note ? `\n[${note}]` : ''}`;
 }
 
 /** One line of an exact listing: its source line number or chunk location, then its text. */
@@ -925,21 +930,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length);
-      let signal = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, !matched && found[0]?.id, stale) : undefined;
-      if (signal && matched) signal = `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ${signal}`;
+      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale) : () => undefined;
+      const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
+      // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
+      const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
       return { found, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
     }
 
     /**
      * Reports query terms by the sources holding them: those in no source (checked by a literal,
      * case-insensitive scan of every indexed text, as grep would), those only inside longer words,
-     * rare ones, and the terms the first result lacks. The tokenizer stems English and matches
-     * word starts, so a term in no source as typed may still occur inflected; messages say "as
-     * typed". Absence is not claimed while the index is being updated. Undefined when nothing
-     * is worth reporting.
+     * rare ones, and the terms the first shown result lacks. The tokenizer stems English and
+     * matches word starts, so a term in no source as typed may still occur inflected; messages
+     * say "as typed". Absence is not claimed while the index is being updated. Returns a function
+     * of the chunk IDs of the first shown result that gives the message, undefined when nothing is
+     * worth reporting.
      */
-    function termSignal(terms, wanted, first, stale) {
-      if (!terms.length) return undefined;
+    function termSignal(terms, wanted, stale) {
+      if (!terms.length) return () => undefined;
       const stats = terms.map(term => {
         const sources = new Set();
         for (const id of index.termChunks(term)) {
@@ -971,20 +979,19 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Short terms sit inside many unrelated words, so only longer ones are worth naming.
       const inside = stats.filter(stat => stat.inside && stat.term.length >= 4);
       const rare = stats.filter(stat => !stat.inside && stat.sources > 0 && stat.sources <= RARE_SOURCES);
-      let lacks = [];
-      const body = first && index.body(first);
-      if (body) {
-        const text = literalText(body);
-        lacks = stats.filter(stat => stat.sources > 0 && !text.includes(stat.term) && !index.chunkHasTerm(first, stat.term)).map(stat => stat.term);
-      }
       const parts = [];
       const scoped = wanted && Object.keys(manifest.files).some(source => !wanted(source)) ? ' in scope' : '';
       if (absent.length) parts.push(`In no source${scoped} as typed: ${absent.join(', ')}.`);
       if (inside.length) parts.push(`Only inside longer words: ${inside.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
       if (rare.length) parts.push(`Rare: ${rare.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
-      if (lacks.length) parts.push(`First result lacks: ${lacks.join(', ')}.`);
-      if (absent.length) { const caveat = partialTextNote(wanted); if (caveat) parts.push(caveat); }
-      return parts.join(' ') || undefined;
+      const caveat = absent.length && partialTextNote(wanted);
+      return (ids = []) => {
+        // A merged result spans several chunks: a term lacks only when none of them holds it.
+        const texts = ids.map(id => index.body(id)).filter(Boolean).map(literalText);
+        const lacks = texts.length ? stats.filter(stat => stat.sources > 0
+          && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term))).map(stat => stat.term) : [];
+        return [...parts, lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
+      };
     }
 
     /**
@@ -1028,7 +1035,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const relatedNote = related?.length && (related.length === payload.results.length ? 'All results match only by meaning and may lack the fact.'
         : `${related.length === 1 ? 'Result' : 'Results'} ${related.join(', ')} ${related.length === 1 ? 'matches' : 'match'} only by meaning and may lack the fact.`);
       if (termless && !payload.results.length) payload.empty = 'No passage matches any query term.';
-      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, signal, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      const signalText = signal(payload.results.length ? idsOf(payload.results[0]) : []);
+      if (signalText) payload.signal = signalText;
       return payload;
     }
 
@@ -1245,11 +1254,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       let empty;
       if (!results.length && !more && absent.length === phrases.length) {
         const count = Object.entries(manifest.files).filter(([source, file]) => file.outcome === 'indexed' && (!wanted || wanted(source))).length;
-        empty = `No line of the ${count} indexed ${count === 1 ? 'source' : 'sources'}${scoped} contains ${absent.join(' or ')} (case-insensitive).`;
+        empty = !count ? `No indexed source${scoped}.` : `No line of the ${count} indexed ${count === 1 ? 'source' : 'sources'}${scoped} contains ${absent.join(' or ')} (case-insensitive).`;
       } else if (!results.length && !more && spanning.length) empty = 'No single line holds the phrase.';
-      const signals = [spanning.length && `${spanning.join('; ')}.`, !empty && absent.length && `No line${scoped} contains ${absent.join(' or ')}.`, absent.length && partialTextNote(wanted)];
-      const note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, ...signals, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
-      return { exact: true, results, more, note, ...(empty && { empty }) };
+      const signal = [spanning.length && `${spanning.join('; ')}.`, !empty && absent.length && `No line${scoped} contains ${absent.join(' or ')}.`, absent.length && partialTextNote(wanted)].filter(Boolean).join(' ');
+      const note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      return { exact: true, results, more, note, ...(signal && { signal }), ...(empty && { empty }) };
     }
 
     /**
