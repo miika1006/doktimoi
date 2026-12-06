@@ -330,7 +330,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 30, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 31, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -920,7 +920,6 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Fusing normalized hits into queries that do match was measured and not kept: on Finnish
       // law it traded one covered question for another at more tokens.
       const typed = lists.some(list => list.length);
-      const lexLens = lists.map(l => l.length);
       const keyed = new Set();
       if (inflected) for (const [i, query] of queries.entries()) {
         if (!lists[i].length) keyed.add(lists[i] = await ranked(count => index.normalized(query, count)));
@@ -977,16 +976,27 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const previous = fused.get(row.id);
         fused.set(row.id, { row, rank: (previous?.rank ?? 0) + 1 / (60 + rank + 1) });
       });
-      // Key matches are an expansion: beside any as-typed match they only confirm (a passage two
-      // lists found) or fill a list of their own, so an inflected hit no other list found does not
-      // take a slot from the as-typed evidence.
-      const typedHits = lists.some(list => list.length && !keyed.has(list));
+      // Key matches are an expansion of the as-typed search. Beside a phrasing that matches every
+      // term as typed, an inflected hit no other list found takes no slot from it; one that
+      // another list also found is confirmed and ranks higher. In the partial-term fallback the
+      // as-typed hits may hold only common words (on, mikä), so an unconfirmed inflected hit stays
+      // when the query terms it holds weigh at least as much as the best as-typed hit's.
       const votes = new Map();
       for (const list of lists) for (const row of list) votes.set(row.id, (votes.get(row.id) ?? 0) + 1);
       const keyOnly = new Set();
-      if (typedHits) for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1) keyOnly.add(row.id);
+      if (lists.some(list => list.length && !keyed.has(list))) {
+        let weak = () => true;
+        if (!typed) {
+          const words = signalTerms(queries);
+          const idf = new Map(words.map(term => [term, Math.log((metadata.size + 1) / (index.termChunks(term).length + 1))]));
+          const weight = id => words.reduce((sum, term) => sum + (index.chunkHasTerm(id, term) ? idf.get(term) : 0), 0);
+          let best = 0;
+          for (const list of lists) if (!keyed.has(list)) for (const row of list) best = Math.max(best, weight(row.id));
+          weak = id => weight(id) < best;
+        }
+        for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1 && weak(row.id)) keyOnly.add(row.id);
+      }
       const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
-      if (process.env.DK_DEBUG) process.stderr.write('DKDEBUG ' + JSON.stringify({ queries, lexLens, typed, partialToo, matched, lists: lists.map(l => l.map(r => r.id)), found: found.map(r => r.id) }) + '\n');
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length);
