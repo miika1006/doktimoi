@@ -493,3 +493,18 @@ test('plugin arms refuse Codex before creating the output folder', async t => {
   }
   assert.deepEqual(await fs.readdir(root), []);
 });
+
+test('every SKILL.md ablation unit removes exactly one block and keeps the rest', async () => {
+  const { UNITS, ablate } = await import('../benchmarks/skill-ablation.mjs');
+  const skill = await (await import('node:fs/promises')).readFile(new URL('../skills/doktimoi/SKILL.md', import.meta.url), 'utf8');
+  for (const { name, start } of UNITS) {
+    const variant = ablate(skill, name);
+    assert.ok(!variant.includes(start) && variant.length < skill.length, name);
+    assert.match(variant, /^---\nname: doktimoi\n/, name);
+    assert.ok(variant.includes('## Reading and correctness') || name === 'absence', name);
+    assert.doesNotMatch(variant, /\n\n\n/, name);
+  }
+  assert.ok(ablate(skill, 'absence').includes('## Reading and correctness') && !ablate(skill, 'absence').includes('In no source as typed'));
+  assert.equal(ablate(skill.replace(/\n/g, '\r\n'), 'scope'), ablate(skill, 'scope').replace(/\n/g, '\r\n'));
+  assert.throws(() => ablate(skill, 'nope'), /Unknown unit/);
+});

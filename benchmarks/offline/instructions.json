@@ -1,0 +1,86 @@
+{
+  "tokenizer": "o200k_base (tiktoken), an approximation of Claude tokens",
+  "fixed": {
+    "description": {
+      "chars": 299,
+      "tokens": 70
+    },
+    "skillBody": {
+      "chars": 5597,
+      "tokens": 1306
+    },
+    "claude.sessionStartIndexed": {
+      "chars": 690,
+      "tokens": 175
+    },
+    "claude.subagentStartIndexed": {
+      "chars": 690,
+      "tokens": 175
+    },
+    "claude.sessionStartAbove": {
+      "chars": 648,
+      "tokens": 169
+    },
+    "claude.promptReminder": {
+      "chars": 91,
+      "tokens": 23
+    },
+    "claude.grepReminder": {
+      "chars": 557,
+      "tokens": 125
+    },
+    "codex.sessionStartIndexed": {
+      "chars": 653,
+      "tokens": 163
+    },
+    "codex.subagentStartIndexed": {
+      "chars": 653,
+      "tokens": 163
+    },
+    "codex.sessionStartAbove": {
+      "chars": 611,
+      "tokens": 157
+    },
+    "codex.promptReminder": {
+      "chars": 91,
+      "tokens": 23
+    },
+    "codex.grepReminder": {
+      "chars": 649,
+      "tokens": 159
+    }
+  },
+  "onDemand": {
+    "help": {
+      "chars": 4705,
+      "tokens": 1018
+    },
+    "files.kubernetes": {
+      "chars": 29498,
+      "tokens": 7041
+    },
+    "files.open-records": {
+      "chars": 1523,
+      "tokens": 421
+    }
+  },
+  "texts": {
+    "description": "Searches a folder's indexed documents (Markdown, Office, PDF, images; a .doktimoi index) and returns cited passages within a token budget. Use it before Grep, Glob or file reads whenever the answer may be in those docs - specs, policies, manuals, notes, spreadsheets - even if doktimoi is not named.",
+    "hooks": {
+      "claude": {
+        "sessionStartIndexed": "/home/user/project/docs is indexed by doktimoi. For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi: doktimoi search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\" (if doktimoi is not found: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\"). Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question. For a record question (largest, latest, lookup or join by identifier), run files \"/home/user/project/docs\" first instead of search.",
+        "subagentStartIndexed": "/home/user/project/docs is indexed by doktimoi. For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi: doktimoi search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\" (if doktimoi is not found: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\"). Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question. For a record question (largest, latest, lookup or join by identifier), run files \"/home/user/project/docs\" first instead of search.",
+        "sessionStartAbove": "Doktimoi indexes /home/user/project/docs. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Load the skill and run the first search in the same turn: doktimoi search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\" (if doktimoi is not found: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\"). Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.",
+        "promptReminder": "Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.",
+        "grepReminder": "/home/user/project/docs is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of Grep: doktimoi search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\" for cited passages, --mode exact for literal phrases; read only unresolved references, several per call. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi."
+      },
+      "codex": {
+        "sessionStartIndexed": "/home/user/project/docs is indexed by doktimoi. For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\" search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question. For a record question (largest, latest, lookup or join by identifier), run files \"/home/user/project/docs\" first instead of search.",
+        "subagentStartIndexed": "/home/user/project/docs is indexed by doktimoi. For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\" search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question. For a record question (largest, latest, lookup or join by identifier), run files \"/home/user/project/docs\" first instead of search.",
+        "sessionStartAbove": "Doktimoi indexes /home/user/project/docs. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Load the skill and run the first search in the same turn: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\" search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.",
+        "promptReminder": "Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.",
+        "grepReminder": "/home/user/project/docs is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of Grep: node \"/home/user/.claude/plugins/cache/doktimoi/doktimoi/0.0.0/skills/doktimoi/scripts/doktimoi.mjs\" search \"/home/user/project/docs\" --query \"terms\" --next --query \"more terms\" for cited passages, --mode exact for literal phrases; read only unresolved references, several per call. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi."
+      }
+    }
+  }
+}
