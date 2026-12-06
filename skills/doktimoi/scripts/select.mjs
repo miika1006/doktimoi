@@ -23,14 +23,14 @@ const SHORT_TOKENS = 200;
 const FOLLOW_TOKENS = 250;
 // Plan settings, tuned on the dev corpora only (kubernetes, finnish-dispatch, node-api, fi-law,
 // open-records): the top chunk is shown whole up to this share of the budget, ...
-const FIRST_WHOLE = 0.4;
+const FIRST_WHOLE = Number(process.env.DOKTIMOI_FW ?? 0.4);
 // ... chunks below the first KEEP need a best unit of at least WEAK times the best chunk's, ...
 const KEEP = 2, WEAK = 0.45;
 // ... the first MORE_TOP chunks add their other units scoring at least MORE times their best, ...
 const MORE_TOP = 3, MORE = 0.5;
 // ... the first ADJACENT chunks add the unit after their best one, and the first WHOLE_TOP are
 // filled up to whole when the budget allows.
-const ADJACENT = 3, WHOLE_TOP = 2;
+const ADJACENT = 3, WHOLE_TOP = Number(process.env.DOKTIMOI_WT ?? 2);
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
 const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -132,9 +132,13 @@ export function units(text, tokens) {
 
   function splitLines(unit) {
     const parts = [];
-    for (let line = unit.start; line <= unit.end; line++) {
-      if (BLANK.test(lines[line])) continue;
-      parts.push({ start: line, end: line, kind: unit.kind === 'code' ? 'code-line' : 'line', ctx: unit.ctx, tokens: cost(line, line) });
+    const kept = range(unit.start, unit.end).filter(line => !BLANK.test(lines[line]));
+    // A split paragraph (PDF text, wrapped prose, a table without markers) breaks sentences and
+    // rows across lines; each line brings its neighbours so a match is not cut mid-sentence.
+    const prose = unit.kind !== 'code';
+    for (const [k, line] of kept.entries()) {
+      const near = prose ? [kept[k - 1], kept[k + 1]].filter(value => value !== undefined) : [];
+      parts.push({ start: line, end: line, kind: prose ? 'line' : 'code-line', ctx: [...unit.ctx, ...near], tokens: cost(line, line) });
     }
     return parts;
   }
@@ -170,7 +174,7 @@ export function analyse(chunks, queries, tokens) {
       if (unit.kind === 'code' && unit.end - unit.start >= 2) {
         const body = lines.slice(unit.start + 1, unit.end).join('\n');
         const earlier = list.slice(0, k).find(other => other.kind === 'code' && similarity(lines.slice(other.start + 1, other.end).join('\n'), body) >= 0.8);
-        if (earlier) unit.repeats = earlier;
+        if (earlier && !process.env.DOKTIMOI_NOCODE) unit.repeats = earlier;
       }
     }
     return { chunk, lines, units: list, tokens: tokens(chunk.text) };
@@ -260,6 +264,7 @@ export function plan(analysed, budget = 1600) {
   // before the other chunks' best units.
   const first = [...cores][0];
   if (first !== undefined && analysed[first].tokens <= FIRST_WHOLE * budget) steps.splice(1, 0, whole(analysed[first], first));
+  if (process.env.DOKTIMOI_WEARLY) for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
   for (const index of [...cores].slice(0, MORE_TOP)) {
     const entry = analysed[index];
     if (entry.tokens <= SHORT_TOKENS) continue;
@@ -275,6 +280,13 @@ export function plan(analysed, budget = 1600) {
     if (best.score > 0 && next && !silent(next)) steps.push({ chunk: index, lines: linesOf(next) });
   }
   for (const index of [...cores].slice(0, WHOLE_TOP)) steps.push(whole(analysed[index], index));
+  // Budget left over goes to every other matching unit of the chosen chunks, best chunks first.
+  for (const index of cores) {
+    const entry = analysed[index];
+    for (const unit of entry.units.filter(unit => unit.score > 0).sort((a, b) => b.score - a.score)) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
+  }
+  // Then the other chosen chunks whole, as search showed whole chunks before this plan.
+  if (!process.env.DOKTIMOI_NOREST) for (const index of [...cores].slice(WHOLE_TOP)) steps.push(whole(analysed[index], index));
   return steps;
 }
 
@@ -372,6 +384,7 @@ export function cleanRun(entry, from, to, lineName) {
  * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
  */
 export function cleanText(text) {
+  if (process.env.DOKTIMOI_NOLINK) return text.replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]+/g, ''));
   return text
     .replace(/<!--[\s\S]*?-->/g, match => match.replace(/[^\n]/g, '').length ? match.replace(/[^\n]+/g, '') : '')
     .replace(/^[ \t]*\[[^\]\n]+\]:[ \t]+\S+(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gm, '')
