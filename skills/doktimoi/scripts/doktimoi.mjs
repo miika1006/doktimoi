@@ -10,6 +10,7 @@ import { parseBatch } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { queryTokens } from './terms.mjs';
+import { applyChunking, chooseChunking } from './chunking.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -332,7 +333,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 31, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 32, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -450,6 +451,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
     const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
 
+    // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
+    // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
+    const chunkBody = chunk => `# ${chunk.heading || '-'}\n\n${chunk.text}`;
+    const chunkId = (source, chunk, body) => hash(`${source}\0${chunk.location}\0${body}`).slice(0, 32);
+
     async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
@@ -458,7 +464,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const storedRecords = index.recordHashes();
       const newRecords = new Map();
       const active = index.activeNames();
-      const writes = [];
+      const writes = [], converted = [];
       let changed = 0, touched = 0, hashedBytes = 0;
       const extraction = createExtraction(visualDir, ocrCache);
       try {
@@ -502,17 +508,32 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const detected = result.chunks.map(chunk => detect(chunk.text).lang);
         const languages = {};
         result.chunks.forEach((chunk, i) => { if (detected[i] !== 'unknown') languages[detected[i]] = (languages[detected[i]] ?? 0) + chunk.text.length; });
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
-          // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
-          // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
-          const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
-          const id = hash(`${source}\0${chunk.location}\0${body}`).slice(0, 32);
-          writes.push({ id, body, lang: detected[at], languages });
-          return { id, location: chunk.location, heading: chunk.heading, visual: chunk.visual };
-        }) };
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: [] };
+        converted.push({ source, chunks: result.chunks, detected, languages });
         changed++;
       }
       } finally { await extraction.close(); }
+      // When every source was converted in this update, known-item tests choose the chunking
+      // preset (chunking.mjs); otherwise the folder keeps the one its index was built with.
+      let chunking = manifest.converter === converterVersion && manifest.chunking || 'sections', tuning;
+      if (converted.length && converted.length === listing.files.length) {
+        const started = performance.now();
+        tuning = chooseChunking(converted, chunkBody, chunkId);
+        chunking = tuning.preset;
+        tuning.ms = since(started);
+      }
+      next.chunking = chunking;
+      for (const { source, chunks, detected, languages } of converted) {
+        const shaped = applyChunking(chunking, chunks);
+        // Joined chunks are detected again; unjoined ones keep their language.
+        const langs = shaped === chunks ? detected : shaped.map(chunk => detect(chunk.text).lang);
+        next.files[source].chunks = shaped.map((chunk, at) => {
+          const body = chunkBody(chunk);
+          const id = chunkId(source, chunk, body);
+          writes.push({ id, body, lang: langs[at], languages });
+          return { id, location: chunk.location, heading: chunk.heading, visual: chunk.visual };
+        });
+      }
       assignKeyLanguages(writes, next.files);
       const removed = Object.keys(manifest.files).filter(source => !next.files[source]).length;
       const wanted = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.id)));
@@ -527,7 +548,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         assertLock();
         // Chunks, records and manifest change in one transaction: an interrupted update leaves the previous index whole.
         revision = index.update({ writes: ordered, obsolete, expected: wanted.size, manifest: JSON.stringify(next), records: { put: newRecords, remove: staleRecords } });
-        indexMode = { index: full ? 'full' : 'incremental' };
+        indexMode = { index: full ? 'full' : 'incremental', ...(tuning && { chunking: tuning }) };
         const visuals = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.visual).filter(Boolean)));
         for (const name of await ifMissing(fs.readdir(visualDir), [])) {
           if (/^[a-f0-9]{64}\.png$/.test(name) && !visuals.has(`.doktimoi/visuals/${name}`)) { assertLock(); await fs.unlink(path.join(visualDir, name)); }

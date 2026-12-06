@@ -592,6 +592,57 @@ class Index {
   close() { if (this.db.isOpen) this.db.close(); }
 }
 
+// At most this many chunks give known-item probes (one heading and one body probe each), so a
+// self-tuning build stays cheap.
+const PROBE_CHUNKS = 100;
+
+/**
+ * Scores a chunk set by known-item tests, for choosing a folder's chunking preset: the chunks
+ * (name -> indexed body, `# heading path` first) go into a temporary full-text table like the
+ * index's, and from up to PROBE_CHUNKS of them, evenly spaced in name (hash) order, the last
+ * heading is a query that must find its chunk, and so are the two rarest of its eight longest
+ * body words outside that heading (each in two chunks or more). Returns the mean reciprocal rank
+ * of the probes' chunks among the first ten lexical hits. Deterministic for the same chunks.
+ * @param {Map<string, string>} bodies
+ * @returns {{ probes: number, mrr: number }}
+ */
+export function knownItemScore(bodies) {
+  const { DatabaseSync } = sqliteModule();
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec("CREATE VIRTUAL TABLE f USING fts5(filepath, title, body, tokenize='porter unicode61', content='', contentless_delete=1)");
+    const names = [...bodies.keys()].sort();
+    const insert = db.prepare('INSERT INTO f (rowid, filepath, title, body) VALUES (?, ?, ?, ?)');
+    db.exec('BEGIN');
+    names.forEach((name, at) => insert.run(at + 1, normalizeCjkForFTS(`docs/${name}.md`), normalizeCjkForFTS(extractTitle(bodies.get(name), `${name}.md`)), normalizeCjkForFTS(bodies.get(name))));
+    db.exec('COMMIT');
+    const count = db.prepare('SELECT COUNT(*) AS n FROM f WHERE f MATCH ?');
+    // Equal scores go to the smaller name, as lexical() orders them; rowids follow name order.
+    const top = db.prepare('SELECT rowid AS at FROM f WHERE f MATCH ? ORDER BY bm25(f, 1.5, 4.0, 1.0), rowid LIMIT 10');
+    const step = Math.max(1, Math.ceil(names.length / PROBE_CHUNKS));
+    let probes = 0, sum = 0;
+    const probe = (match, at) => {
+      if (!match) return;
+      probes++;
+      const rank = top.all(match).findIndex(row => row.at === at + 1);
+      if (rank >= 0) sum += 1 / (rank + 1);
+    };
+    for (let at = 0; at < names.length; at += step) {
+      const body = bodies.get(names[at]);
+      const newline = body.indexOf('\n');
+      const leaf = extractTitle(body, '-').split(' > ').at(-1);
+      const asked = [...new Set((leaf.toLowerCase().match(WORD) ?? []).filter(word => word.length > 1))].slice(0, 6);
+      if (leaf !== '-' && asked.length) probe(buildFTS5Query(asked.join(' ')), at);
+      const words = [...new Set(body.slice(newline < 0 ? body.length : newline).toLowerCase().match(/[\p{L}][\p{L}\p{N}]{4,}/gu) ?? [])]
+        .filter(word => !asked.includes(word)).sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).slice(0, 8);
+      const rare = words.map(word => ({ word, df: count.get(termMatch(word)).n })).filter(item => item.df >= 2)
+        .sort((a, b) => a.df - b.df || (a.word < b.word ? -1 : 1)).slice(0, 2);
+      if (rare.length === 2) probe(buildFTS5Query(rare.map(item => item.word).join(' ')), at);
+    }
+    return { probes, mrr: probes ? Math.round(sum / probes * 1e4) / 1e4 : 0 };
+  } finally { db.close(); }
+}
+
 const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu;
 // A run of characters FTS5's unicode61 tokenizer splits on; ' and _ stay so that both sides split them alike.
