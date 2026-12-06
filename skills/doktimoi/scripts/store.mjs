@@ -412,6 +412,12 @@ class Index {
     return !!key && !!this.sql('SELECT 1 FROM chunks_norm WHERE chunks_norm MATCH ? AND rowid = (SELECT id FROM chunks WHERE name = ?)').get(`"${key(words[0])}"*`, name);
   }
 
+  /** The stem.mjs language of an active chunk's normalized keys, or undefined. */
+  keyLanguage(name) {
+    if (!this.#normalized) return undefined;
+    return this.sql('SELECT n.lang AS lang FROM chunk_norm n JOIN chunks c ON c.id = n.id WHERE c.name = ? AND c.active = 1').get(name)?.lang || undefined;
+  }
+
   /**
    * Writes the normalized keys of a chunk in `lang` unless they are current, or removes them
    * (no `content`, or no key language). Runs inside update's transaction.
