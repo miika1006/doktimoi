@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fresh Codex or Claude Code processes on identical corpus copies; retain usage events and answers for review.
 import fs from 'node:fs/promises';
-import { openSync, closeSync, writeSync, realpathSync, createReadStream, readdirSync, statSync } from 'node:fs';
+import { openSync, closeSync, writeSync, realpathSync, createReadStream, readdirSync, statSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -388,7 +388,8 @@ export function autoOutcome(output) {
  * active chunks lack vectors and which embedding models stored the vectors.
  */
 export function semanticIndexState(docs) {
-  const index = openIndex(path.join(docs, '.doktimoi', 'index.sqlite'), { readOnly: true });
+  const file = path.join(docs, '.doktimoi', 'index.sqlite');
+  const index = existsSync(file) ? openIndex(file, { readOnly: true }) : null;
   if (!index || index.manifest() === undefined) { index?.close(); return { semantic: false, unembedded: null, models: [] }; }
   try {
     return { semantic: index.semantic(), unembedded: index.unembedded(),
