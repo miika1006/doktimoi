@@ -19,7 +19,7 @@ EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma 
 Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
 CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
 full-text index through Node's built-in `node:sqlite`, and optional semantic search.
-Rankings follow [QMD](https://github.com/tobi/qmd), which earlier versions were built on.
+Since 0.16.0 the index is Doktimoi's own; earlier versions were built on [QMD](https://github.com/tobi/qmd).
 Doktimoi retrieves; your assistant writes the answer.
 
 ## What Doktimoi adds
@@ -59,6 +59,52 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 In the review below this meant 6 model rounds instead of 23. The saving depends on the
 task: on a Finnish archive question whose answer sits in a few small files, Codex used more tokens
 with Doktimoi than with batched file tools.
+
+## What changed in 0.16.0
+
+**QMD is dropped.** Doktimoi now keeps its index in one SQLite database through Node's
+built-in `node:sqlite`, instead of building on [QMD](https://github.com/tobi/qmd). Why:
+
+- **Install size.** QMD made the local embedding runtime (`node-llama-cpp`, 735 MB) a
+  required dependency, so every install was about 1.1 GB even when semantic search was
+  never used. The core install is now about 170 MB. Semantic search has its own package,
+  installed only when you agree to it, together with the model.
+- **No native modules for keyword search.** QMD needs `better-sqlite3`, whose prebuilt
+  binary must match the operating system and Node version. Failed installs cost tokens too,
+  in sessions spent debugging setup. `node:sqlite` ships with Node.
+- **Doktimoi had outgrown it.** It already did its own ranking, fallback search and result
+  fusion, and wrote to QMD's tables through internal functions, which broke easily. It
+  used none of QMD's tree-sitter grammars or MCP server.
+
+The new store first reproduced QMD's schema and ranking, checked against recorded outputs,
+and was changed only after that. An index from an earlier version is rebuilt from the
+sources on the next search.
+
+**Other changes**, aimed at fewer model rounds and smaller tool output:
+
+- **No text copies on disk.** The index stores document text compressed inside the
+  database, so Grep and file listings no longer find duplicates of your documents in
+  `.doktimoi/`.
+- **Search in the first round.** The session-start hint and the skill show the search
+  command itself, so the agent searches in the same turn it loads the skill.
+- **Query-focused passages.** One selection step serves `search`, `batch` and v1: the best
+  chunks are shown whole first, then other matching parts, within the same token budget.
+- **"Not documented" signals.** Search says when no indexed source contains a term, and the
+  skill tells the agent to stop searching for that point and say so.
+- **Inflected languages.** Doktimoi's own stemming for Finnish, Estonian, Swedish, German,
+  French and Spanish finds inflected forms. English results are unchanged.
+- **A shorter skill.** One taught multi-question syntax (`--query … --next`), and
+  SKILL.md down from 1,626 to about 1,240 tokens.
+- **Better `files` output.** Record field labels come from tables only, and each source
+  shows its language.
+- **Leaner output**, also from PDF and Office files (3–4.5% fewer tokens at the same
+  coverage); HTML comments are left out of passages.
+
+The measured effect is mixed: on macOS, 0.16.0 used 45–56% fewer tokens than file tools on
+three tasks but saved only 3% on the records question, and met one screened condition fewer
+than the controls on the Kubernetes review (see below). Against 0.15.15 as a plugin it used
+5–17% fewer tokens on three tasks and 28% more on the held-out review
+([plugin arm](benchmarks/README.md#claude-code-plugin-arm-macos)).
 
 ## Measured results
 
