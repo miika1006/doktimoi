@@ -4,14 +4,18 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
 
 export function renderRetrieval({ questions, evidence }) {
-  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value),
+  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' '));
   const warned = new Set();
+  let heading;
   for (const item of evidence) {
     lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
-    if (item.known) lines.push('[unchanged]');
+    if (item.known) { lines.push('[unchanged]'); heading = undefined; }
     else {
-      if (item.context?.length) lines.push(headingLine(item.context));
+      // Pieces of one section follow each other; their shared heading line prints once.
+      const line = item.context?.length ? headingLine(item.context) : undefined;
+      if (line && line !== heading) lines.push(line);
+      heading = line;
       lines.push(compactTables(item.text));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
@@ -102,16 +106,17 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     }
     return queue;
   });
-  const questions = rawQuestions.map((_, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
+  // Term signals (absent and rare query words) stay with their question whatever its status.
+  const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
   const result = { questions, evidence: [], metrics };
   const fits = () => {
     const text = renderRetrieval(result);
     return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;
   };
   const completed = (i, evidence) => {
-    const { status, reason, value, continuation } = rawQuestions[i];
+    const { status, reason, value, terms, continuation } = rawQuestions[i];
     return { ordinal: `Q${i + 1}`, status, evidence,
-      ...(reason && { reason }), ...(value !== undefined && { value }), ...(continuation && { continuation }) };
+      ...(reason && { reason }), ...(value !== undefined && { value }), ...(terms && { terms }), ...(continuation && { continuation }) };
   };
   const printed = new Set();
   // A passage too large for the whole budget still prints as a cut excerpt, so the question is not left without evidence.

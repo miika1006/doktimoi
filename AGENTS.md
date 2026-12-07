@@ -1,9 +1,9 @@
 # AGENTS.md
 
 Doktimoi is a Claude Code and Codex plugin: a skill plus a Node CLI that indexes a
-local documentation folder (QMD, BM25 and optional local embeddings) and returns
-source-cited passages within a token budget. Hooks auto-approve its read-only
-commands and keep indexes fresh.
+local documentation folder (SQLite FTS5 with BM25 through Node's built-in `node:sqlite`,
+optional local embeddings) and returns source-cited passages within a token budget.
+Hooks auto-approve its read-only commands and keep indexes fresh.
 
 ## Layout
 
@@ -11,8 +11,11 @@ commands and keep indexes fresh.
   token is paid in every session that uses it. Setup and rare topics go in
   `skills/doktimoi/references/`.
 - `skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
-  read, batch). `server.mjs` runs the per-folder background search server,
-  `sources.mjs` lists and chunks sources, the other scripts convert formats.
+  read, batch). `store.mjs` is the index database (chunk text, full-text search,
+  records, manifest, OCR cache, vectors), `server.mjs` runs the per-folder background
+  search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
+- `skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
+  (node-llama-cpp), installed only with the user's consent, like the model download.
 - `hooks/` – `pretooluse.mjs` (approvals, reminders, SessionStart and SubagentStart
   context), `sync.mjs` (async refresh and server warm-up), `common.mjs` (paths).
   `hooks/hooks.json` serves both hosts.

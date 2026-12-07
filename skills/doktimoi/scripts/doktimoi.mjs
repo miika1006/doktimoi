@@ -7,17 +7,22 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { parseBatch } from './requests.mjs';
+import { detect, languageShares } from './language.mjs';
+import { STEM_LANGUAGES } from './stem.mjs';
+import { queryTokens } from './terms.mjs';
 import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
-import { hasSemanticIndex, hideChildWindows, serve, serverStatus, stopServer, unembeddedChunks, viaServer } from './server.mjs';
-import { checkReachable } from './network.mjs';
-import { MISSING_CONVERTER, atomicWrite, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
+import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+import { analyse, applyPlan, cleanRun, complete, display, plan, runs } from './select.mjs';
+import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
-// QMD, tiktoken, the lock library and the converters load lazily: a CLI call answered by the
-// search server needs none of them, and importing them costs most of a second.
-let encoder, extractSnippet;
+// tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
+// by the search server needs none of them, and importing them costs most of a second.
+let encoder;
 const stamp = stat => [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
 const since = started => Math.round((performance.now() - started) * 100) / 100;
 const EXCEL_NOTE = 'Excel formula results are cached, not recalculated.';
+const SPREADSHEET = /\.(?:xls[xmb]?|xlt[xm]|ods)$/i;
 export function checkRuntime(version = process.versions.node) {
   const [major, minor, patch] = version.split('.').map(Number);
   if ((major === 22 && (minor > 22 || (minor === 22 && patch >= 2))) || (major === 24 && minor >= 15) || major >= 26) return;
@@ -50,17 +55,67 @@ function clipLines(item, [start, end]) {
 }
 
 /**
+ * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
+ * language, else its source's main one, else the folder's, when that language has a stemmer, and
+ * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
+ * language by themselves, yet their words inflect like the prose around them.
+ * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
+ * changes; converterVersion bumps rewrite every chunk.
+ */
+function assignKeyLanguages(writes, files) {
+  const main = weights => Object.entries(weights ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const folder = {};
+  for (const file of Object.values(files)) for (const [lang, weight] of Object.entries(file.languages ?? {})) folder[lang] = (folder[lang] ?? 0) + weight;
+  const fallback = main(folder);
+  for (const write of writes) {
+    const lang = write.lang !== 'unknown' ? write.lang : main(write.languages) ?? fallback;
+    write.lang = STEM_LANGUAGES.includes(lang) ? lang : '';
+    delete write.languages;
+  }
+}
+
+/**
  * Collects the terms of all queries for the OR fallback of a lexical search that found
  * nothing; one-letter terms and duplicates are dropped, at most eight terms are kept.
  * @example fallbackTerms(['ABC XYZ analyysi 5–7 vk']) // ['ABC', 'XYZ', 'analyysi', 'vk']
+ * @example fallbackTerms(['sinetti 152511-080']) // ['sinetti', '152511-080']
  */
 function fallbackTerms(queries) {
   // Relaxing a negative query to OR would return evidence the caller explicitly excluded.
   if (queries.some(query => /(?:^|\s)-\S/.test(query))) return [];
-  const terms = queries.flatMap(query => query.match(/(?<![\p{L}\p{N}_])(?<!(?:^|\s)-)[\p{L}\p{N}_]+/gu) ?? []).filter(term => term.length > 1);
+  const terms = queries.flatMap(queryTokens).filter(term => term.length > 1);
   const unique = [...new Map(terms.map(term => [term.toLowerCase(), term])).values()];
   return unique.length > 1 ? unique.slice(0, 8) : [];
 }
+
+/**
+ * The words of queries that absence signals report on: those not excluded with `-`, longer than
+ * one character, lowercased and unique, in query order.
+ * @example signalTerms(['Koiravero summa', 'koiran -vero']) // ['koiravero', 'summa', 'koiran']
+ */
+function signalTerms(queries) {
+  const terms = queries.flatMap(query => queryTokens(query.normalize('NFC')));
+  return [...new Set(terms.filter(term => term.length > 1).map(term => term.toLowerCase()))].slice(0, MAX_SIGNAL_TERMS);
+}
+
+/**
+ * Indexed text in the form literal scans compare: NFC, lowercase, and once more without the
+ * Markdown escapes that conversion adds, so `max_size` is found in `max\_size`.
+ */
+function literalText(body) {
+  const lower = body.normalize('NFC').toLowerCase();
+  return lower.includes('\\') ? `${lower}\n${lower.replace(MARKDOWN_ESCAPE, '$1')}` : lower;
+}
+
+/** Tells whether `needle` occurs in `text` at the start of a word, not only inside longer words. */
+function atWordStart(text, needle) {
+  for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+    if (!at || !/[\p{L}\p{N}_]/u.test(text[at - 1])) return true;
+  }
+  return false;
+}
+
+const sourcesCount = count => `${count} source${count === 1 ? '' : 's'}`;
 
 /**
  * Resolves an absolute path through its nearest existing ancestor, so a Windows 8.3 short name
@@ -104,14 +159,21 @@ async function retryOnSourceChange(run) {
 const MAX_OUTPUT_BYTES = 20000;
 const MAX_BUDGET = 6000;
 const BUDGET_CAPPED = `--budget capped at ${MAX_BUDGET} tokens per call.`;
-const NO_MATCH_HINT = 'Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.';
+/** The hint after a lexical search without results; auto, not hybrid, is the recommended semantic mode. */
+const noMatchHint = (semantic, termless) => (termless ? "No query term is in any passage: try other word forms, synonyms or the documents' language"
+  : 'Lexical search ANDs the terms of a query: use fewer or rarer terms, or one --query per phrasing') + (semantic ? ', or --mode auto.' : '.');
+// Warnings saying that a source's indexed text may lack words of the original, so absence claims name it.
+const PARTIAL_TEXT = /OCR|not (?:fully )?(?:indexed|represented|fetched|extracted)|Unextracted|only up to|deleted text/i;
+// A term in at most this many sources is reported as rare beside a weak match.
+const RARE_SOURCES = 2;
+const MAX_SIGNAL_TERMS = 12;
 const AUTO_FALLBACK = 'No passage has every term of a query; these match some terms or the meaning of the first query.';
 const OR_FALLBACK = 'No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.';
 const SOURCE_CHANGED = 'DOKTIMOI_SOURCE_CHANGED';
 const SOURCE_CHANGE_ATTEMPTS = 6;
 const SAFETY_SYNC_MS = 60000;
-const CHUNK_WRITE_CONCURRENCY = 32;
-const QUERY_CACHE_SIZE = 200;
+// SQLite, I/O and permission errors are the index's own failures, never a semantic fallback note.
+const STORAGE_ERROR = /^(?:ERR_SQLITE_|SQLITE_|EIO|EACCES|EPERM)/;
 const BRIEF_CHARS = 120;
 const MATCH_CHARS = 200;
 const MAX_REFS = 20;
@@ -136,7 +198,7 @@ const updatingNote = skipped => `${UPDATING_NOTE}${skipped ? ` ${skipped} ${skip
 
 /** Renders one read result with its notes; `extra` is a call-wide note placed before the continuation. */
 function renderRead(item, extra) {
-  return render({ results: [item], note: [/\.xlsx?$/i.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined });
+  return render({ results: [item], note: [SPREADSHEET.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined });
 }
 
 /**
@@ -169,11 +231,11 @@ export function excerpt(text, query, maxChars = 600, db, words = 48) {
       if (row?.text) return withMissingTerms(row.text, text, terms);
     } finally { db.exec('DELETE FROM temp.doktimoi_excerpt'); }
   }
-  const hit = extractSnippet(text, terms.join(' '), maxChars);
+  const hit = snippetLine(text, terms.join(' '));
   const lines = text.split('\n');
-  const window = lines.slice(Math.max(0, hit.line - 2), hit.line + 2).join('\n');
+  const window = lines.slice(Math.max(0, hit - 2), hit + 2).join('\n');
   if (window.length <= maxChars) return window;
-  const line = lines[hit.line - 1];
+  const line = lines[hit - 1];
   const lower = line.toLowerCase();
   const match = terms.map(term => lower.indexOf(term.toLowerCase())).find(index => index >= 0) ?? 0;
   const start = Math.max(0, match - Math.floor(maxChars / 3));
@@ -209,18 +271,22 @@ function citedExcerpt(item, text) {
 }
 
 export function render(payload) {
-  if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : 'No matching evidence.') + (payload.note ? `\n[${payload.note}]` : '');
+  const note = noteOf(payload);
+  if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
   if (payload.exact) return renderMatches(payload);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
   const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
-  if (payload.note) text += `\n[${payload.note}]`;
+  if (note) text += `\n[${note}]`;
   return text;
 }
+
+/** The note line of a payload: its general notes, then its absence signals (kept apart so batch prints a repeated general note once). */
+const noteOf = payload => [payload.note, payload.signal].filter(Boolean).join(' ');
 
 /**
  * Renders an exact listing like `rg -n`: each file once, then its matching lines.
@@ -229,7 +295,8 @@ export function render(payload) {
 function renderMatches(payload) {
   const text = payload.results.map(file => `${file.source}\n${file.lines.map(matchLine).join('\n')}`).join('\n');
   const more = payload.more ? `\n[${payload.more} more matching ${payload.more === 1 ? 'line' : 'lines'} not shown; narrow with --path, --exclude or a longer phrase.]` : '';
-  return `${text}${more}${payload.note ? `\n[${payload.note}]` : ''}`;
+  const note = noteOf(payload);
+  return `${text}${more}${note ? `\n[${note}]` : ''}`;
 }
 
 /** One line of an exact listing: its source line number or chunk location, then its text. */
@@ -253,28 +320,27 @@ function breadcrumb(item) {
 /**
  * Opens a folder's index. Index updates (sync, refresh, embed) take the index write lock only
  * while they write; searches and reads run without it, several at a time, after bringing the
- * index up to date and reloading manifest.json if another process changed it.
+ * index up to date and reloading the manifest if another process changed it.
  * @param {string} directory the documentation folder
- * @param {{ modelIdleMs?: number, watch?: boolean }} [options] `modelIdleMs`: how long a loaded
- *   embedding model may stay idle; `watch`: watch the folder and sync before a search or read only
- *   after a change (or every minute), instead of on every call, for a long-lived process
+ * @param {{ modelIdleMs?: number, watch?: boolean, embedder?: object }} [options] `modelIdleMs`: how
+ *   long a loaded embedding model may stay idle; `watch`: watch the folder and sync before a search
+ *   or read only after a change (or every minute), instead of on every call, for a long-lived
+ *   process; `embedder`: a stand-in for the embedding model (tests), see semantic/index.mjs
  */
-export async function openProject(directory, { modelIdleMs, watch: watchSources = false } = {}) {
+export async function openProject(directory, { modelIdleMs, watch: watchSources = false, embedder } = {}) {
   checkRuntime();
-  const [{ default: lockfile }, qmd, { convert, documentError, inventory, safePath }] = await Promise.all([
-    import('proper-lockfile'), import('@tobilu/qmd'), import('./sources.mjs')]);
-  extractSnippet = qmd.extractSnippet;
+  const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
+    import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const qmdStore = await qmdInternals();
-  const converterVersion = JSON.stringify({ version: 24, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 33, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
+  // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
   for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
     await safePath(cache, name);
   }
-  const recordDir = path.join(cache, 'records');
-  const chunkDir = path.join(cache, 'chunks');
-  const manifestFile = path.join(cache, 'manifest.json');
+  const indexFile = path.join(cache, 'index.sqlite');
+  const visualDir = path.join(cache, 'visuals');
   let held = null;
   const assertLock = () => { if (held?.lost) throw held.lost; };
 
@@ -303,7 +369,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       throw new Error(LOCK_BUSY, { cause: error });
     }
     try {
-      for (const dir of [cache, chunkDir, recordDir, path.join(cache, 'visuals'), path.join(cache, 'ocr')]) await removeOrphanTemps(dir);
+      for (const dir of [cache, visualDir]) await removeOrphanTemps(dir);
       return await work();
     } finally { await release().catch(error => { if (!current.lost) throw error; }); }
   }
@@ -312,19 +378,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   // fs.watch misses changes on network and WSL shares (\\server\share, \\wsl.localhost\...); sync on every call there.
   const changes = watchSources && !root.startsWith('\\\\') ? watchFolder(root) : null;
 
-  let store, manifest, manifestStamp, metadata, lastUpdate, incremental, syncing = null, syncStartedAt = 0;
-  const queryEmbeddings = new Map();
-  let embedding = Promise.resolve();
-  const manifestSignature = async () => { const stat = await ifMissing(fs.stat(manifestFile, { bigint: true }), null); return stat && stamp(stat); };
+  let index, engine, manifest, revision, metadata, lastUpdate, syncing = null, syncStartedAt = 0;
 
-  /** Reloads manifest.json and chunk metadata when another process rewrote it since this process last read or wrote it. */
-  async function loadManifest() {
-    const signature = await manifestSignature();
-    if (manifest && signature === manifestStamp) return;
-    const loaded = JSON.parse(await ifMissing(fs.readFile(manifestFile, 'utf8'), '{"version":2,"files":{}}'));
+  /** Reloads the manifest and chunk metadata when another process updated the index since this process last read or wrote it. */
+  function loadManifest() {
+    if (manifest && index.revision() === revision) return;
+    const snapshot = index.snapshot();
+    const loaded = JSON.parse(snapshot.manifest ?? '{"version":2,"files":{}}');
     if (loaded.version !== 2 || !loaded.files || typeof loaded.files !== 'object') throw new Error('Unsupported cache; rebuild in a fresh .doktimoi directory');
     manifest = loaded;
-    manifestStamp = signature;
+    revision = snapshot.revision;
     indexMetadata();
   }
 
@@ -341,33 +404,42 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
   }
 
-  try {
-    /** Opens QMD's database and reads the manifest. */
-    async function openStore() {
-      store = await qmd.createStore({ dbPath: path.join(cache, 'index.sqlite'), config: {
-        collections: { docs: { path: chunkDir, pattern: '*.md' } },
-      } });
-      // QMD unloads the embedding model after 5 idle minutes; the search server keeps it for its own lifetime.
-      if (modelIdleMs) store.internal.llm.inactivityTimeoutMs = modelIdleMs;
-      guardModelDownload(store.internal.llm);
-      incremental = await supportsIncrementalUpdate(qmdStore, store.internal.db);
-      await loadManifest();
-    }
+  /**
+   * Opens the index without the lock when it is built in this version's format, so queries need
+   * not wait while another process updates it (SQLite's WAL lets readers in); null otherwise.
+   */
+  async function openBuilt() {
+    if (await hasLegacyFiles(cache) || !await ifMissing(fs.stat(indexFile), false)) return null;
+    const opened = openIndex(indexFile, { create: false });
+    if (opened?.manifest() !== undefined) return opened;
+    opened?.close();
+    return null;
+  }
 
-    // A built index opens without the lock while another process updates it (SQLite's WAL lets readers in), so queries need not wait.
-    const built = await ifMissing(fs.stat(path.join(cache, 'index.sqlite')), false) && await ifMissing(fs.stat(manifestFile), false);
-    const opened = await locked(async () => {
-      await fs.mkdir(chunkDir, { recursive: true });
-      if (!await ifMissing(fs.stat(path.join(cache, 'index.sqlite')), false)) await fs.writeFile(path.join(cache, 'dirty'), 'rebuild missing database\n');
-      await openStore();
-    }, { wait: !built });
-    if (opened === BUSY) await openStore();
+  try {
+    index = await openBuilt();
+    // A new index, or one of an earlier version, is created under the lock; the next sync fills it.
+    if (!index) await locked(async () => { index = await openIndexReplacingLegacy(cache); });
+    loadManifest();
+
+    /**
+     * Loads semantic search on first use. Its package is optional and installed only with the
+     * user's consent; without it this throws how to install it.
+     */
+    async function semanticEngine() {
+      if (engine) return engine;
+      const semantic = await import('../semantic/index.mjs');
+      if (!embedder && !semantic.installed()) throw semanticMissing(semantic.installCommand());
+      return (engine = semantic.createEngine({ embedder, idleMs: modelIdleMs }));
+    }
 
     async function loadRecords(source) {
       const file = manifest.files[source];
       if (!file?.recordsHash) return [];
       if (!/^[0-9a-f]{64}$/.test(file.recordsHash)) throw new Error('Invalid record cache hash');
-      const bytes = await fs.readFile(await safePath(cache, `records/${file.recordsHash}.json`)).catch(vanished(source));
+      const bytes = index.record(file.recordsHash);
+      // Another process's update removed the records this process's manifest names.
+      if (!bytes) throw sourceChanged(`Source removed while reading: ${source}; retry`);
       if (hash(bytes) !== file.recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
       const data = JSON.parse(bytes);
       if (data.source !== source || data.sourceHash !== file.hash || data.converter !== manifest.converter || !Array.isArray(data.records))
@@ -375,31 +447,37 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return data.records;
     }
 
+    /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
+    const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
+
     async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
       const listing = await inventory(root);
       const next = { version: 2, converter: converterVersion, files: Object.create(null), unsupported: listing.unsupported };
-      const recordNames = new Set(await ifMissing(fs.readdir(await safePath(cache, 'records')), []));
+      const storedRecords = index.recordHashes();
+      const newRecords = new Map();
+      const active = index.activeNames();
       const writes = [];
       let changed = 0, touched = 0, hashedBytes = 0;
-      const extraction = createExtraction(path.join(cache, 'visuals'));
+      const extraction = createExtraction(visualDir, ocrCache);
       try {
       for (const source of listing.files) {
         const file = await safePath(root, source);
         const before = await fs.stat(file, { bigint: true }).catch(vanished(source));
         const signature = stamp(before);
         const old = manifest.converter === converterVersion ? manifest.files[source] : undefined;
-        const missingRecords = old?.recordsHash && !recordNames.has(`${old.recordsHash}.json`);
-        if (!missingRecords && verify && old?.recordsHash) await loadRecords(source);
-        if (!verify && !missingRecords && old?.stamp === signature) { next.files[source] = old; continue; }
+        // Records or chunks missing from the index (never after a committed update) are converted again.
+        const missing = !!old && ((old.recordsHash && !storedRecords.has(old.recordsHash)) || old.chunks.some(chunk => !active.has(chunk.id)));
+        if (!missing && verify && old?.recordsHash) await loadRecords(source);
+        if (!verify && !missing && old?.stamp === signature) { next.files[source] = old; continue; }
         const raw = await fs.readFile(file).catch(vanished(source));
         hashedBytes += raw.length;
         const after = await fs.stat(file, { bigint: true }).catch(vanished(source));
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
         const digest = hash(raw);
         // build (verify) retries files skipped for a missing converter, e.g. after LibreOffice was installed.
-        if (!missingRecords && old?.hash === digest && !(verify && (old.outcome !== 'indexed' || old.ocrUnavailable))) {
+        if (!missing && old?.hash === digest && !(verify && (old.outcome !== 'indexed' || old.ocrUnavailable))) {
           next.files[source] = { ...old, stamp: signature };
           if (old.stamp !== signature) touched++;
           continue;
@@ -413,70 +491,54 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (result.records?.length) {
           const bytes = JSON.stringify({ source, sourceHash: digest, converter: converterVersion, records: result.records });
           recordsHash = hash(bytes);
-          const name = `${recordsHash}.json`;
-          const dest = await safePath(cache, `records/${name}`);
-          assertLock();
-          if (recordNames.has(name)) {
-            if (hash(await fs.readFile(dest)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
-          } else {
-            await fs.mkdir(recordDir, { recursive: true });
-            await atomicWrite(dest, bytes);
-            recordNames.add(name);
-          }
+          if (storedRecords.has(recordsHash)) {
+            if (hash(index.record(recordsHash)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
+          } else newRecords.set(recordsHash, Buffer.from(bytes));
         }
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map(chunk => {
+        // Text weight per detected language, so files can tell agents which language to query in.
+        const detected = result.chunks.map(chunk => detect(chunk.text).lang);
+        const languages = {};
+        result.chunks.forEach((chunk, i) => { if (detected[i] !== 'unknown') languages[detected[i]] = (languages[detected[i]] ?? 0) + chunk.text.length; });
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
           const id = hash(`${source}\0${chunk.location}\0${body}`).slice(0, 32);
-          writes.push({ id, body });
+          writes.push({ id, body, lang: detected[at], languages });
           return { id, location: chunk.location, heading: chunk.heading, visual: chunk.visual };
         }) };
         changed++;
       }
       } finally { await extraction.close(); }
+      assignKeyLanguages(writes, next.files);
       const removed = Object.keys(manifest.files).filter(source => !next.files[source]).length;
-      const dirty = await ifMissing(fs.stat(path.join(cache, 'dirty')), false);
-      const wanted = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => `${c.id}.md`)));
-      const existing = await fs.readdir(chunkDir);
-      const present = new Set([...existing, ...writes.map(w => `${w.id}.md`)]);
-      // Missing unchanged chunks require regeneration; never query a partial cache.
-      if ([...wanted].some(name => !present.has(name))) throw new Error('Cached chunks are missing. Stop the search server (doktimoi.mjs stop ROOT), remove the disposable cache and build again.');
+      const wanted = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.id)));
+      const obsolete = [...active].filter(id => !wanted.has(id));
+      const keptRecords = new Set(Object.values(next.files).filter(file => file.recordsHash).map(file => file.recordsHash));
+      const staleRecords = [...storedRecords].filter(digest => !keptRecords.has(digest));
       let indexMode;
-      if (changed || removed || dirty || existing.some(name => !wanted.has(name)) || !Object.keys(manifest.files).length) {
-        // A first build, a converter change, build itself and an interrupted update rescan every chunk.
-        const full = verify || !!dirty || manifest.converter !== converterVersion || !Object.keys(manifest.files).length;
+      if (changed || removed || obsolete.length || !Object.keys(manifest.files).length) {
+        const full = verify || manifest.converter !== converterVersion || !Object.keys(manifest.files).length;
+        // Sorted by chunk name, a full build gives equal-scoring chunks the same order on every platform.
+        const ordered = full ? writes.toSorted((a, b) => a.id.localeCompare(b.id)) : writes;
         assertLock();
-        await fs.writeFile(path.join(cache, 'dirty'), 'updating\n');
-        // A chunk's name hashes its text, so an existing file already holds it; a full update rewrites all.
-        const kept = new Set(full ? [] : existing);
-        await writeChunks(writes.filter(({ id }) => !kept.has(`${id}.md`)));
-        const obsolete = existing.filter(name => !wanted.has(name) && /^[a-f0-9]{32}\.md$/.test(name));
-        for (const name of obsolete) { assertLock(); await fs.unlink(path.join(chunkDir, name)); }
-        indexMode = await updateIndex(full, writes, obsolete, wanted.size);
-        assertLock();
-        await atomicWrite(path.join(cache, 'manifest.json'), JSON.stringify(next));
-        await fs.rm(path.join(cache, 'dirty'), { force: true });
+        // Chunks, records and manifest change in one transaction: an interrupted update leaves the previous index whole.
+        revision = index.update({ writes: ordered, obsolete, expected: wanted.size, manifest: JSON.stringify(next), records: { put: newRecords, remove: staleRecords } });
+        indexMode = { index: full ? 'full' : 'incremental' };
         const visuals = new Set(Object.values(next.files).flatMap(f => f.chunks.map(c => c.visual).filter(Boolean)));
-        for (const [dir, pattern] of [['visuals', /^[a-f0-9]{64}\.png$/], ['ocr', /^[a-f0-9]{64}-[a-z+]+\.json$/]]) {
-          for (const name of await ifMissing(fs.readdir(path.join(cache, dir)), [])) {
-            if (pattern.test(name) && !visuals.has(`.doktimoi/visuals/${name.slice(0, 64)}.png`)) { assertLock(); await fs.unlink(path.join(cache, dir, name)); }
-          }
+        for (const name of await ifMissing(fs.readdir(visualDir), [])) {
+          if (/^[a-f0-9]{64}\.png$/.test(name) && !visuals.has(`.doktimoi/visuals/${name}`)) { assertLock(); await fs.unlink(path.join(visualDir, name)); }
         }
-      } else if (touched || JSON.stringify(manifest.unsupported) !== JSON.stringify(next.unsupported)) {
+        const unusedOcr = index.ocrKeys().filter(key => !visuals.has(`.doktimoi/visuals/${key.slice(0, 64)}.png`));
+        if (unusedOcr.length) { assertLock(); index.removeOcr(unusedOcr); }
+      } else if (touched || staleRecords.length || JSON.stringify(manifest.unsupported) !== JSON.stringify(next.unsupported)) {
         assertLock();
-        await atomicWrite(path.join(cache, 'manifest.json'), JSON.stringify(next));
-      }
-      const keptRecords = new Set(Object.values(next.files).filter(file => file.recordsHash).map(file => `${file.recordsHash}.json`));
-      for (const name of recordNames) if (/^[0-9a-f]{64}\.json$/.test(name) && !keptRecords.has(name)) {
-        assertLock();
-        await fs.unlink(await safePath(cache, `records/${name}`));
+        revision = index.update({ manifest: JSON.stringify(next), records: { remove: staleRecords } });
       }
       manifest = next;
-      manifestStamp = await manifestSignature();
       indexMetadata();
       lastUpdate = { files: listing.files.length, chunks: metadata.size, changed, removed, hashedBytes, ...indexMode, ...extraction.stats,
         unsupported: listing.unsupported, warnings: Object.entries(next.files).flatMap(([file, value]) => value.warnings.map(warning => ({ file, warning }))),
@@ -489,73 +551,6 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (note) throw new Error(note);
       }
       return lastUpdate;
-    }
-
-    /**
-     * Brings QMD's tables in line with the chunk folder: only the written and removed chunks when
-     * possible, else (or when that fails) QMD's full rescan of every chunk file. The caller has set
-     * the dirty marker, so an interrupted update of either kind is redone in full by the next sync.
-     * @returns {Promise<{ index: 'incremental' | 'full', indexFallback?: string }>}
-     */
-    async function updateIndex(full, writes, obsolete, expected) {
-      let indexFallback;
-      // A first build or converter change holds every chunk in memory, so QMD need not read them back from disk.
-      const complete = full && new Set(writes.map(write => write.id)).size === expected;
-      if (incremental && (!full || complete)) {
-        // Sorted by chunk name, a full build gives equal-scoring chunks the same order on every platform.
-        const ordered = full ? writes.toSorted((a, b) => a.id.localeCompare(b.id)) : writes;
-        try { indexChunks(ordered, full ? staleChunks(writes) : obsolete, expected); return { index: full ? 'full' : 'incremental' }; }
-        catch (error) { indexFallback = error.message; }
-      }
-      const indexed = await store.update();
-      if (indexed.skipped) throw new Error(`Index update skipped ${indexed.skipped} chunks; check cache readability and retry`);
-      return { index: 'full', ...(indexFallback && { indexFallback }) };
-    }
-
-    /**
-     * Writes chunk files concurrently: each write waits on the disk and virus scanning, not on the CPU.
-     * No temp-file rename is needed: the dirty marker set before this makes an interrupted update
-     * rewrite every chunk, so a torn file never survives.
-     */
-    async function writeChunks(chunks) {
-      let next = 0;
-      await Promise.all(Array.from({ length: Math.min(CHUNK_WRITE_CONCURRENCY, chunks.length) }, async () => {
-        while (next < chunks.length) {
-          const { id, body } = chunks[next++];
-          assertLock();
-          await fs.writeFile(path.join(chunkDir, `${id}.md`), body);
-        }
-      }));
-    }
-
-    /** Lists the active indexed chunks that a complete set of written chunks no longer contains. */
-    function staleChunks(writes) {
-      const names = new Set(writes.map(({ id }) => `${id}.md`));
-      return store.internal.db.prepare("SELECT path FROM documents WHERE collection = 'docs' AND active = 1").all()
-        .map(row => row.path).filter(name => !names.has(name));
-    }
-
-    /**
-     * Indexes written chunks and deactivates removed ones in one SQLite transaction, as QMD's
-     * update would for those files, and fails (rolling back) unless exactly `expected` chunks end active.
-     */
-    function indexChunks(writes, obsolete, expected) {
-      const db = store.internal.db;
-      const now = new Date().toISOString();
-      db.transaction(() => {
-        for (const { id, body } of writes) {
-          // QMD hashes the text as it reads it back from the UTF-8 file, with lone surrogates replaced.
-          const content = Buffer.from(body).toString('utf8');
-          const digest = hash(content);
-          const name = `${id}.md`;
-          if (qmdStore.findActiveDocument(db, 'docs', name)?.hash === digest) continue;
-          qmdStore.insertContent(db, digest, content, now);
-          qmdStore.insertDocument(db, 'docs', name, qmdStore.extractTitle(content, name), digest, now, now);
-        }
-        for (const name of obsolete) qmdStore.deactivateDocument(db, 'docs', name);
-        const active = db.prepare("SELECT COUNT(*) AS n FROM documents WHERE collection = 'docs' AND active = 1").get().n;
-        if (active !== expected) throw new Error(`Incremental index update left ${active} active chunks instead of ${expected}`);
-      }).immediate();
     }
 
     /**
@@ -606,7 +601,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const sourcePath = await safePath(root, entry.source);
       if (!verified.has(entry.source)) verified.set(entry.source, ifMissing(fs.readFile(sourcePath), null).then(current => !!current && hash(current) === entry.hash));
       if (!await verified.get(entry.source)) throw sourceChanged(`Source changed during search: ${entry.source}; retry`);
-      const body = await fs.readFile(await safePath(cache, `chunks/${id}.md`), 'utf8').catch(vanished(entry.source));
+      const body = index.body(id);
+      // Another process's update removed the chunk this process's manifest names.
+      if (body === undefined) throw sourceChanged(`Source removed while reading: ${entry.source}; retry`);
       if (hash(`${entry.source}\0${entry.location}\0${body}`).slice(0, 32) !== id) throw new Error('Cached evidence was modified; rebuild the cache');
       if (entry.visual && hash(await fs.readFile(await safePath(root, entry.visual))) !== path.basename(entry.visual, '.png')) throw new Error('Cached visual was modified; rebuild the cache');
       const warnings = entry.warnings;
@@ -614,21 +611,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return { id, source: entry.source, location: entry.location, heading: entry.heading, visual: entry.visual, warning, text: body.slice(body.indexOf('\n\n') + 2) };
     }
 
-    /**
-     * Ranks chunks holding any of the terms by BM25, so chunks with more and rarer terms come
-     * first. QMD's lexical search only ANDs terms, so this queries its FTS table directly with the
-     * same column weights; terms hold only letters, digits and _ and cannot inject FTS syntax.
-     */
-    function searchAnyTerm(terms, limit) {
-      return store.internal.db.prepare(`WITH matches AS (
-          SELECT rowid, bm25(documents_fts, 1.5, 4.0, 1.0) AS score FROM documents_fts WHERE documents_fts MATCH ? ORDER BY score LIMIT ?)
-        SELECT 'qmd://' || d.collection || '/' || d.path AS filepath, d.collection || '/' || d.path AS displayPath
-        FROM matches JOIN documents d ON d.id = matches.rowid WHERE d.active = 1 AND d.collection = 'docs' ORDER BY matches.score`)
-        .all(terms.map(term => `"${term.toLowerCase()}"*`).join(' OR '), limit);
-    }
-
-    /** Returns the source file of a QMD search row, whose path is the chunk ID. */
-    const sourceOf = row => metadata.get(path.posix.basename(row.displayPath, '.md'))?.source;
+    /** Returns the source file of a search row, whose ID is the chunk ID. */
+    const sourceOf = row => metadata.get(row.id)?.source;
 
     /**
      * Builds the source predicate for a search, or null without filters. A `paths` prefix that
@@ -671,11 +655,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
 
     async function embed(failure, fullBuild = false) {
-      // QMD 2.8.3's public wrapper drops maxDurationMs. Explicit full builds can take hours.
-      const embeddings = fullBuild && qmdStore?.generateEmbeddings
-        ? await qmdStore.generateEmbeddings(store.internal, { maxDurationMs: 0 })
-        : await store.embed();
-      const pending = (await store.getStatus()).needsEmbedding;
+      const semantic = await semanticEngine();
+      // Explicit full builds can take hours; other updates stop after 30 minutes and resume later.
+      const embeddings = await semantic.embedPending(index, fullBuild ? { maxDurationMs: 0 } : {});
+      const pending = semantic.pending(index);
       if (embeddings.errors || pending) throw new Error(`${failure}: ${embeddings.errors} failure(s), ${pending} document(s) pending. Run embed again to resume.`);
       return embeddings;
     }
@@ -691,7 +674,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const update = await prepare({ verify: options.verify, force: finite });
         return queryRead(update, async vectorFailure => {
           const started = performance.now();
-          const pinned = manifestStamp;
+          const pinned = revision;
           const verified = new Map();
           const participating = new Set();
           const verifySource = async source => {
@@ -718,8 +701,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               return candidates;
             },
             readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative,
-            rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure),
-            selectExcerpt: (item, query) => excerpt(item.text, query, 600, store.internal.db),
+            rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
+            tokens,
             checkInventory: async wanted => {
               const listing = await inventory(root);
               const same = (a, b) => JSON.stringify(a.filter(wanted).sort()) === JSON.stringify(b.filter(wanted).sort());
@@ -730,7 +713,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
                 const current = await fs.stat(await safePath(root, source), { bigint: true }).catch(vanished(source));
                 if (stamp(current) !== manifest.files[source].stamp) throw sourceChanged('Source changed during request: ' + source);
               }
-              if (pinned !== await manifestSignature()) throw sourceChanged('Index changed during request');
+              if (pinned !== index.revision()) throw sourceChanged('Index changed during request');
             },
           });
           const packed = packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens,
@@ -743,7 +726,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * Searches the index. `scope`, `paths` and `exclude` are root-relative (or absolute) folder or
        * file prefixes; `maxBytes` caps the rendered results so batch searches can share one output.
        */
-      async search(queries, { mode = 'lexical', brief = false, limit = brief ? 10 : 4, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], outerPaths = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
+      async search(queries, { mode = 'lexical', brief = false, limit = 10, budget = brief ? 800 : 1600, verify = false, scope, paths = [], exclude = [], outerPaths = [], maxBytes = MAX_OUTPUT_BYTES } = {}) {
         if (!['lexical', 'auto', 'hybrid', 'exact'].includes(mode)) throw new Error('mode must be lexical, auto, hybrid or exact');
         const maxQueries = mode === 'exact' ? MAX_EXACT_PHRASES : MAX_PHRASINGS;
         if (!Array.isArray(queries) || !queries.length || queries.length > maxQueries || queries.some(q => typeof q !== 'string' || !q.trim() || /[\r\n]/.test(q))) {
@@ -795,8 +778,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       },
       async refresh(options) {
         const update = await sync({ explicit: true, ...options });
-        const health = await store.getStatus();
-        if (!health.hasVectorIndex || !health.needsEmbedding) return { update };
+        if (!index.semantic()) return { update };
+        const semantic = await semanticEngine().catch(error => { throw Object.assign(new Error(`Keyword index updated; ${error.message}`, { cause: error }), { code: error.code }); });
+        if (!semantic.pending(index)) return { update };
         return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
       },
       async embed() {
@@ -808,12 +792,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * so the next hybrid search skips the load; a no-op for lexical-only folders.
        */
       async warm() {
-        if ((await store.getStatus()).hasVectorIndex) await gate.read(() => vectorSearch('warm', 1));
+        if (!index.semantic()) return;
+        // Without its optional package semantic search is not used, so there is nothing to load.
+        const semantic = await semanticEngine().catch(() => null);
+        if (semantic) await gate.read(() => semantic.warm());
       },
-      /** Removes all embeddings and the vector table; the keyword index stays as it is. */
-      async disableSemantic() { store.internal.clearAllEmbeddings(); },
-      modelLoaded: () => !!store.internal.llm?.embedModel,
-      async close() { changes?.close(); await store.close(); },
+      /** Removes all embeddings and turns semantic search off; the keyword index stays as it is. */
+      async disableSemantic() { index.disableSemantic(); },
+      modelLoaded: () => !!engine?.loaded(),
+      async close() { changes?.close(); await engine?.close(); index.close(); },
     };
     for (const name of ['sync', 'refresh', 'embed', 'disableSemantic']) {
       const once = api[name];
@@ -844,7 +831,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       let update;
       // Without a finished sync there is no result to report; a parallel first sync may still fail.
       if (force || verify || syncing || !changes?.fresh() || !lastUpdate) update = await syncForQuery(verify);
-      else if (await manifestSignature() !== manifestStamp) await gate.write(loadManifest);
+      else if (index.revision() !== revision) await gate.write(loadManifest);
       return update ?? { ...lastUpdate, changed: 0, removed: 0, hashedBytes: 0, ms: 0 };
     }
 
@@ -854,13 +841,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       catch (error) { if (error.code !== 'NEEDS_VECTORS') throw error; }
       let failure;
       const ready = await indexWrite(async () => {
-        const health = await store.getStatus();
-        if (health.hasVectorIndex && health.needsEmbedding) {
-          try { await embed('Incremental embedding failed'); }
-          catch (error) {
-            if (/^(?:SQLITE_|EIO|EACCES|EPERM)/.test(error.code ?? '')) throw error;
-            failure = error;
-          }
+        try { if (index.semantic() && (await semanticEngine()).pending(index)) await embed('Incremental embedding failed'); }
+        catch (error) {
+          if (STORAGE_ERROR.test(error.code ?? '')) throw error;
+          failure = error;
         }
       }, { wait: !usable() });
       if (ready === BUSY) failure = new Error('Semantic index update in progress');
@@ -894,7 +878,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const update = await indexWrite(() => sync({ verify }), { wait }).catch(error => { changes?.changed(); throw error; });
       if (update !== BUSY) return update;
       changes?.changed();
-      if (await manifestSignature() !== manifestStamp) await gate.write(loadManifest);
+      if (index.revision() !== revision) await gate.write(loadManifest);
       return staleUpdate();
     }
 
@@ -919,37 +903,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return !!stat?.isFile() && stat.ctimeMs >= syncStartedAt;
     }
 
-    /**
-     * Embeds a search query for QMD's vector search one at a time, since a node-llama-cpp embedding
-     * context is not reentrant, and remembers recent queries, which agents often repeat.
-     */
-    function embedQuery(text, options) {
-      const key = `${options?.model}\0${text}`;
-      const cached = queryEmbeddings.get(key);
-      if (cached) { queryEmbeddings.delete(key); queryEmbeddings.set(key, cached); return cached; }
-      const result = embedding.then(() => store.internal.llm.embed(text, options));
-      embedding = result.catch(() => {});
-      queryEmbeddings.set(key, result);
-      // QMD returns null for a failed embedding; never keep a failure.
-      result.then(value => { if (!value) queryEmbeddings.delete(key); }, () => queryEmbeddings.delete(key));
-      if (queryEmbeddings.size > QUERY_CACHE_SIZE) queryEmbeddings.delete(queryEmbeddings.keys().next().value);
-      return result;
-    }
-
-    /**
-     * Runs QMD's vector search with the query embedded through embedQuery. While the index holds
-     * only the `docs` collection it passes no collection filter: with one, QMD scans every vector
-     * in JavaScript (about a second for 10,000 chunks) instead of sqlite-vec's native KNN (~60 ms).
-     */
-    function vectorSearch(query, limit) {
-      const others = store.internal.db.prepare("SELECT 1 FROM documents WHERE active = 1 AND collection <> 'docs' LIMIT 1").get();
-      // QMD checks the session's abort signal after embedding; this lookup is never cancelled.
-      return store.internal.searchVec(query, store.internal.llm.embedModelName, limit, others ? 'docs' : undefined, { embed: embedQuery, signal: NEVER_ABORTED });
-    }
-
     /** Ranks scoped candidates before either the legacy or v1 evidence renderer runs. */
-    async function rankCandidates(queries, mode, wanted, vectorFailure) {
-      // QMD cannot filter by source. Expand until enough eligible hits survive or the ranking is exhausted.
+    async function rankCandidates(queries, mode, wanted, vectorFailure, stale = false) {
+      // The index ranks all sources. Expand until enough eligible hits survive or the ranking is exhausted.
       const ranked = async search => {
         for (let count = 20; ; count *= 2) {
           const rows = await search(count);
@@ -957,77 +913,243 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           if (!wanted || selected.length >= 20 || rows.length < count || count >= metadata.size) return selected.slice(0, 20);
         }
       };
-      const lexical = query => ranked(count => store.searchLex(query, { collection: 'docs', limit: count }));
+      const lexical = query => ranked(count => index.lexical(query, count));
       const lists = [];
       for (const query of queries) lists.push(await lexical(query));
+      // A query whose words occur only inflected (Finnish `kauppa` for "kaupan") matches on the
+      // normalized keys. A query that matches as typed keeps exactly its lexical ranking.
+      const inflected = index.normLanguages().length > 0;
+      // Fusing normalized hits into queries that do match was measured and not kept: on Finnish
+      // law it traded one covered question for another at more tokens.
+      const typed = lists.some(list => list.length);
+      const keyed = new Set();
+      if (inflected) for (const [i, query] of queries.entries()) {
+        if (!lists[i].length) keyed.add(lists[i] = await ranked(count => index.normalized(query, count)));
+      }
       const matched = lists.some(list => list.length);
+      // Key matches of some phrasings add to the partial-term fallback, never replace it: one
+      // inflected match must not hide the passage that holds most terms of the other phrasings.
+      const partialToo = !typed && lists.some(list => !list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
-      const health = (mode === 'hybrid' || (mode === 'auto' && !matched)) && await store.getStatus();
-      const semantic = health && health.hasVectorIndex;
+      const semantic = (mode === 'hybrid' || (mode === 'auto' && !matched)) && index.semantic();
       if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
+      let pending;
       const vector = () => ranked(async count => {
         if (vectorFailure) throw vectorFailure;
-        if (health.needsEmbedding) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
-        const rows = await vectorSearch(queries[0], count);
-        // QMD can log embedding failures and return []; do not label that a successful hybrid search.
+        const engine = await semanticEngine();
+        pending ??= engine.pending(index);
+        if (pending) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
+        const rows = await engine.search(index, queries[0], count);
+        // A query the model failed to embed yields []; do not label that a successful hybrid search.
         if (!rows.length && metadata.size) throw new Error('Semantic search returned no candidates; check model/GPU availability');
         return rows;
       });
-      let note;
+      let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
-      else if (!matched) {
+      else if (!matched || partialToo) {
         const terms = fallbackTerms(queries);
-        lists.push(terms.length ? await ranked(count => searchAnyTerm(terms, count)) : []);
-        note = lists.at(-1).length ? OR_FALLBACK : NO_MATCH_HINT;
+        const partial = [terms.length ? await ranked(count => index.anyTerm(terms, count)) : []];
+        if (inflected && terms.length) {
+          const list = await ranked(count => index.normalizedAnyTerm(terms, count));
+          keyed.add(list);
+          partial.push(list);
+        }
+        lists.push(...partial);
+        const some = partial.some(list => list.length);
+        if (!matched) {
+          termless = !some && signalTerms(queries).every(term => !index.termChunks(term).length);
+          // Where vectors exist the weak match names auto, so SKILL.md need not teach it to everyone.
+          note = some ? (index.semantic() ? OR_FALLBACK.replace(/\.$/, ', or --mode auto.') : OR_FALLBACK) : noMatchHint(index.semantic(), termless);
+        }
         // No passage has every term: meaning ranks on equal terms with the partial-term matches.
-        if (semantic) {
-          try { lists.push(await vector()); note = AUTO_FALLBACK; }
-          catch (error) {
-            if (error.code === 'NEEDS_VECTORS' || /^(?:SQLITE_|EIO|EACCES|EPERM)/.test(error.code ?? '')) throw error;
+        if (semantic && !matched) {
+          try {
+            const keyword = new Set(lists.flat().map(row => row.id));
+            lists.push(await vector());
+            note = AUTO_FALLBACK;
+            meaningOnly = new Set(lists.at(-1).map(row => row.id).filter(id => !keyword.has(id)));
+          } catch (error) {
+            if (error.code === 'NEEDS_VECTORS' || STORAGE_ERROR.test(error.code ?? '')) throw error;
             note = 'Vector fallback failed: ' + error.message;
           }
         }
       }
       const fused = new Map();
       for (const list of lists) list.forEach((row, rank) => {
-        const previous = fused.get(row.filepath);
-        fused.set(row.filepath, { row, rank: (previous?.rank ?? 0) + 1 / (60 + rank + 1) });
+        const previous = fused.get(row.id);
+        fused.set(row.id, { row, rank: (previous?.rank ?? 0) + 1 / (60 + rank + 1) });
       });
-      const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row);
-      return { found, note, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+      // Key matches are an expansion of the as-typed search. Beside a phrasing that matches every
+      // term as typed, an inflected hit no other list found takes no slot from it; one that
+      // another list also found is confirmed and ranks higher. In the partial-term fallback the
+      // as-typed hits may hold only common words (on, mikä), so an unconfirmed inflected hit stays
+      // when the query terms it holds weigh at least as much as the best as-typed hit's.
+      const votes = new Map();
+      for (const list of lists) for (const row of list) votes.set(row.id, (votes.get(row.id) ?? 0) + 1);
+      const keyOnly = new Set();
+      if (lists.some(list => list.length && !keyed.has(list))) {
+        let weak = () => true;
+        if (!typed) {
+          const words = signalTerms(queries);
+          const idf = new Map(words.map(term => [term, Math.log((metadata.size + 1) / (index.termChunks(term).length + 1))]));
+          const weight = id => words.reduce((sum, term) => sum + (index.chunkHasTerm(id, term) ? idf.get(term) : 0), 0);
+          let best = 0;
+          for (const list of lists) if (!keyed.has(list)) for (const row of list) best = Math.max(best, weight(row.id));
+          weak = id => weight(id) < best;
+        }
+        for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1 && weak(row.id)) keyOnly.add(row.id);
+      }
+      const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
+      // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
+      // can tell a missing fact from a wording mismatch without more searches.
+      const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length);
+      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale) : () => undefined;
+      const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
+      // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
+      const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
+      return { found, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+    }
+
+    /**
+     * Reports query terms by the sources holding them: those in no source (checked by a literal,
+     * case-insensitive scan of every indexed text, as grep would), those only inside longer words,
+     * rare ones, and the terms the first shown result lacks. A term counts as present in any
+     * form the lexical index (English stems, word starts) or the normalized index (stems of
+     * Finnish, Swedish, German, Estonian, French, Spanish) matches; other languages' inflected
+     * forms can escape both, so messages say "as typed". Absence is not claimed while the index is being updated. Returns a function
+     * of the chunk IDs of the first shown result that gives the message, undefined when nothing is
+     * worth reporting.
+     */
+    function termSignal(terms, wanted, stale) {
+      if (!terms.length) return () => undefined;
+      const stats = terms.map(term => {
+        const sources = new Set();
+        for (const id of index.termChunks(term)) {
+          const source = metadata.get(id)?.source;
+          if (source && (!wanted || wanted(source))) sources.add(source);
+        }
+        return { term, sources: sources.size, inside: false };
+      });
+      const zero = stats.filter(stat => !stat.sources);
+      if (zero.length) {
+        // The tokenizer misses compounds and splits some words otherwise; a literal scan decides.
+        const hits = new Map(zero.map(stat => [stat.term, { sources: new Set(), wordStart: false }]));
+        for (const { source, body } of scopedBodies(wanted)) {
+          if (body === undefined) continue;
+          const text = literalText(body);
+          for (const [term, hit] of hits) {
+            if (!text.includes(term)) continue;
+            hit.sources.add(source);
+            hit.wordStart ||= atWordStart(text, term);
+          }
+        }
+        for (const stat of zero) {
+          const hit = hits.get(stat.term);
+          stat.sources = hit.sources.size;
+          stat.inside = stat.sources > 0 && !hit.wordStart;
+        }
+      }
+      const absent = stale ? [] : stats.filter(stat => !stat.sources).map(stat => stat.term);
+      // Short terms sit inside many unrelated words, so only longer ones are worth naming.
+      const inside = stats.filter(stat => stat.inside && stat.term.length >= 4);
+      const rare = stats.filter(stat => !stat.inside && stat.sources > 0 && stat.sources <= RARE_SOURCES);
+      const parts = [];
+      const scoped = wanted && Object.keys(manifest.files).some(source => !wanted(source)) ? ' in scope' : '';
+      if (absent.length) parts.push(`In no source${scoped} as typed: ${absent.join(', ')}.`);
+      if (inside.length) parts.push(`Only inside longer words: ${inside.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
+      if (rare.length) parts.push(`Rare: ${rare.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
+      const caveat = absent.length && partialTextNote(wanted);
+      return (ids = []) => {
+        // A merged result spans several chunks: a term lacks only when none of them holds it.
+        const texts = ids.map(id => index.body(id)).filter(Boolean).map(literalText);
+        const lacks = texts.length ? stats.filter(stat => stat.sources > 0
+          && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term))).map(stat => stat.term) : [];
+        return [...parts, lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
+      };
+    }
+
+    /**
+     * Names the sources whose indexed text may lack words of the original (OCR, skipped images,
+     * failed or unsupported files), so that an absence claim is never read as covering them.
+     * @example partialTextNote() // 'OCR or partial text in 3 sources: kuitit/L-49.png, kuitit/L-50.png (+1).'
+     */
+    function partialTextNote(wanted) {
+      const partial = Object.entries(manifest.files).filter(([source, file]) => (!wanted || wanted(source))
+        && (file.outcome !== 'indexed' || file.unextracted || file.warnings?.some(warning => PARTIAL_TEXT.test(warning)))).map(([source]) => source);
+      partial.push(...(manifest.unsupported ?? []).filter(source => !wanted || wanted(source)));
+      if (!partial.length) return undefined;
+      return `OCR or partial text in ${sourcesCount(partial.length)}: ${partial.slice(0, 2).join(', ')}${partial.length > 2 ? ` (+${partial.length - 2})` : ''}.`;
     }
 
     async function find(queries, { mode, brief, limit, budget, wanted, maxBytes, stale, vectorFailure }) {
-      const { found, note, vector } = await rankCandidates(queries, mode, wanted, vectorFailure);
-      const results = [];
-      let omitted = 0, skipped = 0;
+      const { found, note, signal, termless, meaningOnly, vector } = await rankCandidates(queries, mode, wanted, vectorFailure, stale);
+      const items = [];
+      let skipped = 0;
       const query = queries.join(' ');
       const verified = new Map();
       for (const row of found) {
-        if (results.length >= limit) break;
-        const id = path.posix.basename(row.displayPath, '.md');
+        if (items.length >= limit) break;
+        const { id } = row;
         // A lock-free query can meet an index another process is rewriting; retry after syncing,
         // or, while an update runs, leave out what changed rather than wait for it.
         if (!metadata.has(id) && !stale) throw sourceChanged(`Index changed during search: ${id}; retry`);
         const item = metadata.has(id) && await evidence(id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
         if (!item) { skipped++; continue; }
-        let candidate = brief ? { ...item, text: snippet(item.text, query) } : item;
-        const fitting = list => fits(render({ brief, results: list }), budget - 100, maxBytes - 400);
-        if (!brief && !fitting(mergeAdjacent([...results, candidate]))) {
-          candidate = citedExcerpt(item, excerpt(item.text, query, 600, store.internal.db));
-        }
-        if (!fitting(brief ? [...results, candidate] : mergeAdjacent([...results, candidate]))) { omitted++; continue; }
-        results.push(candidate);
+        items.push(item);
       }
-      const payload = { ...(brief && { brief }), results: brief ? results : mergeAdjacent(results), more: omitted > 0 || found.length - skipped > results.length, vector };
-      payload.note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, note, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      let results;
+      if (brief) {
+        results = [];
+        for (const item of items) {
+          const candidate = { ...item, text: snippet(item.text, query) };
+          if (fits(render({ brief, results: [...results, candidate] }), budget - 100, maxBytes - 400)) results.push(candidate);
+        }
+      } else results = selectResults(items, queries, budget, list => fits(render({ results: list }), budget - 100, maxBytes - 400));
+      const shown = new Set(results.flatMap(idsOf)).size;
+      const payload = { ...(brief && { brief }), results, more: found.length - skipped > shown, vector };
+      // Semantic fallback hits are neighbours in meaning, not evidence that the fact is there.
+      const related = meaningOnly && payload.results.flatMap((item, i) => idsOf(item).every(id => meaningOnly.has(id)) ? [i + 1] : []);
+      const relatedNote = related?.length && (related.length === payload.results.length ? 'All results match only by meaning and may lack the fact.'
+        : `${related.length === 1 ? 'Result' : 'Results'} ${related.join(', ')} ${related.length === 1 ? 'matches' : 'match'} only by meaning and may lack the fact.`);
+      if (termless && !payload.results.length) payload.empty = 'No passage matches any query term.';
+      payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      const signalText = signal(payload.results.length ? idsOf(payload.results[0]) : []);
+      if (signalText) payload.signal = signalText;
       return payload;
+    }
+
+    /**
+     * Picks what to show of ranked chunks with the shared query-focused plan (select.mjs): whole
+     * chunks where they fit, otherwise their best units with omission markers that name the lines
+     * left out. Falls back to the old snippet when not even the best unit fits.
+     */
+    function selectResults(items, queries, budget, fitting) {
+      const analysed = analyse(items, queries, tokens);
+      const lineName = entry => {
+        const span = LINE_SPAN.exec(entry.chunk.location);
+        return index => span ? String(Number(span[2]) + index) : '';
+      };
+      const build = selection => mergeAdjacent([...selection.keys()].sort((a, b) => a - b).map(index => {
+        const entry = analysed[index], selected = selection.get(index), name = lineName(entry);
+        if (complete(entry, selected)) return { ...entry.chunk, text: display(entry, selected, name) };
+        const shown = runs(entry, selected);
+        // One shown run of source lines cites exactly those lines, as a clipped excerpt always has.
+        if (shown.length === 1 && name(0)) {
+          const [from, to] = shown[0];
+          return { ...entry.chunk, location: `lines:${name(from)}-${name(to)}`, text: cleanRun(entry, from, to, name), excerpt: true };
+        }
+        return { ...entry.chunk, text: display(entry, selected, name), excerpt: true, marked: true };
+      }));
+      const selection = applyPlan(plan(analysed, budget), selection => fitting(build(selection)));
+      if (selection.size || !items.length) return build(selection);
+      const clipped = citedExcerpt(items[0], excerpt(items[0].text, queries.join(' '), 600, index.db));
+      return fitting([clipped]) ? [clipped] : [];
     }
 
     /** Cuts a chunk to one line around its best match for brief results, past the headings the result line already names. */
     function snippet(text, query) {
       const body = text.replace(/^(?:#{1,6}\s.*\n+)+/, '') || text;
-      return excerpt(body, query, BRIEF_CHARS, store.internal.db, 12).replace(/\s+/g, ' ').trim().slice(0, BRIEF_CHARS);
+      return excerpt(body, query, BRIEF_CHARS, index.db, 12).replace(/\s+/g, ' ').trim().slice(0, BRIEF_CHARS);
     }
 
     /**
@@ -1087,7 +1209,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (disposition && ['failed', 'skipped'].includes(disposition.outcome)) throw new Error(`${ref}: ${disposition.outcome}: ${disposition.warnings[0]}`);
       if (manifest.unsupported?.includes(ref)) throw new Error(`${ref}: unsupported source format`);
       let nextPassage = fileChunks?.length > 1 && `First of ${fileChunks.length} passages; next: read "${reference({ source: ref, location: fileChunks[1].location })}". Search with --path for other sections.`;
-      if (fileChunks?.length && /\.xlsx?$/i.test(ref)) {
+      if (fileChunks?.length && SPREADSHEET.test(ref)) {
         const sheets = new Map();
         for (const item of fileChunks) {
           const sheet = /^(.*)!rows:/.exec(item.location)?.[1];
@@ -1175,11 +1297,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     function* scopedBodies(wanted) {
       let page = [];
       function* readPage() {
-        const names = page.map(e => e.chunk.id + '.md');
-        const rows = store.internal.db.prepare(`SELECT d.path AS name, c.doc AS body FROM documents d JOIN content c ON c.hash = d.hash
-          WHERE d.collection = 'docs' AND d.active = 1 AND d.path IN (${names.map(() => '?').join(',')})`).all(...names);
-        const bodies = new Map(rows.map(row => [row.name, row.body]));
-        for (const entry of page) yield { ...entry, body: bodies.get(entry.chunk.id + '.md') };
+        const bodies = index.bodies(page.map(entry => entry.chunk.id));
+        for (const entry of page) yield { ...entry, body: bodies.get(entry.chunk.id) };
         page = [];
       }
       for (const source of Object.keys(manifest.files).sort()) {
@@ -1202,9 +1321,22 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     async function listMatches(phrases, { budget, wanted, maxBytes, stale }) {
       const needles = phrases.map(phrase => phrase.toLowerCase());
       const results = [], verified = new Map();
+      // Per phrase: whether a line holds it, and the chunks where it only spans a line break.
+      const found = needles.map(() => false), spans = needles.map(() => []);
+      const unwrapped = needles.map(needle => literalText(needle).replace(/\s+/g, ' ').trim());
       let used = 0, bytes = 0, more = 0, skipped = 0;
       for (const { source, chunk, body } of scopedBodies(wanted)) {
-        const count = body === undefined ? 0 : matchingLines({ ...chunk, text: body.slice(body.indexOf('\n\n') + 2) }, needles).length;
+        const text = body === undefined ? '' : body.slice(body.indexOf('\n\n') + 2);
+        const count = body === undefined ? 0 : matchingLines({ ...chunk, text }, needles).length;
+        if (body !== undefined && found.includes(false)) {
+          const literal = literalText(text);
+          let joined;
+          needles.forEach((needle, i) => {
+            if (found[i]) return;
+            if (literal.includes(needle)) found[i] = true;
+            else if (/\s/.test(unwrapped[i]) && spans[i].length < 3 && (joined ??= literal.replace(/\s+/g, ' ')).includes(unwrapped[i])) spans[i].push(reference({ source, location: chunk.location }));
+          });
+        }
         if (!count) continue;
         if (more) { more += count; continue; }
         const item = await evidence(chunk.id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
@@ -1220,8 +1352,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           bytes += size;
         }
       }
-      const note = [results.some(r => /\.xlsx?$/i.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
-      return { exact: true, results, more, note };
+      // A literal scan of every indexed line is as strong as grep: say plainly which phrases no line holds.
+      const absent = stale ? [] : phrases.filter((_, i) => !found[i] && !spans[i].length).map(phrase => `"${phrase}"`);
+      const spanning = phrases.flatMap((phrase, i) => !found[i] && spans[i].length ? [`"${phrase}" spans a line break in ${spans[i].join(', ')}`] : []);
+      const scoped = wanted && Object.keys(manifest.files).some(source => !wanted(source)) ? ' in scope' : '';
+      let empty;
+      if (!results.length && !more && absent.length === phrases.length) {
+        const count = Object.entries(manifest.files).filter(([source, file]) => file.outcome === 'indexed' && (!wanted || wanted(source))).length;
+        empty = !count ? `No indexed source${scoped}.` : `No line of the ${count} indexed ${count === 1 ? 'source' : 'sources'}${scoped} contains ${absent.join(' or ')} (case-insensitive).`;
+      } else if (!results.length && !more && spanning.length) empty = 'No single line holds the phrase.';
+      const signal = [spanning.length && `${spanning.join('; ')}.`, !empty && absent.length && `No line${scoped} contains ${absent.join(' or ')}.`, absent.length && partialTextNote(wanted)].filter(Boolean).join(' ');
+      const note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
+      return { exact: true, results, more, note, ...(signal && { signal }), ...(empty && { empty }) };
     }
 
     /**
@@ -1242,29 +1384,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     }
   } catch (error) {
     changes?.close();
-    if (store) await store.close();
+    await engine?.close();
+    index?.close();
     throw error;
   }
-}
-
-/**
- * Loads QMD's store module, whose document functions the incremental index update calls; null
- * when a QMD version no longer has it where expected.
- */
-async function qmdInternals() {
-  return import(new URL('./store.js', import.meta.resolve('@tobilu/qmd'))).catch(() => null);
-}
-
-/**
- * Tells whether this QMD still offers what the incremental index update relies on: its document
- * functions, its content hash (SHA-256 of the text) and the trigger that drops deactivated
- * documents from full-text search. Otherwise every index update rescans all chunks.
- */
-async function supportsIncrementalUpdate(qmdStore, db) {
-  const functions = ['hashContent', 'extractTitle', 'insertContent', 'insertDocument', 'deactivateDocument', 'findActiveDocument'];
-  if (!qmdStore || functions.some(name => typeof qmdStore[name] !== 'function')) return false;
-  if (await qmdStore.hashContent('doktimoi ä') !== hash('doktimoi ä')) return false;
-  return !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'documents_au'").get();
 }
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -1498,7 +1621,7 @@ async function searchEach(project, requests, values, notices) {
 
 /** Maps the CLI search options to search() options. */
 function searchOptions(values) {
-  return { mode: values.mode, brief: values.brief, budget: Number(values.budget ?? (values.brief ? 800 : 1600)), limit: Number(values.limit ?? (values.brief ? 10 : 4)),
+  return { mode: values.mode, brief: values.brief, budget: Number(values.budget ?? (values.brief ? 800 : 1600)), limit: Number(values.limit ?? 10),
     paths: values.path ?? [], exclude: values.exclude ?? [] };
 }
 
@@ -1524,14 +1647,14 @@ export function warningBreakdown(warnings) {
  */
 async function status(root, scope) {
   const cache = path.join(root, '.doktimoi');
-  const manifestFile = path.join(cache, 'manifest.json');
-  const manifestStat = await ifMissing(fs.stat(manifestFile), null);
-  if (!manifestStat) return `No doktimoi index in ${root}.`;
-  const manifest = JSON.parse(await fs.readFile(manifestFile, 'utf8'));
+  const state = await readIndexState(root);
+  if (!state) return `No doktimoi index in ${root}.`;
+  const { manifest } = state;
+  state.close();
   const files = Object.values(manifest.files ?? {});
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
-  lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(manifestStat.mtime)}`);
+  lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
   const breakdown = warningBreakdown(files.flatMap(file => file.warnings ?? []));
@@ -1542,8 +1665,8 @@ async function status(root, scope) {
     lines.push(`OCR unavailable: images in ${noOcr.length} source(s) are not searchable, e.g. ${noOcr[0][0]}: ${reason}`);
   }
   lines.push(`Coverage${scope ? ' in ' + scope : ''}: ${Object.entries(counts).map(([state, count]) => `${count} ${state}`).join(', ')}`);
-  lines.push(semanticLine(root));
-  if (await ifMissing(fs.stat(path.join(cache, 'dirty')), false)) lines.push('Interrupted update: the next search or sync redoes it');
+  lines.push(await semanticLine(state));
+  if (state.legacy) lines.push('Index format: from an earlier doktimoi version; the next search or sync rebuilds it from the sources');
   lines.push(await lockLine(path.join(cache, 'write.lock')));
   lines.push(...serverLines(await serverStatus(root), await scriptPath()));
   return lines.join('\n');
@@ -1556,10 +1679,36 @@ async function status(root, scope) {
  * @example await files('/docs', 'kuitit') // '3 sources in kuitit\nkuitit/L-49.png\n…'
  */
 async function files(root, scope) {
-  const manifest = JSON.parse(await ifMissing(fs.readFile(path.join(root, '.doktimoi', 'manifest.json'), 'utf8'), '{"files":{}}'));
+  const state = await readIndexState(root) ?? { manifest: { files: {} }, record: () => undefined, close() {} };
+  try {
+    const listing = await listFiles(state, scope);
+    // Guidance that only some folders need is printed here, where it applies, instead of costing
+    // every session that loads SKILL.md.
+    const notes = [state.semantic && SEMANTIC_NOTE, / fields: /.test(listing) && recordTemplate(root)].filter(Boolean);
+    return [listing, ...notes].join('\n\n');
+  } finally { state.close(); }
+}
+
+const SEMANTIC_NOTE = 'Semantic search is on: when lexical hits lack a full match or are off-topic, rerun the search or v1 batch with --mode auto before rephrasing.';
+
+/**
+ * The v1 request shape for record questions (largest, latest, lookup or join by identifier),
+ * printed only under a listing with field labels, where the agent builds it from those labels.
+ */
+function recordTemplate(root) {
+  const request = '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}';
+  return [
+    'Record questions (largest, smallest or latest record, an identifier followed into another source, the rule or price in force on a date): send one v1 request built from the fields: labels above, unchanged and in the sources\' language, without reading sources first. Keep only the parts the question needs; lookup ("in", "field", "value") replaces compare for a known value. A charge needs unit, copied from the rate label (GBP / box -> box). The answer excerpts are the evidence: do not re-read those sources; open an image only when a line ends with inspect; a partial line ends with its next step, so take it (v1 section of references/retrieve.md for unclear lines).',
+    `<doktimoi> batch "${root}" --requests '${request}'`,
+  ].join('\n');
+}
+
+async function listFiles({ manifest, record }, scope) {
   const sources = Object.keys(manifest.files ?? {}).filter(source => !scope || under(source, scope)).sort();
   const folders = Map.groupBy(sources, source => path.posix.dirname(source));
   const lines = [`${sources.length} sources${scope ? ` in ${scope}` : ''}`];
+  const language = languageLine(sources.map(source => manifest.files[source]));
+  if (language) lines.push(language);
   let previous;
   for (const [folder, names] of folders) {
     if (names.length <= FOLD_AT || folder === scope) lines.push(...names.map(name => {
@@ -1567,14 +1716,14 @@ async function files(root, scope) {
       return outcome && outcome !== 'indexed' ? `${name} (${outcome})` : name;
     }));
     else lines.push(`${folder}/ ${names.length} files: ${path.posix.basename(names[0])} … ${path.posix.basename(names.at(-1))}`);
-    const groups = names.length <= FOLD_AT ? await labelGroups(root, manifest, names) : [];
+    const groups = names.length <= FOLD_AT ? await labelGroups(record, manifest, names) : [];
     if (groups.length > 1) {
       // Files with different fields are named, since a v1 selector must point at the file holding a label.
       for (const [labels, members] of groups) lines.push(`  ${members.map(name => path.posix.basename(name)).join(', ')} fields: ${labels}`);
       previous = undefined;
       continue;
     }
-    const labels = (await recordLabels(root, manifest, names)).join(', ');
+    const labels = (await recordLabels(record, manifest, names)).join(', ');
     if (labels) lines.push(`  ${folder}/ fields: ${labels === previous ? 'as above' : labels}`);
     previous = labels;
   }
@@ -1582,13 +1731,25 @@ async function files(root, scope) {
 }
 
 /**
- * Groups sources by their field labels, leaving out sources without records.
- * @example await labelGroups(root, manifest, ['a.csv', 'b.csv', 'c.md']) // [['Tag, Cases', ['a.csv', 'b.csv']]]
+ * Names the main languages of the listed sources' text, so first queries use the documents'
+ * language. Empty when no text has a detected language (code, tables of names, scans).
+ * @example languageLine([{ languages: { fi: 920, en: 80 }, chunks: [] }]) // 'Language: fi 92%, en 8%'
  */
-async function labelGroups(root, manifest, sources) {
+function languageLine(entries) {
+  const weights = {};
+  for (const entry of entries) for (const [lang, weight] of Object.entries(entry?.languages ?? {})) weights[lang] = (weights[lang] ?? 0) + weight;
+  const shares = languageShares(weights);
+  return shares.length ? `Language: ${shares.map(([lang, share]) => `${lang} ${share}%`).join(', ')}` : '';
+}
+
+/**
+ * Groups sources by their field labels, leaving out sources without records.
+ * @example await labelGroups(record, manifest, ['a.csv', 'b.csv', 'c.md']) // [['Tag, Cases', ['a.csv', 'b.csv']]]
+ */
+async function labelGroups(record, manifest, sources) {
   const groups = new Map();
   for (const source of sources) {
-    const labels = (await recordLabels(root, manifest, [source])).join(', ');
+    const labels = (await recordLabels(record, manifest, [source])).join(', ');
     if (labels) groups.set(labels, [...groups.get(labels) ?? [], source]);
   }
   return [...groups];
@@ -1596,35 +1757,93 @@ async function labelGroups(root, manifest, sources) {
 
 /**
  * Returns the most frequent record field labels of the given sources, so a v1 request can
- * name them without a discovery read. Missing or unreadable record files only shorten the list.
- * @example await recordLabels(root, manifest, ['slips/a.png']) // ['Seal', 'Packages']
+ * name them without a discovery read. Missing stored records only shorten the list.
+ * @example await recordLabels(record, manifest, ['slips/a.png']) // ['Seal', 'Packages']
  */
-async function recordLabels(root, manifest, sources) {
+async function recordLabels(record, manifest, sources) {
   const counts = new Map();
   for (const source of sources) {
     const recordsHash = manifest.files[source]?.recordsHash;
     if (!/^[0-9a-f]{64}$/.test(recordsHash ?? '')) continue;
-    const data = JSON.parse(await ifMissing(fs.readFile(path.join(root, '.doktimoi', 'records', `${recordsHash}.json`), 'utf8'), '{"records":[]}'));
+    const data = JSON.parse(await record(recordsHash) ?? '{"records":[]}');
+    const own = new Map();
     for (const record of data?.records ?? []) {
-      if (record.kind === 'header') continue;
-      // Prose yields sentence fragments as labels: a first word before a number, or one "x: y" line in a paragraph.
-      // Delimited rows, OCR, spreadsheets and structured data carry their labels by layout and always count.
-      // shortcut: a length and field-count heuristic, mark form records at conversion if noise labels remain.
+      // Front matter keys, code and sentence fragments in paragraphs are not fields a request can select.
+      if (record.kind === 'header' || record.meta || record.code || record.prose) continue;
+      // Delimited rows, OCR, spreadsheets and structured data carry their labels by layout.
+      // A plain-text form must look like one: at least two short labels of words, not a first word before a number.
       const tabular = record.table || record.ocr || record.fields.some(field => field.header || field.path);
-      const listed = record.fields.filter(field => (tabular || !field.segment) && field.label.length <= 40
-        && field.label.split(/\s+/).length <= 4 && !/^row \d+$/.test(field.label));
+      const listed = record.fields.filter(field => (tabular || !field.segment && FORM_LABEL.test(field.label)) && columnName(field.label));
       if (!tabular && listed.length < 2) continue;
-      for (const label of new Set(listed.map(field => field.label))) counts.set(label, (counts.get(label) ?? 0) + 1);
+      for (const label of new Set(listed.map(field => field.label))) {
+        const entry = own.get(label) ?? { count: 0, sheet: true };
+        own.set(label, { count: entry.count + 1, sheet: entry.sheet && record.sheet != null });
+      }
     }
+    // A spreadsheet label on few rows is a note above the table (a title, a stray cell), not a column.
+    // Other sources keep rare labels: a ledger's occasional field is still a field.
+    const most = Math.max(0, ...[...own.values()].map(entry => entry.count));
+    for (const [label, { count, sheet }] of own) if (!sheet || count >= most / 4) counts.set(label, (counts.get(label) ?? 0) + count);
   }
-  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label.slice(0, 40));
+  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, MAX_FOLDER_LABELS).map(([label]) => label);
 }
 
-/** Tells whether semantic search is on and, when known, how many chunks still await embedding. */
-function semanticLine(root) {
-  if (!hasSemanticIndex(root)) return 'Semantic search: off (keyword only)';
-  const waiting = unembeddedChunks(root);
-  return `Semantic search: on${waiting ? `, ${waiting} chunks not embedded yet (changed since the last hybrid search; the next hybrid search or sync embeds them)` : ''}`;
+/**
+ * Tells whether a label reads as a column or form field name, not code, a link, markup or an
+ * HTML entity, a sentence or a list fragment ending in a comma. Labels are listed verbatim,
+ * since a v1 request matches them exactly.
+ * @example columnName('Date added') // true
+ * @example columnName('router.GET("/albums/') // false
+ */
+function columnName(label) {
+  const words = label.trim().split(/\s+/).length;
+  return /[\p{L}\p{N}@]/u.test(label) && label.length <= 40 && words <= 4 && !/^row \d+$/.test(label)
+    && !/[`{}<>"*]|&[a-z]+;|\]\(|\bhttps?\b|[,;]\s*$/i.test(label);
+}
+
+/**
+ * Reads what status and files report without changing anything (no lock, sync or model load):
+ * the manifest and when it was written, whether semantic search is on, how many chunks await
+ * embedding, and the stored records by hash. Reads an earlier version's index from its files
+ * (`legacy`). Null when the folder has no built index. Call `close` when done.
+ */
+async function readIndexState(root) {
+  const cache = path.join(root, '.doktimoi');
+  const file = path.join(cache, 'index.sqlite');
+  const exists = async target => !!await ifMissing(fs.stat(target), null);
+  const legacyManifest = await ifMissing(fs.stat(path.join(cache, 'manifest.json')), null);
+  if (legacyManifest) {
+    let semantic = false;
+    if (await exists(file)) {
+      const db = openDatabase(file, { readOnly: true });
+      try { semantic = !!indexFormat(db).semantic; } finally { db.close(); }
+    }
+    return { legacy: true, manifest: JSON.parse(await fs.readFile(path.join(cache, 'manifest.json'), 'utf8')), updated: legacyManifest.mtime, semantic,
+      record: digest => ifMissing(fs.readFile(path.join(cache, 'records', `${digest}.json`), 'utf8'), undefined), close() {} };
+  }
+  if (!await exists(file)) return null;
+  const index = openIndex(file, { readOnly: true });
+  const manifest = index?.manifest();
+  if (manifest === undefined) { index?.close(); return null; }
+  const semantic = index.semantic();
+  return { manifest: JSON.parse(manifest), updated: new Date(index.updated()), semantic, unembedded: semantic ? index.unembedded() : 0,
+    record: async digest => index.record(digest)?.toString('utf8'), close: () => index.close() };
+}
+
+/**
+ * Tells whether semantic search is on and how many chunks still await embedding, and names the
+ * install command when its optional package is missing.
+ */
+async function semanticLine({ semantic, unembedded }) {
+  if (!semantic) return 'Semantic search: off (keyword only)';
+  const line = `Semantic search: on${unembedded ? `, ${unembedded} chunks not embedded yet (changed since the last hybrid search; the next hybrid search or sync embeds them)` : ''}`;
+  const { installed, installCommand } = await import('../semantic/index.mjs');
+  return installed() ? line : `${line}; its optional package is not installed (with the user's consent: ${installCommand()})`;
+}
+
+/** The error of semantic search without its optional package, which only the user may agree to install. */
+function semanticMissing(command) {
+  return Object.assign(new Error(`Semantic search needs its optional package, which is not installed. With the user's consent (the setup guide's local AI search section), install it: ${command}. Keyword search keeps working`), { code: 'SEMANTIC_PACKAGE_MISSING' });
 }
 
 /** Describes the index write lock: free, held for how long, or stale from a stopped process. */
@@ -1725,7 +1944,8 @@ const MAX_EXACT_PHRASES = 20;
 const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
 const MAX_FOLDER_LABELS = 10;
-const NEVER_ABORTED = new AbortController().signal;
+// A form label is words, numbers and light punctuation; code (`x.y(`, `if err !`) and links are not.
+const FORM_LABEL = /^[\p{L}\p{N}][\p{L}\p{N} _.,'/()%#-]*$/u;
 const USAGE = `Usage: node doktimoi.mjs COMMAND ROOT [REFERENCE] [options]
 
 ROOT is the indexed folder or a folder or file inside it: search then covers only that
@@ -1735,7 +1955,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT                 Run legacy searches or v1 retrieval from --requests JSON or stdin
+  batch ROOT                 Run a v1 request (record questions) from --requests JSON or stdin
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
@@ -1748,9 +1968,9 @@ Commands:
   help                       Show this text (also --help or -h with any command)
 
 Options:
-  --requests JSON  batch: [{"queries":["terms"],"paths":["known/file.md"]},...]; each request
-                   has its own queries, paths, exclude, mode, limit, brief, budget and strictPaths
-                   Or {"v":1,"questions":[{"ask":"question"}]} for scoped prose, refs or records
+  --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
+                   comparisons, joins and dated rules (files prints the template under field
+                   labels); legacy [{"queries":["terms"]},...] arrays still work
   --strict         build: fail on incomplete source coverage
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled
@@ -1768,7 +1988,7 @@ Options:
   --budget N       output tokens, 256-${MAX_BUDGET} (default 1600); larger values are capped so one
                    call's output stays inline; batch and --next split ${MAX_BUDGET} across their
                    searches; a read of several references shares it (default ${MAX_BUDGET}) in order
-  --limit N        ranked results, 1-20 (default 4, with --brief 10); exact matches use the output budget
+  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
   --from N         read: start at line N of the returned text, where line 1 is the first
@@ -1790,39 +2010,6 @@ References:
 
 if (process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null) === await scriptPath()) {
   main().catch(error => { console.error(`doktimoi: ${error.message}${installHint(error)}`); process.exitCode = 1; });
-}
-
-/**
- * Makes an unreachable model host fail `embed` within seconds: node-llama-cpp keeps retrying a
- * blocked Hugging Face connection and ignores its abort signal until a download starts.
- * shortcut: checks reachability only; a download that stalls after starting still waits on
- * node-llama-cpp's own retries, upgrade if users report hangs mid-download.
- */
-export function guardModelDownload(llm) {
-  if (typeof llm?.resolveModel !== 'function' || llm.resolveModel.guarded) return;
-  const resolve = llm.resolveModel.bind(llm);
-  const guarded = async uri => {
-    const hf = /^hf:([^/]+)\/([^/]+)\/(.+)$/.exec(String(uri));
-    if (hf && !await modelCached(uri, llm.modelCacheDir)) {
-      try { await checkReachable(`https://huggingface.co/${hf[1]}/${hf[2]}/resolve/main/${hf[3]}`); }
-      catch (error) {
-        throw new Error(`Cannot download the semantic search model: ${error.message}. Allow huggingface.co and its file hosts, or run embed where they are reachable; keyword search keeps working`, { cause: error });
-      }
-    }
-    return resolve(uri);
-  };
-  guarded.guarded = true;
-  llm.resolveModel = guarded;
-}
-
-/** Tells whether node-llama-cpp already has the model file, without touching the network. */
-async function modelCached(uri, directory) {
-  try {
-    // shortcut: node-llama-cpp is QMD's dependency, found through npm's hoisting; declare it if that changes.
-    const { resolveModelFile } = await import('node-llama-cpp');
-    await resolveModelFile(uri, { directory, download: false, cli: false });
-    return true;
-  } catch { return false; }
 }
 
 /** Names the install command when a dependency is missing, so the agent fixes it in the next call. */

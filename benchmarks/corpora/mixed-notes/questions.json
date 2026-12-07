@@ -1,0 +1,502 @@
+{
+ "corpus": "mixed-notes",
+ "role": "heldout",
+ "languages": [
+  "fi",
+  "en"
+ ],
+ "written": "2026-12-05",
+ "questions": [
+  {
+   "id": "mn-01",
+   "ask": "How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?",
+   "lang": "en",
+   "queries": [
+    "MQTT requests per minute limit",
+    "Digitraffic-User header restrictions"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita-en.md",
+     "phrase": "**MQTT** | 5 | IP"
+    }
+   ],
+   "answer": "5 requests per minute per IP address.",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "mn-02",
+   "ask": "Kuinka monta kyselyä minuutissa saa tehdä kelikamerakuviin ilman Digitraffic-User-otsikkoa?",
+   "lang": "fi",
+   "queries": [
+    "kelikamerakuvat rajoitus",
+    "pyyntöjen rajoittaminen minuutti"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita.md",
+     "phrase": "**Kelikamerakuvat** | 60 | IP"
+    }
+   ],
+   "answer": "60 kyselyä minuutissa IP-osoitetta kohti.",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "mn-03",
+   "ask": "What error code do I get if my request does not allow compression?",
+   "lang": "en",
+   "queries": [
+    "compression error code",
+    "Accept-Encoding gzip"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita-en.md",
+     "phrase": "the service returns error code `406`"
+    }
+   ],
+   "answer": "HTTP 406; compression is mandatory except for weather camera images.",
+   "tags": []
+  },
+  {
+   "id": "mn-04",
+   "ask": "Kuinka kauan vanha rajapintaversio on käytettävissä, kun uusi versio on julkaistu?",
+   "lang": "fi",
+   "queries": [
+    "rajapinnan elinkaari vanhentunut",
+    "vanha rajapintaversio poistetaan"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita.md",
+     "phrase": "Vanha rajapintaversio on saatavilla vielä kuusi kuukautta"
+    }
+   ],
+   "answer": "Kuusi kuukautta, minkä jälkeen se poistetaan palvelusta.",
+   "tags": []
+  },
+  {
+   "id": "mn-05",
+   "ask": "When did the old SOAP interfaces of Digitraffic reach end of life?",
+   "lang": "en",
+   "queries": [
+    "SOAP interfaces end of life",
+    "old SOAP API Digitraffic"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2017-08-31-old-api-eol.md",
+     "phrase": "elinkaari päättyi 31.8.2017"
+    }
+   ],
+   "answer": "31 August 2017 (Finnish-only announcement).",
+   "tags": [
+    "cross-language"
+   ]
+  },
+  {
+   "id": "mn-06",
+   "ask": "Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?",
+   "lang": "en",
+   "queries": [
+    "travel time system capital region endpoints",
+    "fluency-current endpoint"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+     "phrase": "Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa"
+    },
+    {
+     "source": "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+     "phrase": "/api/v1/data/fluency-current"
+    }
+   ],
+   "answer": "fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.",
+   "tags": [
+    "cross-language",
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-07",
+   "ask": "What was changed in the Digitraffic production update of 3 October 2017?",
+   "lang": "en",
+   "queries": [
+    "production update 3.10.2017",
+    "DPO-188 DATEX II"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2017-10-03-release.md",
+     "phrase": "LAM-asemien tiedot myös Datex II -muodossa"
+    },
+    {
+     "source": "_posts/2017-10-03-release.md",
+     "phrase": "BETA rajapinnoille oma Controller"
+    }
+   ],
+   "answer": "TMS station data also in Datex II format (DPO-188) and a separate controller for beta APIs (DPO-196).",
+   "tags": [
+    "cross-language"
+   ]
+  },
+  {
+   "id": "mn-08",
+   "ask": "Kuinka usein junien GTFS-paketti generoidaan ja miltä ajalta se sisältää junia?",
+   "lang": "fi",
+   "queries": [
+    "junien GTFS paketti",
+    "gtfs-passenger generoidaan"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/rautatieliikenne.md",
+     "phrase": "Paketti generoidaan uusiksi päivittäin noin klo 5:00"
+    },
+    {
+     "source": "pages/rautatieliikenne.md",
+     "phrase": "menneisyyden junat viimeiseltä seitsemältä päivältä"
+    }
+   ],
+   "answer": "Päivittäin noin klo 5:00; sisältää kaikki tulevaisuuden junat ja menneisyyden junat viimeiseltä seitsemältä päivältä.",
+   "tags": []
+  },
+  {
+   "id": "mn-09",
+   "ask": "Kuinka usein GTFS-RT:n sijaintisyöte ja muutostiedot päivittyvät?",
+   "lang": "fi",
+   "queries": [
+    "gtfs-rt-locations päivitys",
+    "gtfs-rt-updates"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/rautatieliikenne.md",
+     "phrase": "gtfs-rt-locations sisältää junien sijainnit ja se päivitetään 10s välein"
+    },
+    {
+     "source": "pages/rautatieliikenne.md",
+     "phrase": "päivitetään minuutin välein"
+    }
+   ],
+   "answer": "Sijainnit 10 sekunnin välein, muutostiedot (ennusteet, toteumat, perumiset) minuutin välein.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-10",
+   "ask": "How many subsectors does an Sm5 train unit take up in the stop sector calculation?",
+   "lang": "en",
+   "queries": [
+    "stop sectors carriage size",
+    "Sm5 subsectors"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/pysahdyssektorit-en.md",
+     "phrase": "Sm5: one unit is the size of six subsectors"
+    }
+   ],
+   "answer": "Six subsectors (Sm1, Sm2 and Sm4 take four; IC, P and S one).",
+   "tags": []
+  },
+  {
+   "id": "mn-11",
+   "ask": "Mille arvolle tankkeri-alustyyppi muunnetaan Digitrafficin AIS-viesteissä?",
+   "lang": "fi",
+   "queries": [
+    "AIS alustyyppi muunnos",
+    "tankkeri alustyyppi"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ais-kuvaus.md",
+     "phrase": "80 - 89 | 80 | Tankkeri"
+    }
+   ],
+   "answer": "Arvoon 80 (alkuperäiset 80 - 89).",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "mn-12",
+   "ask": "Näkyvätkö kalastusalukset Digitrafficin AIS-viesteissä?",
+   "lang": "fi",
+   "queries": [
+    "AIS kalastusalukset",
+    "kalastusalus suodatus"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ais-kuvaus.md",
+     "phrase": "Kaikki kalastusalukset (alustyyppi 30) ovat suodatettu pois aineistosta"
+    }
+   ],
+   "answer": "Eivät: kaikki kalastusalukset (alustyyppi 30) on suodatettu pois.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-13",
+   "ask": "What is the page size of the AFIR charging network API and how do I get the whole dataset at once?",
+   "lang": "en",
+   "queries": [
+    "AFIR API page size",
+    "limit=ALL snapshot"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/afir-en.md",
+     "phrase": "the page size is fixed at 500"
+    },
+    {
+     "source": "pages/afir-en.md",
+     "phrase": "setting the `limit` parameter to `ALL`"
+    }
+   ],
+   "answer": "Page size is fixed at 500 (may change); the full dataset via limit=ALL (HTTP 302 redirect) or the /all snapshot endpoint.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-14",
+   "ask": "Milloin Port Call v1 -rajapinnat poistuvat käytöstä ja milloin niihin ei tule enää uutta dataa?",
+   "lang": "fi",
+   "queries": [
+    "Port Call v1",
+    "port-call v1 poistuvat"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2026-11-13-port-call-v1.md",
+     "phrase": "/api/port-call/v1/ rajapinnoista ei tule enää uutta dataa"
+    },
+    {
+     "source": "_posts/2026-11-13-port-call-v1.md",
+     "phrase": "/api/port-call/v1/ rajapinnat poistuvat käytöstä"
+    }
+   ],
+   "answer": "Uutta dataa ei tule 1.1.2027 alkaen; rajapinnat poistuvat käytöstä 1.7.2027.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-15",
+   "ask": "Mitkä Digitrafficin rajapinnat poistuvat käytöstä vuonna 2027 ja milloin?",
+   "lang": "fi",
+   "queries": [
+    "rajapinnat poistuvat 2027",
+    "v1-rajapinnat poistumispäivät"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2026-11-13-port-call-v1.md",
+     "phrase": "/api/port-call/v1/ rajapinnat poistuvat käytöstä"
+    },
+    {
+     "source": "_posts/2026-10-27-road-deprecated-apis.md",
+     "phrase": "muut säätietojen v1-rajapinnat ja kaikki liikennetiedotteiden v1-rajapinnat"
+    }
+   ],
+   "answer": "Port Call v1 1.7.2027; muut säätietojen v1-rajapinnat, kaikki liikennetiedotteiden v1-rajapinnat ja DATEX II 2.2.3 -rajapinnat 13.4.2027.",
+   "tags": [
+    "multi-source"
+   ]
+  },
+  {
+   "id": "mn-16",
+   "ask": "Milloin DATEX II 2.2.3 -rajapinnat poistuvat?",
+   "lang": "fi",
+   "queries": [
+    "DATEX II 2.2.3 poistuu",
+    "DATEX II 2.2.3 end of life"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2026-10-27-road-deprecated-apis.md",
+     "phrase": "Poisto siirtyy samaan päivään liikennetiedotteiden v1-rajapintojen kanssa"
+    },
+    {
+     "source": "_posts/2026-10-27-road-deprecated-apis.md",
+     "phrase": "että ne poistuvat 20.10.2026"
+    }
+   ],
+   "answer": "13.4.2027; aiemmin ilmoitettu päivä 20.10.2026 siirtyi.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-17",
+   "ask": "Onko SSE-rajapinnalle korvaavaa tietolähdettä?",
+   "lang": "fi",
+   "queries": [
+    "SSE rajapinta poistuu",
+    "sse measurements"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "_posts/2026-10-21-marine-sse-data-end-of-life.md",
+     "phrase": "eikä sille ole korvaavaa tietolähdettä"
+    }
+   ],
+   "answer": "Ei ole; /api/sse/v1/measurements merkitään poistuvaksi 27.10.2026 eikä se vastaanota uutta dataa.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-18",
+   "ask": "Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunnassa 1 LAM-asemilla?",
+   "lang": "fi",
+   "queries": [
+    "LAM anturit keskinopeus",
+    "keskinopeus viideltä minuutilta sensori"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/lam.md",
+     "phrase": "KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA2"
+    }
+   ],
+   "answer": "Anturi 5122 (suunta 2: 5125), KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1.",
+   "tags": [
+    "table"
+   ]
+  },
+  {
+   "id": "mn-19",
+   "ask": "What should I not put in the Digitraffic-User header?",
+   "lang": "en",
+   "queries": [
+    "Digitraffic-User header",
+    "header identify application"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita-en.md",
+     "phrase": "Don't send any PII (personally identifiable information) via the headers!"
+    }
+   ],
+   "answer": "No personal information such as a name or email address; use an application or nickname identifier.",
+   "tags": [
+    "qualifier"
+   ]
+  },
+  {
+   "id": "mn-20",
+   "ask": "Mikä on pyyntöraja minuutissa, kun käytän Digitraffic-User-otsikkoa?",
+   "lang": "fi",
+   "queries": [
+    "Digitraffic-User pyyntöraja",
+    "pyyntöjen määrä otsikko"
+   ],
+   "kind": "negative",
+   "expected": [],
+   "absence": "fact",
+   "answer": "Ei dokumentoitu: vain ilman otsikkoa olevien pyyntöjen rajat kerrotaan; otsikko sallii 'huomattavasti enemmän'.",
+   "tags": []
+  },
+  {
+   "id": "mn-24",
+   "ask": "How are API users told about deprecations and sunset dates?",
+   "lang": "en",
+   "queries": [
+    "API deprecation notice sunset",
+    "deprecated APIs headers Sunset"
+   ],
+   "kind": "positive",
+   "expected": [
+    {
+     "source": "pages/ohjeita-en.md",
+     "phrase": "deprecated APIs will return the HTTP headers `Deprecation` and `Sunset`"
+    },
+    {
+     "source": "pages/tukikanavat-en.md",
+     "phrase": "We will also be notifying about API sunsets via the status page"
+    }
+   ],
+   "answer": "Via the status page (and API changes page), plus Deprecation and Sunset HTTP headers returned by deprecated APIs.",
+   "tags": [
+    "multi-source"
+   ]
+  },
+  {
+   "id": "mn-21",
+   "ask": "What is the price per API call for commercial use of Digitraffic data?",
+   "lang": "en",
+   "queries": [
+    "Digitraffic price commercial use",
+    "API call pricing"
+   ],
+   "kind": "negative",
+   "expected": [],
+   "absence": "fact",
+   "answer": "Not documented: the data is open (CC BY 4.0, commercial use allowed); no per-call price.",
+   "tags": []
+  },
+  {
+   "id": "mn-22",
+   "ask": "Miten haen OAuth-tunnuksen Digitrafficin rajapintaa varten?",
+   "lang": "fi",
+   "queries": [
+    "OAuth tunnus rajapinta",
+    "OAuth"
+   ],
+   "kind": "negative",
+   "expected": [],
+   "absence": "terms",
+   "absentTerms": [
+    "oauth"
+   ],
+   "answer": "Ei dokumentoitu: aineistossa ei mainita OAuthia.",
+   "tags": []
+  },
+  {
+   "id": "mn-23",
+   "ask": "How do I get a bearer token to authenticate to the Digitraffic API?",
+   "lang": "en",
+   "queries": [
+    "bearer token authentication",
+    "bearer token"
+   ],
+   "kind": "negative",
+   "expected": [],
+   "absence": "terms",
+   "absentTerms": [
+    "bearer"
+   ],
+   "answer": "Not documented: no bearer tokens in the material.",
+   "tags": []
+  }
+ ]
+}

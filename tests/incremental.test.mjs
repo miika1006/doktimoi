@@ -6,9 +6,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
 import { openProject, render } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
-const Database = require('better-sqlite3');
 const lockfile = require('proper-lockfile');
 const QUERIES = [['ALPHA_TERM'], ['BETA_TERM'], ['shared words'], ['GAMMA_TERM'], ['DELTA_TERM']];
 const UPDATING = /Index update in progress; very recent changes may be missing\./;
@@ -18,7 +18,7 @@ async function folder(t, files, options) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-incr-')));
   await writeFiles(root, files);
   const state = { root, project: await openProject(root, options) };
-  t.after(async () => { await state.project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  t.after(async () => { await state.project.close(); closeDatabases(root); await fs.rm(root, { recursive: true, force: true }); });
   return state;
 }
 
@@ -29,27 +29,61 @@ async function writeFiles(root, files) {
   }
 }
 
-/** Describes what QMD's tables hold for the active chunks, and what searches return, in rowid-independent form. */
-async function snapshot(root, project) {
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
+/** Index connections that `database` opened, by folder. */
+const extraConnections = new Map();
+
+/**
+ * Opens the folder's index database beside the project's own connection; closed after the test.
+ * Windows cannot delete a database file that a connection holds open, so the folder cleanup and
+ * `rebuilt` close these first (see `closeDatabases`).
+ */
+function database(t, root) {
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  extraConnections.set(root, [...extraConnections.get(root) ?? [], index]);
+  t.after(() => index.close());
+  return index;
+}
+
+/** Closes the connections `database` opened on the folder's index. */
+function closeDatabases(root) {
+  for (const index of extraConnections.get(root) ?? []) index.close();
+  extraConnections.delete(root);
+}
+
+/**
+ * Describes what the index tables hold for the active chunks, down to every indexed term with its
+ * column and position, in rowid-independent form.
+ */
+function tables(root) {
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  const { db } = index;
   try {
     const terms = ['ALPHA_TERM', 'BETA_TERM', 'GAMMA_TERM', 'DELTA_TERM', 'shared'];
-    const searches = [];
-    for (const queries of QUERIES) searches.push(render((await project.search(queries, { limit: 20, budget: 6000 })).payload));
+    db.exec('CREATE VIRTUAL TABLE IF NOT EXISTS temp.terms USING fts5vocab(main, chunks_fts, instance)');
     return {
-      documents: db.prepare("SELECT path, hash, title FROM documents WHERE collection = 'docs' AND active = 1 ORDER BY path").all(),
-      fts: db.prepare('SELECT d.path, f.filepath, f.title, f.body FROM documents_fts f JOIN documents d ON d.id = f.rowid ORDER BY d.path').all(),
-      ftsRows: db.prepare('SELECT COUNT(*) AS n FROM documents_fts').get().n,
-      hits: terms.map(term => db.prepare('SELECT d.path FROM documents_fts f JOIN documents d ON d.id = f.rowid WHERE documents_fts MATCH ? ORDER BY d.path').all(`"${term.toLowerCase()}"`)),
-      content: db.prepare("SELECT COUNT(*) AS n FROM content WHERE hash IN (SELECT hash FROM documents WHERE active = 1)").get().n,
-      searches,
+      chunks: db.prepare('SELECT name, hash FROM chunks WHERE active = 1 ORDER BY name').all().map(row => ({ ...row })),
+      fts: db.prepare('SELECT c.name, v.term, v.col, v.offset FROM temp.terms v JOIN chunks c ON c.id = v.doc ORDER BY c.name, v.col, v.offset, v.term').all().map(row => ({ ...row })),
+      ftsRows: db.prepare('SELECT COUNT(*) AS n FROM chunks_fts').get().n,
+      hits: terms.map(term => db.prepare('SELECT c.name FROM chunks_fts f JOIN chunks c ON c.id = f.rowid WHERE chunks_fts MATCH ? ORDER BY c.name').all(`"${term.toLowerCase()}"`).map(row => row.name)),
+      manifest: index.manifest(),
+      records: [...index.recordHashes()].sort(),
     };
-  } finally { db.close(); }
+  } finally { index.close(); }
+}
+
+/** The index tables and what searches return. */
+async function snapshot(root, project) {
+  const searches = [];
+  for (const queries of QUERIES) searches.push(render((await project.search(queries, { limit: 20, budget: 6000 })).payload));
+  const { manifest, ...rest } = tables(root);
+  // Stamps differ between a folder and its rebuild only in time; the sources are the same.
+  return { ...rest, files: Object.keys(JSON.parse(manifest).files), searches };
 }
 
 /** Rebuilds the folder's whole index from scratch and returns its snapshot; the project is reopened. */
 async function rebuilt(state) {
   await state.project.close();
+  closeDatabases(state.root);
   await fs.rm(path.join(state.root, '.doktimoi'), { recursive: true, force: true });
   state.project = await openProject(state.root);
   assert.equal((await state.project.sync()).index, 'full');
@@ -79,42 +113,38 @@ test('incremental index updates equal a full rebuild after edits, additions, del
     assert.equal((await state.project.sync()).index, 'incremental');
   }
   const incremental = await snapshot(state.root, state.project);
-  assert.equal(incremental.documents.length, incremental.ftsRows);
+  assert.equal(incremental.chunks.length, incremental.ftsRows);
   assert.deepEqual(incremental, await rebuilt(state));
 });
 
-test('an update interrupted after the incremental index write is redone in full by the next sync', async t => {
+test('an interrupted index update leaves the previous index whole and the next sync redoes it', async t => {
   const state = await folder(t, { 'a.md': '# A\n\nALPHA_TERM first.', 'b.md': '# B\n\nBETA_TERM here.' });
   await state.project.sync();
+  const before = tables(state.root);
   await fs.writeFile(path.join(state.root, 'a.md'), '# A\n\nALPHA_TERM second.\n\n# More\n\nGAMMA_TERM new.');
-  const rename = fs.rename;
-  t.after(() => { fs.rename = rename; });
-  // Stands in for a crash between the database update and the manifest write.
-  fs.rename = async (from, to, ...rest) => {
-    if (String(to).endsWith('manifest.json')) throw new Error('simulated crash');
-    return rename(from, to, ...rest);
-  };
+  // Stands in for a crash at the end of the update: its last write fails, so the transaction rolls back.
+  const index = database(t, state.root);
+  index.db.exec("CREATE TRIGGER crash BEFORE INSERT ON meta WHEN NEW.key = 'manifest' BEGIN SELECT RAISE(ABORT, 'simulated crash'); END");
   await assert.rejects(state.project.sync(), /simulated crash/);
-  fs.rename = rename;
-  assert.ok(await fs.stat(path.join(state.root, '.doktimoi', 'dirty')));
+  index.db.exec('DROP TRIGGER crash');
+  assert.deepEqual(tables(state.root), before);
   const repaired = await state.project.sync();
-  assert.deepEqual([repaired.index, repaired.changed], ['full', 1]);
-  await assert.rejects(fs.stat(path.join(state.root, '.doktimoi', 'dirty')), { code: 'ENOENT' });
+  assert.deepEqual([repaired.index, repaired.changed], ['incremental', 1]);
   assert.deepEqual(await snapshot(state.root, state.project), await rebuilt(state));
 });
 
-test('a failing incremental update falls back to a full update that repairs the index', async t => {
+test('chunks missing from the index are converted again, so an index drifted from its manifest repairs itself', async t => {
   const state = await folder(t, { 'a.md': '# A\n\nALPHA_TERM here.', 'b.md': '# B\n\nBETA_TERM here.' });
   await state.project.sync();
-  // A database that drifted from the chunk folder fails the incremental update's consistency check.
-  const manifest = JSON.parse(await fs.readFile(path.join(state.root, '.doktimoi', 'manifest.json'), 'utf8'));
-  const db = new Database(path.join(state.root, '.doktimoi', 'index.sqlite'));
-  db.prepare('UPDATE documents SET active = 0 WHERE path = ?').run(`${manifest.files['a.md'].chunks[0].id}.md`);
-  db.close();
+  // No committed update leaves a manifest chunk inactive; this stands in for an index changed behind its back.
+  const index = database(t, state.root);
+  const id = JSON.parse(index.manifest()).files['a.md'].chunks[0].id;
+  const { id: row } = index.db.prepare('SELECT id FROM chunks WHERE name = ?').get(id);
+  index.db.prepare('UPDATE chunks SET active = 0 WHERE id = ?').run(row);
+  index.db.prepare('DELETE FROM chunks_fts WHERE rowid = ?').run(row);
   await fs.writeFile(path.join(state.root, 'b.md'), '# B\n\nBETA_TERM changed.');
   const update = await state.project.sync();
-  assert.equal(update.index, 'full');
-  assert.match(update.indexFallback, /left 1 active chunks instead of 2/);
+  assert.deepEqual([update.index, update.changed], ['incremental', 2]);
   for (const term of ['ALPHA_TERM', 'BETA_TERM']) assert.equal((await state.project.search([term])).payload.results.length, 1);
   assert.deepEqual(await snapshot(state.root, state.project), await rebuilt(state));
 });
@@ -256,30 +286,28 @@ test('read of a source created after the last sync syncs and returns it, even wi
   await assert.rejects(project.read('missing.md:1-3'), /Not an indexed source: missing.md/);
 });
 
-test('old converters rebuild, missing record files regenerate and altered records fail verification', async t => {
+test('old converters rebuild, missing records regenerate and altered records fail verification', async t => {
   const { root, project } = await folder(t, { 'orders.csv': 'Order,Amount\n001,17\n', '.doktimoiignore': 'ignored.bin\n' });
   await project.sync();
-  const dir = path.join(root, '.doktimoi');
-  const manifestFile = path.join(dir, 'manifest.json');
-  const read = async () => JSON.parse(await fs.readFile(manifestFile));
-  const before = await read();
-  assert.equal(JSON.parse(before.converter).version, 24);
-  const previous = { ...JSON.parse(before.converter), version: 23 };
-  // Same size and a coarse Windows mtime would leave the cached manifest stamp unchanged.
-  await fs.writeFile(manifestFile, JSON.stringify({ ...before, converter: JSON.stringify(previous) }) + '\n');
+  const index = database(t, root);
+  const read = () => JSON.parse(index.manifest());
+  const before = read();
+  assert.equal(JSON.parse(before.converter).version, 33);
+  const previous = { ...JSON.parse(before.converter), version: 27 };
+  // Written as another process writes it, so the project sees a new revision.
+  index.update({ manifest: JSON.stringify({ ...before, converter: JSON.stringify(previous) }) });
   assert.equal((await project.sync()).changed, 1);
-  const file = (await read()).files['orders.csv'];
-  const sidecar = path.join(dir, 'records', file.recordsHash + '.json');
-  const data = await fs.readFile(sidecar, 'utf8');
+  const { recordsHash } = read().files['orders.csv'];
+  const data = index.record(recordsHash).toString('utf8');
   assert.equal(JSON.parse(data).records[0].fields[0].value, '001');
-  await fs.unlink(sidecar);
+  index.update({ records: { remove: [recordsHash] } });
   assert.equal((await project.sync()).changed, 1);
-  assert.equal(await fs.readFile(sidecar, 'utf8'), data);
-  await fs.writeFile(sidecar, data + ' ');
+  assert.equal(index.record(recordsHash).toString('utf8'), data);
+  index.update({ records: { put: new Map([[recordsHash, Buffer.from(`${data} `)]]) } });
   await assert.rejects(project.sync({ verify: true }), /records.*modified/);
   await fs.unlink(path.join(root, 'orders.csv'));
   await project.sync();
-  assert.deepEqual(await fs.readdir(path.dirname(sidecar)), []);
+  assert.deepEqual([...index.recordHashes()], []);
   assert.equal(await fs.readFile(path.join(root, '.doktimoiignore'), 'utf8'), 'ignored.bin\n');
 });
 
@@ -299,7 +327,7 @@ test('incomplete source outcomes persist independently of chunk updates and clea
   await project.sync({ verify: true, strict: true, paths: ['ok.txt'] });
   await fs.unlink(path.join(root, 'other/raw.bin'));
   assert.equal((await project.sync()).changed, 0);
-  assert.deepEqual(JSON.parse(await fs.readFile(path.join(root, '.doktimoi/manifest.json'))).unsupported, []);
+  assert.deepEqual(JSON.parse(tables(root).manifest).unsupported, []);
 });
 
 test('a later question cannot publish an earlier comparison after a losing file changes or membership changes', async t => {

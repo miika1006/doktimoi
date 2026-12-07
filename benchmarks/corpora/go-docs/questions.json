@@ -1,0 +1,505 @@
+{
+  "corpus": "go-docs",
+  "role": "heldout",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-05",
+  "questions": [
+    {
+      "id": "go-01",
+      "ask": "Can I write a conditional expression like cond ? a : b in Go, and what should I use instead?",
+      "lang": "en",
+      "queries": [
+        "ternary operator",
+        "conditional expression"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/faq.md",
+          "phrase": "There is no ternary testing operation in Go."
+        }
+      ],
+      "answer": "No ?: operator; use an if/else statement assigning the variable.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "go-02",
+      "ask": "What is the guideline for sharing data between goroutines?",
+      "lang": "en",
+      "queries": [
+        "share memory communicating",
+        "goroutines sharing memory"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/effective_go.html",
+          "phrase": "Do not communicate by sharing memory; instead, share memory by communicating."
+        },
+        {
+          "source": "doc/faq.md",
+          "phrase": "Do not communicate by sharing memory. Instead, share memory by communicating."
+        }
+      ],
+      "answer": "Do not communicate by sharing memory; share memory by communicating (use channels).",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "go-03",
+      "ask": "Which release added a built-in for emptying a map, and what does it do to a slice?",
+      "lang": "en",
+      "queries": [
+        "clear built-in",
+        "new built-ins map"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.21.md",
+          "phrase": "Go 1.21 adds three new built-ins to the language."
+        },
+        {
+          "source": "doc/go1.21.md",
+          "phrase": "deletes all elements from a map or zeroes all elements of a slice"
+        }
+      ],
+      "answer": "Go 1.21 added min, max and clear; clear deletes all map elements or zeroes all slice elements.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-04",
+      "ask": "Do closures in a for loop still share the loop variable?",
+      "lang": "en",
+      "queries": [
+        "loop variable per-iteration",
+        "for loop variables"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.22.md",
+          "phrase": "each iteration of the loop creates new variables"
+        }
+      ],
+      "answer": "Not since Go 1.22 (for modules that require Go 1.22 or newer): each iteration gets new variables.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-05",
+      "ask": "How does the runtime choose GOMAXPROCS in a container, and which Kubernetes setting is ignored?",
+      "lang": "en",
+      "queries": [
+        "GOMAXPROCS container",
+        "cgroup CPU limit"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.25.md",
+          "phrase": "On Linux, the runtime considers the CPU bandwidth limit of the cgroup"
+        },
+        {
+          "source": "doc/go1.25.md",
+          "phrase": "does not consider the \"CPU requests\" option"
+        }
+      ],
+      "answer": "Since Go 1.25 on Linux it uses the lower of the logical CPUs and the cgroup CPU bandwidth limit (the Kubernetes CPU limit, not requests), and updates periodically.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-06",
+      "ask": "How much faster did the register-based calling convention make programs, and on which platforms was it enabled?",
+      "lang": "en",
+      "queries": [
+        "register calling convention",
+        "function arguments registers"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.17.md",
+          "phrase": "performance improvements of about 5%"
+        },
+        {
+          "source": "doc/go1.17.md",
+          "phrase": "binary size of about 2%"
+        }
+      ],
+      "answer": "About 5% faster and about 2% smaller binaries; enabled for Linux, macOS and Windows on 64-bit x86 (Go 1.17).",
+      "tags": []
+    },
+    {
+      "id": "go-07",
+      "ask": "Which prefix writes a binary integer literal, and can digits be grouped?",
+      "lang": "en",
+      "queries": [
+        "binary integer literal",
+        "digit separators underscore"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.13.md",
+          "phrase": "The prefix `0b` or `0B` indicates a binary integer literal"
+        },
+        {
+          "source": "doc/go1.13.md",
+          "phrase": "`1_000_000`"
+        }
+      ],
+      "answer": "The 0b/0B prefix (Go 1.13); underscores may separate digits, e.g. 1_000_000.",
+      "tags": []
+    },
+    {
+      "id": "go-08",
+      "ask": "Since which version are generic type aliases fully supported?",
+      "lang": "en",
+      "queries": [
+        "generic type aliases",
+        "type alias parameters"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.24.md",
+          "phrase": "Go 1.24 now fully supports"
+        }
+      ],
+      "answer": "Go 1.24.",
+      "tags": []
+    },
+    {
+      "id": "go-09",
+      "ask": "Which release introduced the soft memory limit and which environment variable sets it?",
+      "lang": "en",
+      "queries": [
+        "soft memory limit",
+        "GOMEMLIMIT"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/go1.19.md",
+          "phrase": "The runtime now includes support for a soft memory limit"
+        },
+        {
+          "source": "doc/go1.19.md",
+          "phrase": "GOMEMLIMIT"
+        }
+      ],
+      "answer": "Go 1.19; GOMEMLIMIT.",
+      "tags": []
+    },
+    {
+      "id": "go-10",
+      "ask": "What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?",
+      "lang": "en",
+      "queries": [
+        "GOTOOLCHAIN default",
+        "toolchain directive"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/toolchain.md",
+          "phrase": "The default `GOTOOLCHAIN` setting is `auto`"
+        },
+        {
+          "source": "doc/go1.21.md",
+          "phrase": "The new `toolchain` directive sets a suggested minimum toolchain to use"
+        }
+      ],
+      "answer": "auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "go-11",
+      "ask": "Is profile-guided optimization on by default, and where does the go command look for the profile?",
+      "lang": "en",
+      "queries": [
+        "profile-guided optimization default",
+        "default.pgo"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/pgo.md",
+          "phrase": "By default, `go build` will detect `default.pgo` files automatically"
+        },
+        {
+          "source": "doc/pgo.md",
+          "phrase": "Before Go 1.21, the default is `-pgo=off`"
+        }
+      ],
+      "answer": "Since Go 1.21 -pgo=auto uses default.pgo in the main package directory; before 1.21 PGO had to be enabled explicitly.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-12",
+      "ask": "How many idle connections does sql.DB keep around by default?",
+      "lang": "en",
+      "queries": [
+        "sql.DB idle connections",
+        "connection pool defaults"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/database/manage-connections.md",
+          "phrase": "By default an `sql.DB` keeps two idle connections at any given moment"
+        }
+      ],
+      "answer": "Two.",
+      "tags": []
+    },
+    {
+      "id": "go-13",
+      "ask": "Do query placeholders look the same for every database driver?",
+      "lang": "en",
+      "queries": [
+        "query parameter placeholders",
+        "SQL injection placeholders"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/database/sql-injection.md",
+          "phrase": "Parameter placeholders vary depending on the DBMS and driver"
+        },
+        {
+          "source": "doc/database/sql-injection.md",
+          "phrase": "placeholder form such as `$1`"
+        }
+      ],
+      "answer": "No: ? for many drivers, $1 for Postgres; never build SQL with Sprintf.",
+      "tags": [
+        "qualifier",
+        "code"
+      ]
+    },
+    {
+      "id": "go-14",
+      "ask": "Does a beta pre-release version of a module promise backward compatibility?",
+      "lang": "en",
+      "queries": [
+        "pre-release version stability",
+        "module version numbers"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/modules/version-numbers.md",
+          "phrase": "This release carries no stability guarantees"
+        }
+      ],
+      "answer": "No: pre-release versions carry no stability guarantees.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "go-15",
+      "ask": "Which directive keywords may appear in a go.mod file?",
+      "lang": "en",
+      "queries": [
+        "go.mod directives keywords",
+        "go.mod file keywords"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "ref/mod.md",
+          "phrase": "Allowed keywords are `module`, `go`, `require`, `replace`, `exclude`, and `retract`"
+        }
+      ],
+      "answer": "module, go, require, replace, exclude, retract (plus toolchain, godebug and others in newer versions).",
+      "tags": []
+    },
+    {
+      "id": "go-16",
+      "ask": "What does the go command do when the first module proxy has no module for a package?",
+      "lang": "en",
+      "queries": [
+        "GOPROXY list entries",
+        "module proxy fallback"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "ref/mod.md",
+          "phrase": "If no modules are found, the `go` command tries the next entry in the `GOPROXY` list"
+        },
+        {
+          "source": "ref/mod.md",
+          "phrase": "If no entries are left, an error is reported"
+        }
+      ],
+      "answer": "It tries the next GOPROXY entry; if none are left it reports an error.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-17",
+      "ask": "With 8 MiB live heap, 1 MiB of stacks and 1 MiB of globals, how much new memory is allocated before the next collection at GOGC 50, and does the root set count?",
+      "lang": "en",
+      "queries": [
+        "GOGC heap target",
+        "GC memory trade-off"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/gc-guide.html",
+          "phrase": "With a GOGC value of 50, then it'll be 50%, or 5 MiB"
+        },
+        {
+          "source": "doc/gc-guide.html",
+          "phrase": "GOGC includes the root set only as of Go 1.18"
+        }
+      ],
+      "answer": "5 MiB; the root set (stacks and globals) counts only since Go 1.18.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "go-18",
+      "ask": "Which command creates the go.mod file in the getting started tutorial?",
+      "lang": "en",
+      "queries": [
+        "getting started go mod init",
+        "tutorial hello module"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/tutorial/getting-started.html",
+          "phrase": "go mod init example/hello"
+        }
+      ],
+      "answer": "go mod init example/hello.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "go-19",
+      "ask": "How do I run a fuzz test from the command line?",
+      "lang": "en",
+      "queries": [
+        "go test fuzz",
+        "fuzzing command"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "doc/security/fuzz/index.md",
+          "phrase": "go test -fuzz=FuzzTestName"
+        }
+      ],
+      "answer": "go test -fuzz=FuzzTestName.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "go-20",
+      "ask": "How do I deploy a Go service with Django or Ruby on Rails?",
+      "lang": "en",
+      "queries": [
+        "Django Go",
+        "Rails integration"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "django",
+        "ruby on rails"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "go-21",
+      "ask": "How do I provision Go infrastructure with Terraform or Ansible?",
+      "lang": "en",
+      "queries": [
+        "Terraform Go",
+        "Ansible playbook"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "terraform",
+        "ansible"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "go-22",
+      "ask": "How do I train a machine learning model or run a blockchain node in Go?",
+      "lang": "en",
+      "queries": [
+        "machine learning Go",
+        "blockchain node"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "machine learning",
+        "blockchain"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "go-23",
+      "ask": "What is the default value of GOGC?",
+      "lang": "en",
+      "queries": [
+        "GOGC default value",
+        "GOGC setting"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: the guide uses 100 only as an example value and never states a default.",
+      "tags": []
+    },
+    {
+      "id": "go-24",
+      "ask": "How many modules does the public module proxy serve?",
+      "lang": "en",
+      "queries": [
+        "module proxy number of modules",
+        "proxy.golang.org modules"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented.",
+      "tags": []
+    }
+  ]
+}

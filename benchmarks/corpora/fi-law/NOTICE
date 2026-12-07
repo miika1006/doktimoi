@@ -1,0 +1,16 @@
+Source of the documents in docs/
+
+Finlex open data (Finlex avoin data), published by the Ministry of Justice of Finland
+(oikeusministeriö) and maintained by the Legal Register Centre (Oikeusrekisterikeskus),
+license Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+The Markdown conversion of the consolidated statutes comes from the LawCodex/fi repository
+(https://github.com/LawCodex/fi, commit d0f021cf248aa866acfa84982a5b36a05df089c3), which
+states that it distributes the conversion under CC BY 4.0 with attribution to Finlex.
+Under section 9 of the Finnish Copyright Act (404/1961) statutes, decrees and other official
+decisions are also not protected by copyright.
+
+Changes: the Finlex XML was converted to Markdown (by LawCodex). Doktimoi's copies are the
+unchanged bytes of those files. The consolidated texts are not authoritative; the legally
+binding text is the one published in the Statute Book of Finland.

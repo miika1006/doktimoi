@@ -2,22 +2,37 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import ignore from 'ignore';
-import { textRecords, tableRecords } from './source-records.mjs';
+import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, createExtraction, ifMissing, legacyOffice, utf8 } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, unreadableImage, utf8 } from './extraction.mjs';
+import { markup, markupFormats } from './markup.mjs';
+import { vocabulary, xmlFormats } from './xmldoc.mjs';
 
-const textFormats = new Set(['.md', '.markdown', '.txt', '.text', '.rst', '.adoc', '.asciidoc']);
-export const supported = new Set([...textFormats, '.docx', '.xlsx', '.doc', '.xls', '.pdf', '.png', '.jpg', '.jpeg', '.webp', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.pptx', '.html', '.htm']);
+// Markdown variants whose embedded code or components are kept as source text.
+const markdownVariants = {
+  '.mdx': 'MDX: indexed as Markdown source; imports, JSX components and expressions are not evaluated.',
+  '.qmd': 'Quarto: indexed as Markdown source; code chunks are not run, so their output is absent.',
+  '.rmd': 'R Markdown: indexed as Markdown source; code chunks are not run, so their output is absent.',
+};
+const textFormats = new Set(['.md', '.markdown', '.txt', '.text', ...Object.keys(markdownVariants)]);
+// Macro-enabled files and templates share their format's converter; legacy .doc, .rtf, .xls and .ppt go through LibreOffice.
+const wordFormats = new Set(['.docx', '.docm', '.dotx', '.dotm', '.doc', '.rtf']);
+const excelFormats = new Set(['.xlsx', '.xlsm', '.xltx', '.xltm', '.xlsb', '.xls', '.ods']);
+const powerPointFormats = new Set(['.pptx', '.pptm', '.potx', '.potm', '.ppsx', '.ppsm', '.ppt']);
+const MACROS = 'Macros are neither run nor indexed.';
+const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
 // and OCR setup errors must continue to abort the update.
 export function documentError(source, error) {
+  if (error.code === UNREADABLE_IMAGE) return true;
   if (error.code === 'InvalidArg' && /image (?:type|format)|decode.*image/i.test(error.message)) return true;
   if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
       ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
   if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:structured document|XLSX archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+  return /^(?:Invalid (?:XML document|notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
 }
 
 export async function safePath(root, relative) {
@@ -37,6 +52,16 @@ export async function safePath(root, relative) {
 async function readUserIgnore(root) {
   const text = await ifMissing(fs.readFile(await safePath(root, '.doktimoiignore'), 'utf8'), '');
   return ignore().add(text.replace(/^\uFEFF/, ''));
+}
+
+/** Reads the first 4 KiB of a file, enough for an XML declaration, comments, a document type and the root element. */
+async function xmlHead(file) {
+  const handle = await fs.open(file, 'r');
+  try {
+    const { buffer, bytesRead } = await handle.read(Buffer.alloc(4096), 0, 4096, 0);
+    const head = buffer.subarray(0, bytesRead);
+    return head[0] === 0xff && head[1] === 0xfe ? head.toString('utf16le') : head.toString('utf8');
+  } finally { await handle.close(); }
 }
 
 export async function inventory(root) {
@@ -77,6 +102,8 @@ export async function inventory(root) {
       }
       else if (entry.isFile() && (!gitFiles || gitFiles.has(relative))) {
         if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
+        // XML is indexed only when its root names a document vocabulary, never configuration or data.
+        else if (path.extname(entry.name).toLowerCase() === '.xml' && vocabulary(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
         else unsupported.push(relative);
       }
     }
@@ -87,9 +114,9 @@ export async function inventory(root) {
 
 // Keep Markdown blocks and individual list items intact; large lists split only between items. A
 // heading directly followed by another heading stays with it, so no chunk is a bare heading.
-export function chunkMarkdown(text, source, locationKind = 'lines') {
+// `headings` is the open heading path, updated in place, so notebook cells continue their section.
+export function chunkMarkdown(text, source, locationKind = 'lines', headings = []) {
   const chunks = [];
-  const headings = [];
   let pending = [];
   let length = 0;
   function flush() {
@@ -128,11 +155,42 @@ export function chunkMarkdown(text, source, locationKind = 'lines') {
   return chunks;
 }
 
-// A first line of ---, a YAML key on the next line and a closing --- or ... line.
-const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/;
 
-const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location)
-  .map(chunk => ({ ...chunk, heading: segment.heading, visual: segment.visual, regions: segment.regions,
+// Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
+const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
+
+/**
+ * Renders Word tables as pipe tables, one row per line with the first row as header. The GFM
+ * plugin keeps a table without a header row as raw HTML and breaks rows at cell paragraphs;
+ * Word tables have neither header markup nor single-paragraph cells.
+ */
+function wordTables(converter) {
+  const cellText = content => content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|');
+  const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
+    .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
+  const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
+  converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
+    const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
+    return ` ${cellText(content)} |${' |'.repeat(span - 1)}`;
+  } });
+  converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
+    const table = tableOf(node);
+    const rows = table ? Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table) : [];
+    const columns = Math.max(1, ...rows.map(width));
+    const line = `|${content.replace(/\n+/g, ' ')}${' |'.repeat(Math.max(0, columns - width(node)))}`;
+    return `\n${line}${rows[0] === node ? `\n|${' --- |'.repeat(columns)}` : ''}`;
+  } });
+  converter.addRule('word-table', { filter: 'table', replacement: content => `\n\n${content.replace(/\n{2,}/g, '\n').trim()}\n\n` });
+}
+
+// Images that could not be read lead the warnings, since a search result shows only their start,
+// and leave the source unextracted, so coverage notes and build --strict report the gap.
+const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
+
+// A segment with `headings` (an array shared by the segments of one document) keeps its Markdown
+// heading path across segments, after its own heading: `Page 3 > Required Actions`.
+const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location, segment.headings)
+  .map(chunk => ({ ...chunk, heading: segment.headings && chunk.heading ? `${segment.heading} > ${chunk.heading}` : segment.heading, visual: segment.visual, regions: segment.regions,
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
 
 export async function convert(source, buffer, extraction) {
@@ -157,17 +215,24 @@ export async function convert(source, buffer, extraction) {
 
 async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
-  if (textFormats.has(extension)) {
-    const text = utf8(buffer);
-    const staticMarkup = ['.rst', '.adoc', '.asciidoc'].includes(extension);
-    const include = staticMarkup && /^(?:[ \t]*\.\.\s+include::\s*|include::)([^\r\n[]+)/m.exec(text);
-    const warnings = staticMarkup ? ['RST/AsciiDoc: indexed as source text; includes, substitutions and directives are not evaluated.'] : [];
-    if (include) warnings.push(`Unextracted include: ${include[1].trim().slice(0, 160)}`);
-    return { chunks: chunkMarkdown(text, source), warnings, ...(include && { unextracted: true }) };
+  if (textFormats.has(extension)) return { chunks: chunkMarkdown(utf8(buffer), source), warnings: markdownVariants[extension] ? [markdownVariants[extension]] : [] };
+  if (markupFormats.has(extension)) return markup(source, buffer, markupFormats.get(extension));
+  if (extension === '.xml' && !source.toLowerCase().endsWith('.drawio.xml') || xmlFormats.has(extension)) {
+    const kind = vocabulary((buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
+    if (!kind) throw new Error('Invalid XML document: not DocBook, DITA, JATS or Akoma Ntoso');
+    const result = await (await import('./xmldoc.mjs')).xmldoc(source, buffer, kind);
+    return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings, ...(result.unextracted && { unextracted: true }) };
   }
   if (extension === '.html' || extension === '.htm') {
     const result = (await import('./html.mjs')).html(buffer);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };
+  }
+  if (extension === '.ipynb') return (await import('./notebook.mjs')).notebook(source, buffer);
+  if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer);
+  if (extension === '.vtt' || extension === '.srt') return (await import('./subtitles.mjs')).subtitles(source, buffer, extension.slice(1));
+  if (extension === '.eml' || extension === '.mbox') {
+    const mail = await import('./email.mjs');
+    return extension === '.eml' ? mail.email(source, buffer) : mail.mbox(source, buffer);
   }
   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
@@ -177,33 +242,59 @@ async function convertFile(source, buffer, extraction) {
     const result = (await import('./svg.mjs')).svg(source, buffer);
     return result.chunks ? result : { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };
   }
-  if (extension === '.pptx' || extension === '.pdf') {
-    const result = extension === '.pdf' ? await extraction.pdf(buffer) : await (await import('./office.mjs')).powerpoint(buffer, extraction);
-    return { chunks: segmentChunks(source, result.segments), warnings: result.warnings };
+  if (extension === '.ppt' && !buffer.subarray(0, 8).equals(Buffer.from('d0cf11e0a1b11ae1', 'hex'))) throw new Error('Invalid PPT presentation');
+  if (powerPointFormats.has(extension) || extension === '.pdf' || extension === '.odp') {
+    const result = extension === '.pdf' ? await extraction.pdf(buffer) : extension === '.odp' ? await (await import('./opendocument.mjs')).odp(buffer, extraction)
+      : await (await import('./office.mjs')).powerpoint(extension === '.ppt' ? await legacyOffice(buffer, '.ppt') : buffer, extraction);
+    return { chunks: segmentChunks(source, result.segments), ...withSkippedImages(result.skippedImages, [...result.warnings, ...(/m$/.test(extension) ? [MACROS] : [])]) };
   }
-  if (['.png', '.jpg', '.jpeg', '.webp'].includes(extension)) {
+  if (extension === '.odt') {
+    const result = await (await import('./opendocument.mjs')).odt(buffer, extraction);
+    return { chunks: [...chunkMarkdown(result.text, source, 'extracted-lines'), ...segmentChunks(source, result.segments)], ...withSkippedImages(result.skippedImages, result.warnings) };
+  }
+  if (imageFormats.has(extension)) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
-      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.'] };
+      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.',
+        ...(extension === '.gif' ? ['GIF: only the first frame is OCRed.'] : [])] };
   }
-  if (extension === '.docx' || extension === '.doc') {
-    if (extension === '.doc') buffer = await legacyOffice(buffer, '.doc');
+  // Scanned TIFF pages become PDF page images with the scan's own compressed data, rendered and OCRed page by page.
+  if (extension === '.tif' || extension === '.tiff') {
+    const result = await extraction.pdf((await import('./tiff.mjs')).tiffPdf(buffer).pdf);
+    return { chunks: segmentChunks(source, result.segments), warnings: [...result.warnings.filter(warning => !warning.startsWith('PDF: ')).map(warning => warning.replace(/^PDF page/, 'TIFF page')),
+      'TIFF: pages are OCRed as images; layout and diagrams need visual inspection.'] };
+  }
+  if (wordFormats.has(extension)) {
+    if (extension === '.rtf' && !/^\s*\{\\rtf/.test(buffer.subarray(0, 64).toString('latin1'))) throw new Error('Invalid RTF document');
+    if (extension === '.doc' || extension === '.rtf') buffer = await legacyOffice(buffer, extension);
     const [{ default: mammoth }, { default: Turndown }, { default: gfm }] = await Promise.all([
       import('mammoth'), import('turndown'), import('turndown-plugin-gfm'),
     ]);
-    const images = [];
+    const images = [], skippedImages = [];
     let imageError;
     const result = await mammoth.convertToHtml({ buffer }, {
       externalFileAccess: false,
       includeEmbeddedStyleMap: false,
+      // Word's built-in title styles are headings; comments are kept after the text, each marked
+      // where it is anchored, since reviewers' remarks can qualify a passage.
+      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
         try {
-          const raw = await image.readAsBuffer();
+          let raw;
+          // Mammoth reads the image from the in-memory archive and refuses linked files, so a failed read
+          // concerns this image alone; its reader throws a TypeError when the part is absent.
+          try { raw = await image.readAsBuffer(); }
+          catch (error) { throw unreadableImage(error instanceof TypeError ? 'the image part is missing' : error.message, error); }
           Object.assign(entry, await extraction.ocr(raw));
-        } catch (error) { imageError ??= error; throw error; }
+        } catch (error) {
+          if (error.code !== UNREADABLE_IMAGE) { imageError ??= error; throw error; }
+          entry.skipped = true;
+          skippedImages.push(`Image not extracted: image:${entry.number}${image.contentType ? ` (${image.contentType})` : ''}; ${error.message}.`);
+          return { src: `doktimoi-image:${entry.number}`, alt: `Image ${entry.number}; not extracted` };
+        }
         return { src: `doktimoi-image:${entry.number}`, alt: `Image ${entry.number}; OCR indexed separately` };
       }),
     });
@@ -213,24 +304,44 @@ async function convertFile(source, buffer, extraction) {
     converter.use(gfm.gfm);
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
+    wordTables(converter);
+    // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
+    converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
+      replacement: content => content.replace(/\[(\\?\[[^\]]*\]?)\]\([^)]*\)/, '$1') });
+    converter.addRule('back-link', { filter: node => node.nodeName === 'A' && node.textContent.trim() === '↑', replacement: () => '' });
+    // Italics mark titles and template instructions in Word; the underscores around every run
+    // cost tokens and split phrases without adding meaning. Bold stays: it marks terms and labels.
+    converter.addRule('plain-emphasis', { filter: ['em', 'i'], replacement: content => content });
     const text = converter.turndown(result.value);
-    return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.map(image => ({ text: image.text || NO_TEXT,
+    return { chunks: [...chunkMarkdown(text, source, 'extracted-lines'), ...segmentChunks(source, images.filter(image => !image.skipped).map(image => ({ text: image.text || NO_TEXT,
       location: `image:${image.number}:ocr-lines`, heading: `Image ${image.number} OCR (confidence ${Math.round(image.confidence ?? 0)})`, visual: image.visual, regions: image.regions, confidence: image.confidence })))],
-      warnings: ['Word: layout and tracked changes are not fully represented.',
+      ...withSkippedImages(skippedImages, ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.find(image => image.unavailable) ? [`Word image OCR unavailable; ${images.find(image => image.unavailable).unavailable}.`] : []),
-        ...(images.some(image => !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
-        ...result.messages.map(m => m.message)] };
+        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
+        ...(/m$/.test(extension) ? [MACROS] : []),
+        // Mammoth's note that a format would not show in web browsers is about HTML output, never shown here.
+        ...result.messages.map(m => m.message).filter(message => !/unlikely to display in web browsers/.test(message))]) };
   }
-  if (extension === '.xls' || extension === '.xlsx') {
-    if (extension === '.xlsx' && !buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 3, 4]))) throw new Error('Invalid XLSX archive');
+  if (excelFormats.has(extension)) {
+    if (extension !== '.xls' && !buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 3, 4]))) throw new Error(`Invalid ${extension.slice(1).toUpperCase()} archive`);
     if (extension === '.xls' && !buffer.subarray(0, 8).equals(Buffer.from('d0cf11e0a1b11ae1', 'hex')) &&
       !(buffer[0] === 9 && [0, 2, 4, 8].includes(buffer[1]))) throw new Error('Invalid XLS workbook');
+    // OpenDocument images are read first: that also reports a password-protected sheet clearly.
+    const odsImages = extension === '.ods' ? await (await import('./opendocument.mjs')).odsImages(buffer, extraction) : null;
     const XLSX = await import('xlsx');
-    const workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, bookVBA: false });
+    // SheetJS logs every OpenDocument conditional number format it simplifies, used or not (LibreOffice
+    // defines a dozen). Cell values stay exact, so the log is noise on the CLI's stderr.
+    const log = console.error;
+    let workbook;
+    console.error = (...args) => { if (!/^ODS number format may be incorrect/.test(args[0])) log(...args); };
+    try { workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, bookVBA: false, bookFiles: extension === '.xlsb' }); }
+    finally { console.error = log; }
     const { spreadsheetImages, legacyHasDrawings } = await import('./office.mjs');
-    const drawings = extension === '.xlsx' || legacyHasDrawings(buffer, XLSX);
-    const images = drawings ? await spreadsheetImages(extension === '.xls' ? await legacyOffice(buffer, '.xls') : buffer, extraction) : { segments: [], warnings: [] };
+    // Binary workbooks keep pictures in XML drawing parts that only LibreOffice maps to their sheets.
+    const legacy = extension === '.xls' || extension === '.xlsb';
+    const drawings = extension === '.xls' ? legacyHasDrawings(buffer, XLSX) : extension !== '.xlsb' || workbook.keys.some(name => /^xl\/drawings\/[^/]+\.xml$/i.test(name));
+    const images = odsImages ?? (drawings ? await spreadsheetImages(legacy ? await legacyOffice(buffer, extension) : buffer, extraction) : { segments: [], warnings: [] });
     const chunks = [], records = [];
     for (const name of workbook.SheetNames) {
       const sheet = workbook.Sheets[name];
@@ -246,7 +357,7 @@ async function convertFile(source, buffer, extraction) {
         if (value === undefined) continue;
         const cells = rows.get(row) ?? [];
         cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
-          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
+          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
         rows.set(row, cells);
       }
       const entries = [...rows].sort(([a], [b]) => a - b);
@@ -273,7 +384,8 @@ async function convertFile(source, buffer, extraction) {
     const scans = segmentChunks(source, images.segments);
     chunks.push(...scans);
     records.push(...scans.flatMap(textRecords));
-    return { chunks, records, warnings: ['Excel: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.', ...images.warnings] };
+    return { chunks, records, ...withSkippedImages(images.skippedImages, [`${extension === '.ods' ? 'OpenDocument spreadsheet' : 'Excel'}: formulas are not recalculated; cached results may be stale. Charts, in-cell rich-data images and embedded objects may need inspection.`,
+      ...images.warnings, ...(/m$/.test(extension) ? [MACROS] : [])]) };
   }
   throw new Error(`Unsupported source format: ${extension}`);
 }

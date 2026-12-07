@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, safePath } from '../skills/doktimoi/scripts/sources.mjs';
+import { hash } from '../skills/doktimoi/scripts/extraction.mjs';
+import { openDatabase, openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
 const XLSX = require('xlsx');
@@ -65,10 +67,12 @@ test('an older converter cache is regenerated without changing its sources', asy
   await fs.writeFile(path.join(root, 'policy.md'), '# Policy\n\nPreserve the original rule.');
   let project = await openProject(root);
   try { await project.sync(); } finally { await project.close(); }
-  const file = path.join(root, '.doktimoi/manifest.json');
-  const manifest = JSON.parse(await fs.readFile(file, 'utf8'));
-  delete manifest.converter;
-  await fs.writeFile(file, JSON.stringify(manifest));
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try {
+    const manifest = JSON.parse(index.manifest());
+    delete manifest.converter;
+    index.update({ manifest: JSON.stringify(manifest) });
+  } finally { index.close(); }
   project = await openProject(root);
   try { assert.equal((await project.sync()).changed, 1); } finally { await project.close(); }
 });
@@ -137,7 +141,8 @@ test('batches reuse unused output space for later complete passages', async t =>
     requests.push({ queries: [`SMALL_${i}`] });
   }
   const paragraph = 'BALANCED ' + 'A complete condition applies only after authorization. '.repeat(35);
-  await fs.writeFile(path.join(root, 'long.md'), `# Long\n\n${paragraph}\n\n${paragraph}`);
+  // The two paragraphs differ: a passage repeated word for word is shown once.
+  await fs.writeFile(path.join(root, 'long.md'), `# Long\n\n${paragraph}\n\nSecond ${paragraph}`);
   requests.push({ queries: ['BALANCED'], limit: 2 });
   const { output } = await execute(project, { command: 'batch', values: {}, input: JSON.stringify(requests) });
   assert.equal((output.match(/A complete condition applies only after authorization\./g) ?? []).length, 70);
@@ -151,7 +156,8 @@ test('a brief batch request gets the brief default of ten results', async t => {
   for (let i = 0; i < 6; i++) await fs.writeFile(path.join(root, `${i}.md`), `# Note ${i}\n\nLOCATE_TERM appears in note ${i}.`);
   const run = async request => (await execute(project, { command: 'batch', values: {}, input: JSON.stringify([request]) })).output;
   assert.equal((await run({ queries: ['LOCATE_TERM'], brief: true })).match(/^\d\.md:/gm).length, 6);
-  assert.equal((await run({ queries: ['LOCATE_TERM'] })).match(/^\d\.md:/gm).length, 4);
+  assert.equal((await run({ queries: ['LOCATE_TERM'], limit: 4 })).match(/^\d\.md:/gm).length, 4);
+  assert.equal((await run({ queries: ['LOCATE_TERM'] })).match(/^\d\.md:/gm).length, 6);
   await assert.rejects(run({ queries: ['LOCATE_TERM'], path: ['0.md'] }), /Unknown batch request key "path"; use queries, paths/);
 });
 
@@ -192,7 +198,8 @@ test('cached text tampering is detected before returning evidence', async t => {
   await fs.writeFile(path.join(root, 'notes.md'), '# Access\n\nNever log DB_PASSWORD.');
   const first = await project.search(['DB_PASSWORD']);
   const id = first.payload.results[0].id;
-  await fs.writeFile(path.join(root, '.doktimoi/chunks', `${id}.md`), '# Changed\n\nAlways log DB_PASSWORD.');
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try { index.update({ writes: [{ id, body: '# Changed\n\nAlways log DB_PASSWORD.' }] }); } finally { index.close(); }
   await assert.rejects(project.search(['DB_PASSWORD']), /modified/);
 });
 
@@ -284,7 +291,8 @@ test('downloaded Word and Excel fixtures produce searchable source-backed eviden
   const { payload } = await project.search(['AutoGen']);
   assert.equal(payload.results[0].source, 'example.docx');
   assert.match(payload.results[0].location, /^extracted-lines:/);
-  assert.match(payload.results[0].text, /multiple agents/);
+  // The Title style is the document's heading, so the abstract below it comes as the next passage.
+  assert.ok(payload.results.some(result => result.source === 'example.docx' && /multiple agents/.test(result.text)));
   const result = await project.search(['6ff4173b-42a5-4784-9b19-f49caff4d93d']);
   assert.equal(result.payload.results[0].source, 'example.xlsx');
 });
@@ -378,27 +386,50 @@ test('empty search output retains incomplete-extraction warnings', () => {
   assert.match(render({ results: [], more: true, note: 'OCR is disabled.' }), /OCR is disabled/);
 });
 
-test('an incomplete database rebuild fails and retries after unreadable chunks recover', {
-  skip: process.platform === 'win32' && 'Windows chmod does not remove read access',
-}, async t => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-skipped-'));
-  await fs.writeFile(path.join(root, 'policy.md'), '# Policy\n\nZEBRASKIPPED requires approval.');
-  let project = await openProject(root);
-  let chunk;
+test('an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on', async t => {
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-legacy-')));
+  const cache = path.join(root, '.doktimoi');
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const image = await fs.readFile(new URL('../examples/formats/approval.png', import.meta.url));
+  await fs.writeFile(path.join(root, 'approval.png'), image);
+  await fs.writeFile(path.join(root, 'guide.md'), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
+  for (const dir of ['chunks', 'records', 'ocr', 'visuals']) await fs.mkdir(path.join(cache, dir), { recursive: true });
+  // What doktimoi 0.15.15 left: QMD's database with semantic search on, text copies, records, OCR results, the manifest.
+  const legacy = openDatabase(path.join(cache, 'index.sqlite'));
+  legacy.exec('CREATE TABLE documents (id INTEGER PRIMARY KEY, path TEXT); CREATE TABLE vectors_by_collection (id TEXT)');
+  legacy.close();
+  // The OCR cache is keyed by the hash of the image as re-encoded to PNG for the visuals folder.
+  const { createCanvas, loadImage } = require('@napi-rs/canvas');
+  const decoded = await loadImage(image);
+  const canvas = createCanvas(decoded.width, decoded.height);
+  canvas.getContext('2d').drawImage(decoded, 0, 0);
+  const key = `${hash(canvas.toBuffer('image/png'))}-eng`;
+  const cached = JSON.stringify({ version: 3, regions: [], text: 'CACHED_OCR_MARKER approval limit', confidence: 91 });
+  await fs.writeFile(path.join(cache, 'ocr', `${key}.json`), cached);
+  await fs.writeFile(path.join(cache, 'chunks', `${'a'.repeat(32)}.md`), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
+  await fs.writeFile(path.join(cache, 'records', `${'b'.repeat(64)}.json`), '{}');
+  await fs.writeFile(path.join(cache, 'manifest.json'), JSON.stringify({ version: 2, converter: '{"version":25}', files: {} }));
+  await fs.writeFile(path.join(cache, 'dirty'), 'updating\n');
+  // Without the cached result OCR would be unavailable: no language data is reachable here.
+  const env = { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_LANG_PATH: path.join(root, 'no-data'), DOKTIMOI_OCR_CACHE: path.join(root, 'no-cache') };
+  const saved = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
+  Object.assign(process.env, env);
+  t.after(() => { for (const [name, value] of Object.entries(saved)) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
+  const project = await openProject(root);
   try {
-    const result = await project.search(['ZEBRASKIPPED']);
-    chunk = path.join(root, '.doktimoi/chunks', result.payload.results[0].id + '.md');
+    assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
+    const update = await project.sync();
+    assert.deepEqual([update.index, update.ocrCalls, update.ocrCacheHits], ['full', 0, 1]);
+    assert.equal((await project.search(['CACHED_OCR_MARKER'])).payload.results[0].source, 'approval.png');
+    assert.equal((await project.search(['LEGACY_GUIDE_MARKER'])).payload.results[0].source, 'guide.md');
   } finally { await project.close(); }
-  t.after(async () => { await fs.chmod(chunk, 0o600); await fs.rm(root, { recursive: true, force: true }); });
-  await fs.chmod(chunk, 0);
-  await fs.unlink(path.join(root, '.doktimoi/index.sqlite'));
-  project = await openProject(root);
-  try { await assert.rejects(project.search(['ZEBRASKIPPED']), /Index update skipped/); }
-  finally { await project.close(); }
-  await fs.chmod(chunk, 0o600);
-  project = await openProject(root);
-  try { assert.match((await project.search(['ZEBRASKIPPED'])).payload.results[0].text, /requires approval/); }
-  finally { await project.close(); }
+  const index = openIndex(path.join(cache, 'index.sqlite'));
+  try {
+    assert.equal(index.semantic(), true);
+    assert.equal(index.unembedded(), index.activeNames().size);
+    assert.equal(index.ocr(key), cached);
+  } finally { index.close(); }
+  assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
 });
 
 test('stemmed excerpts survive long words without reverting to unrelated headings', async t => {
@@ -444,8 +475,8 @@ test('a legacy DOC without LibreOffice is skipped with a warning instead of fail
 test('read accepts a line range inside a chunk and open removes orphaned temp files', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-test-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  await fs.mkdir(path.join(root, '.doktimoi', 'chunks'), { recursive: true });
-  const orphan = path.join(root, '.doktimoi', 'manifest.json.dead.tmp');
+  await fs.mkdir(path.join(root, '.doktimoi'), { recursive: true });
+  const orphan = path.join(root, '.doktimoi', 'server.json.dead.tmp');
   await fs.writeFile(orphan, 'partial');
   await fs.writeFile(path.join(root, 'guide.md'), '# Intro\n\nHello.\n\n# Limits\n\nLIMIT_RULE applies.\n');
   const project = await openProject(root);
@@ -635,10 +666,91 @@ test('a lexical search without a passage holding every term falls back to some t
   await fs.writeFile(path.join(root, 'plan.md'), '# Plan\n\nABC analyysi kestää 5–7 viikkoa.\n\n# Other\n\nXYZ luokitus.');
   const fallback = (await project.search(['ABC XYZ analyysi 5–7 vk'])).payload;
   assert.ok(fallback.results.length > 0);
-  assert.match(render(fallback), /\[No passage has every term of a query; these match some terms\./);
+  assert.match(render(fallback), /\[No passage has every term of a query; these match some terms\. .* In no source as typed: vk\. Rare: abc \(1 source\), xyz \(1 source\), analyysi \(1 source\)\.\]$/);
   assert.equal((await project.search(['ABC analyysi'])).payload.note, undefined);
   const none = (await project.search(['NOTHING_LIKE_THIS', 'NOR THAT'])).payload;
-  assert.equal(render(none), 'No matching evidence.\n[Lexical search ANDs the terms of a query: use fewer or rarer terms, one --query per phrasing, or --mode hybrid if semantic search is on.]');
+  assert.equal(render(none), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source as typed: nothing_like_this, nor, that.]");
+});
+
+test('a partial-term fallback and its signals keep identifiers whole', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kuitti.md'), '# Kuitti\n\nSinetti: 152511-080\nPurkupaikka: PAJU 4');
+  await fs.writeFile(path.join(root, 'loki.md'), '# Loki\n\n080. rivi: lähetys 152511-081 lähti.\n\n081. rivi: tyhjä.');
+  const { payload } = await project.search(['Which door for seal 152511-080?']);
+  assert.deepEqual(payload.results.map(r => r.source), ['kuitti.md'], 'the line numbered 080 and the neighbouring seal do not match the seal');
+  assert.match(payload.signal, /Rare: 152511-080 \(1 source\)\./);
+  const absent = (await project.search(['door for seal 152511-099'])).payload;
+  assert.match(absent.signal, /In no source as typed: door, for, seal, 152511-099\./, 'the identifier is absent as a unit although its parts occur');
+});
+
+test('a Finnish query matches inflected and graded forms when no passage holds its words as typed, and English is unchanged', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'hinnasto.md'), '# Hinnasto\n\nKaupan tarjouksen voimassaolo päättyy, kun tarjous on hyväksytty tai se on peruttu kirjallisesti.\n');
+  await fs.writeFile(path.join(root, 'ohje.md'), '# Ohje\n\nTämä ohje koskee kaikkia asiakkaita, ja se on voimassa toistaiseksi.\n');
+  await fs.writeFile(path.join(root, 'notes.md'), '# Notes\n\nThe offer of the shop is valid until it is accepted.\n');
+  const result = (await project.search(['tarjous kauppa'])).payload;
+  assert.deepEqual(result.results.map(item => item.source), ['hinnasto.md']);
+  assert.equal(result.note, undefined, 'a full match on normalized words is no partial-term fallback');
+  // Every word occurs somewhere in some form: no term is claimed absent, the missing one is.
+  const partial = render((await project.search(['kaupan tarjoukset zebrakauppias'])).payload);
+  assert.match(partial, /In no source as typed: zebrakauppias\./);
+  assert.doesNotMatch(partial, /as typed: [^.]*(?:kaupan|tarjoukset)/);
+  assert.deepEqual((await project.search(['offer shop'])).payload.results.map(item => item.source), ['notes.md']);
+});
+
+test('beside a phrasing that matches as typed, inflected hits count only where another list finds them too', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kirje.md'), '# Kirje\n\nTavallinen tiedoksianto toimitetaan kirjeellä, ja se on voimassa toistaiseksi.\n');
+  await fs.writeFile(path.join(root, 'hinnasto.md'), '# Hinnasto\n\nKaupan tarjouksen voimassaolo päättyy, kun tarjous on hyväksytty tai se on peruttu kirjallisesti.\n');
+  const typed = async () => (await project.search(['tiedoksianto kirje', 'tarjous kauppa'])).payload.results.map(item => item.source);
+  // The second phrasing matches only inflected, in a passage no other list found: it takes no slot.
+  assert.deepEqual(await typed(), ['kirje.md']);
+  // A passage both lists find is confirmed and ranks first.
+  await fs.writeFile(path.join(root, 'molemmat.md'), '# Molemmat\n\nTiedoksianto kirje lähetetään, ja kaupan tarjouksen ehdot ovat liitteenä tässä asiakirjassa.\n');
+  assert.deepEqual(await typed(), ['molemmat.md', 'kirje.md']);
+  // Without a phrasing that matches as typed, the inflected matches stay.
+  assert.deepEqual((await project.search(['tarjous kauppa'])).payload.results.map(item => item.source).sort(), ['hinnasto.md', 'molemmat.md']);
+});
+
+test('in the partial-term fallback an unconfirmed inflected hit stays only when its terms weigh as much as the as-typed hits', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'kirja.md'), '# Kirja\n\nHarmaahaikara pakattiin laatikkoon, ja kuljettaja vei sen varastoon iltavuorossa.\n');
+  for (const name of ['a', 'b', 'c']) await fs.writeFile(path.join(root, `${name}.md`), `# ${name}\n\nTämän erän käsittely alkaa, kun kuljettaja on kuitannut saapumisen varastoon.\n`);
+  await fs.writeFile(path.join(root, 'hinta.md'), '# Hinta\n\nMarraskuun lähetyksen enimmäishinta määräytyy sopimuksen mukaan, eikä siihen lisätä kuluja.\n');
+  const sources = async query => (await project.search([query])).payload.results.map(item => item.source);
+  // The as-typed hit holds a rare word; hits that hold only a common word in another form drop.
+  assert.deepEqual(await sources('harmaahaikara erään'), ['kirja.md']);
+  // The as-typed hits hold only a common word (on); rarer words in other forms (marraskuun, lähetyksen) keep their hit.
+  assert.ok((await sources('on marraskuussa lähetyksestä')).includes('hinta.md'));
+});
+
+test('weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'laki.md'), '# Laki\n\nLuovutuslupa myönnetään kirjallisesti.\n\nEscaped max\\_size stays.\n');
+  await fs.writeFile(path.join(root, 'b.md'), '# B\n\nKirjallisesti tehty päätös. Common words here.\n');
+  await fs.writeFile(path.join(root, 'c.md'), '# C\n\nCommon words again.\n');
+  await fs.writeFile(path.join(root, 'd.md'), '# D\n\nCommon words once more.\n');
+  const note = async (queries, options) => render((await project.search(queries, options)).payload).split('\n').at(-1);
+  // lupa only continues another word, myönnetään is rare, zebra is nowhere; the result holds kirjallisesti but not common.
+  assert.equal(await note(['lupa myönnetään kirjallisesti zebra common']),
+    '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. In no source as typed: zebra. Only inside longer words: lupa (1 source). Rare: myönnetään (1 source), kirjallisesti (2 sources). First result lacks: common.]');
+  // A literal scan, not only the tokenizer, decides absence: the escaped Markdown form still counts.
+  assert.doesNotMatch(await note(['max_size zebra']), /In no source as typed: [^.]*max_size/);
+  // One query matched fully, another did not: only the unmatched one is reported.
+  assert.equal(await note(['common words', 'zebra words']), '[Query 2: no passage has every term. In no source as typed: zebra.]');
+  assert.equal(await note(['zebra'], { paths: ['b.md'] }), "[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source in scope as typed: zebra.]");
+  // A term in three of four sources is neither rare nor absent, so it is not named.
+  assert.equal(await note(['common again more']), '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. Rare: again (1 source), more (1 source). First result lacks: more.]');
+});
+
+test('exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nThe seal number ends with\nPAJU 4 at the door.\n');
+  await fs.copyFile(new URL('../examples/office/example.docx', import.meta.url), path.join(root, 'example.docx'));
+  const exact = async queries => render((await project.search(queries, { mode: 'exact' })).payload);
+  assert.equal(await exact(['ZEBRA-1']), 'No line of the 2 indexed sources contains "ZEBRA-1" (case-insensitive).\n[OCR or partial text in 1 source: example.docx.]');
+  assert.equal(await exact(['ends with PAJU 4']), 'No single line holds the phrase.\n["ends with PAJU 4" spans a line break in a.md:1-4.]');
+  assert.equal(await exact(['seal number', 'zebra-1']), 'a.md\n  3: The seal number ends with\n[No line contains "zebra-1". OCR or partial text in 1 source: example.docx.]');
 });
 
 test('one call stays below the inline output cap however large --budget is, and reads page on', async t => {
@@ -856,7 +968,7 @@ test('several questions in one search call each get their own section, filters a
   await fs.writeFile(path.join(root, 'other.md'), '# Other\n\nALPHA_TERM elsewhere. BETA_TERM elsewhere.');
   const search = async values => (await execute(project, { command: 'search', values: { mode: 'lexical', brief: false, ...values } })).output;
   const output = await search({ questions: [['ALPHA_TERM'], ['NOTHING_SUCH', 'BETA_TERM']], brief: true, path: ['plans'] });
-  assert.equal(output, 'Q1\nplans/a.md:1-3 — A\n  ALPHA_TERM is planned.\n\nQ2\nplans/a.md:5-7 — B\n  BETA_TERM is planned.');
+  assert.equal(output, 'Q1\nplans/a.md:1-3 — A\n  ALPHA_TERM is planned.\n\nQ2\nplans/a.md:5-7 — B\n  BETA_TERM is planned.\n[Query 1: no passage has every term. In no source in scope as typed: nothing_such.]');
   const excluded = await search({ questions: [['ALPHA_TERM'], ['BETA_TERM']], exclude: ['plans'], budget: '9000' });
   assert.match(excluded, /^Q1\nother\.md:1-3\n[\s\S]*\n\nQ2\nother\.md:1-3\n[\s\S]*\n\[--budget capped at 6000 tokens per call\.\]$/);
   const exact = await search({ questions: [['alpha_term'], ['beta_term is']], mode: 'exact' });
@@ -880,11 +992,13 @@ test('exact mode lists matching lines of every format, readable by reference, sc
   const word = await exact(['multiple agents']);
   const [, location] = /^example\.docx\n {2}(extracted-lines:[\d-]+): /.exec(word);
   assert.match((await project.read(`example.docx:${location}`)).text, /multiple agents/);
-  assert.equal(await exact(['log.rest', 'exact_term'], { exclude: ['guide.md'] }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
-  assert.equal(await exact(['log.rest', 'exact_term'], { scope: 'sub' }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
-  assert.equal(await exact(['Log.Rest'], { paths: ['example.docx'] }), 'No matching evidence.');
+  assert.equal(await exact(['log.rest', 'exact_term'], { exclude: ['guide.md'] }),
+    'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line in scope contains "log.rest". OCR or partial text in 1 source: example.docx.]');
+  assert.equal(await exact(['log.rest', 'exact_term'], { scope: 'sub' }), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line in scope contains "log.rest".]');
+  assert.equal(await exact(['Log.Rest'], { paths: ['example.docx'] }),
+    'No line of the 1 indexed source in scope contains "Log.Rest" (case-insensitive).\n[OCR or partial text in 1 source: example.docx.]');
   const phrases = [...Array.from({ length: 19 }, (_, i) => `absent_${i}`), 'exact_term'];
-  assert.equal(await exact(phrases), 'sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.');
+  assert.equal(await exact(phrases), `sub/page.html\n  extracted-lines:1-3: The EXACT_TERM stays.\n[No line contains ${phrases.slice(0, 19).map(p => `"${p}"`).join(' or ')}. OCR or partial text in 1 source: example.docx.]`);
   await assert.rejects(exact([...phrases, 'one_more']), /1–20 single-line phrases in exact mode/);
   await assert.rejects(project.search(phrases.slice(0, 5)), /1–4 single-line queries per question; put other questions after --next/);
   await fs.writeFile(path.join(root, 'many.md'), `# Many\n\n${Array.from({ length: 400 }, (_, i) => `MANY_TERM line ${i} ${'filler words '.repeat(8)}`).join('\n')}\n`);
@@ -930,8 +1044,7 @@ test('search metrics say which mode ran and whether vectors took part', async t 
 });
 
 test('an excerpt adds the line holding a rare query term that the snippet window missed', () => {
-  const Database = require('better-sqlite3');
-  const db = new Database(':memory:');
+  const db = openDatabase(':memory:');
   const lines = Array.from({ length: 80 }, (_, i) => i < 3 ? `The access policy applies to every access request, access review ${i} and access log.` : `Filler line ${i} about routine matters.`);
   lines[60] = 'Role: inventory manager signs the quokka register.';
   const text = lines.join('\n');

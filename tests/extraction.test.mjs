@@ -6,6 +6,7 @@ import path from 'node:path';
 import { convert, safePath } from '../skills/doktimoi/scripts/sources.mjs';
 import { officeCandidates, additionalOcrLines, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const fixtures = new URL('../examples/formats/', import.meta.url);
 
@@ -42,18 +43,21 @@ test('OCR reads rotated UI labels and refreshes results from before automatic la
   ctx.fillText('Do not send. Limit: 8400 EUR.', 40, 145);
   const buffer = canvas.toBuffer('image/png');
   const assets = path.join(root, 'visuals');
+  // Stands in for the index's OCR table.
+  const ocrCache = new Map();
   const recognize = async () => {
-    const extraction = createExtraction(assets);
+    const extraction = createExtraction(assets, { get: key => ocrCache.get(key), put: (key, text) => ocrCache.set(key, text) });
     try { return { result: await extraction.ocr(buffer), stats: extraction.stats }; }
     finally { await extraction.close(); }
   };
   const first = await recognize();
   assert.match(first.result.text, /Do not send/);
   assert.match(first.result.text, /8400 EUR/);
-  const cache = path.join(root, 'ocr', (await fs.readdir(path.join(root, 'ocr')))[0]);
-  const stored = JSON.parse(await fs.readFile(cache, 'utf8'));
+  const [[key, text]] = ocrCache;
+  assert.match(key, /^[a-f0-9]{64}-[a-z+]+$/);
+  const stored = JSON.parse(text);
   assert.equal(stored.version, 3);
-  await fs.writeFile(cache, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
+  ocrCache.set(key, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
   const refreshed = await recognize();
   assert.equal(refreshed.stats.ocrCalls, 1);
   assert.match(refreshed.result.text, /Do not send/);
@@ -71,6 +75,41 @@ test('Word image evidence has its own citation and does not replace native text'
   assert.equal(images, 1);
   assert.ok(result.chunks.some(c => c.location.startsWith('extracted-lines:') && /manager must approve/.test(c.text)));
   assert.ok(result.chunks.some(c => c.location.startsWith('image:1:ocr-lines:') && /Do not approve/.test(c.text)));
+});
+
+test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-jpx-'));
+  const saved = { ...process.env };
+  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
+  // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // An 8x8 white JPEG 2000 codestream with a black 4x4 centre, drawn 400 points wide.
+  const jpx = Buffer.from('/0//UQApAAAAAAAIAAAACAAAAAAAAAAAAAAACAAAAAgAAAAAAAAAAAABBwEB/1IADAAAAAEAAwQEAAH/XAANQEBISFBISFBISFD/ZAAlAAFDcmVhdGVkIGJ5IE9wZW5KUEVHIHZlcnNpb24gMi41LjT/kAAKAAAAAABkAAH/k8+0CARxx9oFH2gU/MCACb8JvwdPz8AWfgDR+AKAD07BF94PjkpxWn8QMlkAHc/AMn4BkPtCAAnj+/updMbJsSxOHxz9f+G5FEZpfW4w7xF6/g9Qj8TL/9k=', 'base64');
+  const content = 'q 400 0 0 400 100 200 cm /Im1 Do Q';
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /Filter /JPXDecode /Length ${jpx.length} >>\nstream\n`), jpx, Buffer.from('\nendstream')])];
+  const parts = [Buffer.from('%PDF-1.7\n')], offsets = [];
+  for (const [index, body] of objects.entries()) {
+    offsets.push(Buffer.concat(parts).length);
+    parts.push(Buffer.from(`${index + 1} 0 obj\n`), Buffer.from(body), Buffer.from('\nendobj\n'));
+  }
+  const xref = Buffer.concat(parts).length;
+  parts.push(Buffer.from(`xref\n0 6\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  const extraction = createExtraction(path.join(dir, 'visuals'));
+  let result;
+  try { result = await extraction.pdf(Buffer.concat(parts)); } finally { await extraction.close(); }
+  const page = result.segments.find(segment => segment.visual);
+  const { loadImage, createCanvas } = await import('../skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(page.visual))));
+  const canvas = createCanvas(image.width, image.height), context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, image.width, image.height).data;
+  let dark = 0;
+  for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 128) dark++;
+  // The black centre covers about 500x500 pixels of the page rendered at 2.5x; an undecoded image leaves none.
+  assert.ok(dark > 100000, `${dark} dark pixels`);
 });
 
 test('legacy spreadsheet evidence retains cell addresses and amounts', async () => {
@@ -117,7 +156,8 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   for (const name of ['approval.png', 'guide.pdf', 'image-policy.docx', 'image-policy.doc']) await fs.unlink(path.join(root, name));
   await project.sync();
   assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/visuals')), []);
-  assert.deepEqual(await fs.readdir(path.join(root, '.doktimoi/ocr')), []);
+  const index = openIndex(path.join(root, '.doktimoi/index.sqlite'));
+  try { assert.deepEqual(index.ocrKeys(), []); } finally { index.close(); }
 });
 
 test('OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms', async () => {

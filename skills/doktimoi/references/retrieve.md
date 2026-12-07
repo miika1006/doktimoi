@@ -4,8 +4,8 @@ Find the product overview and architecture by filename, heading or a targeted
 search. Search each requirement or proposed capability separately (terms,
 constraints, integrations, access control) so a popular topic cannot crowd out
 another; alternate queries in one call describe the same intent. Retrieve the
-smallest sufficient evidence, batch independent lookups in one tool call when
-useful and reuse still-relevant evidence from the conversation.
+smallest sufficient evidence, put independent lookups after `--next` in one
+`search` call and reuse still-relevant evidence from the conversation.
 
 ## Gap analysis
 
@@ -17,7 +17,8 @@ items separate. Classify each requirement as:
   remaining work.
 - Documented gap: cite the explicit incompatibility or unsupported capability.
 - Unknown: documentation is missing, ambiguous or conflicting; state what to
-  verify. A failed search never proves lack of support.
+  verify. Even a reliable absence signal shows only that the documents do not
+  say; it never proves lack of support.
 
 Quote the decisive range, not whole documents, with limits, roles,
 prerequisites, versions and exceptions. A planned feature is not released, and a

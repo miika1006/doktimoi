@@ -297,3 +297,20 @@ test('an edition lookup with no applicable file lists the start dates it found, 
   assert.match((await ask(['editions'])).reason, /^no_applicable_edition 2025-01-01; editions found: editions\/current\.md 2025-02-01, editions\/future\.md 2025-05-01$/);
   assert.match((await ask(['forms'])).reason, /no file with a single start date|uncertain_edition/);
 });
+
+test('records from front matter, fenced or indented code and prose paragraphs are kept but flagged', async () => {
+  const text = ['---', 'title: Pod Security', 'weight: 20', '---', '',
+    'To achieve this, you can: run the checks below. The cluster then rejects pods',
+    'that break the policy and records an event', 'for each one of them.', '',
+    '```yaml', 'apiVersion: v1', 'kind: Pod', '', 'metadata: x', '```', '',
+    '    if err := run(); err != nil {', '    message, err := greet("x")', '',
+    'LÄHETE', 'Sinetti: 152511-080', 'Paketteja: 7', '',
+    '| Profile | Description |', '| --- | --- |', '| Baseline | Minimal |'].join('\n');
+  const { records } = await convert('guide.md', Buffer.from(text));
+  const flags = records.map(record => [record.fields.map(field => field.label).join(','),
+    ['meta', 'code', 'prose', 'table'].filter(flag => record[flag]).join(',')]);
+  assert.deepEqual(flags.filter(([labels]) => labels), [
+    ['title,weight', 'meta'], ['To achieve this, you can', 'prose'], ['apiVersion,kind', 'code'], ['metadata', 'code'],
+    ['if err,message, err', 'code'], ['Sinetti,Paketteja', ''], ['Profile,Description', 'table'],
+  ]);
+});

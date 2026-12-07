@@ -1,0 +1,392 @@
+{
+  "corpus": "kubernetes",
+  "role": "dev",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-05",
+  "location": "examples/kubernetes",
+  "note": "Converted from benchmarks/validation-queries.json. Each question keeps its validated query as the only query, so search and v1 rank as in the validator and plan section 2.6; exact is the expected phrase.",
+  "questions": [
+    {
+      "id": "pdb-rollout",
+      "ask": "Do PodDisruptionBudgets limit workload resources during rolling upgrades?",
+      "lang": "en",
+      "queries": [
+        "PDBs rolling upgrades"
+      ],
+      "exact": "are not limited by PDBs",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/pods/disruptions.md",
+          "phrase": "are not limited by PDBs"
+        }
+      ],
+      "answer": "No: workload resources such as Deployments are not limited by PDBs when doing rolling upgrades, although the Pods taken down count against the budget.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "pdb-failure",
+      "ask": "Can a PodDisruptionBudget prevent involuntary disruptions?",
+      "lang": "en",
+      "queries": [
+        "involuntary disruptions prevented"
+      ],
+      "exact": "cannot be prevented by PDBs",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/pods/disruptions.md",
+          "phrase": "cannot be prevented by PDBs"
+        }
+      ],
+      "answer": "No: involuntary disruptions cannot be prevented by PDBs, but they count against the budget.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rollout-limit",
+      "ask": "What does a Deployment's maxUnavailable field specify?",
+      "lang": "en",
+      "queries": [
+        "maxUnavailable maximum unavailable"
+      ],
+      "exact": "maximum number",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/controllers/deployment.md",
+          "phrase": "maximum number"
+        }
+      ],
+      "answer": "The maximum number of Pods that can be unavailable during the update.",
+      "tags": []
+    },
+    {
+      "id": "zone-skew",
+      "ask": "How is maxSkew measured in topology spread constraints?",
+      "lang": "en",
+      "queries": [
+        "maxSkew global minimum"
+      ],
+      "exact": "global minimum",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/scheduling-eviction/topology-spread-constraints.md",
+          "phrase": "global minimum"
+        }
+      ],
+      "answer": "As the largest allowed difference between the number of matching Pods in a domain and the global minimum.",
+      "tags": []
+    },
+    {
+      "id": "zone-loss",
+      "ask": "What happens to the global minimum when fewer eligible domains exist than minDomains?",
+      "lang": "en",
+      "queries": [
+        "minDomains zero"
+      ],
+      "exact": "global minimum as 0",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/scheduling-eviction/topology-spread-constraints.md",
+          "phrase": "global minimum as 0"
+        }
+      ],
+      "answer": "The global minimum is treated as 0.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "startup",
+      "ask": "What happens to the other probes while a startup probe is configured?",
+      "lang": "en",
+      "queries": [
+        "startupProbe disabled succeeds"
+      ],
+      "exact": "all other probes are disabled",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/pods/pod-lifecycle.md",
+          "phrase": "all other probes are disabled"
+        }
+      ],
+      "answer": "All other probes are disabled until the startup probe succeeds.",
+      "tags": []
+    },
+    {
+      "id": "termination-clock",
+      "ask": "Does the termination grace period countdown start before the preStop hook runs?",
+      "lang": "en",
+      "queries": [
+        "grace period countdown preStop"
+      ],
+      "exact": "countdown begins before",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "reference/kubernetes-api/workload-resources/pod-v1.md",
+          "phrase": "countdown begins before"
+        }
+      ],
+      "answer": "Yes: the grace period countdown begins before the preStop hook is executed.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "terminating-endpoints",
+      "ask": "What is the ready condition of terminating endpoints?",
+      "lang": "en",
+      "queries": [
+        "terminating endpoints ready false"
+      ],
+      "exact": "Terminating endpoints always",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/pods/pod-lifecycle.md",
+          "phrase": "Terminating endpoints always"
+        }
+      ],
+      "answer": "Terminating endpoints always have their ready status as false.",
+      "tags": []
+    },
+    {
+      "id": "cpu-limit",
+      "ask": "How are CPU limits enforced?",
+      "lang": "en",
+      "queries": [
+        "CPU limits throttling"
+      ],
+      "exact": "limits are enforced by CPU throttling",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/manage-resources-containers.md",
+          "phrase": "limits are enforced by CPU throttling"
+        }
+      ],
+      "answer": "By CPU throttling.",
+      "tags": []
+    },
+    {
+      "id": "oom",
+      "ask": "How are memory limits enforced?",
+      "lang": "en",
+      "queries": [
+        "memory limits reactively"
+      ],
+      "exact": "limits are enforced reactively",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/manage-resources-containers.md",
+          "phrase": "limits are enforced reactively"
+        }
+      ],
+      "answer": "Reactively: a container that exceeds its memory limit may be terminated by the kernel (OOM).",
+      "tags": []
+    },
+    {
+      "id": "hpa-requests",
+      "ask": "What does the HorizontalPodAutoscaler do when some containers lack the relevant resource request?",
+      "lang": "en",
+      "queries": [
+        "CPU utilization request defined"
+      ],
+      "exact": "not take any action for that metric",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tasks/run-application/horizontal-pod-autoscale.md",
+          "phrase": "not take any action for that metric"
+        }
+      ],
+      "answer": "CPU utilization is not defined and the autoscaler will not take any action for that metric.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "hpa-missing",
+      "ask": "How does the HorizontalPodAutoscaler treat Pods with missing metrics?",
+      "lang": "en",
+      "queries": [
+        "missing metrics conservatively"
+      ],
+      "exact": "100% of the desired",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tasks/run-application/horizontal-pod-autoscale.md",
+          "phrase": "100% of the desired"
+        }
+      ],
+      "answer": "Conservatively: as consuming 100% of the desired value when scaling down and 0% when scaling up.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "hpa-downscale",
+      "ask": "What is the default downscale stabilization window of the HorizontalPodAutoscaler?",
+      "lang": "en",
+      "queries": [
+        "downscale stabilization defaults"
+      ],
+      "exact": "defaults to 5 minutes",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tasks/run-application/horizontal-pod-autoscale.md",
+          "phrase": "defaults to 5 minutes"
+        }
+      ],
+      "answer": "5 minutes (300 seconds).",
+      "tags": []
+    },
+    {
+      "id": "network-additive",
+      "ask": "Do several NetworkPolicies selecting the same Pod conflict?",
+      "lang": "en",
+      "queries": [
+        "network policies additive"
+      ],
+      "exact": "Network policies do not conflict",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/services-networking/network-policies.md",
+          "phrase": "Network policies do not conflict"
+        }
+      ],
+      "answer": "No: network policies do not conflict; they are additive.",
+      "tags": []
+    },
+    {
+      "id": "network-both-ends",
+      "ask": "Which policies must allow a connection between two Pods?",
+      "lang": "en",
+      "queries": [
+        "source egress destination ingress"
+      ],
+      "exact": "both the egress policy",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/services-networking/network-policies.md",
+          "phrase": "both the egress policy"
+        }
+      ],
+      "answer": "Both the egress policy on the source Pod and the ingress policy on the destination Pod.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "network-plugin",
+      "ask": "Does creating a NetworkPolicy have any effect without a supporting network plugin?",
+      "lang": "en",
+      "queries": [
+        "network plugin supports NetworkPolicy"
+      ],
+      "exact": "Creating a NetworkPolicy resource",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/services-networking/network-policies.md",
+          "phrase": "Creating a NetworkPolicy resource"
+        }
+      ],
+      "answer": "No: creating a NetworkPolicy resource without a controller that implements it has no effect.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "secret-encoding",
+      "ask": "Does base64 encoding keep a Secret value confidential?",
+      "lang": "en",
+      "queries": [
+        "base64 obscured secret"
+      ],
+      "exact": "it is obscured but not secret",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/secret.md",
+          "phrase": "it is obscured but not secret"
+        }
+      ],
+      "answer": "No: base64-encoded data is obscured but not secret.",
+      "tags": []
+    },
+    {
+      "id": "secret-pod-access",
+      "ask": "Who can read the Secrets of a namespace besides users granted access to Secrets?",
+      "lang": "en",
+      "queries": [
+        "create Pod namespace Secrets"
+      ],
+      "exact": "authorized to create a Pod in a namespace",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/secret.md",
+          "phrase": "authorized to create a Pod in a namespace"
+        }
+      ],
+      "answer": "Anyone authorized to create a Pod in the namespace can use that access to read any Secret in it.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "pv-delete",
+      "ask": "What does the Delete reclaim policy remove?",
+      "lang": "en",
+      "queries": [
+        "Delete removes storage asset"
+      ],
+      "exact": "both the PersistentVolume object",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/storage/persistent-volumes.md",
+          "phrase": "both the PersistentVolume object"
+        }
+      ],
+      "answer": "Both the PersistentVolume object from Kubernetes and the associated storage asset in the external infrastructure.",
+      "tags": []
+    },
+    {
+      "id": "pvc-retain",
+      "ask": "Under the default Retain policy, what happens to a StatefulSet's PVCs when its Pods are deleted?",
+      "lang": "en",
+      "queries": [
+        "Retain default volumeClaimTemplate"
+      ],
+      "exact": "PVCs from the `volumeClaimTemplate` are not affected",
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/controllers/statefulset.md",
+          "phrase": "PVCs from the `volumeClaimTemplate` are not affected"
+        }
+      ],
+      "answer": "PVCs from the volumeClaimTemplate are not affected.",
+      "tags": [
+        "qualifier"
+      ]
+    }
+  ]
+}

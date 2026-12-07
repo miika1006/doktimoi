@@ -4,7 +4,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus } from '../benchmarks/agent-benchmark.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus,
+  armInstructions, claudeArgs, doktimoiArgs, manifestFiles, autoOutcome, indexInstructions, semanticIndexState, subagentReturns, verifyExcerpts, subagentDefinition,
+  SUBAGENT_NAME, OFFLINE_REPLAY_FILE } from '../benchmarks/agent-benchmark.mjs';
+import { discoverRuns } from '../benchmarks/offline-metric.mjs';
 
 test('benchmark counts provider tokens without double-counting cache or reasoning', () => {
   const events = [
@@ -420,4 +425,257 @@ test('trace auditing records v1 outcomes, actual modes and fallback even on exit
   assert.equal(audit.retrievalQuestions[0].fallback, 'vector_error');
   assert.equal(audit.cappedOutputs, 1);
   assert.equal(audit.emptySearches, 1);
+});
+
+test('plugin arm adds this checkout as a Claude Code plugin and otherwise keeps the Doktimoi arm arguments', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-plugin-arm-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  await fs.mkdir(path.join(docs, 'guide'));
+  await fs.mkdir(path.join(docs, '.doktimoi'));
+  await fs.writeFile(path.join(docs, 'readme.md'), 'Readme');
+  const values = { model: 'test-model', effort: 'medium' };
+  const plugin = claudeArgs(values, 'plugin', docs), doktimoi = claudeArgs(values, 'doktimoi', docs);
+  const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+  const at = plugin.indexOf('--plugin-dir');
+  assert.deepEqual(plugin.slice(at, at + 4), ['--plugin-dir', repo, '--setting-sources', 'project']);
+  assert.ok(!doktimoi.includes('--plugin-dir'));
+  const denied = args => args.slice(args.indexOf('--disallowedTools') + 1);
+  assert.ok(denied(doktimoi).includes('Skill') && !denied(plugin).includes('Skill'), 'only the plugin arm may load the skill with the Skill tool');
+  assert.ok(denied(plugin).includes('Grep') && denied(plugin).some(rule => /^Read\(.*\/guide\/\*\*\)$/.test(rule)) && !denied(plugin).some(rule => rule.includes('.doktimoi')));
+  // Same model, limits, allow-list and denies: only the plugin directory and the Skill tool differ.
+  assert.deepEqual(plugin.filter((arg, i) => i !== at && i !== at + 1), doktimoi.filter(arg => arg !== 'Skill'));
+});
+
+test('plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged', () => {
+  const options = { agent: 'claude', retrieval: 'lexical', skill: path.join(path.sep, 'repo', 'skills', 'doktimoi'), docs: path.join(path.sep, 'w', 'docs') };
+  assert.equal(armInstructions('doktimoi', options), `Read and use the doktimoi skill at ${path.join(options.skill, 'SKILL.md')} for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is ${options.skill}; <folder> is ${options.docs}.`);
+  assert.equal(armInstructions('plugin', options), 'A lexical index is already built; no setup or semantic model is needed.');
+  const hybrid = armInstructions('plugin', { ...options, retrieval: 'hybrid' });
+  assert.match(hybrid, /^A semantic index is already built with user-approved local embeddings\./);
+  assert.doesNotMatch(hybrid, /doktimoi|SKILL\.md|<skill>|<folder>/);
+  assert.equal(armInstructions('batched', options), 'Use ordinary local file tools such as Read, Grep and Glob. Do not use doktimoi or any prebuilt search index.');
+});
+
+test('plugin arm audit counts Skill loads and hook-approved launcher commands, and rejects other skills and bypasses', () => {
+  const use = (id, name, input) => ({ type: 'assistant', message: { id: `m-${id}`, content: [{ type: 'tool_use', id, name, input }] } });
+  const result = (id, content, is_error = false) => ({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] } });
+  const encode = list => claudeToCodexEvents([{ type: 'system', subtype: 'init', session_id: 's' }, ...list,
+    { type: 'result', subtype: 'success', modelUsage: { m: { inputTokens: 1, outputTokens: 1 } } }].map(e => JSON.stringify(e)).join('\n'));
+  const skill = [use('a', 'Skill', { skill: 'doktimoi:doktimoi' }), result('a', 'Launching skill: doktimoi:doktimoi')];
+  const files = [use('b', 'Bash', { command: 'doktimoi files "/w/docs"' }), result('b', '2 sources\npods.md')];
+  const status = [use('c', 'Bash', { command: 'doktimoi status "/w/docs"' }), result('c', '2 sources, lexical')];
+  const search = [use('d', 'Bash', { command: 'doktimoi search "/w/docs" --query pods' }), result('d', 'pods.md:1-3\nPods')];
+  const audit = auditRun(encode([...skill, ...files, ...status, ...search]), 'plugin', null, '/w');
+  assert.equal(audit.passed, true);
+  assert.deepEqual([audit.skillLoads, audit.launcherCommands, audit.doktimoiCommands, audit.filenameCommands, audit.referenceReads], [1, 3, 1, 1, 1]);
+  // Windows runs reach the CLI through Node, since the PowerShell tool has no launcher on its PATH.
+  const node = auditRun(encode([use('e', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" search "/w/docs" --query pods' }), result('e', 'pods.md:1-3')]), 'plugin', null, '/w');
+  assert.deepEqual([node.passed, node.launcherCommands, node.doktimoiCommands], [true, 0, 1]);
+  assert.equal(auditRun(encode([...skill, ...files]), 'plugin', null, '/w').passed, false, 'the plugin arm must still search with doktimoi');
+  const other = auditRun(encode([use('f', 'Skill', { skill: 'pdf' }), result('f', 'Launching skill: pdf'), ...search]), 'plugin', null, '/w');
+  assert.deepEqual([other.passed, other.violations], [false, [{ id: 'f', skill: 'pdf' }]]);
+  assert.equal(auditRun(encode([...skill, ...search]), 'doktimoi', null, '/w').passed, false, 'the Doktimoi arm has no Skill tool');
+  assert.equal(auditRun(encode(search), 'baseline', null, '/w').passed, false, 'a launcher search bypasses the control');
+  assert.equal(auditRun(encode([...search, use('g', 'Grep', { pattern: 'pods', path: '/w/docs' }), result('g', 'pods.md')]), 'plugin', null, '/w').passed, false);
+  const refused = auditRun(encode([use('h', 'Bash', { command: 'doktimoi search "/w/other" --query pods' }), result('h', 'This command requires approval', true), ...search]), 'plugin', null, '/w');
+  assert.deepEqual([refused.passed, refused.deniedAttempts.length, refused.launcherCommands], [true, 1, 1], 'a refused launcher call is an attempt, not an approval');
+  const help = auditRun(encode([use('i', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" help' }), result('i', 'Usage'), ...search]), 'doktimoi', null, '/w');
+  assert.deepEqual([help.passed, help.referenceReads], [true, 1], 'usage text shows no document content');
+  assert.deepEqual(doktimoiArgs(['C:\\repo\\bin\\doktimoi', 'read', 'C:/w/docs', 'a.md:1-2']), ['read', 'C:/w/docs', 'a.md:1-2']);
+  assert.equal(doktimoiArgs(['node', 'other.mjs', 'search']), null);
+});
+
+test('plugin arms refuse Codex before creating the output folder', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-plugin-codex-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  for (const arm of ['plugin', 'batch-plugin']) {
+    const run = spawnSync(process.execPath, [fileURLToPath(new URL('../benchmarks/agent-benchmark.mjs', import.meta.url)), '--agent', 'codex', '--arm', arm, '--output', path.join(root, 'out')], { encoding: 'utf8' });
+    assert.equal(run.status, 1, arm);
+    assert.match(run.stderr, /load the Claude Code plugin; use --agent claude/);
+  }
+  assert.deepEqual(await fs.readdir(root), []);
+});
+
+test('every SKILL.md ablation unit removes exactly one block and keeps the rest', async () => {
+  const { UNITS, ablate } = await import('../benchmarks/skill-ablation.mjs');
+  const skill = (await (await import('node:fs/promises')).readFile(new URL('../skills/doktimoi/SKILL.md', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // Windows checkouts get CRLF; the CRLF case is checked below
+  for (const { name, start } of UNITS) {
+    const variant = ablate(skill, name);
+    assert.ok(!variant.includes(start) && variant.length < skill.length, name);
+    assert.match(variant, /^---\nname: doktimoi\n/, name);
+    assert.ok(variant.includes('## Reading and correctness'), name);
+    assert.doesNotMatch(variant, /\n\n\n/, name);
+  }
+  assert.ok(ablate(skill, 'citation').includes('Run each call as one literal command') && !ablate(skill, 'citation').includes('Use the requested citation format'));
+  assert.equal(ablate(skill.replace(/\n/g, '\r\n'), 'scope'), ablate(skill, 'scope').replace(/\n/g, '\r\n'));
+  assert.throws(() => ablate(skill, 'nope'), /Unknown unit/);
+});
+
+const runner = fileURLToPath(new URL('../benchmarks/agent-benchmark.mjs', import.meta.url));
+const claudeEncode = list => list.map(e => JSON.stringify(e)).join('\n');
+const claudeUse = (id, name, input, parent = null) => ({ type: 'assistant', parent_tool_use_id: parent, message: { id: `m-${id}`, content: [{ type: 'tool_use', id, name, input }] } });
+const claudeResult = (id, content, parent = null, is_error = false) => ({ type: 'user', parent_tool_use_id: parent, message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] } });
+
+test('held-out list manifests verify and copy like the pinned Kubernetes manifest', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-list-manifest-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  await fs.mkdir(path.join(base, 'docs', 'law'), { recursive: true });
+  await fs.writeFile(path.join(base, 'docs', 'law', 'a.md'), 'pykälä\n');
+  const manifest = [{ local: 'docs/law/a.md', url: 'https://example.com/a.md', sha256: createHash('sha256').update('pykälä\n').digest('hex'), license: 'CC-BY-4.0' }];
+  await fs.writeFile(path.join(base, 'sources.json'), JSON.stringify(manifest));
+  assert.deepEqual(manifestFiles(manifest), [{ path: 'docs/law/a.md', sha256: manifest[0].sha256, bytes: undefined }]);
+  assert.deepEqual(manifestFiles({ files: [{ path: 'docs/x', sha256: 'h', bytes: 1 }] }), [{ path: 'docs/x', sha256: 'h', bytes: 1 }]);
+  assert.throws(() => manifestFiles({ list: [] }), /Unknown corpus manifest/);
+  const frozen = await verifyCorpus(base);
+  assert.deepEqual([frozen.files, frozen.bytes, frozen.revision], [1, Buffer.byteLength('pykälä\n'), undefined]);
+  // The offline metric hashes a list manifest the same way, so replays still find these runs.
+  assert.equal(frozen.manifestSha256, createHash('sha256').update(JSON.stringify(manifest)).digest('hex'));
+  const dest = path.join(base, 'copy');
+  await copyCorpus(dest, base, frozen.manifestSha256);
+  assert.equal(await fs.readFile(path.join(dest, 'law', 'a.md'), 'utf8'), 'pykälä\n');
+  await fs.writeFile(path.join(base, 'docs', 'law', 'a.md'), 'muutettu\n');
+  await assert.rejects(verifyCorpus(base), /Corpus changed/);
+  manifest[0].local = 'docs/../questions.json';
+  await fs.writeFile(path.join(base, 'sources.json'), JSON.stringify(manifest));
+  await assert.rejects(verifyCorpus(base), /Invalid corpus path/);
+});
+
+test('every held-out corpus under benchmarks/corpora verifies against its recorded hashes', async () => {
+  for (const name of ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office']) {
+    const corpus = await verifyCorpus(fileURLToPath(new URL(`../benchmarks/corpora/${name}`, import.meta.url)));
+    assert.ok(corpus.files > 0 && corpus.bytes > 0, name);
+  }
+});
+
+test('auto retrieval names no mode in the prompt and its audit records what each auto search fell back to', () => {
+  const options = { agent: 'claude', retrieval: 'auto', skill: path.join(path.sep, 'repo', 'skills', 'doktimoi'), docs: path.join(path.sep, 'w', 'docs') };
+  for (const mode of ['doktimoi', 'plugin']) {
+    const text = armInstructions(mode, options);
+    assert.match(text, /semantic index is already built/);
+    assert.doesNotMatch(text, /hybrid|auto|--mode|exact mode/i, mode);
+  }
+  assert.equal(armInstructions('plugin', options), indexInstructions('auto'));
+  const search = (id, mode, output, exit_code = 0) => JSON.stringify({ type: 'item.completed', item: { id, type: 'command_execution', exit_code,
+    command: `node "/repo/skills/doktimoi/scripts/doktimoi.mjs" search /w/docs --query "pod limits"${mode ? ` --mode ${mode}` : ''}`, aggregated_output: output } });
+  const raw = [
+    search('a', 'auto', 'pods.md:1-3\nPods'),
+    search('b', 'auto', 'Note: No passage has every term of a query; these match some terms or the meaning of the first query. Results 2 match only by meaning and may lack the fact.\npods.md:1-3'),
+    search('c', 'auto', 'Note: No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.\npods.md:1-3'),
+    search('d', 'auto', 'Note: Vector fallback failed: model missing\npods.md:1-3'),
+    search('e', null, 'pods.md:1-3'),
+    JSON.stringify({ type: 'item.completed', item: { id: 'f', type: 'command_execution', exit_code: 0, command: `node "/repo/skills/doktimoi/scripts/doktimoi.mjs" batch /w/docs --requests '{"v":1,"mode":"auto","questions":[{"ask":"pod limits"}]}'`, aggregated_output: 'Q1 evidence\nE1 pods.md:1-3' } }),
+  ].join('\n');
+  const audit = auditRun(raw, 'doktimoi');
+  assert.equal(audit.passed, true);
+  assert.equal(audit.autoCommands, 5);
+  assert.deepEqual(audit.autoOutcomes, { lexical: 2, partial: 1, semantic: 1, failed: 1, meaningOnlyNotes: 1 });
+  assert.equal(audit.hybridCommands, 5, 'auto still counts as semantic retrieval as before');
+  assert.deepEqual(autoOutcome('Q1 ... these match some terms or the meaning of the first query.\nQ2 ... these match some terms or the meaning of the first query.'), { semantic: 2, partial: 0, failed: 0, meaningOnlyNotes: 0 });
+});
+
+test('a lexical-only index reports no semantic state, so an auto run fails before its agent turn', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-auto-state-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  assert.deepEqual(semanticIndexState(docs), { semantic: false, unembedded: null, models: [] });
+  await fs.writeFile(path.join(docs, 'a.md'), '# Pods\n\nPods run containers.\n');
+  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const build = spawnSync(process.execPath, [cli, 'build', docs], { encoding: 'utf8' });
+  t.after(() => spawnSync(process.execPath, [cli, 'stop', docs], { stdio: 'ignore' }));
+  assert.equal(build.status, 0, build.stderr);
+  const state = semanticIndexState(docs);
+  assert.deepEqual([state.semantic, state.models], [false, []]);
+});
+
+test('auto retrieval and the sub-agent arm refuse unsafe or unsupported setups before creating the output folder', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-auto-refuse-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const cases = [
+    [['--agent', 'claude', '--arm', 'doktimoi', '--retrieval', 'auto'], /--retrieval auto needs --prepared FOLDER/],
+    [['--agent', 'claude', '--arm', 'doktimoi', '--retrieval', 'semantic'], /--retrieval must be lexical, auto or hybrid/],
+    [['--agent', 'codex', '--arm', 'subagent'], /use --agent claude/],
+    [['--agent', 'claude', '--arm', 'batch-subagent', '--subagent-model', 'haiku; rm'], /--subagent-model/],
+    [['--agent', 'claude', '--arm', 'doktimoi', '--offline-replay', 'maybe'], /--offline-replay must be include or exclude/],
+  ];
+  for (const [args, message] of cases) {
+    const run = spawnSync(process.execPath, [runner, ...args, '--output', path.join(root, 'out')], { encoding: 'utf8' });
+    assert.equal(run.status, 1, args.join(' '));
+    assert.match(run.stderr, message);
+  }
+  assert.deepEqual(await fs.readdir(root), []);
+});
+
+test('sub-agent arm defines one retriever on the cheaper model and otherwise keeps the Doktimoi arm arguments', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-subagent-arm-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  await fs.writeFile(path.join(docs, 'readme.md'), 'Readme');
+  const values = { model: 'claude-opus-5-5', effort: 'medium', retrieval: 'lexical' };
+  const skill = path.join(path.sep, 'repo', 'skills', 'doktimoi');
+  const sub = claudeArgs(values, 'subagent', docs, { skill, subagentModel: 'haiku' }), doktimoi = claudeArgs(values, 'doktimoi', docs);
+  const agents = JSON.parse(sub[sub.indexOf('--agents') + 1]);
+  assert.deepEqual(Object.keys(agents), [SUBAGENT_NAME]);
+  assert.equal(agents[SUBAGENT_NAME].model, 'haiku');
+  assert.ok(agents[SUBAGENT_NAME].prompt.includes(path.join(skill, 'SKILL.md')) && agents[SUBAGENT_NAME].prompt.includes(docs));
+  assert.match(agents[SUBAGENT_NAME].prompt, /EXCERPT <reference>[\s\S]*END EXCERPT/);
+  assert.deepEqual(agents, subagentDefinition({ skill, docs, model: 'haiku' }));
+  const allowed = args => args.slice(args.indexOf('--allowedTools') + 1, args.indexOf('--disallowedTools'));
+  const denied = args => args.slice(args.indexOf('--disallowedTools') + 1);
+  assert.ok(allowed(sub).includes('Agent') && !denied(sub).includes('Agent') && denied(doktimoi).includes('Agent'));
+  assert.deepEqual(allowed(sub).filter(tool => tool !== 'Agent'), allowed(doktimoi));
+  assert.deepEqual(denied(sub), denied(doktimoi).filter(tool => tool !== 'Agent'));
+  const main = armInstructions('subagent', { agent: 'claude', retrieval: 'lexical', skill, docs });
+  assert.match(main, new RegExp(`subagent_type "${SUBAGENT_NAME}"`));
+  assert.doesNotMatch(main, /SKILL\.md|<skill>/, 'only the sub-agent is told how to use the skill');
+});
+
+test('sub-agent arm audit requires delegation, rejects main-agent retrieval and reports tokens per model', () => {
+  const init = { type: 'system', subtype: 'init', session_id: 's' };
+  const done = { type: 'result', subtype: 'success', total_cost_usd: 0.5, modelUsage: {
+    'claude-opus-5-5': { inputTokens: 10, cacheReadInputTokens: 1000, cacheCreationInputTokens: 200, outputTokens: 300, costUSD: 0.4 },
+    'claude-haiku-5': { inputTokens: 50, cacheReadInputTokens: 4000, outputTokens: 100, costUSD: 0.1 } } };
+  const delegate = [claudeUse('a', 'Agent', { subagent_type: SUBAGENT_NAME, description: 'find', prompt: 'pod limits' }),
+    claudeUse('b', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" search /w/docs --query "pod limits"' }, 'a'),
+    claudeResult('b', 'pods.md:1-3\nPods have limits', 'a'),
+    claudeResult('a', [{ type: 'text', text: 'EXCERPT pods.md:1-3\nPods have limits\nEND EXCERPT' }])];
+  const raw = claudeEncode([init, ...delegate, done]);
+  const converted = claudeToCodexEvents(raw);
+  const audit = auditRun(converted, 'subagent', null, '/w');
+  assert.deepEqual([audit.passed, audit.subagentCalls, audit.doktimoiCommands, audit.mainAgentCommands], [true, 1, 1, 0]);
+  const summary = summarizeEvents(converted);
+  assert.deepEqual(Object.keys(summary.modelUsage), ['claude-opus-5-5', 'claude-haiku-5']);
+  assert.deepEqual(summary.modelUsage['claude-haiku-5'], { input_tokens: 4050, cached_input_tokens: 4000, cache_write_input_tokens: 0, output_tokens: 100, cost_usd: 0.1 });
+  assert.equal(summary.totalTokens, 1210 + 300 + 4050 + 100, 'the total still counts every model once');
+  const direct = claudeEncode([init, ...delegate, claudeUse('c', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" read /w/docs pods.md:1-3' }), claudeResult('c', 'Pods'), done]);
+  const bypass = auditRun(claudeToCodexEvents(direct), 'subagent', null, '/w');
+  assert.deepEqual([bypass.passed, bypass.mainAgentCommands], [false, 1]);
+  const other = claudeEncode([init, claudeUse('d', 'Agent', { subagent_type: 'general-purpose', prompt: 'x' }), claudeResult('d', 'x'), ...delegate, done]);
+  assert.equal(auditRun(claudeToCodexEvents(other), 'subagent', null, '/w').passed, false);
+  assert.equal(auditRun(converted, 'doktimoi', null, '/w').passed, false, 'other arms still reject sub-agents');
+  assert.equal(auditRun(claudeToCodexEvents(claudeEncode([init, claudeUse('a', 'Agent', { subagent_type: SUBAGENT_NAME }), claudeResult('a', 'nothing'), done])), 'subagent', null, '/w').passed, false, 'the retriever must still run doktimoi');
+  assert.deepEqual(subagentReturns(raw), ['EXCERPT pods.md:1-3\nPods have limits\nEND EXCERPT']);
+});
+
+test('sub-agent excerpts verify only when their text occurs verbatim in the cited reference', () => {
+  const texts = ['EXCERPT pods.md:1-4\nPods have   limits\n…\nset per container\nEND EXCERPT\r\nEXCERPT pods.md:1-4\nPods have no limits\nEND EXCERPT',
+    'EXCERPT gone.md:1-2\nx\nEND EXCERPT', 'Pods have limits (paraphrased, no excerpt block)'];
+  const reads = [];
+  const result = verifyExcerpts(texts, reference => { reads.push(reference); return reference === 'pods.md:1-4' ? 'pods.md:1-4\nPods have limits.\nThey are set per container.' : null; });
+  assert.deepEqual([result.returns, result.returned, result.verified, result.unformatted], [3, 3, 1, 1]);
+  assert.deepEqual(result.unverified.map(u => u.reason), ['text not found verbatim in the reference', 'reference does not resolve']);
+  assert.deepEqual(reads, ['pods.md:1-4', 'gone.md:1-2'], 'each reference is read once');
+});
+
+test('offline replay skips run folders that opt out, unless a folder is named directly', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-replay-optout-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const summary = { claude: '2.1', corpus: { manifestSha256: 'h' }, retrieval: 'lexical', taskPath: 'task.md', runs: [{ pair: 1, mode: 'doktimoi' }, { pair: 1, mode: 'baseline' }] };
+  for (const folder of ['kube-2026', 'ablation-kube-scope', 'auto-kube']) {
+    await fs.mkdir(path.join(root, folder));
+    await fs.writeFile(path.join(root, folder, 'summary.json'), JSON.stringify(summary));
+  }
+  await fs.writeFile(path.join(root, 'auto-kube', OFFLINE_REPLAY_FILE), JSON.stringify({ replay: false, reason: 'excluded when recorded' }));
+  const scanned = await discoverRuns([root], { exclude: ['ablation-*'] });
+  assert.deepEqual(scanned.runs.map(run => run.folder), ['kube-2026']);
+  assert.deepEqual(scanned.excluded.map(e => e.folder).sort(), ['ablation-kube-scope', 'auto-kube']);
+  const named = await discoverRuns([path.join(root, 'auto-kube')]);
+  assert.deepEqual([named.runs.length, named.excluded.length], [1, 0]);
 });

@@ -47,10 +47,15 @@ npm ci --prefix "<skill>"
 node "<skill>/scripts/doktimoi.mjs" build "<folder>"
 ```
 
-Indexed: `.md`, `.markdown`, `.txt`, `.text`, `.rst`, `.adoc`, `.asciidoc`, `.docx`,
-`.doc`, `.xlsx`, `.xls`, `.pptx`, `.pdf`, `.html`/`.htm`, `.png`, `.jpg`, `.jpeg`,
-`.webp`, `.drawio`/`.drawio.xml`, `.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml` and
-`.json`. Symlinks, hidden paths, dependency/build directories and ignored files are
+Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.adoc`,
+`.asciidoc`, `.tex`/`.latex`, `.org`, `.wiki`/`.mediawiki`, `.textile`, `.docx`, `.docm`,
+`.dotx`, `.dotm`, `.doc`, `.rtf`, `.odt`, `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlsb`,
+`.xls`, `.ods`, `.pptx`, `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm`, `.ppt`, `.odp`,
+`.pdf`, `.epub`, `.html`/`.htm`, `.ipynb`, `.eml`, `.mbox`, `.vtt`, `.srt`, `.png`,
+`.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`,
+`.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
+`.dbk`/`.docbook`, and `.xml` whose root is DocBook, DITA, JATS or Akoma Ntoso (other
+XML is unsupported). Symlinks, hidden paths, dependency/build directories and ignored files are
 skipped; in Git repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that
 folder) also excludes paths, even tracked ones, without touching `.gitignore`; edits
@@ -62,8 +67,8 @@ also fail on unsupported, skipped or deliberately unextracted inputs. Source fil
 may be cheaper; decide by content volume and question, not file count.
 
 Use the same quoted commands in PowerShell, macOS or Linux, with Windows paths such
-as `"C:\Docs\Product"`; Bash and Python are not required. Legacy `.doc` (and images
-in legacy `.xls`) need LibreOffice; if it is not in the standard Windows/macOS
+as `"C:\Docs\Product"`; Bash and Python are not required. Legacy `.doc`, `.ppt` and
+`.rtf` (and images in `.xls` and `.xlsb`) need LibreOffice; if it is not in the standard Windows/macOS
 location, set `DOKTIMOI_SOFFICE` to the executable path (`soffice.exe` on Windows).
 Without it such files are skipped with a warning; run `build` after installing it.
 Microsoft Office is not used.
@@ -82,7 +87,7 @@ The recognition data comes from `cdn.jsdelivr.net`. Behind a firewall, set
 continues without OCR: images are marked `OCR unavailable` in `status` and
 coverage, and the next `build` retries them. Downloads stop after 30 seconds without
 data; `DOKTIMOI_NETWORK_TIMEOUT` (seconds) changes that. `embed` checks that
-`huggingface.co` answers before QMD downloads the model, and otherwise fails within
+`huggingface.co` answers before it downloads the model, and otherwise fails within
 that time, naming the host; keyword search keeps working.
 
 ## Ask about the local AI option
@@ -92,10 +97,11 @@ first in the user's language:
 
 - Keyword search already works without a language model and suits exact names,
   codes and terms at low startup cost.
-- Semantic search downloads QMD's embedding model (a few hundred MB), turns
-  passages and questions into vectors locally and combines meaning with keywords.
-  It helps paraphrases and Finnish/English cross-language questions but costs
-  disk, RAM and indexing/startup time.
+- Semantic search installs an optional package (node-llama-cpp with its prebuilt
+  runtimes, several hundred MB) and downloads a local embedding model (a few
+  hundred MB), turns passages and questions into vectors locally and combines
+  meaning with keywords. It helps paraphrases and Finnish/English cross-language
+  questions but costs disk, RAM and indexing/startup time.
 - It does not generate answers or guarantee correct matches. There is no cloud AI
   charge; the assistant still answers with its normal model and may send selected
   passages to that provider. OCR is separate.
@@ -103,11 +109,13 @@ first in the user's language:
 Offer “Enable local semantic search” and “Keep keyword search” and recommend one
 by corpus and language needs. Never opt in silently or treat silence as consent;
 an explicit user request to enable embeddings is consent. Lexical indexing can
-proceed meanwhile, but do not run `embed`, download a model or run hybrid search
-before consent. Respect a recorded choice; ask again only if the user wants to
-change it. After acceptance:
+proceed meanwhile, but do not install the package, run `embed`, download a model
+or run hybrid search before consent. Respect a recorded choice; ask again only if
+the user wants to change it. After acceptance, install the package (skip this when
+it is installed: `status` and `embed` say when it is missing), then embed:
 
 ```text
+npm ci --prefix "<skill>/semantic"
 node "<skill>/scripts/doktimoi.mjs" embed "<folder>"
 ```
 
@@ -116,15 +124,16 @@ keep keyword search and record enablement as pending; never present lexical
 results as semantic. Afterwards use `--mode auto`: it answers by keywords while a
 passage holds every term and adds matches by meaning only when none does. `--mode
 hybrid` always fuses both and can rank a precise keyword match lower. Documents are never uploaded. Models
-use QMD's local cache (`XDG_CACHE_HOME` isolates it). `QMD_FORCE_CPU=1` requests
-CPU execution; report the actual backend when benchmarking.
+are cached in `~/.cache/qmd/models`, shared with QMD and earlier doktimoi versions
+(`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution; report the
+actual backend when benchmarking.
 
-On Apple Silicon, the packaged backend includes Metal. With QMD 2.8.3 and
-node-llama-cpp 3.20.0 (not rechecked with QMD 2.9.0 and node-llama-cpp 3.22.3),
-CPU mode can still initialize Metal when no CPU binary is
+On Apple Silicon, the packaged backend includes Metal. With node-llama-cpp 3.20.0
+(not rechecked with 3.22.3), CPU mode can still initialize Metal when no CPU binary is
 installed; a sandbox may reject this too. Do not keep retrying or call a lexical
 fallback semantic. To use CPU inside that sandbox, build the dependency's CPU
-backend from the installed skill directory, then retry with `QMD_FORCE_CPU=1`:
+backend from the semantic package directory (`<skill>/semantic`), then retry with
+`QMD_FORCE_CPU=1`:
 
 ```sh
 node node_modules/node-llama-cpp/dist/cli/cli.js source download --gpu false --noUsageExample
@@ -138,8 +147,9 @@ A full embedding build on a large folder can take over 30 minutes. If it is inte
 
 ## Turn semantic search on or off; check status
 
-To turn it on later, ask for consent as above, then run `embed`. To turn it off
-when the user asks (no consent question needed), run:
+To turn it on later, ask for consent as above, then install the package if it is
+missing and run `embed`. To turn it off when the user asks (no consent question
+needed), run:
 
 ```text
 node "<skill>/scripts/doktimoi.mjs" disable-semantic "<folder>"
@@ -148,7 +158,8 @@ node "<skill>/scripts/doktimoi.mjs" disable-semantic "<folder>"
 It stops the folder's background server, removes the embeddings and keeps the
 keyword index, so no rebuild is needed and no embedding model starts again for
 the folder. Then set the recorded choice in the doktimoi block to `keyword only`.
-The model files stay in QMD's cache for other folders.
+The model files stay in the model cache, and the package in
+`<skill>/semantic/node_modules`, for other folders.
 
 To see what the index and its background work are doing, run:
 
@@ -158,9 +169,10 @@ node "<skill>/scripts/doktimoi.mjs" status "<folder>"
 
 It changes and starts nothing: it reports source, chunk and warning counts, the
 last index update, whether semantic search is on (and chunks still waiting for
-embeddings), an interrupted update, whether the index lock is held, and the
-background server: its process, plugin version, model state, current request and
-idle exit time. Report it to the user in plain words.
+embeddings, or its package missing), an index of an earlier doktimoi version that
+the next search rebuilds, whether the index lock is held, and the background
+server: its process, plugin version, model state, current request and idle exit
+time. Report it to the user in plain words.
 
 ## Future sessions
 
@@ -203,15 +215,17 @@ repositories during setup.
 
 ## Cache
 
-`.doktimoi/` holds QMD's `index.sqlite`, `manifest.json` (source hashes and
-locations and conversion outcomes), `records/` (hash-verified fields), `chunks/` and `visuals/` (normalized images and rendered PDF pages);
-it costs disk, not context. Searches rescan metadata, reconvert only changed
+`.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
+text, the full-text index, source hashes, locations and conversion outcomes,
+hash-verified record fields, cached OCR results and, when enabled, embeddings) and
+`visuals/` (normalized images and rendered PDF pages); it costs disk, not context,
+and keeps no text copies for Grep or Glob to find. Searches rescan metadata, reconvert only changed
 files, update embeddings when a semantic index exists and never return evidence that does not match its source:
 while another update holds the per-folder lock for over a second, a search answers
 from the current index with a note and leaves out sources changed since (`--verify`
 waits instead). The lock serializes index updates, which re-index only changed
-chunks (a first build, `build` and an interrupted update rescan all); searches run
-without it (the background server rescans only after a file change, or once a
+chunks (a first build and `build` rescan all) in one transaction, so an interrupted
+update leaves the previous index whole; searches run without it (the background server rescans only after a file change, or once a
 minute). `build` rehashes every source, and the first search after a plugin update
 that changes chunking reconverts every source once (unchanged passages keep their
 embeddings). `build` output lists extraction warnings; `status` counts them and
@@ -227,20 +241,25 @@ background search server holding `index.sqlite` open; run
 ### Upgrades and recovery
 
 Versions 0.15.0 and later rebuild an index from an earlier converter on its next refresh.
-From 0.15.2 (QMD 2.9.0) the first semantic search converts existing embeddings
-in place to QMD's per-collection layout, without re-embedding (seconds for ten
-thousand vectors). An older version cannot read the converted index: after a
-rollback delete the folder's `.doktimoi`, run `build` and, with consent, `embed`.
+Versions after 0.15.15 keep the index in their own SQLite format instead of QMD's:
+the first search or sync after the upgrade replaces an earlier index, keeping its
+OCR results and semantic search choice, and rebuilds it from the sources. A semantic
+folder then embeds every passage again once its package is installed; the earlier
+vectors are not carried over. If an outdated background server holds the earlier
+index, the replacement fails and names the `stop` command: run it, then retry. An
+older version cannot read the new index: after a rollback delete the folder's
+`.doktimoi`, run `build` and, with consent, `embed`.
 Use `status ROOT` to inspect source outcomes and the running server version.
 If a server still runs an outdated copy, run `stop ROOT` using the installed
-CLI, then run a search to restart it. For a missing record sidecar, retry
-the lookup to regenerate it. For an integrity error, stop the server and
+CLI, then run a search to restart it. For records removed while reading, retry
+the lookup. For an integrity error, stop the server and
 rebuild the disposable index from verified original documents. Preserve
 `.doktimoiignore`, project instructions and the folder's model choice.
 
 A `partial` v1 answer identifies incomplete coverage. Correct the named scope,
 repair a failed document or install the missing converter and rebuild. For
-missing npm packages run `npm ci --prefix "<installed-skill-directory>"`.
+missing npm packages run `npm ci --prefix "<installed-skill-directory>"`; the
+optional semantic package installs separately, only with consent (above).
 For a runtime error, invoke the verified absolute Node path. For skipped legacy
 Office files, install LibreOffice or set `DOKTIMOI_SOFFICE`, then run `build`.
 OCR recognition data and optional semantic model consent have separate setup

@@ -96,6 +96,60 @@ discontinued; no further comparisons against other tools are planned. Checks on 
 machine for 0.15.7: [188 tests passed, 6 skipped](claude/tests-0157-windows.log) (OCR
 tests off) and the [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
+## Claude Code, macOS
+
+Doktimoi 0.16.0, Claude Code 2.1.332, `claude-opus-5-5` at medium effort, macOS 26.6.2
+(Apple silicon), Node 26.13.0, 7 December 2026, means of three runs per arm in the same clean
+setup as on Windows. "Without" is batched file tools where the task ran the batched study,
+otherwise ordinary file tools. The Doktimoi arms ran with the SKILL.md shortened after the
+ablation (R3, `63d3ea7`), in their own folders; the controls are linked.
+
+| Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Rounds | Accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes production review, batched file tools](claude/kube-2026-12-07-macos/README.md) | 751,428 | 429,161 | −42.9% | −12.0% | 13.3 → 7.3 | **14/18 with, 15/18 without** |
+| [Receipt question, batched file tools](claude/receipts-2026-12-07-macos/README.md) | 323,597 | 299,013 | **−7.6%** | **+17.2%** | 8.3 → 6.5 | 3/3 exact both (one Doktimoi run failed the audit) |
+| [Held-out batch-platform review](claude/heldout-2026-12-07-macos/README.md) | 1,159,883 | 360,671 | −68.9% | −28.3% | 21.3 → 6.3 | valid citations and PSA gap in all six |
+| [Meeting question (fi)](claude/meeting-2026-12-07-macos/README.md) | 335,060 | 175,253 | −47.7% | −19.5% | 7.3 → 4.3 | all six cover the three cases |
+
+Against ordinary file tools the Kubernetes review saved 65.5% (1,244,215 tokens, 15/18) and
+the receipt question 10.5% (334,093 tokens, 2/3 exact). Two results are negative. The
+Kubernetes Doktimoi arm met one condition fewer than either control (one run dropped the
+StatefulSet gate; 0.15.7 on Windows also met 14/18). The receipt question saved little
+and cost more: the macOS controls answered it in about 8 rounds, and every Doktimoi run spent a
+round listing the folder with `find` before `files`.
+
+SKILL.md ablation (R3, evidence in `a08fbe2`): eleven variants, each without one block, ran
+three times on the Kubernetes review and the receipt question. Removing the results-format
+bullet, the `--mode exact` bullet, the feature-planning pointer or the "When the folder does
+not say" section cost no accuracy, rounds or tokens; every other block did, on at least one
+task. Without those four blocks, and with "up to 6 questions per call, every call you can
+write in one message" instead of "3–4 per call", the body fell from 1,248 to 936 tokens
+(target 900). Against the same tasks with the longer skill: held-out −30%, receipts −5%,
+meeting −5%, Kubernetes +21% (its runs spread from 355k to 528k tokens), accuracy equal.
+
+## Claude Code plugin arm, macOS
+
+The development branch against 0.15.15 as a real plugin: hooks, the Skill tool and
+`bin/doktimoi` live, and a prompt that does not name doktimoi. `claude-opus-5-5` at medium
+effort, macOS 26.6.2, Node 26.13.0, 7 December 2026, means of three runs per arm. The branch
+ran at `a39e54f` (version string still 0.15.15, Claude Code 2.1.326) except the held-out
+review, rerun with the shortened SKILL.md (`63d3ea7`, Claude Code 2.1.332). The 0.15.15 runs
+were removed after the decision and are in `c9584d8`.
+
+| Task | 0.15.15 | Branch | Tokens | Cost | Rounds | Accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes review, batched](claude/kube-plugin-after-2026-12-07-macos/README.md) | 443,150 | 420,131 | −5.2% | −8.8% | 7.3 → 6.3 | 13/18 branch, 12/18 before |
+| [Receipt question, batched](claude/receipts-plugin-after-2026-12-07-macos/README.md) | 231,642 | 218,369 | −5.7% | −1.5% | 6.0 → 5.7 | 3/3 exact both |
+| [Meeting question (fi)](claude/meeting-plugin-after-2026-12-07-macos/README.md) | 197,204 | 164,246 | −16.7% | +4.4% | 4.7 → 3.7 | all six cover the three cases |
+| [Held-out review](claude/heldout-plugin-2026-12-07-macos/README.md) | 399,478 | 439,195 | **+9.9%** | **+14.4%** | 7.0 → 7.0 | valid citations in all six; PSA gap named 3/3 both |
+
+Every branch run searched in its first round and loaded the skill unprompted. The held-out
+review got more expensive: at `a39e54f` it used 510,881 tokens (+27.9%), and a same-day bisect
+tied the extra follow-up calls to `4120f05`, whose "3–4 questions per call" made agents send
+serial rounds. The shortened SKILL.md brings it to 439,195, still 9.9% above 0.15.15 (runs on
+this task spread by about ±150k tokens). The T4 stop rule did not shorten the search for
+absent pages on either task; the shortened SKILL.md no longer teaches it.
+
 ## Codex, macOS
 
 **Older versions.** Codex runs on the Mac and has not been rerun on 0.15.7; these results
@@ -138,6 +192,12 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
 - The control uses the agent's own file tools; the Doktimoi arm loads the real SKILL.md
   and uses its CLI. Competitor arms read the competitor's own SKILL.md and may run only
   its configured commands plus targeted reads; adapters are in each study's `configs/`.
+- The plugin arm (Claude Code only) runs this checkout as a plugin (`--plugin-dir`). Its
+  hooks, the Skill tool and the `bin/doktimoi` launcher are live, and the allow-list,
+  denies and limits are the Doktimoi arm's. The prompt names the prebuilt index but not
+  doktimoi or SKILL.md, so the session context must lead the agent to the skill, as it
+  would for a user. The audit counts Skill loads, launcher commands (only the hook can
+  approve them) and refused calls. Results: [plugin arm, macOS](#claude-code-plugin-arm-macos).
 - **Total tokens = provider input + output.** Cached input is part of input and counted
   once; reasoning is part of output. Index building is timed separately, never in agent time.
 - Every run keeps its prompt, answer, raw events, stderr, timings and hashes. The trace
@@ -168,11 +228,21 @@ node benchmarks/check-answers.mjs benchmarks/claude/NEW_DIR
 node benchmarks/claude/summarize-runs.mjs benchmarks/claude/NEW_DIR
 ```
 
-Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--task PATH` for another task, `--competitor CONFIG --arm
+Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--arm plugin` (Claude only) for the plugin arm, or `--arm batch-plugin` for the plugin arm with the batching prompt that `batch-doktimoi` uses. Use `--task PATH` for another task, `--competitor CONFIG --arm
 competitor` for a competitor and, with consent to a local model, `--retrieval hybrid
---prepared DIR` for a prepared semantic index. Output folders must be new; `--resume`
-continues only when every recorded hash matches. After a new run in the same environment,
-delete the older run and update these documents.
+--prepared DIR` for a prepared semantic index, or `--retrieval auto --prepared DIR` (the prompt
+names no mode; the audit records each auto search's fallback; auto never embeds by itself).
+`--arm subagent` or `batch-subagent` (Claude only) delegates retrieval to a sub-agent on
+`--subagent-model` (default `haiku`) and reports tokens per model. `--corpus
+benchmarks/corpora/NAME --task benchmarks/corpora/NAME/task.md` runs a held-out corpus, graded
+with `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR`.
+`--offline-replay exclude` keeps a folder out of the offline metric's replay. Output folders
+must be new; `--resume` continues only when every recorded hash matches. After a new run in the
+same environment, delete the older run and update these documents.
+
+The pending agent runs for the development branch (plugin arm before and after, same-day
+reruns, SKILL.md ablation, Codex, auto mode) are listed in order, with their checks, in the
+[run guide](../plans/run-guide.md).
 
 ## Limits
 

@@ -1,0 +1,98 @@
+[
+  {
+    "local": "docs/cisa/bod-15-01.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-15-01.pdf",
+    "sha256": "53c80eb6ba15f63ca475a4d6f92cf88c1dfd464804445f53ffc39a1d17ca2193",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-16-01.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-16-01.pdf",
+    "sha256": "d34ca9e4357f65b101b307a35541d677ccdf782cfbd1b6b49f612c03010073d8",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-17-01.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-17-01.pdf",
+    "sha256": "69ff7903ca08dca56c678ecbe7cf71266e9f78b569583b0195c79bbde3b4ab5a",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-18-01.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-18-01.pdf",
+    "sha256": "612e3749792b147a10645bdf2f8c84d13d05bda0854de47dc69009625c253de5",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-18-02.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-18-02.pdf",
+    "sha256": "4e7da393ed44fc7d7f9b5b429b7fa797d4fcd9e7b28a6638186c0cd003d04416",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-19-02.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-19-02.pdf",
+    "sha256": "3dda3a68cf6b83e58a4eb56b81f0fcfcb06a57c3a5cc3bc4e2764930c8d1e7b8",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/cisa/bod-20-01.pdf",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-20-01.pdf",
+    "sha256": "0e29a75cbf0ce1303ee3134c618de3f2a0588c5c81b7f4794ce0a207a2055ef4",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/federal/federal-register-2020-17221.pdf",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/v0.11.4/tests/pdfs/federal-register-2020-17221.pdf",
+    "sha256": "ac419e4e084ea7a7a33a7be3f129dd07bc705b1a9e45ad751e33357f17d60f5c",
+    "license": "US federal government work, public domain (17 U.S.C. 105), redistributed in the MIT-licensed pdfplumber test suite"
+  },
+  {
+    "local": "docs/federal/nics-background-checks-2015-11.pdf",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/v0.11.4/tests/pdfs/nics-background-checks-2015-11.pdf",
+    "sha256": "4f0ae6e017b0e97de211da8fd97316e55bd927af5740d6ce95e1b7b1539f9407",
+    "license": "US federal government work, public domain (17 U.S.C. 105), redistributed in the MIT-licensed pdfplumber test suite"
+  },
+  {
+    "local": "docs/federal/scotus-transcript-p1.pdf",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/v0.11.4/tests/pdfs/scotus-transcript-p1.pdf",
+    "sha256": "c63508c7b195e6b6c398311fb1f3a36de31f604e3ae94b486a6776f1f144b379",
+    "license": "US federal government work, public domain (17 U.S.C. 105), redistributed in the MIT-licensed pdfplumber test suite"
+  },
+  {
+    "local": "docs/federal/senate-expenditures.pdf",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/v0.11.4/tests/pdfs/senate-expenditures.pdf",
+    "sha256": "16921f0fc9b2c6039b23b694e0317917118ad7dd2b3a95a88518b7e144df527c",
+    "license": "US federal government work, public domain (17 U.S.C. 105), redistributed in the MIT-licensed pdfplumber test suite"
+  },
+  {
+    "local": "docs/nist/nist-1500-101-election-event-logging.pdf",
+    "url": "https://raw.githubusercontent.com/usnistgov/ElectionEventLogging/master/NIST%201500-101%20EEL%20Specification%20V1.pdf",
+    "sha256": "c80d033062a52c8880eedb5fbbdcec29267f7298998f1bda78fe18e09561849c",
+    "license": "US federal government work, public domain (17 U.S.C. 105) (NIST)"
+  },
+  {
+    "local": "docs/office/cisa-bod-20-01-vdp-template.docx",
+    "url": "https://raw.githubusercontent.com/cisagov/cyber.dhs.gov/master/assets/report/bod-20-01-vdp-template.docx",
+    "sha256": "df7cf45542f1a3eaebb75c049b5e6b804395ad1275f6d16ca7242605b23107be",
+    "license": "CC0 1.0 (repository LICENSE.md); US federal government work (CISA)"
+  },
+  {
+    "local": "docs/office/ust-handbook-chapter1.docx",
+    "url": "https://raw.githubusercontent.com/Unstructured-IO/unstructured/0.16.0/example-docs/handbook-1p.docx",
+    "sha256": "5b80c3b2441655211a30d66cf364dd48cd309eeb95d06010ad3e0c4902cdc4eb",
+    "license": "US federal government work, public domain (17 U.S.C. 105) (US Trustee Program handbook excerpt, redistributed in the Apache-2.0 Unstructured repository)"
+  },
+  {
+    "local": "docs/office/worksheet-3-prioritizing-risk.xlsx",
+    "url": "https://raw.githubusercontent.com/usnistgov/PrivacyEngCollabSpace/master/tools/risk-assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/worksheet-3-prioritizing-risk.xlsx",
+    "sha256": "5e570451f731401e0f3036e1ba3a06e909a2013a3093d1be447b90a33323a9a9",
+    "license": "US federal government work, public domain (17 U.S.C. 105) (NIST)"
+  },
+  {
+    "local": "docs/office/worksheet-4-selecting-controls.xlsx",
+    "url": "https://raw.githubusercontent.com/usnistgov/PrivacyEngCollabSpace/master/tools/risk-assessment/NIST-Privacy-Risk-Assessment-Methodology-PRAM/worksheet-4-selecting-controls.xlsx",
+    "sha256": "ea8b0a86c29fe743874363cf6ca30f0a794bbb348f33ceb031155dbde3746a5f",
+    "license": "US federal government work, public domain (17 U.S.C. 105) (NIST)"
+  }
+]

@@ -8,14 +8,19 @@ repeatedly grepping and reading whole files.
 **With Claude Code, Doktimoi 0.15.7 used 53.6% fewer tokens and cost 34% less in an
 everyday setup, and 52–64% fewer tokens than batched file tools on a records question
 and a documentation review, with answers at least as accurate as without it.**
-The saving was 15–34% on other tasks; Codex, last measured on older versions, saved less
+The saving was 15–34% on other tasks. On macOS, 0.16.0 saved 43–69% on three tasks but
+only 8% on the records question, at a higher cost; Codex, last measured on older versions, saved less
 and used more tokens on two Finnish archive tasks.
 [Measured results](#measured-results)
 
-Supports Markdown, plain text, Word (`.docx`/`.doc`), Excel (`.xlsx`/`.xls`),
-PowerPoint (`.pptx`), PDF, HTML, RST, AsciiDoc, draw.io, Mermaid, SVG, CSV/TSV, YAML,
-JSON and PNG/JPEG/WebP images. Built on **[QMD](https://github.com/tobi/qmd)** (BM25
-keyword and optional semantic search); QMD retrieves, your assistant writes the answer.
+Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
+(including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
+EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma Ntoso,
+Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
+CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
+full-text index through Node's built-in `node:sqlite`, and optional semantic search.
+Since 0.16.0 the index is Doktimoi's own; earlier versions were built on [QMD](https://github.com/tobi/qmd).
+Doktimoi retrieves; your assistant writes the answer.
 
 ## What Doktimoi adds
 
@@ -27,7 +32,8 @@ keyword and optional semantic search); QMD retrieves, your assistant writes the 
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
 
-For Markdown-only collections, QMD's own skill may be enough.
+For Markdown-only collections, a Markdown search tool such as
+[QMD](https://github.com/tobi/qmd) with its own skill may be enough.
 
 ## Where the token saving comes from
 
@@ -36,8 +42,9 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 
 - **Passages, not file names.** A search returns the relevant paragraphs with their
   source lines, so the agent does not follow a Grep hit with a file read.
-- **Several questions per call.** One `batch` call answers up to 20 questions, and the
-  skill tells the agent to send independent batches in the same round.
+- **Several questions per call.** One `search` call answers up to 20 questions
+  (`--query … --next --query …`), and the skill tells the agent to send independent calls
+  in the same round.
 - **Bounded output.** A call returns at most 6000 tokens and 20 KB, shared between its
   questions; a passage that does not fit is cut to an excerpt around the match.
 - **No repeated text.** Adjacent hits of one file merge into one result, and a `read`
@@ -52,6 +59,51 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 In the review below this meant 6 model rounds instead of 23. The saving depends on the
 task: on a Finnish archive question whose answer sits in a few small files, Codex used more tokens
 with Doktimoi than with batched file tools.
+
+## What changed in 0.16.0
+
+**QMD is dropped.** Doktimoi now keeps its index in one SQLite database through Node's
+built-in `node:sqlite`, instead of building on [QMD](https://github.com/tobi/qmd). Why:
+
+- **Install size.** QMD made the local embedding runtime (`node-llama-cpp`, 735 MB) a
+  required dependency, so every install was about 1.1 GB even when semantic search was
+  never used. The core install is now about 170 MB. Semantic search has its own package,
+  installed only when you agree to it, together with the model.
+- **No native modules for keyword search.** QMD needs `better-sqlite3`, whose prebuilt
+  binary must match the operating system and Node version. Failed installs cost tokens too,
+  in sessions spent debugging setup. `node:sqlite` ships with Node.
+- **Doktimoi had outgrown it.** It already did its own ranking, fallback search and result
+  fusion, and wrote to QMD's tables through internal functions, which broke easily. It
+  used none of QMD's tree-sitter grammars or MCP server.
+
+The new store first reproduced QMD's schema and ranking, checked against recorded outputs,
+and was changed only after that. An index from an earlier version is rebuilt from the
+sources on the next search.
+
+**Other changes**, aimed at fewer model rounds and smaller tool output:
+
+- **No text copies on disk.** The index stores document text compressed inside the
+  database, so Grep and file listings no longer find duplicates of your documents in
+  `.doktimoi/`.
+- **Search in the first round.** The session-start hint and the skill show the search
+  command itself, so the agent searches in the same turn it loads the skill.
+- **Query-focused passages.** One selection step serves `search`, `batch` and v1: the best
+  chunks are shown whole first, then other matching parts, within the same token budget.
+- **"Not documented" signals.** Search says when no indexed source contains a term.
+- **Inflected languages.** Doktimoi's own stemming for Finnish, Estonian, Swedish, German,
+  French and Spanish finds inflected forms. English results are unchanged.
+- **A shorter skill.** One taught multi-question syntax (`--query … --next`), and
+  SKILL.md down from 1,626 to 936 tokens; an ablation removed the blocks agents did not need.
+- **Better `files` output.** Record field labels come from tables only, and each source
+  shows its language.
+- **Leaner output**, also from PDF and Office files (3–4.5% fewer tokens at the same
+  coverage); HTML comments are left out of passages.
+
+The measured effect is mixed: on macOS, 0.16.0 used 43–69% fewer tokens than file tools on
+three tasks but saved only 8% on the records question at 17% higher cost, and met one screened
+condition fewer than the controls on the Kubernetes review (see below). Against 0.15.15 as a
+plugin it used 5–17% fewer tokens on three tasks and 10% more on the held-out review
+([plugin arm](benchmarks/README.md#claude-code-plugin-arm-macos)).
 
 ## Measured results
 
@@ -96,6 +148,24 @@ Code 2.1.326, which by a same-day rerun of 0.14.8 used about 10% fewer tokens th
 2.1.332. Costs, checks, raw traces and limits are in the
 [Claude Code results](benchmarks/README.md#claude-code-windows).
 
+### Claude Code on macOS
+
+Doktimoi 0.16.0 on 7 December 2026, Claude Code 2.1.332, `claude-opus-5-5` at medium
+effort, macOS 26.6.2, the same clean setup. Means of three runs per row; the receipt row
+leaves out one Doktimoi run that failed the audit.
+
+| Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Accuracy |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Kubernetes production review, batched file tools | 751,428 tokens, $0.72 | 429,161 tokens, $0.64 | −42.9% | −12.0% | 14/18 with, 15/18 without |
+| Receipt question, batched file tools | 323,597 tokens, $0.25 | 299,013 tokens, $0.29 | −7.6% | +17.2% | 3/3 exact both |
+| Held-out batch-platform review, unbatched | 1,159,883 tokens, $0.80 | 360,671 tokens, $0.57 | −68.9% | −28.3% | valid citations in all six |
+| Finnish meeting question, unbatched | 335,060 tokens, $0.39 | 175,253 tokens, $0.31 | −47.7% | −19.5% | all six cover the three cases |
+
+Two results are negative: on the Kubernetes review Doktimoi met one screened condition
+fewer than the file-tool controls, and on the receipt question it saved little and cost more,
+because the controls needed only about 8 rounds and every Doktimoi run first listed the
+folder with `find`. Details in the [macOS results](benchmarks/README.md#claude-code-macos).
+
 ### Codex on macOS
 
 Not rerun on 0.15.7, which needs the Mac. On 22 November 2026, Codex (`gpt-6.1-sol`,
@@ -117,7 +187,8 @@ Open your documentation folder and ask:
 - “Turn off semantic search for this folder” removes embeddings; keyword search stays.
 
 The skill selects retrieval depth from the task: one targeted lookup for a single
-question, batches for independent questions, and requirement/constraint discovery
+question, several questions per call for independent ones, a v1 request for record
+questions, and requirement/constraint discovery
 for feature planning. No mode switch is required. Retrieval budgets limit tool
 output; they do not shorten the requested plan or remove its details.
 
@@ -151,7 +222,7 @@ Type `/doktimoi` in Claude Code to see its commands with argument hints:
 | `/doktimoi:read <reference>...` | Prints source text by reference (`a.md:20-65`) |
 | `/doktimoi:files [folder]`, `/doktimoi:status [folder]` | List sources; show index, semantic search and server state |
 | `/doktimoi:build [folder]`, `/doktimoi:sync [folder]` | Create or update an index; index changed sources now |
-| `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (downloads a model) or off |
+| `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (installs its package, downloads a model) or off |
 | `/doktimoi:stop [folder]` | Stop the folder's background search server |
 
 The commands are only for you to type and add nothing to the model's context; the model
@@ -179,8 +250,9 @@ an indexed folder up to two levels below it.
    `/doktimoi:build <folder>`). Claude installs the npm dependencies if they are missing,
    checks OCR and builds the index. You approve `npm ci` and `build` as usual; only
    read-only commands on an existing index are approved automatically.
-2. Optionally run `/doktimoi:embed` for semantic search. It downloads a local model of a
-   few hundred MB; running the command is your consent. Keyword search works without it.
+2. Optionally run `/doktimoi:embed` for semantic search. It installs an optional package
+   (several hundred MB) and downloads a local model of a few hundred MB; running the
+   command is your consent. Keyword search works without it.
 3. Ask questions as usual. You do not need to mention doktimoi.
 
 The hooks check for the index on every call, so they start working in the same session:
@@ -191,7 +263,7 @@ The hooks check for the index on every call, so they start working in the same s
 | Automatic approval of `search`, `read`, `files`, `status` | next tool call |
 | Reminders on folder-wide Grep and whole reads of large files | next tool call |
 | Background refresh after Claude edits a file | next edit |
-| Fuller session note, with the `files` command | next session, resume, `/clear` or compaction |
+| Fuller session note, with a first `search` command | next session, resume, `/clear` or compaction |
 
 Prompts that start with `/` get no reminder. Later sessions in the folder need no setup:
 the index refreshes in the background when a session starts or Claude edits a file, and
@@ -222,8 +294,10 @@ folder.
 ## How it works
 
 The index is a disposable, machine-local `.doktimoi/` folder; source documents are never
-rewritten or uploaded. Keyword search needs no AI model. Optional semantic search runs a
-local embedding model only after you agree to download it. With it enabled, `--mode auto`
+rewritten or uploaded. It is one SQLite database, plus extracted images, and keeps no
+text copies of your documents for Grep or file listings to find. Keyword search needs no
+AI model. Optional semantic search runs a local embedding model only after you agree to
+install its package and download the model. With it enabled, `--mode auto`
 answers by keywords while a passage holds every search term and adds matches by meaning
 only when none does; in [passage tests](benchmarks/claude/retrieval-0157-2026-11-30-windows/README.md)
 it matched keyword search on English queries (20/20) and found 5 of 8 bilingual passages
@@ -231,10 +305,11 @@ against 4 for keywords and 2 for always-on hybrid fusion. A hidden per-folder se
 the index open (and the model loaded, when enabled) and answers searches in parallel; it never
 creates an index or enables a model.
 
-`search` returns cited passages; `--next` and `batch --requests` answer several
-questions in one call, and `--mode exact` lists every matching line. `read` expands up to
+`search` returns cited passages; `--next` starts another question in the same call
+(`--query a --query "a alt" --next --query b`), and `--mode exact` lists every matching line. `read` expands up to
 20 references or Markdown/text line ranges, capped at 6000 tokens per call. `files`
-lists the indexed sources, folding large folders to a count. Searches
+lists the indexed sources, folding large folders to a count, with each folder's record
+field labels and, under them, the v1 request template for record questions. Searches
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
 use cached values, so check critical facts in the linked source.
 
@@ -244,11 +319,11 @@ with the host named instead of waiting: without OCR data the text is still index
 images are marked for the next `build`. The
 [setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
 
-Version 0.15.0 adds an optional v1 request for strict scopes, shared citations,
-record comparisons, joins and date-effective rules. For example:
+Version 0.15.0 adds an optional v1 request for record comparisons, joins and
+date-effective rules (it also takes strict scopes and prose questions). For example:
 
 ```sh
-node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"What is the approval limit?","queries":["approval limit"]}]}'
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which order is largest?","compare":{"op":"max","in":{"paths":["orders"]},"field":"Amount"}}]}'
 ```
 
 Each question reports `evidence`, `complete`, `partial`, `ambiguous` or

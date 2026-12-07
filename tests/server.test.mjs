@@ -7,11 +7,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
 const skillRequire = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
-const Database = skillRequire('better-sqlite3');
 const lockfile = skillRequire('proper-lockfile');
 
 /** Runs the CLI and returns its stdout, stderr and exit code. */
@@ -20,21 +20,26 @@ function run(args, env = {}, input) {
   return { stdout: result.stdout, stderr: result.stderr, status: result.status };
 }
 
-/** Creates an indexed folder; `semantic` adds a stand-in vector table so it counts as semantic-enabled without a model. */
+/** Creates an indexed folder; `semantic` turns semantic search on without embedding anything, so no model is needed. */
 async function folder(t, semantic) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-server-')));
   await fs.writeFile(path.join(root, 'guide.md'), '# Guide\n\nSERVER_TOKEN needs approval.\n\n# Other\n\nUnrelated text.');
   assert.equal(run(['build', root]).status, 0);
   if (semantic) {
-    const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'));
-    db.exec('CREATE TABLE vectors_by_collection (id TEXT)');
-    db.close();
+    const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+    try { index.enableSemantic(); } finally { index.close(); }
   }
   t.after(async () => { await stopServer(root); await fs.rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); });
   return root;
 }
 
 const readInfo = root => fs.readFile(path.join(root, '.doktimoi', 'server.json'), 'utf8').then(JSON.parse).catch(() => null);
+
+/** Tells whether the folder's index has semantic search on, read beside any running server. */
+function semanticOn(root) {
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { readOnly: true });
+  try { return index.semantic(); } finally { index.close(); }
+}
 
 /** Sends one raw request line to a server and returns its parsed reply. */
 function request(info, body) {
@@ -92,9 +97,7 @@ test('lexical searches and the session-start hook reuse a server without enablin
   const state = JSON.parse((await request(warmed, { command: 'status', token: warmed.token })).output);
   assert.equal(state.modelLoaded, false);
   assert.match(run(['status', root]).stdout, /Semantic search: off/);
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
-  db.close();
+  assert.equal(semanticOn(root), false);
 });
 
 test('a lexical search falls back promptly when its server child exits before listening', async t => {
@@ -244,12 +247,21 @@ test('files lists indexed sources and folds large folders unless that folder is 
   assert.doesNotMatch(all.stdout, /\.doktimoi/);
   const logs = run(['files', path.join(root, 'logs')]).stdout;
   assert.match(logs, /^21 sources in logs\nlogs\/10\.md\n/);
+  // The record template is printed only under field labels, with this folder as its root.
+  assert.match(all.stdout, /\n\nRecord questions \(largest, smallest or latest record.*lookup \("in", "field", "value"\) replaces compare.*A charge needs unit.*\n<doktimoi> batch "[^"]+" --requests '\{"v":1,"questions":\[\{"ask":"<question>","compare".*"editions".*\}'\n?$/);
+  const template = all.stdout.match(/^<doktimoi> batch "([^"]+)" --requests '(.+)'$/m);
+  assert.equal(await fs.realpath(template[1]), await fs.realpath(root));
+  assert.equal(JSON.parse(template[2]).v, 1);
+  assert.doesNotMatch(logs, /Record questions|--requests/);
+  assert.doesNotMatch(all.stdout, /Semantic search is on/);
   assert.equal(await readInfo(root), null);
 });
 
 test('status reports a semantic folder server, its busy request and the held lock', async t => {
   const root = await folder(t, true);
   assert.match(run(['status', root]).stdout, /^Semantic search: on, 2 chunks not embedded yet.*\nIndex lock: free\nBackground server: not running$/m);
+  // Auto-mode guidance reaches only folders with a semantic index, through files and search hints.
+  assert.match(run(['files', root]).stdout, /\n\nSemantic search is on: when lexical hits lack a full match or are off-topic, rerun the search or v1 batch with --mode auto before rephrasing\.(\n|$)/);
   assert.equal(await readInfo(root), null);
   assert.equal(run(['search', root, '--query', 'SERVER_TOKEN']).status, 0);
   const info = await readInfo(root);
@@ -287,9 +299,7 @@ test('disable-semantic stops the server and leaves a working keyword-only index'
   assert.match(result.stdout, /Semantic search turned off/);
   assert.equal(await readInfo(root), null);
   assert.ok(!alive(info.pid));
-  const db = new Database(path.join(root, '.doktimoi', 'index.sqlite'), { readonly: true });
-  assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('vectors_by_collection', 'vectors_vec')").get(), undefined);
-  db.close();
+  assert.equal(semanticOn(root), false);
   assert.match(run(['search', root, '--query', 'SERVER_TOKEN']).stdout, /needs approval/);
   const lexical = await readInfo(root);
   assert.ok(lexical);
@@ -437,6 +447,37 @@ test('files names files separately when one listed folder holds different field 
   assert.match(listing, /^ {2}a\.txt, b\.txt fields: Cases, Tag$/m);
   assert.match(listing, /^ {2}c\.txt fields: Colour, Size$/m);
   assert.doesNotMatch(listing, /mixed\/ fields:/);
+});
+
+test('files leaves out front matter keys, code and prose fragments and names the folder language', async t => {
+  const root = await folder(t, false);
+  await fs.mkdir(path.join(root, 'docs'));
+  await fs.mkdir(path.join(root, 'forms'));
+  await fs.writeFile(path.join(root, 'docs', 'guide.md'), [
+    '---', 'title: Pod Security', 'weight: 20', 'content_type: concept', 'reviewers:', '- someone', '---', '',
+    'To achieve this, you can: run the checks below. The cluster then rejects pods that break the policy',
+    'and records an event for each one. Note: the policy applies to every namespace.', '',
+    '```yaml', 'apiVersion: v1', 'kind: Pod', 'metadata:', '  name: demo', '```', '',
+    '   ```go', '   if err != nil {', '   message, err := greet("x")', '   ```', '',
+    '| Profile | Description |', '| --- | --- |', '| Baseline | Minimally restrictive |', '| Restricted | Hardened |', '',
+  ].join('\n'));
+  await fs.writeFile(path.join(root, 'forms', 'slip.txt'), 'LÄHETE\nSinetti: 152511-080\nPaketteja: 7\nVastaanottaja: Paju');
+  await fs.writeFile(path.join(root, 'forms', 'ohje.md'), 'Lähetys tarkistetaan aina ennen kuin se kuitataan vastaanotetuksi, ja poikkeamat kirjataan päiväkirjaan.');
+  assert.equal(run(['build', root]).status, 0);
+  const listing = run(['files', root]).stdout;
+  assert.match(listing, /^docs\/guide\.md\n {2}docs\/ fields: Profile, Description$/m);
+  assert.match(listing, /^forms\/slip\.txt\n {2}forms\/ fields: Sinetti, Paketteja, Vastaanottaja$/m);
+  assert.doesNotMatch(listing, /title|weight|content_type|reviewers|To achieve|Note|apiVersion|kind|metadata|if err|message/);
+  assert.match(listing, /^\d+ sources\nLanguage: (?:en|fi) \d+%, (?:en|fi) \d+%\n/);
+  const forms = run(['files', path.join(root, 'forms')]).stdout;
+  assert.match(forms, /^2 sources in forms\nLanguage: fi 100%\n/);
+});
+
+test('files has no language line when no text has a detectable language', async t => {
+  const root = await folder(t, false);
+  await fs.writeFile(path.join(root, 'table.csv'), 'id,qty\n1,4\n2,9\n');
+  assert.equal(run(['build', root]).status, 0);
+  assert.doesNotMatch(run(['files', root]).stdout, /Language:/);
 });
 
 test('a strict build names every incomplete source', async t => {

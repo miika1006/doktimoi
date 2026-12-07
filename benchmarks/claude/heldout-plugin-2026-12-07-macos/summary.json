@@ -1,0 +1,320 @@
+{
+  "startedAt": "2026-12-07T13:32:27.922Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "darwin-arm64",
+  "claude": "2.1.332 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "4c8e7fa261d7ee4ba20445c18993bdbe6f26ba8ee765fcb86a05186b790686e1",
+  "taskPath": "/Users/miikam/Projects/doktimoi/benchmarks/heldout-task.md",
+  "taskSha256": "53b11ce126d2ee966e3c8e4e53624ce181de7a74203b275c861055912f834f32",
+  "skillSha256": "902506e0239b781aca9547318d8984976ebcac43ed162aaf1bd88ae85f729a39",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 64869,
+      "buildMs": 4121,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "ad2aad93-d10b-449d-bf79-0fe4f8aa789f",
+      "usage": {
+        "input_tokens": 386592,
+        "cached_input_tokens": 297081,
+        "cache_write_input_tokens": 87175,
+        "output_tokens": 6876,
+        "cost_usd": 0.8941954000000001,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2322,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 22,
+            "cost_usd": 0.0002432
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 384270,
+            "cached_input_tokens": 297081,
+            "cache_write_input_tokens": 87175,
+            "output_tokens": 6854,
+            "cost_usd": 0.8939522
+          }
+        }
+      },
+      "totalTokens": 393468,
+      "uncachedInputTokens": 89511,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2322,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 22,
+          "cost_usd": 0.0002432
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 384270,
+          "cached_input_tokens": 297081,
+          "cache_write_input_tokens": 87175,
+          "output_tokens": 6854,
+          "cost_usd": 0.8939522
+        }
+      },
+      "commands": 7,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 30262,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 7,
+        "launcherCommands": 7,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "elapsedMs": 68364,
+      "buildMs": 4165,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "871c6fa0-b475-4e70-a9fe-07899ea71052",
+      "usage": {
+        "input_tokens": 512041,
+        "cached_input_tokens": 457862,
+        "cache_write_input_tokens": 51838,
+        "output_tokens": 6945,
+        "cost_usd": 0.6450517,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2323,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 22,
+            "cost_usd": 0.0002433
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 509718,
+            "cached_input_tokens": 457862,
+            "cache_write_input_tokens": 51838,
+            "output_tokens": 6923,
+            "cost_usd": 0.6448084000000001
+          }
+        }
+      },
+      "totalTokens": 518986,
+      "uncachedInputTokens": 54179,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2323,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 22,
+          "cost_usd": 0.0002433
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 509718,
+          "cached_input_tokens": 457862,
+          "cache_write_input_tokens": 51838,
+          "output_tokens": 6923,
+          "cost_usd": 0.6448084000000001
+        }
+      },
+      "commands": 8,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 25223,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 8,
+        "launcherCommands": 8,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01EQ9RN5mHidSv7meZvmVMFa",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: No indexed source under --path concepts/security/pod-security-admission.md"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "elapsedMs": 64144,
+      "buildMs": 4019,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "b4be736d-85d6-4af8-82b6-0ece2a9db4fd",
+      "usage": {
+        "input_tokens": 398328,
+        "cached_input_tokens": 352606,
+        "cache_write_input_tokens": 43382,
+        "output_tokens": 6803,
+        "cost_usd": 0.5535046,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2324,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 22,
+            "cost_usd": 0.0002434
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 396004,
+            "cached_input_tokens": 352606,
+            "cache_write_input_tokens": 43382,
+            "output_tokens": 6781,
+            "cost_usd": 0.5532612
+          }
+        }
+      },
+      "totalTokens": 405131,
+      "uncachedInputTokens": 45722,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2324,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 22,
+          "cost_usd": 0.0002434
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 396004,
+          "cached_input_tokens": 352606,
+          "cache_write_input_tokens": 43382,
+          "output_tokens": 6781,
+          "cost_usd": 0.5532612
+        }
+      },
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 20302,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 6,
+        "launcherCommands": 6,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4ebc80ba7c1e082be113d07280e332184af24d9e34415cd57333330c3ba9e161",
+  "removedRuns": [
+    {
+      "runs": "heldout-plugin-before-2026-12-07-macos",
+      "reason": "0.15.15 comparison for the branch decision",
+      "commit": "c9584d8"
+    },
+    {
+      "runs": "bisect-heldout-c4a27a6-2026-12-07-macos, bisect-heldout-4120f05-2026-12-07-macos",
+      "reason": "R1b bisect pilots for the held-out decision",
+      "commit": "ed8c400"
+    },
+    {
+      "commit": "c9584d8",
+      "reason": "superseded: branch plugin arm (heldout-plugin-after-2026-12-07-macos) with the SKILL.md before R3; its 0.15.15 comparison numbers are quoted in the README"
+    }
+  ]
+}

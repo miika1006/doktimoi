@@ -8,10 +8,14 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { download } from './network.mjs';
+import { boldFont, documentText, pageLines } from './pdftext.mjs';
 
 const run = promisify(execFile);
 const require = createRequire(import.meta.url);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
+// An error that concerns one image's bytes, not the run: a document skips that image and keeps its text.
+export const UNREADABLE_IMAGE = 'DOKTIMOI_UNREADABLE_IMAGE';
+export const unreadableImage = (message, cause) => Object.assign(new Error(message, { cause }), { code: UNREADABLE_IMAGE });
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
 export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
@@ -28,10 +32,30 @@ export async function atomicWrite(file, content) {
   }
 }
 
+/**
+ * OCR lines the native text layer lacks. A line is a copy when it equals a native line or when
+ * each of its words lies in a run of three words that the native text has in the same order, so
+ * typography (quotes, dashes, spacing) and other line breaks (OCR reading two columns as one line)
+ * do not make a copy look new. A changed number, sign or word keeps the line, and so does a short
+ * line, which can be a fragment that lost its qualifier.
+ */
 export function additionalOcrLines(ocrText, nativeText) {
   const normalize = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  const fold = text => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"').replace(/[\u2010-\u2015]/g, '-');
+  // Words with their inner punctuation (10.00, 2018-23-51, a@b.gov) and a leading minus sign; single
+  // letters are mostly misread bullets.
+  const words = text => (fold(text).match(/(?<![\p{L}\p{N}])-?[\p{L}\p{N}]+(?:[.,:/'@-][\p{L}\p{N}]+)*/gu) ?? []).filter(word => word.replace(/^-/, '').length > 1);
   const native = new Set(nativeText.split('\n').map(normalize));
-  return ocrText.split('\n').filter(line => normalize(line) && !native.has(normalize(line))).join('\n');
+  const sequence = words(nativeText);
+  const triples = new Set(sequence.slice(2).map((word, k) => `${sequence[k]} ${sequence[k + 1]} ${word}`));
+  return ocrText.split('\n').filter(line => {
+    if (!normalize(line) || native.has(normalize(line))) return false;
+    const list = words(line);
+    if (list.length < 3) return true;
+    const covered = list.map(() => false);
+    for (let k = 0; k + 2 < list.length; k++) if (triples.has(`${list[k]} ${list[k + 1]} ${list[k + 2]}`)) covered[k] = covered[k + 1] = covered[k + 2] = true;
+    return !covered.every(Boolean);
+  }).join('\n');
 }
 export function extractionConfig() {
   const languages = process.env.DOKTIMOI_OCR_LANGUAGES ?? 'eng+fin';
@@ -56,7 +80,30 @@ export function ocrRegions(data, dimensions) {
   }
   return regions;
 }
-export function createExtraction(assetDir) {
+
+/**
+ * Decodes an image locally (never fetching URLs) and re-encodes it as PNG for OCR and later
+ * inspection. A failure here concerns the bytes alone: the decoder has no EMF, WMF or TIFF
+ * support, and data can be empty, corrupt or too large. Loading the decoder stays outside, as a
+ * broken installation must still abort the update.
+ */
+async function decodeImage(buffer) {
+  const { loadImage, createCanvas } = await import('@napi-rs/canvas');
+  try {
+    const image = await loadImage(buffer);
+    if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
+    const canvas = createCanvas(image.width, image.height);
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    return { buffer: canvas.toBuffer('image/png'), dimensions: [image.width, image.height] };
+  } catch (error) { throw unreadableImage(error.message, error); }
+}
+
+/**
+ * Extracts text from images and PDF pages. With `assetDir`, images are stored there as PNG for
+ * citation and `ocrCache` ({ get(key), put(key, text) }, the index's OCR table) keeps results by
+ * image hash and languages, so an unchanged image is never recognized again.
+ */
+export function createExtraction(assetDir, ocrCache) {
   const { languages, mode } = extractionConfig();
   let worker, unavailable;
   let queue = Promise.resolve();
@@ -70,26 +117,18 @@ export function createExtraction(assetDir) {
   async function ocr(buffer) {
     const digest = hash(buffer);
     if (seen.has(digest)) { stats.ocrCacheHits++; return seen.get(digest); }
-    let visual, cacheFile, dimensions;
+    let visual, cacheKey, dimensions;
     if (assetDir) {
       await fs.mkdir(assetDir, { recursive: true });
-      // Decode locally: normalize images for OCR and later inspection, never fetch URLs.
-      const { loadImage, createCanvas } = await import('@napi-rs/canvas');
-      const image = await loadImage(buffer);
-      if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
-      dimensions = [image.width, image.height];
-      const canvas = createCanvas(image.width, image.height);
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      buffer = canvas.toBuffer('image/png');
+      ({ buffer, dimensions } = await decodeImage(buffer));
       const imageHash = hash(buffer);
       visual = `.doktimoi/visuals/${imageHash}.png`;
       const dest = path.join(assetDir, `${imageHash}.png`);
       if (!await unlinked(dest, 'visual')) await fs.writeFile(dest, buffer, { flag: 'wx' });
-      const cacheDir = path.join(path.dirname(assetDir), 'ocr');
-      await fs.mkdir(cacheDir, { recursive: true });
-      cacheFile = path.join(cacheDir, `${imageHash}-${languages}.json`);
-      if (await unlinked(cacheFile, 'OCR') && mode !== 'off') {
-        const cached = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
+      if (ocrCache) cacheKey = `${imageHash}-${languages}`;
+      const text = cacheKey && mode !== 'off' ? ocrCache.get(cacheKey) : undefined;
+      if (text !== undefined) {
+        const cached = JSON.parse(text);
         if (cached.version === 3 && Array.isArray(cached.regions) && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
           const result = { text: cached.text, confidence: cached.confidence, regions: cached.regions, visual };
           stats.ocrCacheHits++; seen.set(digest, result); return result;
@@ -117,32 +156,34 @@ export function createExtraction(assetDir) {
     const { data } = await worker.recognize(buffer, { rotateAuto: true }, { text: true, blocks: true });
     const regions = ocrRegions(data, dimensions);
     const result = { text: data.text.trim(), confidence: data.confidence, regions, visual };
-    if (cacheFile) await atomicWrite(cacheFile, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
+    if (cacheKey) ocrCache.put(cacheKey, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
     seen.set(digest, result);
     return result;
   }
   async function pdf(buffer) {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
-    const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false,
+    // Scans store pages as JPEG 2000, JBIG2 or CCITT fax images, which pdf.js decodes only with its
+    // WebAssembly decoders; without them such pages render blank and OCR finds no text.
+    // shortcut: pdf.js skips an image it cannot decode with only a console warning, so OCR misses it
+    // unnoted; note the gap if pdf.js ever reports such failures per page.
+    const task = pdfjs.getDocument({ data: new Uint8Array(buffer), isEvalSupported: false, fontExtraProperties: true,
       cMapUrl: path.join(base, 'cmaps').replaceAll('\\', '/') + '/', cMapPacked: true,
-      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false });
+      standardFontDataUrl: path.join(base, 'standard_fonts').replaceAll('\\', '/') + '/', useSystemFonts: false,
+      wasmUrl: path.join(base, 'wasm').replaceAll('\\', '/') + '/' });
     const doc = await task.promise;
-    const segments = [], warnings = [];
+    const pages = [], warnings = [];
     try {
       for (let number = 1; number <= doc.numPages; number++) {
         const page = await doc.getPage(number);
         const content = await page.getTextContent();
-        let text = '', y;
-        for (const item of content.items) {
-          if (!('str' in item)) continue;
-          if (y !== undefined && Math.abs(item.transform[5] - y) > 2 && !text.endsWith('\n')) text += '\n';
-          text += item.str + (item.hasEOL ? '\n' : ' ');
-          y = item.transform[5];
-        }
-        text = text.trim();
-        if (text) segments.push({ text, location: `page:${number}:extracted-lines`, heading: `Page ${number}` });
+        // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
+        const isBold = fontName => { try { return boldFont(page.commonObjs.get(fontName)); } catch { return false; } };
+        const lines = pageLines(content.items, isBold);
+        const text = lines.map(line => line.text).join('\n');
+        const entry = { number, lines };
+        pages.push(entry);
         const hasImages = operations.fnArray.some(op => [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject].includes(op));
         if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
           const viewport = page.getViewport({ scale: 2.5 });
@@ -151,16 +192,15 @@ export function createExtraction(assetDir) {
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
             const result = await ocr(surface.canvas.toBuffer('image/png'));
+            entry.visual = result.visual;
             if (result.unavailable) {
-              if (!text) segments.push({ text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual });
-              else segments.at(-1).visual = result.visual;
+              if (!text) entry.ocr = { text: OCR_UNAVAILABLE, location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (unavailable)`, visual: result.visual };
               warnings.push(`PDF page ${number}: OCR unavailable; ${result.unavailable}.`);
             } else {
               // Avoid repeating the native text layer when OCR sees the same lines.
               const extra = additionalOcrLines(result.text, text);
-              if (extra || !text) segments.push({ text: extra || NO_TEXT,
-                location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence });
-              else segments.at(-1).visual = result.visual;
+              if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
+                location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
               if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
             }
           } finally { doc.canvasFactory.destroy(surface); }
@@ -169,6 +209,15 @@ export function createExtraction(assetDir) {
         }
         page.cleanup();
       }
+      // Headings, running headers and hyphenation are decided over the whole document. Headings
+      // carry over page breaks, so a page continuing a section is found under its heading.
+      const texts = documentText(pages.map(entry => entry.lines));
+      const headings = [];
+      const segments = pages.flatMap((entry, k) => {
+        const native = texts[k] ? [{ text: texts[k], location: `page:${entry.number}:extracted-lines`, heading: `Page ${entry.number}`, headings,
+          ...(entry.visual && !entry.ocr && { visual: entry.visual }) }] : [];
+        return [...native, ...(entry.ocr ? [entry.ocr] : [])];
+      });
       warnings.push('PDF: reading order, tables and diagrams may need visual verification.');
       return { segments, warnings };
     } finally { await task.destroy(); }
@@ -205,7 +254,10 @@ export const TESSDATA_URL = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data';
 
 // Use a private profile with macros disabled, so an open LibreOffice cannot intercept conversion.
 export async function legacyOffice(buffer, extension) {
-  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx"], ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx"] }[extension];
+  // .rtf and .ppt go through LibreOffice like legacy Word and Excel; .xlsb only for its images, which SheetJS does not read.
+  const conversion = { ".doc": ["docx:Office Open XML Text", ".docx", "Writer"], ".rtf": ["docx:Office Open XML Text", ".docx", "Writer"],
+    ".xls": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"], ".xlsb": ["xlsx:Calc MS Excel 2007 XML", ".xlsx", "Calc"],
+    ".ppt": ["pptx:Impress MS PowerPoint 2007 XML", ".pptx", "Impress"] }[extension];
   if (!conversion) throw new Error("Unsupported legacy Office conversion");
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-doc-'));
   try {
@@ -221,7 +273,7 @@ export async function legacyOffice(buffer, extension) {
         await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
           '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch (e) {
-        if (e.code === 'ENOENT') throw Object.assign(new Error(`Legacy ${extension} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        if (e.code === 'ENOENT') throw Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
         throw e;
       }
       const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
@@ -229,7 +281,7 @@ export async function legacyOffice(buffer, extension) {
       });
       if (output) return output;
     }
-    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${extension === '.xls' ? 'Calc' : 'Writer'}`);
+    throw new Error(`LibreOffice produced no ${conversion[1]} output; check the document and install LibreOffice ${conversion[2]}`);
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
 }
 

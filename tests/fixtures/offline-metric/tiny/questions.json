@@ -1,0 +1,137 @@
+{
+  "corpus": "tiny",
+  "role": "dev",
+  "languages": [
+    "en",
+    "fi"
+  ],
+  "written": "2026-12-05",
+  "note": "Test fixture for benchmarks/offline-metric.mjs.",
+  "questions": [
+    {
+      "id": "t-01",
+      "ask": "Which Node version does Quillfeather need?",
+      "lang": "en",
+      "queries": [
+        "Quillfeather Node requirement"
+      ],
+      "kind": "positive",
+      "exact": "Node 22",
+      "expected": [
+        {
+          "source": "guide/install.md",
+          "phrase": "needs Node 22 or later"
+        }
+      ],
+      "answer": "Node 22 or later.",
+      "tags": []
+    },
+    {
+      "id": "t-02",
+      "ask": "What is the upload limit, and may the installer run as root?",
+      "lang": "en",
+      "queries": [
+        "uploads limit"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "guide/limits.md",
+          "phrase": "40 MB"
+        },
+        {
+          "source": "guide/install.md",
+          "phrase": "refuses to run as root"
+        }
+      ],
+      "answer": "40 MB per file; not as root unless --allow-root is given.",
+      "tags": [
+        "multi-source",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "t-03",
+      "ask": "When does a request get HTTP 429?",
+      "lang": "en",
+      "queries": [
+        "HTTP 429 requests limit"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "guide/limits.md",
+          "phrase": "receive HTTP 429"
+        }
+      ],
+      "answer": "Above 120 requests per minute.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "t-04",
+      "ask": "What is the zebracorn quota?",
+      "lang": "en",
+      "queries": [
+        "zebracorn quota"
+      ],
+      "kind": "negative",
+      "exact": "zebracorn",
+      "absence": "terms",
+      "absentTerms": [
+        "zebracorn"
+      ],
+      "expected": [],
+      "answer": "Not documented."
+    },
+    {
+      "id": "t-05",
+      "ask": "How long is the Quillfeather support period?",
+      "lang": "en",
+      "queries": [
+        "Quillfeather support period"
+      ],
+      "kind": "negative",
+      "absence": "fact",
+      "expected": [],
+      "answer": "Not documented."
+    },
+    {
+      "id": "t-06",
+      "ask": "What is the purchase approval limit?",
+      "lang": "en",
+      "queries": [
+        "purchase approval threshold"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "notes/kokous.md",
+          "phrase": "4 750 euroa"
+        }
+      ],
+      "answer": "EUR 4,750.",
+      "tags": [
+        "cross-language"
+      ]
+    },
+    {
+      "id": "t-07",
+      "ask": "Mikä on hankintojen hyväksymisraja?",
+      "lang": "fi",
+      "queries": [
+        "hankintojen hyväksymisraja"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "notes/kokous.md",
+          "phrase": "hyväksymisraja on 4 750 euroa"
+        }
+      ],
+      "answer": "4 750 euroa.",
+      "tags": []
+    }
+  ]
+}

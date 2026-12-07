@@ -1,0 +1,20 @@
+{
+  "name": "doktimoi-semantic",
+  "private": true,
+  "type": "module",
+  "description": "Optional semantic search for doktimoi: local embeddings through node-llama-cpp. Install only with the user's consent.",
+  "main": "index.mjs",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "npm": ">=12.2.1"
+  },
+  "dependencies": {
+    "node-llama-cpp": "3.22.3"
+  },
+  "overrides": {
+    "tar": "^8.1.3"
+  },
+  "allowScripts": {
+    "node-llama-cpp": true
+  }
+}

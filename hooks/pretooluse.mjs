@@ -21,14 +21,10 @@ export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
-    if (root) {
-      // The exact files command lets the first round load the skill and list sources in parallel.
-      const context = missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. Before listing, reading or searching its documents, load the doktimoi skill and answer through it, also when the user does not mention doktimoi. For a record question (largest, latest, lookup or join by identifier), first list its sources and field labels with: ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)} (Glob, find and ls also list the index). One search or v1 request replaces several file reads, OCR and Office parsing. Start each session or subagent without saved evidence fingerprints.`;
-      return sessionContext(input, context);
-    }
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first instead of search.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
-    return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), load the doktimoi skill and search that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. List its sources with: ${invocation(pluginRoot)} files "${children[0]}"${fallback(pluginRoot)}`);
+    return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. ${firstSearch(children[0], pluginRoot, true)}`);
   }
   if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
@@ -136,6 +132,16 @@ function promptReminder(input) {
 }
 
 /**
+ * The session-start instruction that makes the first round a search, not a skill-only round: a
+ * concrete, auto-approved command and the one query rule the first search needs before SKILL.md
+ * is read. Record questions keep `files` first, since their v1 request is built from its labels.
+ */
+function firstSearch(root, pluginRoot, above = false) {
+  const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
+  return `${lead}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms"${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`;
+}
+
+/**
  * Returns a setup notice when this plugin version has no npm dependencies, or ''. A plugin
  * update installs only the skill files, so searches fail and the sync hook skips silently.
  */
@@ -147,7 +153,7 @@ function missingDependencies(pluginRoot) {
 
 function remind(root, pluginRoot, bypass) {
   if (!root) return null;
-  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} search "${root}" --query "terms" for cited passages. Batch independent questions with --next; read only unresolved evidence, several references per call. Use --brief to locate sections and --mode exact for literal phrases. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
+  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms" for cited passages, --mode exact for literal phrases; read only unresolved references, several per call. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
 }
 
 /**
@@ -214,7 +220,7 @@ function invocation(pluginRoot) {
 
 /** Names the full command once per session, for Claude Code versions without plugin bin/ support. */
 function fallback(pluginRoot) {
-  return shortCommand(pluginRoot) ? ` (if doktimoi is not found: node "${scriptPath(pluginRoot)}")` : '';
+  return shortCommand(pluginRoot) ? ` (only if doktimoi is not found, rerun as its own call: node "${scriptPath(pluginRoot)}"; never chain the two)` : '';
 }
 
 function shortCommand(pluginRoot) {
@@ -230,7 +236,8 @@ function output(fields) { return { hookSpecificOutput: { hookEventName: 'PreTool
 const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR]\w*|--recursive)\b|\b(xargs\s+|-exec\s+)grep\b|\bfindstr\b[^|;&\n]*\/s\b|\b(Get-ChildItem|gci|dir|ls)\b[^;\n]*\|\s*(Select-String|sls)\b/i;
 const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
-const DOCUMENT_FILE = /\.(pdf|docx?|xlsx?|pptx?)$/i;
+// Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
+const DOCUMENT_FILE = /\.(?:pdf|doc[xm]?|dot[xm]|xls[xmb]?|xlt[xm]|ppt[xm]?|pot[xm]|pps[xm]|od[tsp]|rtf|epub)$/i;
 const LARGE_FILE_BYTES = 50_000;
 
 runHook(import.meta.url, 'doktimoi hook', (input, pluginRoot) => {

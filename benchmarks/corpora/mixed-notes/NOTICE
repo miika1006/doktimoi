@@ -1,0 +1,12 @@
+Source of the documents in docs/
+
+Digitraffic website content by Fintraffic (https://www.digitraffic.fi), repository
+https://github.com/tmfg/digitraffic at commit d8dac2942200c61c71ec2e353af7c0b80e0680ef.
+The site states (_config.yml, pages/kayttoehdot-en.md) that it is licensed under the
+Creative Commons Attribution 4.0 International license:
+https://creativecommons.org/licenses/by/4.0/
+
+Source: Fintraffic / digitraffic.fi, license CC 4.0 BY. No changes were made to the files
+(they are the Jekyll Markdown sources including their front matter). The repository's
+software is licensed separately under the EUPL v1.2; only the content folders _posts,
+pages and _developments are included here.

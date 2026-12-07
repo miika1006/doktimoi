@@ -135,7 +135,7 @@ test('strict legacy array scopes intersect question and CLI paths and unite excl
   const run = async paths => (await execute(project, { command: 'batch', values: { path: ['released'], exclude: ['released/private.md'] },
     input: JSON.stringify([{ strictPaths: true, mode: 'exact', queries: ['TOKEN'], paths, exclude: ['unused'] }]) })).output;
   assert.doesNotMatch(await run(['released', 'archive']), /private.md|old.md/);
-  assert.match(await run(['archive']), /No matching evidence/);
+  assert.match(await run(['archive']), /^Q1\nNo indexed source in scope\.$/);
 });
 
 test('a clipped later tariff retains a fully cited earlier comparison and names the next read', () => {
