@@ -7,10 +7,16 @@ repeatedly grepping and reading whole files.
 
 **With Claude Code, Doktimoi 0.16.0 used 43–69% fewer tokens and cost 12–28% less than
 the agent's own file tools on three of four benchmark tasks.** On a records question whose
-answer sits in a few small files it used 8% fewer tokens but cost 17% more. Answers were as
-accurate as without it, except one screened condition fewer (14/18 against 15/18) on a
-Kubernetes review.
+answer sits in a few files that a folder listing finds by name it used 8% fewer tokens but
+cost 17% more. Answers were as accurate as without it on three tasks. On the fourth, a
+Kubernetes review, one of three Doktimoi answers left out one detail that its search had
+found, so it met 14 of 18 checks against 15 of 18 without it.
 [Measured results](#measured-results)
+
+**Best fit:** a folder with many documents, and questions whose evidence is spread across
+them or sits in files you cannot name. When the answer is in a few files whose names give
+them away, or the folder holds only a few files, the assistant's own file tools do about
+as well.
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -55,8 +61,9 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
   not fall back to Grep and whole-file reads.
 
 In the Kubernetes review below this meant 7 model rounds instead of 24. The saving depends
-on the task: on the receipt question, whose answer sits in a few small files, file tools
-need only about 8 rounds too, and Doktimoi saved 8% of tokens at a higher cost.
+on the task: on the receipt question, whose answer sits in a few files named for what they
+hold, file tools need only about 8 rounds too, and Doktimoi saved 8% of tokens at a higher
+cost.
 
 ## What's new in 0.16.0
 
@@ -82,10 +89,10 @@ out one Doktimoi run that failed the audit.
 
 | Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Accuracy |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Kubernetes production review, batched | 751,428 tokens, $0.72 | 429,161 tokens, $0.64 | −42.9% | −12.0% | 14/18 with, 15/18 without |
-| Held-out batch-platform review | 1,159,883 tokens, $0.80 | 360,671 tokens, $0.57 | −68.9% | −28.3% | valid citations in all six |
-| Finnish meeting question | 335,060 tokens, $0.39 | 175,253 tokens, $0.31 | −47.7% | −19.5% | all six cover the three cases |
-| Receipt question, batched | 323,597 tokens, $0.25 | 299,013 tokens, $0.29 | −7.6% | **+17.2%** | 3/3 exact both |
+| Kubernetes production review, batched | 751,428 tokens, $0.72 | 429,161 tokens, $0.64 | −42.9% | −12.0% | 14 of 18 checks with, 15 of 18 without |
+| Held-out batch-platform review | 1,159,883 tokens, $0.80 | 360,671 tokens, $0.57 | −68.9% | −28.3% | all six answers complete, valid citations |
+| Finnish meeting question | 335,060 tokens, $0.39 | 175,253 tokens, $0.31 | −47.7% | −19.5% | all six answers cover the three cases |
+| Receipt question, batched | 323,597 tokens, $0.25 | 299,013 tokens, $0.29 | −7.6% | **+17.2%** | all answers exact in both arms |
 
 **Tokens.** Each model round re-sends the whole conversation, so rounds decide the total.
 On the Kubernetes review Doktimoi needed 7.3 rounds, batched file tools 13.3 and ordinary
@@ -95,15 +102,32 @@ file tools 23.7 (−65.5% tokens against ordinary); on the held-out review 6.3 a
 low price.
 
 **Accuracy.** Finding the evidence at least as well as without the skill is the
-requirement; a saving that loses accuracy is not a result. On the Kubernetes review
-"screened qualifications" counts six decision-relevant conditions in each of three answers;
-one Doktimoi run left out the StatefulSet gate, so Doktimoi met 14/18 and both file-tool
-arms 15/18. Every review answer has ten sections and existing citation ranges; the answers
-were not checked claim by claim.
+requirement; a saving that loses accuracy is not a result. Each task is checked in its own
+way, so the accuracy entries cannot be compared across rows:
 
-**Where it saves less.** The receipt question has an exact answer in a few small files.
-The file-tool arms answered it in about 8 rounds, and every Doktimoi run first listed the
-folder with `find` before using `files`, so the saving was small and the cost higher.
+- **Kubernetes review** has no single right answer. A screen checks each answer for six
+  conditions a sound review must state, for example that Secrets are stored unencrypted in
+  etcd by default. Three answers per arm give 18 checks. Doktimoi met 14, batched and
+  ordinary file tools 15 each. The gap is one detail in one answer: Doktimoi's second run
+  left out the StatefulSet feature gate, although its search had returned that passage.
+  One ordinary file-tool run left out the same gate, and almost every run in every arm
+  missed one line-level citation. With three runs per arm, one check is within the spread
+  between runs (on Windows, 0.15.7 met 14 of 18 against 13 without), so read it as "no
+  better on this task, possibly one detail worse", not as weaker search.
+- **Held-out review** has no answer key either. All six answers have all ten
+  sections and cite only line ranges that exist.
+- **Finnish meeting question**: all six answers cover the three cases the question asks
+  about (rolling update, node drain, node failure).
+- **Receipt question** has an exact answer key: every value correct in all answers of both
+  arms.
+
+Not checked on any task: whether each claim is supported by the passage it cites.
+
+**Where it saves less.** The receipt question has an exact answer in a 441-file archive,
+but in six files whose names a folder listing points to (three receipt images, a circular,
+a tariff and a ledger). The file-tool arms answered it in about 8 rounds, and every
+Doktimoi run first listed the folder with `find` before using `files`, so the saving was
+small and the cost higher.
 
 Not yet measured on 0.16.0: Windows, Codex and semantic search. Costs, checks, raw traces,
 the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
