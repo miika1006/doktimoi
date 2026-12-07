@@ -1,6 +1,6 @@
 ---
 name: doktimoi
-description: Searches a folder's indexed documents (Markdown, Office, PDF, images; a .doktimoi index) and returns cited passages within a token budget. Use it before Grep, Glob or file reads whenever the answer may be in those docs - specs, policies, manuals, notes, spreadsheets - even if doktimoi is not named.
+description: Searches a folder's indexed documents (Markdown, Office, PDF, images; a .doktimoi index) and returns cited passages within a token budget. Use it before Grep, Glob, find or file reads whenever the answer may be in those docs - specs, policies, manuals, notes, spreadsheets - even if doktimoi is not named.
 ---
 
 # Doktimoi
@@ -15,7 +15,7 @@ For missing dependencies/indexes or changing semantic search, read
 
 ## Retrieve evidence in few calls
 
-Search right away (record questions: see below); do not list files or read sources first.
+Search right away (record questions: see below); do not list files (find, ls, Glob) or read sources first.
 
 ```sh
 <doktimoi> search "<folder>" --query "first terms" --query "alternate phrasing" --next --query "second question terms"
