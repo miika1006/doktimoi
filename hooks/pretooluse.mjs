@@ -220,7 +220,7 @@ function invocation(pluginRoot) {
 
 /** Names the full command once per session, for Claude Code versions without plugin bin/ support. */
 function fallback(pluginRoot) {
-  return shortCommand(pluginRoot) ? ` (if doktimoi is not found: node "${scriptPath(pluginRoot)}")` : '';
+  return shortCommand(pluginRoot) ? ` (only if doktimoi is not found, rerun as its own call: node "${scriptPath(pluginRoot)}"; never chain the two)` : '';
 }
 
 function shortCommand(pluginRoot) {

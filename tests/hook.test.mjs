@@ -121,7 +121,7 @@ test('Claude Code sessions and reminders show the short doktimoi command, others
     return;
   }
   const root = await fs.realpath(indexed);
-  assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (if doktimoi is not found: node "${script}").`));
+  assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
   assert.ok(context().includes(`run files "${root}" first instead of search.`));
   assert.ok(reminder().includes(`: doktimoi search "${root}" --query`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
