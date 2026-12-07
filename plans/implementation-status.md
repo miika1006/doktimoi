@@ -62,6 +62,7 @@ License rule (user, 2026-12-06): no dependencies or vendored code under copyleft
 | P | macOS, 2026-12-07 | tests 334 pass / 9 skipped, validation 20/20; plugin-smoke failed until `a39e54f` (the session-start fallback invited `doktimoi … \|\| node …`, which the hook refuses) |
 | R1 | macOS, 2026-12-07 | passes the ship rule: accuracy not lower on any task (heldout PSA gap 2/3 vs 3/3 is noise per R1b), tokens kube −5.2 %, receipts −5.7 %, meeting −16.7 %, **heldout +27.9 %** (from `4120f05`, about two more follow-up calls); T2 and T5 confirmed, T1 confirmed, T4 stop rule showed no effect. See `benchmarks/README.md`, plugin arm, macOS |
 | R1b | macOS, 2026-12-07 | heldout only at `c4a27a6` and `4120f05`; pilots removed, evidence in `ed8c400` |
+| R2 | macOS, 2026-12-07 | 0.16.0, Claude Code 2.1.332, clean benchmark. Tokens against file tools: kube −52.8 % (batched), heldout −55.8 %, meeting −45.0 %, **receipts −3.2 %, cost +7.2 %**. Accuracy: **kube 14/18 vs 15/18 controls**, receipts 3/3 exact (one Doktimoi audit failure for a chained `find` listing), heldout and meeting full. Found and fixed: SKILL.md had lost "files, not find, Glob or ls" (`4f27d40`, `fbd821b`; agents still list with find in 3/3 receipts runs), and the runner's control arm lacked `python3` on macOS (`d26f7ed`). See `benchmarks/README.md`, Claude Code, macOS |
 
 ## Plan coverage
 

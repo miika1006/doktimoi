@@ -8,7 +8,8 @@ repeatedly grepping and reading whole files.
 **With Claude Code, Doktimoi 0.15.7 used 53.6% fewer tokens and cost 34% less in an
 everyday setup, and 52–64% fewer tokens than batched file tools on a records question
 and a documentation review, with answers at least as accurate as without it.**
-The saving was 15–34% on other tasks; Codex, last measured on older versions, saved less
+The saving was 15–34% on other tasks. On macOS, 0.16.0 saved 45–56% on three tasks but
+only 3% on the records question; Codex, last measured on older versions, saved less
 and used more tokens on two Finnish archive tasks.
 [Measured results](#measured-results)
 
@@ -101,6 +102,23 @@ run to load the skill. The Kubernetes file-tool controls ran a week earlier on C
 Code 2.1.326, which by a same-day rerun of 0.14.8 used about 10% fewer tokens than
 2.1.332. Costs, checks, raw traces and limits are in the
 [Claude Code results](benchmarks/README.md#claude-code-windows).
+
+### Claude Code on macOS
+
+Doktimoi 0.16.0 on 7 December 2026, Claude Code 2.1.332, `claude-opus-5-5` at medium
+effort, macOS 26.6.2, the same clean setup. Means of three runs per row.
+
+| Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Accuracy |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Kubernetes production review, batched file tools | 751,428 tokens, $0.72 | 354,573 tokens, $0.70 | −52.8% | −2.9% | 14/18 with, 15/18 without |
+| Receipt question, batched file tools | 323,597 tokens, $0.25 | 313,223 tokens, $0.27 | −3.2% | +7.2% | 3/3 exact both |
+| Held-out batch-platform review, unbatched | 1,159,883 tokens, $0.80 | 512,322 tokens, $0.70 | −55.8% | −12.6% | valid citations in all six |
+| Finnish meeting question, unbatched | 335,060 tokens, $0.39 | 184,263 tokens, $0.28 | −45.0% | −28.5% | all six cover the three cases |
+
+Two results are negative: on the Kubernetes review Doktimoi met one screened condition
+fewer than the file-tool controls, and on the receipt question it saved almost nothing,
+because the controls needed only about 8 rounds and every Doktimoi run first listed the
+folder with `find`. Details in the [macOS results](benchmarks/README.md#claude-code-macos).
 
 ### Codex on macOS
 

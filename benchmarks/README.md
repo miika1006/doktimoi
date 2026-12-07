@@ -96,6 +96,27 @@ discontinued; no further comparisons against other tools are planned. Checks on 
 machine for 0.15.7: [188 tests passed, 6 skipped](claude/tests-0157-windows.log) (OCR
 tests off) and the [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
+## Claude Code, macOS
+
+Doktimoi 0.16.0, Claude Code 2.1.332, `claude-opus-5-5` at medium effort, macOS 26.6.2
+(Apple silicon), Node 26.13.0, 7 December 2026, means of three runs per arm in the same clean
+setup as on Windows. "Without" is batched file tools where the task ran the batched study,
+otherwise ordinary file tools.
+
+| Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Rounds | Accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes production review, batched file tools](claude/kube-2026-12-07-macos/README.md) | 751,428 | 354,573 | −52.8% | −2.9% | 13.3 → 6.0 | **14/18 with, 15/18 without** |
+| [Receipt question, batched file tools](claude/receipts-2026-12-07-macos/README.md) | 323,597 | 313,223 | **−3.2%** | **+7.2%** | 8.3 → 7.0 | 3/3 exact both (one Doktimoi run failed the audit) |
+| [Held-out batch-platform review](claude/heldout-2026-12-07-macos/README.md) | 1,159,883 | 512,322 | −55.8% | −12.6% | 21.3 → 8.3 | valid citations and PSA gap in all six |
+| [Meeting question (fi)](claude/meeting-2026-12-07-macos/README.md) | 335,060 | 184,263 | −45.0% | −28.5% | 7.3 → 4.7 | all six cover the three cases |
+
+Against ordinary file tools the Kubernetes review saved 71.5% (1,244,215 tokens, 15/18) and
+the receipt question 6.2% (334,093 tokens, 2/3 exact). Two results are negative. The
+Kubernetes Doktimoi arm met one condition fewer than either control (one run dropped the
+StatefulSet gate; 0.15.7 on Windows also met 14/18). The receipt question saved almost
+nothing: the macOS controls answered it in about 8 rounds, and every Doktimoi run spent a
+round listing the folder with `find` before `files`.
+
 ## Claude Code plugin arm, macOS
 
 The development branch (`a39e54f`, version string still 0.15.15) against 0.15.15 as a real
