@@ -300,5 +300,17 @@
       }
     }
   ],
-  "implementationSha256": "1a73ed17e65ff1c681122ae3961ae778745e0f58e03ca42d5a28c51111a18cc2"
+  "implementationSha256": "1a73ed17e65ff1c681122ae3961ae778745e0f58e03ca42d5a28c51111a18cc2",
+  "removedRuns": [
+    {
+      "runs": "heldout-plugin-before-2026-12-07-macos",
+      "reason": "0.15.15 comparison for the branch decision",
+      "commit": "c9584d8"
+    },
+    {
+      "runs": "bisect-heldout-c4a27a6-2026-12-07-macos, bisect-heldout-4120f05-2026-12-07-macos",
+      "reason": "R1b bisect pilots for the held-out decision",
+      "commit": "ed8c400"
+    }
+  ]
 }

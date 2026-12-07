@@ -96,6 +96,26 @@ discontinued; no further comparisons against other tools are planned. Checks on 
 machine for 0.15.7: [188 tests passed, 6 skipped](claude/tests-0157-windows.log) (OCR
 tests off) and the [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
+## Claude Code plugin arm, macOS
+
+The development branch (`a39e54f`, version string still 0.15.15) against 0.15.15 as a real
+plugin: hooks, the Skill tool and `bin/doktimoi` live, and a prompt that does not name
+doktimoi. Claude Code 2.1.326, `claude-opus-5-5` at medium effort, macOS 26.6.2, Node 26.13.0,
+7 December 2026, means of three runs per arm. The 0.15.15 runs were removed after the decision
+and are in `c9584d8`.
+
+| Task | 0.15.15 | Branch | Tokens | Cost | Rounds | Accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes review, batched](claude/kube-plugin-after-2026-12-07-macos/README.md) | 443,150 | 420,131 | −5.2% | −8.8% | 7.3 → 6.3 | 13/18 branch, 12/18 before |
+| [Receipt question, batched](claude/receipts-plugin-after-2026-12-07-macos/README.md) | 231,642 | 218,369 | −5.7% | −1.5% | 6.0 → 5.7 | 3/3 exact both |
+| [Meeting question (fi)](claude/meeting-plugin-after-2026-12-07-macos/README.md) | 197,204 | 164,246 | −16.7% | +4.4% | 4.7 → 3.7 | all six cover the three cases |
+| [Held-out review](claude/heldout-plugin-after-2026-12-07-macos/README.md) | 399,478 | 510,881 | **+27.9%** | +5.8% | 7.0 → 8.0 | valid citations in all six; PSA gap named 2/3 branch, 3/3 before |
+
+Every branch run searched in its first round and loaded the skill unprompted. The held-out
+review got more expensive; a same-day bisect ties the extra follow-up calls to `4120f05`
+(first search at session start, stop rule, lighter SKILL.md) and shows the PSA difference is
+run-to-run noise. The T4 stop rule did not shorten the search for absent pages on either task.
+
 ## Codex, macOS
 
 **Older versions.** Codex runs on the Mac and has not been rerun on 0.15.7; these results
@@ -143,7 +163,7 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
   denies and limits are the Doktimoi arm's. The prompt names the prebuilt index but not
   doktimoi or SKILL.md, so the session context must lead the agent to the skill, as it
   would for a user. The audit counts Skill loads, launcher commands (only the hook can
-  approve them) and refused calls. No run has been recorded yet.
+  approve them) and refused calls. Results: [plugin arm, macOS](#claude-code-plugin-arm-macos).
 - **Total tokens = provider input + output.** Cached input is part of input and counted
   once; reasoning is part of output. Index building is timed separately, never in agent time.
 - Every run keeps its prompt, answer, raw events, stderr, timings and hashes. The trace

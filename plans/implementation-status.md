@@ -55,6 +55,14 @@ Open question for later: the user will revisit licenses. Current non-MIT/Apache 
 
 License rule (user, 2026-12-06): no dependencies or vendored code under copyleft licenses such as MPL 2.0, LGPL 2.1/3.0, GPL 2.0/3.0 or AGPL 3.0. Permissive licenses (MIT, BSD, Apache, ISC) are fine. Current check: none in core or semantic installs; jszip is dual MIT OR GPL-3.0 and is used under MIT.
 
+## Agent runs on the user's computer
+
+| Step | Where | Result |
+| --- | --- | --- |
+| P | macOS, 2026-12-07 | tests 334 pass / 9 skipped, validation 20/20; plugin-smoke failed until `a39e54f` (the session-start fallback invited `doktimoi … \|\| node …`, which the hook refuses) |
+| R1 | macOS, 2026-12-07 | passes the ship rule: accuracy not lower on any task (heldout PSA gap 2/3 vs 3/3 is noise per R1b), tokens kube −5.2 %, receipts −5.7 %, meeting −16.7 %, **heldout +27.9 %** (from `4120f05`, about two more follow-up calls); T2 and T5 confirmed, T1 confirmed, T4 stop rule showed no effect. See `benchmarks/README.md`, plugin arm, macOS |
+| R1b | macOS, 2026-12-07 | heldout only at `c4a27a6` and `4120f05`; pilots removed, evidence in `ed8c400` |
+
 ## Plan coverage
 
 Audit of every item, measure and acceptance criterion in `token-efficiency.fi.md` against the

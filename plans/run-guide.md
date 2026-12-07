@@ -109,10 +109,10 @@ node ../dk-after/benchmarks/plugin-smoke.mjs    # one real Claude Code session: 
 
 **Settings isolation.** The runner starts Claude with `--setting-sources project
 --strict-mcp-config`, so user plugins, hooks and MCP servers stay out; user-level CLAUDE.md
-still loads, equally in both arms. After the first run of any step, check the init event:
+still loads, equally in both arms. After the first run of any step, check the init event (not always the first line: hook events can precede it):
 
 ```sh
-node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const e=JSON.parse(fs.readFileSync(f,"utf8").split("\n")[0]);console.log(f,"| claude",e.claude_code_version,"| auth",e.apiKeySource,"| mcp",e.mcp_servers.length,"| plugins",e.plugins.filter(p=>p.path!=="builtin").map(p=>p.name).join(",")||"none")}' $C/NEW_FOLDER/*.events.jsonl
+node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const e=fs.readFileSync(f,"utf8").split("\n").filter(Boolean).map(JSON.parse).find(e=>e.type==="system"&&e.subtype==="init");console.log(f,"| claude",e.claude_code_version,"| auth",e.apiKeySource,"| mcp",e.mcp_servers.length,"| plugins",e.plugins.filter(p=>p.path!=="builtin").map(p=>p.name).join(",")||"none")}' $C/NEW_FOLDER/*.events.jsonl
 ```
 
 Expect `auth none` (subscription login, no key), `mcp 0`, and `plugins none` (Doktimoi and
