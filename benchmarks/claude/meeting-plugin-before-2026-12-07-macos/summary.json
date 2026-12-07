@@ -1,0 +1,211 @@
+{
+  "startedAt": "2026-12-07T02:54:28.377Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "darwin-arm64",
+  "claude": "2.1.326 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "runnerSha256": "d29dea8ccd99fc5197b27100707b0ead5e895642e4044c4cbdf049ee51fb8367",
+  "taskPath": "/Users/miikam/Projects/doktimoi/benchmarks/meeting-question.fi.md",
+  "taskSha256": "b57ad90b7442a13b67c7372cf0ada2d919e59838e771174c29bd46086ba8a48f",
+  "skillSha256": "ce0d08550cf9a09c824c983434eb6b44b3c62d016aed5d26ff26a773cee55d88",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 45796,
+      "buildMs": 5419,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "75b7cce2-42f6-41bc-b7aa-179d01cc3293",
+      "usage": {
+        "input_tokens": 160068,
+        "cached_input_tokens": 138003,
+        "cache_write_input_tokens": 20407,
+        "output_tokens": 4576,
+        "cost_usd": 0.27573689999999995
+      },
+      "totalTokens": 164644,
+      "uncachedInputTokens": 22065,
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 6681,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "elapsedMs": 55072,
+      "buildMs": 5411,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "f568d48d-8386-45e3-91f9-c12f1ab7b3fc",
+      "usage": {
+        "input_tokens": 211774,
+        "cached_input_tokens": 185135,
+        "cache_write_input_tokens": 24980,
+        "output_tokens": 5193,
+        "cost_usd": 0.3351092
+      },
+      "totalTokens": 216967,
+      "uncachedInputTokens": 26639,
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 8802,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01AZumV6EP2zDLxYyomkKGjn",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01AZumV6EP2zDLxYyomkKGjn",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01AZumV6EP2zDLxYyomkKGjn",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01AZumV6EP2zDLxYyomkKGjn",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01FqM9hocyxGF7TtScw8kJL1",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01FqM9hocyxGF7TtScw8kJL1",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "unknown_path"
+          },
+          {
+            "id": "toolu_01FqM9hocyxGF7TtScw8kJL1",
+            "ordinal": "Q3",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_0189LmrXCrndFBics4XQpSQG",
+            "command": "doktimoi batch \"/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-plugin-kvZw74/docs\" --requests '{\"v\":1,\"questions\":[{\"ask\":\"Deployment maxUnavailable rolling update\",\"queries\":[\"maxUnavailable rolling update\",\"Max Unavailable\"],\"paths\":[\"concepts/workloads/controllers/deployment.md\"]},{\"ask\":\"eviction rejected 429 Too Many Requests\",\"queries\":[\"429 Too Many Requests\",\"eviction disruption budget\"],\"paths\":[\"tasks/administer-cluster/safely-drain-node.md\",\"concepts/scheduling-eviction/api-eviction.md\"]},{\"ask\":\"PDB pods not managed by controller, arbitrary controllers, rounding; healthiness\",\"queries\":[\"Healthiness of a Pod\",\"Ready condition healthy\"],\"paths\":[\"tasks/run-application/configure-pdb.md\"]}]}'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "elapsedMs": 53820,
+      "buildMs": 5703,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "ba762973-c992-47fd-804d-0094d842c50b",
+      "usage": {
+        "input_tokens": 205060,
+        "cached_input_tokens": 183237,
+        "cache_write_input_tokens": 20163,
+        "output_tokens": 4940,
+        "cost_usd": 0.2911532
+      },
+      "totalTokens": 210000,
+      "uncachedInputTokens": 21823,
+      "commands": 3,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 6254,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 3,
+        "launcherCommands": 3,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "8be372e125f314fd4a9d9b9393b68a0f247dcf5a4686e12f8006e05362ecaaad"
+}
