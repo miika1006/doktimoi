@@ -5,6 +5,7 @@
   "description": "Search local documentation with source citations and a token budget.",
   "author": { "name": "miika1006" },
   "repository": "https://github.com/miika1006/doktimoi",
+  "license": "MIT",
   "extensions": {
     "com.openai": {
       "hooks": "./hooks/hooks.json",

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Optional semantic search for doktimoi: local embeddings through node-llama-cpp. Install only with the user's consent.",
+  "license": "MIT",
   "main": "index.mjs",
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0",

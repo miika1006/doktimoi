@@ -1,0 +1,10 @@
+name: Bug report
+description: Something does not work.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: Command, expected result, actual result. Include Doktimoi version and OS.
+    validations:
+      required: true

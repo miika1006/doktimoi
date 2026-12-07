@@ -1,5 +1,10 @@
 # Doktimoi
 
+[![Test](https://github.com/miika1006/doktimoi/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/miika1006/doktimoi/actions/workflows/test.yml)
+[![Version](https://img.shields.io/github/package-json/v/miika1006/doktimoi?filename=skills%2Fdoktimoi%2Fpackage.json&label=version)](.claude-plugin/plugin.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-22.22.2%2B%20%7C%2024.15%2B%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
+
 Doktimoi is a Claude Code and Codex skill that gives a documentation folder a local
 search engine. It indexes the files and returns relevant passages with source citations
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
@@ -293,3 +298,10 @@ The receipt question above measures v1 on one task.
 [Search workflow](skills/doktimoi/SKILL.md) ·
 [Benchmarks](benchmarks/README.md) ·
 [Test fixtures](examples/README.md)
+
+## License
+
+Doktimoi is released under the [MIT License](LICENSE). Contributions are welcome:
+see [CONTRIBUTING.md](CONTRIBUTING.md); report security problems as described in
+[SECURITY.md](SECURITY.md). Third-party documents under `examples/` and
+`benchmarks/corpora/` keep their own licenses, recorded next to them.
