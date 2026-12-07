@@ -1,0 +1,4 @@
+{
+  "replay": false,
+  "reason": "R1b bisect pilot; added by hand because the runner at this commit lacks --offline-replay"
+}
