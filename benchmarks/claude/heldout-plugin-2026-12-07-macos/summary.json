@@ -300,5 +300,21 @@
       }
     }
   ],
-  "implementationSha256": "4ebc80ba7c1e082be113d07280e332184af24d9e34415cd57333330c3ba9e161"
+  "implementationSha256": "4ebc80ba7c1e082be113d07280e332184af24d9e34415cd57333330c3ba9e161",
+  "removedRuns": [
+    {
+      "runs": "heldout-plugin-before-2026-12-07-macos",
+      "reason": "0.15.15 comparison for the branch decision",
+      "commit": "c9584d8"
+    },
+    {
+      "runs": "bisect-heldout-c4a27a6-2026-12-07-macos, bisect-heldout-4120f05-2026-12-07-macos",
+      "reason": "R1b bisect pilots for the held-out decision",
+      "commit": "ed8c400"
+    },
+    {
+      "commit": "c9584d8",
+      "reason": "superseded: branch plugin arm (heldout-plugin-after-2026-12-07-macos) with the SKILL.md before R3; its 0.15.15 comparison numbers are quoted in the README"
+    }
+  ]
 }

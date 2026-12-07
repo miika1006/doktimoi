@@ -8,8 +8,8 @@ repeatedly grepping and reading whole files.
 **With Claude Code, Doktimoi 0.15.7 used 53.6% fewer tokens and cost 34% less in an
 everyday setup, and 52–64% fewer tokens than batched file tools on a records question
 and a documentation review, with answers at least as accurate as without it.**
-The saving was 15–34% on other tasks. On macOS, 0.16.0 saved 45–56% on three tasks but
-only 3% on the records question; Codex, last measured on older versions, saved less
+The saving was 15–34% on other tasks. On macOS, 0.16.0 saved 43–69% on three tasks but
+only 8% on the records question, at a higher cost; Codex, last measured on older versions, saved less
 and used more tokens on two Finnish archive tasks.
 [Measured results](#measured-results)
 
@@ -89,21 +89,20 @@ sources on the next search.
   command itself, so the agent searches in the same turn it loads the skill.
 - **Query-focused passages.** One selection step serves `search`, `batch` and v1: the best
   chunks are shown whole first, then other matching parts, within the same token budget.
-- **"Not documented" signals.** Search says when no indexed source contains a term, and the
-  skill tells the agent to stop searching for that point and say so.
+- **"Not documented" signals.** Search says when no indexed source contains a term.
 - **Inflected languages.** Doktimoi's own stemming for Finnish, Estonian, Swedish, German,
   French and Spanish finds inflected forms. English results are unchanged.
 - **A shorter skill.** One taught multi-question syntax (`--query … --next`), and
-  SKILL.md down from 1,626 to about 1,240 tokens.
+  SKILL.md down from 1,626 to 936 tokens; an ablation removed the blocks agents did not need.
 - **Better `files` output.** Record field labels come from tables only, and each source
   shows its language.
 - **Leaner output**, also from PDF and Office files (3–4.5% fewer tokens at the same
   coverage); HTML comments are left out of passages.
 
-The measured effect is mixed: on macOS, 0.16.0 used 45–56% fewer tokens than file tools on
-three tasks but saved only 3% on the records question, and met one screened condition fewer
-than the controls on the Kubernetes review (see below). Against 0.15.15 as a plugin it used
-5–17% fewer tokens on three tasks and 28% more on the held-out review
+The measured effect is mixed: on macOS, 0.16.0 used 43–69% fewer tokens than file tools on
+three tasks but saved only 8% on the records question at 17% higher cost, and met one screened
+condition fewer than the controls on the Kubernetes review (see below). Against 0.15.15 as a
+plugin it used 5–17% fewer tokens on three tasks and 10% more on the held-out review
 ([plugin arm](benchmarks/README.md#claude-code-plugin-arm-macos)).
 
 ## Measured results
@@ -152,17 +151,18 @@ Code 2.1.326, which by a same-day rerun of 0.14.8 used about 10% fewer tokens th
 ### Claude Code on macOS
 
 Doktimoi 0.16.0 on 7 December 2026, Claude Code 2.1.332, `claude-opus-5-5` at medium
-effort, macOS 26.6.2, the same clean setup. Means of three runs per row.
+effort, macOS 26.6.2, the same clean setup. Means of three runs per row; the receipt row
+leaves out one Doktimoi run that failed the audit.
 
 | Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Accuracy |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Kubernetes production review, batched file tools | 751,428 tokens, $0.72 | 354,573 tokens, $0.70 | −52.8% | −2.9% | 14/18 with, 15/18 without |
-| Receipt question, batched file tools | 323,597 tokens, $0.25 | 313,223 tokens, $0.27 | −3.2% | +7.2% | 3/3 exact both |
-| Held-out batch-platform review, unbatched | 1,159,883 tokens, $0.80 | 512,322 tokens, $0.70 | −55.8% | −12.6% | valid citations in all six |
-| Finnish meeting question, unbatched | 335,060 tokens, $0.39 | 184,263 tokens, $0.28 | −45.0% | −28.5% | all six cover the three cases |
+| Kubernetes production review, batched file tools | 751,428 tokens, $0.72 | 429,161 tokens, $0.64 | −42.9% | −12.0% | 14/18 with, 15/18 without |
+| Receipt question, batched file tools | 323,597 tokens, $0.25 | 299,013 tokens, $0.29 | −7.6% | +17.2% | 3/3 exact both |
+| Held-out batch-platform review, unbatched | 1,159,883 tokens, $0.80 | 360,671 tokens, $0.57 | −68.9% | −28.3% | valid citations in all six |
+| Finnish meeting question, unbatched | 335,060 tokens, $0.39 | 175,253 tokens, $0.31 | −47.7% | −19.5% | all six cover the three cases |
 
 Two results are negative: on the Kubernetes review Doktimoi met one screened condition
-fewer than the file-tool controls, and on the receipt question it saved almost nothing,
+fewer than the file-tool controls, and on the receipt question it saved little and cost more,
 because the controls needed only about 8 rounds and every Doktimoi run first listed the
 folder with `find`. Details in the [macOS results](benchmarks/README.md#claude-code-macos).
 

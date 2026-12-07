@@ -320,5 +320,11 @@
       }
     }
   ],
-  "implementationSha256": "a70385daeeac7733c6eab2258211ea4e65a53dff68d7ee66994f137f282d8b4a"
+  "implementationSha256": "a70385daeeac7733c6eab2258211ea4e65a53dff68d7ee66994f137f282d8b4a",
+  "removedRuns": [
+    {
+      "commit": "a08fbe2",
+      "reason": "R3 pass 1 ablation evidence: ablation-receipts-<unit>-2026-12-07-macos for the units query-rule, scope, results, exact, records, planning, read-and-stop, absence, reading, citation, shell and none (unchanged SKILL.md), three runs each; decision in README"
+    }
+  ]
 }

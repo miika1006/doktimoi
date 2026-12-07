@@ -63,6 +63,7 @@ License rule (user, 2026-12-06): no dependencies or vendored code under copyleft
 | R1 | macOS, 2026-12-07 | passes the ship rule: accuracy not lower on any task (heldout PSA gap 2/3 vs 3/3 is noise per R1b), tokens kube −5.2 %, receipts −5.7 %, meeting −16.7 %, **heldout +27.9 %** (from `4120f05`, about two more follow-up calls); T2 and T5 confirmed, T1 confirmed, T4 stop rule showed no effect. See `benchmarks/README.md`, plugin arm, macOS |
 | R1b | macOS, 2026-12-07 | heldout only at `c4a27a6` and `4120f05`; pilots removed, evidence in `ed8c400` |
 | R2 | macOS, 2026-12-07 | 0.16.0, Claude Code 2.1.332, clean benchmark. Tokens against file tools: kube −52.8 % (batched), heldout −55.8 %, meeting −45.0 %, **receipts −3.2 %, cost +7.2 %**. Accuracy: **kube 14/18 vs 15/18 controls**, receipts 3/3 exact (one Doktimoi audit failure for a chained `find` listing), heldout and meeting full. Found and fixed: SKILL.md had lost "files, not find, Glob or ls" (`4f27d40`, `fbd821b`; agents still list with find in 3/3 receipts runs), and the runner's control arm lacked `python3` on macOS (`d26f7ed`). See `benchmarks/README.md`, Claude Code, macOS |
+| R3 | macOS, 2026-12-07 | pass 1: 11 units + none on kube and receipts, three runs each (evidence `a08fbe2`, removed). Removable without accuracy, round or token cost: results, exact, planning, absence. Pass 2 (heldout, meeting per unit) not run; the confirm step ran the shortened skill on all four tasks instead. Confirm (`63d3ea7`): accuracy equal on all four; tokens vs the longer skill heldout −30 %, receipts −5 %, meeting −5 %, **kube +21 %** (noise range 355–528k); plugin heldout 510,881 → 439,195 (0.15.15: 399,478, **still +9.9 %**). Body 1,248 → 936 tokens. R2 Doktimoi arms superseded |
 
 ## Plan coverage
 
@@ -87,11 +88,11 @@ differently** (how), **deferred** (to the user's agent runs, step in [run-guide.
 | T4 Per-term document frequencies (absent, rare), "lacks" on the first result | done | `83fbab4`, confirmed by a literal scan |
 | T4 Extraction coverage caveat in absence claims | done | OCR and partial-text sources are named |
 | T4 Bounded stop rule replaces "A missing hit cannot establish absence" | done | `05e4fc1`, `bb9495f` |
-| T4 Acceptance: negatives at least as often right as control, at most two rounds, no false absent terms | done (offline); deferred (agent) | false absence claims 0 on all corpora; agent level R1, R3 unit `absence` |
+| T4 Acceptance: negatives at least as often right as control, at most two rounds, no false absent terms | done (offline); deferred (agent) | false absence claims 0 on all corpora; agent level R1; R3 found the SKILL.md stop rule removable (no accuracy, round or token cost), so it is no longer taught |
 | T5.1 One taught multi-question syntax everywhere, chosen by measured error rates in bash, PowerShell, cmd | done differently | `--query … --next` taught in SKILL.md, hooks and references, v1 JSON only for records; chosen without measuring shell error rates (not done; the runner's Claude runs use Bash) |
 | T5.2 Record template moved to `files` output, only for tabular sources | done | `ae461bc`, `bb9495f`: printed only when the listing has field labels |
 | T5.3 Description about 300 characters; trigger rate measured | done; deferred | 299 characters; trigger rate R1 |
-| T5.4 Ablation, target SKILL.md at most 900 tokens | done (tooling); deferred; target not met | `skill-ablation.mjs` with 11 units and a test; runs R3; body is 1,233 o200k tokens (from 1,626) |
+| T5.4 Ablation, target SKILL.md at most 900 tokens | done; target nearly met | `skill-ablation.mjs` and a test; R3 removed four blocks (`63d3ea7`); body is 936 o200k tokens (from 1,626) |
 | T6 `files` fields only from tables; sources' language | done | `abe21b6` (Kubernetes `files` 60 KB → 26 KB), own detector `language.mjs` |
 | T7 Inflection-robust search, Snowball stemmers or trigram fallback, RRF, `converterVersion` | done differently | `acd0301`: own light suffix strippers for fi, et, sv, de, fr, es (Snowball covered less on fi-law and was vendored code), contentless stem-key FTS table, no trigram fallback |
 | T7 Acceptance: Finnish improves, English not worse | done (offline); deferred (agent) | finnish-dispatch 4 → 5 of 8, fi-law and mixed-notes up; English outputs byte-identical; agent level R1/R2 receipts and meeting |
