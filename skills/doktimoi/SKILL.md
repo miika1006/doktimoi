@@ -26,39 +26,20 @@ Search right away (record questions: see below); do not list files (find, ls, Gl
 
 - Each query: 2–3 distinctive prose terms the documents contain (ANDed), in their
   language, not words describing the question; one condition per query. Up to four
-  `--query` phrasings cover one fact; put each separate fact after `--next`, 3–4
-  questions per call, and send independent calls in parallel.
+  `--query` phrasings cover one fact; put each separate fact after `--next`, up to 6
+  per call. Send every call you can already write in one message (parallel), not one
+  per round.
 - Set `--path`/`--exclude` whenever the file or folder is known; they apply to every
   question of the call, so use another call for another scope. Copy returned paths.
-- Results show the best passages of up to 10 ranked chunks; `[… lines a-b]` marks
-  lines left out, which `read` returns. Start with full passages; `--brief` only
-  locates an uncertain topic, and each location costs another `read`.
-- `--mode exact` lists every line holding a literal (identifier, error text, quoted
-  phrase), ignoring case.
 - **Record questions** (largest, smallest or latest record; an identifier such as a
   seal, order or ticket followed into another source; the rule or price in force on a
   date): do not search and read step by step. Run `files` (not find, Glob or ls) and send the one v1 request
   its output describes, built from its `fields:` labels.
-- For feature planning, product fit, gap analysis or source-repository mapping, read
-  [retrieve.md](references/retrieve.md) first.
 
 Read only missing evidence, all unresolved references in one `read` call, not with
 file tools. Cite the returned ranges unchanged unless narrower supporting lines are
 verified. Stop once every requested point has evidence; in meetings, once the
 governing clause and its exceptions are visible.
-
-## When the folder does not say
-
-- The folder does not document a point when exact mode prints `No line of the N
-  indexed sources contains "X"` for its literal (as strong as grep), or when two
-  searches in different words (a synonym, the documents' language) both list its key
-  term as `In no source as typed: X` (search or v1: no indexed text holds the word).
-- Then stop searching for that point: answer that the documents do not say it,
-  quoting the signal, and go on. That is not proof of a product gap.
-- `No passage has every term` or `First result lacks: X` is weaker: rephrase once at
-  most, then answer from what was shown and name what stays unverified.
-- Signals cover indexed text only: if the `OCR or partial text` sources they name
-  could hold the point, read those first; `in scope` covers only the `--path` scope.
 
 ## Reading and correctness
 

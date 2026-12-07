@@ -13,18 +13,14 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 /**
- * Each unit starts at a line beginning with `start`. A bullet or paragraph runs to the next blank
- * line, bullet or heading; a section (`start` is its heading) runs to the next `## ` heading.
+ * Each unit starts at a line beginning with `start` and runs to the next blank line, bullet or
+ * heading. R3 (December 2026) removed the results, exact, planning and absence units from SKILL.md.
  */
 export const UNITS = [
   { name: 'query-rule', start: '- Each query: 2–3 distinctive prose terms' },
   { name: 'scope', start: '- Set `--path`/`--exclude` whenever' },
-  { name: 'results', start: '- Results show the best passages' },
-  { name: 'exact', start: '- `--mode exact` lists every line' },
   { name: 'records', start: '- **Record questions**' },
-  { name: 'planning', start: '- For feature planning, product fit' },
   { name: 'read-and-stop', start: 'Read only missing evidence' },
-  { name: 'absence', start: '## When the folder does not say' },
   { name: 'reading', start: 'Markdown/text `file.md:N-M` reads original lines' },
   { name: 'citation', start: 'Use the requested citation format' },
   { name: 'shell', start: 'Run each call as one literal command' },
@@ -40,11 +36,9 @@ export function ablate(text, name) {
   const starts = lines.flatMap((line, i) => line.startsWith(unit.start) ? [i] : []);
   if (starts.length !== 1) throw new Error(`Unit ${name} starts at ${starts.length} lines of SKILL.md, not 1`);
   const [first] = starts;
-  const section = unit.start.startsWith('## ');
   let end = first + 1;
-  while (end < lines.length && !(section ? lines[end].startsWith('## ')
-    : lines[end] === '' || lines[end].startsWith('- ') || lines[end].startsWith('#'))) end++;
-  // A removed paragraph or section takes one surrounding blank line with it.
+  while (end < lines.length && !(lines[end] === '' || lines[end].startsWith('- ') || lines[end].startsWith('#'))) end++;
+  // A removed paragraph takes one surrounding blank line with it.
   if (!lines[first].startsWith('- ') && lines[end] === '') end++;
   return [...lines.slice(0, first), ...lines.slice(end)].join(eol);
 }

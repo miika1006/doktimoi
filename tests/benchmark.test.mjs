@@ -503,10 +503,10 @@ test('every SKILL.md ablation unit removes exactly one block and keeps the rest'
     const variant = ablate(skill, name);
     assert.ok(!variant.includes(start) && variant.length < skill.length, name);
     assert.match(variant, /^---\nname: doktimoi\n/, name);
-    assert.ok(variant.includes('## Reading and correctness') || name === 'absence', name);
+    assert.ok(variant.includes('## Reading and correctness'), name);
     assert.doesNotMatch(variant, /\n\n\n/, name);
   }
-  assert.ok(ablate(skill, 'absence').includes('## Reading and correctness') && !ablate(skill, 'absence').includes('In no source as typed'));
+  assert.ok(ablate(skill, 'citation').includes('Run each call as one literal command') && !ablate(skill, 'citation').includes('Use the requested citation format'));
   assert.equal(ablate(skill.replace(/\n/g, '\r\n'), 'scope'), ablate(skill, 'scope').replace(/\n/g, '\r\n'));
   assert.throws(() => ablate(skill, 'nope'), /Unknown unit/);
 });
