@@ -37,7 +37,7 @@ Search right away (record questions: see below); do not list files or read sourc
   phrase), ignoring case.
 - **Record questions** (largest, smallest or latest record; an identifier such as a
   seal, order or ticket followed into another source; the rule or price in force on a
-  date): do not search and read step by step. Run `files` and send the one v1 request
+  date): do not search and read step by step. Run `files` (not find, Glob or ls) and send the one v1 request
   its output describes, built from its `fields:` labels.
 - For feature planning, product fit, gap analysis or source-repository mapping, read
   [retrieve.md](references/retrieve.md) first.
