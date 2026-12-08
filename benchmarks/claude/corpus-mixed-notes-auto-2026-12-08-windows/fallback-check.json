@@ -1,0 +1,1399 @@
+{
+  "folder": "embedded copy of benchmarks/corpora/mixed-notes/docs",
+  "questionFile": "benchmarks/corpora/mixed-notes/questions.json",
+  "rows": [
+    {
+      "id": "mn-01",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-01",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 7,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita-en.md",
+          "pages/lam-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Result 7 matches only by meaning and may lack the fact.",
+        "results": 9,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita-en.md",
+          "_developments/tie-harja-mqtt.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-02",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-02",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 4,
+        "rank": 3,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/rautatieliikenne.md",
+          "pages/ohjeita.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 4,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md",
+          "pages/rautatieliikenne.md",
+          "pages/rautatieliikenne.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-03",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 4,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita.md",
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 4,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita.md",
+          "pages/ohjeita-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-03",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 4,
+        "rank": 3,
+        "top": [
+          "pages/ohjeita.md",
+          "pages/ohjeita.md",
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 4,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita.md",
+          "pages/ohjeita-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-04",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-04",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md",
+          "_posts/2022-04-28-maintenance-api-and-deprecations.md",
+          "pages/rautatieliikenne.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita.md",
+          "_posts/2022-11-09-new-apis-and-deprecations.md",
+          "_posts/2025-11-05-winter-navigation-v2.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-05",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-08-31-old-api-eol.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-08-31-old-api-eol.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-05",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 7,
+        "rank": 1,
+        "top": [
+          "_posts/2017-08-31-old-api-eol.md",
+          "pages/ohjeita-en.md",
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Result 8 matches only by meaning and may lack the fact.",
+        "results": 8,
+        "rank": 1,
+        "top": [
+          "_posts/2017-08-31-old-api-eol.md",
+          "pages/ohjeita-en.md",
+          "_posts/2018-10-01-ws-legacy.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-06",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language",
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-06",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language",
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 6,
+        "rank": null,
+        "top": [
+          "pages/tieliikenne.md",
+          "pages/pysahdyssektorit-en.md",
+          "pages/tieliikenne-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 7,
+        "rank": null,
+        "top": [
+          "pages/tieliikenne.md",
+          "pages/rautatieliikenne-en.md",
+          "pages/lam-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-07",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-10-03-release.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "_posts/2017-10-03-release.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-07",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "cross-language"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 8,
+        "rank": null,
+        "top": [
+          "_posts/2018-02-27-release-en.md",
+          "_posts/2018-08-28-release-en.md",
+          "_posts/2018-01-09-release-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 6,
+        "rank": null,
+        "top": [
+          "_posts/2018-01-09-release-en.md",
+          "_posts/2018-02-27-release-en.md",
+          "_posts/2018-10-23-release-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-08",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-08",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 4,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "_developments/rata-gtfs-rt.md",
+          "pages/rautatieliikenne.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "_developments/rata-gtfs-rt.md",
+          "pages/rautatieliikenne.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-09",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/rautatieliikenne-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/rautatieliikenne-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-09",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 2,
+        "rank": null,
+        "top": [
+          "pages/ohjeita.md",
+          "_posts/2019-09-18-portnet-outage-over.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 4,
+        "rank": 2,
+        "top": [
+          "pages/tieliikenne.md",
+          "pages/rautatieliikenne.md",
+          "pages/ohjeita.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-10",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/pysahdyssektorit-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/pysahdyssektorit-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-10",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 5,
+        "rank": 3,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/pysahdyssektorit.md",
+          "pages/pysahdyssektorit-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 4,
+        "rank": 3,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/pysahdyssektorit.md",
+          "pages/pysahdyssektorit-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-11",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-11",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md",
+          "pages/meriliikenne.md",
+          "pages/rautatieliikenne.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 5,
+        "rank": 2,
+        "top": [
+          "pages/meriliikenne.md",
+          "pages/ais-kuvaus.md",
+          "pages/ais-kuvaus.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-12",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-12",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "pages/ais-kuvaus.md",
+          "pages/meriliikenne.md",
+          "_developments/meri-new_ais_integration.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Result 5 matches only by meaning and may lack the fact.",
+        "results": 5,
+        "rank": 3,
+        "top": [
+          "pages/meriliikenne.md",
+          "_developments/meri-new_ais_integration.md",
+          "pages/ais-kuvaus.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-13",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/afir-en.md",
+          "pages/afir.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/afir-en.md",
+          "pages/afir.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-13",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 8,
+        "rank": 3,
+        "top": [
+          "pages/afir.md",
+          "pages/afir.md",
+          "pages/afir-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 6,
+        "rank": 3,
+        "top": [
+          "pages/afir.md",
+          "_developments/tie-afir_latausverkko-en.md",
+          "pages/afir-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-14",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "_posts/2026-11-13-port-call-v1.md",
+          "_posts/2022-11-09-new-apis-and-deprecations.md",
+          "pages/meriliikenne-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "_posts/2026-11-13-port-call-v1.md",
+          "_posts/2022-11-09-new-apis-and-deprecations.md",
+          "pages/meriliikenne-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-14",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "Lexical search ANDs the terms of a query: use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 0,
+        "rank": null,
+        "top": []
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. All results match only by meaning and may lack the fact.",
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "_posts/2026-11-13-port-call-v1.md",
+          "_posts/2026-11-13-port-call-v1-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-15",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "multi-source"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-27-road-deprecated-apis.md",
+          "_posts/2026-11-13-port-call-v1.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-27-road-deprecated-apis.md",
+          "_posts/2026-11-13-port-call-v1.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-15",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "multi-source"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 9,
+        "rank": 1,
+        "top": [
+          "_posts/2026-11-13-port-call-v1.md",
+          "_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+          "_posts/2026-10-27-road-deprecated-apis.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "_posts/2026-11-13-port-call-v1.md",
+          "_posts/2026-10-27-road-deprecated-apis.md",
+          "_posts/2022-11-14-new-apis-and-deprecations.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-16",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 6,
+        "rank": 3,
+        "top": [
+          "_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+          "_posts/2026-08-18-road-datex2-3-7.md",
+          "_posts/2026-10-27-road-deprecated-apis.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 6,
+        "rank": 3,
+        "top": [
+          "_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+          "_posts/2026-08-18-road-datex2-3-7.md",
+          "_posts/2026-10-27-road-deprecated-apis.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-16",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "Lexical search ANDs the terms of a query: use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 0,
+        "rank": null,
+        "top": []
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. All results match only by meaning and may lack the fact.",
+        "results": 9,
+        "rank": 4,
+        "top": [
+          "_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+          "_posts/2026-05-08-road-datex-2-2-3-end-of-life-en.md",
+          "_posts/2026-08-18-road-datex2-3-7.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-17",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-21-marine-sse-data-end-of-life.md",
+          "pages/meriliikenne.md",
+          "pages/meriliikenne-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-21-marine-sse-data-end-of-life.md",
+          "pages/meriliikenne.md",
+          "pages/meriliikenne-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-17",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-21-marine-sse-data-end-of-life.md",
+          "pages/meriliikenne.md",
+          "pages/rautatieliikenne.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "_posts/2026-10-21-marine-sse-data-end-of-life.md",
+          "pages/meriliikenne.md",
+          "pages/meriliikenne-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-18",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 3,
+        "top": [
+          "pages/tieliikenne.md",
+          "_posts/2025-01-14-new-api-tms-datex2.md",
+          "pages/lam.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 3,
+        "top": [
+          "pages/tieliikenne.md",
+          "_posts/2025-01-14-new-api-tms-datex2.md",
+          "pages/lam.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-18",
+      "lang": "fi",
+      "kind": "positive",
+      "tags": [
+        "table"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 2,
+        "rank": 1,
+        "top": [
+          "pages/lam.md",
+          "_posts/2026-10-27-road-deprecated-apis.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/lam.md",
+          "_posts/2025-01-14-new-api-tms-datex2.md",
+          "_posts/2026-10-27-road-deprecated-apis.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-19",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/tietosuojaseloste-sv.md",
+          "pages/tietosuojaseloste-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/tietosuojaseloste-sv.md",
+          "pages/tietosuojaseloste-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-19",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "qualifier"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 5,
+        "rank": 2,
+        "top": [
+          "pages/ohjeita.md",
+          "pages/ohjeita-en.md",
+          "_posts/2026-10-27-road-deprecated-apis-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 5,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/ohjeita.md",
+          "_posts/2021-03-30-digitraffic-user-header-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-20",
+      "lang": "fi",
+      "kind": "negative",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": null,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": null,
+        "top": [
+          "pages/ohjeita.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-20",
+      "lang": "fi",
+      "kind": "negative",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 6,
+        "rank": null,
+        "top": [
+          "_posts/2024-12-03-api-throttles-turned-on.md",
+          "pages/ohjeita.md",
+          "pages/afir.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 7,
+        "rank": null,
+        "top": [
+          "_posts/2024-12-03-api-throttles-turned-on.md",
+          "pages/ohjeita.md",
+          "pages/ohjeita.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-24",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "multi-source"
+      ],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": false,
+        "note": null,
+        "results": 1,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-24",
+      "lang": "en",
+      "kind": "positive",
+      "tags": [
+        "multi-source"
+      ],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "_posts/2026-10-27-road-deprecated-apis-en.md",
+          "_posts/2022-04-28-maintenance-api-and-deprecations-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 3,
+        "rank": 1,
+        "top": [
+          "pages/ohjeita-en.md",
+          "pages/tieliikenne-en.md",
+          "pages/meriliikenne-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-21",
+      "lang": "en",
+      "kind": "negative",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 6,
+        "rank": null,
+        "top": [
+          "pages/meriliikenne.md",
+          "_posts/2026-11-13-port-call-v1.md",
+          "pages/ilmoita-oma-sovellus-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 4,
+        "rank": null,
+        "top": [
+          "pages/meriliikenne.md",
+          "_posts/2026-11-13-port-call-v1.md",
+          "pages/ilmoita-oma-sovellus-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-21",
+      "lang": "en",
+      "kind": "negative",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 5,
+        "rank": null,
+        "top": [
+          "_posts/2026-10-27-road-deprecated-apis-en.md",
+          "pages/rautatieliikenne-en.md",
+          "pages/afir-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Results 2, 4, 6, 8 match only by meaning and may lack the fact.",
+        "results": 9,
+        "rank": null,
+        "top": [
+          "_posts/2026-10-27-road-deprecated-apis-en.md",
+          "pages/palvelun-esittely.md",
+          "_posts/2026-10-27-road-deprecated-apis-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-22",
+      "lang": "fi",
+      "kind": "negative",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 3,
+        "rank": null,
+        "top": [
+          "pages/ruma.md",
+          "pages/ruma.md",
+          "pages/tietosuojaseloste.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query.",
+        "results": 3,
+        "rank": null,
+        "top": [
+          "pages/rautatieliikenne.md",
+          "pages/ruma.md",
+          "pages/tietosuojaseloste.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-22",
+      "lang": "fi",
+      "kind": "negative",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 6,
+        "rank": null,
+        "top": [
+          "_posts/2024-03-08-cstate.md",
+          "pages/tieliikenne.md",
+          "pages/ohjeita.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Result 4 matches only by meaning and may lack the fact.",
+        "results": 5,
+        "rank": null,
+        "top": [
+          "_posts/2017-08-31-old-api-eol.md",
+          "pages/palvelun-esittely.md",
+          "_posts/2024-03-08-cstate.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-23",
+      "lang": "en",
+      "kind": "negative",
+      "tags": [],
+      "variant": "queries",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 1,
+        "rank": null,
+        "top": [
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Results 2, 3, 4, 5, 6, 7, 8 match only by meaning and may lack the fact.",
+        "results": 8,
+        "rank": null,
+        "top": [
+          "pages/ohjeita-en.md",
+          "_posts/2021-03-30-digitraffic-user-header-en.md",
+          "pages/ohjeita-en.md"
+        ]
+      }
+    },
+    {
+      "id": "mn-23",
+      "lang": "en",
+      "kind": "negative",
+      "tags": [],
+      "variant": "ask",
+      "lexical": {
+        "vector": false,
+        "note": "No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing, or --mode auto.",
+        "results": 7,
+        "rank": null,
+        "top": [
+          "pages/ohjeita.md",
+          "_posts/2020-06-17-waterway_traffic_disturbances.md",
+          "pages/ohjeita-en.md"
+        ]
+      },
+      "auto": {
+        "vector": true,
+        "note": "No passage has every term of a query; these match some terms or the meaning of the first query. Results 4, 7 match only by meaning and may lack the fact.",
+        "results": 7,
+        "rank": null,
+        "top": [
+          "pages/ohjeita.md",
+          "_posts/2020-06-17-waterway_traffic_disturbances.md",
+          "pages/ohjeita-en.md"
+        ]
+      }
+    }
+  ]
+}

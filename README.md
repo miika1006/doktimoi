@@ -136,7 +136,10 @@ small and the cost higher.
 
 On Windows, 0.16.0 used 361,115 tokens on the Kubernetes review, 62.1% fewer than batched
 file tools. With a semantic index offered, no run used it: lexical search found a full match
-for every query, and the skill turns to semantic search only when it does not. Not yet
+for every query, and the skill turns to semantic search only when it does not. On a
+Finnish/English corpus agents ignored the suggestion to use it, and on its own it helped only
+with whole-sentence queries, not across languages
+([semantic fallback](benchmarks/README.md#semantic-fallback)). Not yet
 measured on 0.16.0: the other tasks on Windows, Codex, and forced semantic search. Costs, checks, raw traces,
 the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
 
