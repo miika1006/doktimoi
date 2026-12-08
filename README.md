@@ -28,7 +28,8 @@ Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and Po
 EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma Ntoso,
 Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
 CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
-full-text index through Node's built-in `node:sqlite`, and optional semantic search.
+full-text index through Node's built-in `node:sqlite`, and optional semantic search
+(not recommended for now, see step 2 of [first use](#first-use-in-a-folder)).
 Doktimoi retrieves; your assistant writes the answer.
 
 ## What Doktimoi adds
@@ -137,8 +138,8 @@ small and the cost higher.
 On Windows, 0.16.0 used 361,115 tokens on the Kubernetes review, 62.1% fewer than batched
 file tools. With a semantic index offered, no run used it: lexical search found a full match
 for every query, and the skill turns to semantic search only when it does not. On a
-Finnish/English corpus agents ignored the suggestion to use it, and on its own it helped only
-with whole-sentence queries, not across languages
+Finnish/English corpus agents ignored the suggestion to use it; made automatic, it ran
+six to eight times per run but answered no more questions correctly than keyword search
 ([semantic fallback](benchmarks/README.md#semantic-fallback)). Not yet
 measured on 0.16.0: the other tasks on Windows, Codex, and forced semantic search. Costs, checks, raw traces,
 the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
@@ -219,9 +220,12 @@ an indexed folder up to two levels below it.
    `/doktimoi:build <folder>`). Claude installs the npm dependencies if they are missing,
    checks OCR and builds the index. You approve `npm ci` and `build` as usual; only
    read-only commands on an existing index are approved automatically.
-2. Optionally run `/doktimoi:embed` for semantic search. It installs an optional package
-   (several hundred MB) and downloads a local model of a few hundred MB; running the
-   command is your consent. Keyword search works without it.
+2. Skip semantic search for now. `/doktimoi:embed` installs an optional package (several
+   hundred MB) and downloads a local model of a few hundred MB, but in the benchmarks it
+   has not made answers more accurate: agents found every answer with keyword search,
+   including English questions about Finnish-only pages, and running the semantic fallback
+   automatically did not help either ([semantic fallback](benchmarks/README.md#semantic-fallback)).
+   It is not recommended until a way is found to make it useful.
 3. Ask questions as usual. You do not need to mention doktimoi.
 
 The hooks check for the index on every call, so they start working in the same session:

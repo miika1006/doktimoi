@@ -61,12 +61,19 @@ corpus: 24 questions, three runs per arm, Doktimoi 0.16.1, 8 December
 ([lexical](claude/corpus-mixed-notes-doktimoi-2026-12-08-windows/README.md),
 [semantic index offered](claude/corpus-mixed-notes-auto-2026-12-08-windows/README.md)).
 
-| Arm | Total tokens | Cost | Model rounds | Positives correct | Negatives stated absent |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Doktimoi, lexical | 312,437 | $0.57 | 5.0 | 57/60 | 12/12 |
-| Same, semantic index offered | 365,894 | $0.58 | 5.7 | 56/60 | 11/12 (the 12th correct) |
+| Arm | Fallback fired per run | Total tokens | Cost | Model rounds | Positives, screen | Positives, hand check | Negatives |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Doktimoi, lexical | 0 | 312,437 | $0.57 | 5.0 | 57/60 | 60/60 | 12/12 |
+| Same, semantic index offered | 0 | 365,894 | $0.58 | 5.7 | 56/60 | 60/60 | 12/12 |
+| [Same, auto as the default mode](claude/corpus-mixed-notes-autodefault-2026-12-08-windows/README.md) (test, not shipped) | 6–8 | 335,829 | $0.56 | 5.3 | 55/60 | 59/60 + 1 partial | 12/12 |
 
-No agent used `--mode auto`, although ten outputs suggested it. Without an agent, auto search
+The hand check reads every answer the screen did not mark supported; most of them cite the
+other-language version of the expected page. No agent used `--mode auto` when it was only
+offered, although ten outputs suggested it. Making it the default let the fallback run on its
+own, about seven times per run, with about two results per run labelled as matching only by
+meaning; it answered nothing the lexical arm missed, and the token difference is within the
+spread between runs (233k–394k). **Semantic search is therefore not recommended for now.**
+Without an agent, auto search
 on the same questions shows when it would help: with keyword queries lexical already finds all
 20 sources and the fallback never fires; with each full question as one query it fires every
 time and finds 18 against lexical's 15. It does not bridge languages: English questions about
