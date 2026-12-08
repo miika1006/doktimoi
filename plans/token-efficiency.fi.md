@@ -640,8 +640,8 @@ Tarkkuusportti ei jousta.
 - **Indeksin näkyvyys:** kopioi `examples/kubernetes/docs` ja rakenna indeksi. Aja sitten
   `grep -rl <termi> <kansio>` ja sama komento valitsimella `--exclude-dir=.doktimoi`, sekä
   `find <kansio> -name '*.md'` ja `ls -t` 100 uusimmalle.
-- **Kustannuserittely:** `benchmarks/claude/batch-doktimoi-0157-2026-11-30-windows/summary.json`,
-  kentät `usage.*` ja `cost_usd`, laskettuna luvun 2.2 listahinnoilla.
+- **Kustannuserittely:** `benchmarks/claude/batch-doktimoi-0157-2026-11-30-windows/summary.json`
+  (gitissä `f80c8cc`), kentät `usage.*` ja `cost_usd`, laskettuna luvun 2.2 listahinnoilla.
 - **v1 vs legacy:** aja jokaiselle `validation-queries.json`-riville `search --query <q>` ja
   `batch --requests '{"v":1,"questions":[{"ask":<q>,"queries":[<q>]}]}'`. Laske tulosteiden
   o200k-tokenit ja tarkista, näkyvätkö `phrase` ja `source` tulosteessa.

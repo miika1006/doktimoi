@@ -84,11 +84,12 @@ Held-out coverage by question tag (a question can have several):
 | v1 batch | 26/47 | 16/31 | 4/16 | 7/16 | 6/14 | 7/9 | 2/5 | 3/6 |
 
 First-round sufficiency, three runs per task. The Kubernetes runs used the pinned corpus, and
-receipts used finnish-dispatch:
+receipts used finnish-dispatch. The `batch-doktimoi-0157` folder was superseded on 8 December and
+is in git at `f80c8cc`; later offline results replay its successor.
 
 | Recorded runs | First-round calls | Tokens, replayed (recorded) | Cited ranges fully visible | Cited lines visible, replayed (recorded) | Visible in all recorded calls |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [batch-doktimoi](../claude/batch-doktimoi-0157-2026-11-30-windows/) | 10 | 7,660 (7,731) | 70/139 | 53% (53%) | 100% |
+| `batch-doktimoi-0157` (git `f80c8cc`) | 10 | 7,660 (7,731) | 70/139 | 53% (53%) | 100% |
 | [heldout](../claude/heldout-0157-2026-11-30-windows/) | 11 | 8,797 (8,850) | 71/131 | 50% (50%) | 98% |
 | [meeting](../claude/meeting-0157-2026-11-30-windows/) | 3 | 3,294 (3,344) | 43/62 | 57% (57%) | 100% |
 | [hybrid](../claude/hybrid-0157-2026-11-30-windows/) | 11 | not replayed (7,878) | 53/118 recorded | recorded 43% | 100% |

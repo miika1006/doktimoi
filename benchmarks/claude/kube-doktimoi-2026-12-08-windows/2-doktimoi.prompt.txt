@@ -1,6 +1,6 @@
-The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-doktimoi-Bze55M\docs.
+The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-doktimoi-Rq5zTj\docs.
 Node v26.13.0 is first on PATH; run Node commands as plain `node`, as a single command without cd or chaining.
-Read and use the doktimoi skill at C:\TEMP\doktimoi\skills\doktimoi\SKILL.md for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is C:\TEMP\doktimoi\skills\doktimoi; <folder> is C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-doktimoi-Bze55M\docs.
+Read and use the doktimoi skill at C:\TEMP\doktimoi\skills\doktimoi\SKILL.md for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is C:\TEMP\doktimoi\skills\doktimoi; <folder> is C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-doktimoi-Rq5zTj\docs.
 Group independent searches into the same tool round, then group the necessary source reads. Follow up on gaps until you can support every answer.
 
 Using only the supplied Kubernetes v1.32 documentation, review this production design:

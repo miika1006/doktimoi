@@ -105,7 +105,7 @@ node ../dk-after/benchmarks/plugin-smoke.mjs    # one real Claude Code session: 
 `plugin-smoke` also proves that your Claude Code accepts every flag the runner passes
 (`--plugin-dir`, `--setting-sources project`, `--strict-mcp-config`, `--no-session-persistence`,
 `--effort`). Save the `node --test` output as `$C/tests-<version>-$OS.log`; it replaces
-`benchmarks/claude/tests-0157-windows.log`.
+`benchmarks/claude/tests-0160-windows.log` (0.15.7 at `f80c8cc`).
 
 **Settings isolation.** The runner starts Claude with `--setting-sources project
 --strict-mcp-config`, so user plugins, hooks and MCP servers stay out; user-level CLAUDE.md

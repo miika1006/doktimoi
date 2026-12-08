@@ -117,7 +117,7 @@ way, so the accuracy entries cannot be compared across rows:
   left out the StatefulSet feature gate, although its search had returned that passage.
   One ordinary file-tool run left out the same gate, and almost every run in every arm
   missed one line-level citation. With three runs per arm, one check is within the spread
-  between runs (on Windows, 0.15.7 met 14 of 18 against 13 without), so read it as "no
+  between runs (on Windows, 0.16.0 met 13 of 18, as did batched file tools), so read it as "no
   better on this task, possibly one detail worse", not as weaker search.
 - **Held-out review** has no answer key either. All six answers have all ten
   sections and cite only line ranges that exist.
@@ -134,7 +134,10 @@ a tariff and a ledger). The file-tool arms answered it in about 8 rounds, and ev
 Doktimoi run first listed the folder with `find` before using `files`, so the saving was
 small and the cost higher.
 
-Not yet measured on 0.16.0: Windows, Codex and semantic search. Costs, checks, raw traces,
+On Windows, 0.16.0 used 361,115 tokens on the Kubernetes review, 62.1% fewer than batched
+file tools. With a semantic index offered, no run used it: lexical search found a full match
+for every query, and the skill turns to semantic search only when it does not. Not yet
+measured on 0.16.0: the other tasks on Windows, Codex, and forced semantic search. Costs, checks, raw traces,
 the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
 
 ## Example uses

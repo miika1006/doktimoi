@@ -14,10 +14,10 @@ each run in a fresh process, context and corpus copy:
   until you can support every answer."
 
 The study's Doktimoi arm is now the
-[0.15.7 run](../batch-doktimoi-0157-2026-11-30-windows/README.md) of 30 November; earlier
-Doktimoi runs (0.14.7 at `fff6967`, 0.14.8 at `a5c18ca`) are in git history. It used the
-same sentence, task, corpus, model and settings on Claude Code 2.1.332, and ran a week
-after these controls instead of rotating with them.
+[0.16.0 run](../kube-doktimoi-2026-12-08-windows/README.md) of 8 December; earlier
+Doktimoi runs (0.14.7 at `fff6967`, 0.14.8 at `a5c18ca`, 0.15.7 at `f80c8cc`) are in git
+history. It used the same sentence, task, corpus, model and settings on Claude Code 2.1.337,
+and ran two weeks after these controls instead of rotating with them.
 
 Means of three runs. Total tokens are provider input plus output with cached input
 counted once; a model round is one model response, the final answer included.
@@ -26,7 +26,7 @@ counted once; a model round is one model response, the final answer included.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ordinary file tools | 1,408,986 | — | — | $0.98 | 131.5 s | 23.3 | 27.3 |
 | Batched file tools | 953,057 | −32.4% | — | $0.89 | 128.7 s | 14.7 | 42.7 |
-| [Batched Doktimoi 0.15.7](../batch-doktimoi-0157-2026-11-30-windows/README.md) | 342,817 | −75.7% | −64.0% | $0.57 | 79.5 s | 6.0 | 9.3 |
+| [Batched Doktimoi 0.16.0](../kube-doktimoi-2026-12-08-windows/README.md) | 361,115 | −74.4% | −62.1% | $0.71 | 81.8 s | 6.0 | 8.3 |
 
 ## What the numbers say
 

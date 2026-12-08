@@ -12,7 +12,7 @@ are in [batch-2026-11-23](../batch-2026-11-23-windows/README.md).
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ordinary file tools | 1,408,986 | — | — | $0.98 | 131.5 s | 23.3 | 12/18 |
 | Batched file tools | 953,057 | −32.4% | — | $0.89 | 128.7 s | 14.7 | 13/18 |
-| [Batched Doktimoi 0.15.7, lexical](../batch-doktimoi-0157-2026-11-30-windows/README.md) | 342,817 | −75.7% | −64.0% | $0.57 | 79.5 s | 6.0 | 14/18 |
+| Batched Doktimoi 0.15.7, lexical (git `f80c8cc`) | 342,817 | −75.7% | −64.0% | $0.57 | 79.5 s | 6.0 | 14/18 |
 | **Batched Doktimoi 0.15.7, semantic index** | **454,440** | **−67.7%** | **−52.3%** | **$0.69** | **100.7 s** | **7.3** | 12/18 |
 
 Runs used 534,813, 393,346 and 435,161 tokens. Searches used `--mode hybrid`, some

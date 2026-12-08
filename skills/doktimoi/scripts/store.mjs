@@ -256,7 +256,13 @@ class Index {
   /** A cached prepared statement. */
   sql(text) {
     let statement = this.#statements.get(text);
-    if (!statement) this.#statements.set(text, statement = this.db.prepare(text));
+    if (!statement) {
+      statement = this.db.prepare(text);
+      // FTS5 writes its segments under rowids above 2^53 and leaves them as the connection's last
+      // insert rowid, which run() otherwise converts to a number and throws on; writes read no rows.
+      if (statement.columns().length === 0) statement.setReadBigInts(true);
+      this.#statements.set(text, statement);
+    }
     return statement;
   }
 

@@ -2,38 +2,42 @@
 
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
-retrieval mode is kept; older runs are in git history. Every Claude Code result below is
-Doktimoi 0.15.7; the Codex results are from older versions.
+retrieval mode is kept; older runs are in git history. Claude Code results are Doktimoi
+0.16.0 on macOS and partly on Windows (marked per row), otherwise 0.15.7; the Codex results
+are from older versions.
 
 ## Claude Code, Windows
 
-Doktimoi 0.15.7, `claude-opus-5-5` at medium effort, Windows 11, Node 26.13.0, real-time
-antivirus scanning off. Means of three runs; total tokens are provider input plus output
-with cached input counted once. Doktimoi runs used Claude Code 2.1.332 on 30 November
-2026; control runs are noted per task.
+`claude-opus-5-5` at medium effort, Windows 11, Node 26.13.0. Means of three runs; total
+tokens are provider input plus output with cached input counted once. The Kubernetes
+Doktimoi arms ran on 0.16.0 with Claude Code 2.1.337 on 8 December 2026, with real-time
+antivirus scanning on; the other Doktimoi runs are 0.15.7 on Claude Code 2.1.332 of
+30 November with scanning off. Control runs are noted per task.
 
-| Task | Without Doktimoi | With Doktimoi 0.15.7 | Tokens | Cost | Accuracy |
+| Task | Without Doktimoi | With Doktimoi | Tokens | Cost | Accuracy |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Receipt question, everyday setup](#everyday-configuration) | 502,855 | 233,334 | −53.6% | −34.2% | 3/3 exact with, 2/3 without |
-| [Receipt question, batched file tools](claude/receipts-doktimoi-0157-2026-11-30-windows/README.md) | 379,516 | 180,513 | −52.4% | −27.4% | 3/3 exact with, 2/3 without |
-| [Kubernetes production review, batched file tools](claude/batch-doktimoi-0157-2026-11-30-windows/README.md) | 953,057 | 342,817 | −64.0% | −35.9% | 14/18 with, 13/18 without |
-| [Same review with a semantic index](claude/hybrid-0157-2026-11-30-windows/README.md) | 953,057 | 454,440 | −52.3% | −23.2% | 12/18 with, 13/18 without |
-| [Held-out batch-platform review](claude/heldout-0157-2026-11-30-windows/README.md) | 695,069 | 588,337 | −15.4% | −10.9% | ten sections, valid citations in all six |
-| [Meeting question (fi)](claude/meeting-0157-2026-11-30-windows/README.md) | 290,713 | 193,349 | −33.5% | −18.4% | all six cover the three cases |
+| [Receipt question, everyday setup](#everyday-configuration) (0.15.7) | 502,855 | 233,334 | −53.6% | −34.2% | 3/3 exact with, 2/3 without |
+| [Receipt question, batched file tools](claude/receipts-doktimoi-0157-2026-11-30-windows/README.md) (0.15.7) | 379,516 | 180,513 | −52.4% | −27.4% | 3/3 exact with, 2/3 without |
+| [Kubernetes production review, batched file tools](claude/kube-doktimoi-2026-12-08-windows/README.md) (0.16.0) | 953,057 | 361,115 | −62.1% | −21.0% | 13/18 with, 13/18 without |
+| [Same review, forced hybrid search](claude/hybrid-0157-2026-11-30-windows/README.md) (0.15.7) | 953,057 | 454,440 | −52.3% | −23.2% | 12/18 with, 13/18 without |
+| [Same review, semantic index offered (auto)](claude/kube-auto-2026-12-08-windows/README.md) (0.16.0) | 953,057 | 460,514 | −51.7% | −22.8% | 12/18 with, 13/18 without; no run used it |
+| [Held-out batch-platform review](claude/heldout-0157-2026-11-30-windows/README.md) (0.15.7) | 695,069 | 588,337 | −15.4% | −10.9% | ten sections, valid citations in all six |
+| [Meeting question (fi)](claude/meeting-0157-2026-11-30-windows/README.md) (0.15.7) | 290,713 | 193,349 | −33.5% | −18.4% | all six cover the three cases |
 
 ### Production review
 
 The [file-tool controls](claude/batch-2026-11-23-windows/README.md) ran on 23 November
 with Claude Code 2.1.326: ordinary Read/Grep/Glob and the same tools with a one-sentence
-batching instruction, rotated. Doktimoi with that same instruction ran a week later,
-unpaired.
+batching instruction, rotated. Doktimoi with that same instruction ran later, unpaired:
+0.15.7 hybrid a week later, 0.16.0 on 8 December with Claude Code 2.1.337.
 
 | Arm | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds | Screened qualifications |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Ordinary file tools (Read/Grep/Glob) | 1,408,986 | — | — | $0.98 | 131.5 s | 23.3 | 12/18 |
 | Batched file tools | 953,057 | −32.4% | — | $0.89 | 128.7 s | 14.7 | 13/18 |
-| [Batched Doktimoi 0.15.7](claude/batch-doktimoi-0157-2026-11-30-windows/README.md) | 342,817 | −75.7% | −64.0% | $0.57 | 79.5 s | 6.0 | 14/18 |
-| [Same, semantic index](claude/hybrid-0157-2026-11-30-windows/README.md) | 454,440 | −67.7% | −52.3% | $0.69 | 100.7 s | 7.3 | 12/18 |
+| [Batched Doktimoi 0.16.0](claude/kube-doktimoi-2026-12-08-windows/README.md) | 361,115 | −74.4% | −62.1% | $0.71 | 81.8 s | 6.0 | 13/18 |
+| [Same, semantic index offered (auto), 0.16.0](claude/kube-auto-2026-12-08-windows/README.md) | 460,514 | −67.3% | −51.7% | $0.69 | 83.0 s | 7.0 | 12/18 |
+| [Same, forced hybrid search, 0.15.7](claude/hybrid-0157-2026-11-30-windows/README.md) | 454,440 | −67.7% | −52.3% | $0.69 | 100.7 s | 7.3 | 12/18 |
 
 Batching alone saved a third of the tokens but 8.5% of the cost; cost falls less than
 tokens because re-sent context is read from the cache at a low price. "Screened
@@ -43,7 +47,12 @@ and only existing citation ranges, and every answer ran over the requested word 
 The memos were not reviewed claim by claim. Rerunning the unchanged 0.14.8 Doktimoi arm
 on Claude Code 2.1.332 used about 10% more tokens than on 2.1.326, so the week between
 the arms moves this comparison by about that much. On this English keyword task the
-semantic index used more tokens and met fewer conditions than lexical search.
+forced hybrid search used more tokens and met fewer conditions than lexical search. With
+the index only offered, no 0.16.0 run used it: every lexical search had a full match, and
+the skill suggests `--mode auto` only when one does not, so that row is lexical search with
+run-to-run spread (343k–532k tokens). Embedding the corpus on the integrated Radeon 780M
+(Vulkan) took at most 12.9 minutes. The 0.15.7 lexical arm (342,817 tokens, 14/18) is in
+git history at `f80c8cc`.
 
 ### Receipt comparison
 
@@ -93,8 +102,9 @@ misplaced v1 key and a linked page the pinned corpus leaves out).
 The [competitor comparison](claude/competitors-2026-11-16/README.md) (QMD, Meme, QMD
 Search, library-docs, GBrain and doc-search on the production task) is incomplete and
 discontinued; no further comparisons against other tools are planned. Checks on this
-machine for 0.15.7: [188 tests passed, 6 skipped](claude/tests-0157-windows.log) (OCR
-tests off) and the [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
+machine for 0.16.0: [336 tests passed, 7 skipped](claude/tests-0160-windows.log) (OCR
+tests off, semantic package installed) and `validate-retrieval.mjs` 20/20; for 0.15.7 the
+[passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
 ## Claude Code, macOS
 
