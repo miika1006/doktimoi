@@ -75,11 +75,10 @@ rulebench (built for coding tasks).
 
 1. **Pre-registration**: done, [benchmarks/preregistration.md](../benchmarks/preregistration.md)
    (2026-12-08). Its section 8 is filled in before R9.
-2. **Analysis and blind review tools**, Node built-ins only: an analysis script that applies
-   the pre-registration's section 6 (stratified bootstrap intervals with a fixed seed, the
-   pass/fail table, per-question sign tests), and a blinding script that strips arm labels,
-   file names and traces from answer sections, shuffles them for hand review and restores the
-   labels afterwards.
+2. **Analysis and blind review tools**: done. `benchmarks/prereg-blind.mjs` writes the shuffled,
+   unlabelled review sheet, an empty verdicts file and a separate key;
+   `benchmarks/prereg-analyze.mjs` applies section 6 (seed 20261208, 10 000 resamples) and prints
+   the outcome. Both read a plan file `{"corpora": {"<corpus>": ["<run folder>", ...]}}`.
 3. **Competitor configs** for rga, bm25-search, oaustegard bm25 and rgx in the existing CLI
    format, each with the tool's own recommended instructions; QMD `search` pointed at the
    held-out corpora. Configs are templates with `{competitors}` paths for the user's machine.
