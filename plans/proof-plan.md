@@ -82,10 +82,11 @@ rulebench (built for coding tasks).
 3. **Competitor configs**: done, [benchmarks/competitors/](../benchmarks/competitors/README.md):
    pins for rga, rgx, QMD, bm25-search and bm25s, a generator that fills in machine paths and
    validates with the runner, and README-based skills for rga and rgx, which ship none.
-4. **Harder questions on existing corpora**, written before looking at Doktimoi's output: tagged
-   paraphrases with no shared keywords, more English-about-Finnish questions in mixed-notes and
-   fi-law, "file name gives the answer away" questions in open-records. New corpora only where
-   licenses allow: one scanned-PDF set with real OCR noise and one long PDF.
+4. **Harder questions on existing corpora**: written by the separate session of Phase C, not
+   here, so their author has never seen Doktimoi: paraphrases with no shared content word,
+   English-about-Finnish, negatives, multi-source and "file name gives it away" questions for
+   mixed-notes, fi-law and open-records ([brief](question-writer-brief.md)). New corpora (noisy
+   scans, a long PDF) only where licenses allow.
 5. **`claude plugin eval` suite** in `evals/`: 10-20 held-out questions, regex graders built from
    `answer` and `expected`, a `tool_used` grader for the skill; fixtures from the pinned corpora.
 6. **Prompt-injection test**: a small corpus whose documents carry hidden instructions (run a
@@ -96,7 +97,7 @@ rulebench (built for coding tasks).
 8. **Fix measured weaknesses** on the dev corpora only, each checked with
    `validate-retrieval.mjs` and the offline metric: the extra `find` before `files` on easy record
    questions; the 3-4 queries per call limit behind the plugin held-out regression.
-9. **Codex out of the README**: move the 0.14.x Codex results out of the result tables into a
+9. **Codex out of the README**: done. Moved the 0.14.x Codex results out of the result tables into a
    note that they are old and not maintained; the recorded runs stay in `benchmarks/codex/`.
 10. **Maturity**: `CHANGELOG.md` from the commit history and a GitHub release per version.
 
@@ -118,11 +119,11 @@ Before publishing R9, ask each competitor's maintainers to review their config.
 
 ## Phase C: independent evidence
 
-- **Independent question set**: a separate Claude session writes about 20 questions with answer
-  keys for one corpus. It gets only that corpus's `docs/` and the question format, never the
-  repository, the skill, earlier questions or any results. Its prompt and output are committed
-  unchanged, and R9 runs on the set without edits. Stated limit: the writer is the same model
-  family as the agent under test, so this is weaker than a human writer.
+- **Independent question sets**: a separate Claude session that sees only one corpus's `docs/`
+  writes 20 questions with answer keys for each of mixed-notes, fi-law and open-records, from
+  [question-writer-brief.md](question-writer-brief.md). Its prompt and output are committed
+  unchanged, and R9 runs on them without edits. Stated limit: the writer is the same model family
+  as the agent under test, so this is weaker than a human writer.
 - Publish all traces, failed runs included; replication with `--corpus` and with the
   `claude plugin eval` suite.
 

@@ -141,7 +141,7 @@ for every query, and the skill turns to semantic search only when it does not. O
 Finnish/English corpus agents ignored the suggestion to use it; made automatic, it ran
 six to eight times per run but answered no more questions correctly than keyword search
 ([semantic fallback](benchmarks/README.md#semantic-fallback)). Not yet
-measured on 0.16.0: the other tasks on Windows, Codex, and forced semantic search. Costs, checks, raw traces,
+measured on 0.16.0: the other tasks on Windows and forced semantic search; Codex is no longer measured. Costs, checks, raw traces,
 the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
 
 ## Example uses

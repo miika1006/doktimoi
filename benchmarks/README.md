@@ -3,8 +3,8 @@
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
 retrieval mode is kept; older runs are in git history. Claude Code results are Doktimoi
-0.16.0 on macOS and partly on Windows (marked per row), otherwise 0.15.7; the Codex results
-are from older versions.
+0.16.0 on macOS and partly on Windows (marked per row), otherwise 0.15.7; Codex is no longer
+measured (see [Codex](#codex-macos)).
 
 ## Claude Code, Windows
 
@@ -187,21 +187,14 @@ absent pages on either task; the shortened SKILL.md no longer teaches it.
 
 ## Codex, macOS
 
-**Older versions.** Codex runs on the Mac and has not been rerun on 0.15.7; these results
-are from Doktimoi 0.14.4–0.14.7, before v1 requests, `files` and the record field labels.
-
-The [22 November M1 study](codex/mac-2026-11-22/README.md) ran three fresh Codex sessions per arm and task on `gpt-6.1-sol`. Means below use provider input plus output. The Doktimoi arm used lexical retrieval and the same batching instruction as the batched file control.
-
-| Task | Ordinary files | Batched files | Batched Doktimoi | Doktimoi version | Doktimoi vs batched files |
-| --- | ---: | ---: | ---: | --- | ---: |
-| Kubernetes production review | 353,923 | 274,694 | 238,710 | 0.14.4 | −13.1% |
-| Kubernetes batch platform | 313,040 | 247,890 | 234,650 | 0.14.4 | −5.3% |
-| Finnish archive decision | 126,907 | 111,329 | 139,467 | 0.14.4 | +25.3% |
-| English receipt comparison of Finnish sources | 88,252 | 105,266 | 151,115 | 0.14.7 | +43.6% |
-
-The hybrid runs used 0.14.4 for both Kubernetes tasks, 0.14.6 for the Finnish archive decision and 0.14.7 for the receipt comparison. [Version evidence](codex/mac-2026-11-22/README.md#doktimoi-versions)
-
-All nine lexical/control answers to the Finnish shipment question matched the reference values and sources. In the English receipt comparison ordinary file tools got 1/3 exactly right, batched files and Doktimoi each got 3/3. The two Kubernetes reviews are open-ended. The [answer review](codex/mac-2026-11-22/quality.md) records omitted prerequisites and imprecise citations. The study includes hybrid measurements, agent times, actual model rounds, setup costs and competitor traces. The [native QMD comparison](codex/skill-comparison-2026-11-15/README.md) used an earlier workflow.
+**Not maintained.** Codex is no longer measured (decision of 2026-12-08, see the
+[proof plan](../plans/proof-plan.md)). Its last runs, on Doktimoi 0.14.4–0.14.7 in November 2026,
+predate v1 requests, `files`, the record field labels and the own SQLite index, so they do not
+describe the current version. Against batched file tools, batched Doktimoi used 13.1% and 5.3%
+fewer tokens on the two Kubernetes reviews and 25.3% and 43.6% more on the Finnish archive
+decision and the English receipt comparison. The runs, answer review and version evidence stay in
+[codex/mac-2026-11-22](codex/mac-2026-11-22/README.md) and
+[codex/skill-comparison-2026-11-15](codex/skill-comparison-2026-11-15/README.md).
 
 OCR converter measurements are in [ocr/2026-11-15](ocr/2026-11-15/).
 
@@ -276,7 +269,7 @@ must be new; `--resume` continues only when every recorded hash matches. After a
 same environment, delete the older run and update these documents.
 
 The pending agent runs for the development branch (plugin arm before and after, same-day
-reruns, SKILL.md ablation, Codex, auto mode) are listed in order, with their checks, in the
+reruns, SKILL.md ablation, auto mode) are listed in order, with their checks, in the
 [run guide](../plans/run-guide.md).
 
 ## Limits
