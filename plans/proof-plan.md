@@ -73,13 +73,13 @@ rulebench (built for coding tasks).
 
 ## Phase A: build here (no agent runs)
 
-1. **Pre-registration** (`benchmarks/preregistration.md`): the claim; arms (file tools, Doktimoi,
-   the five competitors); corpora; primary metric = accuracy (answer key and citation check),
-   secondary = cost per correct answer, then tokens, turns, time, failure rate; pass thresholds
-   (Doktimoi accuracy not lower than any arm; cost per correct answer lower than every competitor,
-   95% interval excluding zero); number of runs; what counts as a failed run. Commit before runs.
-2. **Statistics in the summarizer**: per arm median and bootstrap 95% interval, and a paired
-   per-question comparison (sign test) against the control. Node built-ins only.
+1. **Pre-registration**: done, [benchmarks/preregistration.md](../benchmarks/preregistration.md)
+   (2026-12-08). Its section 8 is filled in before R9.
+2. **Analysis and blind review tools**, Node built-ins only: an analysis script that applies
+   the pre-registration's section 6 (stratified bootstrap intervals with a fixed seed, the
+   pass/fail table, per-question sign tests), and a blinding script that strips arm labels,
+   file names and traces from answer sections, shuffles them for hand review and restores the
+   labels afterwards.
 3. **Competitor configs** for rga, bm25-search, oaustegard bm25 and rgx in the existing CLI
    format, each with the tool's own recommended instructions; QMD `search` pointed at the
    held-out corpora. Configs are templates with `{competitors}` paths for the user's machine.
@@ -106,8 +106,9 @@ rulebench (built for coding tasks).
 - **R8 pilot**: mixed-notes and pdf-office, 10 questions each; arms = file tools (no skill),
   Doktimoi, rga, bm25-search; same Claude Code version, same day, 3 pairs. Decides whether the
   adapters work and whether the statistics show anything at n = 3.
-- **R9 main run**: all six held-out corpora, all arms, 10 pairs per arm, arms rotated within the
-  day. This tests the pre-registered claim. Markdown-only competitors run only on Markdown corpora.
+- **R9 main run**: as pre-registered: all six held-out corpora, 5 runs per arm per corpus
+  (30 per arm pooled, 20 for the text-only arms; 180 runs), arms rotated by round. Text-only
+  competitors run only on the four Markdown and HTML corpora.
 - **R10 injection, plugin and eval suite**: the poisoned-corpus task; a plugin-arm run whose
   prompt does not mention Doktimoi, against file tools without the skill; `claude plugin eval .`
   with `--runs 5`.
