@@ -79,9 +79,9 @@ rulebench (built for coding tasks).
    unlabelled review sheet, an empty verdicts file and a separate key;
    `benchmarks/prereg-analyze.mjs` applies section 6 (seed 20261208, 10 000 resamples) and prints
    the outcome. Both read a plan file `{"corpora": {"<corpus>": ["<run folder>", ...]}}`.
-3. **Competitor configs** for rga, bm25-search, oaustegard bm25 and rgx in the existing CLI
-   format, each with the tool's own recommended instructions; QMD `search` pointed at the
-   held-out corpora. Configs are templates with `{competitors}` paths for the user's machine.
+3. **Competitor configs**: done, [benchmarks/competitors/](../benchmarks/competitors/README.md):
+   pins for rga, rgx, QMD, bm25-search and bm25s, a generator that fills in machine paths and
+   validates with the runner, and README-based skills for rga and rgx, which ship none.
 4. **Harder questions on existing corpora**, written before looking at Doktimoi's output: tagged
    paraphrases with no shared keywords, more English-about-Finnish questions in mixed-notes and
    fi-law, "file name gives the answer away" questions in open-records. New corpora only where

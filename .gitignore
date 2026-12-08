@@ -3,3 +3,7 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Machine-specific competitor configs (benchmarks/competitors/make-configs.mjs)
+benchmarks/competitors/configs/
+benchmarks/competitors/machine.json

@@ -1,0 +1,43 @@
+# Competitors for the pre-registered comparison
+
+Adapters for the keyword-search arms of [the pre-registration](../preregistration.md), section 2.
+No arm downloads a model, starts an MCP server or uses hybrid search.
+
+| Arm | Tool | Pinned commit | Skill the agent reads |
+| --- | --- | --- | --- |
+| rga | [ripgrep-all](https://github.com/phiresky/ripgrep-all) | `fce1a28` | [skills/rga/SKILL.md](skills/rga/SKILL.md) |
+| rgx | [rgx](https://github.com/danalec/rgx) | `1dfbc6f` | [skills/rgx/SKILL.md](skills/rgx/SKILL.md) |
+| qmd | [QMD](https://github.com/tobi/qmd), `qmd search` only | `335195b` | the project's `skills/qmd/SKILL.md` |
+| bm25-search | [bm25-search](https://github.com/ozekimasaki/bm25-search) | `f810eab` | the project's `skills/bm25-search/SKILL.md` |
+| bm25s | [oaustegard/claude-skills `bm25`](https://github.com/oaustegard/claude-skills) | `0247d62` | the project's `bm25/SKILL.md` |
+
+rga and rgx ship no agent skill. Their skills here only restate usage from each project's README
+and manual, at the same length and with the same citation rule, so that they get instructions
+comparable to the tools that have one. [file-search-skill](https://github.com/netresearch/file-search-skill)
+wraps rga but also directs the agent to rg, fd and ast-grep, which the arm's isolation rules forbid.
+
+## Setup on the benchmark machine
+
+1. Clone each repository into one folder and check out its pinned commit
+   (`git -C <clone> checkout <commit>`). The runner refuses any other commit or local changes.
+2. Build rga and rgx from those checkouts (`cargo build --release`), so the binary matches the
+   pin. rga also needs pandoc and poppler (`pdftotext`) on PATH. Build QMD from its checkout as its
+   README says. Install `bm25s` for Python (`pip install bm25s`); bm25-search needs only Python
+   3.10+ with SQLite FTS5.
+3. Copy `machine.example.json` to `machine.json`, fill in this machine's absolute paths, then:
+
+   ```sh
+   node benchmarks/competitors/make-configs.mjs --check
+   node benchmarks/competitors/make-configs.mjs
+   ```
+
+   `configs/` and `machine.json` are machine-specific and not committed; each run records its
+   config and the config's SHA-256 in `summary.json`.
+4. Run an arm with `--arm competitor --competitor benchmarks/competitors/configs/<name>.json`.
+
+## Check in the pilot (R8)
+
+- QMD: no model file appears under the run's `qmd-cache` after `qmd search`.
+- bm25-search: the `status` setup log lists every corpus file it should index (Markdown, HTML).
+- rga and rgx: on pdf-office the answers cite PDF pages, and `.xlsx` handling is what the tool
+  does by itself (missing a format counts against the tool, section 2).
