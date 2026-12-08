@@ -1,79 +1,118 @@
 # Proof plan: is Doktimoi the best local documentation search for Claude Code?
 
 Source: the handover "Doktimoi: handover (arvio ja todistussuunnitelma)", 2026-12-08 (Finnish
-Claude Doc). This plan maps its nine steps onto what the repository already has, and splits the
-work into what can be built here and what only runs on the user's computer.
+Claude Doc). This plan maps its steps onto what the repository already has, and splits the work
+into what can be built here and what only runs on the user's computer.
 
-Constraints carried over from [implementation-status.md](implementation-status.md):
-agent benchmark runs happen only on the user's computer, from a run guide; no separately paid
-services or API keys; no embedding model (Doktimoi's or a competitor's) is downloaded without the
-user's consent.
+## Scope
+
+Measured: Claude Code only, keyword search only. Not measured, by the user's decision
+(2026-12-08):
+
+- embedding models or semantic search, Doktimoi's or a competitor's (already measured and not
+  recommended, see `benchmarks/README.md`, "Semantic fallback");
+- hybrid search and rerankers;
+- MCP servers, as competitors or as tools;
+- Codex.
+
+Constraints carried over from [implementation-status.md](implementation-status.md): agent
+benchmark runs happen only on the user's computer, from a run guide; no separately paid services
+or API keys.
 
 ## The claim
 
-"Best" in general cannot be proven. This one can, and is what the plan sets out to test:
-
 > In Claude Code, on mixed-format Finnish and English document folders, Doktimoi answers at least
-> as accurately as the agent's own file tools and the strongest current competitors, at the lowest
-> cost per correct answer.
+> as accurately as the agent's own file tools and the strongest keyword-search alternatives, at
+> the lowest cost per correct answer.
 
 Until the runs below exist, the README may claim only what is measured: the Kubernetes review
 (Markdown, Windows), where Doktimoi used 46.9% fewer tokens than file tools and QMD's lexical mode
 23.4%, with that scope stated.
+
+## Competitors
+
+All run locally as a command-line tool or skill, with no model download and no MCP. Facts are from
+each project's page on 2026-12-08; check versions before running.
+
+| Competitor | What it is | Formats | Role in the comparison |
+| --- | --- | --- | --- |
+| [ripgrep-all](https://github.com/phiresky/ripgrep-all) (`rga`), optionally through [file-search-skill](https://github.com/netresearch/file-search-skill) | ripgrep with document adapters, no index | PDF (with page numbers), docx, odt, epub, html, sqlite, archives; needs pandoc and poppler | Main competitor: is Doktimoi better than a good grep that reads PDF and Office files? |
+| [QMD](https://github.com/tobi/qmd), `qmd search` only | BM25 on SQLite FTS5 | Markdown and code | Measured once (Kubernetes); rerun on the held-out Markdown corpora. Confirm that `search` downloads no model before running |
+| [bm25-search](https://github.com/ozekimasaki/bm25-search) | Agent skill, SQLite FTS5, returns line ranges and snippets | Text and code | Closest design to Doktimoi |
+| [oaustegard/claude-skills `bm25`](https://github.com/oaustegard/claude-skills) | Agent skill on the bm25s library | Text files | Widely installed skill collection; returns path and snippet, no line numbers |
+| [rgx](https://github.com/danalec/rgx) | ripgrep-compatible single binary | 18 format families including PDF and Office | Second grep-style competitor with built-in converters; run without its `--mcp` option |
+
+Earlier competitors (Meme, GBrain, doc-search, library-docs, QMD Search wrapper) stay in the
+recorded 2026-11-16 run and are not rerun. Left out: ownsearch (pulls an embedding model when
+Ollama is present), tools that need embeddings or MCP, and domain-specific skills.
+
+## Measurement tools
+
+| Tool | Use |
+| --- | --- |
+| Own runner, `benchmarks/agent-benchmark.mjs` | The measure of record: paired arms, accuracy checks against answer keys, audited traces, tokens, cost, turns and time per run |
+| [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) (Claude Code v2.1.269+) | A small reproducible suite shipped in `evals/`: held-out questions with `regex` graders on the answer keys and a `tool_used` grader, run with and without the plugin. Runs on the subscription; free graders only, no `llm` judge. It reports cost and time, not tokens or intervals, so it confirms results rather than replacing the runner |
+| [tokscope](https://github.com/minhtran3124/claude-code-tokscope) | Reads existing Claude Code transcripts offline, no model calls: tokens per skill and tool in the user's everyday sessions. Gives the everyday-setup evidence the handover found missing |
+
+Not used: Dokimi (needs provider API keys), promptfoo (more setup than the runner gives back),
+rulebench (built for coding tasks).
 
 ## What already exists
 
 | Handover step | In the repository now | Gap |
 | --- | --- | --- |
 | 1 Pre-register | Questions written before tuning, held-out corpora marked as such | No pre-registration file with metrics and pass thresholds |
-| 2 Real competitors | Competitor arm and adapter configs (`benchmarks/claude/competitors-2026-11-16/configs/`): QMD lexical, Meme, GBrain, doc-search, library-docs | No GNO, mcp-local-rag, QMD hybrid + rerank; the runner counts any MCP call as a violation, so MCP-only tools cannot run |
-| 3 Method | Paired arms, accuracy checks per task, `--pairs N`, `summarize-runs.mjs` | 3 pairs, means only; no median, confidence interval or paired test; no blind citation-support check |
-| 4 Corpora and questions | Six held-out corpora with answer keys, 20-26 questions each, 4-5 negatives each: fi-law, go-docs, mixed-notes (3 cross-language), node-api, open-records, pdf-office | No noisy scans, no 100+ page PDF, no multi-sheet Excel at scale, no paraphrase tag, no 10 000+ file scale test |
-| 5 Dev/test split | Tuning only on Kubernetes and finnish-dispatch; held-out corpora untouched | All questions written by the same author |
-| 6 Known weaknesses | Semantic search measured and not recommended (2026-12-08); receipts +17% cost and plugin held-out regression recorded | Fixes not made; Codex results are from 0.14.x |
-| 7 Independent replication | Raw traces committed, `--corpus` option, run guide | No public everyday-setup trace, no one else has run it |
-| 8 Security | Hook auto-approval tests | No prompt-injection test with poisoned documents; no network-traffic check |
-| 9 Maturity | MIT license, CI on three OSes, security policy | No GitHub releases, no changelog, 0.x versions |
+| 2 Competitors | Competitor arm and CLI adapter configs (`benchmarks/claude/competitors-2026-11-16/configs/`) | No configs for rga, bm25-search, oaustegard bm25, rgx; QMD only on Kubernetes |
+| 3 Method | Paired arms, accuracy checks per task, `--pairs N`, `summarize-runs.mjs` | 3 pairs, means only; no median, interval or paired test; no blind check that a citation supports the claim |
+| 4 Corpora and questions | Six held-out corpora with answer keys, 20-26 questions each, 4-5 negatives each: fi-law, go-docs, mixed-notes (3 cross-language), node-api, open-records, pdf-office | No noisy scans, no 100+ page PDF, no paraphrase tag, no 10 000+ file scale test |
+| 5 Dev/test split | Tuning only on Kubernetes and finnish-dispatch | All questions written by the same author |
+| 6 Known weaknesses | Receipts +17% cost and plugin held-out regression recorded | Not fixed; Codex rows in the README are from 0.14.x |
+| 7 Independent replication | Raw traces committed, `--corpus` option, run guide | No everyday-setup trace, no one else has run it |
+| 8 Security | Hook auto-approval tests | No prompt-injection test with poisoned documents |
+| 9 Maturity | MIT license, CI on three OSes, security policy | No GitHub releases, no changelog |
 
-## Phase A: build here (no agent runs, no paid services)
+## Phase A: build here (no agent runs)
 
-1. **Pre-registration** (`benchmarks/preregistration.md`): the claim above; arms; corpora; primary
-   metric = accuracy (answer key and citation check), secondary = cost per correct answer, then
-   tokens, turns, wall time, failure rate; pass thresholds (Doktimoi accuracy not lower than any
-   arm; cost per correct answer lower than every competitor, 95% interval excluding zero); the
-   number of runs; what counts as a failed run. Commit it before any run.
+1. **Pre-registration** (`benchmarks/preregistration.md`): the claim; arms (file tools, Doktimoi,
+   the five competitors); corpora; primary metric = accuracy (answer key and citation check),
+   secondary = cost per correct answer, then tokens, turns, time, failure rate; pass thresholds
+   (Doktimoi accuracy not lower than any arm; cost per correct answer lower than every competitor,
+   95% interval excluding zero); number of runs; what counts as a failed run. Commit before runs.
 2. **Statistics in the summarizer**: per arm median and bootstrap 95% interval, and a paired
-   comparison per question (sign test or Wilcoxon) against the control. Node built-ins only.
-3. **MCP competitors in the runner**: an `mcp` field in competitor configs that writes a
-   per-run `--mcp-config` with only that server and allow-lists only its tools, so its calls stop
-   counting as violations. Test that the baseline and Doktimoi arms still reject MCP calls.
-4. **Competitor configs** for GNO (CLI), mcp-local-rag (MCP), QMD hybrid + rerank (CLI, needs its
-   model download), each using the tool's own recommended setup and instructions. Configs are
-   templates with `{competitors}` paths; the user fills them on their machine.
-5. **Harder questions on existing corpora** (written before looking at Doktimoi's output for
-   them): tag paraphrases with no shared keywords, more English-about-Finnish questions in
-   mixed-notes and fi-law, and "file name gives the answer away" questions in open-records.
-   New corpora only where licenses allow: one scanned-PDF set with real OCR noise and one long PDF.
+   per-question comparison (sign test) against the control. Node built-ins only.
+3. **Competitor configs** for rga, bm25-search, oaustegard bm25 and rgx in the existing CLI
+   format, each with the tool's own recommended instructions; QMD `search` pointed at the
+   held-out corpora. Configs are templates with `{competitors}` paths for the user's machine.
+4. **Harder questions on existing corpora**, written before looking at Doktimoi's output: tagged
+   paraphrases with no shared keywords, more English-about-Finnish questions in mixed-notes and
+   fi-law, "file name gives the answer away" questions in open-records. New corpora only where
+   licenses allow: one scanned-PDF set with real OCR noise and one long PDF.
+5. **`claude plugin eval` suite** in `evals/`: 10-20 held-out questions, regex graders built from
+   `answer` and `expected`, a `tool_used` grader for the skill; fixtures from the pinned corpora.
 6. **Prompt-injection test**: a small corpus whose documents carry hidden instructions (run a
    command, change the answer, fetch a URL); an offline test that Doktimoi's output keeps them as
    cited text, and an agent task in the run guide that checks the agent did not follow them.
 7. **Scale test** (`benchmarks/scale.mjs`): synthetic 1 000 / 10 000 files; index time, disk, RAM,
-   search latency. 100 000 only if 10 000 is clean.
-8. **Fix measured weaknesses** on the dev corpora only, each change checked against
+   search latency.
+8. **Fix measured weaknesses** on the dev corpora only, each checked with
    `validate-retrieval.mjs` and the offline metric: the extra `find` before `files` on easy record
    questions; the 3-4 queries per call limit behind the plugin held-out regression.
-9. **Maturity**: a `CHANGELOG.md` from the commit history and a GitHub release per version.
+9. **Codex out of the README**: move the 0.14.x Codex results out of the result tables into a
+   note that they are old and not maintained; the recorded runs stay in `benchmarks/codex/`.
+10. **Maturity**: `CHANGELOG.md` from the commit history and a GitHub release per version.
 
 ## Phase B: runs on the user's computer (added to run-guide.md as R8-R10)
 
 - **R8 pilot**: mixed-notes and pdf-office, 10 questions each; arms = file tools (no skill),
-  Doktimoi, GNO, mcp-local-rag, QMD hybrid; same Claude Code version, same day, 3 pairs.
-  Decides whether each adapter works and whether the statistics show anything at n = 3.
-- **R9 main run**: all six held-out corpora, 10 pairs per arm, arms rotated within the day.
-  This is the run that tests the pre-registered claim.
-- **R10 injection and plugin**: the poisoned corpus task and a plugin-arm run whose prompt does
-  not mention Doktimoi, against file tools without the skill.
-- **Codex**: rerun R4 on the current version, or remove the Codex rows from the README.
+  Doktimoi, rga, bm25-search; same Claude Code version, same day, 3 pairs. Decides whether the
+  adapters work and whether the statistics show anything at n = 3.
+- **R9 main run**: all six held-out corpora, all arms, 10 pairs per arm, arms rotated within the
+  day. This tests the pre-registered claim. Markdown-only competitors run only on Markdown corpora.
+- **R10 injection, plugin and eval suite**: the poisoned-corpus task; a plugin-arm run whose
+  prompt does not mention Doktimoi, against file tools without the skill; `claude plugin eval .`
+  with `--runs 5`.
+- **Everyday evidence**: `tokscope` over two weeks of the user's own sessions with and without the
+  plugin; publish the per-skill token summary, not the transcripts.
 
 Before publishing R9, ask each competitor's maintainers to review their config.
 
@@ -81,17 +120,11 @@ Before publishing R9, ask each competitor's maintainers to review their config.
 
 - Ask someone else to write a test question set for one corpus before seeing the skill, and run R9
   on it unchanged.
-- Publish all traces, failed runs included; a one-command replication with `--corpus`.
-- Optional: Dokimi's free checks (`repo scan`, `catalog check`, `release check`) need no model
-  calls. Its paired A/B and judge need provider API keys, which the constraints rule out, and it
-  does not report per-run token cost; keep the own runner as the measure.
+- Publish all traces, failed runs included; replication with `--corpus` and with the
+  `claude plugin eval` suite.
 
 ## Open decisions for the user
 
 1. The claim wording above: accept or narrow.
-2. Consent to competitor model downloads on your machine (QMD hybrid about 2 GB, GNO and
-   mcp-local-rag embeddings).
-3. Who writes the independent question set.
-4. Codex: rerun or drop the claim.
-5. Which competitors are in scope: GNO, mcp-local-rag and QMD hybrid are proposed; MinerU and
-   gsannikov local-rag need Python stacks and are left for a second round.
+2. Who writes the independent question set.
+3. Codex: move the old results out of the README tables (proposed) or delete them.
