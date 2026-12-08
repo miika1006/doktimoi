@@ -118,13 +118,16 @@ Before publishing R9, ask each competitor's maintainers to review their config.
 
 ## Phase C: independent evidence
 
-- Ask someone else to write a test question set for one corpus before seeing the skill, and run R9
-  on it unchanged.
+- **Independent question set**: a separate Claude session writes about 20 questions with answer
+  keys for one corpus. It gets only that corpus's `docs/` and the question format, never the
+  repository, the skill, earlier questions or any results. Its prompt and output are committed
+  unchanged, and R9 runs on the set without edits. Stated limit: the writer is the same model
+  family as the agent under test, so this is weaker than a human writer.
 - Publish all traces, failed runs included; replication with `--corpus` and with the
   `claude plugin eval` suite.
 
-## Open decisions for the user
+## Decisions (2026-12-08)
 
-1. The claim wording above: accept or narrow.
-2. Who writes the independent question set.
-3. Codex: move the old results out of the README tables (proposed) or delete them.
+1. The claim above is accepted as worded and goes into the pre-registration unchanged.
+2. The independent question set is written by a separate Claude session (Phase C).
+3. Codex: the 0.14.x results move out of the README result tables into a note (Phase A, step 9).
