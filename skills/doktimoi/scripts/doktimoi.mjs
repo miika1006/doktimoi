@@ -10,7 +10,7 @@ import { parseBatch } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { queryTokens } from './terms.mjs';
-import { compactTables, onceWarning, renderRetrieval } from './pack-retrieval.mjs';
+import { compactTables, onceWarning, renderRetrieval, guardMarkup } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, display, plan, runs } from './select.mjs';
@@ -278,7 +278,7 @@ export function render(payload) {
   const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(item.text)}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(guardMarkup(item.text))}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
   if (note) text += `\n[${note}]`;

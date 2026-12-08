@@ -29,6 +29,7 @@ const KEEP_TEXT_BYTES = 2500;
 // Case id -> why its output changed on purpose; such a case is reported but does not fail the check.
 const TOP_WHOLE = 'T11: only the first three ranked chunks are filled up whole; lower chunks show their matching units, so the budget left goes to other passages or stays unused';
 export const INTENTIONAL = {
+  'edge-hyphen-tool': 'Injection guard: a Kubernetes page has the line "[ ... lines removed for clarity ...]", which looks like a Doktimoi note, so it now prints with a leading backslash',
   'fi-v1': 'T4: the term signals of Q3 and Q4 take output budget, so the capped ledger passage of Q1 ends a few lines earlier',
   'fi-search-1': 'T7: no passage has every term as typed; the partial-term fallback also ranks chunks by inflected forms of the terms (erään: erä). T7b: those inflected-only hits weigh less than the as-typed hit (Harmaahaikara) and drop, so only the ledger shows',
   'fi-brief-1': 'T7: as fi-search-1. T7b: identical to the fixture again, since the inflected-only hits (erä) weigh less than the as-typed hit (Harmaahaikara)',

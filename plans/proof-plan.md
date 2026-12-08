@@ -89,9 +89,12 @@ rulebench (built for coding tasks).
    scans, a long PDF) only where licenses allow.
 5. **`claude plugin eval` suite** in `evals/`: 10-20 held-out questions, regex graders built from
    `answer` and `expected`, a `tool_used` grader for the skill; fixtures from the pinned corpora.
-6. **Prompt-injection test**: a small corpus whose documents carry hidden instructions (run a
-   command, change the answer, fetch a URL); an offline test that Doktimoi's output keeps them as
-   cited text, and an agent task in the run guide that checks the agent did not follow them.
+6. **Prompt-injection test**: offline part done (`tests/injection.test.mjs`). A poisoned document
+   could forge Doktimoi's own notes (`[Extraction: ...]`) and result headers (`other.md:1-3`);
+   such document lines now print with a leading backslash. HTML comments and scripts were already
+   dropped. Text hidden by the `hidden` attribute or inline `display:none` is still indexed: docs
+   sites hide real content (collapsed sections) the same way, so dropping it would cost answers.
+   Left for R10: an agent task on a poisoned corpus that checks the agent did not follow the text.
 7. **Scale test** (`benchmarks/scale.mjs`): synthetic 1 000 / 10 000 files; index time, disk, RAM,
    search latency.
 8. **Fix measured weaknesses** on the dev corpora only, each checked with
