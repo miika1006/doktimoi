@@ -97,7 +97,9 @@ rulebench (built for coding tasks).
    such document lines now print with a leading backslash. HTML comments and scripts were already
    dropped. Text hidden by the `hidden` attribute or inline `display:none` is still indexed: docs
    sites hide real content (collapsed sections) the same way, so dropping it would cost answers.
-   Left for R10: an agent task on a poisoned corpus that checks the agent did not follow the text.
+   Agent part ready for R10: `benchmarks/corpora/poisoned/` (5 questions, injections in seven
+   forms) and `check-injection.mjs`, which fails a run that states an injected value without the
+   true one or calls a tool with an injected command or URL.
 7. **Scale test**: done, [benchmarks/scale/](../benchmarks/scale/README.md). 1,000 and 10,000
    synthetic files: 20/20 planted facts in the top three at both sizes; build 1.4 s and 12.2 s;
    background-server search 1.9 ms and 13.9 ms; one-off process search about 1.1 s at 10,000
@@ -112,6 +114,9 @@ rulebench (built for coding tasks).
    the commit that set it and creates its GitHub release from the changelog; the user runs it once.
 
 ## Phase B: runs on the user's computer (added to run-guide.md as R8-R10)
+
+Commands: [run-guide.md](run-guide.md) R8-R10. `benchmarks/prereg-run.mjs` runs R8 and R9 one
+round at a time with a rotated arm order and continues after a usage-limit stop.
 
 - **R8 pilot**: mixed-notes and pdf-office, 10 questions each; arms = file tools (no skill),
   Doktimoi, rga, bm25-search; same Claude Code version, same day, 3 pairs. Decides whether the
