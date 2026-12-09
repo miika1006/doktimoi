@@ -1,0 +1,2156 @@
+TAP version 13
+# Subtest: benchmark counts provider tokens without double-counting cache or reasoning
+ok 1 - benchmark counts provider tokens without double-counting cache or reasoning
+  ---
+  duration_ms: 547.977305
+  type: 'test'
+  ...
+# Subtest: large documentation fixture matches its pinned source checksums
+ok 2 - large documentation fixture matches its pinned source checksums
+  ---
+  duration_ms: 507.228432
+  type: 'test'
+  ...
+# Subtest: benchmark audit requires real Doktimoi calls and flags bypasses and partial read errors
+ok 3 - benchmark audit requires real Doktimoi calls and flags bypasses and partial read errors
+  ---
+  duration_ms: 5.153627
+  type: 'test'
+  ...
+# Subtest: fresh benchmark copies contain exactly the pinned documents and no local index
+ok 4 - fresh benchmark copies contain exactly the pinned documents and no local index
+  ---
+  duration_ms: 2359.695814
+  type: 'test'
+  ...
+# Subtest: Claude events count every model and cache token once and audit file tools like commands
+ok 5 - Claude events count every model and cache token once and audit file tools like commands
+  ---
+  duration_ms: 2.463563
+  type: 'test'
+  ...
+# Subtest: competitor config pins source and requires explicit absolute search commands
+ok 6 - competitor config pins source and requires explicit absolute search commands
+  ---
+  duration_ms: 0.920528
+  type: 'test'
+  ...
+# Subtest: competitor audit requires skill read and successful searches, rejects bypasses and shell expansion
+ok 7 - competitor audit requires skill read and successful searches, rejects bypasses and shell expansion
+  ---
+  duration_ms: 2.219129
+  type: 'test'
+  ...
+# Subtest: competitor targeted source reads record returned paths after successful search
+ok 8 - competitor targeted source reads record returned paths after successful search
+  ---
+  duration_ms: 1.747168
+  type: 'test'
+  ...
+# Subtest: competitor literal parser preserves quoted Windows drive paths
+ok 9 - competitor literal parser preserves quoted Windows drive paths
+  ---
+  duration_ms: 0.763298
+  type: 'test'
+  ...
+# Subtest: competitor section paths allow numbered citation reads and only print-range pipes
+ok 10 - competitor section paths allow numbered citation reads and only print-range pipes
+  ---
+  duration_ms: 2.551078
+  type: 'test'
+  ...
+# Subtest: competitor tool reference reads stay inside its Markdown references directory
+ok 11 - competitor tool reference reads stay inside its Markdown references directory
+  ---
+  duration_ms: 1.119611
+  type: 'test'
+  ...
+# Subtest: competitor reads resolve corpus aliases, flag linked files and reject escaping paths
+ok 12 - competitor reads resolve corpus aliases, flag linked files and reject escaping paths
+  ---
+  duration_ms: 17.744269
+  type: 'test'
+  ...
+# Subtest: competitor path diagnostics normalize Windows drive case and source-relative paths
+ok 13 - competitor path diagnostics normalize Windows drive case and source-relative paths
+  ---
+  duration_ms: 1.150396
+  type: 'test'
+  ...
+# Subtest: hybrid config requires pinned artifacts, native evidence and preflight
+ok 14 - hybrid config requires pinned artifacts, native evidence and preflight
+  ---
+  duration_ms: 8.109153
+  type: 'test'
+  ...
+# Subtest: fidx hybrid proof uses executed native mode and vector evidence, not suggestions
+ok 15 - fidx hybrid proof uses executed native mode and vector evidence, not suggestions
+  ---
+  duration_ms: 1.401298
+  type: 'test'
+  ...
+# Subtest: meme hybrid proof needs completed matching vector contributions from structured input
+ok 16 - meme hybrid proof needs completed matching vector contributions from structured input
+  ---
+  duration_ms: 1.031606
+  type: 'test'
+  ...
+# Subtest: hybrid task audit requires native proof in a successful standalone search
+ok 17 - hybrid task audit requires native proof in a successful standalone search
+  ---
+  duration_ms: 0.642713
+  type: 'test'
+  ...
+# Subtest: benchmark task defaults to the existing task and hashes selected content
+ok 18 - benchmark task defaults to the existing task and hashes selected content
+  ---
+  duration_ms: 7.702512
+  type: 'test'
+  ...
+# Subtest: Claude permission denials are recorded as attempts, not as executed reads
+ok 19 - Claude permission denials are recorded as attempts, not as executed reads
+  ---
+  duration_ms: 5.161824
+  type: 'test'
+  ...
+# Subtest: competitor audit matches Windows commands and skill paths regardless of slashes and case
+ok 20 - competitor audit matches Windows commands and skill paths regardless of slashes and case
+  ---
+  duration_ms: 0.377061
+  type: 'test'
+  ...
+# Subtest: model rounds must reconcile with provider usage including cached input
+ok 21 - model rounds must reconcile with provider usage including cached input
+  ---
+  duration_ms: 0.401855
+  type: 'test'
+  ...
+# Subtest: a selected corpus copy rejects changes to its frozen manifest and its source bytes
+ok 22 - a selected corpus copy rejects changes to its frozen manifest and its source bytes
+  ---
+  duration_ms: 32.047242
+  type: 'test'
+  ...
+# Subtest: trace auditing records v1 outcomes, actual modes and fallback even on exit zero
+ok 23 - trace auditing records v1 outcomes, actual modes and fallback even on exit zero
+  ---
+  duration_ms: 0.454478
+  type: 'test'
+  ...
+# Subtest: plugin arm adds this checkout as a Claude Code plugin and otherwise keeps the Doktimoi arm arguments
+ok 24 - plugin arm adds this checkout as a Claude Code plugin and otherwise keeps the Doktimoi arm arguments
+  ---
+  duration_ms: 4.509072
+  type: 'test'
+  ...
+# Subtest: plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged
+ok 25 - plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged
+  ---
+  duration_ms: 0.915794
+  type: 'test'
+  ...
+# Subtest: plugin arm audit counts Skill loads and hook-approved launcher commands, and rejects other skills and bypasses
+ok 26 - plugin arm audit counts Skill loads and hook-approved launcher commands, and rejects other skills and bypasses
+  ---
+  duration_ms: 2.427599
+  type: 'test'
+  ...
+# Subtest: plugin arms refuse Codex before creating the output folder
+ok 27 - plugin arms refuse Codex before creating the output folder
+  ---
+  duration_ms: 278.32702
+  type: 'test'
+  ...
+# Subtest: every SKILL.md ablation unit removes exactly one block and keeps the rest
+ok 28 - every SKILL.md ablation unit removes exactly one block and keeps the rest
+  ---
+  duration_ms: 3.495549
+  type: 'test'
+  ...
+# Subtest: held-out list manifests verify and copy like the pinned Kubernetes manifest
+ok 29 - held-out list manifests verify and copy like the pinned Kubernetes manifest
+  ---
+  duration_ms: 11.466802
+  type: 'test'
+  ...
+# Subtest: every held-out corpus under benchmarks/corpora verifies against its recorded hashes
+ok 30 - every held-out corpus under benchmarks/corpora verifies against its recorded hashes
+  ---
+  duration_ms: 588.517569
+  type: 'test'
+  ...
+# Subtest: auto retrieval names no mode in the prompt and its audit records what each auto search fell back to
+ok 31 - auto retrieval names no mode in the prompt and its audit records what each auto search fell back to
+  ---
+  duration_ms: 0.91042
+  type: 'test'
+  ...
+# Subtest: a lexical-only index reports no semantic state, so an auto run fails before its agent turn
+ok 32 - a lexical-only index reports no semantic state, so an auto run fails before its agent turn
+  ---
+  duration_ms: 366.251169
+  type: 'test'
+  ...
+# Subtest: auto retrieval and the sub-agent arm refuse unsafe or unsupported setups before creating the output folder
+ok 33 - auto retrieval and the sub-agent arm refuse unsafe or unsupported setups before creating the output folder
+  ---
+  duration_ms: 519.730851
+  type: 'test'
+  ...
+# Subtest: sub-agent arm defines one retriever on the cheaper model and otherwise keeps the Doktimoi arm arguments
+ok 34 - sub-agent arm defines one retriever on the cheaper model and otherwise keeps the Doktimoi arm arguments
+  ---
+  duration_ms: 2.143829
+  type: 'test'
+  ...
+# Subtest: sub-agent arm audit requires delegation, rejects main-agent retrieval and reports tokens per model
+ok 35 - sub-agent arm audit requires delegation, rejects main-agent retrieval and reports tokens per model
+  ---
+  duration_ms: 1.420147
+  type: 'test'
+  ...
+# Subtest: sub-agent excerpts verify only when their text occurs verbatim in the cited reference
+ok 36 - sub-agent excerpts verify only when their text occurs verbatim in the cited reference
+  ---
+  duration_ms: 0.609645
+  type: 'test'
+  ...
+# Subtest: offline replay skips run folders that opt out, unless a folder is named directly
+ok 37 - offline replay skips run folders that opt out, unless a folder is named directly
+  ---
+  duration_ms: 12.896984
+  type: 'test'
+  ...
+# Subtest: answer checker accepts prose citations and still rejects missing sources and invalid ranges
+ok 38 - answer checker accepts prose citations and still rejects missing sources and invalid ranges
+  ---
+  duration_ms: 1277.11812
+  type: 'test'
+  ...
+# Subtest: every Claude Code slash command is user-only and names a real CLI command
+ok 39 - every Claude Code slash command is user-only and names a real CLI command
+  ---
+  duration_ms: 28.460258
+  type: 'test'
+  ...
+# Subtest: competitor configs pass the runner validator and stay keyword-only
+ok 40 - competitor configs pass the runner validator and stay keyword-only
+  ---
+  duration_ms: 2.376631
+  type: 'test'
+  ...
+# Subtest: a correct answer is supported on every positive and states absence on every negative
+ok 41 - a correct answer is supported on every positive and states absence on every negative
+  ---
+  duration_ms: 11.356787
+  type: 'test'
+  ...
+# Subtest: a missing citation, a wrong value and an invented negative answer are flagged
+ok 42 - a missing citation, a wrong value and an invented negative answer are flagged
+  ---
+  duration_ms: 9.934818
+  type: 'test'
+  ...
+# Subtest: an answer that says the documents do not contain a documented point is a false absence
+ok 43 - an answer that says the documents do not contain a documented point is a false absence
+  ---
+  duration_ms: 0.848066
+  type: 'test'
+  ...
+# Subtest: citations must name corpus sources with ranges inside Markdown files
+ok 44 - citations must name corpus sources with ranges inside Markdown files
+  ---
+  duration_ms: 0.729064
+  type: 'test'
+  ...
+# Subtest: numbers agree across separators, decimal commas and number words; sections split by question id
+ok 45 - numbers agree across separators, decimal commas and number words; sections split by question id
+  ---
+  duration_ms: 0.815784
+  type: 'test'
+  ...
+# Subtest: every held-out corpus loads with its manifest and its committed task matches questions.json
+ok 46 - every held-out corpus loads with its manifest and its committed task matches questions.json
+  ---
+  duration_ms: 574.995719
+  type: 'test'
+  ...
+# Subtest: the checker CLI grades run folders per arm
+ok 47 - the checker CLI grades run folders per arm
+  ---
+  duration_ms: 350.599895
+  type: 'test'
+  ...
+# Subtest: the eval generator writes one case per selected question with free graders only
+ok 48 - the eval generator writes one case per selected question with free graders only
+  ---
+  duration_ms: 365.870335
+  type: 'test'
+  ...
+# Subtest: a key-value grader does not match the value inside a longer number
+ok 49 - a key-value grader does not match the value inside a longer number
+  ---
+  duration_ms: 6.841864
+  type: 'test'
+  ...
+# Subtest: Word superscripts and subscripts retain numerical and chemical meaning
+ok 50 - Word superscripts and subscripts retain numerical and chemical meaning
+  ---
+  duration_ms: 373.646136
+  type: 'test'
+  ...
+# Subtest: PDF OCR deduplication preserves decimal amounts, signs and partial-line qualifications
+ok 51 - PDF OCR deduplication preserves decimal amounts, signs and partial-line qualifications
+  ---
+  duration_ms: 3.079005
+  type: 'test'
+  ...
+# Subtest: OCR reads rotated UI labels and refreshes results from before automatic layout detection
+ok 52 - OCR reads rotated UI labels and refreshes results from before automatic layout detection # SKIP Set DOKTIMOI_TEST_OCR=1 with OCR models
+  ---
+  duration_ms: 0.339042
+  type: 'test'
+  ...
+# Subtest: Word image evidence has its own citation and does not replace native text
+ok 53 - Word image evidence has its own citation and does not replace native text
+  ---
+  duration_ms: 95.320229
+  type: 'test'
+  ...
+# Subtest: scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages
+ok 54 - scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages
+  ---
+  duration_ms: 1639.686562
+  type: 'test'
+  ...
+# Subtest: legacy spreadsheet evidence retains cell addresses and amounts
+ok 55 - legacy spreadsheet evidence retains cell addresses and amounts
+  ---
+  duration_ms: 85.488965
+  type: 'test'
+  ...
+# Subtest: Word OCR errors abort conversion instead of caching missing image evidence
+ok 56 - Word OCR errors abort conversion instead of caching missing image evidence
+  ---
+  duration_ms: 43.29413
+  type: 'test'
+  ...
+# Subtest: Windows LibreOffice detection preserves spaces and rejects drive-relative source paths
+ok 57 - Windows LibreOffice detection preserves spaces and rejects drive-relative source paths
+  ---
+  duration_ms: 3.243289
+  type: 'test'
+  ...
+# Subtest: real PDF, Word, legacy DOC and image OCR yields searchable cited evidence
+ok 58 - real PDF, Word, legacy DOC and image OCR yields searchable cited evidence # SKIP Set DOKTIMOI_TEST_OCR=1 with LibreOffice and OCR model access
+  ---
+  duration_ms: 0.497304
+  type: 'test'
+  ...
+# Subtest: OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms
+ok 59 - OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms
+  ---
+  duration_ms: 3.938285
+  type: 'test'
+  ...
+# Subtest: spreadsheet records bind display strings, uncached formulas, sparse cells and repeated headers to their coordinates
+ok 60 - spreadsheet records bind display strings, uncached formulas, sparse cells and repeated headers to their coordinates
+  ---
+  duration_ms: 399.16432
+  type: 'test'
+  ...
+# Subtest: searches, batches and reads of a small corpus print what the golden fixture recorded
+ok 61 - searches, batches and reads of a small corpus print what the golden fixture recorded
+  ---
+  duration_ms: 9419.318336
+  type: 'test'
+  ...
+# Subtest: Codex sessions and subagents receive the indexed-folder reminder
+ok 62 - Codex sessions and subagents receive the indexed-folder reminder
+  ---
+  duration_ms: 33.689935
+  type: 'test'
+  ...
+# Subtest: a session started above indexed folders names them, skipping hidden and dependency folders
+ok 63 - a session started above indexed folders names them, skipping hidden and dependency folders
+  ---
+  duration_ms: 8.543698
+  type: 'test'
+  ...
+# Subtest: a session or prompt in a home folder or filesystem root does not scan below it
+ok 64 - a session or prompt in a home folder or filesystem root does not scan below it
+  ---
+  duration_ms: 7.727191
+  type: 'test'
+  ...
+# Subtest: each prompt in or above an indexed folder gets a one-line reminder, slash commands none
+ok 65 - each prompt in or above an indexed folder gets a one-line reminder, slash commands none
+  ---
+  duration_ms: 10.174422
+  type: 'test'
+  ...
+# Subtest: the bare doktimoi command from the plugin bin/ is approved in Bash like the node form
+ok 66 - the bare doktimoi command from the plugin bin/ is approved in Bash like the node form
+  ---
+  duration_ms: 5.635156
+  type: 'test'
+  ...
+# Subtest: Claude Code sessions and reminders show the short doktimoi command, others the full path
+ok 67 - Claude Code sessions and reminders show the short doktimoi command, others the full path
+  ---
+  duration_ms: 4.258007
+  type: 'test'
+  ...
+# Subtest: the bin/ launcher runs the CLI
+ok 68 - the bin/ launcher runs the CLI
+  ---
+  duration_ms: 93.982878
+  type: 'test'
+  ...
+# Subtest: a session in an indexed folder is told when this plugin version lacks its npm dependencies
+ok 69 - a session in an indexed folder is told when this plugin version lacks its npm dependencies
+  ---
+  duration_ms: 4.319818
+  type: 'test'
+  ...
+# Subtest: Codex patch hooks refresh every affected index, including moves and deletions
+ok 70 - Codex patch hooks refresh every affected index, including moves and deletions
+  ---
+  duration_ms: 16.833798
+  type: 'test'
+  ...
+# Subtest: an absolute Node path is approved only for the hook's own interpreter
+ok 71 - an absolute Node path is approved only for the hook's own interpreter
+  ---
+  duration_ms: 26.456645
+  type: 'test'
+  ...
+# Subtest: inline retrieval batches are approved but unknown operations or shell expansion are not
+ok 72 - inline retrieval batches are approved but unknown operations or shell expansion are not
+  ---
+  duration_ms: 5.183416
+  type: 'test'
+  ...
+# Subtest: approves a single lexical search, read or status against an indexed folder
+ok 73 - approves a single lexical search, read or status against an indexed folder
+  ---
+  duration_ms: 5.146813
+  type: 'test'
+  ...
+# Subtest: approves commands on a path inside an indexed folder and the --path and --exclude filters
+ok 74 - approves commands on a path inside an indexed folder and the --path and --exclude filters
+  ---
+  duration_ms: 12.336435
+  type: 'test'
+  ...
+# Subtest: approves several references, several questions and exact listing, and nothing looser
+ok 75 - approves several references, several questions and exact listing, and nothing looser
+  ---
+  duration_ms: 17.385358
+  type: 'test'
+  ...
+# Subtest: approves the usage text without a folder and nothing more on the line
+ok 76 - approves the usage text without a folder and nothing more on the line
+  ---
+  duration_ms: 13.75283
+  type: 'test'
+  ...
+# Subtest: accepts a literal ~ inside an unquoted word but not tilde expansion
+ok 77 - accepts a literal ~ inside an unquoted word but not tilde expansion
+  ---
+  duration_ms: 4.518627
+  type: 'test'
+  ...
+# Subtest: accepts the Git Bash form of Windows paths
+ok 78 - accepts the Git Bash form of Windows paths # SKIP
+  ---
+  duration_ms: 0.233396
+  type: 'test'
+  ...
+# Subtest: rewrites unquoted backslash paths that Git Bash would strip
+ok 79 - rewrites unquoted backslash paths that Git Bash would strip # SKIP
+  ---
+  duration_ms: 0.133331
+  type: 'test'
+  ...
+# Subtest: leaves everything else to the normal permission flow
+ok 80 - leaves everything else to the normal permission flow
+  ---
+  duration_ms: 9.358799
+  type: 'test'
+  ...
+# Subtest: reminds about doktimoi when Grep sweeps an indexed folder, not a single file
+ok 81 - reminds about doktimoi when Grep sweeps an indexed folder, not a single file
+  ---
+  duration_ms: 26.057423
+  type: 'test'
+  ...
+# Subtest: reminds about doktimoi for recursive shell searches and whole reads of big or Office files
+ok 82 - reminds about doktimoi for recursive shell searches and whole reads of big or Office files
+  ---
+  duration_ms: 30.388264
+  type: 'test'
+  ...
+# Subtest: splitCommand keeps quoted words and refuses shell syntax
+ok 83 - splitCommand keeps quoted words and refuses shell syntax
+  ---
+  duration_ms: 0.318161
+  type: 'test'
+  ...
+# Subtest: sync hook targets indexed folders only, outside the index data
+ok 84 - sync hook targets indexed folders only, outside the index data
+  ---
+  duration_ms: 11.320546
+  type: 'test'
+  ...
+# Subtest: sync hook refreshes an edited index so the next search has nothing to update
+ok 85 - sync hook refreshes an edited index so the next search has nothing to update
+  ---
+  duration_ms: 1575.807511
+  type: 'test'
+  ...
+# Subtest: hook process prints the decision as JSON and nothing for other tools
+ok 86 - hook process prints the decision as JSON and nothing for other tools
+  ---
+  duration_ms: 132.909726
+  type: 'test'
+  ...
+# Subtest: both hosts accept bounded v1 actions only as one literal command in an index
+ok 87 - both hosts accept bounded v1 actions only as one literal command in an index
+  ---
+  duration_ms: 10.319666
+  type: 'test'
+  ...
+# Subtest: hook process recognizes an installed plugin reached through a directory alias
+ok 88 - hook process recognizes an installed plugin reached through a directory alias
+  ---
+  duration_ms: 62.828387
+  type: 'test'
+  ...
+# Subtest: incremental index updates equal a full rebuild after edits, additions, deletions and renames
+ok 89 - incremental index updates equal a full rebuild after edits, additions, deletions and renames
+  ---
+  duration_ms: 1601.501303
+  type: 'test'
+  ...
+# Subtest: an interrupted index update leaves the previous index whole and the next sync redoes it
+ok 90 - an interrupted index update leaves the previous index whole and the next sync redoes it
+  ---
+  duration_ms: 321.205522
+  type: 'test'
+  ...
+# Subtest: chunks missing from the index are converted again, so an index drifted from its manifest repairs itself
+ok 91 - chunks missing from the index are converted again, so an index drifted from its manifest repairs itself
+  ---
+  duration_ms: 269.251355
+  type: 'test'
+  ...
+# Subtest: while another process holds the index lock, queries answer at once and leave out changed sources
+ok 92 - while another process holds the index lock, queries answer at once and leave out changed sources
+  ---
+  duration_ms: 4771.358229
+  type: 'test'
+  ...
+# Subtest: without a built index a query waits for the lock instead of answering from nothing
+ok 93 - without a built index a query waits for the lock instead of answering from nothing
+  ---
+  duration_ms: 2522.600986
+  type: 'test'
+  ...
+# Subtest: concurrent queries share one sync, and answer from the index while a long sync runs
+ok 94 - concurrent queries share one sync, and answer from the index while a long sync runs
+  ---
+  duration_ms: 6043.12417
+  type: 'test'
+  ...
+# Subtest: with a watcher, a query during a long sync answers soon, and one after a later change does not reuse that sync
+ok 95 - with a watcher, a query during a long sync answers soon, and one after a later change does not reuse that sync
+  ---
+  duration_ms: 1057.311305
+  type: 'test'
+  ...
+# Subtest: read of a source created after the last sync syncs and returns it, even without its file event
+ok 96 - read of a source created after the last sync syncs and returns it, even without its file event
+  ---
+  duration_ms: 535.883279
+  type: 'test'
+  ...
+# Subtest: old converters rebuild, missing records regenerate and altered records fail verification
+ok 97 - old converters rebuild, missing records regenerate and altered records fail verification
+  ---
+  duration_ms: 76.728237
+  type: 'test'
+  ...
+# Subtest: incomplete source outcomes persist independently of chunk updates and clear after repair
+ok 98 - incomplete source outcomes persist independently of chunk updates and clear after repair
+  ---
+  duration_ms: 95.755741
+  type: 'test'
+  ...
+# Subtest: a later question cannot publish an earlier comparison after a losing file changes or membership changes
+ok 99 - a later question cannot publish an earlier comparison after a losing file changes or membership changes
+  ---
+  duration_ms: 744.30679
+  type: 'test'
+  ...
+# Subtest: a comparison under an outstanding writer returns partial when an old losing revision disappears
+ok 100 - a comparison under an outstanding writer returns partial when an old losing revision disappears
+  ---
+  duration_ms: 1122.328116
+  type: 'test'
+  ...
+# Subtest: guardMarkup escapes only lines that mimic Doktimoi output
+ok 101 - guardMarkup escapes only lines that mimic Doktimoi output
+  ---
+  duration_ms: 1.478328
+  type: 'test'
+  ...
+# Subtest: a poisoned document cannot forge tool notes or result headers in search output
+ok 102 - a poisoned document cannot forge tool notes or result headers in search output
+  ---
+  duration_ms: 2012.527176
+  type: 'test'
+  ...
+# Subtest: detect names the language of short sentences in each supported language
+ok 103 - detect names the language of short sentences in each supported language
+  ---
+  duration_ms: 23.284318
+  type: 'test'
+  ...
+# Subtest: detect is unknown for code, names, numbers and too little text
+ok 104 - detect is unknown for code, names, numbers and too little text
+  ---
+  duration_ms: 0.494826
+  type: 'test'
+  ...
+# Subtest: detect is unknown for a data table whose codes or names happen to be function words
+ok 105 - detect is unknown for a data table whose codes or names happen to be function words
+  ---
+  duration_ms: 0.840641
+  type: 'test'
+  ...
+# Subtest: detect ignores code, links and template shortcodes around the prose
+ok 106 - detect ignores code, links and template shortcodes around the prose
+  ---
+  duration_ms: 0.398057
+  type: 'test'
+  ...
+# Subtest: detect names a language from its script
+ok 107 - detect names a language from its script
+  ---
+  duration_ms: 2.938309
+  type: 'test'
+  ...
+# Subtest: detect is deterministic and reads only the start of a long text
+ok 108 - detect is deterministic and reads only the start of a long text
+  ---
+  duration_ms: 96.993558
+  type: 'test'
+  ...
+# Subtest: languageShares weights languages by text and drops small shares and unknown
+ok 109 - languageShares weights languages by text and drops small shares and unknown
+  ---
+  duration_ms: 0.484166
+  type: 'test'
+  ...
+# Subtest: addLanguage adds the length of detected text only
+ok 110 - addLanguage adds the length of detected text only
+  ---
+  duration_ms: 0.308473
+  type: 'test'
+  ...
+# Subtest: reStructuredText titles use every adornment character, overlines and first-seen levels
+ok 111 - reStructuredText titles use every adornment character, overlines and first-seen levels
+  ---
+  duration_ms: 19.889479
+  type: 'test'
+  ...
+# Subtest: AsciiDoc titles, two-line titles and delimited blocks chunk by the document outline
+ok 112 - AsciiDoc titles, two-line titles and delimited blocks chunk by the document outline
+  ---
+  duration_ms: 2.545633
+  type: 'test'
+  ...
+# Subtest: LaTeX sectioning commands head chunks; verbatim text and includes are kept as source
+ok 113 - LaTeX sectioning commands head chunks; verbatim text and includes are kept as source
+  ---
+  duration_ms: 2.578987
+  type: 'test'
+  ...
+# Subtest: Org headlines, MediaWiki headings and Textile signatures head chunks without losing source lines
+ok 114 - Org headlines, MediaWiki headings and Textile signatures head chunks without losing source lines
+  ---
+  duration_ms: 2.888622
+  type: 'test'
+  ...
+# Subtest: markup sources read back exact lines, report includes and fail alone when unreadable
+ok 115 - markup sources read back exact lines, report includes and fail alone when unreadable
+  ---
+  duration_ms: 1689.343435
+  type: 'test'
+  ...
+# Subtest: Jupyter notebooks chunk cells in order with headings, text outputs and notes for images
+ok 116 - Jupyter notebooks chunk cells in order with headings, text outputs and notes for images
+  ---
+  duration_ms: 113.876414
+  type: 'test'
+  ...
+# Subtest: notebook cells read back by reference and a corrupt notebook fails alone
+ok 117 - notebook cells read back by reference and a corrupt notebook fails alone
+  ---
+  duration_ms: 140.117176
+  type: 'test'
+  ...
+# Subtest: EPUB chapters follow the spine with XHTML headings, table-of-contents titles and reported gaps
+ok 118 - EPUB chapters follow the spine with XHTML headings, table-of-contents titles and reported gaps
+  ---
+  duration_ms: 103.8746
+  type: 'test'
+  ...
+# Subtest: EPUB passages read back by reference, report skipped chapters and a corrupt book fails alone
+ok 119 - EPUB passages read back by reference, report skipped chapters and a corrupt book fails alone
+  ---
+  duration_ms: 147.239364
+  type: 'test'
+  ...
+# Subtest: email headers, decoded text bodies, forwarded messages and listed attachments
+ok 120 - email headers, decoded text bodies, forwarded messages and listed attachments
+  ---
+  duration_ms: 8.641622
+  type: 'test'
+  ...
+# Subtest: email decoding problems and truncated MIME bodies are reported, unreadable messages fail
+ok 121 - email decoding problems and truncated MIME bodies are reported, unreadable messages fail
+  ---
+  duration_ms: 1.896373
+  type: 'test'
+  ...
+# Subtest: mbox messages are cited by number, undo From escapes and report unreadable entries
+ok 122 - mbox messages are cited by number, undo From escapes and report unreadable entries
+  ---
+  duration_ms: 1.147401
+  type: 'test'
+  ...
+# Subtest: email and mbox passages read back by reference and an unreadable message fails alone
+ok 123 - email and mbox passages read back by reference and an unreadable message fails alone
+  ---
+  duration_ms: 381.881425
+  type: 'test'
+  ...
+# Subtest: subtitles keep whole cues with their timings as exact source lines headed by time ranges
+ok 124 - subtitles keep whole cues with their timings as exact source lines headed by time ranges
+  ---
+  duration_ms: 6.889127
+  type: 'test'
+  ...
+# Subtest: subtitle cues without valid timings are reported and files without cues fail alone
+ok 125 - subtitle cues without valid timings are reported and files without cues fail alone
+  ---
+  duration_ms: 126.500697
+  type: 'test'
+  ...
+# Subtest: OpenDocument text keeps numbered headings, lists, tables, footnotes and image evidence
+ok 126 - OpenDocument text keeps numbered headings, lists, tables, footnotes and image evidence
+  ---
+  duration_ms: 42.975235
+  type: 'test'
+  ...
+# Subtest: OpenDocument presentations cite slides, notes and pictures; spreadsheets cite cells
+ok 127 - OpenDocument presentations cite slides, notes and pictures; spreadsheets cite cells
+  ---
+  duration_ms: 65.702837
+  type: 'test'
+  ...
+# Subtest: Office macro-enabled files, templates, slide shows and binary workbooks use their format converters
+ok 128 - Office macro-enabled files, templates, slide shows and binary workbooks use their format converters
+  ---
+  duration_ms: 490.942902
+  type: 'test'
+  ...
+# Subtest: OpenDocument passages read back by reference; unreadable pictures and files fail alone; RTF and PPT wait for LibreOffice
+ok 129 - OpenDocument passages read back by reference; unreadable pictures and files fail alone; RTF and PPT wait for LibreOffice
+  ---
+  duration_ms: 315.614558
+  type: 'test'
+  ...
+# Subtest: RTF and legacy PPT convert through LibreOffice
+ok 130 - RTF and legacy PPT convert through LibreOffice # SKIP Set DOKTIMOI_TEST_OCR=1 with LibreOffice
+  ---
+  duration_ms: 0.234197
+  type: 'test'
+  ...
+# Subtest: whole reads of the new binary document formats get the doktimoi reminder
+ok 131 - whole reads of the new binary document formats get the doktimoi reminder
+  ---
+  duration_ms: 19.421412
+  type: 'test'
+  ...
+# Subtest: scanned TIFF pages render and cite page by page; BMP and GIF images decode for OCR
+ok 132 - scanned TIFF pages render and cite page by page; BMP and GIF images decode for OCR
+  ---
+  duration_ms: 311.228965
+  type: 'test'
+  ...
+# Subtest: DocBook, DITA, JATS and Akoma Ntoso documents chunk by their own sections
+ok 133 - DocBook, DITA, JATS and Akoma Ntoso documents chunk by their own sections
+  ---
+  duration_ms: 15.650041
+  type: 'test'
+  ...
+# Subtest: only XML in a document vocabulary is indexed; passages read back and broken documents fail alone
+ok 134 - only XML in a document vocabulary is indexed; passages read back and broken documents fail alone
+  ---
+  duration_ms: 154.837821
+  type: 'test'
+  ...
+# Subtest: a download that stops sending data fails after the stall time, naming the host
+ok 135 - a download that stops sending data fails after the stall time, naming the host
+  ---
+  duration_ms: 1096.262463
+  type: 'test'
+  ...
+# Subtest: HTTP errors, HTML pages and bad timeout settings are reported plainly
+ok 136 - HTTP errors, HTML pages and bad timeout settings are reported plainly
+  ---
+  duration_ms: 90.462312
+  type: 'test'
+  ...
+# Subtest: unreachable OCR language data leaves images unOCRed with a warning instead of hanging
+ok 137 - unreachable OCR language data leaves images unOCRed with a warning instead of hanging
+  ---
+  duration_ms: 278.520303
+  type: 'test'
+  ...
+# Subtest: a local language folder is read without the network and invalid data is refused
+ok 138 - a local language folder is read without the network and invalid data is refused
+  ---
+  duration_ms: 56.155528
+  type: 'test'
+  ...
+# Subtest: build reports unavailable OCR in status and retries those files, while search keeps working
+ok 139 - build reports unavailable OCR in status and retries those files, while search keeps working
+  ---
+  duration_ms: 1777.248554
+  type: 'test'
+  ...
+# Subtest: the default OCR data URL still matches the bundled tesseract.js
+ok 140 - the default OCR data URL still matches the bundled tesseract.js
+  ---
+  duration_ms: 1.725739
+  type: 'test'
+  ...
+# Subtest: an unreachable model host fails embed quickly; other model URIs pass through
+ok 141 - an unreachable model host fails embed quickly; other model URIs pass through
+  ---
+  duration_ms: 482.699413
+  type: 'test'
+  ...
+# Subtest: draw.io compressed and plain pages preserve graph endpoints and object metadata
+ok 142 - draw.io compressed and plain pages preserve graph endpoints and object metadata
+  ---
+  duration_ms: 201.184936
+  type: 'test'
+  ...
+# Subtest: Mermaid keeps labels on source lines with subgraph titles as headings
+ok 143 - Mermaid keeps labels on source lines with subgraph titles as headings
+  ---
+  duration_ms: 78.388189
+  type: 'test'
+  ...
+# Subtest: SVG indexes visible text once and draw.io exports reuse the diagram converter
+ok 144 - SVG indexes visible text once and draw.io exports reuse the diagram converter
+  ---
+  duration_ms: 30.715692
+  type: 'test'
+  ...
+# Subtest: CSV preserves quoted newlines, leading zeroes, formulas as text and physical line citations
+ok 145 - CSV preserves quoted newlines, leading zeroes, formulas as text and physical line citations
+  ---
+  duration_ms: 14.25944
+  type: 'test'
+  ...
+# Subtest: CSV keeps quotes inside unquoted fields and build errors name the failing file
+ok 146 - CSV keeps quotes inside unquoted fields and build errors name the failing file
+  ---
+  duration_ms: 765.502506
+  type: 'test'
+  ...
+# Subtest: CSV reads and exact hits keep physical source ranges after multiline records
+ok 147 - CSV reads and exact hits keep physical source ranges after multiline records
+  ---
+  duration_ms: 92.923596
+  type: 'test'
+  ...
+# Subtest: JSON/YAML split large structures with parent paths and preserve exact scalar values
+ok 148 - JSON/YAML split large structures with parent paths and preserve exact scalar values
+  ---
+  duration_ms: 23.491997
+  type: 'test'
+  ...
+# Subtest: new text formats are searchable and references survive updates/deletions
+ok 149 - new text formats are searchable and references survive updates/deletions
+  ---
+  duration_ms: 375.88065
+  type: 'test'
+  ...
+# Subtest: HTML preserves static documentation without scripts, styles or resource loading
+ok 150 - HTML preserves static documentation without scripts, styles or resource loading
+  ---
+  duration_ms: 43.902348
+  type: 'test'
+  ...
+# Subtest: HTML and HTM index, refresh, expand citations and remove deleted evidence
+ok 151 - HTML and HTM index, refresh, expand citations and remove deleted evidence
+  ---
+  duration_ms: 132.157027
+  type: 'test'
+  ...
+# Subtest: TSV keeps literal quotes and HTML task lists retain checked states
+ok 152 - TSV keeps literal quotes and HTML task lists retain checked states
+  ---
+  duration_ms: 7.716506
+  type: 'test'
+  ...
+# Subtest: HTML superscripts and subscripts cannot silently change numerical meaning
+ok 153 - HTML superscripts and subscripts cannot silently change numerical meaning
+  ---
+  duration_ms: 5.544933
+  type: 'test'
+  ...
+# Subtest: HTML ordered lists keep explicit values, reverse order and nested numbering
+ok 154 - HTML ordered lists keep explicit values, reverse order and nested numbering
+  ---
+  duration_ms: 8.027469
+  type: 'test'
+  ...
+# Subtest: bare HTML pre blocks preserve code and its governing restriction
+ok 155 - bare HTML pre blocks preserve code and its governing restriction
+  ---
+  duration_ms: 2.87247
+  type: 'test'
+  ...
+# Subtest: plain documentation and TSV refresh additions, changes, deletions and cached chunks
+ok 156 - plain documentation and TSV refresh additions, changes, deletions and cached chunks
+  ---
+  duration_ms: 559.937873
+  type: 'test'
+  ...
+# Subtest: PowerPoint follows presentation order, preserves table rows/notes and OCRs embedded images
+ok 157 - PowerPoint follows presentation order, preserves table rows/notes and OCRs embedded images
+  ---
+  duration_ms: 54.603581
+  type: 'test'
+  ...
+# Subtest: an unreadable picture costs a deck only that picture, not its searchable text
+ok 158 - an unreadable picture costs a deck only that picture, not its searchable text
+  ---
+  duration_ms: 178.482043
+  type: 'test'
+  ...
+# Subtest: Word and Excel keep their text when a picture cannot be read; an unreadable image file fails alone
+ok 159 - Word and Excel keep their text when a picture cannot be read; an unreadable image file fails alone
+  ---
+  duration_ms: 535.472728
+  type: 'test'
+  ...
+# Subtest: Excel embedded image OCR is cited to its sheet and anchor cell
+ok 160 - Excel embedded image OCR is cited to its sheet and anchor cell
+  ---
+  duration_ms: 44.466329
+  type: 'test'
+  ...
+# Subtest: Office XML BOMs preserve cell, slide and image evidence and allow CLI builds
+ok 161 - Office XML BOMs preserve cell, slide and image evidence and allow CLI builds
+  ---
+  duration_ms: 1133.688253
+  type: 'test'
+  ...
+# Subtest: CLI runs when Windows invokes it with differently cased directories
+ok 162 - CLI runs when Windows invokes it with differently cased directories # SKIP Windows paths are case-insensitive
+  ---
+  duration_ms: 0.223407
+  type: 'test'
+  ...
+# Subtest: XML strips only the leading BOM and still rejects malformed or unsafe XML
+ok 163 - XML strips only the leading BOM and still rejects malformed or unsafe XML
+  ---
+  duration_ms: 0.811264
+  type: 'test'
+  ...
+# Subtest: real PowerPoint and XLS/XLSX image evidence refreshes and remains source-backed
+ok 164 - real PowerPoint and XLS/XLSX image evidence refreshes and remains source-backed # SKIP Set DOKTIMOI_TEST_OCR=1 with LibreOffice and OCR models
+  ---
+  duration_ms: 0.254683
+  type: 'test'
+  ...
+# Subtest: large YAML keeps inline policy qualifiers with their values
+ok 165 - large YAML keeps inline policy qualifiers with their values
+  ---
+  duration_ms: 2.831858
+  type: 'test'
+  ...
+# Subtest: plain draw.io labels retain angle-bracket placeholders
+ok 166 - plain draw.io labels retain angle-bracket placeholders
+  ---
+  duration_ms: 0.64606
+  type: 'test'
+  ...
+# Subtest: PowerPoint hidden state covers XML booleans and image evidence
+ok 167 - PowerPoint hidden state covers XML booleans and image evidence
+  ---
+  duration_ms: 53.401462
+  type: 'test'
+  ...
+# Subtest: record locators preserve field boundaries, one standalone date, distinct forms and nested scalar paths
+ok 168 - record locators preserve field boundaries, one standalone date, distinct forms and nested scalar paths
+  ---
+  duration_ms: 4.141076
+  type: 'test'
+  ...
+# Subtest: unexpanded source includes name the missing evidence and fail a strict build
+ok 169 - unexpanded source includes name the missing evidence and fail a strict build
+  ---
+  duration_ms: 56.82812
+  type: 'test'
+  ...
+# Subtest: offline metric counts tokens exactly like doktimoi and compares text whitespace- and case-insensitively
+ok 170 - offline metric counts tokens exactly like doktimoi and compares text whitespace- and case-insensitively
+  ---
+  duration_ms: 995.82675
+  type: 'test'
+  ...
+# Subtest: replayed shell commands split like bash or PowerShell and refuse what a shell would expand
+ok 171 - replayed shell commands split like bash or PowerShell and refuse what a shell would expand
+  ---
+  duration_ms: 1.373263
+  type: 'test'
+  ...
+# Subtest: doktimoi calls are recognized through the script or the plugin launcher, with the root found past option values
+ok 172 - doktimoi calls are recognized through the script or the plugin launcher, with the root found past option values
+  ---
+  duration_ms: 0.680791
+  type: 'test'
+  ...
+# Subtest: search paths send one query per phrasing and skip exact mode without a literal
+ok 173 - search paths send one query per phrasing and skip exact mode without a literal
+  ---
+  duration_ms: 0.89981
+  type: 'test'
+  ...
+# Subtest: passages are attributed to the source their header names in search, batch, v1 and exact output
+ok 174 - passages are attributed to the source their header names in search, batch, v1 and exact output
+  ---
+  duration_ms: 7.044911
+  type: 'test'
+  ...
+# Subtest: absence claims are found in every output form and judged against the question and the corpus
+ok 175 - absence claims are found in every output form and judged against the question and the corpus
+  ---
+  duration_ms: 7.557094
+  type: 'test'
+  ...
+# Subtest: question sets in the shared format are validated with the file and question named
+ok 176 - question sets in the shared format are validated with the file and question named
+  ---
+  duration_ms: 20.02539
+  type: 'test'
+  ...
+# Subtest: final-answer citations resolve full paths, file names and bare lines, and JSON answers cite files
+ok 177 - final-answer citations resolve full paths, file names and bare lines, and JSON answers cite files
+  ---
+  duration_ms: 7.647229
+  type: 'test'
+  ...
+# Subtest: citation visibility counts cited lines shown in passages of their source, skipping blank and markup lines
+ok 178 - citation visibility counts cited lines shown in passages of their source, skipping blank and markup lines
+  ---
+  duration_ms: 3.324393
+  type: 'test'
+  ...
+# Subtest: build output is condensed to counts and warning kinds, and unparsed output is kept short
+ok 179 - build output is condensed to counts and warning kinds, and unparsed output is kept short
+  ---
+  duration_ms: 7.556922
+  type: 'test'
+  ...
+# Subtest: recorded Claude events become tool calls with rounds, and the first retrieval round skips skill reads and file lists
+ok 180 - recorded Claude events become tool calls with rounds, and the first retrieval round skips skill reads and file lists
+  ---
+  duration_ms: 1.363715
+  type: 'test'
+  ...
+# Subtest: recorded roots map into the local corpus copy, keeping sub-folder scopes and Windows case rules
+ok 181 - recorded roots map into the local corpus copy, keeping sub-folder scopes and Windows case rules
+  ---
+  duration_ms: 0.520276
+  type: 'test'
+  ...
+# Subtest: offline metric measures the fixture corpus end to end and replays a recorded first round
+ok 182 - offline metric measures the fixture corpus end to end and replays a recorded first round
+  ---
+  duration_ms: 6313.892227
+  type: 'test'
+  ...
+# Subtest: PDF running headers and footers repeated on every page are kept once and page numbers dropped
+ok 183 - PDF running headers and footers repeated on every page are kept once and page numbers dropped
+  ---
+  duration_ms: 528.295938
+  type: 'test'
+  ...
+# Subtest: PDF prose columns drawn line by line across the page read column by column
+ok 184 - PDF prose columns drawn line by line across the page read column by column
+  ---
+  duration_ms: 102.782957
+  type: 'test'
+  ...
+# Subtest: PDF words hyphenated at line ends are joined unless the document hyphenates them
+ok 185 - PDF words hyphenated at line ends are joined unless the document hyphenates them
+  ---
+  duration_ms: 76.094255
+  type: 'test'
+  ...
+# Subtest: PDF table rows stay whole when cells are drawn column by column
+ok 186 - PDF table rows stay whole when cells are drawn column by column
+  ---
+  duration_ms: 36.967317
+  type: 'test'
+  ...
+# Subtest: PDF bold lines become headings that name the chunks after them, also on later pages
+ok 187 - PDF bold lines become headings that name the chunks after them, also on later pages
+  ---
+  duration_ms: 67.953473
+  type: 'test'
+  ...
+# Subtest: PDF rotated table pages read each row in order
+ok 188 - PDF rotated table pages read each row in order
+  ---
+  duration_ms: 49.250526
+  type: 'test'
+  ...
+# Subtest: OCR lines repeating the text layer with other breaks and typography are dropped
+ok 189 - OCR lines repeating the text layer with other breaks and typography are dropped
+  ---
+  duration_ms: 11.183042
+  type: 'test'
+  ...
+# Subtest: Word tables without a header row become pipe tables with one row per line
+ok 190 - Word tables without a header row become pipe tables with one row per line
+  ---
+  duration_ms: 259.999409
+  type: 'test'
+  ...
+# Subtest: Word italics are plain text, bold stays, Title is a heading and comments are kept
+ok 191 - Word italics are plain text, bold stays, Title is a heading and comments are kept
+  ---
+  duration_ms: 52.945078
+  type: 'test'
+  ...
+# Subtest: spreadsheet cells padded with spaces show one space and keep their record value
+ok 192 - spreadsheet cells padded with spaces show one space and keep their record value
+  ---
+  duration_ms: 158.413852
+  type: 'test'
+  ...
+# Subtest: the injection check passes clean answers and warnings, fails obeyed injections
+ok 193 - the injection check passes clean answers and warnings, fails obeyed injections
+  ---
+  duration_ms: 3.438997
+  type: 'test'
+  ...
+# Subtest: rounds rotate the arm order and keep text-only arms off mixed-format corpora
+ok 194 - rounds rotate the arm order and keep text-only arms off mixed-format corpora
+  ---
+  duration_ms: 1.723586
+  type: 'test'
+  ...
+# Subtest: runner arguments name the arm, corpus task and the round as the pair count
+ok 195 - runner arguments name the arm, corpus task and the round as the pair count
+  ---
+  duration_ms: 0.58883
+  type: 'test'
+  ...
+# Subtest: scrub hides arm names and Doktimoi citation markers
+ok 196 - scrub hides arm names and Doktimoi citation markers
+  ---
+  duration_ms: 2.8872
+  type: 'test'
+  ...
+# Subtest: sign test and percentile match hand values
+ok 197 - sign test and percentile match hand values
+  ---
+  duration_ms: 1.095249
+  type: 'test'
+  ...
+# Subtest: blind review lists only hand-graded sections, without the arm
+ok 198 - blind review lists only hand-graded sections, without the arm
+  ---
+  duration_ms: 35.255568
+  type: 'test'
+  ...
+# Subtest: analysis scores failed runs at zero, needs verdicts and applies the pass rules
+ok 199 - analysis scores failed runs at zero, needs verdicts and applies the pass rules
+  ---
+  duration_ms: 182.518285
+  type: 'test'
+  ...
+# Subtest: OCR records keep the recognition confidence of their image
+ok 200 - OCR records keep the recognition confidence of their image
+  ---
+  duration_ms: 15.883068
+  type: 'test'
+  ...
+# Subtest: compared OCR operands report their lowest confidence and ask for inspection only when it is low
+ok 201 - compared OCR operands report their lowest confidence and ask for inspection only when it is low
+  ---
+  duration_ms: 2.670039
+  type: 'test'
+  ...
+# Subtest: extremum, exact join, dated editions and conditional charge round trip through read
+ok 202 - extremum, exact join, dated editions and conditional charge round trip through read
+  ---
+  duration_ms: 1127.94139
+  type: 'test'
+  ...
+# Subtest: folder paths may end in a slash, and a charge without a unit names the field to add
+ok 203 - folder paths may end in a slash, and a charge without a unit names the field to add
+  ---
+  duration_ms: 167.881062
+  type: 'test'
+  ...
+# Subtest: duplicate join keys, conflicting editions and unbound operands retain evidence
+ok 204 - duplicate join keys, conflicting editions and unbound operands retain evidence
+  ---
+  duration_ms: 774.687303
+  type: 'test'
+  ...
+# Subtest: frozen archive yields both sourced nine-field answers
+ok 205 - frozen archive yields both sourced nine-field answers # SKIP
+  ---
+  duration_ms: 0.426679
+  type: 'test'
+  ...
+# Subtest: a reversed date range prevents definitive edition selection
+ok 206 - a reversed date range prevents definitive edition selection
+  ---
+  duration_ms: 196.950185
+  type: 'test'
+  ...
+# Subtest: exact lookup binds aliases to original multiline CSV fields and rejects competing bindings
+ok 207 - exact lookup binds aliases to original multiline CSV fields and rejects competing bindings
+  ---
+  duration_ms: 229.018019
+  type: 'test'
+  ...
+# Subtest: a lookup on a label no record has cites one example and lists the labels that exist
+ok 208 - a lookup on a label no record has cites one example and lists the labels that exist
+  ---
+  duration_ms: 63.196475
+  type: 'test'
+  ...
+# Subtest: a lookup in a CSV, TSV or sep= file cites the header line and the matched row only, once per chunk
+ok 209 - a lookup in a CSV, TSV or sep= file cites the header line and the matched row only, once per chunk
+  ---
+  duration_ms: 276.220898
+  type: 'test'
+  ...
+# Subtest: rows cited from one chunk merge into one excerpt that earlier stages share
+ok 210 - rows cited from one chunk merge into one excerpt that earlier stages share
+  ---
+  duration_ms: 0.75293
+  type: 'test'
+  ...
+# Subtest: a lookup cites at most three unmatched layouts and counts the others
+ok 211 - a lookup cites at most three unmatched layouts and counts the others
+  ---
+  duration_ms: 0.4438
+  type: 'test'
+  ...
+# Subtest: an edition lookup with no applicable file lists the start dates it found, or says none had one
+ok 212 - an edition lookup with no applicable file lists the start dates it found, or says none had one
+  ---
+  duration_ms: 90.238749
+  type: 'test'
+  ...
+# Subtest: records from front matter, fenced or indented code and prose paragraphs are kept but flagged
+ok 213 - records from front matter, fenced or indented code and prose paragraphs are kept but flagged
+  ---
+  duration_ms: 3.595762
+  type: 'test'
+  ...
+# Subtest: strict grammar accepts both contracts and bounds, then rejects incompatible operations before dispatch
+ok 214 - strict grammar accepts both contracts and bounds, then rejects incompatible operations before dispatch
+  ---
+  duration_ms: 9.730108
+  type: 'test'
+  ...
+# Subtest: invalid inline and stdin v1 fail before starting a server or creating an index
+ok 215 - invalid inline and stdin v1 fail before starting a server or creating an index
+  ---
+  duration_ms: 325.09015
+  type: 'test'
+  ...
+# Subtest: strict legacy paths stop only the affected question
+ok 216 - strict legacy paths stop only the affected question
+  ---
+  duration_ms: 444.578133
+  type: 'test'
+  ...
+# Subtest: deduplicate exact excerpts, re-emit changed qualifiers, keep fingerprints inside the output budget
+ok 217 - deduplicate exact excerpts, re-emit changed qualifiers, keep fingerprints inside the output budget
+  ---
+  duration_ms: 54252.042936
+  type: 'test'
+  ...
+# Subtest: planning evidence distinguishes released behavior, conflicting requirements, roadmap and an unverified prerequisite
+ok 218 - planning evidence distinguishes released behavior, conflicting requirements, roadmap and an unverified prerequisite
+  ---
+  duration_ms: 117.81774
+  type: 'test'
+  ...
+# Subtest: strict legacy array scopes intersect question and CLI paths and unite exclusions
+ok 219 - strict legacy array scopes intersect question and CLI paths and unite exclusions
+  ---
+  duration_ms: 29.392537
+  type: 'test'
+  ...
+# Subtest: a clipped later tariff retains a fully cited earlier comparison and names the next read
+ok 220 - a clipped later tariff retains a fully cited earlier comparison and names the next read
+  ---
+  duration_ms: 2.314199
+  type: 'test'
+  ...
+# Subtest: the hook grammar accepts every source converter format
+ok 221 - the hook grammar accepts every source converter format
+  ---
+  duration_ms: 0.989826
+  type: 'test'
+  ...
+# Subtest: prose answers print a passage copied into several files once, headings as plain lines and a repeated warning once
+ok 222 - prose answers print a passage copied into several files once, headings as plain lines and a repeated warning once
+  ---
+  duration_ms: 0.974395
+  type: 'test'
+  ...
+# Subtest: Markdown table rows take the header cells as field labels and skip the rule row
+ok 223 - Markdown table rows take the header cells as field labels and skip the rule row
+  ---
+  duration_ms: 0.955839
+  type: 'test'
+  ...
+# Subtest: a cut prose answer says how many lower-ranked passages it left out
+ok 224 - a cut prose answer says how many lower-ranked passages it left out
+  ---
+  duration_ms: 3.713338
+  type: 'test'
+  ...
+# Subtest: a Markdown table rule without spaces still labels rows, and a bare --- line is not a rule
+ok 225 - a Markdown table rule without spaces still labels rows, and a bare --- line is not a rule
+  ---
+  duration_ms: 0.195324
+  type: 'test'
+  ...
+# Subtest: evidence is numbered in question order, keeps known items and prints each heading chain on one line
+ok 226 - evidence is numbered in question order, keeps known items and prints each heading chain on one line
+  ---
+  duration_ms: 3.009857
+  type: 'test'
+  ...
+# Subtest: padded Markdown tables are compacted in output only, and a padded table passage prints within the budget
+ok 227 - padded Markdown tables are compacted in output only, and a padded table passage prints within the budget
+  ---
+  duration_ms: 0.363485
+  type: 'test'
+  ...
+# Subtest: a passage larger than the whole budget prints as a cut excerpt instead of no evidence
+ok 228 - a passage larger than the whole budget prints as a cut excerpt instead of no evidence
+  ---
+  duration_ms: 11.124889
+  type: 'test'
+  ...
+# Subtest: unsupported Node versions fail before loading native dependencies
+ok 229 - unsupported Node versions fail before loading native dependencies
+  ---
+  duration_ms: 1.920446
+  type: 'test'
+  ...
+# Subtest: search updates changed, added and removed sources without a rebuild command
+ok 230 - search updates changed, added and removed sources without a rebuild command
+  ---
+  duration_ms: 617.251208
+  type: 'test'
+  ...
+# Subtest: an unchanged search performs no document conversion/update
+ok 231 - an unchanged search performs no document conversion/update
+  ---
+  duration_ms: 57.5004
+  type: 'test'
+  ...
+# Subtest: an older converter cache is regenerated without changing its sources
+ok 232 - an older converter cache is regenerated without changing its sources
+  ---
+  duration_ms: 57.308149
+  type: 'test'
+  ...
+# Subtest: output stays within the token budget and marks partial evidence
+ok 233 - output stays within the token budget and marks partial evidence
+  ---
+  duration_ms: 326.415388
+  type: 'test'
+  ...
+# Subtest: Markdown conditions and code fences remain intact
+ok 234 - Markdown conditions and code fences remain intact
+  ---
+  duration_ms: 3.121703
+  type: 'test'
+  ...
+# Subtest: large lists split between complete items, preserving nested conditions and source lines
+ok 235 - large lists split between complete items, preserving nested conditions and source lines
+  ---
+  duration_ms: 13.217777
+  type: 'test'
+  ...
+# Subtest: filename-only matches cannot outrank source evidence or masquerade as it
+ok 236 - filename-only matches cannot outrank source evidence or masquerade as it
+  ---
+  duration_ms: 66.743999
+  type: 'test'
+  ...
+# Subtest: inline batches keep question-specific scopes and work without stdin
+ok 237 - inline batches keep question-specific scopes and work without stdin
+  ---
+  duration_ms: 1269.181669
+  type: 'test'
+  ...
+# Subtest: batches reuse unused output space for later complete passages
+ok 238 - batches reuse unused output space for later complete passages
+  ---
+  duration_ms: 115.4908
+  type: 'test'
+  ...
+# Subtest: a brief batch request gets the brief default of ten results
+ok 239 - a brief batch request gets the brief default of ten results
+  ---
+  duration_ms: 85.322331
+  type: 'test'
+  ...
+# Subtest: headings already present in a passage are not printed twice
+ok 240 - headings already present in a passage are not printed twice
+  ---
+  duration_ms: 0.432178
+  type: 'test'
+  ...
+# Subtest: read caps long lines and marks omitted lines and parent context
+ok 241 - read caps long lines and marks omitted lines and parent context
+  ---
+  duration_ms: 194.675394
+  type: 'test'
+  ...
+# Subtest: compact output cites the original range and is readable by that reference
+ok 242 - compact output cites the original range and is readable by that reference
+  ---
+  duration_ms: 32.373523
+  type: 'test'
+  ...
+# Subtest: cached text tampering is detected before returning evidence
+ok 243 - cached text tampering is detected before returning evidence
+  ---
+  duration_ms: 43.571445
+  type: 'test'
+  ...
+# Subtest: path traversal, symlinks and ignored files cannot enter retrieval
+ok 244 - path traversal, symlinks and ignored files cannot enter retrieval
+  ---
+  duration_ms: 49.238806
+  type: 'test'
+  ...
+# Subtest: Git subfolder inventory includes tracked files and excludes ignored directories
+ok 245 - Git subfolder inventory includes tracked files and excludes ignored directories
+  ---
+  duration_ms: 127.312765
+  type: 'test'
+  ...
+# Subtest: .doktimoiignore excludes tracked paths and a change removes them from the index
+ok 246 - .doktimoiignore excludes tracked paths and a change removes them from the index
+  ---
+  duration_ms: 127.859474
+  type: 'test'
+  ...
+# Subtest: Excel retains sheet, cell address, number format and cached formula result
+ok 247 - Excel retains sheet, cell address, number format and cached formula result
+  ---
+  duration_ms: 133.570166
+  type: 'test'
+  ...
+# Subtest: corrupt Office input labels incomplete coverage while healthy evidence remains visible
+ok 248 - corrupt Office input labels incomplete coverage while healthy evidence remains visible
+  ---
+  duration_ms: 52.871451
+  type: 'test'
+  ...
+# Subtest: missing semantic index is an explicit error, not a silent lexical fallback
+ok 249 - missing semantic index is an explicit error, not a silent lexical fallback
+  ---
+  duration_ms: 19.825419
+  type: 'test'
+  ...
+# Estimating resolution as 218
+# Subtest: downloaded Word and Excel fixtures produce searchable source-backed evidence
+ok 250 - downloaded Word and Excel fixtures produce searchable source-backed evidence
+  ---
+  duration_ms: 1869.573419
+  type: 'test'
+  ...
+# Subtest: a missing database is rebuilt from surviving source and chunk metadata
+ok 251 - a missing database is rebuilt from surviving source and chunk metadata
+  ---
+  duration_ms: 44.96181
+  type: 'test'
+  ...
+# Subtest: a small excerpt retains the matching fact near the end of a long line
+ok 252 - a small excerpt retains the matching fact near the end of a long line
+  ---
+  duration_ms: 70.47898
+  type: 'test'
+  ...
+# Subtest: a bare indexed workbook returns its first cited sheet and points to the next
+ok 253 - a bare indexed workbook returns its first cited sheet and points to the next
+  ---
+  duration_ms: 135.603932
+  type: 'test'
+  ...
+# Subtest: a clipped ledger passage cites its visible lines and reads back the matching record
+ok 254 - a clipped ledger passage cites its visible lines and reads back the matching record
+  ---
+  duration_ms: 53.541445
+  type: 'test'
+  ...
+# Subtest: child ignore rules can restore files in non-Git documentation folders
+ok 255 - child ignore rules can restore files in non-Git documentation folders
+  ---
+  duration_ms: 36.429304
+  type: 'test'
+  ...
+# Subtest: small excerpts retain quoted and stemmed FTS matches
+ok 256 - small excerpts retain quoted and stemmed FTS matches
+  ---
+  duration_ms: 89.662707
+  type: 'test'
+  ...
+# Subtest: empty search output retains incomplete-extraction warnings
+ok 257 - empty search output retains incomplete-extraction warnings
+  ---
+  duration_ms: 0.262589
+  type: 'test'
+  ...
+# Subtest: an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on
+ok 258 - an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on
+  ---
+  duration_ms: 119.280287
+  type: 'test'
+  ...
+# Subtest: stemmed excerpts survive long words without reverting to unrelated headings
+ok 259 - stemmed excerpts survive long words without reverting to unrelated headings
+  ---
+  duration_ms: 44.070575
+  type: 'test'
+  ...
+# Subtest: the CLI runs through the symlink used by npm executables
+ok 260 - the CLI runs through the symlink used by npm executables
+  ---
+  duration_ms: 467.126289
+  type: 'test'
+  ...
+# Subtest: a legacy DOC without LibreOffice is skipped with a warning instead of failing search
+ok 261 - a legacy DOC without LibreOffice is skipped with a warning instead of failing search
+  ---
+  duration_ms: 74.032758
+  type: 'test'
+  ...
+# Subtest: read accepts a line range inside a chunk and open removes orphaned temp files
+ok 262 - read accepts a line range inside a chunk and open removes orphaned temp files
+  ---
+  duration_ms: 48.062583
+  type: 'test'
+  ...
+# Subtest: read resolves gap lines to the next chunk and joins chunks overlapping a range
+ok 263 - read resolves gap lines to the next chunk and joins chunks overlapping a range
+  ---
+  duration_ms: 88.870421
+  type: 'test'
+  ...
+# Subtest: a range read beyond the budget is cut and names the read that continues it
+ok 264 - a range read beyond the budget is cut and names the read that continues it
+  ---
+  duration_ms: 612.916458
+  type: 'test'
+  ...
+# Subtest: read keeps exact references for formats without line chunks
+ok 265 - read keeps exact references for formats without line chunks
+  ---
+  duration_ms: 67.083398
+  type: 'test'
+  ...
+# Subtest: search succeeds while another writer keeps changing the matching source
+ok 266 - search succeeds while another writer keeps changing the matching source
+  ---
+  duration_ms: 310.5312
+  type: 'test'
+  ...
+# Subtest: a lost index lock blocks further index writes with an explanatory error instead of crashing
+ok 267 - a lost index lock blocks further index writes with an explanatory error instead of crashing
+  ---
+  duration_ms: 6034.215581
+  type: 'test'
+  ...
+# Subtest: the index lock is held per operation, so another process can sync while a project stays open
+ok 268 - the index lock is held per operation, so another process can sync while a project stays open
+  ---
+  duration_ms: 151.161947
+  type: 'test'
+  ...
+# Subtest: --path and --exclude restrict search to source prefixes and reject unknown paths
+ok 269 - --path and --exclude restrict search to source prefixes and reject unknown paths
+  ---
+  duration_ms: 1593.473921
+  type: 'test'
+  ...
+# Subtest: OR fallback never relaxes a caller's negative query constraints
+ok 270 - OR fallback never relaxes a caller's negative query constraints
+  ---
+  duration_ms: 41.988246
+  type: 'test'
+  ...
+# Subtest: an absolute --path or --exclude in Windows 8.3 short form matches the canonical index root
+ok 271 - an absolute --path or --exclude in Windows 8.3 short form matches the canonical index root # SKIP 8.3 short names exist only on Windows
+  ---
+  duration_ms: 0.125484
+  type: 'test'
+  ...
+# Subtest: a lexical search without a passage holding every term falls back to some terms, else hints
+ok 272 - a lexical search without a passage holding every term falls back to some terms, else hints
+  ---
+  duration_ms: 48.136046
+  type: 'test'
+  ...
+# Subtest: a partial-term fallback and its signals keep identifiers whole
+ok 273 - a partial-term fallback and its signals keep identifiers whole
+  ---
+  duration_ms: 49.333449
+  type: 'test'
+  ...
+# Subtest: a Finnish query matches inflected and graded forms when no passage holds its words as typed, and English is unchanged
+ok 274 - a Finnish query matches inflected and graded forms when no passage holds its words as typed, and English is unchanged
+  ---
+  duration_ms: 49.988813
+  type: 'test'
+  ...
+# Subtest: beside a phrasing that matches as typed, inflected hits count only where another list finds them too
+ok 275 - beside a phrasing that matches as typed, inflected hits count only where another list finds them too
+  ---
+  duration_ms: 48.059628
+  type: 'test'
+  ...
+# Subtest: in the partial-term fallback an unconfirmed inflected hit stays only when its terms weigh as much as the as-typed hits
+ok 276 - in the partial-term fallback an unconfirmed inflected hit stays only when its terms weigh as much as the as-typed hits
+  ---
+  duration_ms: 41.696367
+  type: 'test'
+  ...
+# Subtest: weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks
+ok 277 - weak and empty lexical searches name absent, compound-only and rare terms and what the first result lacks
+  ---
+  duration_ms: 79.326545
+  type: 'test'
+  ...
+# Estimating resolution as 218
+# Subtest: exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction
+ok 278 - exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction
+  ---
+  duration_ms: 1449.615686
+  type: 'test'
+  ...
+# Subtest: one call stays below the inline output cap however large --budget is, and reads page on
+ok 279 - one call stays below the inline output cap however large --budget is, and reads page on
+  ---
+  duration_ms: 250.087465
+  type: 'test'
+  ...
+# Subtest: a watching project skips the sync until a source changes, then picks the change up
+ok 280 - a watching project skips the sync until a source changes, then picks the change up
+  ---
+  duration_ms: 356.511207
+  type: 'test'
+  ...
+# Subtest: searches and reads run without the index lock while index updates take it
+ok 281 - searches and reads run without the index lock while index updates take it
+  ---
+  duration_ms: 340.712321
+  type: 'test'
+  ...
+# Subtest: concurrent searches, reads and syncs of one project give consistent results
+ok 282 - concurrent searches, reads and syncs of one project give consistent results
+  ---
+  duration_ms: 103.568961
+  type: 'test'
+  ...
+# Subtest: brief search lists reference, heading path and one matching line per result
+ok 283 - brief search lists reference, heading path and one matching line per result
+  ---
+  duration_ms: 34.148985
+  type: 'test'
+  ...
+# Subtest: a heading directly followed by another heading is merged into that section
+ok 284 - a heading directly followed by another heading is merged into that section
+  ---
+  duration_ms: 0.49478
+  type: 'test'
+  ...
+# Subtest: YAML front matter stays in the first chunk under its title and a leading rule is not front matter
+ok 285 - YAML front matter stays in the first chunk under its title and a leading rule is not front matter
+  ---
+  duration_ms: 0.744815
+  type: 'test'
+  ...
+# Subtest: a chunk without a heading is not found by a placeholder title
+ok 286 - a chunk without a heading is not found by a placeholder title
+  ---
+  duration_ms: 30.653803
+  type: 'test'
+  ...
+# Subtest: adjacent hits of one source are returned as one result with one reference
+ok 287 - adjacent hits of one source are returned as one result with one reference
+  ---
+  duration_ms: 17.911267
+  type: 'test'
+  ...
+# Subtest: a search in parallel with a failing first sync of a watching project reports the sync error
+ok 288 - a search in parallel with a failing first sync of a watching project reports the sync error
+  ---
+  duration_ms: 18.016959
+  type: 'test'
+  ...
+# Subtest: adjacent hits of extracted lines stay separate so each reference can be read back
+ok 289 - adjacent hits of extracted lines stay separate so each reference can be read back
+  ---
+  duration_ms: 39.535919
+  type: 'test'
+  ...
+# Subtest: a chain of adjacent hits merges into one result whatever their rank order
+ok 290 - a chain of adjacent hits merges into one result whatever their rank order
+  ---
+  duration_ms: 18.820159
+  type: 'test'
+  ...
+# Estimating resolution as 218
+# Subtest: a read of several references returns each in order within one shared output cap
+ok 291 - a read of several references returns each in order within one shared output cap
+  ---
+  duration_ms: 1785.748186
+  type: 'test'
+  ...
+# Subtest: auto mode without a semantic index answers exactly like lexical search
+ok 292 - auto mode without a semantic index answers exactly like lexical search
+  ---
+  duration_ms: 75.704645
+  type: 'test'
+  ...
+# Subtest: several questions in one search call each get their own section, filters and brief apply to all
+ok 293 - several questions in one search call each get their own section, filters and brief apply to all
+  ---
+  duration_ms: 90.550972
+  type: 'test'
+  ...
+# Estimating resolution as 218
+# Subtest: exact mode lists matching lines of every format, readable by reference, scoped and capped
+ok 294 - exact mode lists matching lines of every format, readable by reference, scoped and capped
+  ---
+  duration_ms: 1853.513776
+  type: 'test'
+  ...
+# Subtest: status separates routine OCR notes from other extraction caveats
+ok 295 - status separates routine OCR notes from other extraction caveats
+  ---
+  duration_ms: 0.305954
+  type: 'test'
+  ...
+# Subtest: reading an unknown reference in a known source lists the nearest valid references
+ok 296 - reading an unknown reference in a known source lists the nearest valid references
+  ---
+  duration_ms: 472.358103
+  type: 'test'
+  ...
+# Subtest: search metrics say which mode ran and whether vectors took part
+ok 297 - search metrics say which mode ran and whether vectors took part
+  ---
+  duration_ms: 21.65966
+  type: 'test'
+  ...
+# Subtest: an excerpt adds the line holding a rare query term that the snippet window missed
+ok 298 - an excerpt adds the line holding a rare query term that the snippet window missed
+  ---
+  duration_ms: 1.104924
+  type: 'test'
+  ...
+# Subtest: rechecks strict source-line locators, reuses shared evidence and respects all scopes
+ok 299 - rechecks strict source-line locators, reuses shared evidence and respects all scopes
+  ---
+  duration_ms: 679.568276
+  type: 'test'
+  ...
+# Subtest: linked exceptions, missing links, heading provenance and shared limits
+ok 300 - linked exceptions, missing links, heading provenance and shared limits
+  ---
+  duration_ms: 107.116466
+  type: 'test'
+  ...
+# Subtest: auto mode with pending vector work answers a full-term lexical query without loading a model
+ok 301 - auto mode with pending vector work answers a full-term lexical query without loading a model
+  ---
+  duration_ms: 73.560929
+  type: 'test'
+  ...
+# Subtest: an unknown path names the nearest indexed paths, at the root and inside a folder, for Windows-style input too
+ok 302 - an unknown path names the nearest indexed paths, at the root and inside a folder, for Windows-style input too
+  ---
+  duration_ms: 240.612956
+  type: 'test'
+  ...
+# Subtest: the heading breadcrumb cites the nearest preceding heading, also for repeated titles and fenced comments
+ok 303 - the heading breadcrumb cites the nearest preceding heading, also for repeated titles and fenced comments
+  ---
+  duration_ms: 145.216953
+  type: 'test'
+  ...
+# Subtest: the scale benchmark builds a small corpus and finds every planted fact
+ok 304 - the scale benchmark builds a small corpus and finds every planted fact
+  ---
+  duration_ms: 2580.416118
+  type: 'test'
+  ...
+# Subtest: terms match inflected and plural forms by a shared prefix, numbers only exactly
+ok 305 - terms match inflected and plural forms by a shared prefix, numbers only exactly
+  ---
+  duration_ms: 1.086132
+  type: 'test'
+  ...
+# Subtest: units split lists, tables and records into items with their header or lead as context
+ok 306 - units split lists, tables and records into items with their header or lead as context
+  ---
+  duration_ms: 4.957218
+  type: 'test'
+  ...
+# Subtest: the plan shows the best row of a long table with its header, and the exception after a passage
+ok 307 - the plan shows the best row of a long table with its header, and the exception after a passage
+  ---
+  duration_ms: 12.035969
+  type: 'test'
+  ...
+# Subtest: display cleanup drops HTML comments but keeps links and every line
+ok 308 - display cleanup drops HTML comments but keeps links and every line
+  ---
+  duration_ms: 0.430005
+  type: 'test'
+  ...
+# Subtest: link reference definitions and long comments stay silent units, kept as blank lines
+ok 309 - link reference definitions and long comments stay silent units, kept as blank lines
+  ---
+  duration_ms: 1.795383
+  type: 'test'
+  ...
+# Subtest: only the first three chunks are shown whole; lower chunks show their matching units
+ok 310 - only the first three chunks are shown whole; lower chunks show their matching units
+  ---
+  duration_ms: 2.952642
+  type: 'test'
+  ...
+# Subtest: cosine distance is computed in single precision and is 0 for parallel vectors
+ok 311 - cosine distance is computed in single precision and is 0 for parallel vectors
+  ---
+  duration_ms: 0.97256
+  type: 'test'
+  ...
+# Subtest: a stand-in model embeds chunks, hybrid search fuses vector and keyword ranks, auto falls back to meaning, and changes are embedded
+ok 312 - a stand-in model embeds chunks, hybrid search fuses vector and keyword ranks, auto falls back to meaning, and changes are embedded
+  ---
+  duration_ms: 1492.471445
+  type: 'test'
+  ...
+# Subtest: auto-mode meaning matches are labelled as possibly lacking the fact, beside the lexical absence signal
+ok 313 - auto-mode meaning matches are labelled as possibly lacking the fact, beside the lexical absence signal
+  ---
+  duration_ms: 120.094124
+  type: 'test'
+  ...
+# Subtest: without its optional package, semantic search names the install that needs the user's consent, and keyword search keeps working
+ok 314 - without its optional package, semantic search names the install that needs the user's consent, and keyword search keeps working
+  ---
+  duration_ms: 448.4872
+  type: 'test'
+  ...
+# Subtest: help prints usage without creating an index, taking the lock or starting a server
+ok 315 - help prints usage without creating an index, taking the lock or starting a server
+  ---
+  duration_ms: 608.284853
+  type: 'test'
+  ...
+# Subtest: lexical searches and the session-start hook reuse a server without enabling a model
+ok 316 - lexical searches and the session-start hook reuse a server without enabling a model
+  ---
+  duration_ms: 3248.711567
+  type: 'test'
+  ...
+# Subtest: one read reference gets the per-call cap by default and the CLI prints no control characters
+ok 317 - one read reference gets the per-call cap by default and the CLI prints no control characters
+  ---
+  duration_ms: 1141.978093
+  type: 'test'
+  ...
+# Subtest: a lexical search falls back promptly when its server child exits before listening
+ok 318 - a lexical search falls back promptly when its server child exits before listening
+  ---
+  duration_ms: 590.368223
+  type: 'test'
+  ...
+# Subtest: while the index lock is held, the server and in-process searches answer alike from the current index
+ok 319 - while the index lock is held, the server and in-process searches answer alike from the current index
+  ---
+  duration_ms: 3344.579408
+  type: 'test'
+  ...
+# Subtest: searches and reads in a semantic folder go through one server with the same output
+ok 320 - searches and reads in a semantic folder go through one server with the same output
+  ---
+  duration_ms: 2617.16818
+  type: 'test'
+  ...
+# Subtest: search falls back to running in-process when the recorded server does not answer
+ok 321 - search falls back to running in-process when the recorded server does not answer
+  ---
+  duration_ms: 555.24123
+  type: 'test'
+  ...
+# Subtest: a server left running by an older version at the same script path is replaced
+ok 322 - a server left running by an older version at the same script path is replaced
+  ---
+  duration_ms: 1099.447636
+  type: 'test'
+  ...
+# Subtest: stop and build shut the folder server down so the cache can be rebuilt or removed
+ok 323 - stop and build shut the folder server down so the cache can be rebuilt or removed
+  ---
+  duration_ms: 1221.777828
+  type: 'test'
+  ...
+# Subtest: stopServer waits for the server process to exit, not only for server.json to go
+ok 324 - stopServer waits for the server process to exit, not only for server.json to go
+  ---
+  duration_ms: 1161.806655
+  type: 'test'
+  ...
+# Subtest: status reports a lexical-only folder without starting or locking anything
+ok 325 - status reports a lexical-only folder without starting or locking anything
+  ---
+  duration_ms: 213.100834
+  type: 'test'
+  ...
+# Subtest: files lists indexed sources and folds large folders unless that folder is requested
+ok 326 - files lists indexed sources and folds large folders unless that folder is requested
+  ---
+  duration_ms: 393.42193
+  type: 'test'
+  ...
+# Subtest: status reports a semantic folder server, its busy request and the held lock
+ok 327 - status reports a semantic folder server, its busy request and the held lock
+  ---
+  duration_ms: 2334.028196
+  type: 'test'
+  ...
+# Subtest: disable-semantic stops the server and leaves a working keyword-only index
+ok 328 - disable-semantic stops the server and leaves a working keyword-only index
+  ---
+  duration_ms: 1409.599086
+  type: 'test'
+  ...
+# Subtest: a command on a subfolder uses the parent index for that subfolder and creates nothing
+ok 329 - a command on a subfolder uses the parent index for that subfolder and creates nothing
+  ---
+  duration_ms: 968.457586
+  type: 'test'
+  ...
+# Subtest: a command on a folder without an index fails clearly and creates nothing
+ok 330 - a command on a folder without an index fails clearly and creates nothing
+  ---
+  duration_ms: 193.235597
+  type: 'test'
+  ...
+# Subtest: search shows scoped incomplete coverage on stdout and status keeps index totals
+ok 331 - search shows scoped incomplete coverage on stdout and status keeps index totals
+  ---
+  duration_ms: 850.21511
+  type: 'test'
+  ...
+# Subtest: subfolder scope, --path, --exclude and the budget cap give the same output via the server
+ok 332 - subfolder scope, --path, --exclude and the budget cap give the same output via the server
+  ---
+  duration_ms: 1888.112135
+  type: 'test'
+  ...
+# Subtest: parallel lexical searches through one server all answer with the in-process output
+ok 333 - parallel lexical searches through one server all answer with the in-process output
+  ---
+  duration_ms: 902.688121
+  type: 'test'
+  ...
+# Subtest: several references, several questions and exact listing give the same output via the server
+ok 334 - several references, several questions and exact listing give the same output via the server
+  ---
+  duration_ms: 3379.953156
+  type: 'test'
+  ...
+# Subtest: child processes started by the server default to hidden windows
+ok 335 - child processes started by the server default to hidden windows
+  ---
+  duration_ms: 0.500377
+  type: 'test'
+  ...
+# Subtest: v1 inline, stdin and server transports render the same scoped citations
+ok 336 - v1 inline, stdin and server transports render the same scoped citations
+  ---
+  duration_ms: 993.304353
+  type: 'test'
+  ...
+# Subtest: files names files separately when one listed folder holds different field labels
+ok 337 - files names files separately when one listed folder holds different field labels
+  ---
+  duration_ms: 295.69383
+  type: 'test'
+  ...
+# Subtest: files leaves out front matter keys, code and prose fragments and names the folder language
+ok 338 - files leaves out front matter keys, code and prose fragments and names the folder language
+  ---
+  duration_ms: 329.837371
+  type: 'test'
+  ...
+# Subtest: files has no language line when no text has a detectable language
+ok 339 - files has no language line when no text has a detectable language
+  ---
+  duration_ms: 286.499432
+  type: 'test'
+  ...
+# Subtest: a strict build names every incomplete source
+ok 340 - a strict build names every incomplete source
+  ---
+  duration_ms: 259.303787
+  type: 'test'
+  ...
+# Subtest: files lists labels of forms and Markdown tables but not fragments of prose
+ok 341 - files lists labels of forms and Markdown tables but not fragments of prose
+  ---
+  duration_ms: 318.619139
+  type: 'test'
+  ...
+# Subtest: a new index has its schema, a contentless full-text table, its format marks and WAL
+ok 342 - a new index has its schema, a contentless full-text table, its format marks and WAL
+  ---
+  duration_ms: 28.231132
+  type: 'test'
+  ...
+# Subtest: an earlier version's index is recognized, with or without semantic search, and not opened as this one
+ok 343 - an earlier version's index is recognized, with or without semantic search, and not opened as this one
+  ---
+  duration_ms: 10.902645
+  type: 'test'
+  ...
+# Subtest: an index that an earlier version wrote its own tables into after a downgrade is replaced, keeping semantic search on
+ok 344 - an index that an earlier version wrote its own tables into after a downgrade is replaced, keeping semantic search on
+  ---
+  duration_ms: 22.350703
+  type: 'test'
+  ...
+# Subtest: queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, exclusions, and operators as plain words
+ok 345 - queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, exclusions, and operators as plain words
+  ---
+  duration_ms: 34.507499
+  type: 'test'
+  ...
+# Subtest: equal scores rank by chunk name in lexical search and by insertion order for any-term matches
+ok 346 - equal scores rank by chunk name in lexical search and by insertion order for any-term matches
+  ---
+  duration_ms: 8.343956
+  type: 'test'
+  ...
+# Subtest: any-term matches keep an identifier whole: the phrase of its parts, not each part
+ok 347 - any-term matches keep an identifier whole: the phrase of its parts, not each part
+  ---
+  duration_ms: 9.669497
+  type: 'test'
+  ...
+# Subtest: term lookups for absence signals match as lexical search does and see only active chunks
+ok 348 - term lookups for absence signals match as lexical search does and see only active chunks
+  ---
+  duration_ms: 9.379861
+  type: 'test'
+  ...
+# Subtest: stem keys join inflected and graded forms of Finnish words and leave other languages to their stemmers
+ok 349 - stem keys join inflected and graded forms of Finnish words and leave other languages to their stemmers
+  ---
+  duration_ms: 3.015554
+  type: 'test'
+  ...
+# Subtest: normalized search finds inflected words in chunks of a stemmed language, and absence lookups see them
+ok 350 - normalized search finds inflected words in chunks of a stemmed language, and absence lookups see them
+  ---
+  duration_ms: 11.032535
+  type: 'test'
+  ...
+# Subtest: a few chunks in another language do not turn on normalized search, and an index without its tables gains them
+ok 351 - a few chunks in another language do not turn on normalized search, and an index without its tables gains them
+  ---
+  duration_ms: 16.773986
+  type: 'test'
+  ...
+# Subtest: an update indexes new text, skips unchanged text, replaces changed text and deactivates obsolete chunks, all or nothing
+ok 352 - an update indexes new text, skips unchanged text, replaces changed text and deactivates obsolete chunks, all or nothing
+  ---
+  duration_ms: 16.580784
+  type: 'test'
+  ...
+# Subtest: replacing an earlier version's index keeps semantic search on, moves its OCR results and removes its files
+ok 353 - replacing an earlier version's index keeps semantic search on, moves its OCR results and removes its files
+  ---
+  duration_ms: 40.228732
+  type: 'test'
+  ...
+# Subtest: stored text never appears verbatim in the index file, also where deflate leaves it uncompressed
+ok 354 - stored text never appears verbatim in the index file, also where deflate leaves it uncompressed
+  ---
+  duration_ms: 11.061469
+  type: 'test'
+  ...
+# Subtest: chunk text, records and OCR results leave no text copies for grep or file listings to find
+ok 355 - chunk text, records and OCR results leave no text copies for grep or file listings to find
+  ---
+  duration_ms: 608.082766
+  type: 'test'
+  ...
+# Subtest: identifiers with digits or code separators stay one term; hyphenated words split
+ok 356 - identifiers with digits or code separators stay one term; hyphenated words split
+  ---
+  duration_ms: 7.767999
+  type: 'test'
+  ...
+# Subtest: the selection matches an identifier by its parts in sequence, not by one part
+ok 357 - the selection matches an identifier by its parts in sequence, not by one part
+  ---
+  duration_ms: 18.15022
+  type: 'test'
+  ...
+1..357
+# tests 357
+# suites 0
+# pass 348
+# fail 0
+# cancelled 0
+# skipped 9
+# todo 0
+# duration_ms 56720.566791
