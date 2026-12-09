@@ -151,6 +151,25 @@ test('competitor targeted source reads record returned paths after successful se
   assert.equal(linked.targetedReads[0].wasReturned, false);
   items[2].command = 'cat /docs/pods.md'; items[1].exit_code = 1;
   assert.equal(auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root).passed, false);
+  items[1].exit_code = 0;
+  // Same content as single cats, file listings as in the Doktimoi arm, and regex escapes bash keeps literal.
+  for (const command of ['cat /docs/pods.md /docs/other.md', 'nl -ba /docs/pods.md', 'cat -n /docs/pods.md /docs/other.md', 'head -n 40 /docs/pods.md', 'tail -20 /docs/pods.md', 'nl /docs/pods.md', 'find /docs -type f -name "2017-10*"', 'ls -R /docs', 'ls -la /docs/pages', '/bin/tool --help', '/bin/tool --rga-list-adapters', '/bin/tool search "Up to \\$766,865" /docs', '/bin/tool search -i "kuusi$|kuukautta" /docs', '/bin/tool search "end$"', '/bin/tool search -i "2\\.2\\.3" /docs', '/bin/tool search "\\bSSE\\b|server-sent"']) {
+    items[2].command = command;
+    assert.equal(auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root).passed, true, command);
+  }
+  for (const command of ['cat /docs/pods.md /outside/x.md', 'cat -v /docs/pods.md', 'tail -f /docs/pods.md', 'head -c 100 /docs/pods.md', 'nl -ba /outside/x.md', 'find /docs -name "*.md" -exec cat {} +', 'ls /docs/*.md', 'ls -R /docs | cat', '/bin/tool -c "print(1)"', '/bin/tool --root=/outside', '/bin/tool', '/bin/other --help', '/bin/tool search "$HOME"', '/bin/tool search "\\\\$HOME"', '/bin/tool search "${HOME}"', '/bin/tool search "$(id)"', '/bin/tool search "a$1"', '/bin/tool search "$?"', 'grep -r pods /docs']) {
+    items[2].command = command;
+    assert.equal(auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root).passed, false, command);
+  }
+  // A read sed rejected before printing anything is an operation error; the same command that ran is a violation.
+  items[2] = { command: 'nl -ba /docs/pods.md | sed -n 555-640', exit_code: 1, aggregated_output: 'Exit code 1\nsed: 1: "555-640\n": invalid command code -' };
+  const typo = auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root);
+  assert.equal(typo.passed, true);
+  assert.equal(typo.operationErrors.length, 1);
+  items[2].exit_code = 0;
+  assert.equal(auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root).passed, false);
+  items[2] = { command: 'nl -ba /docs/pods.md | sed -n 1,5p | cat', exit_code: 1, aggregated_output: 'sed: 1: "x": invalid command code x' };
+  assert.equal(auditRun(encode(), 'competitor', config, path.parse(process.cwd()).root).passed, false);
 });
 
 

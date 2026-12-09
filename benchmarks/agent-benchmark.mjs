@@ -25,11 +25,14 @@ export function commandWords(command, unwrap = true) {
   command = command.trim();
   for (let i = 0; i < command.length; i++) {
     const ch = command[i];
-    if (ch === '\\' && quote !== "'" && ['\\', '"', "'", ' '].includes(command[i + 1])) { word += command[++i]; active = true; continue; }
+    // An escaped $ or ` is a literal character, not an expansion ("costs \$85").
+    if (ch === '\\' && quote !== "'" && ['\\', '"', "'", ' ', '$', '`'].includes(command[i + 1])) { word += command[++i]; active = true; continue; }
     if (ch === '\\' && (/^[A-Za-z]:/.test(word) || word.startsWith('\\\\'))) { word += ch; active = true; continue; }
     if (quote) {
       if (ch === quote) quote = '';
-      else { if (quote === '"' && /[$`\\]/.test(ch)) return null; word += ch; }
+      // In double quotes a backslash is literal unless it escapes $, ` or a newline (regex escapes such as "2\.3").
+      // A $ that cannot start an expansion stays literal in bash, as in the regex anchor "kuusi$|kuukautta".
+      else { if (quote === '"' && (ch === '`' || ch === '$' && /[\w{(?!#@*$-]/.test(command[i + 1] ?? '') || ch === '\\' && /[$`\n]/.test(command[i + 1] ?? '\n'))) return null; word += ch; }
     } else if (ch === "'" || ch === '"') { quote = ch; active = true; }
     else if (/\s/.test(ch)) { if (active) { words.push(word); word = ''; active = false; } }
     else { if (/[;&|<>$`\\(){}*?\[\]~]/.test(ch)) return null; word += ch; active = true; }
@@ -69,12 +72,38 @@ function listsFilenames(command) {
   // A find that only selects and prints names (optionally after cd) lists files; actions such as -exec read or change them.
   const find = listing.replace(/^cd "?[^"|;&<>`$]+"? && (?=find )/, '');
   if (/^find /.test(find)) return !/[|;&<>`$]|-(?:exec|execdir|ok|okdir|delete|fprint\w*|fls)\b/.test(find.replace(/"%[ps](?: %[ps])*\\n"/, ''));
+  // ls prints names and metadata only; commandWords already refused globs and expansion.
+  if (words?.[0] === 'ls' || words?.[0] === '/bin/ls') return words.slice(1).every(word => !word.startsWith('-') || /^-[A-Za-z1]+$/.test(word));
   if (words?.[0] !== 'rg' || words[1] !== '--files') return false;
   for (let i = 2; i < words.length; i++) {
     if (['-g', '--glob'].includes(words[i]) && words[i + 1]) i++;
     else if (words[i].startsWith('-')) return false;
   }
   return true;
+}
+
+/**
+ * The files a plain read command prints, or null: cat [-n|-b], nl [-ba], head/tail -n N, sed -n line
+ * ranges, and nl -ba FILE | sed -n ranges. Any of these reads only what a cat of the same files
+ * would, so competitor arms may number or trim their reads; content searches stay violations.
+ * @example readTargets(['cat', '-n', 'a.md', 'b.md']) // ['a.md', 'b.md']
+ */
+export function readTargets(words) {
+  const name = path.posix.basename(words[0] ?? '');
+  const files = (rest, option) => {
+    const paths = rest.filter(word => !option(word));
+    return paths.length && paths.every(word => !word.startsWith('-')) ? paths : null;
+  };
+  if (words.length === 7 && words[3] === '|') return [words[2]];
+  if (name === 'cat') return files(words.slice(1), word => ['-n', '-b'].includes(word));
+  if (name === 'nl') return files(words.slice(1), word => word === '-ba');
+  if (['head', 'tail'].includes(name)) {
+    if (words[1] === '-n' && /^\d+$/.test(words[2] ?? '')) return files(words.slice(3), () => false);
+    if (/^-\d+$/.test(words[1] ?? '')) return files(words.slice(2), () => false);
+    return files(words.slice(1), () => false);
+  }
+  if (name === 'sed' && words.length === 4 && words[1] === '-n' && /^\d+(?:,\d+)?p(?:;\d+(?:,\d+)?p)*$/.test(words[2])) return [words[3]];
+  return null;
 }
 
 // Parsed competitor diagnostics only; numbered reads are the sole accepted pipe shape.
@@ -271,7 +300,12 @@ export function auditRun(raw, mode, competitor, workspace) {
     const command = item.command ?? '', output = item.aggregated_output ?? '';
     // The main agent of the sub-agent arm only delegates: a retrieval or read of its own would bypass the cheaper model.
     if (mode === 'subagent' && !item.parent) { audit.mainAgentCommands++; audit.violations.push({ id: item.id, command, agent: 'main' }); continue; }
-    if (mode === 'competitor') {
+    // File listings are allowed as in the Doktimoi arm, so the arms differ only in their search tool.
+    if (mode === 'competitor' && listsFilenames(command)) audit.filenameCommands++;
+    // A sed read whose script sed rejected printed nothing from the file: an operation error (recorded below), not a bypass.
+    else if (mode === 'competitor' && item.exit_code !== 0 && /^sed: [^]*?(?:invalid command code|unknown command|unterminated|extra characters)/m.test(output) &&
+        /^(?:nl -ba [^|;&<>`$]+\|\s*)?sed -n [^|;&<>`$]+$/.test(command.trim())) {}
+    else if (mode === 'competitor') {
       const groups = commandGroups(command);
       if (!groups) audit.violations.push({ id: item.id, command });
       for (const words of groups ?? []) {
@@ -291,12 +325,13 @@ export function auditRun(raw, mode, competitor, workspace) {
           }
         }
         else if (matchesCall(words, competitor.readCommands)) audit.referenceReads++;
-        else if ((words.length === 2 && ['cat', '/bin/cat'].includes(words[0])) ||
-            (words.length === 4 && ['sed', '/usr/bin/sed'].includes(words[0]) && words[1] === '-n' && /^\d+(?:,\d+)?p(?:;\d+(?:,\d+)?p)*$/.test(words[2])) ||
-            (words.length === 7 && words[3] === '|')) {
-          const file = words.length === 7 ? words[2] : words.at(-1);
-          const wasReturned = returnedPaths.has(sourcePath(file));
-          if (audit.successfulCompetitorCommands && insideCorpus(file)) {
+        // The tool's own help, version or adapter list (only options, so no code, script or path), like doktimoi --help.
+        else if (words.length > 1 && competitor.searchCommands.some(call => samePath(words[0], call.command)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
+        else if (readTargets(words)) {
+          const files = readTargets(words);
+          const file = files[0];
+          const wasReturned = files.every(each => returnedPaths.has(sourcePath(each)));
+          if (audit.successfulCompetitorCommands && files.every(insideCorpus)) {
             audit.referenceReads++; audit.targetedReads.push({ id: item.id, words, wasReturned });
           } else if (words.length === 2 && samePath(file, competitor.skillPath)) {
             audit.referenceReads++; if (item.exit_code === 0) audit.skillReads++;
@@ -818,7 +853,7 @@ async function main() {
           if (preflight.status !== 0) throw new Error(`${name}: hybrid sandbox preflight failed; see log before running any agent`);
         }
         const instructions = mode === 'competitor'
-          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
+          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs'), subagentModel: values['subagent-model'] });
         // Claude's permission rules match the command text, so one stable executable spelling keeps approved calls approved.
         const node = values.agent === 'claude' && mode !== 'competitor'

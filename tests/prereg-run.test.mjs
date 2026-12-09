@@ -16,3 +16,15 @@ test('runner arguments name the arm, corpus task and the round as the pair count
   assert.ok(args.includes('--resume') && args[args.indexOf('--pairs') + 1] === '3');
   assert.ok(runnerArgs({ arm: 'control', corpus: 'fi-law', folder: 'o', round: 1, resume: false, competitors: 'c' }).join(' ').includes('--arm baseline'));
 });
+
+test('a run recorded with a failed audit lets the round go on; a missing record stops it', async () => {
+  const { recordedFailure } = await import('../benchmarks/prereg-run.mjs');
+  const fs = await import('node:fs/promises'), os = await import('node:os'), path = await import('node:path');
+  const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'prereg-'));
+  assert.equal(await recordedFailure(folder, 1), false);
+  await fs.writeFile(path.join(folder, 'summary.json'), JSON.stringify({ runs: [{ pair: 1, audit: { passed: true } }, { pair: 2, audit: { passed: false } }] }));
+  assert.equal(await recordedFailure(folder, 1), false);
+  assert.equal(await recordedFailure(folder, 2), true);
+  assert.equal(await recordedFailure(folder, 3), false);
+  await fs.rm(folder, { recursive: true });
+});

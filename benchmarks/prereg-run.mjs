@@ -38,6 +38,12 @@ export function runnerArgs({ arm, corpus, folder, round, resume, competitors, mo
     ...(resume ? ['--resume'] : []), ...(model ? ['--model', model] : [])];
 }
 
+/** Tells whether the folder's summary records this round's run with a failed audit. */
+export async function recordedFailure(folder, round) {
+  const summary = await fs.readFile(path.join(folder, 'summary.json'), 'utf8').then(JSON.parse, () => null);
+  return !!summary?.runs?.some(run => run.pair === round && run.audit && !run.audit.passed);
+}
+
 async function main() {
   const { values } = parseArgs({ options: {
     output: { type: 'string' }, rounds: { type: 'string', default: '5' }, corpora: { type: 'string', default: ALL_CORPORA.join(',') },
@@ -68,7 +74,9 @@ async function main() {
         console.log(`round ${round} ${corpus} ${arm}: node ${args.join(' ')}`);
         if (values['dry-run']) continue;
         const run = spawnSync(process.execPath, args, { cwd: repo, stdio: 'inherit' });
-        if (run.status !== 0) throw new Error(`stopped at round ${round}, ${corpus}, ${arm}; run the same command again to continue`);
+        // A failed audit is recorded and scores zero (section 4), so the round goes on; anything else stops.
+        if (run.status !== 0 && await recordedFailure(folder, round)) console.log(`round ${round} ${corpus} ${arm}: audit failed, recorded as a failed run`);
+        else if (run.status !== 0) throw new Error(`stopped at round ${round}, ${corpus}, ${arm}; run the same command again to continue`);
       }
     }
   }

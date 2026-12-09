@@ -21,7 +21,7 @@ wraps rga but also directs the agent to rg, fd and ast-grep, which the arm's iso
 1. Clone each repository into one folder and check out its pinned commit
    (`git -C <clone> checkout <commit>`). The runner refuses any other commit or local changes.
 2. Build rga and rgx from those checkouts (`cargo build --release`), so the binary matches the
-   pin. rga also needs pandoc and poppler (`pdftotext`) on PATH. Build QMD from its checkout as its
+   pin. rga also needs ripgrep (a real `rg` executable, not Claude Code's `rg` shell function), pandoc and poppler (`pdftotext`) on PATH. Build QMD from its checkout as its
    README says. Install `bm25s` for Python (`pip install bm25s`); bm25-search needs only Python
    3.10+ with SQLite FTS5.
 3. Copy `machine.example.json` to `machine.json`, fill in this machine's absolute paths, then:
