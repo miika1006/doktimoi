@@ -33,8 +33,9 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    Bash` (Claude Code 2.1.340) refuses every case: "A shell tool (Bash or PowerShell) was granted
    but this machine cannot confine it (no sandbox backend on this platform...)". Doktimoi needs
    Bash, so run the R10 eval suite on macOS or Linux. On this machine use WSL 2 (Ubuntu, kernel
-   6.18; `bwrap` is installed, Node, the Claude CLI and `socat` are not): install Node 22.22.2+
-   and the Claude CLI in WSL, log in, clone or mount the repo on the Linux file system (not
+   6.18; `bwrap` and Node 22.16.0 through nvm are installed, the Claude CLI and `socat` are not):
+   upgrade Node to 22.22.2+ (`nvm install 22`) and npm to 12.2.1+,
+   install the Claude CLI in WSL and log in, clone or mount the repo on the Linux file system (not
    `/mnt/c`), `npm ci --prefix skills/doktimoi`, `node benchmarks/make-evals.mjs`, then the
    `claude plugin eval` commands of the run guide's R10.
 9. **Sub-agent arm (R7): excerpts not in the requested format.** In the one pilot run the Haiku
