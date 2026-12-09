@@ -4,20 +4,48 @@ Source: the handover "Doktimoi: handover (arvio ja todistussuunnitelma)", 2026-1
 Claude Doc). This plan maps its steps onto what the repository already has, and splits the work
 into what can be built here and what only runs on the user's computer.
 
-## Redo required: Doktimoi 0.17.0 (2026-12-09)
+## Redo on Doktimoi 0.17.0 (2026-12-09): status
 
 Version 0.17.0 changed what agents see (a read of one reference now returns up to the per-call
 cap instead of 1,600 tokens, control characters are stripped from all output, and the hook adds
-its reminder to whole-file shell reads). Every earlier agent measurement was taken on 0.16.x or
-older, so **all benchmark runs must be redone on 0.17.0**: R1-R3 and R5-R7 of the run guide, the
-R8 pilot, the R9 main run and the R10 runs, plus the README and `benchmarks/README.md` rows they
-feed. Nothing has been rerun yet. Until the new runs replace them (AGENTS.md: only the latest
-measurement is kept), the recorded results stay in place but describe 0.16.x, not the current
-release. Before R8, fill in the pre-registration's section 8 with the 0.17.0 commit, and keep that
-commit fixed through R9.
+its reminder to whole-file shell reads), so earlier agent measurements describe 0.16.x or older.
+The runs below were redone on Windows with Claude Code 2.1.340 at commit `d638f53` and replace
+their predecessors (AGENTS.md: only the latest measurement is kept).
 
-Checked on 0.17.0 without an agent: `node --test` (350 passed, 0 failed, 7 skipped) and
-`benchmarks/validate-retrieval.mjs` (20 of 20 expected passages).
+Redone:
+
+- **R2**, same-day Doktimoi against file tools on the four tasks (Kubernetes review, receipts,
+  held-out review, meeting question): the rows of the README and `benchmarks/README.md`.
+- **R6**, held-out corpora: go-docs, pdf-office, fi-law, mixed-notes and node-api complete with
+  blind hand grades; open-records is partial and not a valid comparison, because the runner's
+  audit stopped it when the Doktimoi agent computed ratios with `node -e` (see
+  [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md)). The 0.16.1 lexical
+  mixed-notes arm was deleted as superseded.
+- **R10**: the poisoned corpus (both arms passed `check-injection.mjs`; Doktimoi used 56.9% more
+  tokens on that tiny corpus) and the plugin arm on mixed-notes (skill loaded in 3 of 3 runs, the
+  bare launcher never used). The plugin arm on the four R2 tasks is running.
+
+Not redone, and why:
+
+- **R1 and R1b** (plugin arm before and after the branch): no before/after comparison was run; the
+  0.17.0 plugin arm is measured directly (mixed-notes done, the four R2 tasks running).
+- **R3** (SKILL.md ablation), **R5** (auto mode) and **R7** (sub-agent orchestration): not run
+  in this round. Their recorded results stay in place and describe 0.16.x and earlier; the
+  README names the version of each.
+- **R8 and R9** (pre-registered pilot and main run with competitors): not run. Competitor
+  comparisons were dropped by the decision of 2026-11-23 and for budget reasons, so the
+  pre-registered claim in this plan is not tested against rga, rgx, QMD or bm25-search.
+- **Phase C** (independent question sets): dropped by the user on 2026-12-09, no external
+  questions or reviews.
+- **The plugin eval suite** (`claude plugin eval`, R10): blocked on Windows, because Claude Code
+  2.1.340 refuses a Bash tool it cannot confine and Windows has no sandbox backend. It has to run
+  on macOS or Linux; until then it is not measured.
+
+What is left to fix, rerun or run: [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md).
+
+Checked on 0.17.0 without an agent: `node --test` (357 tests, 351 passed, 0 failed, 6 skipped,
+[log](../benchmarks/claude/tests-0170-windows.log)) and `benchmarks/validate-retrieval.mjs` (20 of
+20 expected passages).
 
 ## Scope
 

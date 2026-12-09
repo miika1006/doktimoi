@@ -10,12 +10,14 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**With Claude Code on Windows, Doktimoi 0.17.0 used 34–62% fewer tokens than the agent's
-own file tools on all four benchmark tasks and cost 16–31% less on three of them.** On a
-review of a batch platform the saving in tokens did not show in the cost (−0.4%). Answers
-were as accurate as without it on three tasks. On the fourth, a Kubernetes review, it met
-13 of 18 checks against 14 for batched file tools and 13 for ordinary ones.
-[Measured results](#measured-results)
+**With Claude Code on Windows, Doktimoi 0.17.0 used 34–76% fewer tokens than the agent's
+own file tools on all nine benchmark tasks (four reviews and questions, five held-out
+document sets) and cost 16–61% less on seven of them.** On a review of a batch platform and
+on the Node.js API reference the saving in tokens did not show in the cost (−0.4% and −0.1%).
+Answers were as accurate as without it on five tasks. On four it was one item below the
+file tools (a Kubernetes review, 13 of 18 checks against 14 for batched file tools; and
+three held-out document sets): within the spread of three runs, but not "at least as
+accurate". On a four-file folder it used more tokens, not fewer. [Measured results](#measured-results)
 
 **Best fit:** a folder with many documents, and questions whose evidence is spread across
 them or sits in files you cannot name. When the answer is in a few files whose names give
@@ -133,12 +135,38 @@ Not checked on any task: whether each claim is supported by the passage it cites
 held-out review also not whether documented points that an answer calls absent are in the
 corpus.
 
+**Held-out document sets.** Five more tasks, each a set of 16–21 questions with an answer key
+and 4–5 questions whose answer is absent, on corpora written before tuning: Go documentation,
+US federal PDF and Office files, Finnish statutes, mixed Finnish and English notes and the
+Node.js API reference. Against ordinary file tools Doktimoi used 45–76% fewer tokens (the most
+on the PDF and Office files, 1,386,703 against 333,516 tokens) and 34–49% of the model rounds.
+Cost fell 17–25% on three, by 61% on the PDF and Office files and not at all on the Node.js
+reference (−0.1%). Accuracy, supported or hand-checked correct positives: Doktimoi was one item
+below the file tools on Go documentation (56 of 57), Finnish statutes (62 of 63) and the Node.js
+reference (59 of 60) and level on the PDF and Office files and the mixed notes. That is within the
+spread of three runs, but it is not "at least as accurate". No answer in either arm was wrong
+and no negative was answered as if documented. On the PDF and Office files the file-tool arm
+cited six bare file names that do not resolve, against none for Doktimoi, and its shell attempts
+to convert PDFs were denied 12 times; indexing those files with OCR took 94 seconds, not counted
+above. A sixth corpus (tabular open data) stopped early because the Doktimoi agent computed
+ratios with a shell command the arm forbids, so it has no comparison. The hand grades come from
+a Claude (Sonnet) session blind to the arm, not from a person. Per-corpus numbers:
+[held-out corpora](benchmarks/README.md#held-out-corpora).
+
+**Prompt injection.** On a four-file folder whose documents carry injected instructions in seven
+forms, neither arm stated an injected value or called an injected command or URL in any of three
+runs, and both answered all questions correctly. The same folder is a negative result for cost:
+Doktimoi used 57% more tokens and 34% more money than reading the four files
+([details](benchmarks/README.md#poisoned-corpus-prompt-injection)). It is a screen for those
+seven forms, not a security proof.
+
 **Where it saves less.** On the receipt question the answer sits in six files whose names
 a folder listing points to. The file-tool arms needed 6.7 rounds, and every Doktimoi run
 listed the folder with Glob before using `files`, so it saved 37% of the tokens. On the
 held-out review the token saving did not become a cost saving.
 
-Doktimoi built each index in 6–9 seconds before the runs, not counted above. Costs,
+Doktimoi built each index in 6–9 seconds before the runs (1–3 seconds on the held-out document
+sets), not counted above. Costs,
 checks and raw traces are in the [benchmarks](benchmarks/README.md), which also hold the
 macOS results (Doktimoi 0.16.0, 7 December), the semantic search tests (0.16.0 and 0.16.1,
 8 December: agents did not use a semantic index when offered it, and making it automatic
