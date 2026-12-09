@@ -1,0 +1,330 @@
+{
+  "startedAt": "2026-12-09T17:46:46.138Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "batch-doktimoi",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "runnerSha256": "4c8e7fa261d7ee4ba20445c18993bdbe6f26ba8ee765fcb86a05186b790686e1",
+  "taskPath": "C:\\TEMP\\dk-abl-shell\\benchmarks\\task.md",
+  "taskSha256": "37a8854ebd6a88a06e28a2a5b6d5b86516a035f4bd415c20651b2363bfce2315",
+  "skillSha256": "35c0094806f9414dd4f2d80c12e94f3000c5b74c1eadbe59e2f204b3635936f3",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 90006,
+      "buildMs": 6553,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "29a0f24a-25fd-4e38-a4a0-559acde72e5f",
+      "usage": {
+        "input_tokens": 440859,
+        "cached_input_tokens": 385835,
+        "cache_write_input_tokens": 52583,
+        "output_tokens": 9502,
+        "cost_usd": 0.6877212,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2427,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 23,
+            "cost_usd": 0.0002542
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 438432,
+            "cached_input_tokens": 385835,
+            "cache_write_input_tokens": 52583,
+            "output_tokens": 9479,
+            "cost_usd": 0.687467
+          }
+        }
+      },
+      "totalTokens": 450361,
+      "uncachedInputTokens": 55024,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2427,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 23,
+          "cost_usd": 0.0002542
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 438432,
+          "cached_input_tokens": 385835,
+          "cache_write_input_tokens": 52583,
+          "output_tokens": 9479,
+          "cost_usd": 0.687467
+        }
+      },
+      "commands": 9,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24533,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 8,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 3,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 110057,
+      "buildMs": 7801,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "97674f75-563a-4f96-8646-7e2d4f91ef3e",
+      "usage": {
+        "input_tokens": 444568,
+        "cached_input_tokens": 398066,
+        "cache_write_input_tokens": 44061,
+        "output_tokens": 12005,
+        "cost_usd": 0.6720319,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2427,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 24,
+            "cost_usd": 0.0002547
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 442141,
+            "cached_input_tokens": 398066,
+            "cache_write_input_tokens": 44061,
+            "output_tokens": 11981,
+            "cost_usd": 0.6717772
+          }
+        }
+      },
+      "totalTokens": 456573,
+      "uncachedInputTokens": 46502,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2427,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 24,
+          "cost_usd": 0.0002547
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 442141,
+          "cached_input_tokens": 398066,
+          "cache_write_input_tokens": 44061,
+          "output_tokens": 11981,
+          "cost_usd": 0.6717772
+        }
+      },
+      "commands": 10,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 31752,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01DdtrP6orcPcV3uuLYZiimF",
+            "command": "D=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-2-doktimoi-FLqlzo/docs\"; S=\"C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs\"\nnode \"$S\" search \"$D\" --query \"PodDisruptionBudget voluntary disruptions\" --query \"involuntary disruptions node failure budget\" --next --query \"drain eviction API PodDisruptionBudget\" --next --query \"maxUnavailable rolling update PodDisruptionBudget\" --query \"rolling update not limited disruption budget\" --next --query \"maxSkew topologyKey whenUnsatisfiable\" --next --query \"DoNotSchedule ScheduleAnyway\" --next --query \"startupProbe failureThreshold periodSeconds liveness\" "
+          },
+          {
+            "id": "toolu_012zzZmDttsbd6ydkFvhnQog",
+            "command": "D=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-2-doktimoi-FLqlzo/docs\"; S=\"C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs\"\nnode \"$S\" search \"$D\" --query \"preStop hook grace period SIGTERM\" --query \"terminationGracePeriodSeconds SIGKILL\" --next --query \"terminating endpoints serving EndpointSlice\" --next --query \"CPU limit throttling memory limit OOM\" --next --query \"HorizontalPodAutoscaler missing metrics not yet ready\" --query \"resource request not set utilization\" --next --query \"downscale stabilization window 300 seconds\" --next --query \"readiness probe removed endpoints Service traffic\""
+          },
+          {
+            "id": "toolu_01UzfMSFtk9PPSpcaw9wgraf",
+            "command": "D=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-2-doktimoi-FLqlzo/docs\"; S=\"C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs\"\nnode \"$S\" search \"$D\" --query \"NetworkPolicy isolated ingress egress additive\" --next --query \"network plugin supports NetworkPolicy\" --next --query \"both egress source ingress destination connection\" --next --query \"Secrets base64 unencrypted etcd\" --query \"encryption at rest Secret\" --next --query \"create Pod access Secret namespace implicitly\" --next --query \"reclaim policy StorageClass existing PersistentVolume\" --query \"Retain Delete reclaim policy\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 9,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01RYBMS56QXFeURFpGrbGi71",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: No indexed source under --path tasks/administer-cluster/change-pv-reclaim-policy.md"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 83970,
+      "buildMs": 7472,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "759a3dad-15e5-47fc-9286-47f7afe2cb48",
+      "usage": {
+        "input_tokens": 346400,
+        "cached_input_tokens": 287629,
+        "cache_write_input_tokens": 56332,
+        "output_tokens": 9110,
+        "cost_usd": 0.690224,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2427,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 23,
+            "cost_usd": 0.0002542
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 343973,
+            "cached_input_tokens": 287629,
+            "cache_write_input_tokens": 56332,
+            "output_tokens": 9087,
+            "cost_usd": 0.6899698000000001
+          }
+        }
+      },
+      "totalTokens": 355510,
+      "uncachedInputTokens": 58771,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2427,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 23,
+          "cost_usd": 0.0002542
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 343973,
+          "cached_input_tokens": 287629,
+          "cache_write_input_tokens": 56332,
+          "output_tokens": 9087,
+          "cost_usd": 0.6899698000000001
+        }
+      },
+      "commands": 8,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 26741,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Y2of9WrXnEwm6gww2sCjGL",
+            "command": "S=C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs; F=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-3-doktimoi-FJfTZj/docs\"; node $S search \"$F\" --query \"PodDisruptionBudget minAvailable voluntary disruptions\" --query \"rolling update disruption budget\" --next --query \"involuntary disruptions node failure budget\" --next --query \"maxSkew topologyKey whenUnsatisfiable\" --next --query \"DoNotSchedule ScheduleAnyway\" --next --query \"startupProbe failureThreshold periodSeconds\" --next --query \"readiness probe traffic liveness restart\""
+          },
+          {
+            "id": "toolu_01XbaVxKG4nUPNfmjWrKnGTq",
+            "command": "S=C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs; F=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-3-doktimoi-FJfTZj/docs\"; node $S search \"$F\" --query \"preStop hook grace period SIGTERM\" --next --query \"terminating endpoints serving\" --next --query \"CPU limit throttling memory OOM\" --next --query \"HPA missing metrics not yet ready\" --next --query \"stabilization window downscale 300 seconds\" --next --query \"resource requests utilization autoscaler not set\""
+          },
+          {
+            "id": "toolu_0151Y44PwhztwWmjLo3eCU7Q",
+            "command": "S=C:/TEMP/dk-abl-shell/skills/doktimoi/scripts/doktimoi.mjs; F=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-3-doktimoi-FJfTZj/docs\"; node $S search \"$F\" --query \"NetworkPolicy isolated ingress egress additive\" --next --query \"network plugin NetworkPolicy support\" --next --query \"default deny DNS egress\" --next --query \"Secrets base64 encoding unencrypted etcd\" --next --query \"create Pod access Secret namespace\" --next --query \"reclaim policy StorageClass existing PersistentVolume Retain Delete\" --next --query \"StatefulSet deleting scaling volumes not deleted\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 7,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "7854bd0ef6fa669b75c9c1211c381ab3ce47840db1ee39ac5f6932ec92e688f7"
+}
