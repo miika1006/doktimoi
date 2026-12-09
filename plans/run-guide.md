@@ -6,6 +6,12 @@ what stays unchecked and which recorded results it replaces (AGENTS.md: only the
 measurement is kept). The plan is [token-efficiency.fi.md](token-efficiency.fi.md); the status
 and plan coverage are in [implementation-status.md](implementation-status.md).
 
+> **Redo on 0.17.0 (2026-12-09).** Doktimoi 0.17.0 changed single reads, output sanitizing and the
+> hook reminder, so every step below must be run again on it, including those marked done or
+> ready, and nothing recorded before counts for the current release. Version numbers quoted in the
+> steps (0.15.15, 0.16.x) are the ones the earlier runs used; use the 0.17.0 commit as `AFTER`
+> and as the commit in the pre-registration's section 8. No run has been started yet.
+
 ## Overview
 
 | Step | Runs | Agent time, approx. | Decides | Status |

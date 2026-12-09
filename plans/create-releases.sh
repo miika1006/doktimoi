@@ -10,7 +10,7 @@ while read -r version commit; do
   notes=$(awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} /^## / {on=0} on' CHANGELOG.md)
   git tag -a "$tag" "$commit" -m "Doktimoi $version"
   git push origin "$tag"
-  gh release create "$tag" --title "Doktimoi $version" --notes "$notes" $([ "$version" = "0.16.1" ] && echo --latest)
+  gh release create "$tag" --title "Doktimoi $version" --notes "$notes" $([ "$version" = "0.17.0" ] && echo --latest)
 done <<'VERSIONS'
 0.14.3 aedc5bc
 0.14.4 9a2f1ad
@@ -36,4 +36,5 @@ done <<'VERSIONS'
 0.15.15 3fef177
 0.16.0 5a3dc55
 0.16.1 3bc0935
+0.17.0 32baf89
 VERSIONS

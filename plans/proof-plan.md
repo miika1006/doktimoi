@@ -4,6 +4,21 @@ Source: the handover "Doktimoi: handover (arvio ja todistussuunnitelma)", 2026-1
 Claude Doc). This plan maps its steps onto what the repository already has, and splits the work
 into what can be built here and what only runs on the user's computer.
 
+## Redo required: Doktimoi 0.17.0 (2026-12-09)
+
+Version 0.17.0 changed what agents see (a read of one reference now returns up to the per-call
+cap instead of 1,600 tokens, control characters are stripped from all output, and the hook adds
+its reminder to whole-file shell reads). Every earlier agent measurement was taken on 0.16.x or
+older, so **all benchmark runs must be redone on 0.17.0**: R1-R3 and R5-R7 of the run guide, the
+R8 pilot, the R9 main run and the R10 runs, plus the README and `benchmarks/README.md` rows they
+feed. Nothing has been rerun yet. Until the new runs replace them (AGENTS.md: only the latest
+measurement is kept), the recorded results stay in place but describe 0.16.x, not the current
+release. Before R8, fill in the pre-registration's section 8 with the 0.17.0 commit, and keep that
+commit fixed through R9.
+
+Checked on 0.17.0 without an agent: `node --test` (350 passed, 0 failed, 7 skipped) and
+`benchmarks/validate-retrieval.mjs` (20 of 20 expected passages).
+
 ## Scope
 
 Measured: Claude Code only, keyword search only. Not measured, by the user's decision
@@ -109,7 +124,7 @@ rulebench (built for coding tasks).
    questions; the 3-4 queries per call limit behind the plugin held-out regression.
 9. **Codex out of the README**: done. Moved the 0.14.x Codex results out of the result tables into a
    note that they are old and not maintained; the recorded runs stay in `benchmarks/codex/`.
-10. **Maturity**: [CHANGELOG.md](../CHANGELOG.md) done (0.14.3 to 0.16.1). This session may not
+10. **Maturity**: [CHANGELOG.md](../CHANGELOG.md) done (0.14.3 to 0.17.0). This session may not
    push tags or create releases, so [create-releases.sh](create-releases.sh) tags each version at
    the commit that set it and creates its GitHub release from the changelog; the user runs it once.
 

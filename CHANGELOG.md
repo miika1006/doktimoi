@@ -8,6 +8,17 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - Document lines that look like Doktimoi's own output (`[Extraction: ...]`, `other.md:1-3`, `Q2`)
   print with a leading backslash, so a poisoned document cannot forge tool notes or result headers.
 
+## 0.17.0 – 2026-12-09
+
+- A read of one reference gets the per-call output cap (6,000 tokens) by default, as a read of
+  several references did. A range such as `file.md:1-200` no longer stops at 1,600 tokens with a
+  Continue notice; `--budget` still lowers it.
+- The CLI removes control characters (except tab and line breaks), Unicode tag characters and bidi
+  overrides from everything it prints. Page and vertical-tab breaks from converted files become
+  spaces.
+- The hook adds its reminder when a shell command (`cat`, `Get-Content`, `gc`, `type`) prints a
+  whole large or Office/PDF file of an indexed folder, as it already did for the Read tool.
+
 ## 0.16.1 – 2026-12-08
 
 - Fixed: deleting many rows from the full-text index could overflow when reading the write result.
