@@ -72,6 +72,7 @@ export const INTENTIONAL = {
   'val-wide-network-plugin': TOP_WHOLE,
   'val-wide-rollout-limit': TOP_WHOLE,
   'val-wide-secret-pod-access': TOP_WHOLE,
+  'fi-read-txt': 'T12: a read of one reference gets the per-call cap by default, as a read of several does, so lines 1-30 show whole instead of ending at line 22 with a continuation',
 };
 
 /** The validation queries of benchmarks/validate-retrieval.mjs. */

@@ -100,6 +100,22 @@ test('lexical searches and the session-start hook reuse a server without enablin
   assert.equal(semanticOn(root), false);
 });
 
+test('one read reference gets the per-call cap by default and the CLI prints no control characters', async t => {
+  const root = await folder(t, false);
+  const lines = Array.from({ length: 120 }, (_, index) => `Line ${index + 1} explains the ${'retention policy '.repeat(4)}step.`);
+  lines[59] = 'Line 60 \u001b[2Jhides \u0007this\u009b text\u{e0041}‮.\fNext\vpage.';
+  await fs.writeFile(path.join(root, 'long.md'), `# Long\n\n${lines.join('\n\n')}\n`);
+  const read = ['read', root, 'long.md:1-241'];
+  for (const env of [{}, { DOKTIMOI_NO_SERVER: '1' }]) {
+    const { stdout, status } = run(read, env);
+    assert.equal(status, 0);
+    assert.match(stdout, /^long\.md:1-241\n/);
+    assert.doesNotMatch(stdout, /Continue/);
+    assert.match(stdout, /Line 60 \[2Jhides this text\. Next page\.\n[\s\S]*Line 120 /);
+  }
+  assert.match(run([...read, '--budget', '1600']).stdout, /\[Continue: read "long\.md:\d+-241"\]/);
+});
+
 test('a lexical search falls back promptly when its server child exits before listening', async t => {
   const root = await folder(t, false);
   const script = path.join(root, 'cannot-serve.mjs');

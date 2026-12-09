@@ -308,6 +308,14 @@ test('reminds about doktimoi for recursive shell searches and whole reads of big
   assert.ok(reminded(read({ file_path: path.join(indexed, 'guide.docx') })));
   assert.equal(read({ file_path: big, offset: 100, limit: 40 }), null);
   assert.equal(read({ file_path: path.join(indexed, '.doktimoi', 'manifest.json') }), null);
+  for (const tool_name of ['Bash', 'PowerShell']) {
+    const shell = (command, cwd = indexed) => decide({ ...bash(command, cwd), tool_name }, pluginRoot);
+    for (const command of ['cat big.md', 'cat -n big.md', 'Get-Content -Path big.md', `gc "${big}"`])assert.ok(reminded(shell(command)), command);
+    assert.ok(reminded(shell(`cat "${big}"`, plain)));
+    for (const command of ['cat a.md', 'head -n 50 big.md', 'Get-Content big.md -TotalCount 20', 'Get-Content big.md -TotalCount:5', 'gc big.md -Ta 5', 'cat big.md | head', 'cat missing.md']) assert.equal(shell(command), null, command);
+    assert.equal(shell('cat big.md', plain), null);
+    assert.equal(Boolean(reminded(shell('type guide.docx'))), tool_name === 'PowerShell');
+  }
 });
 
 test('splitCommand keeps quoted words and refuses shell syntax', () => {
