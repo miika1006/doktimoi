@@ -32,7 +32,11 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
 8. **The plugin eval suite cannot run on Windows.** `claude plugin eval . --scaffold --allow-tools
    Bash` (Claude Code 2.1.340) refuses every case: "A shell tool (Bash or PowerShell) was granted
    but this machine cannot confine it (no sandbox backend on this platform...)". Doktimoi needs
-   Bash, so run the R10 eval suite on macOS or Linux.
+   Bash, so run the R10 eval suite on macOS or Linux. On this machine use WSL 2 (Ubuntu, kernel
+   6.18; `bwrap` is installed, Node, the Claude CLI and `socat` are not): install Node 22.22.2+
+   and the Claude CLI in WSL, log in, clone or mount the repo on the Linux file system (not
+   `/mnt/c`), `npm ci --prefix skills/doktimoi`, `node benchmarks/make-evals.mjs`, then the
+   `claude plugin eval` commands of the run guide's R10.
 9. **Sub-agent arm (R7): excerpts not in the requested format.** In the one pilot run the Haiku
    retriever returned five times without any `EXCERPT ... END EXCERPT` block, so no excerpt could
    be verified. Model-weighted cost was 0.816 USD equivalent against 0.641 for the plain Doktimoi
@@ -56,3 +60,8 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    - background server: sockets or named pipes, file locks on `index.sqlite-shm` (item 1), stop and
      cleanup on each OS;
    - OCR data cache location and the Node versions CI covers.
+
+   Linux checks can run locally in WSL 2 (see item 8): `node --test` and
+   `benchmarks/validate-retrieval.mjs` on the Linux file system, and a corpus on `/mnt/c` with
+   CRLF files to test mixed line endings and Windows-created names. Agent benchmarks in WSL give
+   the Linux rows the READMEs lack; macOS still needs a Mac.
