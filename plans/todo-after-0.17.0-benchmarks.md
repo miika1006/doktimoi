@@ -33,11 +33,11 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    Bash` (Claude Code 2.1.340) refuses every case: "A shell tool (Bash or PowerShell) was granted
    but this machine cannot confine it (no sandbox backend on this platform...)". Doktimoi needs
    Bash, so run the R10 eval suite on macOS or Linux.
-10. **Sub-agent arm (R7): excerpts not in the requested format.** In the one pilot run the Haiku
+9. **Sub-agent arm (R7): excerpts not in the requested format.** In the one pilot run the Haiku
    retriever returned five times without any `EXCERPT ... END EXCERPT` block, so no excerpt could
    be verified. Model-weighted cost was 0.816 USD equivalent against 0.641 for the plain Doktimoi
    arm, so orchestration stays undocumented; fix the format only if the arm is revisited.
-9. **fi-law beer-tax reference may be stale.** The reference answer gives 38,05 c/cl (the table at
+10. **fi-law beer-tax reference may be stale.** The reference answer gives 38,05 c/cl (the table at
    `1471-laki-alkoholi-ja-alkoholijuomaverosta.md:766`); all six answers give 36,71 from the tables
    at lines 193 and 331. Check which table is in force and fix `questions.json` only as a recorded
    deviation, since the questions were fixed before tuning.
