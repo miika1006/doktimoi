@@ -1,6 +1,6 @@
 # Kubernetes production review with a semantic index, Windows
 
-8 December 2026, same setup as [kube-doktimoi-2026-12-08-windows](../kube-doktimoi-2026-12-08-windows/README.md)
+8 December 2026, same setup as [kube-doktimoi-2026-12-08-windows](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/kube-doktimoi-2026-12-08-windows)
 (Doktimoi 0.16.0, Claude Code 2.1.337, `claude-opus-5-5` at medium effort, Windows 11 Pro,
 Node 26.13.0), run right after it. Three runs of the batched Doktimoi arm with a prepared
 semantic index (`--retrieval auto --prepared DIR`): the prompt says a semantic index with
@@ -15,7 +15,7 @@ retrieval.
 
 | Arm | Total tokens | Cost | Agent time | Model rounds | Screened qualifications |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Batched Doktimoi 0.16.0, lexical](../kube-doktimoi-2026-12-08-windows/README.md) | 361,115 | $0.71 | 81.8 s | 6.0 | 13/18 |
+| [Batched Doktimoi 0.16.0, lexical](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/kube-doktimoi-2026-12-08-windows) | 361,115 | $0.71 | 81.8 s | 6.0 | 13/18 |
 | Same, semantic index present | 460,514 | $0.69 | 83.0 s | 7.0 | 12/18 |
 
 Per run: 343,569, 505,812 and 532,162 tokens. Since the searches were the same kind as in the

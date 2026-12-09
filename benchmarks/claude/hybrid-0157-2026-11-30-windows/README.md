@@ -6,7 +6,7 @@ batched Doktimoi arm with a prepared semantic index (`--arm batch-doktimoi --ret
 hybrid --prepared DIR`) on the ten-question [production review](../../task.md). The
 embedding model (embeddinggemma-300M Q8) was cached earlier with the user's consent;
 embedding the 409 files took 5.1 minutes and is not in agent time. The file-tool arms
-are in [batch-2026-11-23](../batch-2026-11-23-windows/README.md).
+are in [batch-2026-11-23](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/batch-2026-11-23-windows).
 
 | Arm | Total tokens | vs ordinary | vs batched files | Cost | Agent time | Model rounds | Screened qualifications |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

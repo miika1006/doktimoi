@@ -5,10 +5,10 @@ no further comparisons against other tools are planned. The lexical arms below a
 complete except QMD Search (one of three runs). The Meme and fidx hybrid arms, QMD on
 the held-out task and a controlled Rust/Node retrieval measurement were never run.
 Doktimoi's own current [hybrid](../hybrid-0157-2026-11-30-windows/README.md) and
-[held-out](../heldout-0157-2026-11-30-windows/README.md) results are 0.15.7 reruns; the
+[held-out](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/heldout-0157-2026-11-30-windows) results are 0.15.7 reruns; the
 16 November ones are in git history (`a5c18ca`). The 16 November
 Doktimoi and control runs on this task were superseded by the
-[23 November three-arm study](../batch-2026-11-23-windows/README.md) and are in git
+[23 November three-arm study](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/batch-2026-11-23-windows) and are in git
 history (`ba0c3e1`). The [Mac/Codex study](../../codex/mac-2026-11-22/README.md) reports its own host-specific runs.
 
 Claude Code 2.1.325, `claude-opus-5-5`, medium effort; Windows 11, Node 26.13.0.

@@ -11,3 +11,12 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    the skill and ran `node "<plugin>\skills\doktimoi\scripts\doktimoi.mjs" search ...` instead of
    `doktimoi search ...` from `bin/`, so the smoke check "used the bare doktimoi command" fails.
    Check what the session-start context and SKILL.md tell the agent to run on Windows.
+3. **Glob before `files` on record questions.** All three Doktimoi receipt runs went
+   Read (SKILL.md), Glob, `files`, `batch`: the Glob listing duplicates what `files` returns.
+4. **Overhead on tiny folders.** On the five-question poisoned corpus Doktimoi used 57% more
+   tokens than file tools (189,668 against 120,883). For a folder of a few small files the skill
+   load and searches cost more than reading the files; SKILL.md or the session-start text could
+   say so.
+5. **Held-out review: token saving without a cost saving.** 33.8% fewer tokens but the same cost
+   (0.707 against 0.710 USD equivalent): the Doktimoi arm wrote more to the prompt cache. Look at
+   which outputs are large enough to dominate cache writes.
