@@ -1,0 +1,174 @@
+{
+  "seed": 20261208,
+  "resamples": 10000,
+  "accuracyMargin": -0.04,
+  "summary": [
+    {
+      "arm": "bm25-search",
+      "runs": 3,
+      "failed": 0,
+      "accuracy": 0.9444444444444443,
+      "costPerCorrect": 0.037589919117647065,
+      "meanTokens": 908442
+    },
+    {
+      "arm": "control",
+      "runs": 6,
+      "failed": 0,
+      "accuracy": 1,
+      "costPerCorrect": 0.04823564930555555,
+      "meanTokens": 1727674
+    },
+    {
+      "arm": "doktimoi",
+      "runs": 6,
+      "failed": 0,
+      "accuracy": 0.9930555555555555,
+      "costPerCorrect": 0.024025614685314684,
+      "meanTokens": 462345
+    },
+    {
+      "arm": "rga",
+      "runs": 6,
+      "failed": 1,
+      "accuracy": 0.763888888888889,
+      "costPerCorrect": 0.049353702727272734,
+      "meanTokens": 998772
+    }
+  ],
+  "comparisons": [
+    {
+      "arm": "bm25-search",
+      "corpora": [
+        "mixed-notes"
+      ],
+      "accuracy": {
+        "doktimoi": 1,
+        "arm": 0.9444444444444443,
+        "difference": 0.05555555555555569,
+        "interval": [
+          0,
+          0.08333333333333337
+        ],
+        "pass": true
+      },
+      "costPerCorrect": {
+        "doktimoi": 0.020053025,
+        "arm": 0.037589919117647065,
+        "ratio": 0.5334681603660555,
+        "interval": [
+          0.5118443981952738,
+          0.5528626831929274
+        ],
+        "required": true,
+        "pass": true
+      },
+      "perCorpus": [
+        {
+          "corpus": "mixed-notes",
+          "doktimoi": 1,
+          "arm": 0.9444444444444443
+        }
+      ],
+      "signTest": {
+        "wins": 2,
+        "losses": 0,
+        "p": 0.5
+      },
+      "passed": true
+    },
+    {
+      "arm": "control",
+      "corpora": [
+        "mixed-notes",
+        "pdf-office"
+      ],
+      "accuracy": {
+        "doktimoi": 0.9930555555555555,
+        "arm": 1,
+        "difference": -0.006944444444444531,
+        "interval": [
+          -0.02083333333333337,
+          0
+        ],
+        "pass": true
+      },
+      "costPerCorrect": {
+        "doktimoi": 0.024025614685314684,
+        "arm": 0.04823564930555555,
+        "ratio": 0.4980883440196073,
+        "interval": [
+          0.43387994803047536,
+          0.6034143354634728
+        ],
+        "required": false,
+        "pass": true
+      },
+      "perCorpus": [
+        {
+          "corpus": "mixed-notes",
+          "doktimoi": 1,
+          "arm": 1
+        },
+        {
+          "corpus": "pdf-office",
+          "doktimoi": 0.9861111111111112,
+          "arm": 1
+        }
+      ],
+      "signTest": {
+        "wins": 0,
+        "losses": 1,
+        "p": 1
+      },
+      "passed": true
+    },
+    {
+      "arm": "rga",
+      "corpora": [
+        "mixed-notes",
+        "pdf-office"
+      ],
+      "accuracy": {
+        "doktimoi": 0.9930555555555555,
+        "arm": 0.763888888888889,
+        "difference": 0.22916666666666652,
+        "interval": [
+          0.05555555555555547,
+          0.5486111111111112
+        ],
+        "pass": true
+      },
+      "costPerCorrect": {
+        "doktimoi": 0.024025614685314684,
+        "arm": 0.049353702727272734,
+        "ratio": 0.4868047047671296,
+        "interval": [
+          0.2981572422615885,
+          0.6459956640964188
+        ],
+        "required": true,
+        "pass": true
+      },
+      "perCorpus": [
+        {
+          "corpus": "mixed-notes",
+          "doktimoi": 1,
+          "arm": 0.6527777777777778
+        },
+        {
+          "corpus": "pdf-office",
+          "doktimoi": 0.9861111111111112,
+          "arm": 0.875
+        }
+      ],
+      "signTest": {
+        "wins": 27,
+        "losses": 1,
+        "p": 2.1606683731079102e-7
+      },
+      "passed": true
+    }
+  ],
+  "outcome": "claim holds: every comparison passes"
+}
