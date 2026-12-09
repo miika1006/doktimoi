@@ -38,6 +38,13 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    log in to the Claude CLI in WSL, clone or mount the repo on the Linux file system (not
    `/mnt/c`), `npm ci --prefix skills/doktimoi`, `node benchmarks/make-evals.mjs`, then the
    `claude plugin eval` commands of the run guide's R10.
+   Tried 2026-12-09 in WSL: `node --test` passes there (see `benchmarks/claude/tests-0170-linux.log`),
+   but every eval case is refused: "the Docker (~/.docker, DOCKER_CONFIG) credential store on this
+   machine holds a symbolic link inside it (at or under its contexts entry)". Docker Desktop's WSL
+   integration links `~/.docker/contexts` and `features.json` to `/mnt/c/Users/<user>/.docker`, and
+   setting `DOCKER_CONFIG` to an empty folder does not help. Run it after replacing those links
+   with plain copies (the user's decision: it changes the Docker integration), or in a WSL distro
+   without Docker integration, or on a Mac.
 9. **Sub-agent arm (R7): excerpts not in the requested format.** In the one pilot run the Haiku
    retriever returned five times without any `EXCERPT ... END EXCERPT` block, so no excerpt could
    be verified. Model-weighted cost was 0.816 USD equivalent against 0.641 for the plain Doktimoi
