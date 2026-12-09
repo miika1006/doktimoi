@@ -104,7 +104,9 @@ rulebench (built for coding tasks).
    questions; the 3-4 queries per call limit behind the plugin held-out regression.
 9. **Codex out of the README**: done. Moved the 0.14.x Codex results out of the result tables into a
    note that they are old and not maintained; the recorded runs stay in `benchmarks/codex/`.
-10. **Maturity**: `CHANGELOG.md` from the commit history and a GitHub release per version.
+10. **Maturity**: [CHANGELOG.md](../CHANGELOG.md) done (0.14.3 to 0.16.1). This session may not
+   push tags or create releases, so [create-releases.sh](create-releases.sh) tags each version at
+   the commit that set it and creates its GitHub release from the changelog; the user runs it once.
 
 ## Phase B: runs on the user's computer (added to run-guide.md as R8-R10)
 
