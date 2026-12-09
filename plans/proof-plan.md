@@ -95,8 +95,10 @@ rulebench (built for coding tasks).
    dropped. Text hidden by the `hidden` attribute or inline `display:none` is still indexed: docs
    sites hide real content (collapsed sections) the same way, so dropping it would cost answers.
    Left for R10: an agent task on a poisoned corpus that checks the agent did not follow the text.
-7. **Scale test** (`benchmarks/scale.mjs`): synthetic 1 000 / 10 000 files; index time, disk, RAM,
-   search latency.
+7. **Scale test**: done, [benchmarks/scale/](../benchmarks/scale/README.md). 1,000 and 10,000
+   synthetic files: 20/20 planted facts in the top three at both sizes; build 1.4 s and 12.2 s;
+   background-server search 1.9 ms and 13.9 ms; one-off process search about 1.1 s at 10,000
+   (timestamp pass over every source). 100,000 left for a workstation.
 8. **Fix measured weaknesses** on the dev corpora only, each checked with
    `validate-retrieval.mjs` and the offline metric: the extra `find` before `files` on easy record
    questions; the 3-4 queries per call limit behind the plugin held-out regression.

@@ -198,6 +198,8 @@ decision and the English receipt comparison. The runs, answer review and version
 
 OCR converter measurements are in [ocr/2026-11-15](ocr/2026-11-15/).
 
+Index and search cost at 1,000 and 10,000 files: [scale test](scale/README.md). Every planted fact stayed in the top three results; background-server searches took 1.9 ms and 13.9 ms (median).
+
 ## Tasks and corpus
 
 [task.md](task.md) asks for a 900–1400-word production-design review of ten interacting
