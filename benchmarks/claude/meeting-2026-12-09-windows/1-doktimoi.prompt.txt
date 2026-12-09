@@ -1,6 +1,6 @@
-The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-doktimoi-ZVkXqh\docs.
+The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-doktimoi-kmf8dk\docs.
 Node v26.13.0 is first on PATH; run Node commands as plain `node`, as a single command without cd or chaining.
-Read and use the doktimoi skill at c:\TEMP\doktimoi\skills\doktimoi\SKILL.md for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is c:\TEMP\doktimoi\skills\doktimoi; <folder> is C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-doktimoi-ZVkXqh\docs.
+Read and use the doktimoi skill at c:\TEMP\dk-after\skills\doktimoi\SKILL.md for document content searches and reads. A lexical index is already built; no setup or semantic model is needed. <skill> is c:\TEMP\dk-after\skills\doktimoi; <folder> is C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-doktimoi-kmf8dk\docs.
 
 Palaverissa kysyttiin seuraavaa: meillä on kuusi sovelluksen Pod-replikaa ja
 PodDisruptionBudget, jossa minAvailable on 5. Takaako tämä vähintään viisi

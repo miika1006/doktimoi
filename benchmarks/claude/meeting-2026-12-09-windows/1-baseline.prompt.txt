@@ -1,4 +1,4 @@
-The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-baseline-WYy707\docs.
+The documentation corpus is in C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-baseline-dj5rsL\docs.
 Node v26.13.0 is first on PATH; run Node commands as plain `node`, as a single command without cd or chaining.
 Use ordinary local file tools such as Read, Grep and Glob. Do not use doktimoi or any prebuilt search index.
 
