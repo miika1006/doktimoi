@@ -82,3 +82,21 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    it; its `after` hook then threw "Unexpected end of JSON input" from asynchronous activity. Assert
    on something other than the PID (a server start time or token) and await the server's exit in
    the hook.
+13. **Linux agent benchmarks in WSL: started, not finished.** On 2026-12-09 the four README tasks
+   (R2) were started in WSL 2 from `~/dk-linux` (a clone of this repo at the 0.17.0 commit
+   d638f53, `npm ci` done, Node 22.24.0, Claude Code 2.1.340 logged in with the subscription). The
+   dispatch corpus is extracted at `~/dk-dispatch` and its OCR check passed. The run was stopped
+   during the first Kubernetes run; `~/dk-linux/benchmarks/claude/kube-2026-12-09-linux` is partial
+   and not in the repo. To continue, in WSL from `~/dk-linux` (`unset ANTHROPIC_API_KEY`), with a
+   new date and fresh output folders (or `--resume` on the same day):
+
+   ```sh
+   C=benchmarks/claude; DATE=$(date +%F); D=$HOME/dk-dispatch
+   node benchmarks/agent-benchmark.mjs --agent claude --arm batch-study --pairs 3 --output $C/kube-$DATE-linux
+   node benchmarks/agent-benchmark.mjs --agent claude --arm batch-study --pairs 3 --task benchmarks/finnish-dispatch/receipts.en.md --corpus $D --output $C/receipts-$DATE-linux
+   node benchmarks/agent-benchmark.mjs --agent claude --arm both --pairs 3 --task benchmarks/heldout-task.md --output $C/heldout-$DATE-linux
+   node benchmarks/agent-benchmark.mjs --agent claude --arm both --pairs 3 --task benchmarks/meeting-question.fi.md --output $C/meeting-$DATE-linux
+   ```
+
+   Copy each finished folder into this repo's `benchmarks/claude/`, check it as in the run guide,
+   and add "Claude Code, Linux" rows to the READMEs. Delete the partial folder first.
