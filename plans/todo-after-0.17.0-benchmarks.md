@@ -41,3 +41,18 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    `1471-laki-alkoholi-ja-alkoholijuomaverosta.md:766`); all six answers give 36,71 from the tables
    at lines 193 and 331. Check which table is in force and fix `questions.json` only as a recorded
    deviation, since the questions were fixed before tuning.
+11. **Cross-platform audit (Linux, Windows, macOS).** The skill, CLI, hooks and launcher must behave
+   the same on all three. Audit and add tests where missing for:
+   - line endings: CRLF, LF and lone CR in sources (line numbers and `file.md:N-M` ranges must
+     match the original file on every OS), in hook input and in command output parsing;
+   - file paths: drive letters, backslashes, Git Bash `/c/...`, UNC and 8.3 short names on
+     Windows; `/private/var` realpaths and case-insensitive but case-preserving volumes on macOS;
+     case-sensitive file systems on Linux; spaces, umlauts and other non-ASCII characters in names;
+     references printed with `/` everywhere so citations are identical across OSes;
+   - Unicode normalization (NFC on Linux and Windows, NFD names from macOS) in paths and queries;
+   - shells: Bash, PowerShell 5.1 and 7, cmd, zsh: quoting of `--query` and JSON for `batch`,
+     the bare `doktimoi` launcher on PATH (item 2), and hook auto-approval parsing for each;
+   - console encoding (Windows code pages, UTF-8 output without mojibake) and BOMs in sources;
+   - background server: sockets or named pipes, file locks on `index.sqlite-shm` (item 1), stop and
+     cleanup on each OS;
+   - OCR data cache location and the Node versions CI covers.
