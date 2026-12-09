@@ -29,7 +29,11 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    tool-isolation violation and stops the step. Decide whether the arm may use a calculator
    command (an allow-listed `node -e` without file access), or the task should say to compute by
    hand. The control arm can do the same arithmetic in its shell.
-8. **fi-law beer-tax reference may be stale.** The reference answer gives 38,05 c/cl (the table at
+8. **The plugin eval suite cannot run on Windows.** `claude plugin eval . --scaffold --allow-tools
+   Bash` (Claude Code 2.1.340) refuses every case: "A shell tool (Bash or PowerShell) was granted
+   but this machine cannot confine it (no sandbox backend on this platform...)". Doktimoi needs
+   Bash, so run the R10 eval suite on macOS or Linux.
+9. **fi-law beer-tax reference may be stale.** The reference answer gives 38,05 c/cl (the table at
    `1471-laki-alkoholi-ja-alkoholijuomaverosta.md:766`); all six answers give 36,71 from the tables
    at lines 193 and 331. Check which table is in force and fix `questions.json` only as a recorded
    deviation, since the questions were fixed before tuning.
