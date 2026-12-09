@@ -877,6 +877,41 @@
       "runs": "receipts-doktimoi-0157-2026-11-30-windows",
       "reason": "superseded by the same-day 0.17.0 rerun of all three arms (Claude Code 2.1.340)",
       "commit": "0a52d65"
+    },
+    {
+      "runs": "ablation-receipts-citation-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-query-rule-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-read-and-stop-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-reading-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-records-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-scope-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-receipts-shell-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
     }
   ]
 }

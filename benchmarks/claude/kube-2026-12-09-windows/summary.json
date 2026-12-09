@@ -859,6 +859,41 @@
       "runs": "kube-doktimoi-2026-12-08-windows",
       "reason": "superseded by the same-day 0.17.0 rerun of all three arms (Claude Code 2.1.340)",
       "commit": "c327843"
+    },
+    {
+      "runs": "ablation-kube-citation-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-query-rule-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-read-and-stop-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-reading-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-records-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-scope-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
+    },
+    {
+      "runs": "ablation-kube-shell-2026-12-09-windows",
+      "reason": "SKILL.md ablation variants (R3 pass 1, one block removed each); every unit stayed, so the variants are dropped",
+      "commit": "a331d98"
     }
   ]
 }
