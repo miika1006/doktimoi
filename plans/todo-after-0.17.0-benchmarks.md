@@ -20,3 +20,12 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
 5. **Held-out review: token saving without a cost saving.** 33.8% fewer tokens but the same cost
    (0.707 against 0.710 USD equivalent): the Doktimoi arm wrote more to the prompt cache. Look at
    which outputs are large enough to dominate cache writes.
+6. **`read` rejects a sub-range of a CSV chunk.** In open-records the agent asked for
+   `world-bank/population.csv:csv-lines:5014-5019`; the chunk is `5009-5038`, so `read` failed
+   with "Unknown or obsolete chunk" and listed neighbours. Accept a range inside one chunk (or
+   snap to it), as Markdown line ranges already are.
+7. **Computed questions break the Doktimoi arm's audit.** open-records asks for ratios (GDP per
+   person); the Doktimoi agent ran `node -e` for the arithmetic, which the runner counts as a
+   tool-isolation violation and stops the step. Decide whether the arm may use a calculator
+   command (an allow-listed `node -e` without file access), or the task should say to compute by
+   hand. The control arm can do the same arithmetic in its shell.
