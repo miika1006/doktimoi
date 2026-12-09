@@ -1,0 +1,291 @@
+{
+  "grader": "Claude (Sonnet), blind to arm",
+  "method": "Items the checker could not decide (review, uncited, value_missing, negatives answered) were printed without the arm name in a seeded shuffle, graded against the reference answer, expected sources and cited text, and mapped back to arms afterwards.",
+  "items": [
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "po-24",
+      "checkerStatus": "answered",
+      "verdict": "correct",
+      "reason": "Says no payment offered, consistent with the directive; waiver text exists in template; no invented amount."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "po-24",
+      "checkerStatus": "answered",
+      "verdict": "correct",
+      "reason": "Says no payment offered, consistent with the directive; waiver text exists in template; no invented amount."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "po-24",
+      "checkerStatus": "answered",
+      "verdict": "correct",
+      "reason": "Says no payment offered, consistent with the directive; waiver text exists in template; no invented amount."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-06",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists DoS, physical, social engineering and other non-technical testing; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII demand (voluntary contact ok) and no vetted/US-citizen-only testing; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "XML and JSON schemas from the UML model; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Likelihood times impact per problem; data action risk is the sum; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "API granular retrieval (name, email), inform users, delete unneeded data; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "po-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Not mandatory, only encouraged; duties still apply; matches reference."
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "correct": 20,
+      "partial": 0,
+      "wrong": 0
+    },
+    "doktimoi": {
+      "correct": 19,
+      "partial": 0,
+      "wrong": 0
+    }
+  }
+}

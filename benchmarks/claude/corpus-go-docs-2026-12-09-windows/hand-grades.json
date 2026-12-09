@@ -1,0 +1,389 @@
+{
+  "grader": "Claude (Sonnet), blind to arm",
+  "method": "Items the checker could not decide (review, uncited, value_missing, negatives answered) were printed without the arm name in a seeded shuffle, graded against the reference answer, expected sources and cited text, and mapped back to arms afterwards.",
+  "items": [
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-11",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "pgo=auto default; default.pgo in main package directory; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go mod init example/hello stated; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "go-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go test -fuzz=FuzzTestName (or tutorial's -fuzz=Fuzz); matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-11",
+      "checkerStatus": "uncited",
+      "verdict": "correct",
+      "reason": "go1.21 release notes state pgo=auto default and default.pgo; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go mod init example/hello stated; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "go-19",
+      "checkerStatus": "uncited",
+      "verdict": "correct",
+      "reason": "Cited fuzz tutorial states go test -fuzz=Fuzz; command right."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go mod init example/hello stated; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "go-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go test -fuzz=FuzzTestName (or tutorial's -fuzz=Fuzz); matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-11",
+      "checkerStatus": "uncited",
+      "verdict": "correct",
+      "reason": "go1.21 release notes state pgo=auto default and default.pgo; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go mod init example/hello stated; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "go-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go test -fuzz=FuzzTestName (or tutorial's -fuzz=Fuzz); matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-11",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "pgo=auto default; default.pgo in main package directory; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go mod init example/hello stated; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "go-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go test -fuzz=FuzzTestName (or tutorial's -fuzz=Fuzz); matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-01",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No ternary operator; use if/else; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-02",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Quotes share memory by communicating guideline; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-10",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Default auto, toolchain directive; matches reference, version 1.21 omitted but not asked."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-11",
+      "checkerStatus": "uncited",
+      "verdict": "correct",
+      "reason": "go1.21 release notes state pgo=auto default and default.pgo; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-14",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Pre-release carries no stability guarantees; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Lists the six keywords and adds toolchain/godebug/tool/ignore; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-16",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Falls back to next GOPROXY entry, with accurate comma/pipe detail; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-18",
+      "checkerStatus": "uncited",
+      "verdict": "partial",
+      "reason": "Gives go mod init but with example.com/greetings from another tutorial, not getting-started's example/hello."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "go-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "go test -fuzz=FuzzTestName (or tutorial's -fuzz=Fuzz); matches reference."
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "correct": 26,
+      "partial": 0,
+      "wrong": 0
+    },
+    "doktimoi": {
+      "correct": 26,
+      "partial": 1,
+      "wrong": 0
+    }
+  }
+}
