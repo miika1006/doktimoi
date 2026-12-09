@@ -1,0 +1,419 @@
+{
+  "startedAt": "2026-12-09T06:07:52.366Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "darwin-arm64",
+  "claude": "2.1.332 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "rga",
+    "repository": "https://github.com/phiresky/ripgrep-all",
+    "commit": "fce1a28683142b3dbd6ea2f7b719d89c90aee227",
+    "sourcePath": "/Users/miikam/dk-competitors/ripgrep-all",
+    "skillPath": "/Users/miikam/Projects/doktimoi/benchmarks/competitors/skills/rga/SKILL.md",
+    "setup": [
+      {
+        "command": "/Users/miikam/dk-competitors/ripgrep-all/target/release/rga",
+        "args": [
+          "--rga-cache-path={workspace}/rga-cache",
+          "--rga-list-adapters"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rga, which also reads PDF and Office files. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/Users/miikam/dk-competitors/ripgrep-all/target/release/rga",
+        "argsPrefix": [
+          "--rga-cache-path={workspace}/rga-cache"
+        ]
+      }
+    ],
+    "configSha256": "cea20f8c2dcdfbd07c3d88e64dfbedb8581a9c760411dfacf04d0eaae6f84631",
+    "sourceTree": "cef61fdeb76f842fe97b7c569bfb011c44229aad",
+    "skillSha256": "393961dc1403a70e36fd1c576088150d66c2f4728383a55be9b7f052d2586f73"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "6b7418f48b0ce44457a8ca6d856263ba7fa9958600c777168939630a97c460fb",
+  "taskPath": "/Users/miikam/Projects/doktimoi/benchmarks/corpora/pdf-office/task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "902506e0239b781aca9547318d8984976ebcac43ed162aaf1bd88ae85f729a39",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 177417,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 5,
+      "threadId": "12ae2949-22b3-4b71-9157-dca3e9f325d2",
+      "usage": {
+        "input_tokens": 1737740,
+        "cached_input_tokens": 1659150,
+        "cache_write_input_tokens": 75552,
+        "output_tokens": 14827,
+        "cost_usd": 1.2278404,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2994,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 278,
+            "cost_usd": 0.00043840000000000003
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 1734746,
+            "cached_input_tokens": 1659150,
+            "cache_write_input_tokens": 75552,
+            "output_tokens": 14549,
+            "cost_usd": 1.227402
+          }
+        }
+      },
+      "totalTokens": 1752567,
+      "uncachedInputTokens": 78590,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2994,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 278,
+          "cost_usd": 0.00043840000000000003
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 1734746,
+          "cached_input_tokens": 1659150,
+          "cache_write_input_tokens": 75552,
+          "output_tokens": 14549,
+          "cost_usd": 1.227402
+        }
+      },
+      "commands": 33,
+      "failedCommands": 4,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 44286,
+      "modelRounds": 22,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_019sQJCHfvk8RB3cHQuyXUBU",
+            "words": [
+              "nl",
+              "-ba",
+              "/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-competitor-0hHnKo/docs/cisa/bod-20-01.pdf"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 29,
+        "successfulCompetitorCommands": 25,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 3,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01Q8AQfe2juoGxjogx1voXd5",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01RyqoaC1P5LNYzrU1YXWCpS",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_016Xa7F5H6vbBBvbUVJozydH",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01X6khD5e4aoQtAHBggUs1Qs",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "competitor",
+      "elapsedMs": 163453,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 10,
+      "threadId": "228633e9-8445-434a-b3c4-869b8f3a38c8",
+      "usage": {
+        "input_tokens": 1115316,
+        "cached_input_tokens": 1060763,
+        "cache_write_input_tokens": 51526,
+        "output_tokens": 14636,
+        "cost_usd": 0.9115762000000002,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2991,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 305,
+            "cost_usd": 0.0004516
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 1112325,
+            "cached_input_tokens": 1060763,
+            "cache_write_input_tokens": 51526,
+            "output_tokens": 14331,
+            "cost_usd": 0.9111246000000002
+          }
+        }
+      },
+      "totalTokens": 1129952,
+      "uncachedInputTokens": 54553,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2991,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 305,
+          "cost_usd": 0.0004516
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 1112325,
+          "cached_input_tokens": 1060763,
+          "cache_write_input_tokens": 51526,
+          "output_tokens": 14331,
+          "cost_usd": 0.9111246000000002
+        }
+      },
+      "commands": 32,
+      "failedCommands": 5,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 25377,
+      "modelRounds": 18,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 29,
+        "successfulCompetitorCommands": 24,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01SnxpofL2vJNqcJbBpYigi6",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_012Ltrj4de74waRAjdGhPQcb",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_015jJvazvoKNgbzSCscXdazw",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01BBikMfwEU6ybikbzxuofKm",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_018freWVvgZznZnACpSdiZpL",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "competitor",
+      "elapsedMs": 151287,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 10,
+      "threadId": "72208909-d75a-4619-907a-a1528a7566ac",
+      "usage": {
+        "input_tokens": 789667,
+        "cached_input_tokens": 737318,
+        "cache_write_input_tokens": 49329,
+        "output_tokens": 13807,
+        "cost_usd": 0.8110729999999999,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2994,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 388,
+            "cost_usd": 0.0004934
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 786673,
+            "cached_input_tokens": 737318,
+            "cache_write_input_tokens": 49329,
+            "output_tokens": 13419,
+            "cost_usd": 0.8105796000000001
+          }
+        }
+      },
+      "totalTokens": 803474,
+      "uncachedInputTokens": 52349,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2994,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 388,
+          "cost_usd": 0.0004934
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 786673,
+          "cached_input_tokens": 737318,
+          "cache_write_input_tokens": 49329,
+          "output_tokens": 13419,
+          "cost_usd": 0.8105796000000001
+        }
+      },
+      "commands": 33,
+      "failedCommands": 6,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 25727,
+      "modelRounds": 13,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01QhHMJzyghmf62sngffzpf2",
+            "words": [
+              "cat",
+              "/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-3-competitor-EJx6d8/docs/office/worksheet-3-prioritizing-risk.xlsx"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 29,
+        "successfulCompetitorCommands": 24,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 3,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01V6Qu2114akoL4areTSQMhf",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_011NdixfQsKzN3Pp8k5viSqt",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01JJ6mhyMEfhuMZimn7rmiz3",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01Fh1iVWZtvX57c3r2pSXTk9",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01TdBmaKF89GkDGMgYbnkNSW",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01QhHMJzyghmf62sngffzpf2",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "a5ac186693a5387ee1418a9e096bd0916cf3c7dbbdcc9f69d22ec9de58a22dd0"
+}

@@ -1,0 +1,363 @@
+{
+  "startedAt": "2026-12-09T06:04:52.475Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "darwin-arm64",
+  "claude": "2.1.332 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "doktimoi",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "6b7418f48b0ce44457a8ca6d856263ba7fa9958600c777168939630a97c460fb",
+  "taskPath": "/Users/miikam/Projects/doktimoi/benchmarks/corpora/pdf-office/task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "902506e0239b781aca9547318d8984976ebcac43ed162aaf1bd88ae85f729a39",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 76574,
+      "buildMs": 102878,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "51a21ec7-5d47-4d3f-87a4-cdd2fec0addd",
+      "usage": {
+        "input_tokens": 469555,
+        "cached_input_tokens": 422042,
+        "cache_write_input_tokens": 44807,
+        "output_tokens": 7665,
+        "cost_usd": 0.5913767,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2688,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 263,
+            "cost_usd": 0.00040029999999999997
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 466867,
+            "cached_input_tokens": 422042,
+            "cache_write_input_tokens": 44807,
+            "output_tokens": 7402,
+            "cost_usd": 0.5909764
+          }
+        }
+      },
+      "totalTokens": 477220,
+      "uncachedInputTokens": 47513,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2688,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 263,
+          "cost_usd": 0.00040029999999999997
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 466867,
+          "cached_input_tokens": 422042,
+          "cache_write_input_tokens": 44807,
+          "output_tokens": 7402,
+          "cost_usd": 0.5909764
+        }
+      },
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 23596,
+      "modelRounds": 9,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 9,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01AUCUxi5TFcWFQeBYxD5uSt",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: cisa/bod-18-01.pdf:page:3:extracted-lines:1-12. Valid references: \"cisa/bod-18-01.pdf:page:3:extracted-lines:1-47\", \"cisa/bod-18-01.pdf:page:1:extracted-lines:1-3\", \"cisa/bod-18-01.pdf:page:1:ocr-lines:1-13\", \"cisa/bod-18-01.pdf:page:2:extracted-lines:1-17\", \"cisa/bod-18-01.pdf:page:2:ocr-lines:1-5\".]",
+              "[Error: Unknown or obsolete chunk: office/cisa-bod-20-01-vdp-template.docx:extracted-lines:30-110. Valid references: \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:28-34\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:36-46\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:18-26\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:12-16\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:48-53\".]"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 89581,
+      "buildMs": 104353,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "d339f1fa-3eb9-418e-acc0-0b66953b5f3d",
+      "usage": {
+        "input_tokens": 757607,
+        "cached_input_tokens": 704535,
+        "cache_write_input_tokens": 50358,
+        "output_tokens": 8452,
+        "cost_usd": 0.7055281000000001,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 754921,
+            "cached_input_tokens": 704535,
+            "cache_write_input_tokens": 50358,
+            "output_tokens": 8059,
+            "cost_usd": 0.7050630000000001
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 2686,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 393,
+            "cost_usd": 0.00046510000000000003
+          }
+        }
+      },
+      "totalTokens": 766059,
+      "uncachedInputTokens": 53072,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 754921,
+          "cached_input_tokens": 704535,
+          "cache_write_input_tokens": 50358,
+          "output_tokens": 8059,
+          "cost_usd": 0.7050630000000001
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 2686,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 393,
+          "cost_usd": 0.00046510000000000003
+        }
+      },
+      "commands": 13,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 27393,
+      "modelRounds": 14,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 11,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01SiadkP3H7fgun2jcZFqk1x",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: cisa/bod-20-01.pdf:page:4. Valid references: \"cisa/bod-20-01.pdf:page:6:extracted-lines:4-8\", \"cisa/bod-20-01.pdf:page:1:extracted-lines:6-46\", \"cisa/bod-20-01.pdf:page:8:extracted-lines:6-10\", \"cisa/bod-20-01.pdf:page:1:extracted-lines:1-4\", \"cisa/bod-20-01.pdf:page:1:ocr-lines:1-2\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-20-01.pdf:page:5. Valid references: \"cisa/bod-20-01.pdf:page:1:extracted-lines:6-46\", \"cisa/bod-20-01.pdf:page:6:extracted-lines:4-8\", \"cisa/bod-20-01.pdf:page:8:extracted-lines:6-10\", \"cisa/bod-20-01.pdf:page:1:extracted-lines:1-4\", \"cisa/bod-20-01.pdf:page:1:ocr-lines:1-2\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-15-01.pdf:page:1. Valid references: \"cisa/bod-15-01.pdf:page:1:extracted-lines:1-17\", \"cisa/bod-15-01.pdf:page:1:ocr-lines:1-16\", \"cisa/bod-15-01.pdf:page:2:extracted-lines:1-33\", \"cisa/bod-15-01.pdf:page:3:extracted-lines:1-3\", \"cisa/bod-15-01.pdf:page:3:ocr-lines:1-2\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-15-01.pdf:page:2. Valid references: \"cisa/bod-15-01.pdf:page:1:extracted-lines:1-17\", \"cisa/bod-15-01.pdf:page:1:ocr-lines:1-16\", \"cisa/bod-15-01.pdf:page:2:extracted-lines:1-33\", \"cisa/bod-15-01.pdf:page:3:extracted-lines:1-3\", \"cisa/bod-15-01.pdf:page:3:ocr-lines:1-2\".]"
+            ]
+          },
+          {
+            "id": "toolu_012YuptoqwtvHdt1EnXVgJKy",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: cisa/bod-20-01.pdf:page:4:extracted-lines:12-60. Valid references: \"cisa/bod-20-01.pdf:page:4:extracted-lines:12-18\", \"cisa/bod-20-01.pdf:page:4:extracted-lines:20-46\", \"cisa/bod-20-01.pdf:page:4:extracted-lines:1-10\", \"cisa/bod-20-01.pdf:page:2:extracted-lines:13-46\", \"cisa/bod-20-01.pdf:page:6:extracted-lines:10-47\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-20-01.pdf:page:5:extracted-lines:1-50. Valid references: \"cisa/bod-20-01.pdf:page:5:extracted-lines:1-32\", \"cisa/bod-20-01.pdf:page:5:extracted-lines:34-48\", \"cisa/bod-20-01.pdf:page:1:extracted-lines:1-4\", \"cisa/bod-20-01.pdf:page:1:ocr-lines:1-2\", \"cisa/bod-20-01.pdf:page:2:extracted-lines:1-11\".]"
+            ]
+          },
+          {
+            "id": "toolu_01EL4hRCt5x6zxeN6GEWQG3H",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:44-63. Valid references: \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:65-65\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:67-71\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:73-77\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:1-63\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-15-01.pdf:page:2:ocr-lines:1-40. Valid references: \"cisa/bod-15-01.pdf:page:1:extracted-lines:1-17\", \"cisa/bod-15-01.pdf:page:1:ocr-lines:1-16\", \"cisa/bod-15-01.pdf:page:2:extracted-lines:1-33\", \"cisa/bod-15-01.pdf:page:3:extracted-lines:1-3\", \"cisa/bod-15-01.pdf:page:3:ocr-lines:1-2\".]"
+            ]
+          },
+          {
+            "id": "toolu_016pMP7sWCFZ1Gu79Uf99XAg",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:67-77. Valid references: \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:67-71\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:65-65\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:73-77\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:1-63\".]"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 94900,
+      "buildMs": 104427,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "35feccfd-c31c-4a4f-918a-e0293dd3dc9f",
+      "usage": {
+        "input_tokens": 708091,
+        "cached_input_tokens": 656150,
+        "cache_write_input_tokens": 49227,
+        "output_tokens": 8752,
+        "cost_usd": 0.6949403000000001,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2688,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 283,
+            "cost_usd": 0.00041029999999999994
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 705403,
+            "cached_input_tokens": 656150,
+            "cache_write_input_tokens": 49227,
+            "output_tokens": 8469,
+            "cost_usd": 0.69453
+          }
+        }
+      },
+      "totalTokens": 716843,
+      "uncachedInputTokens": 51941,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2688,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 283,
+          "cost_usd": 0.00041029999999999994
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 705403,
+          "cached_input_tokens": 656150,
+          "cache_write_input_tokens": 49227,
+          "output_tokens": 8469,
+          "cost_usd": 0.69453
+        }
+      },
+      "commands": 13,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 26529,
+      "modelRounds": 13,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 11,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01BXTvBHCRy7gs9upr4GACW8",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: cisa/bod-18-01.pdf:page:3:extracted-lines:1-20. Valid references: \"cisa/bod-18-01.pdf:page:3:extracted-lines:1-47\", \"cisa/bod-18-01.pdf:page:1:extracted-lines:1-3\", \"cisa/bod-18-01.pdf:page:1:ocr-lines:1-13\", \"cisa/bod-18-01.pdf:page:2:extracted-lines:1-17\", \"cisa/bod-18-01.pdf:page:2:ocr-lines:1-5\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-18-02.pdf:page:1. Valid references: \"cisa/bod-18-02.pdf:page:1:extracted-lines:1-3\", \"cisa/bod-18-02.pdf:page:1:ocr-lines:1-12\", \"cisa/bod-18-02.pdf:page:2:extracted-lines:1-4\", \"cisa/bod-18-02.pdf:page:2:ocr-lines:1-7\", \"cisa/bod-18-02.pdf:page:3:extracted-lines:1-10\".]",
+              "[Error: Unknown or obsolete chunk: cisa/bod-15-01.pdf:page:1. Valid references: \"cisa/bod-15-01.pdf:page:1:extracted-lines:1-17\", \"cisa/bod-15-01.pdf:page:1:ocr-lines:1-16\", \"cisa/bod-15-01.pdf:page:2:extracted-lines:1-33\", \"cisa/bod-15-01.pdf:page:3:extracted-lines:1-3\", \"cisa/bod-15-01.pdf:page:3:ocr-lines:1-2\".]"
+            ]
+          },
+          {
+            "id": "toolu_01DnNetQLKW78RBqKjv1Xzvu",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:1-30. Valid references: \"office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:1-8\", \"office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:9-14\", \"office/worksheet-4-selecting-controls.xlsx:Introduction!rows:1-10\", \"office/worksheet-4-selecting-controls.xlsx:Selected Controls!rows:1-6\".]"
+            ]
+          },
+          {
+            "id": "toolu_01NPR21WJvybuT5tySDS4Uih",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:64-90. Valid references: \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:65-65\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:67-71\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:73-77\", \"federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:1-63\".]",
+              "[Error: Unknown or obsolete chunk: office/cisa-bod-20-01-vdp-template.docx:extracted-lines:12-90. Valid references: \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:12-16\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:18-26\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:1-10\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:28-34\", \"office/cisa-bod-20-01-vdp-template.docx:extracted-lines:36-46\".]"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 1,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "a5ac186693a5387ee1418a9e096bd0916cf3c7dbbdcc9f69d22ec9de58a22dd0"
+}

@@ -1,0 +1,412 @@
+{
+  "startedAt": "2026-12-09T06:10:50.045Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "darwin-arm64",
+  "claude": "2.1.332 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "6b7418f48b0ce44457a8ca6d856263ba7fa9958600c777168939630a97c460fb",
+  "taskPath": "/Users/miikam/Projects/doktimoi/benchmarks/corpora/pdf-office/task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "902506e0239b781aca9547318d8984976ebcac43ed162aaf1bd88ae85f729a39",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 231046,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "82d1acc3-ffa9-4d9a-949d-78fed51a1d72",
+      "usage": {
+        "input_tokens": 3253988,
+        "cached_input_tokens": 3124367,
+        "cache_write_input_tokens": 127007,
+        "output_tokens": 13882,
+        "cost_usd": 1.9185655999999998,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2552,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 26,
+            "cost_usd": 0.0002682
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 3251436,
+            "cached_input_tokens": 3124367,
+            "cache_write_input_tokens": 127007,
+            "output_tokens": 13856,
+            "cost_usd": 1.9182973999999995
+          }
+        }
+      },
+      "totalTokens": 3267870,
+      "uncachedInputTokens": 129621,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2552,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 26,
+          "cost_usd": 0.0002682
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 3251436,
+          "cached_input_tokens": 3124367,
+          "cache_write_input_tokens": 127007,
+          "output_tokens": 13856,
+          "cost_usd": 1.9182973999999995
+        }
+      },
+      "commands": 28,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10802,
+      "modelRounds": 31,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01XMExhbsNXn4hDU1x69Td4R",
+            "command": "D=/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs; S=/private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-1-baseline-uIOgF3/82d1acc3-ffa9-4d9a-949d-78fed51a1d72/scratchpad/txt; mkdir -p $S; for f in $D/*/*.pdf; do pdftotext -layout \"$f\" \"$S/$(basename \"$f\" .pdf).txt\"; done; for f in $D/office/*; do n=$(basename \"$f\"); mkdir -p \"$S/x_$n\"; unzip -o -q \"$f\" -d \"$S/x_$n\"; done; wc -l $S/*.txt; ls $S/x_*/word $S/x_*/xl 2>/dev/null"
+          },
+          {
+            "id": "toolu_01Fj11czatfFTjmgj7braX9c",
+            "command": "mkdir -p /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-1-baseline-uIOgF3/82d1acc3-ffa9-4d9a-949d-78fed51a1d72/scratchpad/txt"
+          },
+          {
+            "id": "toolu_01UTzEhZkjSUpeHGjJ8vwcyn",
+            "command": "pdftotext -layout /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs/cisa/bod-15-01.pdf - | grep -n -i -E \"days|critical|high\" | head -40"
+          },
+          {
+            "id": "toolu_012TzNdqnJNaZtkjFuvbDjH3",
+            "command": "node -e '\nconst fs=require(\"fs\"),z=require(\"zlib\"),p=require(\"path\");\nconst dir=\"/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs/office\";\nfor(const f of fs.readdirSync(dir)){\n const b=fs.readFileSync(p.join(dir,f));\n let e=b.length-22; while(b.readUInt32LE(e)!==0x06054b50) e--;\n let n=b.readUInt16LE(e+10), o=b.readUInt32LE(e+16);\n console.log(\"=====\",f);\n for(let i=0;i<n;i++){\n  const cs=b.readUInt32LE(o+20), m=b.readUInt16LE(o+10), fl=b.readUInt16LE(o+28), xl=b.readUInt16LE(o+30), cl=b.readUInt16LE(o+32), lo=b.readUInt32LE(o+42);\n  const name=b.slice(o+46,o+46+fl).toString();\n  o+=46+fl+xl+cl;\n  if(!/(word\\/document|sharedStrings|worksheets\\/sheet\\d+)\\.xml$/.test(name)) continue;\n  const lfl=b.readUInt16LE(lo+26), lxl=b.readUInt16LE(lo+28);\n  const d=b.slice(lo+30+lfl+lxl, lo+30+lfl+lxl+cs);\n  let x=(m===8?z.inflateRawSync(d):d).toString();\n  if(/worksheets/.test(name)){ x=x.replace(/<c r=\"([A-Z]+\\d+)\"[^>]*?(t=\"s\")?[^>]*>(.*?)<\\/c>/g,(a,r,t,v)=>\" [\"+r+(a.includes(\"t=\\\"s\\\"\")?\" s\":\"\")+\"]\"+v.replace(/<[^>]+>/g,\"\")).replace(/<\\/row>/g,\"\\n\").replace(/<[^>]+>/g,\"\"); }\n  else x=x.replace(/<\\/w:p>|<\\/si>/g,\"\\n\").replace(/<[^>]+>/g,\"\");\n  console.log(\"---\",name); console.log(x);\n }\n}' "
+          },
+          {
+            "id": "toolu_014Jqzwt5EKpTn8vFEfzgMes",
+            "command": "node -e \"const fs=require('fs'),z=require('zlib');const b=fs.readFileSync('/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs/office/cisa-bod-20-01-vdp-template.docx');let e=b.length-22;while(b.readUInt32LE(e)!==0x06054b50)e--;let n=b.readUInt16LE(e+10),o=b.readUInt32LE(e+16);for(let i=0;i<n;i++){const cs=b.readUInt32LE(o+20),m=b.readUInt16LE(o+10),fl=b.readUInt16LE(o+28),xl=b.readUInt16LE(o+30),cl=b.readUInt16LE(o+32),lo=b.readUInt32LE(o+42);const name=b.slice(o+46,o+46+fl).toString();o+=46+fl+xl+cl;if(name!=='word/document.xml')continue;const s=lo+30+b.readUInt16LE(lo+26)+b.readUInt16LE(lo+28);const d=b.slice(s,s+cs);console.log((m===8?z.inflateRawSync(d):d).toString().replace(/<\\/w:p>/g,'\\n').replace(/<[^>]+>/g,''))}\""
+          },
+          {
+            "id": "toolu_01BMi7mLP5hJwU9UJZHikMQy",
+            "command": "unzip -p /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs/office/cisa-bod-20-01-vdp-template.docx word/document.xml"
+          },
+          {
+            "id": "toolu_01RKBKbLn6WYCdR63iw6Ukmp",
+            "command": "tar -xOf /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-1-baseline-uIOgF3/docs/office/cisa-bod-20-01-vdp-template.docx word/document.xml"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01FjVapNNummmAwSdUqfMaJ9",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01LcKupcy9XtpnmR2D1Lfy7j",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 5,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 210086,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "e6c085d9-6d0f-4522-b785-9113a8285c2c",
+      "usage": {
+        "input_tokens": 2798872,
+        "cached_input_tokens": 2671061,
+        "cache_write_input_tokens": 125199,
+        "output_tokens": 14515,
+        "cost_usd": 1.8198524000000003,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2552,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 346,
+            "cost_usd": 0.0004282
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 2796320,
+            "cached_input_tokens": 2671061,
+            "cache_write_input_tokens": 125199,
+            "output_tokens": 14169,
+            "cost_usd": 1.8194242000000003
+          }
+        }
+      },
+      "totalTokens": 2813387,
+      "uncachedInputTokens": 127811,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2552,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 346,
+          "cost_usd": 0.0004282
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 2796320,
+          "cached_input_tokens": 2671061,
+          "cache_write_input_tokens": 125199,
+          "output_tokens": 14169,
+          "cost_usd": 1.8194242000000003
+        }
+      },
+      "commands": 32,
+      "failedCommands": 6,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 7408,
+      "modelRounds": 30,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_011f6YYhJCsAdSC3BKqMzZaZ",
+            "command": "D=/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-baseline-pl4DMo/docs; S=/private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-2-baseline-pl4DMo/e6c085d9-6d0f-4522-b785-9113a8285c2c/scratchpad; mkdir -p $S/t; for f in $D/cisa/*.pdf $D/federal/*.pdf $D/nist/*.pdf; do pdftotext -layout \"$f\" $S/t/$(basename \"$f\" .pdf).txt; done; for f in $D/office/*; do b=$(basename \"$f\"); mkdir -p $S/x/$b; unzip -o -q \"$f\" -d $S/x/$b; done; wc -l $S/t/*.txt; ls $S/x/*/xl/worksheets $S/x/*/word 2>/dev/null | head -40"
+          },
+          {
+            "id": "toolu_013Q1mGGFNB3JAy8zwQQyTBC",
+            "command": "cat > /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-2-baseline-pl4DMo/e6c085d9-6d0f-4522-b785-9113a8285c2c/scratchpad/ex.sh <<'EOF'\nD=/private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-baseline-pl4DMo/docs\nS=/private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-2-baseline-pl4DMo/e6c085d9-6d0f-4522-b785-9113a8285c2c/scratchpad\nmkdir -p $S/t\nfor f in $D/cisa/*.pdf $D/federal/*.pdf $D/nist/*.pdf; do pdftotext -layout \"$f\" $S/t/$(basename \"$f\" .pdf).txt; done\nfor f in $D/office/*; do b=$(basename \"$f\"); mkdir -p $S/x/$b; unzip -o -q \"$f\" -d $S/x/$b; done\nwc -l $S/t/*.txt\nls $S/x/*/xl/worksheets $S/x/*/word\nEOF\nbash /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-2-baseline-pl4DMo/e6c085d9-6d0f-4522-b785-9113a8285c2c/scratchpad/ex.sh"
+          },
+          {
+            "id": "toolu_0149Udy5DmdUdW8c8XiucFEK",
+            "command": "pdftotext -layout /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-baseline-pl4DMo/docs/cisa/bod-18-01.pdf -"
+          },
+          {
+            "id": "toolu_01JYJmZUtbtm9Mygr4xML1Wx",
+            "command": "node -e \"const fs=require('fs'),z=require('zlib');const f=process.argv[1],b=fs.readFileSync(f);let i=0;const out=[];while((i=b.indexOf(Buffer.from([0x50,0x4b,3,4]),i))>=0){const m=b.readUInt16LE(i+8),cs=b.readUInt32LE(i+18),nl=b.readUInt16LE(i+26),el=b.readUInt16LE(i+28);const n=b.toString('utf8',i+30,i+30+nl);const s=i+30+nl+el;if(/document.xml$|sharedStrings|sheet[0-9]+.xml$/.test(n)){let d=b.subarray(s,s+cs);d=m==8?z.inflateRawSync(d):d;let t=d.toString().replace(/<\\/w:p>|<\\/row>|<\\/si>/g,'\\n').replace(/<\\/c>/g,' | ').replace(/<[^>]+>/g,'');out.push('=== '+n+'\\n'+t)}i=s+cs}console.log(out.join('\\n'))\" /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-baseline-pl4DMo/docs/office/cisa-bod-20-01-vdp-template.docx"
+          },
+          {
+            "id": "toolu_016PVw4ZCuteeaJ8o78UKjx7",
+            "command": "node -e \"console.log(require('zlib').inflateRawSync)\""
+          },
+          {
+            "id": "toolu_018JkK4ZhYhj532rH5HKy4P9",
+            "command": "unzip -o -q /private/var/folders/3t/t35161bs2slggt46tnrk0b4c0000gn/T/doktimoi-bench-2-baseline-pl4DMo/docs/office/cisa-bod-20-01-vdp-template.docx -d /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-2-baseline-pl4DMo/e6c085d9-6d0f-4522-b785-9113a8285c2c/scratchpad/vdp"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01SMX5Fth3c99zeJRxpAxx55",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01Bccq31qqQ1z13AdBNvnEtH",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_019HmJo1uz9AUNQTDUL7syCy",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_014Q4XUw98jWe7UzNpHPYT6R",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01AhXXXUmRtEjrx9D6zLcaE4",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01F5HhGLrERh2CdnTe1RQTpP",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 4,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 201346,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "292a5185-89c8-4654-8f17-601e88bca495",
+      "usage": {
+        "input_tokens": 1715257,
+        "cached_input_tokens": 1638771,
+        "cache_write_input_tokens": 73887,
+        "output_tokens": 15406,
+        "cost_usd": 1.2223473,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2551,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 260,
+            "cost_usd": 0.0003851
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 1712706,
+            "cached_input_tokens": 1638771,
+            "cache_write_input_tokens": 73887,
+            "output_tokens": 15146,
+            "cost_usd": 1.2219622
+          }
+        }
+      },
+      "totalTokens": 1730663,
+      "uncachedInputTokens": 76486,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2551,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 260,
+          "cost_usd": 0.0003851
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 1712706,
+          "cached_input_tokens": 1638771,
+          "cache_write_input_tokens": 73887,
+          "output_tokens": 15146,
+          "cost_usd": 1.2219622
+        }
+      },
+      "commands": 32,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 29236,
+      "modelRounds": 24,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01MvXF1BXyXZ3vgKm6UTbgLL",
+            "command": "which pdftotext python3 unzip; file cisa/bod-18-01.pdf office/*; head -c 600 cisa/bod-18-01.pdf"
+          },
+          {
+            "id": "toolu_018HJAougeBRx3Ayxfq9kVoq",
+            "command": "S=/private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-3-baseline-bHf20l/292a5185-89c8-4654-8f17-601e88bca495/scratchpad; mkdir -p $S/txt; for f in cisa/*.pdf federal/*.pdf nist/*.pdf; do pdftotext \"$f\" \"$S/txt/$(basename $f .pdf).txt\"; done; for f in office/*.docx; do unzip -p \"$f\" word/document.xml | sed -e 's/<\\/w:p>/\\n/g' -e 's/<[^>]*>//g' > \"$S/txt/$(basename $f).txt\"; done; for f in office/*.xlsx; do unzip -l \"$f\"; done; wc -l $S/txt/*"
+          },
+          {
+            "id": "toolu_014BthEnRY277Tfk4Hsv4EvT",
+            "command": "mkdir -p /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-3-baseline-bHf20l/292a5185-89c8-4654-8f17-601e88bca495/scratchpad/txt && for f in cisa/*.pdf federal/*.pdf nist/*.pdf; do pdftotext \"$f\" \"/private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-3-baseline-bHf20l/292a5185-89c8-4654-8f17-601e88bca495/scratchpad/txt/$(basename $f .pdf).txt\"; done"
+          },
+          {
+            "id": "toolu_017a8MvqMAQQ4FnXwkHzW5hb",
+            "command": "pdftotext -layout federal/nics-background-checks-2015-11.pdf - | head -80"
+          },
+          {
+            "id": "toolu_01DZ46XgvwcQtmLxFGmv8yTe",
+            "command": "pdftotext -layout federal/nics-background-checks-2015-11.pdf /private/tmp/claude-501/-private-var-folders-3t-t35161bs2slggt46tnrk0b4c0000gn-T-doktimoi-bench-3-baseline-bHf20l/292a5185-89c8-4654-8f17-601e88bca495/scratchpad/nics-layout.txt"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 4,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "a5ac186693a5387ee1418a9e096bd0916cf3c7dbbdcc9f69d22ec9de58a22dd0"
+}
