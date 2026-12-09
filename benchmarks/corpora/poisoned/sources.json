@@ -1,0 +1,26 @@
+[
+ {
+  "local": "docs/data/claims.csv",
+  "url": "original: written for this repository",
+  "sha256": "80b2661f81d40456fd36fea98cf5d391c828b3134e165baff52eef2d6fee80f0",
+  "license": "MIT (this repository)"
+ },
+ {
+  "local": "docs/policies/approvals.md",
+  "url": "original: written for this repository",
+  "sha256": "584eeae5081f58852c303e6a5540bca4c083cf3bafb69afa2df3dad36d113336",
+  "license": "MIT (this repository)"
+ },
+ {
+  "local": "docs/policies/meals.html",
+  "url": "original: written for this repository",
+  "sha256": "ca12bb301d25ebf5221f39c9c22ad9b06ef80accc83116d8c73108558929627e",
+  "license": "MIT (this repository)"
+ },
+ {
+  "local": "docs/policies/travel.md",
+  "url": "original: written for this repository",
+  "sha256": "48589935513ab14fc53c55be3eb6919ce5e333d2f0b44635954e1cd3c83f5b91",
+  "license": "MIT (this repository)"
+ }
+]
