@@ -11,18 +11,20 @@ and a bounded output size, so the assistant finds evidence in fewer steps instea
 repeatedly grepping and reading whole files.
 
 **With Claude Code on Windows, Doktimoi 0.17.0 used 34–76% fewer tokens than the agent's
-own file tools on all nine benchmark tasks (four reviews and questions, five held-out
-document sets) and cost 16–61% less on seven of them.** On a review of a batch platform and
-on the Node.js API reference the saving in tokens did not show in the cost (−0.4% and −0.1%).
-Answers were as accurate as without it on five tasks. On four it was one item below the
-file tools (a Kubernetes review, 13 of 18 checks against 14 for batched file tools; and
-three held-out document sets): within the spread of three runs, but not "at least as
-accurate". On a four-file folder it used more tokens, not fewer. [Measured results](#measured-results)
+own file tools (batched where the task ran them) on all nine benchmark tasks with a valid
+comparison (four reviews and questions, five held-out document sets) and cost 16–61% less
+on seven of them.** On a review of a batch platform and on the Node.js API reference the
+saving in tokens did not show in the cost (−0.4% and −0.1%). Answers were as accurate as
+without it on five tasks. On four it was one item below the file tools (a Kubernetes
+review, 13 of 18 checks against 14 for batched file tools; and three held-out document
+sets): within the spread of three runs, but not "at least as accurate". On a four-file
+folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
 
-**Best fit:** a folder with many documents, and questions whose evidence is spread across
-them or sits in files you cannot name. When the answer is in a few files whose names give
-them away, or the folder holds only a few files, the assistant's own file tools do about
-as well.
+**Best fit:** a folder with many documents (the benchmark folders hold 16 to 441 files),
+and questions whose evidence is spread across them or sits in files you cannot name. The
+saving is smaller when the answer is in a few files whose names give them away (the
+receipt question: 37% fewer tokens, 30% less cost), and on a folder of only a few files
+the assistant's own file tools did better (four files: 57% more tokens, 34% more cost).
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -67,7 +69,8 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 - **No permission stalls.** The hook approves the read-only commands, so the agent does
   not fall back to Grep and whole-file reads.
 
-In the Kubernetes review below this meant 5.7 model rounds instead of 14.3. The saving
+In the Kubernetes review below this meant 5.7 model rounds instead of 12.7 (batched file
+tools) or 14.3 (ordinary ones). The saving
 depends on the task: on the receipt question, whose answer sits in a few files named for
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
@@ -171,16 +174,22 @@ launcher on Windows ([details](benchmarks/README.md#plugin-arm-on-the-four-tasks
 **Where it saves less.** On the receipt question the answer sits in six files whose names
 a folder listing points to. The file-tool arms needed 6.7 rounds, and every Doktimoi run
 listed the folder with Glob before using `files`, so it saved 37% of the tokens. On the
-held-out review the token saving did not become a cost saving.
+held-out review and the Node.js API reference the token saving did not become a cost saving.
 
-Doktimoi built each index in 6–9 seconds before the runs (1–3 seconds on the held-out document
-sets), not counted above. Costs,
-checks and raw traces are in the [benchmarks](benchmarks/README.md), which also hold the
-macOS results (Doktimoi 0.16.0, 7 December), the semantic search tests (0.16.0 and 0.16.1,
-8 December: agents did not use a semantic index when offered it, and making it automatic
-answered no more questions correctly than keyword search; see
-[semantic fallback](benchmarks/README.md#semantic-fallback)) and the Codex runs. Codex
-results are from Doktimoi 0.14.x in November 2026 and are not maintained.
+**SKILL.md and sub-agents.** Removing any one of the seven blocks of SKILL.md raised the
+tokens by 10–52% on the Kubernetes review or the receipt question, so the skill is unchanged
+([ablation](benchmarks/README.md#skillmd-ablation-r3)). A one-run pilot with a Haiku retrieval
+sub-agent used 928,720 tokens and $0.82 model-weighted against 326,401 and $0.64 for the plain
+Doktimoi arm, and its answer met 4 of 6 screened conditions, so orchestration is not
+recommended ([pilot](benchmarks/claude/pilot-subagent-2026-12-09-windows/README.md)).
+
+Doktimoi built each index in 6–9 seconds before the four tasks and in 1.4–3.0 seconds
+before the held-out document sets (94 seconds with OCR for the PDF and Office files), not
+counted above. Costs, checks and raw traces are in the [benchmarks](benchmarks/README.md).
+Results on macOS, the semantic search tests and Codex come from older versions (0.14.x to
+0.16.x) and are not comparable with the above; the semantic tests found that agents did
+not use a semantic index when offered it and that making it automatic answered no more
+questions correctly ([semantic fallback](benchmarks/README.md#semantic-fallback)).
 
 ## Example uses
 

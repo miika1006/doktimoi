@@ -26,14 +26,23 @@ Redone:
   bare launcher never used). The plugin arm on the four R2 tasks is done too (all 12 runs loaded the
   skill unprompted, 41-57% fewer tokens than file tools, Kubernetes 12/18, one of three held-out
   answers names the missing Pod Security Admission page).
+- **R3**, SKILL.md ablation, pass 1 on the seven remaining blocks (Kubernetes review and receipt
+  question, three runs per variant): every block stays, because removing it raised tokens by 10-52%
+  on at least one task and four removals also lowered a check by one. Pass 2 and the confirm step
+  were not needed and SKILL.md is unchanged. The variant folders were committed at `a331d98` and
+  deleted ([result](../benchmarks/README.md#skillmd-ablation-r3)).
+- **R7**, sub-agent orchestration, pilot only (one Kubernetes run, Haiku retriever): the stream
+  format works, but the sub-agent never returned the `EXCERPT` format, and the run used 928,720
+  tokens and $0.816 model-weighted against 326,401 and $0.641 for the plain Doktimoi arm. A negative
+  result: the 12-run step was not run and orchestration stays undocumented
+  ([pilot](../benchmarks/claude/pilot-subagent-2026-12-09-windows/README.md)).
 
 Not redone, and why:
 
 - **R1 and R1b** (plugin arm before and after the branch): no before/after comparison was run; the
   0.17.0 plugin arm is measured directly (mixed-notes and the four R2 tasks done).
-- **R3** (SKILL.md ablation), **R5** (auto mode) and **R7** (sub-agent orchestration): not run
-  in this round. Their recorded results stay in place and describe 0.16.x and earlier; the
-  README names the version of each.
+- **R5** (auto mode): not run in this round. Its recorded results stay in place and describe 0.16.x
+  and earlier; the README names the version.
 - **R8 and R9** (pre-registered pilot and main run with competitors): not run. Competitor
   comparisons were dropped by the decision of 2026-11-23 and for budget reasons, so the
   pre-registered claim in this plan is not tested against rga, rgx, QMD or bm25-search.
@@ -70,9 +79,10 @@ or API keys.
 > as accurately as the agent's own file tools and the strongest keyword-search alternatives, at
 > the lowest cost per correct answer.
 
-Until the runs below exist, the README may claim only what is measured: the Kubernetes review
-(Markdown, Windows), where Doktimoi used 46.9% fewer tokens than file tools and QMD's lexical mode
-23.4%, with that scope stated.
+Until the runs below exist, the README may claim only what is measured: Doktimoi 0.17.0 against the
+agent's own file tools on Windows (four tasks and five held-out corpora, 34-76% fewer tokens,
+accuracy one item lower on four of the nine), with that scope stated. No competitor is part of the
+current measurement.
 
 ## Competitors
 

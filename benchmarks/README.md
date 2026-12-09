@@ -252,6 +252,62 @@ Not checked: whether each claim is supported by the cited passage, and the plugi
 Not rerun: the 0.15.15 before-and-after comparison of the plugin arm (R1); the macOS results
 below remain the only before-and-after measurement.
 
+### SKILL.md ablation (R3)
+
+Does any block of SKILL.md fail to earn its tokens? Seven variants of the 0.17.0 skill, each
+without one block, ran three times on the Kubernetes review and the receipt question
+(`--arm batch-doktimoi`, Claude Code 2.1.340, Windows, 9 December 2026, 42 runs), against the
+Doktimoi arms of the [Kubernetes](claude/kube-2026-12-09-windows/README.md) and
+[receipt](claude/receipts-2026-12-09-windows/README.md) runs above (B0). The four blocks that the
+macOS ablation found removable are already gone from the skill. A unit stays if removing it lowers
+accuracy or raises tokens by 5% or more on either task.
+
+| Block removed | Kubernetes tokens | vs B0 | Qualifiers | Receipt tokens | vs B0 | Exact answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| none (B0) | 326,401 | — | 13/18 | 197,974 | — | 3/3 |
+| `query-rule` | 452,373 | **+38.6%** | 13/18 | 210,119 | +6.1% | 3/3 |
+| `scope` | 358,613 | +9.9% | 14/18 | 209,989 | +6.1% | 3/3 |
+| `records` | 419,048 | **+28.4%** | **12/18** | 291,865 | **+47.4%** | 3/3 |
+| `read-and-stop` | 412,727 | **+26.4%** | **12/18** | 210,041 | +6.1% | 3/3 |
+| `reading` | 375,067 | +14.9% | 13/18 | 195,505 | −1.2% | 3/3 |
+| `citation` | 383,629 | **+17.5%** | **12/18** | 226,312 | +14.3% | 3/3 |
+| `shell` | 420,815 | **+28.9%** | 15/18 | 300,710 | **+51.9%** | **2/3** |
+
+Every unit stays: removing it raised tokens by 5% or more on at least one task, and four of the
+removals also lowered a check by one (`records`, `read-and-stop` and `citation` on the Kubernetes
+review, `shell` on the receipt question). The closest calls are `scope` (+9.9% and +6.1%) and
+`reading` (+14.9% on one task, −1.2% on the other): the three B0 Kubernetes runs themselves span
+283,146 to 350,455 tokens, so a single variant's mean moves by about that much by chance. Two
+removals scored above B0 on the Kubernetes screen (`scope` 14/18, `shell` 15/18), which is also
+within the spread of three runs. Pass 2 (held-out review and meeting question) and the confirm
+step exist to find removal candidates; with none, they were not run. Not checked: claim support
+inside the memos, rounds per variant, and the held-out review and the meeting question without
+each block. **SKILL.md is unchanged.** The variant run folders were committed once as evidence
+([commit a331d98](https://github.com/miika1006/doktimoi/tree/a331d98c78d3c7c861dedb59ba637a8793918473/benchmarks/claude),
+`ablation-kube-*` and `ablation-receipts-*`) and then deleted; the `removedRuns` lists of the two
+B0 `summary.json` files name that commit.
+
+### Sub-agent pilot (R7)
+
+Can a cheaper retrieval sub-agent lower the model-weighted cost? One run of the Kubernetes review
+with `--arm batch-subagent`: the main agent (`claude-opus-5-5`) may not read the documents and
+delegates every search to a `doktimoi-retriever` sub-agent on Haiku, which must return verbatim
+`EXCERPT` blocks. Doktimoi 0.17.0, Claude Code 2.1.340, Windows, 9 December 2026
+([run folder](claude/pilot-subagent-2026-12-09-windows/README.md)).
+
+| Arm | Total tokens | Cost | Screened qualifications |
+| --- | ---: | ---: | ---: |
+| [Batched Doktimoi 0.17.0](claude/kube-2026-12-09-windows/README.md), mean of 3 | 326,401 | $0.641 | 13/18 (4.3 of 6 per answer) |
+| Sub-agent pilot, 1 run | 928,720 (**+184.5%**) | $0.816 (**+27.3%**): Opus $0.763 + Haiku $0.053 | 4/6 |
+
+**Negative result.** The stream format works (the audit saw 5 sub-agent calls, 28 Doktimoi
+commands and none from the main agent, and `modelUsage` lists both models), but the sub-agent
+returned five times without any `EXCERPT` block, so no excerpt was verified, and the same task cost
+2.8 times the tokens and 27% more money. The answer has ten sections and valid citation ranges and
+misses the line-1008 countdown (as every answer does) and the StatefulSet feature gate (missing
+from two of the three Doktimoi answers). The full 12-run step was not run, and orchestration stays undocumented. Not checked:
+more than one run, the other three tasks, and whether the sub-agent left out relevant passages.
+
 ### Other tasks
 
 Three alternating pairs each, neither arm with a batching instruction.
@@ -284,7 +340,8 @@ Doktimoi 0.16.0, Claude Code 2.1.332, `claude-opus-5-5` at medium effort, macOS 
 (Apple silicon), Node 26.13.0, 7 December 2026, means of three runs per arm in the same clean
 setup as on Windows. "Without" is batched file tools where the task ran the batched study,
 otherwise ordinary file tools. The Doktimoi arms ran with the SKILL.md shortened after the
-ablation (R3, `63d3ea7`), in their own folders; the controls are linked.
+ablation (R3, `63d3ea7`), in their own folders; the controls are linked. The Windows 0.17.0
+ablation of the blocks that remained is [above](#skillmd-ablation-r3).
 
 | Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Rounds | Accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -419,9 +476,9 @@ with `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR`.
 must be new; `--resume` continues only when every recorded hash matches. After a new run in the
 same environment, delete the older run and update these documents.
 
-The pending agent runs for the development branch (plugin arm before and after, same-day
-reruns, SKILL.md ablation, auto mode) are listed in order, with their checks, in the
-[run guide](../plans/run-guide.md).
+The agent runs (plugin arm before and after, same-day reruns, SKILL.md ablation, auto mode,
+sub-agent orchestration) are listed in order, with their checks, in the
+[run guide](../plans/run-guide.md), which starts with what the 0.17.0 redo covered.
 
 ## Limits
 

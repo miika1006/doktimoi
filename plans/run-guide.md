@@ -9,9 +9,11 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 > **Redo on 0.17.0 (2026-12-09).** Doktimoi 0.17.0 changed single reads, output sanitizing and the
 > hook reminder, so earlier results describe 0.16.x or older. Already redone on Windows
 > (Claude Code 2.1.340, commit `d638f53`): R2 (four tasks), R6 (held-out corpora; open-records
-> is partial) and R10's poisoned corpus and the plugin arm on mixed-notes and on the four R2
-> tasks. Not redone: R1 and R1b (no before/after comparison of 0.15.15; the 0.17.0 plugin arm is measured directly);
-> R3, R5 and R7 (not run in this round); R8 and R9
+> is partial), R10's poisoned corpus and the plugin arm on mixed-notes and on the four R2
+> tasks, R3 pass 1 (every one of the seven SKILL.md blocks stays; pass 2 and the confirm step
+> were not needed) and the R7 pilot (negative; the 12-run step was not run). Not redone: R1 and
+> R1b (no before/after comparison of 0.15.15; the 0.17.0 plugin arm is measured directly);
+> R5 (not run in this round); R8 and R9
 > (competitor comparisons dropped by the decision of 2026-11-23 and for budget); Phase C
 > (dropped by the user on 2026-12-09, no external questions or reviews); and the R10 plugin
 > eval suite, which cannot run on Windows. The steps below stay as written for a later run; use
@@ -27,11 +29,11 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 | [R1. Plugin arm, before vs after the branch](#r1-plugin-arm-before-vs-after-the-branch) | 24 | 40 min | ship the branch or not; T2, T5 description, T4 stop rule | ready |
 | [R1b. Bisect a loss](#r1b-bisect-a-loss-only-if-r1-shows-one) | 3 per commit | 5 min per commit | which work package caused an R1 loss | only if R1 loses |
 | [R2. Same-day Doktimoi vs file tools](#r2-same-day-doktimoi-vs-file-tools-readme-rows-and-ablation-reference) | 30 (min. 12) | 45 min (15) | the README rows; ablation reference B0 | ready |
-| [R3. SKILL.md ablation](#r3-skillmd-ablation) | 66 + up to 66 + 12 | 1.5 h + 1.5 h + 15 min | which SKILL.md blocks stay (T5 item 4) | ready |
+| [R3. SKILL.md ablation](#r3-skillmd-ablation) | 42 + up to 42 + 12 | 1 h + 1 h + 15 min | which SKILL.md blocks stay (T5 item 4) | pass 1 done on 0.17.0: every block stays |
 | [R4. Codex](#r4-codex-macos) | — | — | — | dropped 2026-12-08: Codex is no longer measured |
 | [R5. Auto mode (opt-in)](#r5-auto-mode-opt-in-needs-consent) | 12 + 2 embeddings (+ 6 + 2 after R6) | 15 min + embedding time | keep or remove auto mode (plan 6.2) | ready after the consent step |
 | [R6. Held-out corpora](#r6-held-out-corpora-under-benchmarkscorpora) | 36 (min. 18) | 2–3 h (1–1.5 h) | generalization beyond the dev corpora (plan 5) | ready |
-| [R7. Sub-agent orchestration](#r7-sub-agent-orchestration-claude) | 1 pilot + 12 | 2 min + 20 min | whether a cheaper retrieval sub-agent keeps accuracy at a lower model-weighted cost (plan 6.2) | ready; stream format unverified until the pilot |
+| [R7. Sub-agent orchestration](#r7-sub-agent-orchestration-claude) | 1 pilot + 12 | 2 min + 20 min | whether a cheaper retrieval sub-agent keeps accuracy at a lower model-weighted cost (plan 6.2) | pilot done, negative; full step not run |
 | [R8. Pre-registered pilot](#r8-pre-registered-pilot) | 24 | 1–2 h | the competitor adapters and the procedure work; not counted | ready after the competitor setup |
 | [R9. Pre-registered main run](#r9-pre-registered-main-run) | 180 | 6–15 h over several usage windows | the pre-registered claim | after R8 and the pre-registration's section 8 |
 | [R10. Injection, plugin and eval suite](#r10-injection-plugin-and-eval-suite) | 6 + 6 + 10 cases × 2 arms | 1–2 h | that agents treat poisoned documents as data; the realistic plugin arm; the plugin eval suite | ready |
@@ -44,7 +46,7 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 proxy is `cost_usd` in each `summary.json` (an API-price equivalent, not a charge on a
 subscription): about $0.57 per Kubernetes Doktimoi run, $0.98 per ordinary-file control, $0.65
 held-out, $0.30 meeting, $0.23 receipts. R1 is about $11 equivalent and 8 M total tokens
-(mostly cache reads), R2 about $16, R3 pass 1 about $26. Run one step per usage window. If a
+(mostly cache reads), R2 about $16, R3 pass 1 about $26 for the original 11 units. Run one step per usage window. If a
 limit stops a run, the runner stops before recording it: wait for the reset, then repeat the
 same command with `--resume` (it continues only when every hash matches).
 
@@ -283,22 +285,27 @@ Each variant drops one block of SKILL.md and nothing else.
 worktree and refuses the checkout it runs from; `--list` shows the units, and a test keeps them
 in step with SKILL.md. The runner records each variant's `skillSha256`.
 
+**Status.** The macOS pass (0.16.0) removed four blocks (`results`, `exact`, `planning`,
+`absence`), so SKILL.md now holds seven units. Pass 1 on those seven ran on Windows with 0.17.0
+(Claude Code 2.1.340, `batch-doktimoi`, kube and receipts, three runs each, 42 runs): every unit
+stays, because removing it raised tokens by 5% or more on at least one task (10–52%) and four
+removals also lowered a check by one. Pass 2 and the confirm step were not needed, and SKILL.md is
+unchanged. The result and the evidence commit (`a331d98`, folders deleted afterwards) are in
+[benchmarks/README.md](../benchmarks/README.md#skillmd-ablation-r3). The text below stays as the
+procedure for a later rerun; its unit list is the one `--list` prints.
+
 | Unit | Block removed | Tasks it can affect most |
 | --- | --- | --- |
 | `query-rule` | the query-wording bullet (2–3 terms, `--next`, parallel calls) | all |
 | `scope` | `--path`/`--exclude` bullet | kube, heldout |
-| `results` | result format and `--brief` bullet | kube, heldout |
-| `exact` | `--mode exact` bullet | heldout, receipts |
 | `records` | record-question bullet (v1 through `files`) | receipts |
-| `planning` | feature-planning pointer to retrieve.md | kube, heldout |
 | `read-and-stop` | read-once, cite-unchanged and stop paragraph | all |
-| `absence` | the "When the folder does not say" section (T4 stop rule) | kube, heldout |
 | `reading` | read references and caps paragraph | all |
 | `citation` | citation, inference and qualifier paragraph | all |
 | `shell` | literal-command and Node paragraph | all |
 
 ```sh
-for UNIT in query-rule scope results exact records planning read-and-stop absence reading citation shell; do
+for UNIT in query-rule scope records read-and-stop reading citation shell; do
   git worktree add ../dk-abl-$UNIT $AFTER
   npm ci --prefix ../dk-abl-$UNIT/skills/doktimoi
   node benchmarks/skill-ablation.mjs --unit $UNIT --checkout ../dk-abl-$UNIT
@@ -308,19 +315,20 @@ for UNIT in query-rule scope results exact records planning read-and-stop absenc
 done
 ```
 
-- **Pass 1:** kube and receipts, 11 units, **66 runs**. **Pass 2:** heldout and meeting with
+- **Pass 1:** kube and receipts, 7 units, **42 runs**. **Pass 2:** heldout and meeting with
   `--arm doktimoi` (to match B0), only for units whose removal showed no loss in pass 1, **up to
-  66 runs**.
+  42 runs**.
 - **Decision rule against B0, per task:** a unit stays if removing it lowers any accuracy check
   (answer key, qualifier count, citation check), adds 0.5 or more rounds on average, or adds
   5 % or more tokens. Otherwise it is a removal candidate.
 - **Confirm:** one worktree without all removal candidates (apply each unit in turn), all four
   tasks, **12 runs**; it must match B0's accuracy, since removals can interact. Then change
-  only SKILL.md. The plan's target is at most 900 tokens (the body is 1,233 o200k tokens now).
+  only SKILL.md. The plan's target is at most 900 tokens (the body was 936 o200k tokens after the macOS pass).
 - Three runs per arm are few: a one-run accuracy difference is noise unless it repeats on a
   second task; rerun that unit into a new folder before deciding.
 
-**Supersedes:** nothing recorded. The variant folders are dropped variants: commit them once
+**Supersedes:** nothing recorded (on 0.17.0 the variant folders were committed at `a331d98` and
+deleted, with `removedRuns` notes in the kube and receipts B0 folders). The variant folders are dropped variants: commit them once
 (the decision's evidence), delete them in the next commit, and name that commit in the
 `removedRuns` of the folders that stay. If the confirmed variant ships, its 12 runs become the
 new Doktimoi-arm result and supersede R2's `doktimoi` runs (same rule). Add
@@ -520,8 +528,8 @@ run whose main agent runs a command itself, calls another sub-agent, or whose su
 doktimoi. `modelUsage` in each run gives input, cache-read, cache-write and output tokens and the
 cost per model, since Opus and Haiku tokens cost differently; `totalTokens` still sums all models.
 
-**Pilot first (1 run, unverified parts).** The flags exist in Claude Code 2.1.337 (`claude
---help`: `--agents`, `--tools`), but no run has checked the event stream. The audit assumes that
+**Pilot first (1 run).** The flags exist in Claude Code 2.1.337 (`claude
+--help`: `--agents`, `--tools`). The pilot checks the event stream: the audit assumes that
 sub-agent tool calls appear in `stream-json` with `parent_tool_use_id` set to the Agent call, that
 the tool is named `Agent` (or `Task`) with `subagent_type`, that `"model": "haiku"` in `--agents`
 selects Haiku, and that `modelUsage` lists the Haiku model separately.
@@ -537,6 +545,15 @@ Check in its `summary.json`: `audit.subagentCalls` ≥ 1, `audit.doktimoiCommand
 excerpts, the stream does not show sub-agent calls (or marks them differently): stop and adapt
 `claudeToCodexEvents` to the recorded events before the full step. Delete the pilot folder after
 the full run and name its commit in `removedRuns`.
+
+**Pilot result (0.17.0, Windows, Claude Code 2.1.340, kube, Haiku retriever).** The stream format
+works: 5 sub-agent calls, 28 Doktimoi commands, 0 main-agent commands, both models in
+`modelUsage`. The sub-agent returned without an `EXCERPT` block all 5 times, so no excerpt was
+verified. The run used 928,720 tokens and $0.816 model-weighted (Opus $0.763 + Haiku $0.053)
+against 326,401 and $0.641 for the plain Doktimoi arm, and met 4 of 6 screened conditions. A
+negative result, so the 12-run step below was not run, and the pilot folder stays as the only
+measurement (see [benchmarks/README.md](../benchmarks/README.md#sub-agent-pilot-r7)). Rerun it
+only after fixing the excerpt format.
 
 Then 4 tasks × 3 = **12 runs**, compared with R2's `doktimoi` runs:
 
