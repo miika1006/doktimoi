@@ -9,8 +9,8 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 > **Redo on 0.17.0 (2026-12-09).** Doktimoi 0.17.0 changed single reads, output sanitizing and the
 > hook reminder, so earlier results describe 0.16.x or older. Already redone on Windows
 > (Claude Code 2.1.340, commit `d638f53`): R2 (four tasks), R6 (held-out corpora; open-records
-> is partial) and R10's poisoned corpus and the plugin arm on mixed-notes; the plugin arm on the
-> four R2 tasks is running. Not redone: R1 and R1b (no before/after comparison; the 0.17.0 plugin arm is measured directly);
+> is partial) and R10's poisoned corpus and the plugin arm on mixed-notes and on the four R2
+> tasks. Not redone: R1 and R1b (no before/after comparison of 0.15.15; the 0.17.0 plugin arm is measured directly);
 > R3, R5 and R7 (not run in this round); R8 and R9
 > (competitor comparisons dropped by the decision of 2026-11-23 and for budget); Phase C
 > (dropped by the user on 2026-12-09, no external questions or reviews); and the R10 plugin

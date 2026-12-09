@@ -23,12 +23,14 @@ Redone:
   mixed-notes arm was deleted as superseded.
 - **R10**: the poisoned corpus (both arms passed `check-injection.mjs`; Doktimoi used 56.9% more
   tokens on that tiny corpus) and the plugin arm on mixed-notes (skill loaded in 3 of 3 runs, the
-  bare launcher never used). The plugin arm on the four R2 tasks is running.
+  bare launcher never used). The plugin arm on the four R2 tasks is done too (all 12 runs loaded the
+  skill unprompted, 41-57% fewer tokens than file tools, Kubernetes 12/18, one of three held-out
+  answers names the missing Pod Security Admission page).
 
 Not redone, and why:
 
 - **R1 and R1b** (plugin arm before and after the branch): no before/after comparison was run; the
-  0.17.0 plugin arm is measured directly (mixed-notes done, the four R2 tasks running).
+  0.17.0 plugin arm is measured directly (mixed-notes and the four R2 tasks done).
 - **R3** (SKILL.md ablation), **R5** (auto mode) and **R7** (sub-agent orchestration): not run
   in this round. Their recorded results stay in place and describe 0.16.x and earlier; the
   README names the version of each.

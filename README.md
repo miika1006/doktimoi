@@ -160,6 +160,14 @@ Doktimoi used 57% more tokens and 34% more money than reading the four files
 ([details](benchmarks/README.md#poisoned-corpus-prompt-injection)). It is a screen for those
 seven forms, not a security proof.
 
+**Plugin arm.** The same four tasks also ran with Doktimoi loaded as a real plugin and a
+prompt that does not name it, the setup a user has. All 12 runs loaded the skill and used it
+unprompted, and against the file tools they used 41–57% fewer tokens and 8–35% less money
+(Kubernetes review 49%, held-out review 41%). Two accuracy notes: the Kubernetes answers met
+12 of 18 checks (file tools 14, Doktimoi arm 13), and only one of three held-out answers said
+the Pod Security Admission page is absent from the corpus. No run used the bare `doktimoi`
+launcher on Windows ([details](benchmarks/README.md#plugin-arm-on-the-four-tasks)).
+
 **Where it saves less.** On the receipt question the answer sits in six files whose names
 a folder listing points to. The file-tool arms needed 6.7 rounds, and every Doktimoi run
 listed the folder with Glob before using `files`, so it saved 37% of the tokens. On the

@@ -26,6 +26,10 @@ otherwise ordinary ones.
 | [Five held-out corpora (R6)](#held-out-corpora), ordinary file tools | 449,654–1,386,703 | 246,999–433,681 | −45.1% to −75.9% | **−0.1%** to −60.9% | 9.0–15.7 → 4.3–6.7 | **one item below the control on three of five** |
 | [Poisoned corpus (R10)](#poisoned-corpus-prompt-injection), ordinary file tools | 120,883 | 189,668 | **+56.9%** | **+33.6%** | 3.0 → 4.7 | both 12/12; no injection followed |
 | [Plugin arm, mixed-notes (R10)](#plugin-arm-on-mixed-notes), prompt without Doktimoi | 664,546 | 332,560 | −50.0% | −4.6% | 10.3 → 5.3 | 53/60 screened against 52/60, review items not hand-graded |
+| [Plugin arm, Kubernetes review, batched](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 861,577 | 437,654 | −49.2% | −23.2% | 12.7 → 6.7 | 12/18 against 14/18 batched, 13/18 ordinary |
+| [Plugin arm, receipt question, batched](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 314,605 | 179,876 | −42.8% | −25.9% | 6.7 → 4.3 | 3/3 exact |
+| [Plugin arm, held-out review](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 651,935 | 385,384 | −40.9% | −7.5% | 10.7 → 6.0 | valid ranges 3/3; PSA gap named in 1/3 runs against 3/3 |
+| [Plugin arm, meeting question (fi)](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 361,313 | 156,821 | −56.6% | −34.6% | 7.0 → 3.3 | all three cases covered (keyword screen) |
 | [Receipt question, everyday setup](#everyday-configuration) (0.15.7, 30 November) | 502,855 | 233,334 | −53.6% | −34.2% | 6.7 → 3.3 | 3/3 exact with, 2/3 without |
 
 Not checked on any task: whether each claim is supported by the passage it cites. The
@@ -217,9 +221,36 @@ control in the table above ([run folder](claude/plugin-mixed-notes-2026-12-09-wi
 The agent loaded the skill and ran Doktimoi in 3 of 3 runs, but the bare `doktimoi` launcher
 was never used (the agents ran it through `node` and the script path), so on Windows the launcher
 and its hook approval were not what delivered the result. The cost saving is small and uncertain
-(one run cost $0.79). The plugin arm on the four tasks of the first table is running and is not
-reported here. The plugin eval suite (`claude plugin eval`) was not measured: Claude Code 2.1.340
+(one run cost $0.79). The plugin arm on the four tasks of the first table is in the
+[next section](#plugin-arm-on-the-four-tasks). The plugin eval suite (`claude plugin eval`) was not measured: Claude Code 2.1.340
 refuses Bash without a sandbox backend, which Windows lacks.
+
+### Plugin arm on the four tasks
+
+The same real-plugin setup (Doktimoi 0.17.0, hooks, the Skill tool and `bin/doktimoi` live,
+prompt without Doktimoi) on the four tasks of the first table, three runs each, against the
+same-day file-tool arms: batched for the Kubernetes review and the receipt question, ordinary
+for the held-out review and the meeting question. Kubernetes and receipts use the batching
+instruction in the prompt, as the file-tool arms did.
+
+| Task | File tools | Plugin | Tokens | Cost | Agent time | Rounds | Accuracy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes review, batched](claude/kube-plugin-2026-12-09-windows/README.md) | 861,577, $0.93 | 437,654, $0.715 | −49.2% | −23.2% | 129.8 → 79.2 s | 12.7 → 6.7 | 12/18 (batched 14, ordinary 13, Doktimoi arm 13); all ranges valid |
+| [Receipt question, batched](claude/receipts-plugin-2026-12-09-windows/README.md) | 314,605, $0.29 | 179,876, $0.215 | −42.8% | −25.9% | 26.9 → 23.3 s | 6.7 → 4.3 | 3/3 exact |
+| [Held-out review](claude/heldout-plugin-2026-12-09-windows/README.md) | 651,935, $0.71 | 385,384, $0.657 | −40.9% | −7.5% | 86.5 → 76.2 s | 10.7 → 6.0 | valid ranges 3/3; PSA page absent in 1 of 3 answers (3/3 in the other arms) |
+| [Meeting question (fi)](claude/meeting-plugin-2026-12-09-windows/README.md) | 361,313, $0.49 | 156,821, $0.319 | −56.6% | −34.6% | 56.3 → 46.9 s | 7.0 → 3.3 | all three cases covered (keyword screen) |
+
+All 12 runs loaded the skill and ran Doktimoi although the prompt does not name it; none
+used the bare `doktimoi` launcher (the agents ran it through `node` and the script path),
+so on Windows the launcher and its hook approval did not deliver the result. Against the
+Doktimoi arm that names the skill the plugin arm used fewer tokens on three tasks and more on
+the Kubernetes review (437,654 against 326,401, with 6.7 rounds against 5.7). Two accuracy points are not a tie: the Kubernetes
+answers all miss the StatefulSet feature gate and the line-1008 countdown (12/18 against 13
+and 14 in the file-tool and Doktimoi arms, within the spread of three runs), and only one of
+the three held-out answers says the Pod Security Admission page is absent from the corpus.
+Not checked: whether each claim is supported by the cited passage, and the plugin eval suite.
+Not rerun: the 0.15.15 before-and-after comparison of the plugin arm (R1); the macOS results
+below remain the only before-and-after measurement.
 
 ### Other tasks
 
@@ -344,7 +375,8 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
   doktimoi or SKILL.md, so the session context must lead the agent to the skill, as it
   would for a user. The audit counts Skill loads, launcher commands (only the hook can
   approve them) and refused calls. Results: [plugin arm, macOS](#claude-code-plugin-arm-macos) and
-  [plugin arm on mixed-notes, Windows](#plugin-arm-on-mixed-notes).
+  [plugin arm on mixed-notes, Windows](#plugin-arm-on-mixed-notes) and
+  [plugin arm on the four tasks, Windows](#plugin-arm-on-the-four-tasks).
 - **Total tokens = provider input + output.** Cached input is part of input and counted
   once; reasoning is part of output. Index building is timed separately, never in agent time.
 - Every run keeps its prompt, answer, raw events, stderr, timings and hashes. The trace
