@@ -87,8 +87,11 @@ rulebench (built for coding tasks).
    English-about-Finnish, negatives, multi-source and "file name gives it away" questions for
    mixed-notes, fi-law and open-records ([brief](question-writer-brief.md)). New corpora (noisy
    scans, a long PDF) only where licenses allow.
-5. **`claude plugin eval` suite** in `evals/`: 10-20 held-out questions, regex graders built from
-   `answer` and `expected`, a `tool_used` grader for the skill; fixtures from the pinned corpora.
+5. **`claude plugin eval` suite**: generator done, `benchmarks/make-evals.mjs` (10 cases from
+   mixed-notes and open-records; free graders only: key value, expected source, no false absence,
+   "NOT DOCUMENTED" for negatives, a with-only skill indicator). Each case's scaffold copies the
+   corpus into the run's empty folder, so it is generated on the machine that runs it and `evals/`
+   is not committed. Not run here: verify the format with `--runs 1` at the start of R10.
 6. **Prompt-injection test**: offline part done (`tests/injection.test.mjs`). A poisoned document
    could forge Doktimoi's own notes (`[Extraction: ...]`) and result headers (`other.md:1-3`);
    such document lines now print with a leading backslash. HTML comments and scripts were already
@@ -117,8 +120,9 @@ rulebench (built for coding tasks).
   (30 per arm pooled, 20 for the text-only arms; 180 runs), arms rotated by round. Text-only
   competitors run only on the four Markdown and HTML corpora.
 - **R10 injection, plugin and eval suite**: the poisoned-corpus task; a plugin-arm run whose
-  prompt does not mention Doktimoi, against file tools without the skill; `claude plugin eval .`
-  with `--runs 5`.
+  prompt does not mention Doktimoi, against file tools without the skill;
+  `node benchmarks/make-evals.mjs`, then `claude plugin eval . --scaffold --allow-tools Bash
+  --no-publish --runs 1` once to check the format, then with `--runs 5`.
 - **Everyday evidence**: `tokscope` over two weeks of the user's own sessions with and without the
   plugin; publish the per-skill token summary, not the transcripts.
 
