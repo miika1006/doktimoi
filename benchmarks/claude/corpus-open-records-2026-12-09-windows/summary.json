@@ -1,0 +1,388 @@
+{
+  "startedAt": "2026-12-09T16:06:20.162Z",
+  "corpus": {
+    "manifestSha256": "991506a64cc6e338a1540df981079650bb6eaaac35e041834f5658206088d87d",
+    "files": 6,
+    "bytes": 1227106
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "both",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "4c8e7fa261d7ee4ba20445c18993bdbe6f26ba8ee765fcb86a05186b790686e1",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\open-records\\task.md",
+  "taskSha256": "9917c3f438923a9240596eb88d80912f2f003346d7ba6a021f025a03ca58bdd7",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 89740,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "1dc1ef02-2ad8-4ca2-872c-91cd42daab4e",
+      "usage": {
+        "input_tokens": 980201,
+        "cached_input_tokens": 952240,
+        "cache_write_input_tokens": 25777,
+        "output_tokens": 10319,
+        "cost_usd": 0.5979584,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 978057,
+            "cached_input_tokens": 952240,
+            "cache_write_input_tokens": 25777,
+            "output_tokens": 10039,
+            "cost_usd": 0.5976039999999999
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 2144,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 280,
+            "cost_usd": 0.0003544
+          }
+        }
+      },
+      "totalTokens": 990520,
+      "uncachedInputTokens": 27961,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 978057,
+          "cached_input_tokens": 952240,
+          "cache_write_input_tokens": 25777,
+          "output_tokens": 10039,
+          "cost_usd": 0.5976039999999999
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 2144,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 280,
+          "cost_usd": 0.0003544
+        }
+      },
+      "commands": 16,
+      "failedCommands": 6,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 5335,
+      "modelRounds": 20,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01A3mFA4H9C13PDNcSgTXJhT",
+            "command": "cd docs; wc -l */*.csv; head -3 world-bank/population.csv world-bank/gdp.csv; cat world-bank/top-economies.csv sp500/sector-counts.csv; head -2 sp500/constituents.csv"
+          },
+          {
+            "id": "toolu_01923Rij61YMdFkLMrQpZja2",
+            "command": "Expand-Archive -LiteralPath docs\\people\\deaths.xlsx -DestinationPath C:\\Users\\miikame\\AppData\\Local\\Temp\\claude\\s\\061909930134\\scratchpad\\x -Force"
+          },
+          {
+            "id": "toolu_01KGkkNCjeRyTU6gJNsRiLjo",
+            "command": "unzip -o -q docs/people/deaths.xlsx -d C:/Users/miikame/AppData/Local/Temp/claude/s/061909930134/scratchpad/x"
+          },
+          {
+            "id": "toolu_01237QZf1iDU2qptqMMJRSva",
+            "command": "Set-Content -LiteralPath C:\\Users\\miikame\\AppData\\Local\\Temp\\claude\\s\\061909930134\\scratchpad\\xl.js -Value @'\nconst fs = require('fs'), z = require('zlib');\nconst b = fs.readFileSync(process.argv[2]);\nconst e = b.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6]));\nconst n = b.readUInt16LE(e + 10);\nlet o = b.readUInt32LE(e + 16);\nfor (let i = 0; i < n; i++) {\n  const m = b.readUInt16LE(o + 10), cs = b.readUInt32LE(o + 20), fl = b.readUInt16LE(o + 28), xl = b.readUInt16LE(o + 30), cl = b.readUInt16LE(o + 32), lo = b.readUInt32LE(o + 42);\n  const name = b.toString('utf8', o + 46, o + 46 + fl);\n  o += 46 + fl + xl + cl;\n  if (!/sheet\\d*\\.xml$|sharedStrings/.test(name)) continue;\n  const s = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28);\n  const d = b.subarray(s, s + cs);\n  console.log('== ' + name);\n  console.log((m ? z.inflateRawSync(d) : d).toString('utf8'));\n}\n'@"
+          },
+          {
+            "id": "toolu_01Vrtjfz8Mz5WUtkBVwyGk3p",
+            "command": "node -e \"const fs=require('fs'),z=require('zlib');const b=fs.readFileSync('docs/people/deaths.xlsx');const e=b.lastIndexOf(Buffer.from([80,75,5,6]));const n=b.readUInt16LE(e+10);let o=b.readUInt32LE(e+16);for(let i=0;i<n;i++){const m=b.readUInt16LE(o+10),cs=b.readUInt32LE(o+20),fl=b.readUInt16LE(o+28),xl=b.readUInt16LE(o+30),cl=b.readUInt16LE(o+32),lo=b.readUInt32LE(o+42);const name=b.toString('utf8',o+46,o+46+fl);o+=46+fl+xl+cl;if(!/sheet\\d*\\.xml$|sharedStrings/.test(name))continue;const s=lo+30+b.readUInt16LE(lo+26)+b.readUInt16LE(lo+28);const d=b.subarray(s,s+cs);console.log('== '+name);console.log((m?z.inflateRawSync(d):d).toString('utf8'));}\""
+          },
+          {
+            "id": "toolu_01DYFk1xcJScWgUEaCgD2PaH",
+            "command": "node C:/Users/miikame/AppData/Local/Temp/claude/s/061909930134/scratchpad/xl.js docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_01V2e7k8wzGXTp8pYXs8n3zo",
+            "command": "node -e 'const z=require(\"zlib\"),b=require(\"fs\").readFileSync(process.argv[1]),sig=Buffer.from([80,75,3,4]);let p=0;while((p=b.indexOf(sig,p))>=0)(m=b.readUInt16LE(p+8),cs=b.readUInt32LE(p+18),fl=b.readUInt16LE(p+26),xl=b.readUInt16LE(p+28),nm=b.toString(\"utf8\",p+30,p+30+fl),s=p+30+fl+xl,/sheet\\d*\\.xml$|sharedStrings/.test(nm)&&console.log(nm,(m?z.inflateRawSync(b.subarray(s,s+cs)):b.subarray(s,s+cs)).toString()),p=s+Math.max(cs,1))' docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_01L5jKtJSQZa297wNMKrzPaz",
+            "command": "node -e 'const z=require(\"zlib\"),b=require(\"fs\").readFileSync(process.argv[1]),sig=Buffer.from([80,75,3,4]);let p=0;while((p=b.indexOf(sig,p))>=0)(m=b.readUInt16LE(p+8),cs=b.readUInt32LE(p+18),fl=b.readUInt16LE(p+26),xl=b.readUInt16LE(p+28),nm=b.toString(\"utf8\",p+30,p+30+fl),s=p+30+fl+xl,/sheet\\d*\\.xml$|sharedStrings/.test(nm)&&console.log(nm,(m?z.inflateRawSync(b.subarray(s,s+cs)):b.subarray(s,s+cs)).toString()),p=s+Math.max(cs,1))' docs/people/deaths.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_017FmsAJyicmSGThjtTj9QZw",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01XaYbp1idquC8u5UmYdFz23",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01Eggi8fJ3Y4T6SoLECwAccP",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01D81VwGAm12axxTjrFm2NcV",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_015qgM9YbHiSwxszZa3Bgkhm",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_014QApqi5X9tTQFxhUjXj9LW",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 55151,
+      "buildMs": 2025,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "98904d0f-2eba-4877-94da-c097e8f416d5",
+      "usage": {
+        "input_tokens": 428680,
+        "cached_input_tokens": 382722,
+        "cache_write_input_tokens": 43687,
+        "output_tokens": 6075,
+        "cost_usd": 0.5413364,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 426425,
+            "cached_input_tokens": 382722,
+            "cache_write_input_tokens": 43687,
+            "output_tokens": 5742,
+            "cost_usd": 0.5409444
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 2255,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 333,
+            "cost_usd": 0.000392
+          }
+        }
+      },
+      "totalTokens": 434755,
+      "uncachedInputTokens": 45958,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 426425,
+          "cached_input_tokens": 382722,
+          "cache_write_input_tokens": 43687,
+          "output_tokens": 5742,
+          "cost_usd": 0.5409444
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 2255,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 333,
+          "cost_usd": 0.000392
+        }
+      },
+      "commands": 13,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24732,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 10,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [
+          {
+            "id": "toolu_01DemcVybcxMvbvkxrg56obQ",
+            "command": "node -e \"const r=(g,p)=>(g/p).toFixed(0);console.log(r(298729432711.719,5619911),r(500886328034.123,5572279),r(604827393488.582,10569709),r(404651706117.557,5946952),5572279-5519601)\""
+          }
+        ],
+        "operationErrors": [
+          {
+            "id": "toolu_01Pp6Zyk3v2J3EmNRBUmrZB3",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: Unknown or obsolete chunk: world-bank/population.csv:csv-lines:5014-5019. Valid references: \"world-bank/population.csv:csv-lines:5009-5038\", \"world-bank/population.csv:csv-lines:5039-5068\", \"world-bank/population.csv:csv-lines:4981-5008\", \"world-bank/population.csv:csv-lines:5069-5097\", \"world-bank/population.csv:csv-lines:4953-4980\"."
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 14,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 42790,
+      "buildMs": 1838,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "4201ce1c-ffe8-4c34-99ac-3f0e00c192e5",
+      "usage": {
+        "input_tokens": 414680,
+        "cached_input_tokens": 376857,
+        "cache_write_input_tokens": 35556,
+        "output_tokens": 4191,
+        "cost_usd": 0.4401065,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 412429,
+            "cached_input_tokens": 376857,
+            "cache_write_input_tokens": 35556,
+            "output_tokens": 3995,
+            "cost_usd": 0.4397834
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 2251,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 196,
+            "cost_usd": 0.0003231
+          }
+        }
+      },
+      "totalTokens": 418871,
+      "uncachedInputTokens": 37823,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 412429,
+          "cached_input_tokens": 376857,
+          "cache_write_input_tokens": 35556,
+          "output_tokens": 3995,
+          "cost_usd": 0.4397834
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 2251,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 196,
+          "cost_usd": 0.0003231
+        }
+      },
+      "commands": 8,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 18538,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 5,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "violations": [
+          {
+            "id": "toolu_013QMYe9fRkBBpZ9y7JqdXYW",
+            "command": "node -e \"console.log(298729432711.719/5619911, 500886328034.123/5572279, 604827393488.582/10569709, 404651706117.557/5946952, 5572279-5519601, (5572279/5519601-1)*100)\""
+          }
+        ],
+        "operationErrors": [
+          {
+            "id": "toolu_011GvuHfEyBoqgCfd726PcZH",
+            "exitCode": 0,
+            "messages": [
+              "[Error: Unknown or obsolete chunk: world-bank/gdp.csv:1-3. Valid references: \"world-bank/gdp.csv:csv-lines:1-26\", \"world-bank/gdp.csv:csv-lines:27-49\", \"world-bank/gdp.csv:csv-lines:50-68\", \"world-bank/gdp.csv:csv-lines:69-87\", \"world-bank/gdp.csv:csv-lines:88-106\".]",
+              "[Error: Unknown or obsolete chunk: world-bank/gdp.csv:10012-10014. Valid references: \"world-bank/gdp.csv:csv-lines:10000-10023\", \"world-bank/gdp.csv:csv-lines:10024-10048\", \"world-bank/gdp.csv:csv-lines:9975-9999\", \"world-bank/gdp.csv:csv-lines:10049-10073\", \"world-bank/gdp.csv:csv-lines:9950-9974\".]",
+              "[Error: Unknown or obsolete chunk: world-bank/gdp.csv:3232-3233. Valid references: \"world-bank/gdp.csv:csv-lines:3232-3254\", \"world-bank/gdp.csv:csv-lines:3255-3275\", \"world-bank/gdp.csv:csv-lines:3208-3231\", \"world-bank/gdp.csv:csv-lines:3276-3296\", \"world-bank/gdp.csv:csv-lines:3184-3207\".]",
+              "[Error: Unknown or obsolete chunk: world-bank/top-economies.csv:20-27. Valid references: \"world-bank/top-economies.csv:csv-lines:34-70\", \"world-bank/top-economies.csv:csv-lines:1-33\", \"world-bank/top-economies.csv:csv-lines:71-107\", \"world-bank/top-economies.csv:csv-lines:108-140\", \"world-bank/top-economies.csv:csv-lines:141-177\".]"
+            ]
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "7854bd0ef6fa669b75c9c1211c381ab3ce47840db1ee39ac5f6932ec92e688f7"
+}
