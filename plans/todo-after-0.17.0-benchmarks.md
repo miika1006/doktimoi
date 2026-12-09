@@ -66,3 +66,12 @@ recorded runs measure 0.17.0 as released. Fix after the round, then rerun the af
    `benchmarks/validate-retrieval.mjs` on the Linux file system, and a corpus on `/mnt/c` with
    CRLF files to test mixed line endings and Windows-created names. Agent benchmarks in WSL give
    the Linux rows the READMEs lack; macOS still needs a Mac.
+12. **CI failures on the work branch (2026-12-09).** Most `Test` runs fail only on
+   `macos-latest, 24`: "The job was not acquired by Runner of type hosted even after multiple
+   attempts" (GitHub macOS capacity, 15 min timeout). Consider `macos-15` or a shorter queue
+   timeout with a retry. One real flake on `ubuntu-latest, 22` (run 48357368768):
+   `tests/server.test.mjs` "search falls back to running in-process when the recorded server does
+   not answer" asserts the restarted server's PID differs from the old one (5840), and the OS reused
+   it; its `after` hook then threw "Unexpected end of JSON input" from asynchronous activity. Assert
+   on something other than the PID (a server start time or token) and await the server's exit in
+   the hook.
