@@ -158,6 +158,8 @@ async function retryOnSourceChange(run) {
 // Claude Code moves tool output above ~25 KB into a file the agent must read separately.
 const MAX_OUTPUT_BYTES = 20000;
 const MAX_BUDGET = 6000;
+// Tag characters and bidi overrides are invisible to a person reading along but not to the model.
+const CONTROL_CHARACTERS = /[\u0000-\u0008\u000e-\u001f\u007f-\u009f‪-‮⁦-⁩\u{e0000}-\u{e007f}]/gu;
 const BUDGET_CAPPED = `--budget capped at ${MAX_BUDGET} tokens per call.`;
 /** The hint after a lexical search without results; auto, not hybrid, is the recommended semantic mode. */
 const noMatchHint = (semantic, termless) => (termless ? "No query term is in any passage: try other word forms, synonyms or the documents' language"
@@ -758,7 +760,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * sources the result's location is the source lines shown, and when later lines are left out
        * `continuation` names the line range that reads on.
        */
-      async read(ref, from = 1, lines, budget = 1600) {
+      async read(ref, from = 1, lines, budget = MAX_BUDGET) {
         if (!Number.isInteger(from) || from < 1 || (lines !== undefined && (!Number.isInteger(lines) || lines < 1))) throw new Error('from >= 1; lines >= 1');
         if (!Number.isInteger(budget) || budget < 256) throw new Error('budget >= 256');
         const update = await prepare();
@@ -1458,18 +1460,28 @@ async function main() {
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
-  if (command === 'status') return console.log(index ? await status(index.root, index.scope) : `No doktimoi index in ${folder} or its parent folders.`);
-  if (command === 'files' && index) return console.log(await files(index.root, index.scope));
+  if (command === 'status') return console.log(withoutControls(index ? await status(index.root, index.scope) : `No doktimoi index in ${folder} or its parent folders.`));
+  if (command === 'files' && index) return console.log(withoutControls(await files(index.root, index.scope)));
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
-  if (command === 'disable-semantic') return console.log(await disableSemantic(index.root));
+  if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
   const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
   const served = ['search', 'read', 'batch'].includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
   if (served?.error !== undefined) throw new Error(served.error);
   const { output, notices } = served || await runInProcess(index.root, request);
-  for (const notice of notices) console.error(notice);
-  console.log(output);
+  for (const notice of notices) console.error(withoutControls(notice));
+  console.log(withoutControls(output));
+}
+
+/**
+ * Removes control and invisible formatting characters other than tab and line breaks, so a
+ * document cannot move the terminal cursor or hide text from a person reading the output. Page
+ * and vertical-tab breaks from converted files become spaces, keeping words and line numbers apart.
+ * @example withoutControls('a\u001b[2Jb\tc\fd\n') // 'a[2Jb\tc d\n'
+ */
+function withoutControls(text) {
+  return String(text).replace(/[\v\f]/g, ' ').replace(CONTROL_CHARACTERS, '');
 }
 
 /**
@@ -1548,7 +1560,7 @@ export async function execute(project, { command, refs: given = [], id, values, 
   }
   const lines = values.lines === undefined ? undefined : Number(values.lines);
   if (command === 'read' && refs.length === 1) {
-    const item = await project.read(refs[0], Number(values.from ?? 1), lines, Number(values.budget ?? 1600));
+    const item = await project.read(refs[0], Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
     result = renderRead(item, capNote(values));
   }
   if (command === 'read' && refs.length !== 1) {
@@ -1985,9 +1997,9 @@ Options:
   --path PREFIX    search, batch: only sources under this folder or file (repeatable), relative
                    to the indexed folder like references
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)
-  --budget N       output tokens, 256-${MAX_BUDGET} (default 1600); larger values are capped so one
-                   call's output stays inline; batch and --next split ${MAX_BUDGET} across their
-                   searches; a read of several references shares it (default ${MAX_BUDGET}) in order
+  --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, read ${MAX_BUDGET}); larger
+                   values are capped so one call's output stays inline; batch and --next split
+                   ${MAX_BUDGET} across their searches; a read of several references shares it in order
   --limit N        ranked results, 1-20 (default 10); exact matches use the output budget
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
@@ -2009,7 +2021,7 @@ References:
   CSV/TSV csv-lines:N-M names the original physical lines; its field text is normalized.`;
 
 if (process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null) === await scriptPath()) {
-  main().catch(error => { console.error(`doktimoi: ${error.message}${installHint(error)}`); process.exitCode = 1; });
+  main().catch(error => { console.error(withoutControls(`doktimoi: ${error.message}${installHint(error)}`)); process.exitCode = 1; });
 }
 
 /** Names the install command when a dependency is missing, so the agent fixes it in the next call. */

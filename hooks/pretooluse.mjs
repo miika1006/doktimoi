@@ -7,8 +7,8 @@
  * indexed folder or a path inside one, so retrieval never stalls on a permission prompt and silently falls back to Grep. Hybrid mode is included: it only updates existing
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
- * folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
- * files, and a one-line reminder to each prompt in or above an indexed folder.
+ * folder-wide Grep, recursive shell searches and whole reads (Read, cat, type, Get-Content) of
+ * large or Office/PDF files, and a one-line reminder to each prompt in or above an indexed folder.
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ export function decide(input, pluginRoot) {
   }
   if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
-    return approveDoktimoiCommand(input, pluginRoot) ?? remindOnShellSearch(input, pluginRoot);
+    return approveDoktimoiCommand(input, pluginRoot) ?? remindOnShellSearch(input, pluginRoot) ?? remindOnShellRead(input, pluginRoot);
   }
   if (input.tool_name === 'Grep') return remindOnFolderGrep(input, pluginRoot);
   if (input.tool_name === 'Read') return remindOnWholeRead(input, pluginRoot);
@@ -101,6 +101,23 @@ function remindOnFolderGrep(input, pluginRoot) {
 function remindOnShellSearch(input, pluginRoot) {
   if (!SHELL_SEARCH.test(String(input.tool_input?.command ?? ''))) return null;
   return remind(input.cwd ? indexedRoot(resolvePath(input.cwd)) : null, pluginRoot, 'shell searches');
+}
+
+/**
+ * Returns a reminder when a shell command prints a whole large or Office/PDF source file of an
+ * indexed folder (cat, type, Get-Content), as Read does; partial reads such as head pass.
+ * @example remindOnShellRead({ tool_name: 'Bash', tool_input: { command: 'cat docs/manual.pdf' }, cwd: '/w' }, root) // reminder when /w/docs is indexed
+ */
+function remindOnShellRead(input, pluginRoot) {
+  const words = splitCommand(String(input.tool_input?.command ?? '').trim());
+  // In Bash, type is a builtin that names a command's kind; only PowerShell's type prints a file.
+  const reader = words && (SHELL_READER.test(words[0]) || (input.tool_name === 'PowerShell' && /^type$/i.test(words[0])));
+  if (!reader || words.some(word => PARTIAL_READ_OPTION.test(word))) return null;
+  for (const file of words.slice(1).filter(word => !word.startsWith('-'))) {
+    const reminder = remindOnWholeRead({ ...input, tool_input: { file_path: file } }, pluginRoot);
+    if (reminder) return reminder;
+  }
+  return null;
 }
 
 /** Returns a reminder when Read loads a whole large or Office/PDF source file of an indexed folder. */
@@ -234,6 +251,9 @@ function scriptPath(pluginRoot) { return path.join(pluginRoot, 'skills', 'doktim
 function output(fields) { return { hookSpecificOutput: { hookEventName: 'PreToolUse', ...fields } }; }
 
 const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR]\w*|--recursive)\b|\b(xargs\s+|-exec\s+)grep\b|\bfindstr\b[^|;&\n]*\/s\b|\b(Get-ChildItem|gci|dir|ls)\b[^;\n]*\|\s*(Select-String|sls)\b/i;
+const SHELL_READER = /^(cat|Get-Content|gc)$/i;
+// PowerShell accepts any unambiguous prefix of a parameter name and a -Name:value form.
+const PARTIAL_READ_OPTION = /^-(to|he|ta)\w*(:|$)/i;
 const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
 // Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
