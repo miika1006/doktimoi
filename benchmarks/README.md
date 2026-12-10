@@ -16,7 +16,7 @@ all its arms in one session in one folder: ordinary file tools (Read/Grep/Glob),
 task ran the batched study the same tools with a one-sentence instruction to group
 independent calls, and Doktimoi. "Without" below is batched file tools where they ran,
 otherwise ordinary ones. The open-records corpus ran on 10 December on Doktimoi 0.17.1 (the
-working tree after `fba687b`, hashes in its `implementation.json`); every other row is 0.17.0.
+released as `6877a4a`, script hashes in its `implementation.json`); every other row is 0.17.0.
 
 | Task | Without Doktimoi | With Doktimoi 0.17.0 | Tokens | Cost | Rounds | Accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
