@@ -1,0 +1,311 @@
+{
+  "startedAt": "2026-12-10T10:35:21.248Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "qmd",
+    "repository": "https://github.com/tobi/qmd",
+    "commit": "335195b753096a232a6a0171ec9c1e11f0d51719",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/qmd",
+    "skillPath": "C:/TEMP/doktimoi-competitors-bench/qmd/skills/qmd/SKILL.md",
+    "env": {
+      "QMD_CONFIG_DIR": "{workspace}/qmd-config",
+      "XDG_CACHE_HOME": "{workspace}/qmd-cache"
+    },
+    "setup": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "args": [
+          "C:/TEMP/doktimoi-competitors-bench/qmd/dist/cli/qmd.js",
+          "collection",
+          "add",
+          "{docs}",
+          "--name",
+          "docs"
+        ]
+      }
+    ],
+    "instructions": "Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi-competitors-bench/qmd/dist/cli/qmd.js",
+          "search"
+        ]
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi-competitors-bench/qmd/dist/cli/qmd.js",
+          "get"
+        ]
+      },
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi-competitors-bench/qmd/dist/cli/qmd.js",
+          "multi-get"
+        ]
+      },
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi-competitors-bench/qmd/dist/cli/qmd.js",
+          "ls"
+        ]
+      }
+    ],
+    "configSha256": "b7ddfcaab75fce6a8d0ccb95a96a5dbe781b520f97778d3125f523bd5a9d984e",
+    "sourceTree": "30099f05b4157b00ee2e2e4d1cb3041667c6036d",
+    "skillSha256": "1094129c8fc61800c32265b5d943edd91b5a1dceaac14ecbd1506c4bbe04e1f6"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "22b3432e777ad775737215e5535f485bfdb453759df27aafec927c1573a21b4e",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\mixed-notes\\task.md",
+  "taskSha256": "4b964bdef682dc804e775cf7ad5991bfb368a7bf20dc45f169c959c6e698ad76",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 79687,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 2215,
+      "threadId": "9459b986-c698-4c59-be2a-4cea545c6f48",
+      "usage": {
+        "input_tokens": 711656,
+        "cached_input_tokens": 630473,
+        "cache_write_input_tokens": 78058,
+        "output_tokens": 9454,
+        "cost_usd": 0.9360238000000001,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 3107,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 205,
+            "cost_usd": 0.0004132
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 708549,
+            "cached_input_tokens": 630473,
+            "cache_write_input_tokens": 78058,
+            "output_tokens": 9249,
+            "cost_usd": 0.9356106
+          }
+        }
+      },
+      "totalTokens": 721110,
+      "uncachedInputTokens": 81183,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 3107,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 205,
+          "cost_usd": 0.0004132
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 708549,
+          "cached_input_tokens": 630473,
+          "cache_write_input_tokens": 78058,
+          "output_tokens": 9249,
+          "cost_usd": 0.9356106
+        }
+      },
+      "commands": 29,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 42274,
+      "modelRounds": 9,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01QjJ6YvxF6A7tAqUyBvT1dS",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/ohjeita-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GtfK4tLpzqreQEj5kWnFeL",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/ohjeita.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AKccDQcr5H9xUsQ5qWpVxz",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/ais-kuvaus.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RjJ5YQRBiudRDf33wR3rFd",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/rautatieliikenne-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_018KfaXUoniVqWuNm3Tf8ehm",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/rautatieliikenne.md",
+              "|",
+              "sed",
+              "-n",
+              "560,620p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Xew1tLttU4VPzXFA7GSZaZ",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/pysahdyssektorit-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RBrxoTD2Pfoq2x8VX4swWK",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/lam.md",
+              "|",
+              "sed",
+              "-n",
+              "44,52p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VC2vXeJmMGFmPdpMP3yn9r",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/afir-en.md",
+              "|",
+              "sed",
+              "-n",
+              "60,130p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_012AVfmkXxuWMWageQxUPtiD",
+            "words": [
+              "cat",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/kayttoehdot-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MgsxXcBJPAdeXw64TV9bY3",
+            "words": [
+              "cat",
+              "-n",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2017-08-31-old-api-eol.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2017-10-03-release.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-11-13-port-call-v1.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-10-21-marine-sse-data-end-of-life.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KXGvXgZDmUsapXQ3WC2jYp",
+            "words": [
+              "cat",
+              "-n",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-10-27-road-deprecated-apis.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/pages/rajapintojen-muutokset.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01PQLRpjXc4qWt8sDcZhLgL6",
+            "words": [
+              "cat",
+              "-n",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-03-19-bridge-lock-disruptions-end-of-life.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-07-03-rail-infra-data-reduction.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-08-18-road-datex2-3-7.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2026-10-20-road-traffic-message-simple-changes.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01BHp3UJFRYUccKfVFM3phRP",
+            "words": [
+              "cat",
+              "-n",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2024-12-03-api-throttles-turned-on.md",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-9b4CMC/docs/_posts/2021-03-30-digitraffic-user-header.md"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 14,
+        "successfulCompetitorCommands": 14,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 15,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

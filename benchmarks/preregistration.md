@@ -138,13 +138,50 @@ are recorded as deviations and run as a separate, labelled arm.
 
 Filled in once, before the first R9 run.
 
-- Doktimoi version and commit:
-- Claude Code version, model, effort:
-- Operating system and Node version:
-- Competitor versions or commits, and their configs' SHA-256:
-- Added question sets and their SHA-256:
-- Analysis script and its SHA-256:
+Filled in on 2026-12-10.
+
+- Doktimoi version and commit: 0.17.1, `19a83a9` (skill, CLI and hooks unchanged since).
+- Claude Code version, model, effort: 2.1.340, `claude-opus-5-5`, medium.
+- Operating system and Node version: Windows 11 Pro 10.0.26200, Node 26.13.0. Real-time antivirus
+  scanning is on. Recoll runs in WSL 2 (Ubuntu 26.04) through `benchmarks/competitors/recoll-wsl.mjs`.
+- Competitor versions or commits, and their configs' SHA-256 (`benchmarks/competitors/configs/`,
+  machine-specific; pins in `benchmarks/competitors/make-configs.mjs`):
+
+  ```text
+  fff997fb7d4c72cdb5b81a6c7e5cb09d80c860df1b15ea85eedce32007948281  rga.json          ripgrep-all fce1a28
+  c61fa6470f38947defb31162820ab12660232761f2efcd15c418090e72a18ee0  rgx.json          rgx 1dfbc6f (0.1.15)
+  b7ddfcaab75fce6a8d0ccb95a96a5dbe781b520f97778d3125f523bd5a9d984e  qmd.json          QMD 335195b
+  ba94357306c96180b5b07a5da6bee9d106a744daa2be9d6c441c4acd89443cd9  bm25-search.json  bm25-search f810eab
+  bef65200c1a21312189c7d2336f9eea1c2e1f41a53631f568b8132cf9e1def3d  bm25s.json        claude-skills 0247d62, bm25s 0.3.17
+  4ea646fc8ad3d05a26b466fb0161e15b2fb3909e2d661b3951fe60bbe3ae2395  recoll.json       Recoll 1.43.14 (Ubuntu packages; source tag 443fa5e)
+  ```
+
+  Helper programs: ripgrep 16.0.0, pandoc 3.14 and poppler 26.09.0 beside `rga.exe`; Python 3.13.7.
+- Added question sets and their SHA-256: none.
+- Analysis script and its SHA-256: `benchmarks/prereg-analyze.mjs`,
+  `88f22fc34e03b3bcd011bb0d088be1b088e3b635f34c2c7f4ce70f18aae109c7`.
 
 ## 9. Deviations
 
-None.
+All recorded on 2026-12-10, before the first main run.
+
+1. **An eighth arm, Recoll.** [Recoll](https://framagit.org/medoc92/recoll) (`recollq`, Xapian index,
+   English and Finnish stemming) is added on all six corpora at the maintainer's request, because it
+   is the only alternative with a ranked index that also reads PDF and Office files. It is compared
+   like the other search tools (section 6), so the claim must hold against it too. The main run
+   grows from 180 to 210 runs. Recoll has no free native Windows build: the run uses version
+   1.43.14 from Ubuntu's packages inside WSL 2, called through a wrapper that translates paths.
+   Its wall time therefore includes the WSL call and is not comparable; tokens, cost and accuracy
+   are. Its skill restates the recollq manual, like the rga and rgx skills.
+2. **fi-law answer key.** `fi-law/questions.json` no longer has the registered hash: the expected
+   value of fl-20 was corrected to 36,71 in commit `6877a4a` (the registered key was wrong). The
+   file is now `b8fb9fded9fbfa00ca8d3f5c31d166f3bec1aea8568c17996dba138b40d247ce`. `task.md`, which
+   the agents see, is unchanged.
+3. **Pilot.** The Windows pilot ran one round, not three, with every arm on mixed-notes and the
+   mixed-format arms on pdf-office. It changed two adapters: QMD's `ls` is an allowed read command
+   (its own skill documents it), and poppler's `pdftotext`, `rg` and pandoc sit beside `rga.exe`
+   because Git Bash puts another `pdftotext` first on PATH. The audit now accepts a read or
+   filter (`cat`, `grep`, `head`, `tail`, `sed`, `wc`) of a tool output that Claude Code saved to
+   the run's own session folder, in every competitor arm: it holds only text the search tool
+   already returned. Searching the corpus with those tools stays a violation.
+4. **Scope of section 2.** The table there lists seven arms; with Recoll there are eight.

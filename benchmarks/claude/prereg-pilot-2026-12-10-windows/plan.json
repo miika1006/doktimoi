@@ -1,0 +1,21 @@
+{
+  "corpora": {
+    "../../corpora/mixed-notes": [
+      "mixed-notes-bm25-search",
+      "mixed-notes-bm25s",
+      "mixed-notes-control",
+      "mixed-notes-doktimoi",
+      "mixed-notes-qmd",
+      "mixed-notes-recoll",
+      "mixed-notes-rga",
+      "mixed-notes-rgx"
+    ],
+    "../../corpora/pdf-office": [
+      "pdf-office-control",
+      "pdf-office-doktimoi",
+      "pdf-office-recoll",
+      "pdf-office-rga",
+      "pdf-office-rgx"
+    ]
+  }
+}

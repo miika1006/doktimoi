@@ -1,0 +1,294 @@
+{
+  "startedAt": "2026-12-10T10:16:04.846Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "rga",
+    "repository": "https://github.com/phiresky/ripgrep-all",
+    "commit": "fce1a28683142b3dbd6ea2f7b719d89c90aee227",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/rga/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all/target/release/rga.exe",
+        "args": [
+          "--rga-cache-path={workspace}/rga-cache",
+          "--rga-list-adapters"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rga, which also reads PDF and Office files. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all/target/release/rga.exe",
+        "argsPrefix": [
+          "--rga-cache-path={workspace}/rga-cache"
+        ]
+      }
+    ],
+    "configSha256": "fff997fb7d4c72cdb5b81a6c7e5cb09d80c860df1b15ea85eedce32007948281",
+    "sourceTree": "cef61fdeb76f842fe97b7c569bfb011c44229aad",
+    "skillSha256": "393961dc1403a70e36fd1c576088150d66c2f4728383a55be9b7f052d2586f73"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "22b3432e777ad775737215e5535f485bfdb453759df27aafec927c1573a21b4e",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\mixed-notes\\task.md",
+  "taskSha256": "4b964bdef682dc804e775cf7ad5991bfb368a7bf20dc45f169c959c6e698ad76",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 69159,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 70,
+      "threadId": "d35f5711-0277-4b12-8772-b0eca83326e7",
+      "usage": {
+        "input_tokens": 499311,
+        "cached_input_tokens": 393695,
+        "cache_write_input_tokens": 102621,
+        "output_tokens": 8704,
+        "cost_usd": 1.0687201,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2981,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 278,
+            "cost_usd": 0.00043710000000000005
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 496330,
+            "cached_input_tokens": 393695,
+            "cache_write_input_tokens": 102621,
+            "output_tokens": 8426,
+            "cost_usd": 1.0682829999999999
+          }
+        }
+      },
+      "totalTokens": 508015,
+      "uncachedInputTokens": 105616,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2981,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 278,
+          "cost_usd": 0.00043710000000000005
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 496330,
+          "cached_input_tokens": 393695,
+          "cache_write_input_tokens": 102621,
+          "output_tokens": 8426,
+          "cost_usd": 1.0682829999999999
+        }
+      },
+      "commands": 24,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 41561,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01F6B9kugCBnUJP6UoCAR6TY",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/ohjeita-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01QzD7SE8kPMnNAgZa5NvvVj",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/ohjeita.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0116gUkCyRunU2Ka9ezxEDhU",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2026-10-27-road-deprecated-apis.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_018xcAosuUGjKAqJiBq3Y4s6",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2026-11-13-port-call-v1.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_019EmL8BwpyjxADUa9kAnx4M",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2026-10-21-marine-sse-data-end-of-life-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01GLNhzFYJyiVc4qxu8sszaN",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2017-10-03-release.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01TEfA4Kdz3nLHp6sKkT2484",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2017-08-31-old-api-eol.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01MmZGGbjc2S9B6qiSUjPsvb",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_017x7HghMfdL2vK68Y54mj3b",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/rautatieliikenne.md",
+              "|",
+              "sed",
+              "-n",
+              "586,612p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_012p48D6thgoqCSK4S4CDWJU",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/ais-kuvaus.md",
+              "|",
+              "sed",
+              "-n",
+              "18,42p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01AuUSpQ3y7wkak9GDzBmh4x",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/afir-en.md",
+              "|",
+              "sed",
+              "-n",
+              "90,145p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01VPX39EEsYspB68sbHconz3",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/pysahdyssektorit-en.md",
+              "|",
+              "sed",
+              "-n",
+              "20,40p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0196Wce3WCXk5FfYmGrbWYag",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/pages/kayttoehdot-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0186buX77eAV6uDMRhzx9XFX",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-glDCxf/docs/_posts/2024-12-03-api-throttles-turned-on.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 9,
+        "successfulCompetitorCommands": 8,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 15,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_015XqNAKBhtZjMu9bpNewB6C",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

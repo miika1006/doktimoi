@@ -228,9 +228,9 @@ export async function verifyArtifacts(artifacts = []) {
 
 export function validateCompetitor(config) {
   if (!config || !/^[a-z0-9][a-z0-9-]*$/.test(config.name ?? '') ||
-      !/^https:\/\/github\.com\/[^/]+\/[^/]+(?:\.git)?$/.test(config.repository ?? '') ||
+      !/^https:\/\/(?:github\.com|framagit\.org)\/[^/]+\/[^/]+(?:\.git)?$/.test(config.repository ?? '') ||
       !/^[a-f0-9]{40}$/.test(config.commit ?? '')) {
-    throw new Error('Competitor needs name, GitHub repository and full pinned commit');
+    throw new Error('Competitor needs name, GitHub or Framagit repository and full pinned commit');
   }
   for (const key of ['sourcePath', 'skillPath']) {
     if (!path.isAbsolute(config[key] ?? '')) throw new Error(`Competitor ${key} must be absolute`);
@@ -289,6 +289,14 @@ function canonicalAuditPath(file, paths) {
     }
   }
   return paths === path.win32 ? file.toLowerCase() : file;
+}
+
+/** Tells whether a file is a tool output that Claude Code saved for the session running in this workspace. */
+function savedToolOutput(file, workspace) {
+  const parts = file.split(/[\\/]/);
+  const at = parts.lastIndexOf('tool-results');
+  return !parts.includes('..') && at >= 4 && at === parts.length - 2 && parts[at - 3] === 'projects' && parts[at - 4] === '.claude' &&
+    parts[at - 2].toLowerCase().endsWith(path.basename(workspace).toLowerCase());
 }
 
 export function auditRun(raw, mode, competitor, workspace) {
@@ -352,11 +360,16 @@ export function auditRun(raw, mode, competitor, workspace) {
         else if (matchesCall(words, competitor.readCommands)) audit.referenceReads++;
         // The tool's own help, version or adapter list (only options, so no code, script or path), like doktimoi --help.
         else if (words.length > 1 && competitor.searchCommands.some(call => samePath(words[0], call.command)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
+        // Filtering a saved tool output (see savedToolOutput) searches text the tool already returned, not the corpus.
+        else if (workspace && ['grep', 'head', 'tail', 'sed', 'wc'].includes(words[0]) && savedToolOutput(words.at(-1), workspace) &&
+            words.slice(1, -1).every(word => !/[\\/]/.test(word))) audit.referenceReads++;
         else if (readTargets(words)) {
           const files = readTargets(words);
           const file = files[0];
           const wasReturned = files.every(each => returnedPaths.has(sourcePath(each)));
-          if (audit.successfulCompetitorCommands && files.every(insideCorpus)) {
+          // Claude Code saves an oversized tool output to a file of this run's session; reading it back adds no new source.
+          if (workspace && files.every(each => savedToolOutput(each, workspace))) audit.referenceReads++;
+          else if (audit.successfulCompetitorCommands && files.every(insideCorpus)) {
             audit.referenceReads++; audit.targetedReads.push({ id: item.id, words, wasReturned });
           } else if (words.length === 2 && samePath(file, competitor.skillPath)) {
             audit.referenceReads++; if (item.exit_code === 0) audit.skillReads++;

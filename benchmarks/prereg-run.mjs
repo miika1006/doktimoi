@@ -18,7 +18,7 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Section 2 of the pre-registration.
 export const ALL_CORPORA = ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office'];
 export const TEXT_CORPORA = new Set(['fi-law', 'go-docs', 'mixed-notes', 'node-api']);
-export const ALL_ARMS = ['control', 'doktimoi', 'rga', 'rgx', 'qmd', 'bm25-search', 'bm25s'];
+export const ALL_ARMS = ['control', 'doktimoi', 'rga', 'rgx', 'recoll', 'qmd', 'bm25-search', 'bm25s'];
 export const TEXT_ONLY_ARMS = new Set(['qmd', 'bm25-search', 'bm25s']);
 
 /** The arms that run on a corpus, rotated for a round: no arm is always first. */

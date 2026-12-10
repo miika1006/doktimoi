@@ -138,6 +138,12 @@ test('competitor audit requires skill read and successful searches, rejects bypa
   const skill = 'cat /skill/SKILL.md', search = '/bin/tool search "pod scheduling"';
   assert.equal(auditRun(encode([skill, search, '/bin/tool get source.md']), 'competitor', config).passed, true);
   assert.equal(auditRun(encode([search]), 'competitor', config).passed, false);
+  const saved = 'C:/Users/me/.claude/projects/C--Temp-bench-run1/abc/tool-results/out.txt';
+  assert.equal(auditRun(encode([skill, search, `cat "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);
+  assert.equal(auditRun(encode([skill, search, `grep -n -i "routing" "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);
+  assert.equal(auditRun(encode([skill, search, `grep -n routing docs/a.md "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, false);
+  assert.equal(auditRun(encode([skill, search, `cat "${saved.replace('bench-run1', 'bench-run2')}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, false);
+  assert.equal(auditRun(encode([skill, search, 'cat "C:/Users/me/.claude/projects/C--Temp-bench-run1/abc/tool-results/../../../secret.txt"']), 'competitor', config, 'C:\\Temp\\bench-run1').passed, false);
   assert.equal(auditRun(encode([skill, '/bin/tool get source.md']), 'competitor', config).passed, false);
   for (const bypass of ['rg answer docs', `${search}; cat docs/source.md`, `${search} | cat`, '/bin/tool search $(cat docs/source.md)', '/bin/tool search "$HOME"', '/bin/tool search docs/*']) {
     assert.equal(auditRun(encode([skill, search, bypass]), 'competitor', config).passed, false, bypass);

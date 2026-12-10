@@ -1,0 +1,252 @@
+{
+  "startedAt": "2026-12-10T10:22:45.972Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "bm25s",
+    "repository": "https://github.com/oaustegard/claude-skills",
+    "commit": "0247d6280d7ed8c7ef8fe62d6afc1c275d928ad1",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/claude-skills",
+    "skillPath": "C:/TEMP/doktimoi-competitors-bench/claude-skills/bm25/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/Python313/python.exe",
+        "args": [
+          "-c",
+          "import bm25s; print(bm25s.__version__)"
+        ]
+      }
+    ],
+    "instructions": "The skill's script is C:/TEMP/doktimoi-competitors-bench/claude-skills/bm25/scripts/bm25.py; ignore the /mnt paths in SKILL.md. Search the corpus at {docs} with one or more quoted queries. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/Python313/python.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi-competitors-bench/claude-skills/bm25/scripts/bm25.py",
+          "--no-cache",
+          "{docs}"
+        ]
+      }
+    ],
+    "configSha256": "bef65200c1a21312189c7d2336f9eea1c2e1f41a53631f568b8132cf9e1def3d",
+    "sourceTree": "f995d88a59a4710c507797eecb9930f8b363654e",
+    "skillSha256": "484835dfc0f0273012ec17d1ccf9e8d38fc41e05e1f05f90c4017d3a4358eeb7"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "22b3432e777ad775737215e5535f485bfdb453759df27aafec927c1573a21b4e",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\mixed-notes\\task.md",
+  "taskSha256": "4b964bdef682dc804e775cf7ad5991bfb368a7bf20dc45f169c959c6e698ad76",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 69486,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 764,
+      "threadId": "a4387a45-a26c-4623-a504-a3654ada0415",
+      "usage": {
+        "input_tokens": 533840,
+        "cached_input_tokens": 463844,
+        "cache_write_input_tokens": 66925,
+        "output_tokens": 8202,
+        "cost_usd": 0.7880347999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 530785,
+            "cached_input_tokens": 463844,
+            "cache_write_input_tokens": 66925,
+            "output_tokens": 7969,
+            "cost_usd": 0.7876128
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 3055,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 233,
+            "cost_usd": 0.000422
+          }
+        }
+      },
+      "totalTokens": 542042,
+      "uncachedInputTokens": 69996,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 530785,
+          "cached_input_tokens": 463844,
+          "cache_write_input_tokens": 66925,
+          "output_tokens": 7969,
+          "cost_usd": 0.7876128
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 3055,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 233,
+          "cost_usd": 0.000422
+        }
+      },
+      "commands": 17,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 36427,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01GaL7HatgTUwZAwnCcKbDGQ",
+            "words": [
+              "nl",
+              "-ba",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\ohjeita-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01DCRRKHbLmhCinWxUiZJuR8",
+            "words": [
+              "nl",
+              "-ba",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\ohjeita.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0178PgCV3hkn5s9fGptC86Bk",
+            "words": [
+              "cat",
+              "-n",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2017-08-31-old-api-eol.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2017-12-22-pks-matka-aikatieto-paattyy.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2026-11-13-port-call-v1.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2026-10-27-road-deprecated-apis.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2026-10-21-marine-sse-data-end-of-life.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2026-05-08-road-datex-2-2-3-end-of-life.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01VUXsaw6SqXJHP6oK5NJ5xD",
+            "words": [
+              "cat",
+              "-n",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_developments\\rata-gtfs-rt.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_developments\\rata-gtfs-rt-en.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2024-12-03-api-throttles-turned-on-en.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\afir-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Joi3crDm4sHczqQ1wvs6Pu",
+            "words": [
+              "cat",
+              "-n",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2017-10-03-release.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AX6WYoBicTqhifuf9VAaej",
+            "words": [
+              "nl",
+              "-ba",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\ais-kuvaus.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_011wDYMvPjpPv9sa1E4gcfDs",
+            "words": [
+              "nl",
+              "-ba",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\pysahdyssektorit-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_016poL6DSPLv3ksebi41yDPg",
+            "words": [
+              "sed",
+              "-n",
+              "588,604p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\rautatieliikenne.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01BQroWWGWoLCL3LwCppSyVe",
+            "words": [
+              "cat",
+              "-n",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2021-03-30-digitraffic-user-header.md",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\_posts\\2024-12-03-api-throttles-turned-on.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 4,
+        "successfulCompetitorCommands": 4,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 10,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01KsAUdngntcbnZMDV29eewz",
+            "command": "grep -n -i -E \"gtfs|sekunn|päivi\" \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\rautatieliikenne.md\""
+          },
+          {
+            "id": "toolu_012rP2LYwbnSG6pefj3rAtfW",
+            "command": "grep -n \"KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1\" \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\lam.md\""
+          },
+          {
+            "id": "toolu_018qoN7AmuRjoh14mRXqNY6t",
+            "command": "grep -n -i -E \"5MIN|keskinopeus\" \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-1zZzVE\\docs\\pages\\lam.md\""
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

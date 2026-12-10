@@ -18,7 +18,7 @@ import { gradeAnswer, loadCorpus, sections } from './corpora/check-answers.mjs';
 // Names that would tell the reviewer which arm wrote an answer. A citation's format can still
 // hint at a tool (Doktimoi's "extracted-lines" ranges are rewritten below).
 // shortcut: a fixed word list, extend it when a new competitor joins the arms.
-const ARM_WORDS = /\b(?:doktimoi(?:\.mjs)?|ripgrep-all|ripgrep|rga|rgx|qmd|bm25-search|bm25s?|grep|glob)\b/gi;
+const ARM_WORDS = /\b(?:doktimoi(?:\.mjs)?|ripgrep-all|ripgrep|rga|rgx|recollq?|qmd|bm25-search|bm25s?|grep|glob)\b/gi;
 
 /** Removes arm names and tool-specific citation markers from an answer section. */
 export function scrub(text) {

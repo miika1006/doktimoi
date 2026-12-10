@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { roundOrder, runnerArgs, ALL_ARMS } from '../benchmarks/prereg-run.mjs';
 
 test('rounds rotate the arm order and keep text-only arms off mixed-format corpora', () => {
-  assert.deepEqual(roundOrder(ALL_ARMS, 'pdf-office', 0, 1), ['control', 'doktimoi', 'rga', 'rgx']);
-  assert.deepEqual(roundOrder(ALL_ARMS, 'pdf-office', 0, 2), ['doktimoi', 'rga', 'rgx', 'control']);
-  const firsts = [1, 2, 3, 4, 5, 6, 7].map(round => roundOrder(ALL_ARMS, 'fi-law', 0, round)[0]);
-  assert.equal(new Set(firsts).size, 7);
-  assert.equal(roundOrder(ALL_ARMS, 'node-api', 3, 1).length, 7);
+  assert.deepEqual(roundOrder(ALL_ARMS, 'pdf-office', 0, 1), ['control', 'doktimoi', 'rga', 'rgx', 'recoll']);
+  assert.deepEqual(roundOrder(ALL_ARMS, 'pdf-office', 0, 2), ['doktimoi', 'rga', 'rgx', 'recoll', 'control']);
+  const firsts = [1, 2, 3, 4, 5, 6, 7, 8].map(round => roundOrder(ALL_ARMS, 'fi-law', 0, round)[0]);
+  assert.equal(new Set(firsts).size, 8);
+  assert.equal(roundOrder(ALL_ARMS, 'node-api', 3, 1).length, 8);
 });
 
 test('runner arguments name the arm, corpus task and the round as the pair count', () => {
@@ -27,4 +27,11 @@ test('a run recorded with a failed audit lets the round go on; a missing record 
   assert.equal(await recordedFailure(folder, 2), true);
   assert.equal(await recordedFailure(folder, 3), false);
   await fs.rm(folder, { recursive: true });
+});
+
+test('the recoll wrapper maps Windows paths to WSL mounts and back', async () => {
+  const { wslPath, windowsPaths } = await import('../benchmarks/competitors/recoll-wsl.mjs');
+  assert.equal(wslPath('C:\\Users\\a b\\docs'), '/mnt/c/Users/a b/docs');
+  assert.throws(() => wslPath('docs'), /absolute Windows path/);
+  assert.equal(windowsPaths('text/markdown\t[file:///mnt/c/run/docs/a.md]\n/mnt/d/x'), 'text/markdown\t[C:/run/docs/a.md]\nD:/x');
 });

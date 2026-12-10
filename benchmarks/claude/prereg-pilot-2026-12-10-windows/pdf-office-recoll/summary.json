@@ -1,0 +1,153 @@
+{
+  "startedAt": "2026-12-10T10:50:56.039Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "recoll",
+    "repository": "https://framagit.org/medoc92/recoll",
+    "commit": "443fa5e53d466bdb4985ef062f3cc973e8bcff10",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/recoll",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/recoll/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "args": [
+          "C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs",
+          "index",
+          "{docs}"
+        ]
+      }
+    ],
+    "instructions": "The index of {docs} is built. Run recollq as \"C:/nvm4w/nodejs/node.exe\" \"C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs\" search \"{docs}\" followed by recollq's options and the query. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs",
+          "search",
+          "{docs}"
+        ]
+      }
+    ],
+    "configSha256": "4ea646fc8ad3d05a26b466fb0161e15b2fb3909e2d661b3951fe60bbe3ae2395",
+    "sourceTree": "b7a747a7acf1c9f14fa80bd15c80e0051ef0cd26",
+    "skillSha256": "5e40e6beb8f2d6976ede345ce538da166f902c098ff174f9c3d22c563ec68b4a"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "00b5877b27ce22e451c4f878dcbefd6d02877c2ff204c081206a3862e58ba391",
+  "taskPath": "C:\\TEMP\\doktimoi\\benchmarks\\corpora\\pdf-office\\task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 104788,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 1754,
+      "threadId": "6865b5ee-d147-41ce-be22-bc47d257e876",
+      "usage": {
+        "input_tokens": 950442,
+        "cached_input_tokens": 879106,
+        "cache_write_input_tokens": 68241,
+        "output_tokens": 11847,
+        "cost_usd": 0.9538546000000001,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 947373,
+            "cached_input_tokens": 879106,
+            "cache_write_input_tokens": 68241,
+            "output_tokens": 11578,
+            "cost_usd": 0.9534132
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 3069,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 269,
+            "cost_usd": 0.0004414
+          }
+        }
+      },
+      "totalTokens": 962289,
+      "uncachedInputTokens": 71336,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 947373,
+          "cached_input_tokens": 879106,
+          "cache_write_input_tokens": 68241,
+          "output_tokens": 11578,
+          "cost_usd": 0.9534132
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 3069,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 269,
+          "cost_usd": 0.0004414
+        }
+      },
+      "commands": 28,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 32279,
+      "modelRounds": 13,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 25,
+        "successfulCompetitorCommands": 25,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01DA1SnSUUrnCoL2UXvYba8q",
+            "command": "grep -n -i -E \"receive comments|september|october|registry|work-hour|worldwide|world|Costs of Compliance|\\\\$\" \"C:\\Users\\miikame\\.claude\\projects\\C--Users-miikame-AppData-Local-Temp-doktimoi-bench-1-competitor-KsT1Tv\\537ff4cf-9c78-44f0-8b9b-38f3af89b54b\\tool-results\\bup0pvtu1.txt\""
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

@@ -1,0 +1,146 @@
+{
+  "startedAt": "2026-12-10T10:32:16.854Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "22b3432e777ad775737215e5535f485bfdb453759df27aafec927c1573a21b4e",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\pdf-office\\task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 113219,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "561a0386-939b-424e-b762-e1e373e485db",
+      "usage": {
+        "input_tokens": 1522536,
+        "cached_input_tokens": 1450390,
+        "cache_write_input_tokens": 69564,
+        "output_tokens": 11699,
+        "cost_usd": 1.0806292999999998,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2538,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 19,
+            "cost_usd": 0.0002633
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 1519998,
+            "cached_input_tokens": 1450390,
+            "cache_write_input_tokens": 69564,
+            "output_tokens": 11680,
+            "cost_usd": 1.080366
+          }
+        }
+      },
+      "totalTokens": 1534235,
+      "uncachedInputTokens": 72146,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2538,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 19,
+          "cost_usd": 0.0002633
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 1519998,
+          "cached_input_tokens": 1450390,
+          "cache_write_input_tokens": 69564,
+          "output_tokens": 11680,
+          "cost_usd": 1.080366
+        }
+      },
+      "commands": 35,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 34519,
+      "modelRounds": 22,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01VeASuLApRfpULbQ3MSzifc",
+            "command": "cd \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-l4Xc2m/docs\" && find . -type f | xargs wc -l"
+          },
+          {
+            "id": "toolu_01Rxhn9AaAYVFwyhCPEH6mgA",
+            "command": "D=C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-l4Xc2m/docs; O=C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/txt; mkdir -p $O; for f in $D/cisa/*.pdf $D/federal/*.pdf $D/nist/*.pdf; do pdftotext -layout \"$f\" \"$O/$(basename \"$f\" .pdf).txt\"; done; ls $O"
+          },
+          {
+            "id": "toolu_015oDR5RZM1s85CPyhXB7Epa",
+            "command": "cat > C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/conv.py <<'EOF'\nimport sys, docx, openpyxl\nd=\"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-l4Xc2m/docs/office/\"\no=\"C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/txt/\"\nfor n in [\"cisa-bod-20-01-vdp-template\",\"ust-handbook-chapter1\"]:\n    doc=docx.Document(d+n+\".docx\")\n    with open(o+n+\".txt\",\"w\",encoding=\"utf-8\") as f:\n        for p in doc.paragraphs: f.write(p.text+\"\\n\")\n        for t in doc.tables:\n            for r in t.rows: f.write(\" | \".join(c.text for c in r.cells)+\"\\n\")\nfor n in [\"worksheet-3-prioritizing-risk\",\"worksheet-4-selecting-controls\"]:\n    wb=openpyxl.load_workbook(d+n+\".xlsx\")\n    with open(o+n+\".txt\",\"w\",encoding=\"utf-8\") as f:\n        for ws in wb.worksheets:\n            f.write(\"### SHEET \"+ws.title+\"\\n\")\n            for r in ws.iter_rows():\n                vals=[f\"{c.coordinate}={c.value}\" for c in r if c.value is not None]\n                if vals: f.write(\" | \".join(vals)+\"\\n\")\nEOF\npython C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/conv.py && wc -l C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/txt/*"
+          },
+          {
+            "id": "toolu_01NQa86uhUYVKDQFxgCDpYSr",
+            "command": "pdftotext -raw C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-l4Xc2m/docs/federal/nics-background-checks-2015-11.pdf C:/Users/miikame/AppData/Local/Temp/claude/s/534907364306/scratchpad/txt/nics-raw.txt"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01KW7B9RboQhVkNZMrd1ceww",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01PSiNeasJvy4nhHm7QpRGSi",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 4,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

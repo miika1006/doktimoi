@@ -3,5 +3,6 @@
   "python": "C:/Python313/python.exe",
   "rga": "C:/TEMP/doktimoi-competitors/ripgrep-all/target/release/rga.exe",
   "rgx": "C:/TEMP/doktimoi-competitors/rgx/target/release/rgx.exe",
-  "qmd": { "command": "C:/nvm4w/nodejs/node.exe", "argsPrefix": ["C:/TEMP/doktimoi-competitors/qmd/dist/qmd.js"] }
+  "qmd": { "command": "C:/nvm4w/nodejs/node.exe", "argsPrefix": ["C:/TEMP/doktimoi-competitors/qmd/dist/cli/qmd.js"] },
+  "recollWslPrefix": "/home/USER/recoll"
 }

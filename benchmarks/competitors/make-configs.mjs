@@ -21,6 +21,8 @@ export const PINS = {
   qmd: { repository: 'https://github.com/tobi/qmd', commit: '335195b753096a232a6a0171ec9c1e11f0d51719' },
   'bm25-search': { repository: 'https://github.com/ozekimasaki/bm25-search', commit: 'f810eab50be33a5b5ea93adf75011201b7ceca05' },
   bm25s: { repository: 'https://github.com/oaustegard/claude-skills', commit: '0247d6280d7ed8c7ef8fe62d6afc1c275d928ad1' },
+  // The source of the version the run uses (tag recoll-v1.43.14); the binaries are that version's Ubuntu packages.
+  recoll: { repository: 'https://framagit.org/medoc92/recoll', commit: '443fa5e53d466bdb4985ef062f3cc973e8bcff10' },
 };
 
 // Shared by every arm so that only the tool differs: cite the source path, and line or page.
@@ -33,6 +35,8 @@ export function buildConfigs(machine) {
   const bm25Script = `${dir('bm25-search')}/skills/bm25-search/scripts/bm25.py`;
   const bm25sScript = `${dir('claude-skills')}/bm25/scripts/bm25.py`;
   const qmd = { command: machine.qmd.command, prefix: machine.qmd.argsPrefix ?? [] };
+  const node = process.execPath.replace(/\\/g, '/');
+  const recollWsl = path.join(here, 'recoll-wsl.mjs').replace(/\\/g, '/');
   const qmdEnv = { QMD_CONFIG_DIR: '{workspace}/qmd-config', XDG_CACHE_HOME: '{workspace}/qmd-cache' };
   return {
     rga: {
@@ -53,7 +57,7 @@ export function buildConfigs(machine) {
       setup: [{ command: qmd.command, args: [...qmd.prefix, 'collection', 'add', '{docs}', '--name', 'docs'] }],
       instructions: `Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. ${CITE}`,
       searchCommands: [{ command: qmd.command, argsPrefix: [...qmd.prefix, 'search'] }],
-      readCommands: [{ command: qmd.command, argsPrefix: [...qmd.prefix, 'get'] }, { command: qmd.command, argsPrefix: [...qmd.prefix, 'multi-get'] }],
+      readCommands: [{ command: qmd.command, argsPrefix: [...qmd.prefix, 'get'] }, { command: qmd.command, argsPrefix: [...qmd.prefix, 'multi-get'] }, { command: qmd.command, argsPrefix: [...qmd.prefix, 'ls'] }],
     },
     'bm25-search': {
       name: 'bm25-search', ...PINS['bm25-search'], sourcePath: dir('bm25-search'), skillPath: `${dir('bm25-search')}/skills/bm25-search/SKILL.md`,
@@ -68,6 +72,13 @@ export function buildConfigs(machine) {
       setup: [{ command: machine.python, args: ['-c', 'import bm25s; print(bm25s.__version__)'] }],
       instructions: `The skill's script is ${bm25sScript}; ignore the /mnt paths in SKILL.md. Search the corpus at {docs} with one or more quoted queries. ${CITE}`,
       searchCommands: [{ command: machine.python, argsPrefix: [bm25sScript, '--no-cache', '{docs}'] }],
+    },
+    recoll: {
+      name: 'recoll', ...PINS.recoll, sourcePath: dir('recoll'), skillPath: skill('recoll'),
+      // Recoll runs in WSL (no free native Windows build); the wrapper keeps one index per run and prints Windows paths.
+      setup: [{ command: node, args: [recollWsl, 'index', '{docs}'] }],
+      instructions: `The index of {docs} is built. Run recollq as "${node}" "${recollWsl}" search "{docs}" followed by recollq's options and the query. ${CITE}`,
+      searchCommands: [{ command: node, argsPrefix: [recollWsl, 'search', '{docs}'] }],
     },
   };
 }

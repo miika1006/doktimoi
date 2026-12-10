@@ -1,0 +1,165 @@
+{
+  "startedAt": "2026-12-10T10:29:48.959Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "rgx",
+    "repository": "https://github.com/danalec/rgx",
+    "commit": "1dfbc6f128a84dedfae46b481bd4b1db3d229dc2",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/rgx",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/rgx/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/rgx/target/release/rgx.exe",
+        "args": [
+          "--version"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rgx, which also reads PDF and Office files. Never use --mcp, --serve or index builds. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/rgx/target/release/rgx.exe",
+        "argsPrefix": [
+          "--no-config"
+        ]
+      }
+    ],
+    "configSha256": "c61fa6470f38947defb31162820ab12660232761f2efcd15c418090e72a18ee0",
+    "sourceTree": "ec93662b2404ccdb3ec6fcb7e3e4ea4f44ae0c82",
+    "skillSha256": "080b3532377f65affb2cce1226fef3f4c550a64389e2b3faf6669c37c46b08ac"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "22b3432e777ad775737215e5535f485bfdb453759df27aafec927c1573a21b4e",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\pdf-office\\task.md",
+  "taskSha256": "572954b65b7c285c7e4538978886ce37e10316dde63fc7a7ced93293956fa165",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 144848,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 858,
+      "threadId": "c1c79cfb-e28b-444c-ae0f-064153f4d7cb",
+      "usage": {
+        "input_tokens": 1206349,
+        "cached_input_tokens": 1142299,
+        "cache_write_input_tokens": 61107,
+        "output_tokens": 16726,
+        "cost_usd": 1.0469548,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 2905,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 273,
+            "cost_usd": 0.000427
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 1203444,
+            "cached_input_tokens": 1142299,
+            "cache_write_input_tokens": 61107,
+            "output_tokens": 16453,
+            "cost_usd": 1.0465277999999998
+          }
+        }
+      },
+      "totalTokens": 1223075,
+      "uncachedInputTokens": 64050,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 2905,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 273,
+          "cost_usd": 0.000427
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 1203444,
+          "cached_input_tokens": 1142299,
+          "cache_write_input_tokens": 61107,
+          "output_tokens": 16453,
+          "cost_usd": 1.0465277999999998
+        }
+      },
+      "commands": 52,
+      "failedCommands": 4,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24964,
+      "modelRounds": 19,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 49,
+        "successfulCompetitorCommands": 47,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01RE1PqRbJ9NFbFjhLC1bC8p",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_015iLxALMJWUEi81rachJKYK",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_014VCFce3gYGjP4eAoqcuurW",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_017AUnqW4tgM7AGRevPePhs1",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

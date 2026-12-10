@@ -1,0 +1,7 @@
+Creating collection 'docs'...
+Collection: C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-competitor-9b4CMC\docs (**/*.md)
+
+Indexed: 358 new, 0 updated, 0 unchanged, 0 removed
+
+Run 'qmd embed' to update embeddings (358 unique hashes need vectors)
+✓ Collection 'docs' created successfully
