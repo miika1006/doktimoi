@@ -36,8 +36,7 @@ otherwise ordinary ones. The open-records corpus ran on 10 December on Doktimoi 
 Not checked on any task: whether each claim is supported by the passage it cites. The
 held-out review has no answer key, so its check covers structure and citation ranges only,
 and it did not check whether points an answer calls absent are documented. The held-out
-corpora and the plugin arm were not run on the plugin eval suite, which cannot run on Windows
-(see [the open list](../plans/todo-after-0.17.0-benchmarks.md)).
+corpora and the plugin arm were not run on the plugin eval suite, which cannot run on Windows.
 
 ### Production review
 
@@ -401,7 +400,7 @@ absent pages on either task; the shortened SKILL.md no longer teaches it.
 ## Codex, macOS
 
 **Not maintained.** Codex is no longer measured (decision of 2026-12-08, see the
-[proof plan](../plans/proof-plan.md)). Its last runs, on Doktimoi 0.14.4–0.14.7 in November 2026,
+proof plan in the removed `plans/` folder, in the git history). Its last runs, on Doktimoi 0.14.4–0.14.7 in November 2026,
 predate v1 requests, `files`, the record field labels and the own SQLite index, so they do not
 describe the current version. Against batched file tools, batched Doktimoi used 13.1% and 5.3%
 fewer tokens on the two Kubernetes reviews and 25.3% and 43.6% more on the Finnish archive
@@ -487,7 +486,7 @@ same environment, delete the older run and update these documents.
 
 The agent runs (plugin arm before and after, same-day reruns, SKILL.md ablation, auto mode,
 sub-agent orchestration) are listed in order, with their checks, in the
-[run guide](../plans/run-guide.md), which starts with what the 0.17.0 redo covered.
+[run guide](run-guide.md), which starts with what the 0.17.0 redo covered.
 
 ## Limits
 

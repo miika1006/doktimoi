@@ -733,7 +733,7 @@ async function main() {
   if (competitor && values.prepared) throw new Error('--prepared is for Doktimoi indexes only');
   if (values.prepared && !semanticRun) throw new Error('--prepared is only for a prebuilt semantic index (--retrieval auto or hybrid)');
   // Embedding downloads a model, so auto runs only on a folder the user embedded with consent beforehand.
-  if (values.retrieval === 'auto' && !values.prepared) throw new Error('--retrieval auto needs --prepared FOLDER: a copy of the corpus docs that you built and embedded yourself after consenting to the model download (see plans/run-guide.md, R5); the runner never embeds for auto');
+  if (values.retrieval === 'auto' && !values.prepared) throw new Error('--retrieval auto needs --prepared FOLDER: a copy of the corpus docs that you built and embedded yourself after consenting to the model download (see benchmarks/run-guide.md, R5); the runner never embeds for auto');
   if (!values.output || !Number.isInteger(pairs) || pairs < 1 || pairs > 10) throw new Error('Use --output NEW_DIRECTORY --pairs 1..10');
   const output = path.resolve(values.output);
   if (!values.resume) await fs.mkdir(output); // Never overwrite earlier evidence.
@@ -864,7 +864,7 @@ async function main() {
         if (indexed && semanticRun) {
           // Fail before the agent turn: an auto run without vectors would silently measure lexical search.
           const state = semanticIndexState(path.join(workspace, 'docs'));
-          if (!state.semantic || state.unembedded !== 0 || !state.models.length) throw new Error(`${name}: no complete semantic index in the run's folder (semantic ${state.semantic}, ${state.unembedded} chunks without vectors, models ${state.models.join(', ') || 'none'}); ${values.retrieval} retrieval would not be measured. Embed the --prepared folder first (consent step in plans/run-guide.md, R5).`);
+          if (!state.semantic || state.unembedded !== 0 || !state.models.length) throw new Error(`${name}: no complete semantic index in the run's folder (semantic ${state.semantic}, ${state.unembedded} chunks without vectors, models ${state.models.join(', ') || 'none'}); ${values.retrieval} retrieval would not be measured. Embed the --prepared folder first (consent step in benchmarks/run-guide.md, R5).`);
           vectorModels = state.models;
         }
         if (mode === 'doktimoi' && semanticRun && values.agent === 'codex' && process.platform === 'darwin') {

@@ -97,7 +97,7 @@ is in git at `f80c8cc`; later offline results replay its successor.
 
 Tokens are the mean first-round output per run. The hybrid runs need the semantic index, which
 the metric never builds, so only their recorded outputs are scored. The calls after the first
-round are classified in [`plans/followup-classification.md`](../../plans/followup-classification.md).
+round are classified in `plans/followup-classification.md` (the removed `plans/` folder, in the git history).
 
 ## Absence signals (plan T4)
 
@@ -200,7 +200,7 @@ replaced by fixed placeholders (`/home/user/project/docs` and a plugin cache pat
   records task pays about 320 more for the template, once, in its `files` output.
 - **Not checked here:** whether agents still find everything they need. The offline metric is
   unchanged by these edits (results hash `32a4df5a4d44…`, the same as [`t3.json`](t3.json)); the
-  agent-level checks are in the [run guide](../../plans/run-guide.md).
+  agent-level checks are in the [run guide](../run-guide.md).
 
 ## Fewer inflected-only hits (plan T7b)
 

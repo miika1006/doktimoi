@@ -1,6 +1,6 @@
 # Pre-registration: Doktimoi against keyword-search alternatives in Claude Code
 
-Registered 2026-12-08, before any run it governs. Plan: [plans/proof-plan.md](../plans/proof-plan.md).
+Registered 2026-12-08, before any run it governs. Plan: `plans/proof-plan.md` (the removed `plans/` folder, in the git history).
 
 Sections 1-7 are locked: a change to them after this commit is a deviation, recorded in section 9
 with its date, reason and commit, and it never applies to runs already made. Section 8 is filled

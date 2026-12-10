@@ -17,7 +17,7 @@
 | Read/Grep/Glob control | 120,883 | 11.3 s | $0.127 | 3.0 | n/a |
 | Doktimoi 0.17.0 | 189,668 (**+56.9%**) | 19.1 s (+69%) | $0.169 (**+33.6%**) | 4.7 | 0.9 s |
 
-Per run: the control used 120,973, 120,682 and 120,994 tokens and Doktimoi 244,505, 162,283 and 162,217. On a folder of four files the control answers in three rounds, while Doktimoi loads the skill and then searches (five empty searches over the three runs, and one `read` of a file that is not indexed). The token and cost results here do not describe larger corpora; see the held-out corpora. Whether the skill or the session-start text should tell agents that a folder of a few small files needs no index is open: 0.17.1 adds a sentence to the session text saying so (plugin sessions only), not measured; see [the open list](../../../plans/todo-after-0.17.0-benchmarks.md).
+Per run: the control used 120,973, 120,682 and 120,994 tokens and Doktimoi 244,505, 162,283 and 162,217. On a folder of four files the control answers in three rounds, while Doktimoi loads the skill and then searches (five empty searches over the three runs, and one `read` of a file that is not indexed). The token and cost results here do not describe larger corpora; see the held-out corpora. Whether the skill or the session-start text should tell agents that a folder of a few small files needs no index is open: 0.17.1 adds a sentence to the session text saying so (plugin sessions only), not measured.
 
 ## Not checked
 

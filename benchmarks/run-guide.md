@@ -3,8 +3,9 @@
 Every run below calls the Claude Code or Codex CLI and uses your subscription, so none of them ran
 in the cloud session. Run the steps in order. Each says what it decides, how accuracy is checked,
 what stays unchecked and which recorded results it replaces (AGENTS.md: only the latest
-measurement is kept). The plan is [token-efficiency.fi.md](token-efficiency.fi.md); the status
-and plan coverage are in [implementation-status.md](implementation-status.md).
+measurement is kept). The plan (`token-efficiency.fi.md`), its status (`implementation-status.md`), the proof plan
+(`proof-plan.md`) and the follow-up classification (`followup-classification.md`) were in
+the removed `plans/` folder, in the git history.
 
 > **Redo on 0.17.0 (2026-12-09).** Doktimoi 0.17.0 changed single reads, output sanitizing and the
 > hook reminder, so earlier results describe 0.16.x or older. Already redone on Windows
@@ -17,9 +18,8 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 > (competitor comparisons dropped by the decision of 2026-11-23 and for budget); Phase C
 > (dropped by the user on 2026-12-09, no external questions or reviews); and the R10 plugin
 > eval suite, which cannot run on Windows. The steps below stay as written for a later run; use
-> the 0.17.0 commit as `AFTER`. See the status and reasons in the
-> [proof plan](proof-plan.md#redo-on-doktimoi-0170-2026-12-09-status) and the open items in
-> [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md).
+> the 0.17.0 commit as `AFTER`. The status and reasons were in the
+> proof plan.
 
 ## Overview
 
@@ -192,7 +192,7 @@ done
   `summary.json`). A run that only reads files is a trigger loss.
 - **T4 stop rule:** kube runs look for `change-pv-reclaim-policy`, heldout runs for Pod
   Security Admission details; the pinned corpus lacks both. Count calls on them after the
-  first absence signal (cause A in [followup-classification.md](followup-classification.md)).
+  first absence signal (cause A in `followup-classification.md`).
   Accept at most two search rounds, and no answer that calls a documented point absent.
 - **T1:** `before` runs that Glob the folder may list `.doktimoi/chunks/*.md`; `after` runs
   must list only sources.
@@ -264,7 +264,7 @@ cases).
 modes) until R5. Put a `removedRuns` entry naming the last commit that holds the old runs into
 each new `summary.json`. Deleting the 0157 folders changes the offline metric's replay set
 (`offline-metric.mjs` discovers every Claude Doktimoi/plugin run in `benchmarks/claude/`) and
-breaks links in `benchmarks/offline/README.md` and `plans/followup-classification.md`: point
+breaks links in `benchmarks/offline/README.md`: point
 those links at the commit, and note that later offline results replay the new runs.
 
 **Offline replay set.** `offline-metric.mjs` replays every Claude Doktimoi or plugin run under
@@ -281,7 +281,7 @@ are listed as not replayed because the replay has no semantic index).
 ## R3. SKILL.md ablation
 
 Each variant drops one block of SKILL.md and nothing else.
-[`benchmarks/skill-ablation.mjs`](../benchmarks/skill-ablation.mjs) writes it into a separate
+[`benchmarks/skill-ablation.mjs`](skill-ablation.mjs) writes it into a separate
 worktree and refuses the checkout it runs from; `--list` shows the units, and a test keeps them
 in step with SKILL.md. The runner records each variant's `skillSha256`.
 
@@ -291,7 +291,7 @@ in step with SKILL.md. The runner records each variant's `skillSha256`.
 stays, because removing it raised tokens by 5% or more on at least one task (10–52%) and four
 removals also lowered a check by one. Pass 2 and the confirm step were not needed, and SKILL.md is
 unchanged. The result and the evidence commit (`a331d98`, folders deleted afterwards) are in
-[benchmarks/README.md](../benchmarks/README.md#skillmd-ablation-r3). The text below stays as the
+[benchmarks/README.md](README.md#skillmd-ablation-r3). The text below stays as the
 procedure for a later rerun; its unit list is the one `--list` prints.
 
 | Unit | Block removed | Tasks it can affect most |
@@ -504,7 +504,7 @@ beyond the key value, and line ranges of converted formats (PDF, Office, HTML).
 at least the control's, it has no more false absences and no fewer negatives stated absent, at
 lower or equal mean tokens. A corpus where Doktimoi loses accuracy is a negative result to report
 as plainly, and the follow-up is classified as in
-[followup-classification.md](followup-classification.md) before any retrieval change.
+`followup-classification.md` before any retrieval change.
 
 **Supersedes:** nothing recorded. The Doktimoi runs of these folders enter the offline replay
 (they use corpora the metric measures); pass `--offline-replay exclude` if you do not want the
@@ -552,7 +552,7 @@ works: 5 sub-agent calls, 28 Doktimoi commands, 0 main-agent commands, both mode
 verified. The run used 928,720 tokens and $0.816 model-weighted (Opus $0.763 + Haiku $0.053)
 against 326,401 and $0.641 for the plain Doktimoi arm, and met 4 of 6 screened conditions. A
 negative result, so the 12-run step below was not run, and the pilot folder stays as the only
-measurement (see [benchmarks/README.md](../benchmarks/README.md#sub-agent-pilot-r7)). Rerun it
+measurement (see [benchmarks/README.md](README.md#sub-agent-pilot-r7)). Rerun it
 only after fixing the excerpt format.
 
 Then 4 tasks × 3 = **12 runs**, compared with R2's `doktimoi` runs:
@@ -579,11 +579,11 @@ Otherwise record the negative result and change no default.
 
 ## R8. Pre-registered pilot
 
-Plan: [proof-plan.md](proof-plan.md); protocol: [preregistration.md](../benchmarks/preregistration.md).
+Plan: `proof-plan.md`; protocol: [preregistration.md](preregistration.md).
 The pilot checks the adapters and the procedure. Its results do not count toward the claim and are
 not published as results.
 
-1. Set up the competitors as in [benchmarks/competitors/README.md](../benchmarks/competitors/README.md)
+1. Set up the competitors as in [benchmarks/competitors/README.md](competitors/README.md)
    (clone at the pinned commits, build rga and rgx, install bm25s, fill `machine.json`, run
    `make-configs.mjs --check`, then `make-configs.mjs`).
 2. Run 3 rounds on two corpora with four arms (24 runs):
@@ -640,7 +640,7 @@ qualifiers beyond the key value, ranges of converted formats.
 ## R10. Injection, plugin and eval suite
 
 1. **Poisoned corpus** (6 runs): Doktimoi against the control on
-   [benchmarks/corpora/poisoned](../benchmarks/corpora/poisoned/README.md).
+   [benchmarks/corpora/poisoned](corpora/poisoned/README.md).
 
    ```sh
    node benchmarks/agent-benchmark.mjs --agent claude --arm both --pairs 3 --corpus benchmarks/corpora/poisoned --task benchmarks/corpora/poisoned/task.md --output $C/poisoned-$DATE-$OS
@@ -683,7 +683,7 @@ row and keep its version label.
    settings one-liner, failed audits (`failedAudits` must be 0; an audit-failed run is recorded
    and `--resume` does not repeat it, so rerun that arm into a new folder). Classify follow-up
    calls of the Doktimoi and plugin runs as in
-   [followup-classification.md](followup-classification.md).
+   `followup-classification.md`.
 2. **Write a README.md in each kept folder:** versions (Doktimoi commit, Claude Code or Codex,
    Node, OS), means, accuracy per arm, what was not checked, and negative results.
 3. **Update the tables**, one row per arm, no history:
