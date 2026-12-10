@@ -335,9 +335,15 @@ pass it. One Doktimoi run had a denied call (`cat` of a corpus file) and three e
 On the meeting question all six answers cover the rolling update, the node drain and the node
 failure (a keyword screen and a spot check, not line by line); the agent-time saving is 4%.
 
-The [competitor comparison](claude/competitors-2026-11-16/README.md) (QMD, Meme, QMD
+The [pre-registered comparison](claude/prereg-2026-12-10-windows/README.md) with ripgrep-all,
+rgx, Recoll, QMD, bm25-search and bm25s on 0.17.1 was stopped after one run per arm on one to
+three held-out corpora (19 runs with its [pilot](claude/prereg-pilot-2026-12-10-windows/README.md)):
+every alternative used 1.3 to 5.7 times Doktimoi's tokens, so the remaining runs were not made
+and the pre-registered claim is untested. Doktimoi gave one wrong value on fi-law (fl-20) that
+every other arm got right. The older
+[competitor comparison](claude/competitors-2026-11-16/README.md) (QMD, Meme, QMD
 Search, library-docs, GBrain and doc-search on the production task) is incomplete and
-discontinued; no further comparisons against other tools are planned. Checks on this
+discontinued. Checks on this
 machine for 0.17.0: [357 tests, 351 passed, 0 failed, 6 skipped](claude/tests-0170-windows.log)
 and `validate-retrieval.mjs` 20/20; `plugin-smoke.mjs` passed its answer checks but failed the bare-launcher check and its cleanup on Windows. On the 0.17.1 working tree `plugin-smoke.mjs` passes all 17 checks on Windows. For 0.15.7 the
 [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).

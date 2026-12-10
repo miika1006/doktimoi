@@ -196,6 +196,15 @@ sub-agent used 928,720 tokens and $0.82 model-weighted against 326,401 and $0.64
 Doktimoi arm, and its answer met 4 of 6 screened conditions, so orchestration is not
 recommended ([pilot](benchmarks/claude/pilot-subagent-2026-12-09-windows/README.md)).
 
+**Against other search tools.** A comparison with six keyword-search tools (ripgrep-all, rgx,
+Recoll, QMD, bm25-search and the bm25s skill) on 0.17.1 was stopped after one run per tool on
+one to three document sets, because every tool used 1.3 to 5.7 times Doktimoi's tokens and more
+runs would only have confirmed it. That is a direction, not a tested claim: there are no
+repeated runs and no hand-judged answers. Doktimoi was cheapest on two of the three sets and
+level with the two BM25 skills on the third, and it gave one wrong value where the others were
+right (an older version of a table in the same file)
+([details](benchmarks/claude/prereg-2026-12-10-windows/README.md)).
+
 Doktimoi built each index in 6–9 seconds before the four tasks and in 1.4–3.0 seconds
 before the held-out document sets (94 seconds with OCR for the PDF and Office files), not
 counted above. Costs, checks and raw traces are in the [benchmarks](benchmarks/README.md).

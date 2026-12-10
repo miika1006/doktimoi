@@ -1,0 +1,523 @@
+{
+  "startedAt": "2026-12-10T11:01:26.947Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "recoll",
+    "repository": "https://framagit.org/medoc92/recoll",
+    "commit": "443fa5e53d466bdb4985ef062f3cc973e8bcff10",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/recoll",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/recoll/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "args": [
+          "C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs",
+          "index",
+          "{docs}"
+        ]
+      }
+    ],
+    "instructions": "The index of {docs} is built. Run recollq as \"C:/nvm4w/nodejs/node.exe\" \"C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs\" search \"{docs}\" followed by recollq's options and the query. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/nvm4w/nodejs/node.exe",
+        "argsPrefix": [
+          "C:/TEMP/doktimoi/benchmarks/competitors/recoll-wsl.mjs",
+          "search",
+          "{docs}"
+        ]
+      }
+    ],
+    "configSha256": "4ea646fc8ad3d05a26b466fb0161e15b2fb3909e2d661b3951fe60bbe3ae2395",
+    "sourceTree": "b7a747a7acf1c9f14fa80bd15c80e0051ef0cd26",
+    "skillSha256": "5e40e6beb8f2d6976ede345ce538da166f902c098ff174f9c3d22c563ec68b4a"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "00b5877b27ce22e451c4f878dcbefd6d02877c2ff204c081206a3862e58ba391",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\fi-law\\task.md",
+  "taskSha256": "da9b61bb92359e8655892adc241d4f9535b912e537a88390cb3c8756ea5836f6",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 133151,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 1072,
+      "threadId": "ec2ca758-64e5-4f74-94ad-35b758bb3016",
+      "usage": {
+        "input_tokens": 1217658,
+        "cached_input_tokens": 1125882,
+        "cache_write_input_tokens": 88427,
+        "output_tokens": 15799,
+        "cost_usd": 1.2403038999999998,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1214343,
+            "cached_input_tokens": 1125882,
+            "cache_write_input_tokens": 88427,
+            "output_tokens": 15351,
+            "cost_usd": 1.2397483999999996
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 3315,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 448,
+            "cost_usd": 0.0005555
+          }
+        }
+      },
+      "totalTokens": 1233457,
+      "uncachedInputTokens": 91776,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1214343,
+          "cached_input_tokens": 1125882,
+          "cache_write_input_tokens": 88427,
+          "output_tokens": 15351,
+          "cost_usd": 1.2397483999999996
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 3315,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 448,
+          "cost_usd": 0.0005555
+        }
+      },
+      "commands": 57,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 40703,
+      "modelRounds": 17,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01Ucyy3MuKAkgprXLcB2kwoA",
+            "words": [
+              "sed",
+              "-n",
+              "40,200p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011UieqWTyDNC7t6DKNJy9c1",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2005/162-vuosilomalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "54,64p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011FYU4Pk8DZdLjrjkkqjRzE",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1993/998-laki-nuorista-tyontekijoista.md",
+              "|",
+              "sed",
+              "-n",
+              "40,75p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MizrJsgrbBJ5dRWxaEkbUs",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2019/872-tyoaikalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "200,245p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01BtDUwfLj7XNaz9U2ndNxr1",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+              "|",
+              "sed",
+              "-n",
+              "105,125p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MeP7FZTm2o1fbwLjBKDKJR",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+              "|",
+              "sed",
+              "-n",
+              "740,760p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013ESv5AqbfqNyi5dYKrAuE2",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+              "|",
+              "sed",
+              "-n",
+              "140,200p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Y4NFNDcww2i7M1ptri3ZzK",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1993/998-laki-nuorista-tyontekijoista.md",
+              "|",
+              "sed",
+              "-n",
+              "75,90p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LPNiUw1bF8Wbm2fJYM1Wty",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+              "|",
+              "sed",
+              "-n",
+              "125,135p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01T8SCK5ejcmpDtdqnq2Wkpd",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2019/872-tyoaikalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "246,300p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AUHnyE6UmvAQ6ovQtqtULz",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "239,260p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01R8pGUy86xaAduAViukWuWT",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "463,474p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_019j8sKW5FMLLw7DLPC9kcRa",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2003/359-kansalaisuuslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "120,160p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01NdHniXsgbmRYLABhQXPt8H",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2003/359-kansalaisuuslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "220,250p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GmUCEUS6TLJa3GZj2h4Nh6",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1998/898-laki-lahestymiskiellosta.md",
+              "|",
+              "sed",
+              "-n",
+              "25,60p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01NZHtaGE9mBFaSgqCqMVnbs",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "474,500p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01FSEU2tqhWNJmAh6rGj4Pg4",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "260,300p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01YbC3J1BrBg34LVHiXVfMJk",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2003/359-kansalaisuuslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "250,275p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MZGB1Ex2tNhRtM2eYAYNH3",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1998/898-laki-lahestymiskiellosta.md",
+              "|",
+              "sed",
+              "-n",
+              "60,100p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011UA8YBDyS7P4GgSVZW71QW",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1989/503-yhdistyslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "30,60p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GmohFtqFKU5JfipDrTujZK",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2018/1050-tietosuojalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "25,60p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RZYWWVjVFmdnChgi1YqUaM",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2018/1050-tietosuojalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "195,225p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Bot5n56X2q71H7xS7YBDo7",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+              "|",
+              "sed",
+              "-n",
+              "60,90p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AEkjbsCy9wtmLARAQuXGPC",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2003/434-hallintolaki.md",
+              "|",
+              "sed",
+              "-n",
+              "545,575p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0188uXxWZ4qVSkCFyyxGuNiv",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1989/503-yhdistyslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "60,80p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VrK57AByJHFELMq3TJcvUz",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1994/201-kotikuntalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "80,105p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_012hT4fn8RWg3EQtUjFVBopf",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/2018/1050-tietosuojalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "225,240p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GUfasLsdUL3kWMCjfuyNbN",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1994/201-kotikuntalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "105,112p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GGPGTyBoL4xDKYZoRWHa5d",
+            "words": [
+              "nl",
+              "-ba",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-6yYQUZ/docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+              "|",
+              "sed",
+              "-n",
+              "90,100p"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 26,
+        "successfulCompetitorCommands": 26,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 30,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

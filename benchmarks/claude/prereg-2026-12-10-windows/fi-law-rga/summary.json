@@ -1,0 +1,212 @@
+{
+  "startedAt": "2026-12-10T10:57:54.194Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "rga",
+    "repository": "https://github.com/phiresky/ripgrep-all",
+    "commit": "fce1a28683142b3dbd6ea2f7b719d89c90aee227",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/rga/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all/target/release/rga.exe",
+        "args": [
+          "--rga-cache-path={workspace}/rga-cache",
+          "--rga-list-adapters"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rga, which also reads PDF and Office files. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/ripgrep-all/target/release/rga.exe",
+        "argsPrefix": [
+          "--rga-cache-path={workspace}/rga-cache"
+        ]
+      }
+    ],
+    "configSha256": "fff997fb7d4c72cdb5b81a6c7e5cb09d80c860df1b15ea85eedce32007948281",
+    "sourceTree": "cef61fdeb76f842fe97b7c569bfb011c44229aad",
+    "skillSha256": "393961dc1403a70e36fd1c576088150d66c2f4728383a55be9b7f052d2586f73"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "00b5877b27ce22e451c4f878dcbefd6d02877c2ff204c081206a3862e58ba391",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\fi-law\\task.md",
+  "taskSha256": "da9b61bb92359e8655892adc241d4f9535b912e537a88390cb3c8756ea5836f6",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 106515,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 849,
+      "threadId": "d7383821-bc11-453f-aaac-150b0660506a",
+      "usage": {
+        "input_tokens": 626993,
+        "cached_input_tokens": 550607,
+        "cache_write_input_tokens": 73176,
+        "output_tokens": 12880,
+        "cost_usd": 0.9470466,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 3192,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 332,
+            "cost_usd": 0.0004852
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 623801,
+            "cached_input_tokens": 550607,
+            "cache_write_input_tokens": 73176,
+            "output_tokens": 12548,
+            "cost_usd": 0.9465614
+          }
+        }
+      },
+      "totalTokens": 639873,
+      "uncachedInputTokens": 76386,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 3192,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 332,
+          "cost_usd": 0.0004852
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 623801,
+          "cached_input_tokens": 550607,
+          "cache_write_input_tokens": 73176,
+          "output_tokens": 12548,
+          "cost_usd": 0.9465614
+        }
+      },
+      "commands": 27,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 33139,
+      "modelRounds": 9,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01Mo7LaZ3FkBep5Knhjhtuy4",
+            "words": [
+              "sed",
+              "-n",
+              "56,75p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\2005\\162-vuosilomalaki.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01AfT2EnHT8SXqPzCz2RPkED",
+            "words": [
+              "sed",
+              "-n",
+              "127,161p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\2005\\162-vuosilomalaki.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_011ixt2U5ZcVehG1WyHaUWqQ",
+            "words": [
+              "sed",
+              "-n",
+              "250,262p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\2003\\359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01LcyzHNJRknjz6ayLcHQCLY",
+            "words": [
+              "sed",
+              "-n",
+              "215,235p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\2003\\359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_017bFwVGKCSAPeDd1ib7TKUm",
+            "words": [
+              "sed",
+              "-n",
+              "219,225p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\2018\\1050-tietosuojalaki.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0139qzqPkYZBreszaKNZd3pT",
+            "words": [
+              "sed",
+              "-n",
+              "159,195p",
+              "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-competitor-4uguS7\\docs\\lait\\1994\\1471-laki-alkoholi-ja-alkoholijuomaverosta.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 20,
+        "successfulCompetitorCommands": 19,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 7,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01K4GC91nkhWz1XNzCLTbEyj",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

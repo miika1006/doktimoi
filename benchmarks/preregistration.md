@@ -185,3 +185,9 @@ All recorded on 2026-12-10, before the first main run.
    the run's own session folder, in every competitor arm: it holds only text the search tool
    already returned. Searching the corpus with those tools stays a violation.
 4. **Scope of section 2.** The table there lists seven arms; with Recoll there are eight.
+5. **Stopped in round 1 (2026-12-10).** The main run was stopped by the maintainer after six runs
+   (fi-law: control, doktimoi, rga, rgx, recoll, qmd), because every alternative had used clearly
+   more tokens than Doktimoi in each run made and the remaining 204 runs were judged a waste of
+   tokens. Sections 4 and 6 were therefore not carried out: no intervals, no blind judgement, and
+   **the claim of section 1 is untested**. What was measured is in
+   `benchmarks/claude/prereg-2026-12-10-windows/README.md`.

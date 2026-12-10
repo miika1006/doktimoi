@@ -1,0 +1,123 @@
+{
+  "startedAt": "2026-12-10T10:55:03.831Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "00b5877b27ce22e451c4f878dcbefd6d02877c2ff204c081206a3862e58ba391",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\fi-law\\task.md",
+  "taskSha256": "da9b61bb92359e8655892adc241d4f9535b912e537a88390cb3c8756ea5836f6",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 92867,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "937dad6a-b9b9-4507-b2f3-a3c521276402",
+      "usage": {
+        "input_tokens": 959412,
+        "cached_input_tokens": 888559,
+        "cache_write_input_tokens": 68041,
+        "output_tokens": 11301,
+        "cost_usd": 0.9405722,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 956628,
+            "cached_input_tokens": 888559,
+            "cache_write_input_tokens": 68041,
+            "output_tokens": 10897,
+            "cost_usd": 0.9400918
+          },
+          "claude-haiku-5-5": {
+            "input_tokens": 2784,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 404,
+            "cost_usd": 0.00048039999999999997
+          }
+        }
+      },
+      "totalTokens": 970713,
+      "uncachedInputTokens": 70853,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 956628,
+          "cached_input_tokens": 888559,
+          "cache_write_input_tokens": 68041,
+          "output_tokens": 10897,
+          "cost_usd": 0.9400918
+        },
+        "claude-haiku-5-5": {
+          "input_tokens": 2784,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 404,
+          "cost_usd": 0.00048039999999999997
+        }
+      },
+      "commands": 27,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 31885,
+      "modelRounds": 14,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_018hfUzSCs7s9R4Zh4CQjuai",
+            "command": "cd /c/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-kCTPfJ/docs && find . -type f | head -100 && find . -type f | wc -l && wc -l $(find . -type f) | tail -1"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 2,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}

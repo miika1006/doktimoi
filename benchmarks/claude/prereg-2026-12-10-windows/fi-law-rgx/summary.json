@@ -1,0 +1,251 @@
+{
+  "startedAt": "2026-12-10T10:59:43.212Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "competitor": {
+    "name": "rgx",
+    "repository": "https://github.com/danalec/rgx",
+    "commit": "1dfbc6f128a84dedfae46b481bd4b1db3d229dc2",
+    "sourcePath": "C:/TEMP/doktimoi-competitors-bench/rgx",
+    "skillPath": "C:/TEMP/doktimoi/benchmarks/competitors/skills/rgx/SKILL.md",
+    "setup": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/rgx/target/release/rgx.exe",
+        "args": [
+          "--version"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rgx, which also reads PDF and Office files. Never use --mcp, --serve or index builds. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "C:/TEMP/doktimoi-competitors-bench/rgx/target/release/rgx.exe",
+        "argsPrefix": [
+          "--no-config"
+        ]
+      }
+    ],
+    "configSha256": "c61fa6470f38947defb31162820ab12660232761f2efcd15c418090e72a18ee0",
+    "sourceTree": "ec93662b2404ccdb3ec6fcb7e3e4ea4f44ae0c82",
+    "skillSha256": "080b3532377f65affb2cce1226fef3f4c550a64389e2b3faf6669c37c46b08ac"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "00b5877b27ce22e451c4f878dcbefd6d02877c2ff204c081206a3862e58ba391",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\fi-law\\task.md",
+  "taskSha256": "da9b61bb92359e8655892adc241d4f9535b912e537a88390cb3c8756ea5836f6",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 101321,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 859,
+      "threadId": "f34910a8-b83f-4e39-b933-b76ebd0ee1f3",
+      "usage": {
+        "input_tokens": 518628,
+        "cached_input_tokens": 454509,
+        "cache_write_input_tokens": 60952,
+        "output_tokens": 12217,
+        "cost_usd": 0.8178939000000001,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 3151,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 274,
+            "cost_usd": 0.0004521
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 515477,
+            "cached_input_tokens": 454509,
+            "cache_write_input_tokens": 60952,
+            "output_tokens": 11943,
+            "cost_usd": 0.8174418000000001
+          }
+        }
+      },
+      "totalTokens": 530845,
+      "uncachedInputTokens": 64119,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 3151,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 274,
+          "cost_usd": 0.0004521
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 515477,
+          "cached_input_tokens": 454509,
+          "cache_write_input_tokens": 60952,
+          "output_tokens": 11943,
+          "cost_usd": 0.8174418000000001
+        }
+      },
+      "commands": 33,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 26078,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_013g5vHuwD5cSwYX7tbHFMue",
+            "words": [
+              "sed",
+              "-n",
+              "54,72p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_012UhDvHge8idmyrXJtu5MVx",
+            "words": [
+              "sed",
+              "-n",
+              "125,166p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013tYxKnaqNddXxzNEA3hhKk",
+            "words": [
+              "sed",
+              "-n",
+              "60,82p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/1993/998-laki-nuorista-tyontekijoista.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01BhTQit5iztvdC4ZSvzAC5c",
+            "words": [
+              "sed",
+              "-n",
+              "770,786p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015GUA5LK8xNFmUx7nkHb5sZ",
+            "words": [
+              "sed",
+              "-n",
+              "248,260p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/2003/359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VbZhXhF9iYT5HFyquEtZCX",
+            "words": [
+              "sed",
+              "-n",
+              "255,262p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01CiVK9SbSJLe7T6oj4n88DU",
+            "words": [
+              "sed",
+              "-n",
+              "219,231p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/2018/1050-tietosuojalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Mxmg72HrNydJXhgnCx6RZB",
+            "words": [
+              "sed",
+              "-n",
+              "140,200p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01E7on197x3XbvjMQHBfw93h",
+            "words": [
+              "sed",
+              "-n",
+              "249,254p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/2019/872-tyoaikalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01EQ7dkJgBQtSxaKVBkoA35J",
+            "words": [
+              "sed",
+              "-n",
+              "89,96p",
+              "C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-competitor-fSHEvb/docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 21,
+        "successfulCompetitorCommands": 20,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 11,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01Xv78psD1RbGHfdF8jCLLUq",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "0e023e2e83c7f325f19e304fe9f6dd6dacaa723775a3a38c7a1fdeb1498eaad2"
+}
