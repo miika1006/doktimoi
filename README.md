@@ -10,23 +10,15 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**With Claude Code on Windows, Doktimoi 0.17.0 (0.17.1 for one task, 0.17.2 for one arm) used 29–76% fewer tokens
-than the agent's own file tools (batched where the task ran them) on all ten benchmark tasks
-with a valid comparison (four reviews and questions, six held-out document sets) and cost
-16–61% less on seven of them.** On a review of a batch platform and on the Node.js API
-reference the saving in tokens did not show in the cost (−0.4% and −0.1%), and on a set of
-tabular files (open-records, 0.17.1) it cost 12.8% more. Answers were as accurate as without
-it on six tasks and more accurate on one (open-records: 48 of 48 against 39 of 48, because the
-file tools could not open an Excel workbook). On three it was one item below the file tools (a
-Kubernetes review, 13 of 18 checks against 14 for batched file tools; and two held-out
-document sets): within the spread of three runs, but not "at least as accurate". On a
-four-file folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
+**In Claude Code benchmarks on Windows, Doktimoi used 29–76% fewer tokens than the agent's own
+file tools on all ten tasks with a valid comparison and cost less on seven of them, with answers
+within one item of the file tools on every task; on a four-file folder it used 57% more tokens.**
+[Measured results](#measured-results)
 
 **Best fit:** a folder with many documents (the benchmark folders hold 16 to 441 files),
 and questions whose evidence is spread across them or sits in files you cannot name. The
-saving is smaller when the answer is in a few files whose names give them away (the
-receipt question: 37% fewer tokens, 30% less cost), and on a folder of only a few files
-the assistant's own file tools did better (four files: 57% more tokens, 34% more cost).
+saving is smaller when the answer is in a few files whose names give them away, and on a
+folder of only a few files the assistant's own file tools did better.
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -106,6 +98,18 @@ other plugins. Means of three runs per row; "file tools" is the agent's own Read
 batched where the task also ran a version with the instruction to group independent tool
 calls (Kubernetes review and receipt question). Costs are the API-price equivalent of the
 tokens used.
+
+Doktimoi 0.17.0 (0.17.1 for one task, 0.17.2 for one arm) used 29–76% fewer tokens
+than the agent's own file tools (batched where the task ran them) on all ten benchmark tasks
+with a valid comparison (four reviews and questions, six held-out document sets) and cost
+16–61% less on seven of them. On a review of a batch platform and on the Node.js API
+reference the saving in tokens did not show in the cost (−0.4% and −0.1%), and on a set of
+tabular files (open-records, 0.17.1) it cost 12.8% more. Answers were as accurate as without
+it on six tasks and more accurate on one (open-records: 48 of 48 against 39 of 48, because the
+file tools could not open an Excel workbook). On three it was one item below the file tools (a
+Kubernetes review, 13 of 18 checks against 14 for batched file tools; and two held-out
+document sets): within the spread of three runs, but not "at least as accurate". On a
+four-file folder it used 57% more tokens, not fewer.
 
 | Task | File tools | With Doktimoi 0.17.0 | Tokens | Cost | Accuracy |
 | --- | ---: | ---: | ---: | ---: | --- |

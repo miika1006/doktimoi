@@ -296,7 +296,7 @@ function savedToolOutput(file, workspace) {
   const parts = file.split(/[\\/]/);
   const at = parts.lastIndexOf('tool-results');
   return !parts.includes('..') && at >= 4 && at === parts.length - 2 && parts[at - 3] === 'projects' && parts[at - 4] === '.claude' &&
-    parts[at - 2].toLowerCase().endsWith(path.basename(workspace).toLowerCase());
+    parts[at - 2].toLowerCase().endsWith(path.win32.basename(workspace).toLowerCase());
 }
 
 export function auditRun(raw, mode, competitor, workspace) {
