@@ -12,12 +12,12 @@ jobs:
         include:
           - os: windows-latest
             node: '26.14.0'
-          - os: macos-latest
+          - os: macos-15
             node: '24'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
-      DOKTIMOI_TEST_OCR: ${{ matrix.os == 'macos-latest' && '0' || '1' }}
+      DOKTIMOI_TEST_OCR: ${{ startsWith(matrix.os, 'macos') && '0' || '1' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0

@@ -18,3 +18,7 @@ development corpora, report results here.
   Written 2026-12-05 from the documents before any tuning; phrased as a user would ask, not copied
   from the text. `queries` are first-round queries an agent might write; `expected` phrases are
   verbatim in Doktimoi's converted text (whitespace and case normalized).
+  Deviation from the original key: the `answer` of fl-20 (beer tax) was written as 38,05 c/cl from the
+  superseded 2021/1179 table (1471-laki-alkoholi-ja-alkoholijuomaverosta.md:766); the statute's tables in force
+  (lines 159 and 299, from 1.4.2026 and 1.1.2026) give 36,71, so the answer and the
+  `expected` phrase were corrected to the tables in force on 2026-12-10.

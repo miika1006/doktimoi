@@ -20,7 +20,7 @@ Per run: the control used 910,666, 937,196 and 833,124 tokens (cost $0.91, $0.90
 
 So 63 of 63 positives are supported or correct for the control and 62 of 63 for Doktimoi: Doktimoi was one item below the control. The item is fl-22 in run 3, where the answer opens with "Generally yes" and then says that an earlier valid refusal bars treatment, a misleading lead for the scenario. With three runs per arm one item is within the spread between runs, but this is not "at least as accurate". No false absence in either arm.
 
-Reference check: fl-20 (beer tax) is key-value-missing in two control and three Doktimoi answers, and all six give 36,71 c/cl from the tables at lines 193 and 331 of the statute, while the reference answer says 38,05 from the table at line 766. The hand grade accepts the 36,71 answers; which table is in force was not checked, and `questions.json` is unchanged because the questions were fixed before tuning (see [the fix list](../../../plans/todo-after-0.17.0-benchmarks.md)).
+Reference check: fl-20 (beer tax) is key-value-missing in two control and three Doktimoi answers, and all six give 36,71 c/cl from the tables at lines 193 and 331 of the statute, while the reference answer says 38,05 from the table at line 766. The hand grade accepts the 36,71 answers; the 38,05 table is the superseded 2021 one and the tables behind 36,71 are in force, so `questions.json` was corrected on 2026-12-10 as a recorded deviation (see the [corpus README](../../corpora/fi-law/README.md)); the grades and numbers here are unchanged.
 
 ## Audit
 

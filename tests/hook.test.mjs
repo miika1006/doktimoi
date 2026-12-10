@@ -40,7 +40,7 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     const search = result.additionalContext.match(/same turn[^:]*: (node "[^"]+" search "[^"]+" --query "terms" --next --query "more terms")/)[1];
     assert.ok(allowed(decide(bash(search.replace('"terms"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested search is auto-approved');
     assert.match(result.additionalContext, /2-3 distinctive words the documents contain, in their language/);
-    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first instead of search\./)[1];
+    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first instead of search; it replaces a Glob listing\./)[1];
     assert.ok(allowed(decide(bash(search.replace(/ search .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
     // Index text is stored inside index.sqlite, so file tools no longer list chunks; the old warning is gone.
@@ -108,7 +108,7 @@ test('the bare doktimoi command from the plugin bin/ is approved in Bash like th
   assert.equal(decide(bash(`doktimoi files "${indexed}"`, indexed), bare), null);
 });
 
-test('Claude Code sessions and reminders show the short doktimoi command, others the full path', async t => {
+test('Claude Code sessions and reminders show the short doktimoi command on every OS, others the full path', async t => {
   const { indexed } = await folders(t);
   const context = () => decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
   const reminder = () => decide({ tool_name: 'Grep', tool_input: { pattern: 'x' }, cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
@@ -116,13 +116,10 @@ test('Claude Code sessions and reminders show the short doktimoi command, others
   assert.doesNotMatch(context(), /not found/);
   process.env.CLAUDECODE = '1';
   t.after(() => { delete process.env.CLAUDECODE; });
-  if (process.platform === 'win32') {
-    assert.match(context(), /same turn[^:]*: node "/);
-    return;
-  }
   const root = await fs.realpath(indexed);
-  assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
-  assert.ok(context().includes(`run files "${root}" first instead of search.`));
+  assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
+  assert.ok(context().includes(`run files "${root}" first instead of search; it replaces a Glob listing.`));
+  assert.match(context(), /only a few small files .* costs less to read directly/);
   assert.ok(reminder().includes(`: doktimoi search "${root}" --query`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
   assert.ok(allowed(decide(bash(`doktimoi search "${root}" --query "drain node" --next --query "more terms"`, indexed), pluginRoot)), 'the suggested short search is approved');

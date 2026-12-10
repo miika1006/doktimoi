@@ -12,7 +12,7 @@ Per run: 164,810, 165,230 and 209,589 tokens at $0.21, $0.21 and $0.23, in 4, 4 
 
 ## Did the plugin work
 
-In 3 of 3 runs the agent loaded the skill once and ran Doktimoi (3, 3 and 4 commands), although the prompt does not name it. The bare `doktimoi` launcher from `bin/` was never used (see [the fix list](../../../plans/todo-after-0.17.0-benchmarks.md)).
+In 3 of 3 runs the agent loaded the skill once and ran Doktimoi (3, 3 and 4 commands), although the prompt does not name it. The bare `doktimoi` launcher from `bin/` was never used (0.17.0; 0.17.1 names the Bash tool in the session text on Windows, checked by `plugin-smoke.mjs` but not rerun here).
 
 ## Accuracy
 

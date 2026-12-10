@@ -1,6 +1,6 @@
 {
   "name": "doktimoi",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Search local documents, PDFs and images with OCR, source citations and a token budget, on a local SQLite index.",
   "author": {
     "name": "miika1006"

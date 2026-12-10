@@ -41,7 +41,7 @@ remaining uncertainties.
 
 ## v1 retrieval
 
-Pass a JSON object to `batch ROOT --requests JSON`, or supply it on stdin. Inline
+Pass a JSON object to `batch ROOT --requests JSON`, or supply it on stdin (a leading byte order mark is ignored). Inline
 literal commands support both hosts. Use `search` for an ordinary query and
 `read ROOT "ref" ...` to expand cited evidence. Legacy JSON arrays retain their
 existing search semantics.

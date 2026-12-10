@@ -49,7 +49,7 @@ function request(info, body) {
     socket.setEncoding('utf8');
     socket.on('data', chunk => { data += chunk; });
     socket.on('error', reject);
-    socket.on('close', () => resolve(JSON.parse(data)));
+    socket.on('close', () => { try { resolve(JSON.parse(data)); } catch (error) { reject(error); } });
   });
 }
 
@@ -91,7 +91,7 @@ test('lexical searches and the session-start hook reuse a server without enablin
   assert.equal(hook.status, 0, hook.stderr);
   const warmed = await readInfo(root);
   assert.ok(warmed);
-  assert.notEqual(warmed.pid, first.pid);
+  assert.notEqual(warmed.token, first.token);
   assert.deepEqual(run(search), run(search, direct));
   assert.equal((await readInfo(root)).pid, warmed.pid);
   const state = JSON.parse((await request(warmed, { command: 'status', token: warmed.token })).output);
@@ -174,13 +174,15 @@ test('searches and reads in a semantic folder go through one server with the sam
 test('search falls back to running in-process when the recorded server does not answer', async t => {
   const root = await folder(t, true);
   const pipe = process.platform === 'win32' ? '\\\\.\\pipe\\doktimoi-missing-test' : path.join(os.tmpdir(), 'doktimoi-missing-test.sock');
-  await fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ pipe, token: 'a'.repeat(64), pid: process.pid, script: await fs.realpath(cli), version: skillRequire('./package.json').version }));
+  const staleToken = 'a'.repeat(64);
+  await fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ pipe, token: staleToken, pid: process.pid, script: await fs.realpath(cli), version: skillRequire('./package.json').version }));
   const result = run(['search', root, '--query', 'SERVER_TOKEN']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /SERVER_TOKEN needs approval/);
   // The unreachable server is replaced in the background; wait for it so cleanup can stop it.
-  for (let i = 0; i < 100 && (await readInfo(root))?.pid === process.pid; i++) await new Promise(resolve => setTimeout(resolve, 100));
-  assert.notEqual((await readInfo(root))?.pid, process.pid);
+  // The token is compared, not the PID, because the OS may hand the old PID to the new process.
+  for (let i = 0; i < 100 && (await readInfo(root))?.token === staleToken; i++) await new Promise(resolve => setTimeout(resolve, 100));
+  assert.notEqual((await readInfo(root))?.token, staleToken);
 });
 
 test('a server left running by an older version at the same script path is replaced', async t => {
@@ -191,7 +193,7 @@ test('a server left running by an older version at the same script path is repla
   await fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ ...info, version: '0.0.1' }));
   assert.match(run(search).stdout, /SERVER_TOKEN needs approval/);
   assert.equal(alive(info.pid), false);
-  assert.notEqual((await readInfo(root)).pid, info.pid);
+  assert.notEqual((await readInfo(root)).token, info.token);
 });
 
 test('stop and build shut the folder server down so the cache can be rebuilt or removed', async t => {

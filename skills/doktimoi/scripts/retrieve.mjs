@@ -6,7 +6,10 @@ import { renderRetrieval } from './pack-retrieval.mjs';
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
 
-const under = (source, prefix) => source === prefix || source.startsWith(prefix + '/');
+const under = (source, prefix) => {
+  [source, prefix] = [source.normalize('NFC'), prefix.normalize('NFC')];
+  return source === prefix || source.startsWith(prefix + '/');
+};
 const refOf = item => item.source + ':' + item.location.replace(/^lines:/, '');
 const words = text => folded(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
 const slug = heading => folded(heading).replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s+/g, '-');

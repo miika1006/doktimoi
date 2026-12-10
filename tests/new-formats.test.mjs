@@ -88,6 +88,22 @@ test('CSV reads and exact hits keep physical source ranges after multiline recor
   assert.match(item.text, /AFTER_MULTILINE/);
 });
 
+test('CSV read of a line range inside one chunk returns that chunk', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-csv-range-'));
+  const project = await openProject(root);
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
+  const rows = Array.from({ length: 600 }, (_, i) => `${i + 1},row-${i + 1}`);
+  await fs.writeFile(path.join(root, 'big.csv'), `ID,Name\n${rows.join('\n')}\n`);
+  const { payload } = await project.search(['row-300'], { mode: 'exact' });
+  const [, first, last] = /^csv-lines:(\d+)-(\d+)$/.exec(payload.results[0].lines[0].at);
+  assert.ok(Number(last) - Number(first) >= 5);
+  const inside = `big.csv:csv-lines:${Number(first) + 2}-${Number(first) + 4}`;
+  const item = await project.read(inside);
+  assert.equal(reference(item), `big.csv:csv-lines:${first}-${last}`);
+  assert.match(item.text, /row-\d+/);
+  assert.equal(reference(await project.read(`big.csv:${Number(first) + 2}-${Number(first) + 4}`)), `big.csv:csv-lines:${first}-${last}`);
+});
+
 test('JSON/YAML split large structures with parent paths and preserve exact scalar values', async () => {
   const result = await convert('config.json', Buffer.from('{"padding":"' + 'x'.repeat(1800) + '","production":{"quota":9007199254740993,"allowSelfApproval":false}}'));
   const policy = result.chunks.find(c => c.heading.includes('/production'));

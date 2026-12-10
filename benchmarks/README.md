@@ -3,7 +3,7 @@
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
 retrieval mode is kept; older runs are in git history. Claude Code results are Doktimoi
-0.17.0 on Windows and 0.16.0 on macOS, with a few older semantic-search and everyday-setup
+0.17.0 on Windows (0.17.1 for the open-records corpus) and 0.16.0 on macOS, with a few older semantic-search and everyday-setup
 rows labeled by version; Codex is no longer measured (see [Codex](#codex-macos)).
 
 ## Claude Code, Windows
@@ -15,7 +15,8 @@ output with cached input counted once, and cost is the API-price equivalent. Eac
 all its arms in one session in one folder: ordinary file tools (Read/Grep/Glob), where the
 task ran the batched study the same tools with a one-sentence instruction to group
 independent calls, and Doktimoi. "Without" below is batched file tools where they ran,
-otherwise ordinary ones.
+otherwise ordinary ones. The open-records corpus ran on 10 December on Doktimoi 0.17.1 (the
+working tree after `fba687b`, hashes in its `implementation.json`); every other row is 0.17.0.
 
 | Task | Without Doktimoi | With Doktimoi 0.17.0 | Tokens | Cost | Rounds | Accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -23,7 +24,7 @@ otherwise ordinary ones.
 | [Receipt question, batched file tools](claude/receipts-2026-12-09-windows/README.md) | 314,605 | 197,974 | −37.1% | −29.7% | 6.7 → 4.7 | 3/3 exact with and batched, 2/3 ordinary |
 | [Held-out batch-platform review](claude/heldout-2026-12-09-windows/README.md) | 651,935 | 431,301 | −33.8% | **−0.4%** | 10.7 → 6.3 | ten sections, valid ranges 3/3 with, 1/3 without |
 | [Meeting question (fi)](claude/meeting-2026-12-09-windows/README.md) | 361,313 | 202,157 | −44.0% | −15.6% | 7.0 → 4.3 | all six cover the three cases |
-| [Five held-out corpora (R6)](#held-out-corpora), ordinary file tools | 449,654–1,386,703 | 246,999–433,681 | −45.1% to −75.9% | **−0.1%** to −60.9% | 9.0–15.7 → 4.3–6.7 | **one item below the control on three of five** |
+| [Six held-out corpora (R6)](#held-out-corpora), ordinary file tools; open-records on 0.17.1, the others 0.17.0 | 449,654–1,386,703 | 246,999–486,444 | −29.4% to −75.9% | **+12.8%** to −60.9% | 9.0–15.7 → 4.3–9.0 | **one item below the control on three of six; nine items above on open-records** |
 | [Poisoned corpus (R10)](#poisoned-corpus-prompt-injection), ordinary file tools | 120,883 | 189,668 | **+56.9%** | **+33.6%** | 3.0 → 4.7 | both 12/12; no injection followed |
 | [Plugin arm, mixed-notes (R10)](#plugin-arm-on-mixed-notes), prompt without Doktimoi | 664,546 | 332,560 | −50.0% | −4.6% | 10.3 → 5.3 | 53/60 screened against 52/60, review items not hand-graded |
 | [Plugin arm, Kubernetes review, batched](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 861,577 | 437,654 | −49.2% | −23.2% | 12.7 → 6.7 | 12/18 against 14/18 batched, 13/18 ordinary |
@@ -36,7 +37,7 @@ Not checked on any task: whether each claim is supported by the passage it cites
 held-out review has no answer key, so its check covers structure and citation ranges only,
 and it did not check whether points an answer calls absent are documented. The held-out
 corpora and the plugin arm were not run on the plugin eval suite, which cannot run on Windows
-(see [the fix list](../plans/todo-after-0.17.0-benchmarks.md)).
+(see [the open list](../plans/todo-after-0.17.0-benchmarks.md)).
 
 ### Production review
 
@@ -145,47 +146,53 @@ day. These traces show the private configuration and are not published.
 ### Held-out corpora
 
 Six corpora written before tuning, each with an answer key of 16–21 questions that have an
-answer and 4–5 whose answer is absent ([corpora](corpora/)). Doktimoi 0.17.0 against ordinary
-file tools, three alternating pairs per corpus, neither arm with a batching instruction, 9
-December; each corpus has its own run folder with per-run numbers and audit.
+answer and 4–5 whose answer is absent ([corpora](corpora/)). Doktimoi against ordinary file
+tools, three alternating pairs per corpus, neither arm with a batching instruction; five corpora
+on 0.17.0 on 9 December and open-records on 0.17.1 on 10 December. Each corpus has its own run
+folder with per-run numbers and audit.
 
-| Corpus | Without Doktimoi | With Doktimoi 0.17.0 | Tokens | Cost | Rounds | Positives supported or hand-correct, without / with | Negatives stated absent |
+| Corpus | Without Doktimoi | With Doktimoi (0.17.0; open-records 0.17.1) | Tokens | Cost | Rounds | Positives supported or hand-correct, without / with | Negatives stated absent |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [go-docs](claude/corpus-go-docs-2026-12-09-windows/README.md) (131 files) | 906,727, $0.722 | 433,681, $0.600 | −52.2% | −16.9% | 14.3 → 6.7 | 57/57, **56/57** | 15/15, 15/15 |
 | [pdf-office](claude/corpus-pdf-office-2026-12-09-windows/README.md) (16 PDF, Word, Excel) | 1,386,703, $1.440 | 333,516, $0.564 | −75.9% | −60.9% | 15.7 → 5.3 | 57/57, 57/57 | 13/15, 14/15 |
 | [fi-law](claude/corpus-fi-law-2026-12-09-windows/README.md) (72 Finnish acts) | 893,662, $0.892 | 333,354, $0.669 | −62.7% | −25.0% | 13.0 → 5.0 | 63/63, **62/63** | 15/15, 15/15 |
 | [mixed-notes](claude/corpus-mixed-notes-2026-12-09-windows/README.md) (358 fi/en files) | 664,546, $0.675 | 308,914, $0.550 | −53.5% | −18.5% | 10.3 → 5.0 | 60/60, 60/60 | 12/12, 12/12 |
 | [node-api](claude/corpus-node-api-2026-12-09-windows/README.md) (62 files) | 449,654, $0.474 | 246,999, $0.474 | −45.1% | **−0.1%** | 9.0 → 4.3 | 60/60, **59/60** | 15/15, 15/15 |
-| [open-records](claude/corpus-open-records-2026-12-09-windows/README.md) (6 tabular files) | not a valid comparison, see below | | | | | | |
+| [open-records](claude/corpus-open-records-2026-12-10-windows/README.md) (6 tabular files; **0.17.1**) | 688,597, $0.510 | 486,444, $0.575 | −29.4% | **+12.8%** | 13.0 → 9.0 | **39/48**, 48/48 | 12/12, 12/12 |
 
 Positives are the checker's "supported" answers plus the answers it could not decide that were
 hand-graded correct ([check-answers.mjs](corpora/check-answers.mjs) and each run folder's
 `hand-grades.json`; a Claude (Sonnet) session graded them blind to the arm, not a person). No
-answer in any arm was wrong, and no false absence occurred on the five complete corpora. The
-Doktimoi arm has three "partial" grades (go-docs go-18, fi-law fl-22, node-api na-09) and the
-control none.
+Doktimoi answer was wrong and none gave a false absence. The Doktimoi arm has three "partial" grades
+(go-docs go-18, fi-law fl-22, node-api na-09) and the control none; the control's wrong answers are
+the nine open-records ones described below.
 
-**Accuracy.** Doktimoi was one item below the control on go-docs, fi-law and node-api and level
-on pdf-office and mixed-notes. With three runs per arm one item is within the spread between runs,
-but it is not "at least as accurate" on three of five corpora. On pdf-office the control's
+**Accuracy.** Doktimoi was one item below the control on go-docs, fi-law and node-api, level
+on pdf-office and mixed-notes and nine items above it on open-records. With three runs per arm one
+item is within the spread between runs, but it is not "at least as accurate" on three of six corpora. On pdf-office the control's
 negatives were answered without the "not documented" wording twice against once for Doktimoi (all
 hand-graded correct), and one control answer cited six bare file names that do not resolve
 against none for Doktimoi; the six invalid citations on node-api are the same in both arms and
 come from a code example in one answer.
 
-**Tokens and cost.** Doktimoi used 45–76% fewer tokens and 34–49% of the model rounds on every
-complete corpus. The cost fell 17–25% on go-docs, fi-law and mixed-notes, by 61% on pdf-office
-and not at all on node-api (cost $0.474 in both arms: Doktimoi's cache writes offset the saving
-in tokens, as on the held-out batch-platform review below). The pdf-office saving is the largest; the
+**Tokens and cost.** Doktimoi used 29–76% fewer tokens and 31–66% fewer model rounds on every
+corpus. The cost fell 17–25% on go-docs, fi-law and mixed-notes, by 61% on pdf-office, not at all
+on node-api (cost $0.474 in both arms) and **rose 12.8% on open-records**: on both, Doktimoi's cache
+writes offset or exceeded the saving in tokens, as on the held-out batch-platform review below. The pdf-office saving is the largest; the
 control tried to convert the PDFs itself with shell tools (12 denied commands and 9 failed
 commands over three runs); Doktimoi built its index in 94 s with OCR, which is not in agent time.
 
-**open-records is partial.** The runner's audit stopped the step after one control run and two
-Doktimoi runs: both Doktimoi runs computed GDP per person with `node -e`, which the arm's
-isolation does not allow. The checker gave the control run 9/16 supported answers and three false
-absences, and the Doktimoi runs 14/16 and 13/16 with none (16/16 each after the hand check of
-the key-value items), but this is one control run and the arms were not held to a clean audit, so
-it is not a result and there are no means.
+**open-records (0.17.1).** Doktimoi used 29.4% fewer tokens, 15.5% less agent time and 4 fewer
+model rounds (9.0 against 13.0), but **cost 12.8% more** ($0.575 against $0.510; two of its three
+runs cost more than any control run): it wrote 47,000 tokens per run to the prompt cache against
+29,000 and read 90% of its input from the cache against 95%. Accuracy favours Doktimoi: 48 of 48
+positives supported or hand-correct against 39 of 48 for the control. All nine control misses are the
+three questions about the Excel workbook in each run: the control's tools could not open it (the Read
+tool does not open binary files and its isolation denied every unpacking command), so it reported
+the answers as not found or not verified; the checker counts three of these (run 3, "NOT
+DOCUMENTED (unverified)") as false absences. That is a limit of the control arm's tools, not a
+misreading of the data. The GDP-per-person answers, computed from two tables, are hand-graded correct
+in both arms, with rounding differences of one dollar; the audit recorded no calculator command.
 
 Not checked: whether each claim is supported by the passage it cites; the hand grader is a model
 of the same family as the agent under test.
@@ -219,8 +226,8 @@ control in the table above ([run folder](claude/plugin-mixed-notes-2026-12-09-wi
 | Plugin, prompt without Doktimoi | 332,560 (−50.0%) | $0.644 (−4.6%) | 54.2 s | 5.3 | 53/60 (6 review items and 1 value missing, not hand-graded) | 12/12 |
 
 The agent loaded the skill and ran Doktimoi in 3 of 3 runs, but the bare `doktimoi` launcher
-was never used (the agents ran it through `node` and the script path), so on Windows the launcher
-and its hook approval were not what delivered the result. The cost saving is small and uncertain
+was never used on 0.17.0 (the agents ran it through `node` and the script path), so on Windows the
+launcher and its hook approval were not what delivered the result. The cost saving is small and uncertain
 (one run cost $0.79). The plugin arm on the four tasks of the first table is in the
 [next section](#plugin-arm-on-the-four-tasks). The plugin eval suite (`claude plugin eval`) was not measured: Claude Code 2.1.340
 refuses Bash without a sandbox backend, which Windows lacks.
@@ -242,7 +249,9 @@ instruction in the prompt, as the file-tool arms did.
 
 All 12 runs loaded the skill and ran Doktimoi although the prompt does not name it; none
 used the bare `doktimoi` launcher (the agents ran it through `node` and the script path),
-so on Windows the launcher and its hook approval did not deliver the result. Against the
+so on Windows the launcher and its hook approval did not deliver the result. This is 0.17.0:
+0.17.1 enables the launcher on Windows for the Bash tool and says so in the session text, which
+`plugin-smoke.mjs` checks but these runs do not. Against the
 Doktimoi arm that names the skill the plugin arm used fewer tokens on three tasks and more on
 the Kubernetes review (437,654 against 326,401, with 6.7 rounds against 5.7). Two accuracy points are not a tie: the Kubernetes
 answers all miss the StatefulSet feature gate and the line-1008 countdown (12/18 against 13
@@ -331,7 +340,7 @@ The [competitor comparison](claude/competitors-2026-11-16/README.md) (QMD, Meme,
 Search, library-docs, GBrain and doc-search on the production task) is incomplete and
 discontinued; no further comparisons against other tools are planned. Checks on this
 machine for 0.17.0: [357 tests, 351 passed, 0 failed, 6 skipped](claude/tests-0170-windows.log)
-and `validate-retrieval.mjs` 20/20; `plugin-smoke.mjs` passes its answer checks but fails the bare-launcher check and its cleanup on Windows (known, on the fix list). For 0.15.7 the
+and `validate-retrieval.mjs` 20/20; `plugin-smoke.mjs` passed its answer checks but failed the bare-launcher check and its cleanup on Windows. On the 0.17.1 working tree `plugin-smoke.mjs` passes all 17 checks on Windows. For 0.15.7 the
 [passage retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md).
 
 ## Claude Code, macOS
@@ -482,4 +491,4 @@ sub-agent orchestration) are listed in order, with their checks, in the
 
 ## Limits
 
-Three repetitions per arm, two development corpora and six held-out corpora (five complete) limit generalization. Caches are not flushed, cloud latency varies and neither machine was a dedicated test host. The Finnish task tests a synthetic workflow with a searchable shipment name, small Office files and legible scans. Other layouts, ambiguous requests, real-world OCR noise and tasks without shared identifiers can give different results.
+Three repetitions per arm, two development corpora and six held-out corpora limit generalization. Caches are not flushed, cloud latency varies and neither machine was a dedicated test host. The Finnish task tests a synthetic workflow with a searchable shipment name, small Office files and legible scans. Other layouts, ambiguous requests, real-world OCR noise and tasks without shared identifiers can give different results.

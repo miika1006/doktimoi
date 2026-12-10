@@ -12,7 +12,7 @@ Per run: 309,677, 390,227 and 297,776 tokens at $0.79, $0.61 and $0.53. The cost
 
 ## Did the plugin work
 
-Audit: no failed audit, no denied or failed command, no empty search. **In 3 of 3 runs the agent loaded the skill and ran Doktimoi** (7, 9 and 7 Doktimoi commands, one Skill load each), although the prompt does not name it. **The bare `doktimoi` launcher from `bin/` was never used** (0 launcher commands in every run): the agents ran Doktimoi through `node` and the script path instead. That is the known Windows issue the smoke test also shows (see [the fix list](../../../plans/todo-after-0.17.0-benchmarks.md)), and it means the launcher and its hook approval were not what delivered the result here.
+Audit: no failed audit, no denied or failed command, no empty search. **In 3 of 3 runs the agent loaded the skill and ran Doktimoi** (7, 9 and 7 Doktimoi commands, one Skill load each), although the prompt does not name it. **The bare `doktimoi` launcher from `bin/` was never used** (0 launcher commands in every run): the agents ran Doktimoi through `node` and the script path instead. That was a Windows issue of 0.17.0 (0.17.1 names the Bash tool in the session text, checked by `plugin-smoke.mjs` but not rerun here), and it means the launcher and its hook approval were not what delivered the result here.
 
 ## Accuracy
 

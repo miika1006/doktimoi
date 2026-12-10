@@ -9,7 +9,7 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 > **Redo on 0.17.0 (2026-12-09).** Doktimoi 0.17.0 changed single reads, output sanitizing and the
 > hook reminder, so earlier results describe 0.16.x or older. Already redone on Windows
 > (Claude Code 2.1.340, commit `d638f53`): R2 (four tasks), R6 (held-out corpora; open-records
-> is partial), R10's poisoned corpus and the plugin arm on mixed-notes and on the four R2
+> was rerun on 0.17.1 on 2026-12-10), R10's poisoned corpus and the plugin arm on mixed-notes and on the four R2
 > tasks, R3 pass 1 (every one of the seven SKILL.md blocks stays; pass 2 and the confirm step
 > were not needed) and the R7 pilot (negative; the 12-run step was not run). Not redone: R1 and
 > R1b (no before/after comparison of 0.15.15; the 0.17.0 plugin arm is measured directly);
@@ -18,7 +18,7 @@ and plan coverage are in [implementation-status.md](implementation-status.md).
 > (dropped by the user on 2026-12-09, no external questions or reviews); and the R10 plugin
 > eval suite, which cannot run on Windows. The steps below stay as written for a later run; use
 > the 0.17.0 commit as `AFTER`. See the status and reasons in the
-> [proof plan](proof-plan.md#redo-on-doktimoi-0170-2026-12-09-status) and the open fixes in
+> [proof plan](proof-plan.md#redo-on-doktimoi-0170-2026-12-09-status) and the open items in
 > [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md).
 
 ## Overview

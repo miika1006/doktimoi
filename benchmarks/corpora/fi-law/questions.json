@@ -401,10 +401,10 @@
    "expected": [
     {
      "source": "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
-     "phrase": "yli 3,5 | 12. | 38,05 senttiä senttilitralta etyylialkoholia"
+     "phrase": "36,71 senttiä senttilitralta etyylialkoholia"
     }
    ],
-   "answer": "38,05 senttiä senttilitralta etyylialkoholia (tuoteryhmä 12).",
+   "answer": "36,71 senttiä senttilitralta etyylialkoholia (tuoteryhmä 12).",
    "tags": [
     "table"
    ]

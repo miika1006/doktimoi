@@ -240,7 +240,9 @@ background search server holding `index.sqlite` open; run
 
 ### Upgrades and recovery
 
-Versions 0.15.0 and later rebuild an index from an earlier converter on its next refresh.
+Versions 0.15.0 and later rebuild an index from an earlier converter on its next refresh;
+0.17.1 changed the index format (version 34: lone CR line endings and CSV line numbers), so
+earlier indexes rebuild once.
 Versions after 0.15.15 keep the index in their own SQLite format instead of QMD's:
 the first search or sync after the upgrade replaces an earlier index, keeping its
 OCR results and semantic search choice, and rebuilds it from the sources. A semantic

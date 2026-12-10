@@ -22,7 +22,7 @@ The positives are level: 57 of 57 for both arms. The negatives favour Doktimoi s
 
 ## Audit
 
-No failed audit and no tool outside the arm. The control tried 12 Bash commands that its isolation denies (listing with `find`, converting PDFs with `pdftotext`, Python scripts) and had 9 failed commands over the three runs. Doktimoi had no denied command. In each Doktimoi run a `read` of a whole page or a range inside a chunk got "Unknown or obsolete chunk" with the valid references listed (a known gap, see [the fix list](../../../plans/todo-after-0.17.0-benchmarks.md)); two searches came back empty.
+No failed audit and no tool outside the arm. The control tried 12 Bash commands that its isolation denies (listing with `find`, converting PDFs with `pdftotext`, Python scripts) and had 9 failed commands over the three runs. Doktimoi had no denied command. In each Doktimoi run a `read` of a whole page or a range inside a chunk got "Unknown or obsolete chunk" with the valid references listed (a gap in 0.17.0; 0.17.1 closes it for CSV sources); two searches came back empty.
 
 ## Not checked
 

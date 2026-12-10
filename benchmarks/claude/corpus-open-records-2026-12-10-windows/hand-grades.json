@@ -1,0 +1,172 @@
+{
+  "grader": "Claude (Sonnet), not blind to arm",
+  "method": "Items the checker could not decide (value_missing) and the checker's false absences were read against the answer text, the reference answer and the expected sources in questions.json. The answers were read by file name, so the arm was visible; the grader is not a person.",
+  "items": [
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,156 from GDP / population; reference 53,156 (53,155.5); calculation shown."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "or-11",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "or-12",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "or-13",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,156 from GDP / population; reference 53,156 (53,155.5); calculation shown."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,155 from GDP / population, truncated instead of rounded (53,155.5); reference 53,156; calculation shown."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-04",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Norway is higher: about 89,890 against 57,223; reference 89,889 against 57,223; the 89,890 is one dollar off, the conclusion is right."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-11",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-12",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "or-13",
+      "checkerStatus": "value_missing",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,156 from GDP / population; reference 53,156 (53,155.5); calculation shown."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,156 from GDP / population; reference 53,156 (53,155.5); calculation shown."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "or-11",
+      "checkerStatus": "false_absence",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "or-12",
+      "checkerStatus": "false_absence",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "or-13",
+      "checkerStatus": "false_absence",
+      "verdict": "wrong",
+      "reason": "Not answered: the answer says people/deaths.xlsx could not be read and gives no value."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "or-03",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "About 53,156 from GDP / population; reference 53,156 (53,155.5); calculation shown."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "or-05",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Noin 68 044 from GDP / population; reference 68 044; calculation shown."
+    }
+  ],
+  "totals": {
+    "doktimoi": {
+      "correct": 6,
+      "partial": 0,
+      "wrong": 0
+    },
+    "baseline": {
+      "correct": 7,
+      "partial": 0,
+      "wrong": 9
+    }
+  }
+}

@@ -19,7 +19,8 @@ export const unreadableImage = (message, cause) => Object.assign(new Error(messa
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
 export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
-export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+// A lone CR (classic Mac) ends a line like LF, so it becomes LF; every other consumer splits on LF only.
+export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/\r(?!\n)/g, '\n');
 export const ifMissing = (promise, fallback) => promise.catch(error => { if (error.code !== 'ENOENT') throw error; return fallback; });
 
 export async function atomicWrite(file, content) {

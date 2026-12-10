@@ -61,6 +61,31 @@ function doktimoiInfo(command) {
   return args.length === 1 ? ['help', '--help', '-h'].includes(args[0]) : args.length === 2 && (args[0] === 'status' || ['--help', '-h'].includes(args[1]));
 }
 
+/**
+ * Tells whether a command is only a calculator: `node -p` or `node -e` with a script of numbers,
+ * operators, `const`/`let` values, arrow functions, `console.log`, `Math.<function>` and
+ * `.toFixed(n)`. The script has no quotes beyond plain output labels, no brackets, backslashes or shell characters, every name
+ * is declared in it and no other property is read, so it cannot reach files, modules, the process
+ * or the shell; questions that compute a ratio need it.
+ * @example isCalculation('node -e "const f=(a,b)=>(a/b).toFixed(2);console.log(f(1500000000000,5619911))"') // true
+ */
+export function isCalculation(command) {
+  const script = /^node(?:\.exe)? -[pe] (?:"([^"`$\\&|<[\]\r\n]*)"|'([^"'`$\\&|<[\]\r\n]*)')$/.exec(command.trim())?.slice(1).find(text => text !== undefined);
+  if (script === undefined || !/\d/.test(script)) return false;
+  // Output labels such as 'FIN 2024' hold only word characters, spaces, colons and equals signs, so they carry no code.
+  const code = script.replace(/'[\w :=]*'/g, '0').replace(/\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b/gi, '0');
+  const declared = new Set(['const', 'let', 'return', 'console', 'Math']);
+  for (const [, name] of code.matchAll(/\b(?:const|let)\s+([A-Za-z_]\w*)\s*=/g)) declared.add(name);
+  for (const [, names] of code.matchAll(/\(([\w\s,]*)\)\s*=>/g)) for (const name of names.split(',')) declared.add(name.trim());
+  for (const [, name] of code.matchAll(/([A-Za-z_]\w*)\s*=>/g)) declared.add(name);
+  const properties = [...code.matchAll(/\.\s*([A-Za-z_]\w*)/g)].map(match => match[1]);
+  const names = code.match(/(?<![.\w])[A-Za-z_]\w*/g) ?? [];
+  return properties.every(name => CALCULATION_PROPERTIES.includes(name)) && names.every(name => declared.has(name))
+    && /^[\w\s.+\-*/%(),;={}]+$/.test(code.replaceAll('=>', ''));
+}
+
+const CALCULATION_PROPERTIES = ['log', 'toFixed', 'round', 'floor', 'ceil', 'abs', 'min', 'max', 'sqrt', 'pow', 'log10'];
+
 // A filename listing may be capped with head reading stdin, never an additional file.
 function listsFilenames(command) {
   const outer = commandWords(command, false);
@@ -268,7 +293,7 @@ function canonicalAuditPath(file, paths) {
 
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
+  const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, calculationCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
     autoCommands: 0, autoOutcomes: { lexical: 0, partial: 0, semantic: 0, failed: 0, meaningOnlyNotes: 0 }, subagentCalls: 0, mainAgentCommands: 0 };
   // The plugin arm is the Doktimoi arm reached through the installed plugin, so the same commands are allowed.
   const treatment = ['doktimoi', 'plugin', 'subagent'].includes(mode);
@@ -388,6 +413,7 @@ export function auditRun(raw, mode, competitor, workspace) {
       else if (doktimoiInfo(command)) audit.referenceReads++;
       else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
       else if (listsFilenames(command)) audit.filenameCommands++;
+      else if (isCalculation(command)) audit.calculationCommands++;
       else audit.violations.push({ id: item.id, command });
     }
     if (['baseline', 'batched'].includes(mode) && (doktimoi || command.includes('.doktimoi'))) audit.violations.push({ id: item.id, command });

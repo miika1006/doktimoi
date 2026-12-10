@@ -21,7 +21,7 @@ export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
-    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first instead of search.`);
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first instead of search; it replaces a Glob listing. A folder of only a few small files (about five, a few KB each) costs less to read directly than to load the skill and search.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
     return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. ${firstSearch(children[0], pluginRoot, true)}`);
@@ -188,6 +188,8 @@ export function splitCommand(command) {
     if (match[4] !== undefined) { if (word !== null) words.push(word); word = null; continue; }
     // A leading unquoted ~ is tilde expansion in Bash; inside a word (RUNNER~1) it is literal.
     if (match[3] !== undefined && word === null && match[3].startsWith('~')) return null;
+    // Unquoted \' is a literal quote in Bash, so the quote below would not open a word there; a single-quoted 'C:\dir\' is fine.
+    if (match[3]?.endsWith('\\') && command[match.index + match[0].length] === "'") return null;
     word = (word ?? '') + (match[1] ?? match[2] ?? match[3]);
   }
   if (word !== null) words.push(word);
@@ -228,20 +230,23 @@ function sessionContext(input, context) {
 
 /**
  * The command that runs the CLI: the short `doktimoi` from the plugin's bin/ in Claude Code, which
- * puts it on the Bash tool's PATH, else `node "<script>"`. Codex and Windows (whose PowerShell tool
- * does not get the PATH entry) keep the full path.
+ * puts it on the Bash tool's PATH (Git Bash on Windows too), else `node "<script>"`. Codex keeps the
+ * full path. A Windows PowerShell session cannot resolve the bare name; `fallback` covers it.
  */
 function invocation(pluginRoot) {
   return shortCommand(pluginRoot) ? 'doktimoi' : `node "${scriptPath(pluginRoot)}"`;
 }
 
-/** Names the full command once per session, for Claude Code versions without plugin bin/ support. */
+/**
+ * Names the full command once per session, for Claude Code versions without plugin bin/ support,
+ * and on Windows the tool to use: only the Bash tool gets bin/ on its PATH.
+ */
 function fallback(pluginRoot) {
-  return shortCommand(pluginRoot) ? ` (only if doktimoi is not found, rerun as its own call: node "${scriptPath(pluginRoot)}"; never chain the two)` : '';
+  return shortCommand(pluginRoot) ? ` (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${scriptPath(pluginRoot)}"; never chain the two)` : '';
 }
 
 function shortCommand(pluginRoot) {
-  return process.env.CLAUDECODE === '1' && process.platform !== 'win32' && isFile(binPath(pluginRoot));
+  return process.env.CLAUDECODE === '1' && isFile(binPath(pluginRoot));
 }
 
 function binPath(pluginRoot) { return path.join(pluginRoot, 'bin', 'doktimoi'); }

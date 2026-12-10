@@ -1,6 +1,9 @@
 import { parse } from 'csv-parse/sync';
 import { parseAllDocuments, LineCounter, isMap, isSeq, isScalar } from 'yaml';
-import { utf8 as decode } from './extraction.mjs';
+import { utf8 } from './extraction.mjs';
+
+// CRLF inside a quoted CSV field would count as two lines; LF keeps line numbers equal to the file's.
+const decode = buffer => utf8(buffer).replace(/\r\n/g, '\n');
 
 const fields = record => record.map((value, i) => `${i + 1}=${JSON.stringify(value)}`).join(' | ');
 

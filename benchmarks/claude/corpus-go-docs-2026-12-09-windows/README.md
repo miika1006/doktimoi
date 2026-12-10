@@ -22,7 +22,7 @@ So 57 of 57 positives are supported or correct for the control and 56 of 57 for 
 
 ## Audit and negatives
 
-No failed audit and no tool outside the arm. Doktimoi run 1 had one denied `doktimoi.mjs search` command. In runs 1 and 3 a `read` of a range inside a chunk got "Unknown or obsolete chunk" with the valid references listed (a known gap, see [the fix list](../../../plans/todo-after-0.17.0-benchmarks.md)), and one search failed with "Option '--query' argument is ambiguous". Five Doktimoi searches in total came back empty.
+No failed audit and no tool outside the arm. Doktimoi run 1 had one denied `doktimoi.mjs search` command. In runs 1 and 3 a `read` of a range inside a chunk got "Unknown or obsolete chunk" with the valid references listed (a gap in 0.17.0; 0.17.1 closes it for CSV sources), and one search failed with "Option '--query' argument is ambiguous". Five Doktimoi searches in total came back empty.
 
 ## Not checked
 

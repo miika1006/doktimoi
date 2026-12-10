@@ -36,6 +36,24 @@ test('large documentation fixture matches its pinned source checksums', async ()
   assert.equal(corpus.bytes, 8513875);
 });
 
+test('the Doktimoi arm may run a pure calculator, never code that reaches files, modules or the shell', () => {
+  const raw = command => JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', exit_code: 0, id: 'calc', command, aggregated_output: '1' } });
+  for (const command of ['node -p "2900000000000 / 5619911"', 'node -p "(1500000000000 / 5619911).toFixed(2)"', 'node -p \'Math.round(7 / 3 * 100) / 100\'',
+    'node -e "console.log(1.5 * 2 + 3)"', 'node.exe -p "100 * (3 - 1) % 7"', 'node -e "console.log(1); console.log(2)"', 'node -e "console.log(\'FIN 2024\', (3 / 2).toFixed(2))"',
+    'node -e "const f=(a,b)=>(a/b).toFixed(2);console.log(f(298729432711.719,5619911),5572279-5519601,((5572279/5519601-1)*100).toFixed(3))"']) {
+    assert.equal(auditRun(raw(command), 'doktimoi').calculationCommands, 1, command);
+    assert.deepEqual(auditRun(raw(command), 'doktimoi').violations, [], command);
+  }
+  for (const command of ['node -p "require(\'fs\').readFileSync(\'a\')"', 'node -e "console.log(process.env)"', 'node -p "1; process.exit()"', 'node -p "1 + $(id)"',
+    'node -p "1 + `id`"', 'node -p "Math.constructor"', 'node -p "(1).constructor"', 'node -e "console.log(1)" | cat', 'node -e "import(\'fs\')"', 'node -p "1" docs/secret.md',
+    'node -p "1 > out.txt"', 'node -p ""', 'node script.js', 'node -p "1\\n2"',
+    'node -e "const f=(fs)=>fs.readFileSync(1);console.log(f(1))"', 'node -e "const f=(a)=>a*2;console.log(process.pid)"', 'node -p "fs.constants.O_RDONLY + 1"', 'node -e "console.log(require(\'fs\').constants, 1)"', 'node -e "console.log(\'a\'.constructor, 1)"']) {
+    const audit = auditRun(raw(command), 'doktimoi');
+    assert.equal(audit.calculationCommands, 0, command);
+    assert.equal(audit.violations.length, 1, command);
+  }
+});
+
 test('benchmark audit requires real Doktimoi calls and flags bypasses and partial read errors', () => {
   const raw = items => items.map(item => JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', exit_code: 0, ...item } })).join('\n');
   const search = { id: 'search', command: 'node "/skill/scripts/doktimoi.mjs" batch docs --requests \'[{"queries":["a"]}]\'', aggregated_output: 'Q1\nsource.md:1-3\nEvidence.' };

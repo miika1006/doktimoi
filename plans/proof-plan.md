@@ -17,13 +17,12 @@ Redone:
 - **R2**, same-day Doktimoi against file tools on the four tasks (Kubernetes review, receipts,
   held-out review, meeting question): the rows of the README and `benchmarks/README.md`.
 - **R6**, held-out corpora: go-docs, pdf-office, fi-law, mixed-notes and node-api complete with
-  blind hand grades; open-records is partial and not a valid comparison, because the runner's
-  audit stopped it when the Doktimoi agent computed ratios with `node -e` (see
-  [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md)). The 0.16.1 lexical
-  mixed-notes arm was deleted as superseded.
+  blind hand grades on 0.17.0; open-records was rerun on 0.17.1 on 2026-12-10 (both arms, three
+  pairs, no audit violations; hand grades not blind to the arm) and replaces the earlier run.
+  The 0.16.1 lexical mixed-notes arm was deleted as superseded.
 - **R10**: the poisoned corpus (both arms passed `check-injection.mjs`; Doktimoi used 56.9% more
   tokens on that tiny corpus) and the plugin arm on mixed-notes (skill loaded in 3 of 3 runs, the
-  bare launcher never used). The plugin arm on the four R2 tasks is done too (all 12 runs loaded the
+  bare launcher never used on 0.17.0; 0.17.1 enables it for the Bash tool on Windows, not rerun). The plugin arm on the four R2 tasks is done too (all 12 runs loaded the
   skill unprompted, 41-57% fewer tokens than file tools, Kubernetes 12/18, one of three held-out
   answers names the missing Pod Security Admission page).
 - **R3**, SKILL.md ablation, pass 1 on the seven remaining blocks (Kubernetes review and receipt
@@ -52,11 +51,13 @@ Not redone, and why:
   2.1.340 refuses a Bash tool it cannot confine and Windows has no sandbox backend. It has to run
   on macOS or Linux; until then it is not measured.
 
-What is left to fix, rerun or run: [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md).
+What is left to rerun or run: [todo-after-0.17.0-benchmarks.md](todo-after-0.17.0-benchmarks.md).
 
 Checked on 0.17.0 without an agent: `node --test` (357 tests, 351 passed, 0 failed, 6 skipped,
 [log](../benchmarks/claude/tests-0170-windows.log)) and `benchmarks/validate-retrieval.mjs` (20 of
 20 expected passages).
+
+On the 0.17.1 working tree (2026-12-10, Windows): `node --test` 393 tests, 383 passed, 0 failed, 10 skipped.
 
 ## Scope
 
@@ -80,8 +81,8 @@ or API keys.
 > the lowest cost per correct answer.
 
 Until the runs below exist, the README may claim only what is measured: Doktimoi 0.17.0 against the
-agent's own file tools on Windows (four tasks and five held-out corpora, 34-76% fewer tokens,
-accuracy one item lower on four of the nine), with that scope stated. No competitor is part of the
+agent's own file tools on Windows (four tasks and six held-out corpora, 29-76% fewer tokens,
+accuracy one item lower on four of the ten, open-records on 0.17.1 and the rest on 0.17.0), with that scope stated. No competitor is part of the
 current measurement.
 
 ## Competitors

@@ -132,8 +132,11 @@ function canonical(file) {
 /** Chunk IDs of a search result: its own, or those of the adjacent hits merged into it. */
 const idsOf = item => item.ids ?? [item.id];
 
-/** Tells whether a root-relative source path is the prefix itself or lies under that folder. */
-const under = (source, prefix) => source === prefix || source.startsWith(`${prefix}/`);
+/** Tells whether a root-relative source path is the prefix itself or lies under that folder, in either Unicode normalization form (macOS stores names as NFD). */
+const under = (source, prefix) => {
+  [source, prefix] = [source.normalize('NFC'), prefix.normalize('NFC')];
+  return source === prefix || source.startsWith(`${prefix}/`);
+};
 
 /** Creates the retryable error for a source written by someone else while it was being read. */
 function sourceChanged(message) { return Object.assign(new Error(message), { code: SOURCE_CHANGED }); }
@@ -334,7 +337,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 33, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 34, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -559,7 +562,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Resolves a read reference to chunks. A chunk ID or exact reference gives that chunk. For
      * `lines:a-b` sources, `source:N` gives the chunk containing line N, else the next chunk after
      * it, else the last one before it; `source:N-M` gives every chunk overlapping N..M in order
-     * with `range` [N, M] set (as `source:N` when none does). Line chunks carry their `first` and `last` lines.
+     * with `range` [N, M] set (as `source:N` when none does). `source:csv-lines:N-M` does the same
+     * for CSV chunks but returns only the first overlapping chunk, whole. Line chunks carry their `first` and `last` lines.
      * @example chunksForReference('Raportointi.md:1-60') // [{ id, first: 1, last: 24 }, { id, first: 26, last: 58 }]
      */
     function chunksForReference(ref, strict = false) {
@@ -567,14 +571,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entries = [...metadata.entries()];
       const exact = entries.find(([, item]) => reference(item) === ref);
       if (exact) return [{ id: exact[0] }];
-      const [, source, start, end = start, ranged] = /^(.+):(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
-      const chunks = entries.flatMap(([id, item]) => {
-        const [, first, last] = item.source === source && /^lines:(\d+)-(\d+)$/.exec(item.location) || [];
+      const [, source, csv, start, end = start, ranged] = /^(.+?)(:csv-lines)?:(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
+      const ranges = kind => entries.flatMap(([id, item]) => {
+        const [, first, last] = item.source === source && new RegExp(`^${kind}:(\\d+)-(\\d+)$`).exec(item.location) || [];
         return first ? [{ id, first: Number(first), last: Number(last) }] : [];
       }).sort((a, b) => a.first - b.first);
+      let chunks = csv ? [] : ranges('lines');
+      // A CSV source cited as plain `file.csv:1-5` means its csv-lines.
+      const csvLines = !chunks.length;
+      if (csvLines) chunks = ranges('csv-lines');
       const overlapping = chunks.filter(chunk => chunk.first <= Number(end) && Number(start) <= chunk.last);
       if (strict && !overlapping.some(chunk => chunk.first <= Number(start) && Number(start) <= chunk.last)) return [];
       if (strict && !overlapping.some(chunk => chunk.first <= Number(end) && Number(end) <= chunk.last)) return [];
+      // shortcut: a CSV range snaps to the first chunk it overlaps instead of clipping or joining, when agents need row-level clipping.
+      if (csvLines && overlapping.length) return overlapping.slice(0, 1);
       if (overlapping.length) return ranged ? Object.assign(overlapping, { range: [Number(start), Number(end)] }) : overlapping;
       const near = chunks.find(chunk => chunk.first > Number(start)) ?? chunks.at(-1);
       return near ? [near] : [];
@@ -1273,10 +1283,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * @example rootRelative('C:\\docs\\plans\\a.md:5-9') // 'plans/a.md:5-9' when the index root is C:\docs
      */
     function rootRelative(ref) {
-      const value = String(ref).replaceAll('\\', '/').replace(/^(\.\/)+/, '');
+      let value = String(ref).replaceAll('\\', '/').replace(/^(\.\/)+/, '');
+      const drive = process.platform === 'win32' && /^([a-z]:[^:]*)(.*)$/i.exec(value);
+      if (drive) value = canonical(drive[1]).replaceAll('\\', '/') + drive[2];
       const base = `${root.replaceAll('\\', '/')}/`;
       const inside = process.platform === 'win32' ? value.toLowerCase().startsWith(base.toLowerCase()) : value.startsWith(base);
-      return inside ? value.slice(base.length) : value;
+      return indexedSpelling(inside ? value.slice(base.length) : value);
+    }
+
+    /**
+     * Rewrites the source name in a reference to the Unicode normalization form the index holds.
+     * @example indexedSpelling('Ka\u0308yttoohje.md:1-3') // 'K\u00e4yttoohje.md:1-3' when the index holds the NFC name
+     */
+    function indexedSpelling(ref) {
+      const typed = ref.normalize('NFC');
+      // shortcut: non-ASCII text after the source name (a sheet name) comes back NFC, when a sheet name is stored in another form
+      const source = [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])]
+        .find(name => { const nfc = name.normalize('NFC'); return typed === nfc || typed.startsWith(`${nfc}:`); });
+      return source ? source + typed.slice(source.normalize('NFC').length) : ref;
     }
 
     /** Reads references in order for readAll() until the shared budget or byte cap runs out. */
@@ -1321,7 +1345,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * order; `more` counts the matching lines left out.
      */
     async function listMatches(phrases, { budget, wanted, maxBytes, stale }) {
-      const needles = phrases.map(phrase => phrase.toLowerCase());
+      const needles = phrases.map(phrase => phrase.normalize('NFC').toLowerCase());
       const results = [], verified = new Map();
       // Per phrase: whether a line holds it, and the chunks where it only spans a line break.
       const found = needles.map(() => false), spans = needles.map(() => []);
@@ -1377,7 +1401,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     function matchingLines(item, needles) {
       const span = LINE_SPAN.exec(item.location);
       return item.text.split('\n').flatMap((raw, index) => {
-        const line = span ? raw : raw.replace(MARKDOWN_ESCAPE, '$1');
+        const line = (span ? raw : raw.replace(MARKDOWN_ESCAPE, '$1')).normalize('NFC');
         const lower = line.toLowerCase();
         const hits = needles.map(needle => lower.indexOf(needle)).filter(at => at >= 0);
         if (!hits.length) return [];
@@ -1943,7 +1967,7 @@ async function readStdin() {
     if (bytes > 1024 * 1024) throw new Error('Batch input exceeds 1 MB');
     parts.push(part);
   }
-  return Buffer.concat(parts).toString('utf8');
+  return Buffer.concat(parts).toString('utf8').replace(/^\uFEFF/, '');
 }
 
 /** Canonical path of this script; the server records it so a different plugin version's server is ignored. */

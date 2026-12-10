@@ -3,8 +3,24 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
-## Unreleased
+## 0.17.1 – 2026-12-10
 
+- `read` accepts a line range inside a CSV chunk, with or without `csv-lines`
+  (`population.csv:csv-lines:5014-5019`, `gdp.csv:1-5`), and returns the chunk that holds it
+  instead of "Unknown or obsolete chunk".
+- On Windows the session-start text and reminders name the short `doktimoi` command, to be run
+  with the Bash tool; PowerShell does not find it.
+- The session-start text says that `files` replaces a Glob listing and that a folder of a few
+  small files costs less to read directly.
+- Fixed: files with lone CR line endings could not be read by line range or searched in exact
+  mode, and a CRLF inside a quoted CSV field shifted the line count by one. Existing indexes are
+  rebuilt (index format 34).
+- Fixed: exact search, `read` and `--path` now match names and text typed in the other Unicode
+  normalization form (NFC against NFD).
+- Fixed: `read` with an absolute Windows 8.3 short-name reference, and `batch` JSON on stdin that
+  starts with a UTF-8 BOM.
+- Security: the approval hook no longer approves a command in which `\'` hides an option from its
+  parser on Linux and macOS.
 - Document lines that look like Doktimoi's own output (`[Extraction: ...]`, `other.md:1-3`, `Q2`)
   print with a leading backslash, so a poisoned document cannot forge tool notes or result headers.
 

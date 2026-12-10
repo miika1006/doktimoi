@@ -122,6 +122,15 @@ all = report('/doktimoi:status slash command', status, [
   ['ran status through doktimoi', doktimoiCalls(status.calls).some(call => /\bstatus\b/.test(commandOf(call)) && !call.error)],
   ['answer reports the 3 sources and keyword-only search', /\b3\b/.test(status.answer) && /keyword|semantic/i.test(status.answer)]]) && all;
 
-if (!values.keep) await fs.rm(base, { recursive: true, force: true });
+if (!values.keep) await removeFolder(base, docs);
 console.log(`\n${all ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED'}`);
 process.exitCode = all ? 0 : 1;
+
+/**
+ * Stops the folder's background search server, then removes the temporary folder. Windows refuses
+ * to delete the index while the server holds it open, so removal also retries briefly.
+ */
+async function removeFolder(folder, indexedRoot) {
+  execFileSync(process.execPath, [cli, 'stop', indexedRoot], { stdio: 'ignore' });
+  await fs.rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}

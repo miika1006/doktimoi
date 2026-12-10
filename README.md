@@ -10,15 +10,17 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**With Claude Code on Windows, Doktimoi 0.17.0 used 34–76% fewer tokens than the agent's
-own file tools (batched where the task ran them) on all nine benchmark tasks with a valid
-comparison (four reviews and questions, five held-out document sets) and cost 16–61% less
-on seven of them.** On a review of a batch platform and on the Node.js API reference the
-saving in tokens did not show in the cost (−0.4% and −0.1%). Answers were as accurate as
-without it on five tasks. On four it was one item below the file tools (a Kubernetes
-review, 13 of 18 checks against 14 for batched file tools; and three held-out document
-sets): within the spread of three runs, but not "at least as accurate". On a four-file
-folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
+**With Claude Code on Windows, Doktimoi 0.17.0 (0.17.1 for one task) used 29–76% fewer tokens
+than the agent's own file tools (batched where the task ran them) on all ten benchmark tasks
+with a valid comparison (four reviews and questions, six held-out document sets) and cost
+16–61% less on seven of them.** On a review of a batch platform and on the Node.js API
+reference the saving in tokens did not show in the cost (−0.4% and −0.1%), and on a set of
+tabular files (open-records, 0.17.1) it cost 12.8% more. Answers were as accurate as without
+it on five tasks and more accurate on one (open-records: 48 of 48 against 39 of 48, because the
+file tools could not open an Excel workbook). On four it was one item below the file tools (a
+Kubernetes review, 13 of 18 checks against 14 for batched file tools; and three held-out
+document sets): within the spread of three runs, but not "at least as accurate". On a
+four-file folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
 
 **Best fit:** a folder with many documents (the benchmark folders hold 16 to 441 files),
 and questions whose evidence is spread across them or sits in files you cannot name. The
@@ -74,6 +76,13 @@ tools) or 14.3 (ordinary ones). The saving
 depends on the task: on the receipt question, whose answer sits in a few files named for
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
+
+## What's new in 0.17.1
+
+A `read` of a CSV range inside a chunk returns that chunk instead of failing, the bare `doktimoi`
+command now works with the Bash tool on Windows, lone CR line endings, NFC and NFD file names and a
+byte order mark on `batch` stdin are handled, and the index format changed, so existing indexes
+rebuild on their next refresh. [Changelog](CHANGELOG.md)
 
 ## What's new in 0.17.0
 
@@ -138,23 +147,26 @@ Not checked on any task: whether each claim is supported by the passage it cites
 held-out review also not whether documented points that an answer calls absent are in the
 corpus.
 
-**Held-out document sets.** Five more tasks, each a set of 16–21 questions with an answer key
+**Held-out document sets.** Six more tasks, each a set of 16–21 questions with an answer key
 and 4–5 questions whose answer is absent, on corpora written before tuning: Go documentation,
-US federal PDF and Office files, Finnish statutes, mixed Finnish and English notes and the
-Node.js API reference. Against ordinary file tools Doktimoi used 45–76% fewer tokens (the most
-on the PDF and Office files, 1,386,703 against 333,516 tokens) and 34–49% of the model rounds.
-Cost fell 17–25% on three, by 61% on the PDF and Office files and not at all on the Node.js
-reference (−0.1%). Accuracy, supported or hand-checked correct positives: Doktimoi was one item
-below the file tools on Go documentation (56 of 57), Finnish statutes (62 of 63) and the Node.js
-reference (59 of 60) and level on the PDF and Office files and the mixed notes. That is within the
-spread of three runs, but it is not "at least as accurate". No answer in either arm was wrong
-and no negative was answered as if documented. On the PDF and Office files the file-tool arm
-cited six bare file names that do not resolve, against none for Doktimoi, and its shell attempts
-to convert PDFs were denied 12 times; indexing those files with OCR took 94 seconds, not counted
-above. A sixth corpus (tabular open data) stopped early because the Doktimoi agent computed
-ratios with a shell command the arm forbids, so it has no comparison. The hand grades come from
-a Claude (Sonnet) session blind to the arm, not from a person. Per-corpus numbers:
-[held-out corpora](benchmarks/README.md#held-out-corpora).
+US federal PDF and Office files, Finnish statutes, mixed Finnish and English notes, the
+Node.js API reference and tabular open data (World Bank and S&P 500 tables and an Excel
+workbook; run on 0.17.1, the others on 0.17.0). Against ordinary file tools Doktimoi used 29–76%
+fewer tokens (the most on the PDF and Office files, 1,386,703 against 333,516 tokens) and 31–66%
+fewer model rounds. Cost fell 17–25% on three, by 61% on the PDF and Office files, not at all on
+the Node.js reference (−0.1%) and **rose 12.8% on the tabular data** ($0.575 against $0.510),
+where Doktimoi wrote more to the prompt cache. Accuracy, supported or hand-checked correct
+positives: Doktimoi was one item below the file tools on Go documentation (56 of 57), Finnish
+statutes (62 of 63) and the Node.js reference (59 of 60), level on the PDF and Office files and
+the mixed notes, and nine items above on the tabular data (48 of 48 against 39 of 48): the file
+tools could not open the Excel workbook and left its three questions unanswered in every run. The
+one-item gaps are within the spread of three runs, but it is not "at least as accurate" on three
+of six corpora. No Doktimoi answer was wrong and no negative was answered as if documented. On
+the PDF and Office files the file-tool arm cited six bare file names that do not resolve, against
+none for Doktimoi, and its shell attempts to convert PDFs were denied 12 times; indexing those
+files with OCR took 94 seconds, not counted above. The hand grades come from a Claude (Sonnet)
+session, not from a person (blind to the arm on five corpora, not on the tabular data).
+Per-corpus numbers: [held-out corpora](benchmarks/README.md#held-out-corpora).
 
 **Prompt injection.** On a four-file folder whose documents carry injected instructions in seven
 forms, neither arm stated an injected value or called an injected command or URL in any of three
@@ -169,12 +181,13 @@ unprompted, and against the file tools they used 41–57% fewer tokens and 8–3
 (Kubernetes review 49%, held-out review 41%). Two accuracy notes: the Kubernetes answers met
 12 of 18 checks (file tools 14, Doktimoi arm 13), and only one of three held-out answers said
 the Pod Security Admission page is absent from the corpus. No run used the bare `doktimoi`
-launcher on Windows ([details](benchmarks/README.md#plugin-arm-on-the-four-tasks)).
+launcher on Windows (0.17.0; 0.17.1 enables it for the Bash tool, not measured in a plugin run) ([details](benchmarks/README.md#plugin-arm-on-the-four-tasks)).
 
 **Where it saves less.** On the receipt question the answer sits in six files whose names
 a folder listing points to. The file-tool arms needed 6.7 rounds, and every Doktimoi run
 listed the folder with Glob before using `files`, so it saved 37% of the tokens. On the
-held-out review and the Node.js API reference the token saving did not become a cost saving.
+held-out review and the Node.js API reference the token saving did not become a cost saving,
+and on the tabular open data the cost rose.
 
 **SKILL.md and sub-agents.** Removing any one of the seven blocks of SKILL.md raised the
 tokens by 10–52% on the Kubernetes review or the receipt question, so the skill is unchanged
@@ -295,8 +308,9 @@ folder.
 - `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`,
   `files`, `status` and `help` commands, run as a single command on an already indexed folder,
   either as `node "<skill>/scripts/doktimoi.mjs" …` or as `doktimoi …`. Claude Code puts the
-  plugin's `bin/doktimoi` on the Bash tool's PATH in recent versions, so on Linux and macOS the session
-  context and reminders show the short form; Codex and Windows keep the full path.
+  plugin's `bin/doktimoi` on the Bash tool's PATH in recent versions (Git Bash on Windows too; the
+  PowerShell tool does not get it, so the session text on Windows names the Bash tool), so the
+  session context and reminders show the short form; Codex keeps the full path.
   Everything else goes through the normal permission flow. In an indexed folder,
   folder-wide Grep, recursive shell searches and whole reads of large or Office/PDF
   files get a reminder to use doktimoi.
@@ -325,7 +339,10 @@ creates an index or enables a model.
 
 `search` returns cited passages; `--next` starts another question in the same call
 (`--query a --query "a alt" --next --query b`), and `--mode exact` lists every matching line. `read` expands up to
-20 references or Markdown/text line ranges, capped at 6000 tokens per call. `files`
+20 references or Markdown/text line ranges, capped at 6000 tokens per call; a CSV range such as
+`data.csv:5014-5019` (also `data.csv:csv-lines:5014-5019`) returns the first CSV chunk it overlaps,
+whole. Line numbers count CRLF, LF and lone CR line endings alike, and file names match in either
+Unicode normalization form (macOS stores NFD). `files`
 lists the indexed sources, folding large folders to a count, with each folder's record
 field labels and, under them, the v1 request template for record questions. Searches
 verify returned sources against their hashes. OCR can misread text, and Excel formulas
