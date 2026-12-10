@@ -3,6 +3,14 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+- Fixed: a table cell with a backslash directly before a pipe (Word, OpenDocument and XML
+  document tables) lost the backslash; other backslashes print as before.
+- Hardening from code scanning: the XML comment pattern before a DOCTYPE and the embedding
+  model name check no longer backtrack on crafted input, and an HTML comment closed with
+  `--!>` is recognized as a comment.
+
 ## 0.17.1 – 2026-12-10
 
 - `read` accepts a line range inside a CSV chunk, with or without `csv-lines`

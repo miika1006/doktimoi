@@ -36,7 +36,7 @@ export async function openZip(buffer, label) {
  * or entity declaration.
  */
 export function parseXml(text) {
-  return xml(text.replace(/^﻿/, '').replace(/^(\s*<\?xml[^>]*\?>)?(\s*(?:<!--[\s\S]*?-->\s*)*)<!DOCTYPE\s+[\w:.-]+(?:\s+PUBLIC\s+(?:"[^"]*"|'[^']*')(?:\s+(?:"[^"]*"|'[^']*'))?|\s+SYSTEM\s+(?:"[^"]*"|'[^']*'))?\s*>/i, '$1$2'));
+  return xml(text.replace(/^﻿/, '').replace(/^(\s*<\?xml[^>]*\?>)?(\s*(?:<!--(?:[^-]|-(?!->))*-->\s*)*)<!DOCTYPE\s+[\w:.-]+(?:\s+PUBLIC\s+(?:"[^"]*"|'[^']*')(?:\s+(?:"[^"]*"|'[^']*'))?|\s+SYSTEM\s+(?:"[^"]*"|'[^']*'))?\s*>/i, '$1$2'));
 }
 
 /**

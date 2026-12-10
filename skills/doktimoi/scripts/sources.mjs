@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, unreadableImage, utf8 } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
 
@@ -165,7 +165,7 @@ const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, 
  * Word tables have neither header markup nor single-paragraph cells.
  */
 function wordTables(converter) {
-  const cellText = content => content.trim().replace(/\s*\n+\s*/g, ' ').replace(/\|/g, '\\|');
+  const cellText = content => tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
     .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };

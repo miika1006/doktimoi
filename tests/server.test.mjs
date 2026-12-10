@@ -222,10 +222,10 @@ test('stopServer waits for the server process to exit, not only for server.json 
   const info = path.join(root, '.doktimoi', 'server.json');
   // Like the real server: answer stop, remove server.json, then keep running while files close.
   const fake = spawn(process.execPath, ['-e', `
-    const fs = require('fs'), net = require('net');
-    net.createServer(s => s.on('data', () => { s.end('{"output":"","notices":[]}\\n'); fs.rmSync(${JSON.stringify(info)}); setTimeout(() => process.exit(0), 1000); }))
-      .listen(${JSON.stringify(pipe)}, () => fs.writeFileSync(${JSON.stringify(info)}, JSON.stringify({ pipe: ${JSON.stringify(pipe)}, token: 't', pid: process.pid })));
-  `], { stdio: 'ignore', windowsHide: true });
+    const fs = require('fs'), net = require('net'), [info, pipe] = process.argv.slice(1);
+    net.createServer(s => s.on('data', () => { s.end('{"output":"","notices":[]}\\n'); fs.rmSync(info); setTimeout(() => process.exit(0), 1000); }))
+      .listen(pipe, () => fs.writeFileSync(info, JSON.stringify({ pipe, token: 't', pid: process.pid })));
+  `, info, pipe], { stdio: 'ignore', windowsHide: true });
   t.after(() => fake.kill());
   for (const deadline = Date.now() + 10000; !await readInfo(root);) {
     assert.ok(Date.now() < deadline, 'fake server did not start');

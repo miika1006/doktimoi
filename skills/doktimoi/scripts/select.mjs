@@ -121,7 +121,7 @@ export function units(text, tokens) {
 
   function paragraph(start, end) {
     const span = lines.slice(start, end + 1);
-    if (span.every(line => COMMENT_ONLY.test(line) || REFERENCE.test(line)) || /^\s*<!--/.test(span[0]) && /-->\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => line.includes('-->'))) {
+    if (span.every(line => COMMENT_ONLY.test(line) || REFERENCE.test(line)) || /^\s*<!--/.test(span[0]) && /--!?>\s*$/.test(span.at(-1)) && !span.slice(0, -1).some(line => /--!?>/.test(line))) {
       push(start, end, 'comment');
       return;
     }

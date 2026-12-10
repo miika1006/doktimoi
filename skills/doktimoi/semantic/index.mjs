@@ -45,7 +45,7 @@ export const modelUri = (env = process.env) => env.QMD_EMBED_MODEL || DEFAULT_MO
 /** QMD's model cache, so a model downloaded with an earlier doktimoi is not downloaded again. */
 export const modelCacheDir = (env = process.env) => path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'qmd', 'models');
 
-const isQwen = uri => /qwen.*embed/i.test(uri) || /embed.*qwen/i.test(uri);
+const isQwen = uri => ['qwen', 'embed'].every(word => uri.toLowerCase().includes(word));
 
 /**
  * The text embedded for a search query: Qwen embedding models take an instruction, others

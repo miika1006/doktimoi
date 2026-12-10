@@ -21,6 +21,12 @@ export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexe
 export const hash = value => createHash('sha256').update(value).digest('hex');
 // A lone CR (classic Mac) ends a line like LF, so it becomes LF; every other consumer splits on LF only.
 export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/\r(?!\n)/g, '\n');
+/**
+ * Escapes a pipe-table cell: each pipe, and a backslash directly before a pipe, which would
+ * otherwise read as the escape itself and drop out of the cell. Other backslashes stay as written.
+ * @example tableCell('a|b') // 'a\\|b'
+ */
+export const tableCell = text => text.replace(/\\(?=\|)|\|/g, '\\$&');
 export const ifMissing = (promise, fallback) => promise.catch(error => { if (error.code !== 'ENOENT') throw error; return fallback; });
 
 export async function atomicWrite(file, content) {

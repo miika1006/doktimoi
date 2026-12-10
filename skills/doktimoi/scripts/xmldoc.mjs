@@ -1,3 +1,5 @@
+import { tableCell } from './extraction.mjs';
+
 // Document vocabularies recognized by namespace, document type or extension; any other XML (configuration,
 // build files, data) stays unsupported, so `.xml` is never indexed by extension alone.
 const NAMESPACES = { 'http://docbook.org/ns/docbook': 'DocBook', 'http://docs.oasis-open.org/legaldocml/ns/akn/3.0': 'Akoma Ntoso', 'http://www.akomantoso.org/2.0': 'Akoma Ntoso' };
@@ -125,7 +127,7 @@ export async function xmldoc(source, buffer, kind) {
   function table(node) {
     const rows = elements(node, /^(?:row|tr|strow|sthead|prophead|property)$/).filter(row => nearest(row, TABLES) === node).map(row => children(row)
       .filter(cell => /^(?:entry|entrytbl|td|th|stentry|proptype|propvalue|propdesc|proptypehd|propvaluehd|propdeschd)$/.test(cell.localName))
-      .map(cell => content(cell, 0).join('<br>').replace(/\n/g, '<br>').replace(/\|/g, '\\|')));
+      .map(cell => tableCell(content(cell, 0).join('<br>').replace(/\n/g, '<br>'))));
     const title = children(node).find(child => child.localName === 'title' || child.localName === 'caption');
     if (!rows.length) return title ? [clean(inline(title))] : [];
     const width = Math.max(...rows.map(row => row.length));

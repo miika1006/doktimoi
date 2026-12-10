@@ -1,7 +1,7 @@
 import { elements, xml } from './office.mjs';
 import { openZip, resolvePart } from './archive.mjs';
 import { listLabel } from './html.mjs';
-import { NO_TEXT, UNREADABLE_IMAGE, unreadableImage } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, tableCell, unreadableImage } from './extraction.mjs';
 
 const RASTER = /\.(?:png|jpe?g|gif|bmp|webp)$/i;
 // Generated tables of contents and indexes repeat headings; deleted tracked changes, comments and forms are not document text.
@@ -195,7 +195,7 @@ function renderer({ lists, outline, paragraphs }, images) {
         if (child.localName === 'table-row') {
           const row = [];
           for (const cell of children(child).filter(item => item.localName === 'table-cell' || item.localName === 'covered-table-cell')) {
-            const text = cell.localName === 'covered-table-cell' ? '' : blocks(cell).join('<br>').replace(/\n/g, '<br>').replace(/\|/g, '\\|');
+            const text = cell.localName === 'covered-table-cell' ? '' : tableCell(blocks(cell).join('<br>').replace(/\n/g, '<br>'));
             // Repeated cells are stored once; expanding them keeps later columns aligned.
             for (let i = Math.min(integer(attribute(cell, 'number-columns-repeated'), 1), 1024 - row.length); i > 0; i--) row.push(text);
           }

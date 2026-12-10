@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { convert, safePath } from '../skills/doktimoi/scripts/sources.mjs';
-import { officeCandidates, additionalOcrLines, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
+import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
@@ -201,4 +201,10 @@ test('spreadsheet records bind display strings, uncached formulas, sparse cells 
   assert.match(chunks.find(c => c.location === records.find(r => r.row === 4).location).text, /formula=SUM\(C2\); cached=null/);
   const cap = records.find(r => r.sheet === 'Caps');
   assert.deepEqual([cap.fields[0].label, cap.fields[0].coordinate, cap.fields[0].value], ['Cap', 'B1', '30']);
+});
+
+test('a table cell escapes pipes and a backslash before a pipe, and leaves other backslashes', () => {
+  assert.equal(tableCell('a|b'), 'a\\|b');
+  assert.equal(tableCell('a\\|b'), 'a\\\\\\|b');
+  assert.equal(tableCell('C:\\dir\\'), 'C:\\dir\\');
 });
