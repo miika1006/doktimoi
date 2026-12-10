@@ -10,10 +10,10 @@ The analysis covers all 15 recorded Doktimoi-arm Claude runs, three in each fold
 | Folder | Task | Retrieval | Follow-ups per run |
 | --- | --- | --- | --- |
 | `batch-doktimoi-0157-2026-11-30-windows` (git `f80c8cc`) | Kubernetes design memo (`benchmarks/task.md`) | lexical | 4, 6, 5 |
-| `heldout-0157-2026-11-30-windows` | Batch-platform memo (`benchmarks/heldout-task.md`) | lexical | 9, 13, 5 |
+| [`heldout-0157-2026-11-30-windows`](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/heldout-0157-2026-11-30-windows) | Batch-platform memo (`benchmarks/heldout-task.md`) | lexical | 9, 13, 5 |
 | `hybrid-0157-2026-11-30-windows` | Kubernetes design memo | hybrid | 9, 7, 6 |
-| `meeting-0157-2026-11-30-windows` | Finnish PDB question (`benchmarks/meeting-question.fi.md`) | lexical | 1, 1, 2 |
-| `receipts-doktimoi-0157-2026-11-30-windows` | Receipts records task | lexical | 0, 0, 0 |
+| [`meeting-0157-2026-11-30-windows`](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/meeting-0157-2026-11-30-windows) | Finnish PDB question (`benchmarks/meeting-question.fi.md`) | lexical | 1, 1, 2 |
+| [`receipts-doktimoi-0157-2026-11-30-windows`](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/receipts-doktimoi-0157-2026-11-30-windows) | Receipts records task | lexical | 0, 0, 0 |
 
 The other folders hold ordinary-file controls (`baseline`, `batched`) or competitor tools.
 

@@ -90,10 +90,10 @@ is in git at `f80c8cc`; later offline results replay its successor.
 | Recorded runs | First-round calls | Tokens, replayed (recorded) | Cited ranges fully visible | Cited lines visible, replayed (recorded) | Visible in all recorded calls |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `batch-doktimoi-0157` (git `f80c8cc`) | 10 | 7,660 (7,731) | 70/139 | 53% (53%) | 100% |
-| [heldout](../claude/heldout-0157-2026-11-30-windows/) | 11 | 8,797 (8,850) | 71/131 | 50% (50%) | 98% |
-| [meeting](../claude/meeting-0157-2026-11-30-windows/) | 3 | 3,294 (3,344) | 43/62 | 57% (57%) | 100% |
+| [heldout](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/heldout-0157-2026-11-30-windows) | 11 | 8,797 (8,850) | 71/131 | 50% (50%) | 98% |
+| [meeting](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/meeting-0157-2026-11-30-windows) | 3 | 3,294 (3,344) | 43/62 | 57% (57%) | 100% |
 | [hybrid](../claude/hybrid-0157-2026-11-30-windows/) | 11 | not replayed (7,878) | 53/118 recorded | recorded 43% | 100% |
-| [receipts-doktimoi](../claude/receipts-doktimoi-0157-2026-11-30-windows/) | 3 | 872 (959) | JSON answer | files 18/18 (18/18) | 18/18 |
+| [receipts-doktimoi](https://github.com/miika1006/doktimoi/tree/c3278430ce9dbb1acdb72afde62ea12ee3af1b7e/benchmarks/claude/receipts-doktimoi-0157-2026-11-30-windows) | 3 | 872 (959) | JSON answer | files 18/18 (18/18) | 18/18 |
 
 Tokens are the mean first-round output per run. The hybrid runs need the semantic index, which
 the metric never builds, so only their recorded outputs are scored. The calls after the first

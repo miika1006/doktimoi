@@ -1,7 +1,7 @@
 # Held-out mixed-notes corpus with a semantic index, Windows
 
 8 December 2026, same setup as
-[corpus-mixed-notes-doktimoi](../corpus-mixed-notes-doktimoi-2026-12-08-windows/README.md)
+[corpus-mixed-notes-doktimoi](https://github.com/miika1006/doktimoi/tree/071627d0196610a7ed5dd720f21a63cc0cea6521/benchmarks/claude/corpus-mixed-notes-doktimoi-2026-12-08-windows) (the lexical arm, deleted from the working tree when the 0.17.0 run replaced it; it lives at the linked commit)
 (Doktimoi 0.16.1, Claude Code 2.1.337, `claude-opus-5-5` at medium effort, Windows 11 Pro), run
 right after it. Three runs with a prepared semantic index (`--retrieval auto --prepared DIR`):
 the prompt says a semantic index with user-approved embeddings exists but names no mode.
@@ -12,7 +12,7 @@ Excluded from the offline replay. The question was whether the semantic fallback
 
 | Arm | Total tokens | Cost | Agent time | Model rounds | Positives supported + correct on review | Negatives |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Doktimoi 0.16.1, lexical](../corpus-mixed-notes-doktimoi-2026-12-08-windows/README.md) | 312,437 | $0.57 | 53.8 s | 5.0 | 57/60 | 12/12 stated absent |
+| [Doktimoi 0.16.1, lexical](https://github.com/miika1006/doktimoi/tree/071627d0196610a7ed5dd720f21a63cc0cea6521/benchmarks/claude/corpus-mixed-notes-doktimoi-2026-12-08-windows) | 312,437 | $0.57 | 53.8 s | 5.0 | 57/60 | 12/12 stated absent |
 | Same, semantic index offered | 365,894 | $0.58 | 55.3 s | 5.7 | 56/60 | 11/12 stated absent, 1 correct |
 
 Per run: 232,470, 482,698 and 382,513 tokens. `autoCommands` is 0 in every run. Ten search

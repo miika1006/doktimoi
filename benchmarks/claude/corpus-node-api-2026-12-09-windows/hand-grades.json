@@ -1,0 +1,270 @@
+{
+  "grader": "Claude (Sonnet), blind to arm",
+  "method": "Items the checker could not decide (review, uncited, value_missing, negatives answered) were printed without the arm name in a seeded shuffle, graded against the reference answer, expected sources and cited text, and mapped back to arms afterwards.",
+  "items": [
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Round-robin default except Windows, where OS decides; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "partial",
+      "reason": "Says round-robin everywhere except Windows but never says what Windows uses (OS-scheduled)."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Round-robin default except Windows, where OS decides; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Round-robin default except Windows, where OS decides; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Round-robin default except Windows, where OS decides; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Round-robin default except Windows, where OS decides; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-10",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Yes by default (strict true), unknown options throw; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-11",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "'ax' appends and fails if path exists; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "dns.resolveCaa(); matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "--max-old-space-size overrides resourceLimits.maxOldGenerationSizeMb; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "na-18",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Race condition between check and use; open directly and handle error; matches reference."
+    }
+  ],
+  "totals": {
+    "baseline": {
+      "correct": 18,
+      "partial": 0,
+      "wrong": 0
+    },
+    "doktimoi": {
+      "correct": 17,
+      "partial": 1,
+      "wrong": 0
+    }
+  }
+}

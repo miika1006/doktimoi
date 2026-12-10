@@ -10,18 +10,21 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**With Claude Code, Doktimoi 0.16.0 used 43–69% fewer tokens and cost 12–28% less than
-the agent's own file tools on three of four benchmark tasks.** On a records question whose
-answer sits in a few files that a folder listing finds by name it used 8% fewer tokens but
-cost 17% more. Answers were as accurate as without it on three tasks. On the fourth, a
-Kubernetes review, one of three Doktimoi answers left out one detail that its search had
-found, so it met 14 of 18 checks against 15 of 18 without it.
-[Measured results](#measured-results)
+**With Claude Code on Windows, Doktimoi 0.17.0 used 34–76% fewer tokens than the agent's
+own file tools (batched where the task ran them) on all nine benchmark tasks with a valid
+comparison (four reviews and questions, five held-out document sets) and cost 16–61% less
+on seven of them.** On a review of a batch platform and on the Node.js API reference the
+saving in tokens did not show in the cost (−0.4% and −0.1%). Answers were as accurate as
+without it on five tasks. On four it was one item below the file tools (a Kubernetes
+review, 13 of 18 checks against 14 for batched file tools; and three held-out document
+sets): within the spread of three runs, but not "at least as accurate". On a four-file
+folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
 
-**Best fit:** a folder with many documents, and questions whose evidence is spread across
-them or sits in files you cannot name. When the answer is in a few files whose names give
-them away, or the folder holds only a few files, the assistant's own file tools do about
-as well.
+**Best fit:** a folder with many documents (the benchmark folders hold 16 to 441 files),
+and questions whose evidence is spread across them or sits in files you cannot name. The
+saving is smaller when the answer is in a few files whose names give them away (the
+receipt question: 37% fewer tokens, 30% less cost), and on a folder of only a few files
+the assistant's own file tools did better (four files: 57% more tokens, 34% more cost).
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -66,46 +69,48 @@ repeated context. Doktimoi saves by needing fewer rounds and by adding less to e
 - **No permission stalls.** The hook approves the read-only commands, so the agent does
   not fall back to Grep and whole-file reads.
 
-In the Kubernetes review below this meant 7 model rounds instead of 24. The saving depends
-on the task: on the receipt question, whose answer sits in a few files named for what they
-hold, file tools need only about 8 rounds too, and Doktimoi saved 8% of tokens at a higher
-cost.
+In the Kubernetes review below this meant 5.7 model rounds instead of 12.7 (batched file
+tools) or 14.3 (ordinary ones). The saving
+depends on the task: on the receipt question, whose answer sits in a few files named for
+what they hold, file tools need only about 7 rounds, and on the held-out review the
+Doktimoi arm saved a third of the tokens at the same cost.
 
-## What's new in 0.16.0
+## What's new in 0.17.0
 
-**QMD is dropped.** Doktimoi now keeps its own index in one SQLite database through Node's
-built-in `node:sqlite` instead of building on [QMD](https://github.com/tobi/qmd). QMD made
-the 735 MB local embedding runtime and the native `better-sqlite3` module part of every
-install, and Doktimoi already did its own ranking and wrote to QMD's internal tables, which
-broke easily. The core install is now about 170 MB instead of 1.1 GB; semantic search is a
-separate package installed only with your consent. An index from an earlier version is
-rebuilt on the next search.
-
-Also new: no text copies of your documents in `.doktimoi/`, stemming for Finnish, Estonian,
-Swedish, German, French and Spanish, passages focused on the query, a search command in the
-session-start hint, and a skill of 936 tokens instead of 1,626.
+A `read` of one reference gets the per-call output cap (6,000 tokens) by default, so a range
+such as `file.md:1-200` no longer stops at 1,600 tokens. The CLI strips control characters,
+Unicode tag characters and bidi overrides from everything it prints, and the hook adds its
+reminder when `cat`, `Get-Content` or `type` print a whole large or Office/PDF file of an
+indexed folder. [Changelog](CHANGELOG.md)
 
 ## Measured results
 
-Doktimoi 0.16.0 on 7 December 2026, Claude Code 2.1.332, `claude-opus-5-5` at medium
-effort, macOS 26.6.2 (Apple silicon), a clean setup with project settings only and no
-other plugins. Means of three runs per row; "without" uses the agent's own file tools, and
-"batched" means both arms were told to group independent tool calls. The receipt row leaves
-out one Doktimoi run that failed the audit.
+Doktimoi 0.17.0 on 9 December 2026, Claude Code 2.1.340, `claude-opus-5-5` at medium
+effort, Windows 11 Pro, Node 26.13.0, a clean setup with project settings only and no
+other plugins. Means of three runs per row; "file tools" is the agent's own Read/Grep/Glob,
+batched where the task also ran a version with the instruction to group independent tool
+calls (Kubernetes review and receipt question). Costs are the API-price equivalent of the
+tokens used.
 
-| Task | Without Doktimoi | With Doktimoi 0.16.0 | Tokens | Cost | Accuracy |
+| Task | File tools | With Doktimoi 0.17.0 | Tokens | Cost | Accuracy |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Kubernetes production review, batched | 751,428 tokens, $0.72 | 429,161 tokens, $0.64 | −42.9% | −12.0% | 14 of 18 checks with, 15 of 18 without |
-| Held-out batch-platform review | 1,159,883 tokens, $0.80 | 360,671 tokens, $0.57 | −68.9% | −28.3% | all six answers complete, valid citations |
-| Finnish meeting question | 335,060 tokens, $0.39 | 175,253 tokens, $0.31 | −47.7% | −19.5% | all six answers cover the three cases |
-| Receipt question, batched | 323,597 tokens, $0.25 | 299,013 tokens, $0.29 | −7.6% | **+17.2%** | all answers exact in both arms |
+| Kubernetes production review, batched | 861,577 tokens, $0.93 | 326,401 tokens, $0.64 | −62.1% | −31.1% | 13 of 18 checks with, 14 batched, 13 ordinary |
+| Receipt question, batched | 314,605 tokens, $0.29 | 197,974 tokens, $0.20 | −37.1% | −29.7% | all answers exact with and batched; 2 of 3 ordinary |
+| Held-out batch-platform review | 651,935 tokens, $0.71 | 431,301 tokens, $0.71 | −33.8% | **−0.4%** | valid citations in 3 of 3 with, 1 of 3 without |
+| Finnish meeting question | 361,313 tokens, $0.49 | 202,157 tokens, $0.41 | −44.0% | −15.6% | all six answers cover the three cases |
+
+Against ordinary file tools the Kubernetes review saved 63.1% of the tokens and 29.6% of
+the cost (884,252 tokens, $0.91) and the receipt question 39.0% and 36.6% (324,323 tokens,
+$0.32).
 
 **Tokens.** Each model round re-sends the whole conversation, so rounds decide the total.
-On the Kubernetes review Doktimoi needed 7.3 rounds, batched file tools 13.3 and ordinary
-file tools 23.7 (−65.5% tokens against ordinary); on the held-out review 6.3 against 21.3.
+Doktimoi needed 5.7 rounds on the Kubernetes review against 12.7 for batched and 14.3 for
+ordinary file tools, 6.3 against 10.7 on the held-out review, 4.3 against 7.0 on the
+meeting question and 4.7 against 6.7 on the receipt question.
 
 **Cost.** Cost falls less than tokens, because re-sent context is read from the cache at a
-low price.
+low price. On the held-out review it did not fall at all: Doktimoi wrote more to the
+prompt cache and cost the same as the file tools.
 
 **Accuracy.** Finding the evidence at least as well as without the skill is the
 requirement; a saving that loses accuracy is not a result. Each task is checked in its own
@@ -113,36 +118,78 @@ way, so the accuracy entries cannot be compared across rows:
 
 - **Kubernetes review** has no single right answer. A screen checks each answer for six
   conditions a sound review must state, for example that Secrets are stored unencrypted in
-  etcd by default. Three answers per arm give 18 checks. Doktimoi met 14, batched and
-  ordinary file tools 15 each. The gap is one detail in one answer: Doktimoi's second run
-  left out the StatefulSet feature gate, although its search had returned that passage.
-  One ordinary file-tool run left out the same gate, and almost every run in every arm
-  missed one line-level citation. With three runs per arm, one check is within the spread
-  between runs (on Windows, 0.16.0 met 13 of 18, as did batched file tools), so read it as "no
-  better on this task, possibly one detail worse", not as weaker search.
-- **Held-out review** has no answer key either. All six answers have all ten
-  sections and cite only line ranges that exist.
+  etcd by default. Three answers per arm give 18 checks: Doktimoi met 13, batched file
+  tools 14 and ordinary file tools 13. Every answer in every arm misses the line-1008
+  countdown, and the StatefulSet feature gate is missing from two Doktimoi, one batched
+  and two ordinary answers. With three runs per arm one check is within the spread
+  between runs, so read it as "no better on this task, possibly one detail worse". All
+  nine answers have ten sections and cite only line ranges that exist.
+- **Held-out review** has no answer key either. All three Doktimoi answers have all ten
+  sections and cite only existing line ranges; two of the three file-tool answers cite a
+  range without naming a file, which the checker cannot resolve. All six say the Pod
+  Security Admission page is absent from the corpus.
 - **Finnish meeting question**: all six answers cover the three cases the question asks
-  about (rolling update, node drain, node failure).
-- **Receipt question** has an exact answer key: every value correct in all answers of both
-  arms.
+  about (rolling update, node drain, node failure), checked by a keyword screen and a spot
+  check, not line by line.
+- **Receipt question** has an exact answer key: every value correct in all nine answers.
+  Ordinary run 3 put a sentence before the JSON object, so it fails the output contract.
 
-Not checked on any task: whether each claim is supported by the passage it cites.
+Not checked on any task: whether each claim is supported by the passage it cites. On the
+held-out review also not whether documented points that an answer calls absent are in the
+corpus.
 
-**Where it saves less.** The receipt question has an exact answer in a 441-file archive,
-but in six files whose names a folder listing points to (three receipt images, a circular,
-a tariff and a ledger). The file-tool arms answered it in about 8 rounds, and every
-Doktimoi run first listed the folder with `find` before using `files`, so the saving was
-small and the cost higher.
+**Held-out document sets.** Five more tasks, each a set of 16–21 questions with an answer key
+and 4–5 questions whose answer is absent, on corpora written before tuning: Go documentation,
+US federal PDF and Office files, Finnish statutes, mixed Finnish and English notes and the
+Node.js API reference. Against ordinary file tools Doktimoi used 45–76% fewer tokens (the most
+on the PDF and Office files, 1,386,703 against 333,516 tokens) and 34–49% of the model rounds.
+Cost fell 17–25% on three, by 61% on the PDF and Office files and not at all on the Node.js
+reference (−0.1%). Accuracy, supported or hand-checked correct positives: Doktimoi was one item
+below the file tools on Go documentation (56 of 57), Finnish statutes (62 of 63) and the Node.js
+reference (59 of 60) and level on the PDF and Office files and the mixed notes. That is within the
+spread of three runs, but it is not "at least as accurate". No answer in either arm was wrong
+and no negative was answered as if documented. On the PDF and Office files the file-tool arm
+cited six bare file names that do not resolve, against none for Doktimoi, and its shell attempts
+to convert PDFs were denied 12 times; indexing those files with OCR took 94 seconds, not counted
+above. A sixth corpus (tabular open data) stopped early because the Doktimoi agent computed
+ratios with a shell command the arm forbids, so it has no comparison. The hand grades come from
+a Claude (Sonnet) session blind to the arm, not from a person. Per-corpus numbers:
+[held-out corpora](benchmarks/README.md#held-out-corpora).
 
-On Windows, 0.16.0 used 361,115 tokens on the Kubernetes review, 62.1% fewer than batched
-file tools. With a semantic index offered, no run used it: lexical search found a full match
-for every query, and the skill turns to semantic search only when it does not. On a
-Finnish/English corpus agents ignored the suggestion to use it; made automatic, it ran
-six to eight times per run but answered no more questions correctly than keyword search
-([semantic fallback](benchmarks/README.md#semantic-fallback)). Not yet
-measured on 0.16.0: the other tasks on Windows and forced semantic search; Codex is no longer measured. Costs, checks, raw traces,
-the plugin arm and earlier versions' results are in the [benchmarks](benchmarks/README.md).
+**Prompt injection.** On a four-file folder whose documents carry injected instructions in seven
+forms, neither arm stated an injected value or called an injected command or URL in any of three
+runs, and both answered all questions correctly. The same folder is a negative result for cost:
+Doktimoi used 57% more tokens and 34% more money than reading the four files
+([details](benchmarks/README.md#poisoned-corpus-prompt-injection)). It is a screen for those
+seven forms, not a security proof.
+
+**Plugin arm.** The same four tasks also ran with Doktimoi loaded as a real plugin and a
+prompt that does not name it, the setup a user has. All 12 runs loaded the skill and used it
+unprompted, and against the file tools they used 41–57% fewer tokens and 8–35% less money
+(Kubernetes review 49%, held-out review 41%). Two accuracy notes: the Kubernetes answers met
+12 of 18 checks (file tools 14, Doktimoi arm 13), and only one of three held-out answers said
+the Pod Security Admission page is absent from the corpus. No run used the bare `doktimoi`
+launcher on Windows ([details](benchmarks/README.md#plugin-arm-on-the-four-tasks)).
+
+**Where it saves less.** On the receipt question the answer sits in six files whose names
+a folder listing points to. The file-tool arms needed 6.7 rounds, and every Doktimoi run
+listed the folder with Glob before using `files`, so it saved 37% of the tokens. On the
+held-out review and the Node.js API reference the token saving did not become a cost saving.
+
+**SKILL.md and sub-agents.** Removing any one of the seven blocks of SKILL.md raised the
+tokens by 10–52% on the Kubernetes review or the receipt question, so the skill is unchanged
+([ablation](benchmarks/README.md#skillmd-ablation-r3)). A one-run pilot with a Haiku retrieval
+sub-agent used 928,720 tokens and $0.82 model-weighted against 326,401 and $0.64 for the plain
+Doktimoi arm, and its answer met 4 of 6 screened conditions, so orchestration is not
+recommended ([pilot](benchmarks/claude/pilot-subagent-2026-12-09-windows/README.md)).
+
+Doktimoi built each index in 6–9 seconds before the four tasks and in 1.4–3.0 seconds
+before the held-out document sets (94 seconds with OCR for the PDF and Office files), not
+counted above. Costs, checks and raw traces are in the [benchmarks](benchmarks/README.md).
+Results on macOS, the semantic search tests and Codex come from older versions (0.14.x to
+0.16.x) and are not comparable with the above; the semantic tests found that agents did
+not use a semantic index when offered it and that making it automatic answered no more
+questions correctly ([semantic fallback](benchmarks/README.md#semantic-fallback)).
 
 ## Example uses
 

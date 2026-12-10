@@ -1,0 +1,123 @@
+{
+  "grader": "Claude (Sonnet), blind to arm",
+  "method": "Items the checker could not decide (review, uncited, value_missing, negatives answered) were printed without the arm name in a seeded shuffle, graded against the reference answer, expected sources and cited text, and mapped back to arms afterwards.",
+  "items": [
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "1-baseline.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "mn-06",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Names fluency-current and fluency-history-previous-day endpoints, 29.12.2017, free-flow-speeds LAM continues."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "2-baseline.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "mn-04",
+      "checkerStatus": "uncited",
+      "verdict": "correct",
+      "reason": "Six months then removed; cited English page states it."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "mn-08",
+      "checkerStatus": "value_missing",
+      "verdict": "correct",
+      "reason": "Daily about 05:00; all future trains and past seven days; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "3-baseline.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "mn-19",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No PII such as name or email; use nickname or app identifier; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "mn-24",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Status service, Deprecation and Sunset headers, API changes page; matches reference."
+    }
+  ],
+  "totals": {
+    "doktimoi": {
+      "correct": 7,
+      "partial": 0,
+      "wrong": 0
+    },
+    "baseline": {
+      "correct": 8,
+      "partial": 0,
+      "wrong": 0
+    }
+  }
+}

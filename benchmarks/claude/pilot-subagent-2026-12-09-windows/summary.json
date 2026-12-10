@@ -1,0 +1,137 @@
+{
+  "startedAt": "2026-12-09T17:02:26.789Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.340 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "batch-subagent",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": "haiku",
+  "offlineReplay": "exclude",
+  "runnerSha256": "4c8e7fa261d7ee4ba20445c18993bdbe6f26ba8ee765fcb86a05186b790686e1",
+  "taskPath": "c:\\TEMP\\dk-after\\benchmarks\\task.md",
+  "taskSha256": "37a8854ebd6a88a06e28a2a5b6d5b86516a035f4bd415c20651b2363bfce2315",
+  "skillSha256": "77407f53c7a743e84fbdcce45f0908af0836932fac6604bedee446f4ed9f0807",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "subagent",
+      "elapsedMs": 151290,
+      "buildMs": 6749,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "40f2f1af-9bb3-488c-96ea-ed55610fc4b2",
+      "usage": {
+        "input_tokens": 874067,
+        "cached_input_tokens": 606747,
+        "cache_write_input_tokens": 264855,
+        "output_tokens": 54653,
+        "cost_usd": 0.81558856,
+        "models": {
+          "claude-haiku-5-5": {
+            "input_tokens": 692462,
+            "cached_input_tokens": 498521,
+            "cache_write_input_tokens": 191482,
+            "output_tokens": 46938,
+            "cost_usd": 0.05263535999999999
+          },
+          "claude-opus-5-5": {
+            "input_tokens": 181605,
+            "cached_input_tokens": 108226,
+            "cache_write_input_tokens": 73373,
+            "output_tokens": 7715,
+            "cost_usd": 0.7629532
+          }
+        }
+      },
+      "totalTokens": 928720,
+      "uncachedInputTokens": 267320,
+      "modelUsage": {
+        "claude-haiku-5-5": {
+          "input_tokens": 692462,
+          "cached_input_tokens": 498521,
+          "cache_write_input_tokens": 191482,
+          "output_tokens": 46938,
+          "cost_usd": 0.05263535999999999
+        },
+        "claude-opus-5-5": {
+          "input_tokens": 181605,
+          "cached_input_tokens": 108226,
+          "cache_write_input_tokens": 73373,
+          "output_tokens": 7715,
+          "cost_usd": 0.7629532
+        }
+      },
+      "commands": 33,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 88497,
+      "modelRounds": 25,
+      "excerpts": {
+        "returned": 0,
+        "verified": 0,
+        "unverified": 0,
+        "unformatted": 5
+      },
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Hhx6GNCQM3RJ2UHjYNmZN6",
+            "command": "cat \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-subagent-gdzq33/docs/concepts/services-networking/network-policies.md\""
+          },
+          {
+            "id": "toolu_018zdUWq2XvMFD3urjQUGHr9",
+            "command": "cat \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-subagent-gdzq33/docs/concepts/configuration/secret.md\""
+          },
+          {
+            "id": "toolu_01YUtMEzdiaGApvW6uMSCBeU",
+            "command": "cat \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-subagent-gdzq33/docs/concepts/configuration/secret.md\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 28,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 5,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 2,
+        "emptySearches": 1,
+        "repeatedCommands": 4,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 5,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "7854bd0ef6fa669b75c9c1211c381ab3ce47840db1ee39ac5f6932ec92e688f7"
+}
