@@ -91,3 +91,10 @@ The purpose was to learn whether any alternative does the job with fewer tokens.
 had run at least once, none did, and the gap was large enough (a third more tokens at best,
 nearly six times at worst) that further rounds were judged a waste of tokens. The two accuracy
 findings above are followed up in Doktimoi itself, not by more comparison runs.
+
+Follow-up: the fl-20 miss came from ranking (the table in force is raw HTML, whose tags made its
+passage look longer than the older pipe table) and is fixed in 0.17.2; three reruns of the
+Doktimoi arm all give 36,71
+([fi-law rerun](../corpus-fi-law-doktimoi-2026-12-10-windows/README.md)). On po-24 Doktimoi's
+answer says the policy offers no payment, the same content as the answers marked absent, so
+nothing was changed for it.

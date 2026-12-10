@@ -3,8 +3,17 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
-## Unreleased
+## 0.17.2
 
+- Fixed: a table written as raw HTML inside a Markdown file ranked below the same table written
+  with pipes, because its `<tr>` and `<td>` tags counted toward the passage length. In a Finnish
+  statute that holds five versions of a tax table, the search returned a superseded version
+  first and one benchmark answer gave the old value. Table tags on raw HTML lines are now left
+  out of the search text; the passage itself is returned unchanged. Indexes rebuild once.
+- Benchmarks: a comparison with ripgrep-all, rgx, Recoll, QMD, bm25-search and bm25s was started
+  and stopped after one run per tool, when every tool had used 1.3 to 5.7 times Doktimoi's tokens
+  ([what was measured](benchmarks/claude/prereg-2026-12-10-windows/README.md)). The runner gained
+  a Recoll adapter, and its audit accepts reads of tool output that Claude Code saved for the run.
 - Fixed: a table cell with a backslash directly before a pipe (Word, OpenDocument and XML
   document tables) lost the backslash; other backslashes print as before.
 - Hardening from code scanning: the XML comment pattern before a DOCTYPE and the embedding

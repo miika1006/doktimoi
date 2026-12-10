@@ -103,7 +103,7 @@ const NORMALIZED_SCHEMA = `
   CREATE TABLE IF NOT EXISTS chunk_norm (id INTEGER PRIMARY KEY, lang TEXT NOT NULL, hash TEXT NOT NULL);
   CREATE INDEX IF NOT EXISTS chunk_norm_by_lang ON chunk_norm(lang);`;
 // Bump with any change to the keys stem.mjs writes, so every chunk's keys are written again.
-const NORM_VERSION = 2;
+const NORM_VERSION = 3;
 // The share of chunks a language needs before searches reduce query words to its keys.
 const NORM_MIN_SHARE = 0.05;
 
@@ -337,7 +337,7 @@ class Index {
           id = Number(this.sql('INSERT INTO chunks (name, hash, body, active) VALUES (?, ?, ?, 1)').run(name, digest, pack(content)).lastInsertRowid);
         }
         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
-          .run(id, normalizeCjkForFTS(`docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(content));
+          .run(id, normalizeCjkForFTS(`docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
         this.#normalize(id, content, digest, lang);
       }
       for (const name of obsolete) {
@@ -434,7 +434,7 @@ class Index {
     if (content !== undefined && stored?.lang === key && stored.hash === tag) return;
     if (stored?.lang) this.sql('DELETE FROM chunks_norm WHERE rowid = ?').run(id);
     if (content === undefined) { if (stored) this.sql('DELETE FROM chunk_norm WHERE id = ?').run(id); return; }
-    if (key) this.sql('INSERT INTO chunks_norm (rowid, body) VALUES (?, ?)').run(id, normalizeText(content, key));
+    if (key) this.sql('INSERT INTO chunks_norm (rowid, body) VALUES (?, ?)').run(id, normalizeText(withoutTableTags(content), key));
     this.sql('INSERT OR REPLACE INTO chunk_norm (id, lang, hash) VALUES (?, ?, ?)').run(id, key, tag);
   }
 
@@ -600,6 +600,8 @@ class Index {
 
 const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const CJK_RUN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu;
+const TABLE_TAG = /<\/?(?:table|thead|tbody|tfoot|tr|td|th|b|i)\b[^>]*>/gi;
+const TABLE_TAG_LINE = /^[ \t]*<\/?(?:table|thead|tbody|tfoot|tr|td|th)\b.*$/gim;
 // A run of characters FTS5's unicode61 tokenizer splits on; ' and _ stay so that both sides split them alike.
 const SEPARATOR_RUN = /[^\p{L}\p{N}'_]+/u;
 
@@ -608,6 +610,16 @@ const SEPARATOR_RUN = /[^\p{L}\p{N}'_]+/u;
  * match as a phrase of single characters while other text keeps the default tokenizer.
  * @example normalizeCjkForFTS('a日本b') // 'a 日 本 b'
  */
+/**
+ * Removes the table tags of raw HTML lines from the text that is indexed for search, so an HTML
+ * table in Markdown ranks like the same table written with pipes instead of being penalised for
+ * the length its tags add. The stored chunk keeps the tags.
+ * Example: "<td>36,71 senttiä</td>" becomes " 36,71 senttiä ".
+ */
+export function withoutTableTags(text) {
+  return text.replace(TABLE_TAG_LINE, line => line.replace(TABLE_TAG, ' '));
+}
+
 export function normalizeCjkForFTS(text) {
   return text.replace(CJK_RUN, run => ` ${Array.from(run).join(' ')} `);
 }

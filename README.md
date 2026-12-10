@@ -10,15 +10,15 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**With Claude Code on Windows, Doktimoi 0.17.0 (0.17.1 for one task) used 29–76% fewer tokens
+**With Claude Code on Windows, Doktimoi 0.17.0 (0.17.1 for one task, 0.17.2 for one arm) used 29–76% fewer tokens
 than the agent's own file tools (batched where the task ran them) on all ten benchmark tasks
 with a valid comparison (four reviews and questions, six held-out document sets) and cost
 16–61% less on seven of them.** On a review of a batch platform and on the Node.js API
 reference the saving in tokens did not show in the cost (−0.4% and −0.1%), and on a set of
 tabular files (open-records, 0.17.1) it cost 12.8% more. Answers were as accurate as without
-it on five tasks and more accurate on one (open-records: 48 of 48 against 39 of 48, because the
-file tools could not open an Excel workbook). On four it was one item below the file tools (a
-Kubernetes review, 13 of 18 checks against 14 for batched file tools; and three held-out
+it on six tasks and more accurate on one (open-records: 48 of 48 against 39 of 48, because the
+file tools could not open an Excel workbook). On three it was one item below the file tools (a
+Kubernetes review, 13 of 18 checks against 14 for batched file tools; and two held-out
 document sets): within the spread of three runs, but not "at least as accurate". On a
 four-file folder it used 57% more tokens, not fewer. [Measured results](#measured-results)
 
@@ -76,6 +76,12 @@ tools) or 14.3 (ordinary ones). The saving
 depends on the task: on the receipt question, whose answer sits in a few files named for
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
+
+## What's new in 0.17.2
+
+A table written as raw HTML inside a Markdown file now ranks like the same table written with
+pipes; before, an older pipe-table version of a statute's tax table outranked the one in force.
+Existing indexes rebuild on their next refresh. [Changelog](CHANGELOG.md)
 
 ## What's new in 0.17.1
 
@@ -151,21 +157,22 @@ corpus.
 and 4–5 questions whose answer is absent, on corpora written before tuning: Go documentation,
 US federal PDF and Office files, Finnish statutes, mixed Finnish and English notes, the
 Node.js API reference and tabular open data (World Bank and S&P 500 tables and an Excel
-workbook; run on 0.17.1, the others on 0.17.0). Against ordinary file tools Doktimoi used 29–76%
+workbook; run on 0.17.1, the others on 0.17.0 except the Doktimoi arm of the Finnish statutes,
+rerun on 0.17.2 on 10 December against the control of 9 December, so not a same-day pair). Against ordinary file tools Doktimoi used 29–76%
 fewer tokens (the most on the PDF and Office files, 1,386,703 against 333,516 tokens) and 31–66%
-fewer model rounds. Cost fell 17–25% on three, by 61% on the PDF and Office files, not at all on
+fewer model rounds. Cost fell 16–19% on three, by 61% on the PDF and Office files, not at all on
 the Node.js reference (−0.1%) and **rose 12.8% on the tabular data** ($0.575 against $0.510),
 where Doktimoi wrote more to the prompt cache. Accuracy, supported or hand-checked correct
-positives: Doktimoi was one item below the file tools on Go documentation (56 of 57), Finnish
-statutes (62 of 63) and the Node.js reference (59 of 60), level on the PDF and Office files and
-the mixed notes, and nine items above on the tabular data (48 of 48 against 39 of 48): the file
+positives: Doktimoi was one item below the file tools on Go documentation (56 of 57) and the
+Node.js reference (59 of 60), level on the PDF and Office files, the Finnish statutes (63 of 63)
+and the mixed notes, and nine items above on the tabular data (48 of 48 against 39 of 48): the file
 tools could not open the Excel workbook and left its three questions unanswered in every run. The
-one-item gaps are within the spread of three runs, but it is not "at least as accurate" on three
+one-item gaps are within the spread of three runs, but it is not "at least as accurate" on two
 of six corpora. No Doktimoi answer was wrong and no negative was answered as if documented. On
 the PDF and Office files the file-tool arm cited six bare file names that do not resolve, against
 none for Doktimoi, and its shell attempts to convert PDFs were denied 12 times; indexing those
 files with OCR took 94 seconds, not counted above. The hand grades come from a Claude (Sonnet)
-session, not from a person (blind to the arm on five corpora, not on the tabular data).
+session, not from a person (blind to the arm on four corpora, not on the tabular data or the rerun Finnish statutes arm).
 Per-corpus numbers: [held-out corpora](benchmarks/README.md#held-out-corpora).
 
 **Prompt injection.** On a four-file folder whose documents carry injected instructions in seven

@@ -208,3 +208,10 @@ test('a table cell escapes pipes and a backslash before a pipe, and leaves other
   assert.equal(tableCell('a\\|b'), 'a\\\\\\|b');
   assert.equal(tableCell('C:\\dir\\'), 'C:\\dir\\');
 });
+
+test('table tags of raw HTML lines are left out of the search text, other tags and prose stay', async () => {
+  const { withoutTableTags } = await import('../skills/doktimoi/scripts/store.mjs');
+  assert.equal(withoutTableTags('<tr>\n<td><b>Olut</b></td>\n<td colspan="2">36,71 senttiä</td>\n</tr>'), ' \n  Olut  \n 36,71 senttiä \n ');
+  const prose = 'Use the `<td>` element.\n<div>kept</div>\nA <b>bold</b> word.';
+  assert.equal(withoutTableTags(prose), prose);
+});

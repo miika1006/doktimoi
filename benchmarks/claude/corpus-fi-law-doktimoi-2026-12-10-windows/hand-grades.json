@@ -1,0 +1,160 @@
+{
+  "grader": "Claude (Sonnet). There is only one arm in this folder, so 'blind to arm' does not apply; the grader was given the items in a seeded shuffle without run numbers, so it did not know which run an answer came from.",
+  "method": "Items the checker could not decide (the seven review items fl-07, fl-09, fl-12, fl-13, fl-15, fl-17 and fl-22 in each of the three runs) were printed in a seeded shuffle without run numbers and graded against the reference answer, expected sources and the cited corpus lines.",
+  "items": [
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; extra points supported by the cited law text."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Written notice; effective from rental period start after one month; no retroactive collection."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-12",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Generally no (nuhteettomuus); ordinary restraining order max one year; the extra durations and the exception are consistent with the cited text."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Earliest a month before, latest a week after move date; the family member remark is in the cited section."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: no penalty payment for state/municipal authorities; the exempt bodies are listed as in the law."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
+    },
+    {
+      "answer": "1-doktimoi.answer.md",
+      "id": "fl-22",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; extra points supported by the cited law text."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Written notice; effective from rental period start after one month; no retroactive collection; notice content matches the law."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-12",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Generally no (nuhteettomuus); ordinary restraining order max one year; the extra durations and the exception are supported."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Earliest a month before, latest a week after move date; the temporary residence point is in the cited section."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: no penalty payment for state/municipal authorities; the exempt bodies are listed as in the law."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
+    },
+    {
+      "answer": "2-doktimoi.answer.md",
+      "id": "fl-22",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-07",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; extra points supported by the cited law text."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-09",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Written notice; effective from rental period start after one month; no retroactive collection; deposit and exception remarks accurate."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-12",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Generally no (nuhteettomuus, citizenship waits until the ban ends); ordinary restraining order max one year; the extra durations match the restraining order act."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-13",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Earliest a month before, latest a week after move date; the family member and temporary residence points are supported."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-15",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: no penalty payment for state/municipal authorities; the exempt bodies are listed as in the law."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-17",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
+    },
+    {
+      "answer": "3-doktimoi.answer.md",
+      "id": "fl-22",
+      "checkerStatus": "review",
+      "verdict": "correct",
+      "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
+    }
+  ],
+  "totals": {
+    "doktimoi": {
+      "correct": 21,
+      "partial": 0,
+      "wrong": 0
+    }
+  }
+}

@@ -59,62 +59,6 @@
       "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
     },
     {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-07",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; matches reference."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-09",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Written notice; effective from rental period start after one month; no retroactive collection."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-12",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Generally no (nuhteettomuus); ordinary restraining order max one year; matches reference."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-13",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Earliest a month before, latest a week after move date; matches reference."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-15",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "No: no penalty payment for state/municipal authorities; matches reference."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-17",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-20",
-      "checkerStatus": "value_missing",
-      "verdict": "correct",
-      "reason": "Gives 36,71 c/cl from the in-force 2026 table; reference 38,05 is the superseded 2021 table."
-    },
-    {
-      "answer": "1-doktimoi.answer.md",
-      "id": "fl-22",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
-    },
-    {
       "answer": "2-baseline.answer.md",
       "id": "fl-07",
       "checkerStatus": "review",
@@ -171,62 +115,6 @@
       "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
     },
     {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-07",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; matches reference."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-09",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Written notice; effective from rental period start after one month; no retroactive collection."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-12",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Generally no (nuhteettomuus); ordinary restraining order max one year; matches reference."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-13",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Earliest a month before, latest a week after move date; matches reference."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-15",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "No: no penalty payment for state/municipal authorities; matches reference."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-17",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-20",
-      "checkerStatus": "value_missing",
-      "verdict": "correct",
-      "reason": "Gives 36,71 c/cl from the in-force 2026 table; reference 38,05 is the superseded 2021 table."
-    },
-    {
-      "answer": "2-doktimoi.answer.md",
-      "id": "fl-22",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
-    },
-    {
       "answer": "3-baseline.answer.md",
       "id": "fl-07",
       "checkerStatus": "review",
@@ -274,70 +162,9 @@
       "checkerStatus": "review",
       "verdict": "correct",
       "reason": "No: urgent care given, but not treatment against earlier firm, valid refusal; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-07",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Over 6 hours: at least one hour, shorter by agreement min 30 min; shift work 30 min; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-09",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Written notice; effective from rental period start after one month; no retroactive collection."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-12",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Generally no (nuhteettomuus); ordinary restraining order max one year; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-13",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Earliest a month before, latest a week after move date; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-15",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "No: no penalty payment for state/municipal authorities; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-17",
-      "checkerStatus": "review",
-      "verdict": "correct",
-      "reason": "Seventh day after sending, unless shown otherwise; authority on arrival day; matches reference."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-20",
-      "checkerStatus": "value_missing",
-      "verdict": "correct",
-      "reason": "Gives 36,71 c/cl from the in-force 2026 table; reference 38,05 is the superseded 2021 table."
-    },
-    {
-      "answer": "3-doktimoi.answer.md",
-      "id": "fl-22",
-      "checkerStatus": "review",
-      "verdict": "partial",
-      "reason": "Opens 'Generally yes' but then states earlier valid refusal bars treatment; misleading lead for this scenario."
     }
   ],
   "totals": {
-    "doktimoi": {
-      "correct": 23,
-      "partial": 1,
-      "wrong": 0
-    },
     "baseline": {
       "correct": 23,
       "partial": 0,

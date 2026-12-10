@@ -146,36 +146,37 @@ day. These traces show the private configuration and are not published.
 
 Six corpora written before tuning, each with an answer key of 16–21 questions that have an
 answer and 4–5 whose answer is absent ([corpora](corpora/)). Doktimoi against ordinary file
-tools, three alternating pairs per corpus, neither arm with a batching instruction; five corpora
-on 0.17.0 on 9 December and open-records on 0.17.1 on 10 December. Each corpus has its own run
-folder with per-run numbers and audit.
+tools, three alternating pairs per corpus, neither arm with a batching instruction; four corpora
+on 0.17.0 on 9 December and open-records on 0.17.1 on 10 December. The fi-law Doktimoi arm was
+rerun on 0.17.2 on 10 December; its control is from 9 December, so that comparison is not a
+same-day pair. Each corpus has its own run folder with per-run numbers and audit.
 
-| Corpus | Without Doktimoi | With Doktimoi (0.17.0; open-records 0.17.1) | Tokens | Cost | Rounds | Positives supported or hand-correct, without / with | Negatives stated absent |
+| Corpus | Without Doktimoi | With Doktimoi (0.17.0; open-records 0.17.1; fi-law 0.17.2) | Tokens | Cost | Rounds | Positives supported or hand-correct, without / with | Negatives stated absent |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [go-docs](claude/corpus-go-docs-2026-12-09-windows/README.md) (131 files) | 906,727, $0.722 | 433,681, $0.600 | −52.2% | −16.9% | 14.3 → 6.7 | 57/57, **56/57** | 15/15, 15/15 |
 | [pdf-office](claude/corpus-pdf-office-2026-12-09-windows/README.md) (16 PDF, Word, Excel) | 1,386,703, $1.440 | 333,516, $0.564 | −75.9% | −60.9% | 15.7 → 5.3 | 57/57, 57/57 | 13/15, 14/15 |
-| [fi-law](claude/corpus-fi-law-2026-12-09-windows/README.md) (72 Finnish acts) | 893,662, $0.892 | 333,354, $0.669 | −62.7% | −25.0% | 13.0 → 5.0 | 63/63, **62/63** | 15/15, 15/15 |
+| [fi-law](claude/corpus-fi-law-2026-12-09-windows/README.md) (72 Finnish acts; control 9 December, [Doktimoi](claude/corpus-fi-law-doktimoi-2026-12-10-windows/README.md) 10 December, **0.17.2**, not a same-day pair) | 893,662, $0.892 | 406,155, $0.745 | −54.6% | −16.5% | 13.0 → 5.7 | 63/63, 63/63 | 15/15, 15/15 |
 | [mixed-notes](claude/corpus-mixed-notes-2026-12-09-windows/README.md) (358 fi/en files) | 664,546, $0.675 | 308,914, $0.550 | −53.5% | −18.5% | 10.3 → 5.0 | 60/60, 60/60 | 12/12, 12/12 |
 | [node-api](claude/corpus-node-api-2026-12-09-windows/README.md) (62 files) | 449,654, $0.474 | 246,999, $0.474 | −45.1% | **−0.1%** | 9.0 → 4.3 | 60/60, **59/60** | 15/15, 15/15 |
 | [open-records](claude/corpus-open-records-2026-12-10-windows/README.md) (6 tabular files; **0.17.1**) | 688,597, $0.510 | 486,444, $0.575 | −29.4% | **+12.8%** | 13.0 → 9.0 | **39/48**, 48/48 | 12/12, 12/12 |
 
 Positives are the checker's "supported" answers plus the answers it could not decide that were
 hand-graded correct ([check-answers.mjs](corpora/check-answers.mjs) and each run folder's
-`hand-grades.json`; a Claude (Sonnet) session graded them blind to the arm, not a person). No
-Doktimoi answer was wrong and none gave a false absence. The Doktimoi arm has three "partial" grades
-(go-docs go-18, fi-law fl-22, node-api na-09) and the control none; the control's wrong answers are
+`hand-grades.json`; a Claude (Sonnet) session graded them, blind to the arm except for the fi-law Doktimoi rerun, which has no other arm in its folder; not a person). No
+Doktimoi answer was wrong and none gave a false absence. The Doktimoi arm has two "partial" grades
+(go-docs go-18, node-api na-09) and the control none; the control's wrong answers are
 the nine open-records ones described below.
 
-**Accuracy.** Doktimoi was one item below the control on go-docs, fi-law and node-api, level
-on pdf-office and mixed-notes and nine items above it on open-records. With three runs per arm one
-item is within the spread between runs, but it is not "at least as accurate" on three of six corpora. On pdf-office the control's
+**Accuracy.** Doktimoi was one item below the control on go-docs and node-api, level
+on pdf-office, fi-law and mixed-notes and nine items above it on open-records. With three runs per arm one
+item is within the spread between runs, but it is not "at least as accurate" on two of six corpora. On pdf-office the control's
 negatives were answered without the "not documented" wording twice against once for Doktimoi (all
 hand-graded correct), and one control answer cited six bare file names that do not resolve
 against none for Doktimoi; the six invalid citations on node-api are the same in both arms and
 come from a code example in one answer.
 
 **Tokens and cost.** Doktimoi used 29–76% fewer tokens and 31–66% fewer model rounds on every
-corpus. The cost fell 17–25% on go-docs, fi-law and mixed-notes, by 61% on pdf-office, not at all
+corpus. The cost fell 16–19% on go-docs, fi-law and mixed-notes, by 61% on pdf-office, not at all
 on node-api (cost $0.474 in both arms) and **rose 12.8% on open-records**: on both, Doktimoi's cache
 writes offset or exceeded the saving in tokens, as on the held-out batch-platform review below. The pdf-office saving is the largest; the
 control tried to convert the PDFs itself with shell tools (12 denied commands and 9 failed
