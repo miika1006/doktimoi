@@ -67,9 +67,11 @@ export function insideIndexData(file, root) {
 /** A plugin update or interrupted install can leave an empty or partial node_modules directory. */
 export function hasDependencies(skill) {
   const manifest = path.join(skill, 'package.json');
-  if (!isFile(manifest)) return false;
-  const { dependencies } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-  return Object.keys(dependencies).every(name => isFile(path.join(skill, 'node_modules', name, 'package.json')));
+  // An unreadable manifest counts as missing: the hook must still give its session context.
+  try {
+    const { dependencies = {} } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+    return Object.keys(dependencies).every(name => isFile(path.join(skill, 'node_modules', name, 'package.json')));
+  } catch { return false; }
 }
 
 /** When `url` is the entry script, calls `handler(input, pluginRoot)` with the hook's JSON stdin. */

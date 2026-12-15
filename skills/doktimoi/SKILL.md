@@ -5,14 +5,14 @@ description: Searches a folder's indexed documents (Markdown, Office, PDF, image
 
 # Doktimoi
 
-Reuse an existing index. A plugin update can still need dependencies.
-Invoked without a question: verify readiness with `status` before reporting it.
+An existing index is ready to search; do not rebuild it or read setup guides unless a
+call fails. Invoked without a question: run `status`, say whether the folder is ready, wait.
 `<skill>` is this skill directory; `<folder>` is the requested documentation folder.
 `<doktimoi>` is `doktimoi` when the session context runs it so, else `node "<skill>/scripts/doktimoi.mjs"`.
-For missing Node, access errors, missing packages (including proper-lockfile),
-a missing index or semantic setup, follow [index.md](references/index.md).
-Retry the original call after repair. If unavailable, report the limitation
-and use targeted original reads. Never enable/download a model without consent.
+When a call fails (Node not found, access denied, a missing package such as
+proper-lockfile, no index) or for semantic setup, follow [index.md](references/index.md),
+then retry the call. If Doktimoi stays unavailable, say so and read the originals
+directly. Never enable/download a model without consent.
 
 ## Retrieve evidence in few calls
 

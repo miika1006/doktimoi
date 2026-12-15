@@ -157,6 +157,10 @@ test('a partial install in the current plugin version still prompts for repair',
   await fs.writeFile(path.join(install, 'package.json'), '{}');
   assert.equal(hasDependencies(skill), true);
   assert.doesNotMatch(context(), /npm ci/);
+  // A broken manifest asks for repair instead of dropping the session context.
+  await fs.writeFile(path.join(skill, 'package.json'), '{');
+  assert.equal(hasDependencies(skill), false);
+  assert.match(context(), /npm ci/);
 });
 
 test('Codex patch hooks refresh every affected index, including moves and deletions', async t => {
