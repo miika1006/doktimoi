@@ -16,36 +16,39 @@ directly. Never enable/download a model without consent.
 
 ## Retrieve evidence in few calls
 
-Search right away (record questions: see below); do not list files (find, ls, Glob) or read sources first.
+Retrieve with one v1 request per round; do not list files (find, ls, Glob) or read sources first.
+A v1 request carries every question you can already write (up to 20), each with its own scope:
 
 ```sh
-<doktimoi> search "<folder>" --query "first terms" --query "alternate phrasing" --next --query "second question terms"
-<doktimoi> search "<folder>" --mode exact --query "LITERAL_ID" --query "another literal"
-<doktimoi> read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
-<doktimoi> files "<folder>"   # sources, languages, record field labels
+<doktimoi> batch "<folder>" --requests '{"v":1,"questions":[{"ask":"first question","queries":["first terms","alternate phrasing"]},{"ask":"second question","paths":["sub/folder"],"queries":["second terms"]},{"ask":"expand evidence","refs":["returned/a.md:20-65","returned/b.md:90-120"]}]}'
+<doktimoi> files "<folder>"   # sources, languages, record field labels and the record template
 ```
 
-- Each query: 2–3 distinctive prose terms the documents contain (ANDed), in their
-  language, not words describing the question; one condition per query. Up to four
-  `--query` phrasings cover one fact; put each separate fact after `--next`, up to 6
-  per call. Send every call you can already write in one message (parallel), not one
-  per round.
-- Set `--path`/`--exclude` whenever the file or folder is known; they apply to every
-  question of the call, so use another call for another scope. Copy returned paths.
-- **Record questions** (largest, smallest or latest record; an identifier such as a
-  seal, order or ticket followed into another source; the rule or price in force on a
-  date): do not search and read step by step. Run `files` (not find, Glob or ls) and send the one v1 request
-  its output describes, built from its `fields:` labels.
+- `queries`: up to four phrasings of one fact, each 2–3 distinctive prose terms the
+  documents contain (ANDed), in their language, not words describing the question.
+  Put each separate fact in its own question. `paths`/`exclude` scope one question
+  (whole path components, copied from returned paths).
+- `refs` reads returned references (Markdown/text line ranges, Office/PDF/image
+  references) instead of a separate read; a question may carry `refs` and `queries`
+  together. Keep `; & | < > $` and backticks out of the JSON: they block auto-approval.
+- **Record questions** (largest, smallest or latest record; an identifier followed into
+  another source; the rule or price in force on a date): run `files` and use its
+  `fields:` labels in `lookup`, `compare`, `join`, `asOf`/`editions` (see
+  [retrieve.md](references/retrieve.md)).
+- Each question reports `evidence`, `complete`, `partial`, `ambiguous` or `no_evidence`;
+  act on every question line (a `partial` names the next read or missing input).
+- In a folder of only a few small files, plain `<doktimoi> search "<folder>" --query ...`
+  is fine.
 
-Read only missing evidence, all unresolved references in one `read` call, not with
-file tools. Cite the returned ranges unchanged unless narrower supporting lines are
-verified. Stop once every requested point has evidence; in meetings, once the
-governing clause and its exceptions are visible.
+Expand only missing evidence, all unresolved references in one request. Cite the
+returned ranges unchanged unless narrower supporting lines are verified. Stop once every
+requested point has evidence; in meetings, once the governing clause and its exceptions
+are visible.
 
 ## Reading and correctness
 
 Markdown/text `file.md:N-M` reads original lines; for Office, PDFs and images read
-the returned reference (a bare workbook lists its sheets). Read takes up to 20
+the returned reference (a bare workbook lists its sheets). `refs` takes up to 20
 references within one output cap; follow `Continue` or `not read` notices only for
 evidence still needed. `files` folds a large folder to a count; pass `<folder>/sub` to
 list it. `--help` lists options. Only open a returned `[Visual: ...]` image inside `.doktimoi`.

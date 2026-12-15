@@ -38,11 +38,11 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     assert.match(result.additionalContext, /indexed by doktimoi/);
     assert.match(result.additionalContext, /load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads/);
     // The example is the first call: it must run as shown once its terms are filled in, without a prompt.
-    const search = result.additionalContext.match(/same turn[^:]*: (node "[^"]+" search "[^"]+" --query "terms" --next --query "more terms")/)[1];
-    assert.ok(allowed(decide(bash(search.replace('"terms"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested search is auto-approved');
+    const search = result.additionalContext.match(/same turn[^:]*, as one v1 request: (node "[^"]+" batch "[^"]+" --requests '[^']+')/)[1];
+    assert.ok(allowed(decide(bash(search.replace('"terms"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested v1 request is auto-approved');
     assert.match(result.additionalContext, /2-3 distinctive words the documents contain, in their language/);
-    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first instead of search; it replaces a Glob listing\./)[1];
-    assert.ok(allowed(decide(bash(search.replace(/ search .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
+    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first; it replaces a Glob listing\./)[1];
+    assert.ok(allowed(decide(bash(search.replace(/ batch .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
     assert.ok(result.additionalContext.includes(`Hook runtime: "${process.execPath.split(path.sep).join('/')}"`));
     // Index text is stored inside index.sqlite, so file tools no longer list chunks; the old warning is gone.
@@ -60,7 +60,7 @@ test('a session started above indexed folders names them, skipping hidden and de
   for (const hook_event_name of ['SessionStart', 'SubagentStart']) {
     const context = decide({ hook_event_name, cwd: plain }, pluginRoot).hookSpecificOutput.additionalContext;
     // endsWith: a checkout without npm dependencies prefixes the install notice.
-    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. Load the skill and run the first search in the same turn: node "${script}" search "${await fs.realpath(docs)}" --query "terms" --next --query "more terms". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`), context);
+    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. Load the skill and run the first search in the same turn, as one v1 request: node "${script}" batch "${await fs.realpath(docs)}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["terms"]},{"ask":"question 2","queries":["more terms"]}]}'. Each query: 2-3 distinctive words the documents contain, in their language; one question object per separate question.`), context);
   }
   // Inside an index the folder's own reminder wins over indexes below it.
   await fs.mkdir(path.join(indexed, 'sub', 'nested', '.doktimoi'), { recursive: true });
@@ -114,17 +114,17 @@ test('Claude Code sessions and reminders show the short doktimoi command on ever
   const { indexed } = await folders(t);
   const context = () => decide({ hook_event_name: 'SessionStart', cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
   const reminder = () => decide({ tool_name: 'Grep', tool_input: { pattern: 'x' }, cwd: indexed }, pluginRoot).hookSpecificOutput.additionalContext;
-  assert.match(context(), new RegExp(`same turn[^:]*: node "[^"]+doktimoi\\.mjs" search "`));
+  assert.match(context(), new RegExp(`same turn[^:]*: node "[^"]+doktimoi\\.mjs" batch "`));
   assert.doesNotMatch(context(), /not found/);
   process.env.CLAUDECODE = '1';
   t.after(() => { delete process.env.CLAUDECODE; });
   const root = await fs.realpath(indexed);
-  assert.ok(context().includes(`: doktimoi search "${root}" --query "terms" --next --query "more terms" (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
-  assert.ok(context().includes(`run files "${root}" first instead of search; it replaces a Glob listing.`));
+  assert.ok(context().includes(`: doktimoi batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["terms"]},{"ask":"question 2","queries":["more terms"]}]}' (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
+  assert.ok(context().includes(`run files "${root}" first; it replaces a Glob listing.`));
   assert.match(context(), /only a few small files .* costs less to read directly/);
-  assert.ok(reminder().includes(`: doktimoi search "${root}" --query`));
+  assert.ok(reminder().includes(`: doktimoi batch "${root}" --requests '{"v":1,`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
-  assert.ok(allowed(decide(bash(`doktimoi search "${root}" --query "drain node" --next --query "more terms"`, indexed), pluginRoot)), 'the suggested short search is approved');
+  assert.ok(allowed(decide(bash(`doktimoi batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["drain node"]},{"ask":"question 2","queries":["more terms"]}]}'`, indexed), pluginRoot)), 'the suggested short v1 request is approved');
 });
 
 test('the bin/ launcher runs the CLI', async () => {
@@ -184,6 +184,12 @@ test('inline retrieval batches are approved but unknown operations or shell expa
   const command = json => `node "${script}" batch "${indexed}" --requests '${json}'`;
   assert.ok(allowed(decide(bash(command('[{"queries":["alpha"],"paths":["a.md"]},{"queries":["beta"],"mode":"exact"}]'), indexed), pluginRoot)));
   for (const json of ['[]', 'invalid', '[{"queries":["a"],"mode":"embed"}]', '[{"queries":["a"],"command":"build"}]', '[{"queries":["$(pwd)"]}]']) {
+    assert.equal(allowed(decide(bash(command(json), indexed), pluginRoot)), false);
+  }
+  // A v1 object that only fails validation is approved so the CLI explains the error; it reads only.
+  const many = JSON.stringify({ v: 1, questions: Array.from({ length: 21 }, (_, i) => ({ ask: 'q' + i, queries: ['a'] })) });
+  assert.ok(allowed(decide(bash(command(many), indexed), pluginRoot)));
+  for (const json of ['{"v":2,"questions":[]}', '{"questions":[]}', '{"v":1,"questions":[{"ask":"$(id)","queries":["a"]}]}']) {
     assert.equal(allowed(decide(bash(command(json), indexed), pluginRoot)), false);
   }
 });
@@ -302,7 +308,7 @@ test('reminds about doktimoi when Grep sweeps an indexed folder, not a single fi
   const { indexed, plain } = await folders(t);
   const grep = (p, cwd) => decide({ tool_name: 'Grep', tool_input: { pattern: 'x', ...(p ? { path: p } : {}) }, cwd }, pluginRoot);
   assert.match(grep(indexed, plain).hookSpecificOutput.additionalContext, /indexed by doktimoi/);
-  assert.match(grep(undefined, path.join(indexed, 'sub')).hookSpecificOutput.additionalContext, /search/);
+  assert.match(grep(undefined, path.join(indexed, 'sub')).hookSpecificOutput.additionalContext, / batch .* --requests /);
   assert.match(grep(indexed, plain).hookSpecificOutput.additionalContext, /or when the user asked not to use doktimoi\./);
   assert.equal(grep(path.join(indexed, 'a.md'), indexed), null);
   assert.equal(grep(plain, plain), null);

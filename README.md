@@ -69,6 +69,13 @@ depends on the task: on the receipt question, whose answer sits in a few files n
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
 
+## What's new in 0.19.0
+
+Agents now retrieve with one v1 request per round, each question with its own queries, scope
+and references. In Claude Code runs this took about half the tool calls of `search` plus
+`read` and 18–21% fewer tokens on three tasks at the same accuracy; see the
+[changelog](CHANGELOG.md) for the numbers and their limits.
+
 ## What's new in 0.18.0
 
 Searches print less for the same evidence: a tiny folder is shown once per call, CSV rows print

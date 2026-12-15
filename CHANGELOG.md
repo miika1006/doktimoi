@@ -3,6 +3,22 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.19.0
+
+v1 requests are the default retrieval. Measured with Claude Code (plugin, hooks live), 3 runs
+per arm against 0.18.0 `search`/`read`: Kubernetes review 209k vs 256k tokens (4.7 vs 8 tool
+calls), Finnish law 254k vs 317k (5.7 vs 9), receipts 56k vs 71k (2 vs 2.7), with the same
+qualifier, answer-key and receipt values. Runs vary widely; Codex was not rerun.
+
+- SKILL.md and the session-start and reminder hooks lead with one v1 `batch --requests` call
+  per round: each question carries its own queries, scope and refs. `search` remains for a
+  folder of a few small files; `read` and `--mode exact` are unchanged.
+- The approval hook also approves a well-formed v1 object (`"v":1`) that fails validation, such
+  as more than 20 questions, so the CLI's error reaches the agent instead of a bare approval
+  prompt; options, shell syntax and the indexed-folder check are as strict as before.
+- SKILL.md ablation units follow the new text (`refs` and `statuses` added, `scope` folded into
+  `query-rule`).
+
 ## 0.18.0
 
 Output changes chosen offline; agent benchmarks have not been rerun on this version.

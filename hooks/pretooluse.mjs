@@ -21,7 +21,7 @@ export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
-    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first instead of search; it replaces a Glob listing. A folder of only a few small files (about five, a few KB each) costs less to read directly than to load the skill and search.`);
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing. A folder of only a few small files (about five, a few KB each) costs less to read directly than to load the skill and search.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
     return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. ${firstSearch(children[0], pluginRoot, true)}`);
@@ -61,7 +61,16 @@ function approveDoktimoiCommand(input, pluginRoot) {
       const requests = parseBatch(options.values.requests, options.values);
       if (Array.isArray(requests) && requests.some(request => !Array.isArray(request.queries) ||
         !['lexical', 'auto', 'hybrid', 'exact'].includes(request.mode ?? 'lexical'))) return null;
-    } catch { return null; }
+    } catch {
+      // A well-formed v1 object that fails validation (too many questions, a mixed action) is
+      // still a read-only batch: approving it lets the CLI tell the agent what to fix, where a
+      // refusal shows only "requires approval". Anything else stays unapproved.
+      let request;
+      try { request = JSON.parse(options.values.requests); } catch { return null; }
+      if (!request || typeof request !== 'object' || Array.isArray(request) || request.v !== 1) return null;
+      // The options themselves must be valid: only the request's own content may be at fault.
+      try { parseBatch('{"v":1,"questions":[{"ask":"a","queries":["a"]}]}', options.values); } catch { return null; }
+    }
   } else if (command === 'batch') return null;
   // A path inside an indexed folder uses that folder's index; the CLI never creates one outside build.
   if (!indexedRoot(resolvePath(root, input.cwd))) return null;
@@ -156,7 +165,7 @@ function promptReminder(input) {
 function firstSearch(root, pluginRoot, above = false) {
   const runtime = process.env.CLAUDECODE === '1' ? '' : `Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. `;
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtime}${lead}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms"${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`;
+  return `${runtime}${lead}, as one v1 request: ${invocation(pluginRoot)} batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["terms"]},{"ask":"question 2","queries":["more terms"]}]}'${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one question object per separate question.`;
 }
 
 /**
@@ -171,7 +180,7 @@ function missingDependencies(pluginRoot) {
 
 function remind(root, pluginRoot, bypass) {
   if (!root) return null;
-  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms" for cited passages, --mode exact for literal phrases; read only unresolved references, several per call. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
+  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} batch "${root}" --requests '{"v":1,"questions":[{"ask":"question","queries":["terms"]}]}' for cited passages; read only unresolved references with "refs", several per request. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
 }
 
 /**

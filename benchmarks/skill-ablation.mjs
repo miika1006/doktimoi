@@ -14,13 +14,15 @@ import { parseArgs } from 'node:util';
 
 /**
  * Each unit starts at a line beginning with `start` and runs to the next blank line, bullet or
- * heading. R3 (December 2026) removed the results, exact, planning and absence units from SKILL.md.
+ * heading. R3 (December 2026) removed the results, exact, planning and absence units from SKILL.md;
+ * 0.19.0 made v1 the default retrieval: scope folded into query-rule, refs and statuses are new.
  */
 export const UNITS = [
-  { name: 'query-rule', start: '- Each query: 2–3 distinctive prose terms' },
-  { name: 'scope', start: '- Set `--path`/`--exclude` whenever' },
+  { name: 'query-rule', start: '- `queries`: up to four phrasings of one fact' },
+  { name: 'refs', start: '- `refs` reads returned references' },
   { name: 'records', start: '- **Record questions**' },
-  { name: 'read-and-stop', start: 'Read only missing evidence' },
+  { name: 'statuses', start: '- Each question reports `evidence`' },
+  { name: 'read-and-stop', start: 'Expand only missing evidence' },
   { name: 'reading', start: 'Markdown/text `file.md:N-M` reads original lines' },
   { name: 'citation', start: 'Use the requested citation format' },
   { name: 'shell', start: 'Run each call as one literal command' },
