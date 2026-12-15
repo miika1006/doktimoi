@@ -5,13 +5,14 @@ description: Searches a folder's indexed documents (Markdown, Office, PDF, image
 
 # Doktimoi
 
-An existing index is ready to search; do not rebuild it or read setup guides.
-Invoked without a question: install missing dependencies if the session context
-says so, say the folder is ready and wait.
+Reuse an existing index. A plugin update can still need dependencies.
+Invoked without a question: verify readiness with `status` before reporting it.
 `<skill>` is this skill directory; `<folder>` is the requested documentation folder.
 `<doktimoi>` is `doktimoi` when the session context runs it so, else `node "<skill>/scripts/doktimoi.mjs"`.
-For missing dependencies/indexes or changing semantic search, read
-[index.md](references/index.md). Never enable/download a model without consent.
+For missing Node, access errors, missing packages (including proper-lockfile),
+a missing index or semantic setup, follow [index.md](references/index.md).
+Retry the original call after repair. If unavailable, report the limitation
+and use targeted original reads. Never enable/download a model without consent.
 
 ## Retrieve evidence in few calls
 
@@ -64,7 +65,7 @@ Excel formula values are cached.
 Run each call as one literal command with quoted absolute paths: shell variables,
 `cd`, pipes or chaining stop the plugin from recognizing retrieval. If the shell picks
 an unsupported Node (macOS apps, login shells), use the supported absolute path when
-provided. Report failed/denied calls. Grep is only for filenames or edit locations in a
-returned file. Search refreshes changed sources; new PDF/Office/OCR conversion
+provided. Report failed/denied calls. With Doktimoi available, limit Grep to filenames or
+edit locations in a returned file. Search refreshes changed sources; new PDF/Office/OCR conversion
 can take minutes. For `Index busy`/`Index lock lost`, retry once with fewer
 concurrent searches. Never build inside another indexed folder.

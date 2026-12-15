@@ -79,6 +79,12 @@ dated versions of its heading in the same file. These were chosen with offline r
 recorded searches; agent benchmarks have not been rerun on 0.18.0, so the measured results below
 are for 0.17. [Changelog](CHANGELOG.md)
 
+## What's new in 0.17.3
+
+Codex sessions show the hook's Node path for shells with a different PATH.
+The plugin detects partial installs and the [setup guide](skills/doktimoi/references/index.md)
+covers Windows runtime access and shared checkouts without a local index.
+
 ## What's new in 0.17.2
 
 A table written as raw HTML inside a Markdown file now ranks like the same table written with

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { hasDependencies } from '../hooks/common.mjs';
 import { decide, splitCommand } from '../hooks/pretooluse.mjs';
 import { targetRoot, targetRoots } from '../hooks/sync.mjs';
 import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
@@ -43,6 +44,7 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first instead of search; it replaces a Glob listing\./)[1];
     assert.ok(allowed(decide(bash(search.replace(/ search .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
+    assert.ok(result.additionalContext.includes(`Hook runtime: "${process.execPath.split(path.sep).join('/')}"`));
     // Index text is stored inside index.sqlite, so file tools no longer list chunks; the old warning is gone.
     assert.doesNotMatch(result.additionalContext, /also list the index|fingerprints/);
     assert.equal(decide({ hook_event_name, cwd: plain }, pluginRoot), null);
@@ -58,7 +60,7 @@ test('a session started above indexed folders names them, skipping hidden and de
   for (const hook_event_name of ['SessionStart', 'SubagentStart']) {
     const context = decide({ hook_event_name, cwd: plain }, pluginRoot).hookSpecificOutput.additionalContext;
     // endsWith: a checkout without npm dependencies prefixes the install notice.
-    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Load the skill and run the first search in the same turn: node "${script}" search "${await fs.realpath(docs)}" --query "terms" --next --query "more terms". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`), context);
+    assert.ok(context.endsWith(`Doktimoi indexes ${await fs.realpath(docs)}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. Load the skill and run the first search in the same turn: node "${script}" search "${await fs.realpath(docs)}" --query "terms" --next --query "more terms". Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`), context);
   }
   // Inside an index the folder's own reminder wins over indexes below it.
   await fs.mkdir(path.join(indexed, 'sub', 'nested', '.doktimoi'), { recursive: true });
@@ -141,6 +143,20 @@ test('a session in an indexed folder is told when this plugin version lacks its 
   assert.ok(context.includes(`npm ci --prefix "${path.join(updated, 'skills', 'doktimoi')}"`));
   assert.match(context, /indexed by doktimoi/);
   assert.equal(decide({ hook_event_name: 'SessionStart', cwd: plain }, updated), null);
+});
+
+test('a partial install in the current plugin version still prompts for repair', async t => {
+  const { indexed, plain } = await folders(t);
+  const skill = path.join(plain, 'skills', 'doktimoi');
+  const install = path.join(skill, 'node_modules', 'proper-lockfile');
+  await fs.mkdir(install, { recursive: true });
+  await fs.writeFile(path.join(skill, 'package.json'), JSON.stringify({ dependencies: { 'proper-lockfile': '4.1.2' } }));
+  const context = () => decide({ hook_event_name: 'SessionStart', cwd: indexed }, plain).hookSpecificOutput.additionalContext;
+  assert.equal(hasDependencies(skill), false);
+  assert.match(context(), /npm ci/);
+  await fs.writeFile(path.join(install, 'package.json'), '{}');
+  assert.equal(hasDependencies(skill), true);
+  assert.doesNotMatch(context(), /npm ci/);
 });
 
 test('Codex patch hooks refresh every affected index, including moves and deletions', async t => {

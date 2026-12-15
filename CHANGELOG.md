@@ -37,6 +37,14 @@ Output changes chosen offline; agent benchmarks have not been rerun on this vers
   `All questions: partial ...`, instead of on every question.
 - Index format unchanged: no rebuild.
 
+## 0.17.3
+
+- Detect missing direct dependencies after incomplete plugin installs and skip
+  background refresh until they are restored.
+- Show Codex the hook's Node executable and document recovery when the agent
+  shell has a different PATH or sandbox permissions.
+- Let collaborators search original documents when local retrieval is unavailable.
+
 ## 0.17.2
 
 - Fixed: a table written as raw HTML inside a Markdown file ranked below the same table written
