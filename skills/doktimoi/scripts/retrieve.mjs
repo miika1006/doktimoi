@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { folded, recordQuestion } from './records.mjs';
-import { analyse, applyPlan, plan, runs } from './select.mjs';
-import { renderRetrieval } from './pack-retrieval.mjs';
+import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
+import { renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
@@ -32,9 +32,30 @@ function paragraphs(item) {
   return blocks;
 }
 
+/** Clips only when physical lines correspond to row numbers, keeping the column labels. */
+function clipCsvReference(item, start, end) {
+  const [, first, last] = item.location.match(/^csv-lines:(\d+)-(\d+)$/).map(Number);
+  if (start <= first && end >= last) return item;
+  const lines = item.text.split('\n');
+  const header = lines[0].replace(/^row 1: /, 'columns: ');
+  if (lines[0].startsWith('columns: ')) lines.shift();
+  if (lines.length !== last - first + 1 || !lines[0]?.startsWith(`row ${first}: `)) return null;
+  const from = Math.max(start, first), to = Math.min(end, last);
+  const rows = lines.slice(from - first, to - first + 1);
+  if (from > 1) rows.unshift(header);
+  return { ...item, ref: item.source + ':csv-lines:' + from + '-' + to, text: rows.join('\n') };
+}
+
+/** Retrieves scoped answers and rechecks participating sources before returning their evidence.
+ * @example await retrieveQuestions(request, { budget: 1600 }, project)
+ */
 export async function retrieveQuestions(request, options, project) {
   const result = [], checks = [], spent = [];
   let headingOf;
+  const prepared = new Map();
+  const overhead = 60;
+  const allowance = Math.floor(retrievalBudget(request, options.budget) / request.questions.length);
+  const focus = await prepareTightBatch();
   for (const question of request.questions) {
     try { result.push(await run(question)); }
     catch (error) {
@@ -57,19 +78,37 @@ export async function retrieveQuestions(request, options, project) {
   }
   return hoistCoverage(result);
 
+  /** Keep the context-first plan if any question needs broad, nonliteral or structured evidence. */
+  async function prepareTightBatch() {
+    if (request.questions.length < 2 || allowance > 800 || project.stale || options.mode && options.mode !== 'lexical') return false;
+    if (!request.questions.every(q => q.queries?.length === 1 && !q.refs && !q.lookup && !q.compare && !q.editions && !q.join)) return false;
+    for (const q of request.questions) {
+      if (prepared.has(q)) continue;
+      if (queryTerms(q.queries).length < 2) return false;
+      try {
+        await run(q, true);
+      } catch (error) {
+        if (error.code !== 'DOKTIMOI_SOURCE_CHANGED' || !project.finalAttempt) throw error;
+        return false;
+      }
+      if (!prepared.get(q)?.focused.length) return false;
+    }
+    return true;
+  }
+
   // Questions share the output budget in order; an answer that needs less lends the rest to later ones.
   function shareFor() {
-    const total = Math.min(6000, options.budget ?? 1600 * request.questions.length);
+    const total = retrievalBudget(request, options.budget);
     const left = total - spent.reduce((sum, value) => sum + value, 0);
     const remaining = request.questions.length - spent.length;
-    return Math.max(256, Math.floor(left / Math.max(1, remaining))) - 60;
+    return Math.max(256, Math.floor(left / Math.max(1, remaining))) - overhead;
   }
 
   /** Tokens of one question's evidence rendered alone, as the packer prints it. */
-  function estimate(evidence, terms) {
+  function estimate(evidence, terms, byteLimit = 20000) {
     const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
     const text = renderRetrieval({ questions: [{ ordinal: 'Q1', status: 'evidence', evidence: items.map(item => item.id), ...(terms && { terms }) }], evidence: items });
-    return Buffer.byteLength(text) > 20000 ? Infinity : project.tokens(text);
+    return Buffer.byteLength(text) > byteLimit ? Infinity : project.tokens(text);
   }
 
   /**
@@ -77,11 +116,12 @@ export async function retrieveQuestions(request, options, project) {
    * tokens. Each piece is a run of whole source lines, so it reads back exactly; the pieces of one
    * chunk form one proof group and print in source order.
    */
-  async function selectPieces(items, queries, share, terms) {
-    const analysed = analyse(items, queries, project.tokens);
+  async function selectPieces({ items, analysed, focused }, share, terms) {
     const contexts = [];
     for (const item of items) contexts.push(await headingOf(item));
-    const piecesOf = selection => [...selection.keys()].sort((a, b) => a - b).flatMap(index => {
+    // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
+    let compact = focus && focused[0].termCount >= 3;
+    const piecesOf = selection => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
@@ -92,16 +132,34 @@ export async function retrieveQuestions(request, options, project) {
       });
     });
     const steps = plan(analysed, share);
-    const selection = applyPlan(steps, selection => estimate(piecesOf(selection), terms) <= share);
+    // Offer spare candidates to the packer's second pass. Its first pass reserves each question's share.
+    const bytes = Math.floor(20000 / request.questions.length);
+    let selection;
+    if (compact) {
+      selection = applyPlan(focused, candidate => candidate.size === 1 &&
+        estimate(piecesOf(candidate), terms, bytes) <= allowance - overhead);
+      applyPlan(focused, candidate => candidate.size <= 3 &&
+        estimate(piecesOf(candidate), terms, 2 * bytes) <= Math.max(share, 2 * allowance - overhead), selection);
+      compact = selection.size > 0;
+      const context = steps.filter(step => selection.has(step.chunk));
+      // Leave space for question lines, parallel references and larger answers before adding context.
+      applyPlan(context, candidate =>
+        estimate(piecesOf(candidate), terms, bytes * 0.7) <= Math.min(share, allowance - overhead), selection);
+    }
+    if (!selection?.size) selection = applyPlan(steps, candidate => estimate(piecesOf(candidate), terms) <= share);
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
     // answer shows evidence or reports output_cap instead of looking like no evidence.
     if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
     const pieces = piecesOf(selection);
+    attachParallelReferences(pieces, analysed);
     const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
-    return { pieces, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0, first: selection.size ? Math.min(...selection.keys()) : undefined };
+    const first = compact ? selection.keys().next().value : Math.min(...selection.keys());
+    return { pieces, compact, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0,
+      first: selection.size ? first : undefined };
   }
 
-  async function run(q) {
+  /** Loads each question's ranked chunks once, even when a weak match cancels compact selection. */
+  async function run(q, preparing = false) {
     let chosen;
     const names = project.available;
     const normalize = list => (list ?? []).map(project.prefixOf);
@@ -160,7 +218,7 @@ export async function retrieveQuestions(request, options, project) {
       return context;
     }
     headingOf = headingContext;
-    const coverageWanted = source => allow(source) && (q.refs
+    const coverageWanted = source => allow(source) && (q.refs && !q.queries
       ? q.refs.some(ref => ref === source || ref.startsWith(source + ':') || project.metadata.get(ref)?.source === source)
       : !selectors.length || selectors.some(s => selected(s, source)));
     const coverage = names.find(source => coverageWanted(source) &&
@@ -201,19 +259,27 @@ export async function retrieveQuestions(request, options, project) {
         const ref = project.rootRelative(given);
         const chunks = project.chunksForReference(ref, true);
         if (!chunks.length && fileFor(ref)?.chunks.length) chunks.push(fileFor(ref).chunks[0]);
-        const file = ref.replace(/:[^/]*$/, '');
+        const file = ref.replace(/(?::csv-lines)?:[^/]*$/, '');
         if (!chunks.length && !fileFor(file) && !fileFor(ref)) {
           answer.status = 'partial'; answer.reason = 'unknown_path ' + file; answer.continuation = 'use an indexed path: ' + nearestPaths(file, names);
           continue;
         }
-        if (!chunks.length || chunks.some(c => !allow(project.metadata.get(c.id).source))) {
+        if (!chunks.length || chunks.some(c => !allow(project.metadata.get(c.id).source)) ||
+            (chunks.checkEnd && !await project.hasLine(project.metadata.get(chunks[0].id).source, chunks.checkEnd))) {
           answer.status = 'partial'; answer.reason = 'obsolete_ref ' + ref; answer.continuation = 'search the selected scope';
           continue;
         }
         const range = /:(\d+)(?:-(\d+))?$/.exec(ref);
         for (const chunk of chunks) {
           let item = await evidence(chunk.id);
-          if (range && /^lines:/.test(item.location)) {
+          if (range?.[2] && /^csv-lines:/.test(item.location)) {
+            const clipped = clipCsvReference(item, Number(range[1]), Number(range[2]));
+            if (!clipped) {
+              answer.status = 'partial'; answer.reason = 'ambiguous_rows'; answer.continuation = 'read ' + item.ref;
+              continue;
+            }
+            item = clipped;
+          } else if (range && /^lines:/.test(item.location)) {
             const [, first, last] = /lines:(\d+)-(\d+)/.exec(item.location).map(Number);
             const start = Math.max(first, Number(range[1])), end = Math.min(last, Number(range[2] ?? range[1]));
             item = { ...item, ref: item.source + ':' + start + '-' + end, text: item.text.split('\n').slice(start-first, end-first+1).join('\n') };
@@ -227,17 +293,25 @@ export async function retrieveQuestions(request, options, project) {
     if (!q.compare && !q.lookup && (!q.refs || q.queries)) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
-      const { found, vector, note, signal, termless } = await project.rank(queries, wanted);
-      const ranks = [], items = [];
-      for (const [rank, row] of found.entries()) {
-        if (items.length >= MAX_CHUNKS) break;
-        items.push(await evidence(row.id));
-        ranks.push(rank + 1);
+      let candidates = prepared.get(q);
+      if (!candidates) {
+        const ranked = await project.rank(queries, wanted);
+        const items = [];
+        for (const row of ranked.found.slice(0, MAX_CHUNKS)) items.push(await evidence(row.id));
+        const analysed = analyse(items, queries, project.tokens);
+        candidates = { ...ranked, items, analysed, focused: preparing ? focusedSteps(analysed, queryTerms(queries)) : [] };
+        if (preparing) {
+          prepared.set(q, candidates);
+          return;
+        }
       }
+      const { found, vector, note, signal, termless, items } = candidates;
+      const ranks = items.map((_, i) => i + 1);
       const share = shareFor();
       // The question line carries the term signal of the first shown chunk, usually the top one;
       // counting it keeps the packer from cutting the last selected piece.
-      chosen = await selectPieces(items, queries, share, found.length ? signal?.([found[0].id]) : undefined);
+      chosen = await selectPieces(candidates, share, found.length ? signal?.([found[0].id]) : undefined);
+      if (chosen.compact) answer.compact = true;
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
       // Matching passages left out for the budget: say so, and where to read on.
@@ -283,12 +357,31 @@ export async function retrieveQuestions(request, options, project) {
     }
     if (coverage || project.stale) {
       // Kept so a coverage gap shared by every prose question can be printed once (hoistCoverage).
-      if (!finite && !project.stale) answer.uncovered = { status: answer.status, reason: answer.reason, continuation: answer.continuation, hasEvidence: !!answer.evidence?.length };
+      if (!finite && !project.stale) answer.uncovered = { status: answer.status, reason: answer.reason, continuation: answer.continuation, hasEvidence: !!answer.evidence?.length, refGap };
       answer.status = 'partial';
       answer.reason = project.stale ? 'stale_inventory' : (fileFor(coverage)?.outcome === 'indexed' ? 'unextracted' : fileFor(coverage)?.outcome ?? 'unsupported') + ' ' + coverage;
       answer.continuation = project.stale ? 'retry after refresh' : 'inspect ' + coverage;
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
+  }
+}
+
+/** Points to an identical matching passage omitted under another heading in the same source. */
+function attachParallelReferences(pieces, analysed) {
+  for (const { chunk, lines, units } of analysed) {
+    if (!chunk.heading || !chunk.location.startsWith('lines:')) continue;
+    const copies = units.filter(unit => unit.copy && unit.matched.length);
+    for (const unit of copies.sort((a, b) => b.matched.length - a.matched.length)) {
+      const text = lines.slice(unit.start, unit.end + 1).join('\n');
+      const original = pieces.find(item => !item.parallel && item.source === chunk.source && item.heading !== chunk.heading &&
+        ('\n' + item.text + '\n').includes('\n' + text + '\n'));
+      if (!original) continue;
+      const first = Number(chunk.location.slice(6).split('-')[0]) + unit.start;
+      const offset = ('\n' + original.text + '\n').indexOf('\n' + text + '\n');
+      const from = Number(/:(\d+)-\d+$/.exec(original.ref)[1]) + original.text.slice(0, offset).split('\n').length - 1;
+      original.parallel = { from, to: from + unit.end - unit.start,
+        ref: chunk.source + ':' + first + '-' + (first + unit.end - unit.start), heading: chunk.heading };
+    }
   }
 }
 
@@ -304,7 +397,14 @@ function hoistCoverage(result) {
   const line = answer => answer.uncovered && `partial ${answer.reason} ${answer.continuation}`;
   const shared = line(result[0]);
   if (result.length < 2 || !shared || !result.every(answer => line(answer) === shared)) {
-    for (const answer of result) delete answer.uncovered;
+    for (const answer of result) {
+      const gap = answer.uncovered?.refGap;
+      if (gap) {
+        answer.continuation = gap.continuation + ' / ' + line(answer);
+        answer.reason = gap.reason;
+      }
+      delete answer.uncovered;
+    }
     return result;
   }
   for (const answer of result) {

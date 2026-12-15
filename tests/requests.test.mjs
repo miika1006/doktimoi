@@ -138,6 +138,29 @@ test('strict legacy array scopes intersect question and CLI paths and unite excl
   assert.match(await run(['archive']), /^Q1\nNo indexed source in scope\.$/);
 });
 
+test('budget includes headings that repeat when excerpts return to question order', () => {
+  const questions = [{ ask: 'First' }, { ask: 'Second' }];
+  const raw = questions.map((_, i) => ({ status: 'evidence', evidence: ['A', 'B'].map((heading, j) => ({
+    ...item('guide.md:' + (i + 1 + j * 2), 'words ' + i + ' ' + j + ' ' + 'token '.repeat(39)),
+    context: [{ ref: 'guide.md:1', text: '# ' + heading + ' ' + 'long '.repeat(23) }],
+  })) }));
+  const result = packRetrieval(batch(...questions), raw, { ...options, budget: 256 });
+  assert.ok(tokens(renderRetrieval(result)) <= 256);
+  assert.ok(result.questions.every(q => q.evidence.length));
+});
+
+test('references to the same clipped excerpt share the output budget', () => {
+  for (const count of [2, 20]) {
+    const questions = Array.from({ length: count }, () => ({ ask: 'heavy' }));
+    const raw = questions.map(() => ({ status: 'evidence', evidence: [item('guide.md:1-1', 'heavy '.repeat(4000))] }));
+    const result = packRetrieval(batch(...questions), raw, { ...options, budget: 256 });
+    assert.ok(tokens(renderRetrieval(result)) <= 256);
+    assert.equal(result.questions.length, count);
+    assert.equal(result.evidence.length, 1);
+    assert.ok(result.questions.every(q => q.status === 'partial' && q.continuation));
+  }
+});
+
 test('a clipped later tariff retains a fully cited earlier comparison and names the next read', () => {
   const request = batch({ ask: 'Largest quantity and fee?', compare });
   const candidates = [item('a.md:1', 'Count 2'), item('b.md:1', 'Count 3')];
@@ -185,10 +208,12 @@ test('Markdown table rows take the header cells as field labels and skip the rul
   assert.equal(text.slice(...rows[1].fields[1].span), 'Manager');
 });
 
-test('a cut prose answer says how many lower-ranked passages it left out', () => {
+test('a cut prose answer counts omitted passages without assuming rank order in compact mode', () => {
   const raw = [{ status: 'evidence', evidence: Array.from({ length: 6 }, (_, i) => item(`guide.md:${i * 10 + 1}`, `${i} ${'passage text '.repeat(60)}`)) }];
   const result = packRetrieval(batch({ ask: 'q', queries: ['passage'] }), raw, { ...options, budget: 700 });
   assert.match(renderRetrieval(result), /^Q1 partial output_cap \+\d lower-ranked E1/);
+  const compact = packRetrieval(batch({ ask: 'q', queries: ['passage'] }), [{ ...raw[0], compact: true }], { ...options, budget: 700 });
+  assert.match(renderRetrieval(compact), /^Q1 partial output_cap \+\d omitted E1/);
 });
 
 test('a Markdown table rule without spaces still labels rows, and a bare --- line is not a rule', async () => {

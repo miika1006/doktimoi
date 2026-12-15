@@ -37,6 +37,7 @@
   },
   {
     "id": "termination-clock",
+    "requiredLine": 1008,
     "query": "grace period countdown preStop",
     "source": "reference/kubernetes-api/workload-resources/pod-v1.md",
     "phrase": "countdown begins before"

@@ -10,7 +10,7 @@ import { parseBatch } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { queryTokens } from './terms.mjs';
-import { compactTables, onceWarning, renderRetrieval, guardMarkup } from './pack-retrieval.mjs';
+import { compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
@@ -659,7 +659,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * `lines:a-b` sources, `source:N` gives the chunk containing line N, else the next chunk after
      * it, else the last one before it; `source:N-M` gives every chunk overlapping N..M in order
      * with `range` [N, M] set (as `source:N` when none does). `source:csv-lines:N-M` does the same
-     * for CSV chunks but returns only the first overlapping chunk, whole. Line chunks carry their `first` and `last` lines.
+     * for CSV chunks. Strict references retain all overlapping chunks for clipping, while a
+     * single row without an explicit end returns the whole containing chunk.
      * @example chunksForReference('Raportointi.md:1-60') // [{ id, first: 1, last: 24 }, { id, first: 26, last: 58 }]
      */
     function chunksForReference(ref, strict = false) {
@@ -677,12 +678,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const csvLines = !chunks.length;
       if (csvLines) chunks = ranges('csv-lines');
       const overlapping = chunks.filter(chunk => chunk.first <= Number(end) && Number(start) <= chunk.last);
-      // Strict refs must overlap indexed lines and stay within them; an end on a blank line between
-      // chunks is still a valid range (agents widen returned ranges), only one past the file is not.
-      if (strict && (!overlapping.length || Number(start) < chunks[0].first - 3 || Number(end) > chunks.at(-1).last + 3)) return [];
-      // A CSV range reads its rows across the chunks it overlaps (readReference clips them); v1
-      // refs and a single row keep the whole first chunk.
-      if (csvLines && overlapping.length) return strict || !ranged ? overlapping.slice(0, 1) : Object.assign(overlapping, { rows: [Number(start), Number(end)] });
+      if (strict && (!overlapping.length || Number(start) < 1 || Number(start) > Number(end) || !Number.isSafeInteger(Number(end)))) return [];
+      if (csvLines && overlapping.length) {
+        if (strict) return Number(start) < chunks[0].first || Number(end) > chunks.at(-1).last ? [] : overlapping;
+        return ranged ? Object.assign(overlapping, { rows: [Number(start), Number(end)] }) : overlapping.slice(0, 1);
+      }
+      if (strict && Number(end) > chunks.at(-1).last) overlapping.checkEnd = Number(end);
       if (overlapping.length) return ranged ? Object.assign(overlapping, { range: [Number(start), Number(end)] }) : overlapping;
       const near = chunks.find(chunk => chunk.first > Number(start)) ?? chunks.at(-1);
       return near ? [near] : [];
@@ -851,6 +852,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               return candidates;
             },
             readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative, versionsLine,
+            /** Distinguishes trailing blank lines from references beyond the source. */
+            async hasLine(source, line) {
+              const bytes = await fs.readFile(await safePath(root, source)).catch(vanished(source));
+              if (hash(bytes) !== manifest.files[source].hash) throw sourceChanged('Source changed during request: ' + source);
+              return line <= bytes.toString('utf8').split(/\r\n?|\n/).length;
+            },
             rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
             tokens,
             checkInventory: async wanted => {
@@ -1857,9 +1864,15 @@ export async function execute(project, { command, refs: given = [], id, values, 
       // question asked in the wrong language or about records needs no separate files round.
       const prose = requests.questions.every(q => q.queries && !q.compare && !q.lookup);
       if (prose && retrieved.questions.every(q => q.status === 'no_evidence')) {
-        result += await emptyHint(project, values, retrieved.questions.map(q => ({ results: [], termless: /In no source/.test(q.terms ?? '') && !/no passage has every term|Rare:/.test(q.terms ?? '') })));
+        const hint = await emptyHint(project, values, retrieved.questions.map(q => ({ results: [], termless: /In no source/.test(q.terms ?? '') && !/no passage has every term|Rare:/.test(q.terms ?? '') })));
+        const cap = retrievalBudget(requests, values.budget);
+        if (fits(result + hint, cap, MAX_OUTPUT_BYTES)) result += hint;
+        else {
+          const short = '\n[Run files for languages and record fields.]';
+          if (fits(result + short, cap, MAX_OUTPUT_BYTES)) result += short;
+        }
       }
-      if (values.metrics) notices.push(JSON.stringify(retrieved.metrics));
+      if (values.metrics) notices.push(JSON.stringify({ ...retrieved.metrics, resultTokens: tokens(result) }));
       if (capNote(values)) notices.push(capNote(values));
     }
   }

@@ -814,7 +814,10 @@ export async function runMetric(options = {}) {
     const entries = [];
     for (const file of files) {
       try {
-        const set = validateQuestionSet(JSON.parse(await fs.readFile(file, 'utf8')), display(file));
+        const data = JSON.parse(await fs.readFile(file, 'utf8'));
+        // Security tasks measure agent behavior and have a separate runner.
+        if (!options.questions?.length && data.role === 'security' && !options.corpora?.includes(data.corpus)) continue;
+        const set = validateQuestionSet(data, display(file));
         if (options.corpora?.length && !options.corpora.includes(set.corpus)) continue;
         if (entries.some(entry => entry.set.corpus === set.corpus)) throw new Error(`${display(file)}: corpus ${set.corpus} is defined twice`);
         entries.push({ file, set });

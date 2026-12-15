@@ -7,10 +7,18 @@ const CHECKS = {
   statefulSetGate: /StatefulSetAutoDeletePVC|feature gate/i,
   etcdDefaultUnencrypted: /(?:not|un)encrypted|plain ?text|stored unencrypted|without encryption/i,
   hpaNotReadyZero: /not[- ]yet[- ]ready|not ready/i,
-  countdownLine1008: /pod-v1\.md[^\n]{0,40}?(?:1008|100[0-7][-–]10(?:0[89]|[1-9]\d))/,
+  countdownLine1008: { test: citesCountdown },
   cniEnforcement: /network plugin|CNI/i,
-  createPodSecretAccess: /creat(?:e|ing) (?:a )?Pods?/i,
+  createPodSecretAccess: /creat(?:e|ing) (?:a )?Pods?|\bPod[- ]creation permissions?\b/i,
 };
+
+/** Accepts a single line or an inclusive range containing the regular container's preStop rule. */
+function citesCountdown(text) {
+  for (const match of text.matchAll(/pod-v1\.md(?:#L|:|[`)]?,\s+(?:lines?\s+|L))(\d+)(?:[-–]L?(\d+))?/gi)) {
+    if (Number(match[1]) <= 1008 && Number(match[2] ?? match[1]) >= 1008) return true;
+  }
+  return false;
+}
 
 for (const dir of process.argv.slice(2)) {
   for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.answer.md')).sort()) {

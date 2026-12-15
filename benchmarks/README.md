@@ -4,7 +4,10 @@ The benchmark measures a whole assistant task, including the context each model 
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
 retrieval mode is kept; older runs are in git history. Claude Code results are Doktimoi
 0.17.0 on Windows (0.17.1 for the open-records corpus) and 0.16.0 on macOS, with a few older semantic-search and everyday-setup
-rows labeled by version; Codex is no longer measured (see [Codex](#codex-macos)).
+rows labeled by version. The [Windows Codex default comparison](codex/windows-default-2026-12-15/README.md)
+compares ordinary files, 0.18.0, v1 and a shorter instruction variant. A
+[separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
+strategy in each task prompt.
 
 ## Claude Code, Windows
 
@@ -406,8 +409,7 @@ absent pages on either task; the shortened SKILL.md no longer teaches it.
 
 ## Codex, macOS
 
-**Not maintained.** Codex is no longer measured (decision of 2026-12-08, see the
-proof plan in the removed `plans/` folder, in the git history). Its last runs, on Doktimoi 0.14.4–0.14.7 in November 2026,
+The macOS runs, on Doktimoi 0.14.4–0.14.7 in November 2026,
 predate v1 requests, `files`, the record field labels and the own SQLite index, so they do not
 describe the current version. Against batched file tools, batched Doktimoi used 13.1% and 5.3%
 fewer tokens on the two Kubernetes reviews and 25.3% and 43.6% more on the Finnish archive
@@ -459,7 +461,32 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
 
 [validation-queries.json](validation-queries.json) defines 20 expected passages;
 [validate-retrieval.mjs](validate-retrieval.mjs) checks they are in the top ten lexical hits
-and that exact-mode lines and reads match the originals. On 0.15.7
+and that exact-mode lines and reads match the originals. It also checks all 20 questions
+in v1 groups of three, with a final group of two. A passage must belong to the question,
+come from the expected source and contain the expected phrase. A `partial` status alone
+never counts as a hit. Legacy lexical hits use source and phrase only. For the termination
+clock this can select the identical text at line 1701 under EphemeralContainer. The legacy
+exact check requires both occurrences. The v1 checks also require a citation covering
+line 1008 under Container, either directly or through a verified parallel reference.
+`--contract v1` checks individual v1 answers in place of legacy search.
+`--group-size N` sets the number of questions sharing each v1 call. With `--contract v1`,
+an explicit `--budget N` applies to the whole call, including grouped calls. Without that
+option the normal per-call defaults apply. `groupedTokens` counts each shared output once.
+
+Run both tight-budget checks from the repository root.
+
+```sh
+node benchmarks/validate-retrieval.mjs --contract v1 --group-size 20
+node benchmarks/validate-retrieval.mjs --contract v1 --group-size 3 --budget 1600
+```
+
+The first shares 6,000 tokens and 20,000 bytes across 20 questions. The second uses
+seven requests, each limited to 1,600 tokens and 20,000 bytes. Both require the
+expected text and its citation in the first response to each question. A hit can
+still be partial when other matching evidence was left out. A downstream answer
+may need another read to verify a condition.
+
+On 0.15.7
 ([retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md)) lexical and auto
 mode (lexical first, meaning only when no passage has every term) scored 20/20 at the
 same cost and hybrid 19/20: semantic fusion can demote precise lexical evidence. On the

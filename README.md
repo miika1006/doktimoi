@@ -242,7 +242,14 @@ right (an older version of a table in the same file)
 Doktimoi built each index in 6–9 seconds before the four tasks and in 1.4–3.0 seconds
 before the held-out document sets (94 seconds with OCR for the PDF and Office files), not
 counted above. Costs, checks and raw traces are in the [benchmarks](benchmarks/README.md).
-Results on macOS, the semantic search tests and Codex come from older versions (0.14.x to
+In a [Windows Codex comparison](benchmarks/codex/windows-default-2026-12-15/README.md)
+on the Kubernetes review, v1 and 0.18.0 both passed 18/18 qualifier checks. V1 used
+13.1% fewer tokens than 0.18.0 and 10.1% more than ordinary file tools (13/18).
+These checks do not establish the correctness of every claim. A separate
+[strategy experiment](benchmarks/codex/windows-v1-2026-12-15/README.md) found
+no clear advantage to limiting calls to three questions.
+
+Results on macOS and the semantic search tests come from older versions (0.14.x to
 0.16.x) and are not comparable with the above; the semantic tests found that agents did
 not use a semantic index when offered it and that making it automatic answered no more
 questions correctly ([semantic fallback](benchmarks/README.md#semantic-fallback)).

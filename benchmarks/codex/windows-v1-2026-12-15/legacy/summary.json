@@ -1,0 +1,219 @@
+{
+  "startedAt": "2026-12-15T12:18:10.497Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "codex": "codex-cli 0.177.4",
+  "model": "gpt-6-astra",
+  "reasoningEffort": "medium",
+  "arm": "doktimoi",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "aceb888ca4ffafaf48823e65b094098d42a5f78ef26312e8c1d13b09eacdb92d",
+  "taskPath": "C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-legacy05-task.md",
+  "taskSha256": "20d1d96016bf7ac8d9a273f3ce5a74aa10e439d991f0170646ec5b0e0a5ed66b",
+  "skillSha256": "6d030e29351ec2b575f589a27052eef192e1420a9bdbd5c344a187079702d8c7",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 137546,
+      "buildMs": 7627,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279a3-bb34-7e11-868b-eb8637e8cdbb",
+      "usage": {
+        "input_tokens": 437839,
+        "cached_input_tokens": 395723,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3996,
+        "reasoning_output_tokens": 189
+      },
+      "totalTokens": 441835,
+      "uncachedInputTokens": 42116,
+      "commands": 27,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 32127,
+      "modelRounds": 12,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 25,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "item_12",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: --next separates questions: put at least one --query before and after each --next"
+            ]
+          }
+        ],
+        "cappedOutputs": 2,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 203653,
+      "buildMs": 12203,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279a6-3451-7743-880f-956eeff8b9d3",
+      "usage": {
+        "input_tokens": 705540,
+        "cached_input_tokens": 643244,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4908,
+        "reasoning_output_tokens": 194
+      },
+      "totalTokens": 710448,
+      "uncachedInputTokens": 62296,
+      "commands": 43,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 44241,
+      "modelRounds": 16,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 42,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "item_43",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: --next separates questions: put at least one --query before and after each --next"
+            ]
+          }
+        ],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 160653,
+      "buildMs": 7054,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279a9-7ada-76a2-8dd5-623a7f031620",
+      "usage": {
+        "input_tokens": 413448,
+        "cached_input_tokens": 372441,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4748,
+        "reasoning_output_tokens": 277
+      },
+      "totalTokens": 418196,
+      "uncachedInputTokens": 41007,
+      "commands": 20,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 27238,
+      "modelRounds": 12,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 19,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 2,
+        "emptySearches": 1,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "69943a3ab2504999612eba32daebe4364110b80a38e969d1514f2db49a2c8482"
+}

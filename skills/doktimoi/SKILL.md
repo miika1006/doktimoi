@@ -24,6 +24,10 @@ A v1 request carries every question you can already write (up to 20), each with 
 <doktimoi> files "<folder>"   # sources, languages, record field labels and the record template
 ```
 
+In Codex on Windows PowerShell, preserve JSON quotes with
+`& "C:\path\node.exe" --% "<skill>\scripts\doktimoi.mjs" batch "<folder>" --requests "{\"v\":1,\"questions\":[{\"ask\":\"question\",\"queries\":[\"two terms\"]}]}"`.
+Use literal paths, avoid `%NAME%` expansion and expect an approval prompt.
+
 - `queries`: up to four phrasings of one fact, each 2–3 distinctive prose terms the
   documents contain (ANDed), in their language, not words describing the question.
   Put each separate fact in its own question. `paths`/`exclude` scope one question

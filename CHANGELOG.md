@@ -3,6 +3,17 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.19.1
+
+- Keep v1 output within its token and byte budgets, including hints, shared
+  excerpts and repeated headings. Prefer close literal matches in tight prose
+  batches when every question has a match. Keep nearby conditions and cite
+  identical passages under different headings where space permits.
+- Validate line ranges, read explicit CSV ranges across chunks and report
+  incomplete references alongside search coverage gaps.
+- Document Windows PowerShell quoting and avoid blocking writers during Git
+  discovery. Extend retrieval validation and Windows Codex benchmarks.
+
 ## 0.19.0
 
 v1 requests are the default retrieval. Measured with Claude Code (plugin, hooks live), 3 runs

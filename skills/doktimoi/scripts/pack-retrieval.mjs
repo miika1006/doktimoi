@@ -18,6 +18,10 @@ export function renderRetrieval({ questions, evidence, coverage }) {
       if (line && line !== heading) lines.push(line);
       heading = line;
       lines.push(compactTables(guardMarkup(item.text)));
+      if (item.parallel) {
+        const { from, to, ref, heading } = item.parallel;
+        lines.push(`[Same text as lines ${from}-${to}: ${ref} under ${heading}]`);
+      }
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
       // A section kept in several dated editions points at the others once per output, as search does.
@@ -57,9 +61,16 @@ export function compactTables(text) {
   return text.replace(/^[ \t]*\|.*\|[ \t]*$/gm, row => row.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' '));
 }
 
+/** Shares the per-call ceiling across questions, including any hints appended by the CLI.
+ * @example retrievalBudget({ questions: [{}, {}] }) // 3200
+ */
+export function retrievalBudget(request, budget) {
+  return Math.min(6000, budget ?? 1600 * request.questions.length);
+}
+
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
 export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {} }) {
-  budget = Math.min(6000, budget ?? 1600 * request.questions.length);
+  budget = retrievalBudget(request, budget);
   const known = request.known ?? [];
   const unique = new Map();
   const items = new Map();
@@ -121,13 +132,16 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     }
     return queue;
   });
-  // Term signals (absent and rare query words) stay with their question whatever its status.
+  // Reserve every question line before spending the remaining space on evidence and term signals.
   const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
   const fits = () => {
-    const text = renderRetrieval(result);
+    const text = renderRetrieval(inQuestionOrder(result));
     return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;
   };
+  if (!fits()) for (const question of questions) delete question.terms;
+  if (!fits() && result.coverage) result.coverage = 'partial coverage';
+  if (!fits()) for (const question of questions) question.continuation = 'retry';
   const completed = (i, evidence) => {
     const { status, reason, value, terms, continuation } = rawQuestions[i];
     return { ordinal: `Q${i + 1}`, status, evidence,
@@ -137,7 +151,12 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   // A passage too large for the whole budget still prints as a cut excerpt, so the question is not left without evidence.
   function clipFirstPassage(i, id) {
     const whole = items.get(id);
-    if (result.evidence.some(item => item.id === id)) { questions[i] = { ...questions[i], evidence: [id] }; return; }
+    if (result.evidence.some(item => item.id === id)) {
+      const previous = questions[i];
+      questions[i] = { ...previous, evidence: [id] };
+      if (!fits()) questions[i] = previous;
+      return;
+    }
     if (whole.known || typeof whole.text !== 'string') return;
     const attempt = length => ({ ...whole, fingerprint: undefined, text: whole.text.slice(0, length) + CUT_NOTE });
     const fitsWith = length => {
@@ -162,6 +181,8 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const byteShare = Math.floor(20000 / questions.length);
   // Give every question its own share before lending unused space to longer answers.
   for (const shared of [false, true]) {
+    // Keep alternate citations for an already printed passage before lending space to extra groups.
+    if (shared) addParallelReferences(rawQuestions.filter(answer => answer.compact));
     const rounds = Math.max(1, ...queues.map(q => q.length));
     for (let round = 0; round < rounds; round++) {
       for (const [i, queue] of queues.entries()) {
@@ -195,9 +216,9 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     if (!left.size) continue;
     const question = request.questions[i];
     const omitted = new Set(queues[i].flat()).size - questions[i].evidence.length;
-    // Prose hits print in rank order, so a cut answer has already shown its best-ranked passages.
     if (questions[i].evidence.length && omitted > 0 && !(question.compare || question.lookup || question.editions || question.join || question.refs)) {
-      questions[i].reason = `output_cap +${omitted} lower-ranked`;
+      const description = rawQuestions[i].compact ? 'omitted' : 'lower-ranked';
+      questions[i].reason = `output_cap +${omitted} ${description}`;
       if (!fits()) questions[i].reason = 'output_cap';
     }
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
@@ -209,21 +230,36 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const proseQuestion = !(question.compare || question.lookup || question.editions || question.join || question.refs);
     if (!questions[i].evidence.length && proseQuestion && queues[i].length) clipFirstPassage(i, queues[i].flat()[0]);
   }
-  numberInQuestionOrder(result, items);
+  addParallelReferences(rawQuestions);
+
+  /** Adds citations only for complete excerpts and only inside both output limits. */
+  function addParallelReferences(answers) {
+    for (const answer of answers) {
+      for (const raw of answer.evidence ?? []) {
+        if (!raw.parallel) continue;
+        const shown = result.evidence.find(item => item.ref === raw.ref && item.text === raw.text);
+        if (!shown || shown.parallel) continue;
+        shown.parallel = raw.parallel;
+        if (!fits()) delete shown.parallel;
+      }
+    }
+  }
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
     ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
-  return result;
+  return inQuestionOrder(result);
 }
 
 /**
  * Renumbers the printed evidence E1, E2, … in question order, so each question's excerpts follow
  * one another instead of the order in which they were discovered.
  */
-function numberInQuestionOrder(result, items) {
+function inQuestionOrder(result) {
+  const items = new Map(result.evidence.map(item => [item.id, item]));
   const order = [...new Set(result.questions.flatMap(question => question.evidence))];
   const renamed = new Map(order.map((id, index) => [id, `E${index + 1}`]));
-  result.evidence = order.map(id => ({ ...items.get(id), id: renamed.get(id) }));
-  for (const question of result.questions) question.evidence = question.evidence.map(id => renamed.get(id));
+  const evidence = order.map(id => ({ ...items.get(id), id: renamed.get(id) }));
+  const questions = result.questions.map(q => ({ ...q, evidence: q.evidence.map(id => renamed.get(id)) }));
+  return { ...result, evidence, questions };
 }
 
 /**

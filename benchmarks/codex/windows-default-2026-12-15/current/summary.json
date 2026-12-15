@@ -1,0 +1,641 @@
+{
+  "startedAt": "2026-12-15T13:19:01.002Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "codex": "codex-cli 0.177.4",
+  "model": "gpt-6-astra",
+  "reasoningEffort": "medium",
+  "arm": "doktimoi",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "49974808bee8bbf5888ccb09e2ee583b3f1e81b1e871f732f26e0c4b5e843532",
+  "taskPath": "C:\\TEMP\\doktimoi\\benchmarks\\task.md",
+  "taskSha256": "37a8854ebd6a88a06e28a2a5b6d5b86516a035f4bd415c20651b2363bfce2315",
+  "skillSha256": "6d030e29351ec2b575f589a27052eef192e1420a9bdbd5c344a187079702d8c7",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 138046,
+      "buildMs": 5951,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279db-6050-7600-8521-66992ffaf746",
+      "usage": {
+        "input_tokens": 239726,
+        "cached_input_tokens": 204679,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4616,
+        "reasoning_output_tokens": 151
+      },
+      "totalTokens": 244342,
+      "uncachedInputTokens": 35047,
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 18007,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_3",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "unknown_path"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q6",
+            "status": "evidence"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q9",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q10",
+            "status": "partial",
+            "reason": "obsolete_ref"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q11",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q6",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q7",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q6",
+            "status": "evidence"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q3",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 4,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 5,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 160215,
+      "buildMs": 8412,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279dd-c313-7451-929e-9e9eaade8982",
+      "usage": {
+        "input_tokens": 324674,
+        "cached_input_tokens": 287974,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 5274,
+        "reasoning_output_tokens": 97
+      },
+      "totalTokens": 329948,
+      "uncachedInputTokens": 36700,
+      "commands": 8,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 18710,
+      "modelRounds": 10,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_3",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q9",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_3",
+            "ordinal": "Q10",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q6",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "obsolete_ref"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "obsolete_ref"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "unknown_path"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "unknown_path"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "obsolete_ref"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q7",
+            "status": "evidence"
+          },
+          {
+            "id": "item_11",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_11",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "item_11",
+            "ordinal": "Q3",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 6,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "item_8",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: Unknown question key \"limit\""
+            ]
+          },
+          {
+            "id": "item_9",
+            "exitCode": 1,
+            "messages": [
+              "doktimoi: --limit is incompatible with v1"
+            ]
+          }
+        ],
+        "cappedOutputs": 3,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 138236,
+      "buildMs": 8691,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a279e0-6eb5-7311-acb5-13236a11f97e",
+      "usage": {
+        "input_tokens": 235633,
+        "cached_input_tokens": 200675,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4487,
+        "reasoning_output_tokens": 187
+      },
+      "totalTokens": 240120,
+      "uncachedInputTokens": 34958,
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 17937,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_6",
+            "ordinal": "Q6",
+            "status": "no_evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "unknown_path"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_7",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_8",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 4,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 2,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 5,
+        "emptySearches": 2,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "476d2cf23df102989230a89668343dc85e6e272b10482d5788bee4a48f004996"
+}

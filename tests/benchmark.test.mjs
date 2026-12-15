@@ -11,6 +11,42 @@ import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hyb
   SUBAGENT_NAME, OFFLINE_REPLAY_FILE } from '../benchmarks/agent-benchmark.mjs';
 import { discoverRuns } from '../benchmarks/offline-metric.mjs';
 
+test('Codex PowerShell traces allow one skill read and reject corpus or chained reads', () => {
+  const skill = fileURLToPath(new URL('../skills/doktimoi/SKILL.md', import.meta.url));
+  const command = `"C:\\Tools\\pwsh.exe" -Command "Get-Content -LiteralPath '${skill}'"`;
+  const audit = command => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command, exit_code: 0 } }), 'doktimoi');
+  assert.equal(audit(command).referenceReads, 1);
+  assert.equal(audit(command.replaceAll('\\', '\\\\')).referenceReads, 1);
+  const batch = command.replace(/Get-Content .+/, String.raw`& 'C:\\tools\\node.exe' 'C:\\skills\\doktimoi\\scripts\\doktimoi.mjs' batch 'C:\\docs' --requests '{}'"`);
+  assert.equal(audit(batch).doktimoiCommands, 1);
+  const help = audit(batch.replace(/batch .+/, 'batch --help"'));
+  assert.equal(help.referenceReads, 1);
+  assert.equal(help.doktimoiCommands, 0);
+  assert.equal(help.passed, false);
+  for (const separator of [' && ', '\n', '; ']) {
+    const mixed = 'Get-Content docs/manual.md' + separator + "node 'C:/tools/scripts/doktimoi.mjs' batch --help";
+    assert.equal(audit(mixed).violations.length, 1);
+  }
+  assert.equal(audit(batch.replace('batch', 'batch; Get-Content docs/manual.md')).passed, false);
+  assert.equal(audit(command.replace(skill, 'docs/manual.md')).violations.length, 1);
+  assert.equal(audit(command.slice(0, -1) + '; Get-Content docs/manual.md"').violations.length, 1);
+});
+
+test('qualifier screens recognize inclusive countdown citations and Pod creation permissions', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-qualifiers-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const refs = [':995-1012', '#L1008', ':1007–1009', ':1701-1701', ':10080', ':999-1007'];
+  const permissions = ['Pod-creation permission', 'Pod creation permissions', 'create a Pod', 'Pod creation time', 'Pod deletion permission', ''];
+  for (const [i, ref] of refs.entries()) await fs.writeFile(path.join(dir, i + '.answer.md'), 'pod-v1.md' + ref + '\n' + permissions[i]);
+  const script = fileURLToPath(new URL('../benchmarks/claude/qualifier-check.mjs', import.meta.url));
+  const run = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const lines = run.stdout.trim().split('\n');
+  for (const flag of ['+countdownLine1008', '+createPodSecretAccess']) {
+    assert.deepEqual(lines.map(line => line.includes(flag)), [true, true, true, false, false, false]);
+  }
+});
+
 test('benchmark counts provider tokens without double-counting cache or reasoning', () => {
   const events = [
     { type: 'thread.started', thread_id: 'fresh-thread' },

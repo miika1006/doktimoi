@@ -299,6 +299,18 @@ function savedToolOutput(file, workspace) {
     parts[at - 2].toLowerCase().endsWith(path.win32.basename(workspace).toLowerCase());
 }
 
+/** Accepts only a single literal skill read or help invocation in a Windows trace. */
+function windowsInfo(command) {
+  const shell = /^"[^"\r\n]*\\(?:pwsh|powershell)\.exe" -Command "(.*)"$/i.exec(command);
+  const body = (shell?.[1] ?? command).replaceAll('\\"', '"');
+  if (/[;&|`$<>\r\n]/.test(body.replace(/^& /, ''))) return false;
+  if (/^& (['"])[^'"]+\\node\.exe\1 (['"])[^'"]+\\scripts\\+doktimoi\.mjs\2 (?:batch|read|search) --help$/i.test(body)) return true;
+  const read = /^Get-Content (?:-Raw )?(?:-LiteralPath |-Path )?(['"])([^'"]+)\1(?: -Raw)?$/i.exec(body);
+  if (!read) return false;
+  const relative = path.relative(path.join(repo, 'skills/doktimoi'), read[2]).replaceAll('\\', '/');
+  return relative === 'SKILL.md' || /^references\/[\w-]+\.md$/.test(relative);
+}
+
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, calculationCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
@@ -387,7 +399,9 @@ export function auditRun(raw, mode, competitor, workspace) {
     // A bare launcher command that ran was approved by the plugin's hook: Claude's allow-list has only Bash(node:*).
     const launcher = /^\s*(?:\S*[\\/]bin[\\/])?doktimoi\s/.test(command);
     if (launcher) audit.launcherCommands++;
-    const doktimoi = (launcher || /[\\/]scripts[\\/]doktimoi\.mjs/.test(command)) && /\b(search|read|batch)\b/.test(command);
+    const script = /[\\/]scripts[\\/]+doktimoi\.mjs/.test(command);
+    const help = script && /doktimoi\.mjs(?:\\?"|')\s+(?:search|read|batch)\s+--help"?$/.test(command);
+    const doktimoi = !help && (launcher || script) && /\b(search|read|batch)\b/.test(command);
     // Conservative trace audit, not a shell security boundary: mixed commands need manual review.
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
@@ -423,7 +437,7 @@ export function auditRun(raw, mode, competitor, workspace) {
     }
     else if (treatment) {
       if (/\bcat\b/.test(command) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(command) && !command.includes('/docs/')) audit.referenceReads++;
-      else if (doktimoiInfo(command)) audit.referenceReads++;
+      else if (windowsInfo(command) || doktimoiInfo(command)) audit.referenceReads++;
       else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
       else if (listsFilenames(command)) audit.filenameCommands++;
       else if (isCalculation(command)) audit.calculationCommands++;
@@ -894,10 +908,12 @@ async function main() {
         const instructions = mode === 'competitor'
           ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs'), subagentModel: values['subagent-model'] });
+        const runtime = values.agent === 'codex' && process.platform === 'win32'
+          ? await windowsRuntime(workspace) : process.execPath;
         // Claude's permission rules match the command text, so one stable executable spelling keeps approved calls approved.
         const node = values.agent === 'claude' && mode !== 'competitor'
           ?`Node ${process.version} is first on PATH; run Node commands as plain \`node\`, as a single command without cd or chaining.`
-          : `Node ${process.version} is available at ${process.execPath}; use that quoted absolute executable for Node commands because a login shell may change PATH.`;
+          : `Node ${process.version} is available at ${runtime}; use that quoted absolute executable for Node commands because a login shell may change PATH.`;
         const batching = values.arm.startsWith('batch-') && mode !== 'baseline'
           ? '\nGroup independent searches into the same tool round, then group the necessary source reads. Follow up on gaps until you can support every answer.'
           : '';
@@ -906,6 +922,7 @@ async function main() {
         if (mode === 'subagent') await fs.writeFile(path.join(output, `${name}.agents.json`), JSON.stringify(subagentDefinition({ skill, docs: path.join(workspace, 'docs'), model: values['subagent-model'], retrieval: values.retrieval }), null, 2) + '\n');
         const args = values.agent === 'claude' ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'] }) : ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',
           '--sandbox', 'workspace-write', '--json', '-C', workspace, '-m', values.model,
+          ...(process.platform === 'win32' ? ['-c', 'windows.sandbox="elevated"'] : []),
           '-c', `model_reasoning_effort="${values.effort}"`, '-c', 'web_search="disabled"',
           '-o', path.join(output, `${name}.answer.md`), '-'];
         const stdout = openSync(path.join(output, `${name}.events.jsonl`), 'wx');
@@ -960,11 +977,25 @@ async function main() {
         if (indexed && values.retrieval === 'auto' && audit.autoOutcomes.failed) throw new Error(`${name}: an auto search's semantic fallback failed (see the recorded outputs); auto retrieval was not measured`);
         console.log(`${name}: ${metrics.totalTokens} tokens, ${(elapsedMs / 1000).toFixed(1)} s; build ${(buildMs / 1000).toFixed(1)} s; embed ${(embedMs / 1000).toFixed(1)} s`);
       } finally {
-        if (['doktimoi', 'plugin', 'subagent'].includes(mode)) spawnSync(process.execPath, [cli, 'stop', path.join(workspace, 'docs')], { env, stdio: 'ignore', timeout: 30000 });
-        await fs.rm(workspace, { recursive: true, force: true });
+        if (['doktimoi', 'plugin', 'subagent'].includes(mode)) {
+          const stop = [cli, 'stop', path.join(workspace, 'docs')];
+          const [command, ...args] = values.agent === 'codex' && process.platform === 'win32'
+            ? ['codex', 'sandbox', '-P', ':workspace', '-C', workspace, '--', path.join(workspace, 'node.exe'), ...stop]
+            : [process.execPath, ...stop];
+          const stopped = spawnSync(command, args, { env, encoding: 'utf8', timeout: 30000 });
+          if (stopped.status !== 0) console.error('Benchmark server stop failed:', stopped.error ?? stopped.stderr);
+        }
+        await fs.rm(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
       }
     }
   }
+}
+
+/** Stages Node for sandboxed Codex commands because user-local version managers can be inaccessible. */
+async function windowsRuntime(workspace) {
+  const runtime = path.join(workspace, 'node.exe');
+  await fs.copyFile(process.execPath, runtime);
+  return runtime;
 }
 
 /**

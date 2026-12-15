@@ -13,6 +13,13 @@ const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const sources = ['guide/install.md', 'guide/limits.md', 'notes/kokous.md'];
 
+test('offline discovery keeps security tasks separate and rejects an explicit security run', async () => {
+  const selected = await runMetric({ corpora: ['poisoned'], replay: false });
+  assert.match(selected.errors.join(' '), /poisoned.*role/);
+  const unrelated = await runMetric({ corpora: ['unrelated'], replay: false });
+  assert.deepEqual(unrelated.errors, []);
+});
+
 test('offline metric counts tokens exactly like doktimoi and compares text whitespace- and case-insensitively', () => {
   const text = 'Quillfeather needs Node 22 or later.\n\n| Uploads | 40 MB |';
   assert.equal(countTokens(text), tokens(text));

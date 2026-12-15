@@ -265,6 +265,72 @@ function condition(entry, best) {
   return null;
 }
 
+/** Finds the narrowest window containing all literal query words, in any order. */
+function matchWidth(words, terms) {
+  const last = new Map();
+  let width = Infinity;
+  for (const [index, word] of words.entries()) {
+    if (!terms.includes(word)) continue;
+    last.set(word, index);
+    if (last.size === terms.length) width = Math.min(width, index - Math.min(...last.values()) + 1);
+  }
+  return width;
+}
+
+/**
+ * Offers the closest literal match first, then the two highest ranked chunks with matches.
+ * Returns no steps for non-line sources or when no unit includes every term.
+ * @example focusedSteps(analysed, queryTerms(['shipping cost limit']))
+ */
+export function focusedSteps(analysed, terms) {
+  const best = [];
+  for (const [chunk, entry] of analysed.entries()) {
+    if (!entry.chunk.location.startsWith('lines:')) return [];
+    let winner;
+    for (const unit of entry.units) {
+      if (!unit.score || unit.matched.length !== terms.length) continue;
+      const width = matchWidth(unit.words, terms);
+      if (!Number.isFinite(width) || winner && width > winner.width) continue;
+      if (winner && width === winner.width && unit.score <= winner.score) continue;
+      const lines = withFollowers(entry, unit);
+      const previous = entry.units[entry.units.indexOf(unit) - 1];
+      if (previous && !silent(previous) && (previous.kind === 'note' || QUALIFIER.test(entry.lines[previous.start]))) {
+        lines.push(...linesOf(previous));
+      }
+      lines.push(...condition(entry, unit) ?? []);
+      winner = { chunk, width, score: unit.score, lines };
+    }
+    if (winner) best.push({ ...winner, termCount: terms.length });
+  }
+  const ranked = best.filter(step => step.chunk < 2);
+  best.sort((a, b) => a.width - b.width || b.score - a.score);
+  return best.length ? [...new Set([best[0], ...ranked, ...best])] : [];
+}
+
+/** Includes the list introduced by a match or the adjacent note qualifying it. */
+function withFollowers(entry, unit) {
+  const lines = linesOf(unit);
+  const at = entry.units.indexOf(unit);
+  const next = entry.units[at + 1];
+  const text = k => entry.lines[k] ?? '';
+  // A table header, a column list or a line ending in a colon introduces the items after it.
+  const introduces = unit.kind === 'header' || unit.kind === 'lead' || /:\s*$/.test(text(unit.end));
+  if (introduces) {
+    let size = unit.tokens;
+    for (const later of entry.units.slice(at + 1)) {
+      if (later.kind === 'heading' || size + later.tokens > FOLLOW_TOKENS && size > unit.tokens) break;
+      if (silent(later)) continue;
+      if (later.kind !== 'item' && later.kind !== 'line' && size > unit.tokens) break;
+      lines.push(...linesOf(later));
+      size += later.tokens;
+    }
+    return lines;
+  }
+  // The note or exception after a passage limits it.
+  if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
+  return lines;
+}
+
 /**
  * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
  * steps in order and skips a step that does not fit its budget. Steps marked `optional` only fill
@@ -276,28 +342,6 @@ export function plan(analysed, budget = 1600) {
   const steps = [];
   const top = Math.max(0, ...analysed.map(entry => entry.best));
   const whole = (entry, index) => ({ chunk: index, lines: entry.units.filter(unit => !silent(unit) || unit.kind === 'heading').flatMap(linesOf) });
-  const withFollowers = (entry, unit) => {
-    const lines = linesOf(unit);
-    const at = entry.units.indexOf(unit);
-    const next = entry.units[at + 1];
-    const text = k => entry.lines[k] ?? '';
-    // A table header, a column list or a line ending in a colon introduces the items after it.
-    const introduces = unit.kind === 'header' || unit.kind === 'lead' || /:\s*$/.test(text(unit.end));
-    if (introduces) {
-      let size = unit.tokens;
-      for (const later of entry.units.slice(at + 1)) {
-        if (later.kind === 'heading' || size + later.tokens > FOLLOW_TOKENS && size > unit.tokens) break;
-        if (silent(later)) continue;
-        if (later.kind !== 'item' && later.kind !== 'line' && size > unit.tokens) break;
-        lines.push(...linesOf(later));
-        size += later.tokens;
-      }
-      return lines;
-    }
-    // The note or exception after a passage limits it.
-    if (next && !silent(next) && (next.kind === 'note' || QUALIFIER.test(text(next.start)))) lines.push(...linesOf(next));
-    return lines;
-  };
   // Depth first: the top chunks whole, in rank order, while they fit a share of the budget.
   const depth = DEPTH * budget;
   let used = 0;
@@ -354,9 +398,9 @@ export function plan(analysed, budget = 1600) {
  * Applies plan steps in order, keeping each that `fits` the selection so far. Returns the selected
  * line indexes of each chunk (only chunks with a selection).
  * @param {(selection: Map<number, Set<number>>) => boolean} fits
+ * @param {Map<number, Set<number>>} selection Existing lines to retain while adding more context.
  */
-export function applyPlan(steps, fits) {
-  const selection = new Map();
+export function applyPlan(steps, fits, selection = new Map()) {
   for (const step of steps) {
     const before = selection.get(step.chunk);
     const after = new Set(before ?? []);

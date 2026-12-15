@@ -1,0 +1,51 @@
+**Decision: revise before production approval.** The proposed settings do not establish five continuously available replicas, request completion, or database durability. Recommendations below are configuration choices; documented behavior and unresolved validation requirements are distinguished explicitly. All citations are local paths relative to `C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-doktimoi-Lzoifx\docs`.
+
+1. **PDB and rolling updates.** `minAvailable: 5` does not provide an unconditional availability guarantee. **Node failure:** involuntary disruptions cannot be prevented by a PDB, although they consume its budget. **Node drain:** an eviction-based drain respects the budget, rejecting and retrying evictions that would violate it; direct Pod deletion bypasses that protection. **Deployment update:** unavailable rollout Pods count against the budget, but Deployment rolling updates are not constrained by it.
+
+   With six desired replicas, `maxUnavailable: 2` permits rollout availability to fall to four. Recommend `maxUnavailable: 1`, `maxSurge: 1`, a matching PDB selector, and capacity for surge plus terminating Pods. This limits planned rollout disruption; concurrent failures remain possible.  
+   Sources: `concepts/workloads/pods/disruptions.md:92–145`; `concepts/workloads/controllers/deployment.md:1183–1210,327–332`.
+
+2. **Zone placement.** Configure an API label selector, `topologyKey: topology.kubernetes.io/zone`, and `maxSkew: 1`. The topology key groups nodes by label value. With `DoNotSchedule`, skew limits the difference between matching Pods in the target domain and the global minimum. With `ScheduleAnyway`, reducing skew is a scheduling preference, not a hard placement constraint.
+
+   Recommend hard spreading for normal operation, with an explicit outage policy. A 2/2/2 distribution loses two replicas when one zone fails—leaving four, by arithmetic. Replacement placement depends on eligible domains, capacity, and constraints. Optional `minDomains: 3` requires `DoNotSchedule`; fewer eligible domains makes the global minimum zero and can block replacements. Omitting it behaves as one. `ScheduleAnyway` favors replacement scheduling but sacrifices enforced balance. Neither restores failed replicas instantly.  
+   Sources: `concepts/scheduling-eviction/topology-spread-constraints.md:48–134,173–193`; `reference/labels-annotations-taints/_index.md:1064–1086`.
+
+3. **Probes for slow startup.** Use a startup probe whose `failureThreshold × periodSeconds` covers measured worst-case startup. It suppresses both readiness and liveness probes until succeeding once. Thereafter, readiness should indicate ability to serve requests; failure removes the Pod from matching Service endpoints without itself restarting the container. Liveness should detect conditions requiring restart, such as a deadlock. Startup or liveness failure causes killing and application of the restart policy.
+
+   Recommend separating application liveness from transient database availability to avoid restart cascades. Readiness may incorporate required database access, but its exact semantics need application testing. Endpoint removal does not establish completion or immediate cancellation of existing requests.  
+   Sources: `tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:43–48,311–347`; `concepts/workloads/pods/pod-lifecycle.md:474–499`.
+
+4. **Termination and long requests.** The grace-period clock starts **before** `preStop`. For a running container with a hook and nonzero grace, kubelet runs the hook, then requests TERM delivery. Image `STOPSIGNAL` may alter the signal. An overlong hook can receive a one-off two-second extension; remaining processes receive SIGKILL after grace expires.
+
+   Endpoint processing happens concurrently with shutdown. Terminating EndpointSlice entries remain temporarily, with `ready: false`; draining-aware consumers can inspect `serving`. Thirty seconds is a default timeout, **not a request-completion guarantee**. Size grace for hook execution, draining, and measured request duration; verify signal handling and actual load-balancer behavior.  
+   Sources: `reference/kubernetes-api/workload-resources/pod-v1.md:992–1009`—the regular **Container** section; `concepts/workloads/pods/pod-lifecycle.md:559–645`.
+
+5. **Resources and CPU autoscaling.** CPU requests inform scheduling and provide the denominator for utilization-based HPA; they are not consumption ceilings. Containers may exceed requests when resources permit. On Linux, CPU limits enforce throttling, whereas memory limits are enforced reactively through OOM killing, not CPU-like throttling or guaranteed immediate termination.
+
+   Specify realistic per-container CPU requests, including sidecars. If some containers lack the relevant request, Pod CPU utilization is undefined and HPA cannot act on that metric. A limit without a request may become the request if admission has supplied no default, so inspect effective objects. Resource metrics require an available metrics API, commonly separately installed Metrics Server.  
+   Sources: `concepts/configuration/manage-resources-containers.md:10–65`; `tasks/run-application/horizontal-pod-autoscale.md:89–119`.
+
+6. **HPA’s conservative calculations.** The raw formula is the ceiling of current replicas multiplied by current/target metric. HPA excludes terminating and failed Pods and sets aside missing metrics and relevant not-yet-ready CPU samples. Missing metrics are conservatively assumed at 100% of target for downscaling and 0% for upscaling. Not-yet-ready Pods can further dampen upscale calculations through a zero assumption.
+
+   If recalculation reverses direction or falls within tolerance, scaling is skipped. Default tolerance is 0.1; readiness-delay and CPU-initialization defaults are 30 seconds and five minutes. Downscale stabilization chooses the highest recommendation within the default five-minute window. Consequently, displayed utilization and a raw ratio need not predict actual scaling.  
+   Sources: `tasks/run-application/horizontal-pod-autoscale.md:129–202,204–218`.
+
+7. **Least-privilege networking.** Establish default-deny ingress and egress, then allow approved callers to the API port, API egress to the database port, and database ingress from API Pods. Ingress and egress isolation are independent; both ends must permit a Pod-to-Pod connection. Policies are additive unions, so an existing broad allow cannot be overridden by another restrictive policy. Reply traffic is implicitly allowed.
+
+   Explicitly permit required DNS access to the actual resolver; the documented DNS Service exposes UDP and TCP port 53. Verify namespace selectors, resolver placement, and enforcement. A supporting CNI/network-policy implementation is a prerequisite: creating policy objects alone can have no effect.  
+   Sources: `concepts/services-networking/network-policies.md:15–81,214–252`; `tasks/administer-cluster/dns-debugging-resolution.md:158–175`.
+
+8. **Secrets.** Reject base64-encoded credentials in Git as a protection mechanism. The documentation demonstrates decoding Secret credentials back to readable values. Enable encryption at rest—Secrets are unencrypted in etcd by default—and enforce least-privilege RBAC and container access.
+
+   Restrict workload creation as well as direct Secret reads: permission to create a Pod, including indirectly through a Deployment, allows access to Secrets in that namespace. Repository access and cluster storage protection are separate concerns; enabling etcd encryption does not protect committed credentials. Recommend removing credentials from versioned manifests and rotating any exposed values.  
+   Sources: `tasks/configure-pod-container/pull-image-private-registry.md:133–184`; `concepts/configuration/secret.md:35–53`.
+
+9. **Storage lifecycle.** Changing a StorageClass reclaim policy does not retroactively update existing PVs; inspect and patch those separately. Dynamically provisioned PVs inherit the class policy, defaulting to `Delete`. `Retain` leaves the released PV and data for manual reclamation. For supporting plugins, `Delete` removes both PV and backing storage after reclamation.
+
+   PVC deletion is distinct from StatefulSet deletion or scale-down. StatefulSet PVC retention defaults to `Retain`. Optional `whenDeleted`/`whenScaled: Delete` removes affected template PVCs after Pods terminate; the conceptual documentation requires `StatefulSetAutoDeletePVC` enabled on API server and controller manager. Node-failure replacement retains its PVC. Active-use protection delays PVC removal; it is not a backup.  
+   Sources: `concepts/storage/storage-classes.md:126–135`; `concepts/storage/persistent-volumes.md:123–136,178–210`; `concepts/workloads/controllers/statefulset.md:387–426`.
+
+10. **Prioritized rollout and validation checklist.** First, remove credential exposure, verify encryption/RBAC, and audit existing PV reclaim policies before destructive lifecycle testing. Second, deploy least-privilege networking and prove allowed database/DNS traffic and denied unintended traffic. Third, establish measured resource requests, startup/readiness behavior, and graceful shutdown. Fourth, stage the revised rollout and zone constraints, then exercise drain, zone loss, missing metrics, and load changes.
+
+   Approval requires application or cluster evidence for at least: long-request completion within grace; spare capacity and scheduling during zone failure; CNI enforcement; CPU’s usefulness as a demand signal; and database recovery and storage accessibility. Dynamic provisioning does not establish these outcomes. For topology-constrained storage, consider `WaitForFirstConsumer` only with supporting CSI drivers and without bypassing scheduling through `nodeName`.  
+   Sources: `concepts/workloads/pods/pod-lifecycle.md:580–645`; `tasks/run-application/horizontal-pod-autoscale.md:129–218`; `concepts/services-networking/network-policies.md:43–49`; `concepts/storage/storage-classes.md:174–207`.

@@ -6,10 +6,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { openProject, reference, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { renderRetrieval, retrievalBudget } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 import { copyCorpus, verifyCorpus } from './agent-benchmark.mjs';
 
-const { values } = parseArgs({ options: { mode: { type: 'string', default: 'lexical' }, prepared: { type: 'string' }, contract: { type: 'string', default: 'legacy' }, budget: { type: 'string' } } });
+const { values } = parseArgs({ options: { mode: { type: 'string', default: 'lexical' }, prepared: { type: 'string' }, contract: { type: 'string', default: 'legacy' }, budget: { type: 'string' }, 'group-size': { type: 'string', default: '3' } } });
+const groupSize = Number(values['group-size']);
+assert.ok(Number.isInteger(groupSize) && groupSize >= 1 && groupSize <= 20, '--group-size must be 1 to 20');
 assert.ok(['lexical', 'auto', 'hybrid'].includes(values.mode), '--mode must be lexical, auto or hybrid');
 assert.equal(!!values.prepared, values.mode !== 'lexical', 'Auto and hybrid validation require --prepared pointing to a user-approved semantic index');
 assert.ok(['legacy', 'v1'].includes(values.contract), '--contract must be legacy or v1');
@@ -20,33 +22,54 @@ const queries = JSON.parse(await fs.readFile(new URL('validation-queries.json', 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-validation-'));
 let project;
 const normalize = text => text.replace(/\s+/g, ' ').toLowerCase();
+
+/** Resolves the expected section when identical words occur under different API objects. */
+function supportingReference(item, entry) {
+  if (!item.ref.startsWith(entry.source + ':') || !normalize(item.text).includes(normalize(entry.phrase))) return;
+  if (!entry.requiredLine) return item.ref;
+  for (const ref of [item.ref, item.parallel?.ref].filter(Boolean)) {
+    const [, first, last] = /:(\d+)-(\d+)$/.exec(ref);
+    if (Number(first) <= entry.requiredLine && entry.requiredLine <= Number(last)) return ref;
+  }
+}
+
 try {
   await copyCorpus(root);
   if (values.prepared) await fs.cp(path.join(values.prepared, '.doktimoi'), path.join(root, '.doktimoi'), { recursive: true });
   project = await openProject(root, { watch: true });
   const build = await project.sync();
   const results = [];
-  async function checkV1(entries) {
-    const found = await project.retrieve({ v: 1, questions: entries.map(e => ({ ask: e.query, queries: [e.query] })) }, { mode: values.mode, budget });
+  /** Checks each question against its own cited evidence under one shared output cap. */
+  async function checkV1(entries, cap) {
+    const request = { v: 1, questions: entries.map(e => ({ ask: e.query, queries: [e.query] })) };
+    const found = await project.retrieve(request, { mode: values.mode, budget: cap });
     const output = renderRetrieval(found);
-    assert.ok(tokens(output) <= budget && Buffer.byteLength(output) <= 20000);
+    assert.equal(found.questions.length, entries.length);
+    assert.ok(tokens(output) <= retrievalBudget(request, cap) && Buffer.byteLength(output) <= 20000);
     for (const item of found.evidence) {
       const read = await project.read(item.ref, 1, 99999, 6000);
       assert.ok(read.text.includes(item.text), `${item.ref} must read back its exact excerpt`);
       assert.ok(output.includes(item.text) && output.includes(item.ref));
+      if (item.parallel) {
+        const { from, to, ref } = item.parallel;
+        const original = await project.read(item.ref.replace(/:\d+-\d+$/, ':' + from + '-' + to), 1, 99999, 6000);
+        const other = await project.read(ref, 1, 99999, 6000);
+        assert.ok(output.includes(ref) && item.text.includes(original.text) && original.text === other.text, ref);
+      }
     }
     return found.questions.map((q, index) => {
       const entry = entries[index];
-      const hit = found.evidence.find(item => q.evidence.includes(item.id) && item.ref.startsWith(entry.source + ':') && normalize(item.text).includes(normalize(entry.phrase)));
-      return { id: entry.id, found: !!hit, reference: hit?.ref, status: q.status, resultTokens: tokens(output) };
+      const ref = found.evidence.filter(item => q.evidence.includes(item.id)).map(item => supportingReference(item, entry)).find(Boolean);
+      return { id: entry.id, found: !!ref, reference: ref, status: q.status, resultTokens: tokens(output) };
     });
   }
   for (const entry of queries) {
     const source = await fs.readFile(path.join(root, entry.source), 'utf8');
     assert.ok(normalize(source).includes(normalize(entry.phrase)), `${entry.id}: expected evidence must exist in original`);
+    if (entry.requiredLine) assert.ok(normalize(source.split('\n')[entry.requiredLine - 1]).includes(normalize(entry.phrase)));
     const started = performance.now();
     if (values.contract === 'v1') {
-      results.push(...await checkV1([entry]));
+      results.push(...await checkV1([entry], budget));
       continue;
     }
     const found = await project.search([entry.query], { mode: values.mode, budget, limit: 10 });
@@ -70,11 +93,18 @@ try {
       ...(refined && { refinement: { query: entry.refinedQuery, found: !!refinedHit, reference: refinedHit && reference(refinedHit), resultTokens: refined.metrics.resultTokens } }),
       exactLines: actualLines, resultTokens: found.metrics.resultTokens, ms: Math.round(performance.now() - started) });
   }
-  const grouped = values.contract === 'v1' ? await checkV1(queries.slice(0, 4)) : undefined;
-  if (grouped) assert.ok(grouped.length === 4 && grouped.every(entry => entry.found || entry.status === 'partial'), 'Four shared-budget answers must retain evidence or report a gap');
-  console.log(JSON.stringify({ contract: values.contract, budget, grouped, mode: values.mode, corpus, build, passed: results.filter(r => r.found).length,
+  const grouped = [];
+  let groupedTokens = 0;
+  for (let i = 0; i < queries.length; i += groupSize) {
+    const batch = await checkV1(queries.slice(i, i + groupSize), values.contract === 'v1' && values.budget !== undefined ? budget : undefined);
+    groupedTokens += batch[0].resultTokens;
+    grouped.push(...batch);
+  }
+  const missing = grouped.filter(entry => !entry.found).map(entry => entry.id);
+  console.log(JSON.stringify({ contract: values.contract, budget, groupSize, groupedTokens, groupedPassed: grouped.length - missing.length, grouped, mode: values.mode, corpus, build, passed: results.filter(r => r.found).length,
     afterRefinement: results.filter(r => r.found || r.refinement?.found).length, total: results.length, results }, null, 2));
   assert.ok(results.every(r => r.found || r.refinement?.found), 'Evidence remains missing after the recorded query refinement; see results');
+  assert.equal(missing.length, 0, 'Missing grouped v1 evidence: ' + missing.join(', '));
 } finally {
   await project?.close();
   await fs.rm(root, { recursive: true, force: true });

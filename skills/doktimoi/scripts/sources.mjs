@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
@@ -64,14 +65,18 @@ async function xmlHead(file) {
   } finally { await handle.close(); }
 }
 
+/** Lists eligible sources and unsupported files without blocking concurrent writers during Git discovery.
+ * @example const { files, unsupported } = await inventory(root);
+ */
 export async function inventory(root) {
   const userIgnore = await readUserIgnore(root);
   let gitFiles = null;
   try {
-    gitFiles = new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024, windowsHide: true }).split('\0'));
+    const { stdout } = await promisify(execFile)('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
+      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    gitFiles = new Set(stdout.split('\0'));
   } catch (error) {
-    if (error.code !== 'ENOENT' && error.status !== 128) throw error;
+    if (error.code !== 'ENOENT' && error.code !== 128) throw error;
   }
   const files = [];
   const unsupported = [];

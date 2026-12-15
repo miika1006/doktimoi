@@ -1,9 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, plan, termMatches, units } from '../skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, plan, queryTerms, termMatches, units } from '../skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);
+
+test('tight prose selection retains adjacent exceptions, headings and alternative sources', () => {
+  const queries = ['shipping cost limit'];
+  const chunks = [
+    { location: 'lines:1-1', text: 'Shipping a package may cost more than the limit.' },
+    { location: 'lines:1-5', text: '# Dealers\n\nShipping cost limit is 75.\n\nExcept for islands.' },
+    { location: 'lines:1-1', text: 'Shipping costs are limited.' },
+  ];
+  const steps = focusedSteps(analyse(chunks, queries, tokens), queryTerms(queries));
+  assert.deepEqual(steps.map(step => step.chunk), [1, 0]);
+  assert.deepEqual([...new Set(steps[0].lines)], [0, 2, 4]);
+  chunks[0].location = 'csv-lines:1-1';
+  assert.deepEqual(focusedSteps(analyse(chunks, queries, tokens), queryTerms(queries)), []);
+});
 
 test('terms match inflected and plural forms by a shared prefix, numbers only exactly', () => {
   assert.ok(termMatches('throttled', 'throttling'));
