@@ -69,6 +69,12 @@ depends on the task: on the receipt question, whose answer sits in a few files n
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
 
+## What's new in 0.17.3
+
+Codex sessions show the hook's Node path for shells with a different PATH.
+The plugin detects partial installs and the [setup guide](skills/doktimoi/references/index.md)
+covers Windows runtime access and shared checkouts without a local index.
+
 ## What's new in 0.17.2
 
 A table written as raw HTML inside a Markdown file now ranks like the same table written with

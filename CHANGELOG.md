@@ -3,6 +3,14 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.17.3
+
+- Detect missing direct dependencies after incomplete plugin installs and skip
+  background refresh until they are restored.
+- Show Codex the hook's Node executable and document recovery when the agent
+  shell has a different PATH or sandbox permissions.
+- Let collaborators search original documents when local retrieval is unavailable.
+
 ## 0.17.2
 
 - Fixed: a table written as raw HTML inside a Markdown file ranked below the same table written

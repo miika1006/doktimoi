@@ -11,6 +11,27 @@ Requires Node.js 24.15+ (or 22.22.2+) and npm 12.2.1+. Check `node --version`,
 `npm --version` and the resolved executable paths before changing anything.
 The marketplace installs skill files, not npm packages.
 
+### Recovery in an indexed folder
+
+- If the agent cannot find Node, check the hook runtime if shown. In Windows
+  PowerShell check `Get-Command node.exe,npm.cmd -ErrorAction SilentlyContinue`
+  and the active nvm-windows link (`$env:NVM_SYMLINK`). Use a verified executable
+  as `& "<absolute path to node.exe>" "<skill>/scripts/doktimoi.mjs" status "<folder>"`.
+  On Unix use `command -v node` and the quoted absolute path.
+- A sandbox can hide the user runtime, its symlink target or the plugin cache.
+  When allowed, request normal host approval to retry the scoped command with
+  the user's existing environment. Respect denials. Avoid global PATH changes.
+- A missing package such as `proper-lockfile` needs the current installed
+  skill's dependencies even when the folder already has an index. With
+  permission, run `npm ci --prefix "<skill>"` once (`npm.cmd` in PowerShell,
+  or `& "<absolute path to npm.cmd>" ci --prefix "<skill>"`). Keep installs
+  sequential across agents. Retry the original request without rebuilding.
+- If the skill, runtime, installation permission or local index is unavailable
+  in a shared checkout, report the limitation and search the originals directly.
+  Reserve new runtime installation and index creation for requested setup.
+
+### Runtime setup
+
 On macOS/Linux with nvm, reuse `nvm install --lts` / `nvm use --lts` if an upgrade
 is needed. Check the assistant's own `command -v node` and `node --version`:
 desktop apps and login shells may retain a different PATH. Use the quoted
@@ -197,12 +218,13 @@ after the user accepts; indexing works without it. Append this block once, with
 
 ```markdown
 <!-- doktimoi:start -->
-This folder is indexed by doktimoi. For every content lookup here, including fact
-checks while editing or maintaining files, search first with the installed
-doktimoi skill, not Grep or whole-file reads. Use Grep only for file names or exact
-edit locations in a file doktimoi already returned. Run each doktimoi search as a
-single command without cd or chaining. Retrieve cited originals; do not load
-.doktimoi machine indexes.
+For content lookups and fact checks here, use the installed doktimoi skill
+first when a local index is available. Run each search as a single command
+without cd or chaining. Retrieve cited originals. Use Grep only for file
+names or exact edit locations in a returned file while Doktimoi is available.
+If the skill, runtime, dependencies or local index are unavailable, use
+targeted searches and reads of original documents and mention the fallback.
+Never read .doktimoi machine indexes directly.
 Local AI search choice: <choice>. Do not enable embeddings without consent.
 <!-- doktimoi:end -->
 ```

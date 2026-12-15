@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import { parseBatch } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { indexedChildren, indexedRoot, insideIndexData, isDirectory, isFile, resolvePath, runHook } from './common.mjs';
+import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
 
 export function decide(input, pluginRoot) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
@@ -154,8 +154,9 @@ function promptReminder(input) {
  * is read. Record questions keep `files` first, since their v1 request is built from its labels.
  */
 function firstSearch(root, pluginRoot, above = false) {
+  const runtime = process.env.CLAUDECODE === '1' ? '' : `Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. `;
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${lead}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms"${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`;
+  return `${runtime}${lead}: ${invocation(pluginRoot)} search "${root}" --query "terms" --next --query "more terms"${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one --next per separate question.`;
 }
 
 /**
@@ -164,8 +165,8 @@ function firstSearch(root, pluginRoot, above = false) {
  */
 function missingDependencies(pluginRoot) {
   const skill = path.join(pluginRoot, 'skills', 'doktimoi');
-  if (isDirectory(path.join(skill, 'node_modules'))) return '';
-  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Before searching, install them as the setup guide (references/index.md) describes: npm ci --prefix "${skill}". `;
+  if (hasDependencies(skill)) return '';
+  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Follow references/index.md to restore them if permitted, then retry. If unavailable, read relevant originals directly. Install command: npm ci --prefix "${skill}". `;
 }
 
 function remind(root, pluginRoot, bypass) {

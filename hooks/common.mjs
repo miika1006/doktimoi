@@ -64,6 +64,14 @@ export function insideIndexData(file, root) {
   return !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
+/** A plugin update or interrupted install can leave an empty or partial node_modules directory. */
+export function hasDependencies(skill) {
+  const manifest = path.join(skill, 'package.json');
+  if (!isFile(manifest)) return false;
+  const { dependencies } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+  return Object.keys(dependencies).every(name => isFile(path.join(skill, 'node_modules', name, 'package.json')));
+}
+
 /** When `url` is the entry script, calls `handler(input, pluginRoot)` with the hook's JSON stdin. */
 export async function runHook(url, name, handler) {
   if (!process.argv[1] || resolvePath(process.argv[1]) !== resolvePath(fileURLToPath(url))) return;

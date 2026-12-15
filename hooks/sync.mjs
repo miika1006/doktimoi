@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { indexedRoot, insideIndexData, isDirectory, resolvePath, runHook } from './common.mjs';
+import { indexedRoot, insideIndexData, hasDependencies, resolvePath, runHook } from './common.mjs';
 
 export function targetRoot(input) {
   if (input.hook_event_name === 'SessionStart') return input.cwd ? indexedRoot(resolvePath(input.cwd)) : null;
@@ -32,7 +32,7 @@ export function targetRoots(input) {
 /** Runs the incremental refresh, or does nothing until the skill's dependencies are installed. */
 async function refresh(root, pluginRoot) {
   const skill = path.join(pluginRoot, 'skills', 'doktimoi');
-  if (!isDirectory(path.join(skill, 'node_modules'))) return;
+  if (!hasDependencies(skill)) return;
   const { openProject } = await import(pathToFileURL(path.join(skill, 'scripts', 'doktimoi.mjs')).href);
   const project = await openProject(root);
   try { await project.sync(); } finally { await project.close(); }
@@ -45,7 +45,7 @@ async function refresh(root, pluginRoot) {
  */
 export async function warmServer(root, pluginRoot) {
   const scripts = path.join(pluginRoot, 'skills', 'doktimoi', 'scripts');
-  if (!isDirectory(path.join(scripts, '..', 'node_modules'))) return;
+  if (!hasDependencies(path.dirname(scripts))) return;
   try {
     const { viaServer } = await import(pathToFileURL(path.join(scripts, 'server.mjs')).href);
     await viaServer(fs.realpathSync(root), fs.realpathSync(path.join(scripts, 'doktimoi.mjs')), { command: 'warm' });
