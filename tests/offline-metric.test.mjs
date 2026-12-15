@@ -231,7 +231,9 @@ test('offline metric measures the fixture corpus end to end and replays a record
   assert.deepEqual([corpus.build.files, corpus.build.ocrCalls, corpus.build.warnings, corpus.build.ms], [3, 0, 0, undefined], 'build counts are kept, timings are not');
   const byId = Object.fromEntries(corpus.questions.map(q => [q.id, q.paths]));
   for (const id of ['t-01', 't-03', 't-07']) assert.equal(byId[id].search.covered, true, id);
-  assert.deepEqual(byId['t-02'].search.visible, [true, false], 'multi-source coverage is reported per phrase');
+  // The fixture is small enough that search shows it whole (wholeFolder); batch still selects passages.
+  assert.deepEqual(byId['t-02']['batch-legacy'].visible, [true, false], 'multi-source coverage is reported per phrase');
+  assert.deepEqual(byId['t-02'].search.visible, [true, true], 'search shows the whole small fixture');
   for (const name of ['search', 'batch-legacy', 'batch-v1']) assert.deepEqual(byId['t-04'][name].claims, [{ kind: 'terms', terms: ['zebracorn', 'quota'], correct: true }], name);
   assert.deepEqual(byId['t-04'].exact.claims, [{ kind: 'exact', terms: ['zebracorn'], correct: true }]);
   for (const name of PATHS) if (byId['t-04'][name]) assert.equal(byId['t-04'][name].absenceSignal, true, name);
@@ -240,7 +242,8 @@ test('offline metric measures the fixture corpus end to end and replays a record
   assert.deepEqual(byId['t-05'].search.weak, { partial: true, lacks: [], rare: ['quillfeather'] });
   assert.equal(byId['t-01'].exact.covered, true);
   assert.equal(byId['t-02'].exact, undefined, 'exact mode runs only for questions with a literal');
-  assert.equal(corpus.paths.search.partial, 1);
+  assert.equal(corpus.paths.search.partial, 0);
+  assert.equal(corpus.paths['batch-legacy'].partial, 1);
   assert.equal(corpus.paths.search.falseAbsence, 0);
   assert.equal(corpus.paths.search.correctAbsence, 2);
   assert.deepEqual([corpus.paths.search.termSignals, corpus.paths.search.factSignals], [1, 1]);
@@ -261,6 +264,19 @@ test('offline metric measures the fixture corpus end to end and replays a record
   const again = await runMetric({ questions: [path.join(fixture, 'questions.json')], runs: [runs], work });
   assert.equal(again.resultsSha256, report.resultsSha256, 'results are deterministic; timings live outside the hash');
   const table = formatReport(report);
-  assert.match(table, /^tiny\s+search\s+3\/5\s+1\s+4\/6/m);
+  assert.match(table, /^tiny\s+search\s+5\/5\s+0\s+6\/6/m);
+  assert.match(table, /^tiny\s+batch-legacy\s+3\/5\s+1\s+4\/6/m);
   assert.match(table, /fixture-run\s+1\s+1/);
+});
+
+test('visibility accepts positional CSV rows, cleaned Hugo markup and escaped lines as the same text', () => {
+  const rows = [{ source: 'pop.csv', text: 'row 5: "Finland" | "FIN" | "2024"' }];
+  assert.ok(phraseVisible(rows, 'pop.csv', '1="Finland" | 2="FIN" | 3="2024"'));
+  assert.ok(!phraseVisible(rows, 'pop.csv', '1="Finland" | 2="SWE"'));
+  const page = [{ source: 'a.md', text: '## Setup\n\\[feature-state for_k8s_version=v1.32 state=beta]\nA Pod runs.' }];
+  const lines = { 'a.md': ['## Setup {#setup}', '{{< feature-state for_k8s_version="v1.32" state="beta" >}}', 'A {{< glossary_tooltip text="Pod" term_id="pod" >}} runs.', '<a id="x"></a>'] };
+  const result = citationVisibility({ files: [], ranges: [{ source: 'a.md', first: 1, last: 4 }] }, page, source => lines[source] ?? null);
+  assert.equal(result.visibleLines, 4);
+  // An anchor-only line counts only when its file is shown at all.
+  assert.equal(citationVisibility({ files: [], ranges: [{ source: 'a.md', first: 4, last: 4 }] }, [], source => lines[source] ?? null).visibleLines, 0);
 });

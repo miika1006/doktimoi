@@ -68,6 +68,9 @@ export function queryTerms(queries) {
   return [...new Set(terms.filter(term => term.length > 1 || /\d/.test(term)))];
 }
 
+/** Tells whether text holds any of the query terms (queryTerms), as a ranked unit would. */
+export const holdsAny = (text, terms) => { const words = wordsOf(text); return terms.some(term => holds(words, term)); };
+
 /** Tells whether a unit's words hold a query term: a word matching it, or an identifier's parts in sequence. */
 function holds(words, term) {
   const parts = isIdentifier(term) && identifierParts(term);
@@ -185,7 +188,7 @@ export function analyse(chunks, queries, tokens) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
       unit.matched = terms.filter(term => holds(unit.words, term));
     }
-    return { chunk, lines, units: list, tokens: tokens(chunk.text) };
+    return { chunk, lines, units: list, tokens: tokens(chunk.text), count: tokens };
   });
   // The same passage in several chunks (copies, or a field listed for several objects) is worth
   // showing once: later copies are left out.
@@ -224,6 +227,43 @@ const linesOf = unit => [...unit.ctx, ...range(unit.start, unit.end)];
 
 /** Units a plan never adds by itself: they repeat text shown elsewhere or say nothing. */
 const silent = unit => unit.kind === 'comment' || unit.kind === 'heading' || !!unit.copy;
+
+// A prerequisite or limit stated elsewhere in the section of a shown match: the feature gate
+// that must be enabled, an unsupported or deprecated case. Excerpts cut such lines when they do
+// not hold a query term (a StatefulSet answer missed its feature gate this way).
+// shortcut: English and two Finnish phrases; `only if/when`, `must`, `default` and Finnish
+// `edellyt*`/`kumot*` hid cited lines in replays of recorded runs, add a word only with such a replay.
+const CONDITION = /\b(?:feature gate|must (?:be )?enabled?|must enable|requires? (?:the |a |an )?[\w.-]+ (?:feature|flag|gate|to be enabled)|not supported|unsupported|deprecated|(?:alpha|beta) feature|prerequisites?)\b|\bvain jos\b|\bei sovelleta\b/iu;
+// Conditions are looked for in the first CONDITION_CHUNKS core chunks, at most CONDITION_LINES
+// lines and CONDITION_TOKENS tokens each.
+const CONDITION_CHUNKS = 4, CONDITION_LINES = 4, CONDITION_TOKENS = 80;
+
+/**
+ * The lines of the nearest unit in the same section as `best` (no heading between them) that
+ * states a condition the shown lines lack: the matching lines with one neighbour each, within the
+ * unit and the caps, plus the unit's heading context. Null when there is none.
+ */
+function condition(entry, best) {
+  const at = entry.units.indexOf(best);
+  const shown = new Set(linesOf(best));
+  for (let distance = 1; distance < entry.units.length; distance++) {
+    for (const j of [at - distance, at + distance]) {
+      const unit = entry.units[j];
+      if (!unit) continue;
+      const [low, high] = j < at ? [j, at] : [at, j + 1];
+      if (entry.units.slice(low + 1, high).some(other => other.kind === 'heading')) continue;
+      if (silent(unit) || unit.kind === 'code' || unit.kind === 'code-line') continue;
+      const hits = range(unit.start, unit.end).filter(k => CONDITION.test(entry.lines[k] ?? ''));
+      if (!hits.length || hits.every(k => shown.has(k))) continue;
+      let lines = range(Math.max(unit.start, hits[0] - 1), Math.min(unit.end, hits.at(-1) + 1)).slice(0, CONDITION_LINES);
+      const cost = list => entry.count?.(list.map(k => entry.lines[k]).join('\n')) ?? 0;
+      while (lines.length > 1 && cost(lines) > CONDITION_TOKENS) lines = lines.includes(hits[0]) && lines.at(-1) !== hits[0] ? lines.slice(0, -1) : lines.slice(1);
+      if (cost(lines) > CONDITION_TOKENS || !lines.some(k => CONDITION.test(entry.lines[k] ?? ''))) continue;
+      return [...unit.ctx.filter(k => k < unit.start), ...lines];
+    }
+  }
+  return null;
+}
 
 /**
  * Orders what to show as additive steps; each step adds lines of one chunk. A caller applies the
@@ -277,6 +317,8 @@ export function plan(analysed, budget = 1600) {
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
+    const stated = cores.size <= CONDITION_CHUNKS && condition(entry, best);
+    if (stated) steps.push({ chunk: index, lines: stated });
   });
   // The top chunk usually holds the answer: a small one is shown whole right after its best unit,
   // before the other chunks' best units.
@@ -358,7 +400,16 @@ export function complete(entry, selected) {
  * @param {(index: number) => string} lineName the source line number of a line index, or '' when lines have none
  */
 export function display(entry, selected, lineName) {
-  const parts = [];
+  return displayLines(entry, selected, lineName).text;
+}
+
+/**
+ * display() with the chunk line index of every printed line (null for an omission marker), so
+ * later output steps can tell which source line a printed line is.
+ * @returns {{ text: string, indexes: (number|null)[] }}
+ */
+export function displayLines(entry, selected, lineName) {
+  const parts = [], indexes = [];
   const shown = runs(entry, selected);
   const omitted = (from, to) => {
     if (from > to) return;
@@ -366,18 +417,20 @@ export function display(entry, selected, lineName) {
     if (lines.every(text => BLANK.test(text))) return;
     // A left-out comment keeps its lines as blank lines, so later lines keep their numbers.
     const covered = entry.units.filter(unit => unit.start <= to && unit.end >= from && lines.slice(unit.start - from, unit.end - from + 1).some(text => !BLANK.test(text)));
-    if (covered.length && covered.every(unit => unit.kind === 'comment')) { parts.push(lines.map(() => '').join('\n')); return; }
+    if (covered.length && covered.every(unit => unit.kind === 'comment')) { parts.push(lines.map(() => '').join('\n')); indexes.push(...range(from, to)); return; }
     const name = lineName(from) ? `lines ${lineName(from)}-${lineName(to)}` : `${to - from + 1} lines`;
     parts.push(`[… ${name}]`);
+    indexes.push(null);
   };
   let next = 0;
   for (const [from, to] of shown) {
     omitted(next, from - 1);
     parts.push(cleanRun(entry, from, to, lineName));
+    indexes.push(...range(from, to));
     next = to + 1;
   }
   omitted(next, entry.lines.length - 1);
-  return parts.join('\n');
+  return { text: parts.join('\n'), indexes };
 }
 
 /** Display text of lines from..to, with T8 cleanup that never moves a line. */

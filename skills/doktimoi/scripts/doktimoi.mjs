@@ -13,7 +13,8 @@ import { queryTokens } from './terms.mjs';
 import { compactTables, onceWarning, renderRetrieval, guardMarkup } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
-import { analyse, applyPlan, cleanRun, complete, display, plan, runs } from './select.mjs';
+import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
+import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
 // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
@@ -201,9 +202,9 @@ const LOST_LOCK = 'Index lock lost: this doktimoi process stalled for over 60 s 
 /** Says that results come from an index being updated and how many matches that left out. */
 const updatingNote = skipped => `${UPDATING_NOTE}${skipped ? ` ${skipped} ${skipped === 1 ? 'match was' : 'matches were'} left out: ${SKIPPED_NOTE}` : ''}`;
 
-/** Renders one read result with its notes; `extra` is a call-wide note placed before the continuation. */
-function renderRead(item, extra) {
-  return render({ results: [item], note: [SPREADSHEET.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined });
+/** Renders one read result with its notes; `extra` is a call-wide note placed before the continuation, `pass` the call's output pass. */
+function renderRead(item, extra, pass) {
+  return render({ results: [item], note: [SPREADSHEET.test(item.source) && EXCEL_NOTE, extra, item.continuation].filter(Boolean).join(' ') || undefined }, pass);
 }
 
 /**
@@ -275,19 +276,66 @@ function citedExcerpt(item, text) {
   return result;
 }
 
-export function render(payload) {
+/**
+ * Renders a search or read payload. Without `pass` it prints the text as selected, which is what
+ * every budget check measures; with the call's output pass (output.mjs) it prints the final
+ * output, which only drops or shortens text.
+ */
+export function render(payload, pass) {
   const note = noteOf(payload);
   if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
-  if (payload.exact) return renderMatches(payload);
+  if (payload.exact) return renderMatches(payload, pass);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
   const warned = new Set();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
-    const heading = breadcrumb(item);
-    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${compactTables(guardMarkup(item.text))}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
+    let heading = breadcrumb(item);
+    let body = compactTables(guardMarkup(pass ? cleanMarkup(item.text) : item.text));
+    if (pass) ({ heading, text: body } = passItem(pass, item, heading, body, numbering(item)));
+    return `${reference(item)}\n${heading ? `${heading}\n` : ''}${body}${item.versions ? `\n${item.versions}` : ''}${item.visual ? `\n[Visual: ${item.visual}]` : ''}${item.warning ? `\n${onceWarning(warned, item.warning)}` : ''}${item.excerpt && !item.marked ? '\n[Excerpt; expand before relying on omitted conditions.]' : ''}`;
   }).join('\n\n');
   if (payload.more) text += '\n[More matches available.]';
   if (note) text += `\n[${note}]`;
   return text;
+}
+
+/**
+ * The source line number of each line of a result's text, or null when its lines have none:
+ * from the selection for an excerpt with omission markers, else counted from its `lines:` span.
+ */
+function numbering(item) {
+  if (item.numbers) return item.numbers;
+  const span = LINE_SPAN.exec(item.location ?? '');
+  const count = item.text.split('\n').length;
+  if (!span || item.marked || Number(span[3]) - Number(span[2]) + 1 !== count) return null;
+  return Array.from({ length: count }, (_, k) => Number(span[2]) + k);
+}
+
+// A date (5.12.2025/1099, 2024-01-31), a year or a version number inside a heading.
+const VERSION = /(?<=^|[\s(])(?:\d{1,2}\.\d{1,2}\.\d{4}(?:\/\d+)?|\d{4}-\d{2}-\d{2}|(?:19|20)\d{2}|v?\d+\.\d+(?:\.\d+)?)(?=$|[\s),;:])/g;
+
+/**
+ * The last heading of a heading path without its dates and versions, when it has any and what
+ * is left still names something (two letters or a §); undefined otherwise.
+ * @example versionKey('Laki > Liite (5.12.2025/1099)') // { key: 'Liite', heading: 'Liite (5.12.2025/1099)' }
+ */
+function versionKey(path) {
+  const heading = (path ?? '').split(' > ').at(-1).trim();
+  if (!heading.match(VERSION)) return undefined;
+  const key = heading.replace(VERSION, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+  return /\p{L}{2}|§/u.test(key) ? { key, heading } : undefined;
+}
+
+/**
+ * Names the rows first..last that are not in `present`, as ranges.
+ * @example missingRows(4, 9, new Set([4, 5, 9])) // '6-8'
+ */
+function missingRows(first, last, present) {
+  const ranges = [];
+  for (let row = first; row <= last; row++) {
+    if (present.has(row)) continue;
+    if (ranges.at(-1)?.[1] === row - 1) ranges.at(-1)[1] = row; else ranges.push([row, row]);
+  }
+  return ranges.map(([a, b]) => a === b ? `${a}` : `${a}-${b}`).join(', ') || undefined;
 }
 
 /** The note line of a payload: its general notes, then its absence signals (kept apart so batch prints a repeated general note once). */
@@ -297,15 +345,63 @@ const noteOf = payload => [payload.note, payload.signal].filter(Boolean).join(' 
  * Renders an exact listing like `rg -n`: each file once, then its matching lines.
  * @example renderMatches({ results: [{ source: 'a.md', lines: [{ at: 12, text: 'Log.Rest stays' }] }], more: 0 }) // 'a.md\n  12: Log.Rest stays'
  */
-function renderMatches(payload) {
-  const text = payload.results.map(file => `${file.source}\n${file.lines.map(matchLine).join('\n')}`).join('\n');
+function renderMatches(payload, pass) {
+  let label;
+  const text = payload.results.map(file => {
+    const heading = file.fallback && file.fallback !== label ? fallbackLabel(file.fallback) : '';
+    label = file.fallback;
+    return `${heading}${file.source}\n${(pass ? groupedLines(file) : file.lines.map(matchLine)).join('\n')}`;
+  }).join('\n');
   const more = payload.more ? `\n[${payload.more} more matching ${payload.more === 1 ? 'line' : 'lines'} not shown; narrow with --path, --exclude or a longer phrase.]` : '';
   const note = noteOf(payload);
   return `${text}${more}${note ? `\n[${note}]` : ''}`;
 }
 
+/**
+ * Exact-listing lines of one file for printing: CSV rows under their chunk location, given once
+ * per run of rows, with cells by position in tables of at most five columns.
+ * @example groupedLines({ lines: [{ at: 'csv-lines:2-9', text: 'row 3: 1="a" | 2="b"' }] }) // ['  csv-lines:2-9:', '    row 3: "a" | "b"']
+ */
+function groupedLines(file) {
+  const out = [];
+  let location;
+  for (const line of file.lines) {
+    if (typeof line.at !== 'string' || !/^csv-lines:/.test(line.at)) { out.push(matchLine(line)); location = undefined; continue; }
+    if (line.at !== location) out.push(`  ${line.at}:`);
+    location = line.at;
+    out.push(`    ${positionalRow(line.text) ?? line.text}`);
+  }
+  return out;
+}
+
 /** One line of an exact listing: its source line number or chunk location, then its text. */
 const matchLine = line => `  ${line.at}: ${line.text}`;
+
+/**
+ * An exact phrase typed with CSV separators as cells joined by U+0001, the form cellValues rows
+ * are compared in; null for a phrase without two cells.
+ * @example cellPhrase('"sweden","swe",2024') // 'sweden\u0001swe\u00012024'
+ */
+function cellPhrase(needle) {
+  if (!/[,;\t|]/.test(needle)) return null;
+  const parts = needle.split(/[,;\t|]/).map(part => part.trim().replace(/^"(.*)"$/, '$1').trim());
+  return parts.filter(Boolean).length >= 2 ? parts.join('\u0001') : null;
+}
+
+const isCsvChunk = (source, chunk) => /^csv-lines:/.test(chunk.location) && /\.(?:csv|tsv)$/i.test(source ?? '');
+
+/** Lowercase words of a CSV row or phrase for the in-order fallback; dots inside numbers stay. */
+const rowWords = text => (text.toLowerCase().match(/[\p{L}\p{N}.]+/gu) ?? []).map(word => word.replace(/^\.+|\.+$/g, '')).filter(Boolean);
+
+/** Tells whether `wanted` occurs in `words` in order, other words allowed between. */
+function inOrder(words, wanted) {
+  let next = 0;
+  for (const word of words) if (word === wanted[next] && ++next === wanted.length) return true;
+  return false;
+}
+
+/** The heading of fallback rows in an exact listing, which do not hold the phrase as typed. */
+const fallbackLabel = phrase => `[No row holds "${phrase}" as typed; rows with its words in order:]\n`;
 
 /**
  * Returns the heading path of a result without the trailing headings its text already starts
@@ -583,11 +679,52 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const overlapping = chunks.filter(chunk => chunk.first <= Number(end) && Number(start) <= chunk.last);
       if (strict && !overlapping.some(chunk => chunk.first <= Number(start) && Number(start) <= chunk.last)) return [];
       if (strict && !overlapping.some(chunk => chunk.first <= Number(end) && Number(end) <= chunk.last)) return [];
-      // shortcut: a CSV range snaps to the first chunk it overlaps instead of clipping or joining, when agents need row-level clipping.
-      if (csvLines && overlapping.length) return overlapping.slice(0, 1);
+      // A CSV range reads its rows across the chunks it overlaps (readReference clips them); v1
+      // refs and a single row keep the whole first chunk.
+      if (csvLines && overlapping.length) return strict || !ranged ? overlapping.slice(0, 1) : Object.assign(overlapping, { rows: [Number(start), Number(end)] });
       if (overlapping.length) return ranged ? Object.assign(overlapping, { range: [Number(start), Number(end)] }) : overlapping;
       const near = chunks.find(chunk => chunk.first > Number(start)) ?? chunks.at(-1);
       return near ? [near] : [];
+    }
+
+    /**
+     * The rows `chunks.rows` [first, last] of a CSV source from the chunks that overlap them, under
+     * the file's `columns:` line. `missing` lists the requested rows none of those chunks holds.
+     * shortcut: rows are matched by their record number, which equals the physical line unless a
+     * quoted cell spans lines or a `sep=` line leads; rows not found are named in the note.
+     */
+    async function csvRows(chunks) {
+      const [first, last] = chunks.rows;
+      const verified = new Map();
+      const items = [];
+      for (const chunk of chunks) items.push(await evidence(chunk.id, verified));
+      const all = items.flatMap(item => item.text.split('\n'));
+      const number = line => Number(/^row (\d+): /.exec(line)?.[1] ?? NaN);
+      const rows = all.filter(line => number(line) >= first && number(line) <= last);
+      const header = all.find(line => /^columns: /.test(line)) ?? all.find(line => number(line) === 1)?.replace(/^row 1: /, 'columns: ');
+      const present = new Set(rows.map(number));
+      const shown = rows.map(number);
+      return { ...items[0], location: shown.length ? `csv-lines:${shown[0]}-${shown.at(-1)}` : items[0].location,
+        text: [...(header && !present.has(1) ? [header] : []), ...rows].join('\n'), rows: { first, last, missing: missingRows(first, last, present) } };
+    }
+
+    /**
+     * Ends a clipped CSV read on a whole row, cites the rows shown and names the requested rows it
+     * does not show: those the source lacks and those the output cap cut, with the read for the rest.
+     */
+    function clippedRows(result, item, cut) {
+      const number = line => Number(/^row (\d+): /.exec(line)?.[1] ?? NaN);
+      let lines = result.text.split('\n');
+      if (cut && lines.length > 1) lines = lines.slice(0, -1);
+      const shown = lines.map(number).filter(Number.isFinite);
+      const { first, last, missing } = item.rows;
+      const notes = [];
+      if (missing) notes.push(`No ${/[-,]/.test(missing) ? 'rows' : 'row'} ${missing} in ${item.source}.`);
+      const after = shown.length ? shown.at(-1) + 1 : first;
+      const rest = item.text.split('\n').map(number).filter(row => Number.isFinite(row) && row >= after);
+      if (rest.length) notes.push(`Rows ${rest[0]}-${rest.at(-1)} not read (output cap): read "${item.source}:${rest[0]}-${last}".`);
+      return { ...result, text: lines.join('\n'), excerpt: !!rest.length, location: shown.length ? `csv-lines:${shown[0]}-${shown.at(-1)}` : result.location,
+        ...(notes.length && { continuation: notes.join(' ') }) };
     }
 
     /**
@@ -763,6 +900,71 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             ...(update.stale && { stale: true }) } };
         });
       },
+      /**
+       * The whole indexed text of the sources in scope as read renders it, when it fits `budget`
+       * tokens and `maxBytes` before the output pass: a folder of a few small files costs less
+       * shown once whole than searched and read piece by piece. Null when it does not fit or a
+       * path matches no source (search reports that). `note` says every indexed line is shown and
+       * names sources whose text is not, or not fully, indexed.
+       */
+      async wholeFolder({ scope, paths = [], exclude = [], budget, maxBytes = MAX_OUTPUT_BYTES }) {
+        const inScope = () => {
+          let wanted;
+          try { wanted = sourceFilter(scope, paths, exclude); } catch { return null; }
+          const sources = Object.keys(manifest.files).filter(source => !wanted || wanted(source)).sort();
+          const chunks = sources.reduce((sum, source) => sum + (manifest.files[source].chunks?.length ?? 0), 0);
+          // One source is what search and read already show; the block pays off when several
+          // small files would otherwise each be searched and read.
+          return sources.length >= 2 && chunks && chunks <= WHOLE_FOLDER_CHUNKS ? { wanted, sources } : null;
+        };
+        // Large folders are ruled out from the loaded manifest, before any sync.
+        if (!manifest || !inScope()) return null;
+        const update = await prepare();
+        // An index being updated may not hold every line; the ordinary search answers then.
+        if (update.stale) return null;
+        return queryRead(update, async () => {
+          const found = inScope();
+          if (!found) return null;
+          const indexed = found.sources.filter(source => manifest.files[source].outcome === 'indexed' && manifest.files[source].chunks?.length);
+          const ids = indexed.flatMap(source => manifest.files[source].chunks.map(chunk => chunk.id));
+          const bodies = index.bodies(ids);
+          // Chunk tokens rule out most folders before sources are read and verified.
+          let total = 0;
+          for (const id of ids) total += tokens(bodies.get(id) ?? '');
+          if (total > budget) return null;
+          const items = [];
+          for (const source of indexed) {
+            const chunks = manifest.files[source].chunks;
+            const spans = chunks.map(chunk => LINE_SPAN.exec(chunk.location));
+            if (spans.every(Boolean)) items.push(await joinChunks(chunks.map((chunk, k) => ({ id: chunk.id, first: Number(spans[k][2]), last: Number(spans[k][3]) }))));
+            else for (const chunk of chunks) items.push(await evidence(chunk.id));
+          }
+          return { items, found };
+        }).then(result => {
+          if (!result?.items.length) return null;
+          const { items, found } = result;
+          const count = new Set(items.map(item => item.source)).size;
+          const note = [`Every indexed line of the ${count === 1 ? 'source' : `${count} sources`}${scope || paths.length || exclude.length ? ' in scope' : ''} is shown above; search answers below point into it.`, coverageNote(found.wanted, true)].filter(Boolean).join(' ');
+          const text = `${render({ results: items })}\n[${note}]`;
+          return fits(text, budget, maxBytes) ? { items, note } : null;
+        }, error => {
+          // A source changed while it was read: the search that follows syncs and retries.
+          if (error.code === SOURCE_CHANGED) return null;
+          throw error;
+        });
+      },
+      /**
+       * The hint of a ranked search that found nothing for any question: the languages of the
+       * indexed text in scope and its record field lines, sibling folders with the same fields
+       * folded into one line, at most MAX_HINT_FIELDS lines.
+       */
+      async emptyHint(scope) {
+        const sources = Object.keys(manifest.files).filter(source => !scope || under(source, scope));
+        const language = languageLine(sources.map(source => manifest.files[source]));
+        const listing = await listFiles({ manifest, record: async digest => index.record(digest)?.toString('utf8') }, scope);
+        return { language, fields: foldFields(listing) };
+      },
+      root,
       /**
        * Returns the text of a chunk ID or reference (see chunksForReference) from line `from` of
        * that text, at most `lines` lines (default 40 for a chunk, all for a line range) and `budget`
@@ -1109,6 +1311,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (!item) { skipped++; continue; }
         items.push(item);
       }
+      if (!brief) for (const item of items) item.versions = versionsLine(item);
       let results;
       if (brief) {
         results = [];
@@ -1123,11 +1326,40 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const related = meaningOnly && payload.results.flatMap((item, i) => idsOf(item).every(id => meaningOnly.has(id)) ? [i + 1] : []);
       const relatedNote = related?.length && (related.length === payload.results.length ? 'All results match only by meaning and may lack the fact.'
         : `${related.length === 1 ? 'Result' : 'Results'} ${related.join(', ')} ${related.length === 1 ? 'matches' : 'match'} only by meaning and may lack the fact.`);
-      if (termless && !payload.results.length) payload.empty = 'No passage matches any query term.';
+      if (termless && !payload.results.length) Object.assign(payload, { empty: 'No passage matches any query term.', termless: true });
       payload.note = [results.some(r => SPREADSHEET.test(r.source)) && EXCEL_NOTE, note, relatedNote, stale && updatingNote(skipped)].filter(Boolean).join(' ') || undefined;
       const signalText = signal(payload.results.length ? idsOf(payload.results[0]) : []);
       if (signalText) payload.signal = signalText;
       return payload;
+    }
+
+    /**
+     * Names the other sections of a result's file whose heading differs from its own only by a
+     * date or version, in document order: a law or price table kept in several editions in one
+     * file, where an older edition can outrank the one in force. Undefined when there are none.
+     * Other files are not compared: dated release notes and posts matched there, none a superseded copy.
+     * @example versionsLine({ source: 'vero.md', heading: 'Laki > Liite (21.12.2023/1236)' }) // '[Other versions in this file: lines 159-297 "Liite (5.12.2025/1099)"]'
+     */
+    function versionsLine(item) {
+      const chunks = manifest.files[item.source]?.chunks ?? [];
+      const own = versionKey(item.heading);
+      if (!own || chunks.length < 2) return undefined;
+      const siblings = new Map();
+      // A sibling inside the shown lines (adjacent chunks merge into one result) needs no pointer.
+      const shown = LINE_SPAN.exec(item.location);
+      const inside = span => shown && span && Number(span[2]) <= Number(shown[3]) && Number(span[3]) >= Number(shown[2]);
+      for (const chunk of chunks) {
+        const sibling = versionKey(chunk.heading);
+        if (sibling?.key !== own.key || sibling.heading === own.heading || inside(LINE_SPAN.exec(chunk.location))) continue;
+        const last = sibling.heading;
+        const span = LINE_SPAN.exec(chunk.location);
+        const entry = siblings.get(last);
+        if (entry && span && entry.span) entry.span[1] = span[3];
+        else if (!entry) siblings.set(last, { span: span ? [span[2], span[3]] : null, location: chunk.location });
+      }
+      if (!siblings.size) return undefined;
+      const parts = [...siblings].map(([heading, { span, location }]) => `${span ? `lines ${span[0]}-${span[1]}` : location} "${heading}"`);
+      return `[Other versions in this file: ${parts.join('; ')}]`;
     }
 
     /**
@@ -1143,14 +1375,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       };
       const build = selection => mergeAdjacent([...selection.keys()].sort((a, b) => a - b).map(index => {
         const entry = analysed[index], selected = selection.get(index), name = lineName(entry);
-        if (complete(entry, selected)) return { ...entry.chunk, text: display(entry, selected, name) };
+        if (complete(entry, selected)) return { ...entry.chunk, text: displayLines(entry, selected, name).text };
         const shown = runs(entry, selected);
         // One shown run of source lines cites exactly those lines, as a clipped excerpt always has.
         if (shown.length === 1 && name(0)) {
           const [from, to] = shown[0];
           return { ...entry.chunk, location: `lines:${name(from)}-${name(to)}`, text: cleanRun(entry, from, to, name), excerpt: true };
         }
-        return { ...entry.chunk, text: display(entry, selected, name), excerpt: true, marked: true };
+        const { text, indexes } = displayLines(entry, selected, name);
+        return { ...entry.chunk, text, excerpt: true, marked: true, ...(name(0) && { numbers: indexes.map(k => k === null ? null : Number(name(k))) }) };
       }));
       const selection = applyPlan(plan(analysed, budget), selection => fitting(build(selection)));
       if (selection.size || !items.length) return build(selection);
@@ -1191,7 +1424,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     function joinResults(before, after) {
       const [, kind, first, end] = LINE_SPAN.exec(before.location);
       const [, , start, last] = LINE_SPAN.exec(after.location);
-      return { ...before, location: `${kind}${first}-${last}`, ids: [...idsOf(before), ...idsOf(after)],
+      const location = `${kind}${first}-${last}`;
+      // The joined lines may hold a version the pointer named.
+      return { ...before, location, ids: [...idsOf(before), ...idsOf(after)], ...(before.versions && { versions: versionsLine({ ...before, location }) }),
         text: `${before.text}\n${'\n'.repeat(Math.max(0, Number(start) - Number(end) - 1))}${after.text}` };
     }
 
@@ -1242,9 +1477,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
           : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
       }
-      const joined = chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
+      const joined = chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
       const item = chunks.range ? clipLines(joined, chunks.range) : joined;
-      lines ??= chunks.range ? Infinity : 40;
+      lines ??= chunks.range || chunks.rows ? Infinity : 40;
       const all = item.text.split('\n');
       if (from > all.length) throw new Error(`Chunk has only ${all.length} lines`);
       const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: from > 1 || from + lines - 1 < all.length };
@@ -1256,6 +1491,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (available < 1) throw new Error('Source reference exceeds budget; increase --budget');
         result.text = truncate(result.text, available, maxBytes - 500 - Buffer.byteLength(empty));
       }
+      if (chunks.rows) return clippedRows(result, item, cut);
       const span = /^lines:(\d+)-(\d+)$/.exec(item.location);
       if (!span) {
         if (nextPassage) result.continuation = nextPassage;
@@ -1307,15 +1543,17 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     async function readEach(refs, from, lines, budget) {
       let tokensLeft = budget - MULTI_READ_RESERVE.tokens, bytesLeft = MAX_OUTPUT_BYTES - MULTI_READ_RESERVE.bytes;
       const pieces = [];
+      const pass = createPass();
       for (const [index, ref] of refs.entries()) {
         if (tokensLeft < 256 || bytesLeft < 2000) return { pieces, unread: refs.slice(index) };
-        const piece = await readReference(ref, from, lines, tokensLeft, bytesLeft).then(item => renderRead(item), error => {
+        // The share left is measured before the output pass, as in search.
+        const [piece, plain] = await readReference(ref, from, lines, tokensLeft, bytesLeft).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
           if (error.code === SOURCE_CHANGED) throw error;
-          return `${ref}\n[Error: ${error.message}]`;
+          return [`${ref}\n[Error: ${error.message}]`, `${ref}\n[Error: ${error.message}]`];
         });
         pieces.push(piece);
-        tokensLeft -= tokens(piece) + 1;
-        bytesLeft -= Buffer.byteLength(piece) + 2;
+        tokensLeft -= tokens(plain) + 1;
+        bytesLeft -= Buffer.byteLength(plain) + 2;
       }
       return { pieces, unread: [] };
     }
@@ -1346,6 +1584,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     async function listMatches(phrases, { budget, wanted, maxBytes, stale }) {
       const needles = phrases.map(phrase => phrase.normalize('NFC').toLowerCase());
+      // CSV text is indexed as `row 9: 1="Finland" | 2="FIN"`, not as the file's `Finland,FIN`:
+      // a phrase typed with separators is also compared cell by cell, as grep would match the raw row.
+      const cellNeedles = needles.map(cellPhrase);
       const results = [], verified = new Map();
       // Per phrase: whether a line holds it, and the chunks where it only spans a line break.
       const found = needles.map(() => false), spans = needles.map(() => []);
@@ -1353,13 +1594,14 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       let used = 0, bytes = 0, more = 0, skipped = 0;
       for (const { source, chunk, body } of scopedBodies(wanted)) {
         const text = body === undefined ? '' : body.slice(body.indexOf('\n\n') + 2);
-        const count = body === undefined ? 0 : matchingLines({ ...chunk, text }, needles).length;
+        const matched = body === undefined ? [] : matchingLines({ ...chunk, source, text }, needles, cellNeedles);
+        const count = matched.length;
         if (body !== undefined && found.includes(false)) {
           const literal = literalText(text);
           let joined;
           needles.forEach((needle, i) => {
             if (found[i]) return;
-            if (literal.includes(needle)) found[i] = true;
+            if (literal.includes(needle) || cellNeedles[i] && matched.some(line => line.cells?.includes(i))) found[i] = true;
             else if (/\s/.test(unwrapped[i]) && spans[i].length < 3 && (joined ??= literal.replace(/\s+/g, ' ')).includes(unwrapped[i])) spans[i].push(reference({ source, location: chunk.location }));
           });
         }
@@ -1367,7 +1609,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (more) { more += count; continue; }
         const item = await evidence(chunk.id, verified).catch(error => { if (stale && error.code === SOURCE_CHANGED) return null; throw error; });
         if (!item) { skipped++; continue; }
-        for (const line of matchingLines(item, needles)) {
+        for (const line of matchingLines(item, needles, cellNeedles)) {
           let file = results.at(-1)?.source === source ? results.at(-1) : null;
           const cost = (file ? 0 : tokens(`${source}\n`)) + tokens(`${matchLine(line)}\n`);
           const size = (file ? 0 : Buffer.byteLength(source) + 1) + Buffer.byteLength(matchLine(line)) + 1;
@@ -1378,8 +1620,37 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           bytes += size;
         }
       }
+      // A phrase no CSV row holds even cell by cell may still name a row in other words
+      // (`Finland 2024`): such rows are listed under a label saying they do not hold it as typed.
+      const fallback = new Set();
+      if (!stale) {
+        for (const [i, phrase] of phrases.entries()) {
+          const words = rowWords(needles[i]);
+          if (found[i] || spans[i].length || words.length < 2) continue;
+          for (const { source, chunk, body } of scopedBodies(wanted)) {
+            if (body === undefined || !isCsvChunk(source, chunk)) continue;
+            const text = body.slice(body.indexOf('\n\n') + 2);
+            const rows = text.split('\n').filter(line => inOrder(rowWords(cellValues(line)?.join(' ') ?? ''), words));
+            if (!rows.length) continue;
+            if (more) { more += rows.length; fallback.add(i); continue; }
+            const item = await evidence(chunk.id, verified);
+            for (const line of item.text.split('\n').filter(line => inOrder(rowWords(cellValues(line)?.join(' ') ?? ''), words))) {
+              let file = results.at(-1)?.source === source && results.at(-1).fallback === phrase ? results.at(-1) : null;
+              const entry = { at: chunk.location, text: clipAround(line, 0) };
+              const cost = (file ? 0 : tokens(`${source}\n`) + tokens(fallbackLabel(phrase))) + tokens(`${matchLine(entry)}\n`);
+              const size = (file ? 0 : Buffer.byteLength(source) + 1 + Buffer.byteLength(fallbackLabel(phrase))) + Buffer.byteLength(matchLine(entry)) + 1;
+              fallback.add(i);
+              if (more || used + cost > budget - 150 || bytes + size > maxBytes - 600) { more++; continue; }
+              if (!file) results.push(file = { source, fallback: phrase, lines: [] });
+              file.lines.push(entry);
+              used += cost;
+              bytes += size;
+            }
+          }
+        }
+      }
       // A literal scan of every indexed line is as strong as grep: say plainly which phrases no line holds.
-      const absent = stale ? [] : phrases.filter((_, i) => !found[i] && !spans[i].length).map(phrase => `"${phrase}"`);
+      const absent = stale ? [] : phrases.filter((_, i) => !found[i] && !spans[i].length && !fallback.has(i)).map(phrase => `"${phrase}"`);
       const spanning = phrases.flatMap((phrase, i) => !found[i] && spans[i].length ? [`"${phrase}" spans a line break in ${spans[i].join(', ')}`] : []);
       const scoped = wanted && Object.keys(manifest.files).some(source => !wanted(source)) ? ' in scope' : '';
       let empty;
@@ -1398,14 +1669,17 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Extracted text is compared and shown without the Markdown escapes its conversion added.
      * @example matchingLines({ location: 'lines:10-12', text: '# A\n\nLog.Rest stays' }, ['log.rest']) // [{ at: 12, text: 'Log.Rest stays' }]
      */
-    function matchingLines(item, needles) {
+    function matchingLines(item, needles, cellNeedles) {
       const span = LINE_SPAN.exec(item.location);
+      const csv = cellNeedles?.some(Boolean) && isCsvChunk(item.source, item);
       return item.text.split('\n').flatMap((raw, index) => {
         const line = (span ? raw : raw.replace(MARKDOWN_ESCAPE, '$1')).normalize('NFC');
         const lower = line.toLowerCase();
         const hits = needles.map(needle => lower.indexOf(needle)).filter(at => at >= 0);
-        if (!hits.length) return [];
-        return [{ at: span ? Number(span[2]) + index : item.location, text: clipAround(line, Math.min(...hits)) }];
+        const joined = csv && cellValues(line)?.join('\u0001');
+        const cells = joined ? cellNeedles.flatMap((needle, i) => needle && joined.includes(needle) ? [i] : []) : [];
+        if (!hits.length && !cells.length) return [];
+        return [{ at: span ? Number(span[2]) + index : item.location, text: clipAround(line, hits.length ? Math.min(...hits) : 0), ...(cells.length && { cells }) }];
       });
     }
   } catch (error) {
@@ -1585,7 +1859,7 @@ export async function execute(project, { command, refs: given = [], id, values, 
   const lines = values.lines === undefined ? undefined : Number(values.lines);
   if (command === 'read' && refs.length === 1) {
     const item = await project.read(refs[0], Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
-    result = renderRead(item, capNote(values));
+    result = renderRead(item, capNote(values), createPass());
   }
   if (command === 'read' && refs.length !== 1) {
     const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
@@ -1596,13 +1870,21 @@ export async function execute(project, { command, refs: given = [], id, values, 
     const { questions } = values;
     if (questions.some(queries => !queries.length)) throw new Error('--next separates questions: put at least one --query before and after each --next');
     if (questions.length > MAX_QUESTIONS) throw new Error(`At most ${MAX_QUESTIONS} questions per search call`);
+    const whole = await wholeBlock(project, values);
+    const payloads = [];
     // --verify rehashes every source once, before the first question.
-    result = await searchEach(project, questions.map((queries, index) => ({ ...searchOptions(values), queries, verify: values.verify && !index })), values, notices);
+    result = await searchEach(project, questions.map((queries, index) => ({ ...searchOptions(values), queries, verify: values.verify && !index })), values, notices, { whole, payloads });
+    if (whole) result = `${whole}\n\n${result}`;
+    else result += await emptyHint(project, values, payloads);
     if (capNote(values)) result += `\n[${capNote(values)}]`;
   }
   if (command === 'search' && !values.questions) {
+    const whole = await wholeBlock(project, values);
     const search = await project.search(values.query ?? [], { ...searchOptions(values), verify: values.verify, scope: values.scope });
-    result = render({ ...search.payload, note: [search.payload.note, capNote(values)].filter(Boolean).join(' ') || undefined });
+    const payload = { ...search.payload, note: [search.payload.note, capNote(values)].filter(Boolean).join(' ') || undefined };
+    const pass = createPass();
+    nextQuestion(pass, 1, values.mode === 'exact' ? null : values.query);
+    result = whole ? `${whole}\n\n${inWholeFolder(payload, pass)}` : render(payload, pass) + await emptyHint(project, values, [payload]);
     if (values.metrics) notices.push(JSON.stringify(search.metrics));
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
@@ -1613,10 +1895,13 @@ export async function execute(project, { command, refs: given = [], id, values, 
  * Runs several searches that share one call's output cap and renders each as its own section,
  * `Q1`, `Q2`, … in order. Each request holds its `queries` and search() options.
  */
-async function searchEach(project, requests, values, notices) {
+async function searchEach(project, requests, values, notices, { whole = null, payloads = [] } = {}) {
   const outputs = [];
+  // Later questions point to runs an earlier one printed; exact listings and reads never do.
+  const pass = createPass({ repeats: requests.length > 1 });
   const notes = new Set();
-  let tokensLeft = MAX_BUDGET, bytesLeft = MAX_OUTPUT_BYTES;
+  // A whole-folder block printed above the answers counts against the call's cap.
+  let tokensLeft = MAX_BUDGET - (whole ? tokens(whole) : 0), bytesLeft = MAX_OUTPUT_BYTES - (whole ? Buffer.byteLength(whole) : 0);
   for (const [index, request] of requests.entries()) {
     // Short answers leave room for later full passages instead of forcing another read round.
     const remaining = requests.length - index;
@@ -1646,13 +1931,88 @@ async function searchEach(project, requests, values, notices) {
     // A coverage or Excel note shared by every question is printed once, after its first answer.
     if (found.payload.note && notes.has(found.payload.note)) found.payload.note = undefined;
     else if (found.payload.note) notes.add(found.payload.note);
-    outputs.push(label.startsWith('partial unknown_path') ? `Q${index + 1} ${label}` : `Q${index + 1}\n${label}${render(found.payload)}`);
+    payloads.push(found.payload);
+    nextQuestion(pass, index + 1, (request.mode ?? 'lexical') === 'exact' ? null : request.queries);
+    const unknown = label.startsWith('partial unknown_path');
+    const shown = unknown ? '' : whole ? inWholeFolder(found.payload, pass) : render(found.payload, pass);
+    outputs.push(unknown ? `Q${index + 1} ${label}` : `Q${index + 1}\n${label}${shown}`);
     if (values.metrics) notices.push(JSON.stringify({ query: index + 1, ...found.metrics }));
-    const piece = (index ? '\n\n' : '') + outputs.at(-1);
+    // Later questions get the share the selected text left, measured before the output pass, so
+    // what the pass removes never lets a later question show other evidence.
+    const piece = (index ? '\n\n' : '') + (unknown || whole ? outputs.at(-1) : `Q${index + 1}\n${label}${render(found.payload)}`);
     tokensLeft -= tokens(piece);
     bytesLeft -= Buffer.byteLength(piece);
   }
   return outputs.join('\n\n');
+}
+
+/**
+ * Renders the whole folder for a search call when it fits the first question's budget (at most
+ * WHOLE_FOLDER_TOKENS), or returns null. Only steps that keep every line apply to it.
+ */
+async function wholeBlock(project, values) {
+  const options = searchOptions(values);
+  if (options.brief) return null;
+  const whole = await project.wholeFolder({ scope: values.scope, paths: options.paths, exclude: options.exclude, budget: Math.min(options.budget, WHOLE_FOLDER_TOKENS) });
+  return whole && `${render({ results: whole.items }, createPass())}\n[${whole.note}]`;
+}
+
+/**
+ * A question's answer under a whole-folder block: an exact listing as usual; for a ranked search
+ * the references of its best matches, which the block shows, and its absence notes.
+ */
+function inWholeFolder(payload, pass) {
+  if (payload.exact) return render(payload, pass);
+  const note = noteOf(payload);
+  const refs = [...new Set(payload.results.map(reference))].slice(0, 5);
+  return (refs.length ? `Best matches: ${refs.join(', ')}` : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
+}
+
+/**
+ * The hint after a ranked search call in which no question found a passage: the languages of the
+ * indexed text and, when at least two questions found none of their terms in any source and the
+ * scope has record fields, those fields with the v1 request template, so a record question
+ * written in the wrong words reaches its v1 request without a separate `files` round.
+ */
+async function emptyHint(project, values, payloads) {
+  if (values.mode === 'exact' || !payloads.length || payloads.some(payload => payload.exact || payload.results.length)) return '';
+  const { language, fields } = await project.emptyHint(values.scope);
+  const termless = payloads.filter(payload => payload.termless).length;
+  const lines = [language && `[${language}]`, ...(termless >= 2 && fields.length ? [...fields, recordTemplate(project.root)] : [])].filter(Boolean);
+  return lines.length ? `\n${lines.join('\n')}` : '';
+}
+
+/**
+ * The `fields:` lines of a `files` listing with full paths, sibling folders that share their
+ * labels folded into one line, at most MAX_HINT_FIELDS lines.
+ * @example foldFields('2 sources\na/x/f.txt\n  a/x/ fields: Seal\na/y/g.txt\n  a/y/ fields: as above') // ['  a/ (2 folders) fields: Seal']
+ */
+function foldFields(listing) {
+  const entries = [];
+  let folder = '.', previous;
+  for (const line of listing.split('\n').slice(1)) {
+    const field = /^ {2}(.+?) fields: (.*)$/.exec(line);
+    if (!field) {
+      if (/^Language: /.test(line)) continue;
+      const folded = /^(.+?)\/ \d+ files: /.exec(line);
+      folder = folded ? folded[1] : path.posix.dirname(line.replace(/ \((?:failed|skipped)\)$/, ''));
+      continue;
+    }
+    const labels = field[2] === 'as above' ? previous : field[2];
+    previous = labels;
+    const name = field[1].endsWith('/') ? field[1] : field[1].split(', ').map(base => folder === '.' ? base : `${folder}/${base}`).join(', ');
+    entries.push({ name, labels });
+  }
+  // Folders under one parent folder with the same labels print as one line, where the first stood.
+  const groups = new Map();
+  for (const { name, labels } of entries) {
+    const parent = name.endsWith('/') ? path.posix.dirname(name.slice(0, -1)) : '.';
+    const key = parent === '.' ? `\0${name}` : `${parent}\0${labels}`;
+    if (!groups.has(key)) groups.set(key, { parent, names: [], labels });
+    groups.get(key).names.push(name);
+  }
+  const lines = [...groups.values()].map(({ parent, names, labels }) => names.length > 1 ? `  ${parent}/ (${names.length} folders) fields: ${labels}` : `  ${names[0]} fields: ${labels}`);
+  return lines.length > MAX_HINT_FIELDS ? [...lines.slice(0, MAX_HINT_FIELDS), `  (+${lines.length - MAX_HINT_FIELDS} more fields lines: run files)`] : lines;
 }
 
 /** Maps the CLI search options to search() options. */
@@ -1974,6 +2334,11 @@ async function readStdin() {
 async function scriptPath() { return fs.realpath(fileURLToPath(import.meta.url)); }
 
 const SERVER_MODEL_IDLE_MS = 31 * 60 * 1000;
+// A folder of more chunks than this is never shown whole (its text would not fit 1,600 tokens anyway).
+const WHOLE_FOLDER_CHUNKS = 40;
+// The first-question budget a whole folder must fit, at most.
+const WHOLE_FOLDER_TOKENS = 1600;
+const MAX_HINT_FIELDS = 8;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;

@@ -55,7 +55,7 @@ export async function retrieveQuestions(request, options, project) {
       }
     }
   }
-  return result;
+  return hoistCoverage(result);
 
   // Questions share the output budget in order; an answer that needs less lends the rest to later ones.
   function shareFor() {
@@ -273,12 +273,42 @@ export async function retrieveQuestions(request, options, project) {
       delete answer.selected;
     }
     if (coverage || project.stale) {
+      // Kept so a coverage gap shared by every prose question can be printed once (hoistCoverage).
+      if (!finite && !project.stale) answer.uncovered = { status: answer.status, reason: answer.reason, continuation: answer.continuation, hasEvidence: !!answer.evidence?.length };
       answer.status = 'partial';
       answer.reason = project.stale ? 'stale_inventory' : (fileFor(coverage)?.outcome === 'indexed' ? 'unextracted' : fileFor(coverage)?.outcome ?? 'unsupported') + ' ' + coverage;
       answer.continuation = project.stale ? 'retry after refresh' : 'inspect ' + coverage;
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
+}
+
+/**
+ * Prints a coverage gap that makes every prose question of a request partial once, as the
+ * request's `coverage` line, instead of repeating it on each question line; search prints it once
+ * per call too. Each question keeps its own status, except that a question without evidence stays
+ * partial (`coverage`), because its miss is not exhaustive. Record questions keep the per-question
+ * form: a missing record can change their computed value.
+ * @example hoistCoverage([a, b]).coverage // 'partial unsupported LICENSE inspect LICENSE' when both share it
+ */
+function hoistCoverage(result) {
+  const line = answer => answer.uncovered && `partial ${answer.reason} ${answer.continuation}`;
+  const shared = line(result[0]);
+  if (result.length < 2 || !shared || !result.every(answer => line(answer) === shared)) {
+    for (const answer of result) delete answer.uncovered;
+    return result;
+  }
+  for (const answer of result) {
+    const { status, reason, continuation, hasEvidence } = answer.uncovered;
+    delete answer.uncovered;
+    delete answer.reason;
+    delete answer.continuation;
+    if (status === 'partial') Object.assign(answer, { status, reason, ...(continuation && { continuation }) });
+    else if (!hasEvidence && status !== 'ambiguous') Object.assign(answer, { status: 'partial', reason: 'coverage' });
+    else answer.status = status;
+    if (!answer.reason) delete answer.reason;
+  }
+  return Object.assign(result, { coverage: shared });
 }
 
 /**

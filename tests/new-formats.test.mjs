@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
 import { UNREADABLE_IMAGE, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
-import { openProject, render, tokens, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { execute, openProject, render, tokens, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 const model = '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="request" value="Request" vertex="1" parent="1"/><object id="manager" label="&lt;b&gt;Manager&lt;/b&gt;" rule="Not the requester"><mxCell style="html=1" vertex="1" parent="1"/></object><mxCell id="edge" value="requires approval" edge="1" source="request" target="manager" parent="1"/></root></mxGraphModel>';
@@ -88,7 +88,7 @@ test('CSV reads and exact hits keep physical source ranges after multiline recor
   assert.match(item.text, /AFTER_MULTILINE/);
 });
 
-test('CSV read of a line range inside one chunk returns that chunk', async t => {
+test('CSV read of a row range returns exactly those rows under the columns line, across chunks, and names rows it lacks or cuts', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-csv-range-'));
   const project = await openProject(root);
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
@@ -97,11 +97,27 @@ test('CSV read of a line range inside one chunk returns that chunk', async t => 
   const { payload } = await project.search(['row-300'], { mode: 'exact' });
   const [, first, last] = /^csv-lines:(\d+)-(\d+)$/.exec(payload.results[0].lines[0].at);
   assert.ok(Number(last) - Number(first) >= 5);
-  const inside = `big.csv:csv-lines:${Number(first) + 2}-${Number(first) + 4}`;
-  const item = await project.read(inside);
-  assert.equal(reference(item), `big.csv:csv-lines:${first}-${last}`);
-  assert.match(item.text, /row-\d+/);
-  assert.equal(reference(await project.read(`big.csv:${Number(first) + 2}-${Number(first) + 4}`)), `big.csv:csv-lines:${first}-${last}`);
+  const [a, b] = [Number(first) + 2, Number(first) + 4];
+  const item = await project.read(`big.csv:csv-lines:${a}-${b}`);
+  assert.equal(reference(item), `big.csv:csv-lines:${a}-${b}`);
+  assert.equal(item.text, [`columns: 1="ID" | 2="Name"`, ...[a, a + 1, b].map(n => `row ${n}: 1="${n - 1}" | 2="row-${n - 1}"`)].join('\n'));
+  assert.equal(item.continuation, undefined);
+  assert.equal(reference(await project.read(`big.csv:${a}-${b}`)), `big.csv:csv-lines:${a}-${b}`);
+  // A range across the chunk boundary joins both chunks; one row still gives its whole chunk.
+  const across = await project.read(`big.csv:${Number(last) - 1}-${Number(last) + 2}`);
+  assert.equal(reference(across), `big.csv:csv-lines:${Number(last) - 1}-${Number(last) + 2}`);
+  assert.equal(across.text.split('\n').length, 5);
+  assert.equal(reference(await project.read(`big.csv:${a}`)), `big.csv:csv-lines:${first}-${last}`);
+  // Rows past the end are named; the rendered read prints rows by position under one columns line.
+  const end = await project.read('big.csv:600-605');
+  assert.equal(reference(end), 'big.csv:csv-lines:600-601');
+  assert.equal(end.continuation, 'No rows 602-605 in big.csv.');
+  assert.equal((await execute(project, { command: 'read', refs: ['big.csv:600-601'], values: {} })).output, 'big.csv:csv-lines:600-601\nCSV\ncolumns: "ID" | "Name"\nrow 600: "599" | "row-599"\nrow 601: "600" | "row-600"');
+  // A budget too small for every row ends on a whole row and names the rest with the read for it.
+  const cut = await project.read('big.csv:2-400', 1, undefined, 256);
+  const [, , shownLast] = /^csv-lines:(\d+)-(\d+)$/.exec(cut.location).map(Number);
+  assert.match(cut.text.split('\n').at(-1), new RegExp(`^row ${shownLast}: 1="${shownLast - 1}" \\| 2="row-${shownLast - 1}"$`));
+  assert.equal(cut.continuation, `Rows ${shownLast + 1}-400 not read (output cap): read "big.csv:${shownLast + 1}-400".`);
 });
 
 test('JSON/YAML split large structures with parent paths and preserve exact scalar values', async () => {

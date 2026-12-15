@@ -971,8 +971,11 @@ test('several questions in one search call each get their own section, filters a
   assert.equal(output, 'Q1\nplans/a.md:1-3 — A\n  ALPHA_TERM is planned.\n\nQ2\nplans/a.md:5-7 — B\n  BETA_TERM is planned.\n[Query 1: no passage has every term. In no source in scope as typed: nothing_such.]');
   const excluded = await search({ questions: [['ALPHA_TERM'], ['BETA_TERM']], exclude: ['plans'], budget: '9000' });
   assert.match(excluded, /^Q1\nother\.md:1-3\n[\s\S]*\n\nQ2\nother\.md:1-3\n[\s\S]*\n\[--budget capped at 6000 tokens per call\.\]$/);
+  // Two small files fit one question's budget: the call shows them whole once, then each listing.
   const exact = await search({ questions: [['alpha_term'], ['beta_term is']], mode: 'exact' });
-  assert.equal(exact, 'Q1\nother.md\n  3: ALPHA_TERM elsewhere. BETA_TERM elsewhere.\nplans/a.md\n  3: ALPHA_TERM is planned.\n\nQ2\nplans/a.md\n  7: BETA_TERM is planned.');
+  assert.equal(exact, 'other.md:1-3\n# Other\n\nALPHA_TERM elsewhere. BETA_TERM elsewhere.\n\nplans/a.md:1-7\n# A\n\nALPHA_TERM is planned.\n\n# B\n\nBETA_TERM is planned.\n'
+    + '[Every indexed line of the 2 sources is shown above; search answers below point into it.]\n\n'
+    + 'Q1\nother.md\n  3: ALPHA_TERM elsewhere. BETA_TERM elsewhere.\nplans/a.md\n  3: ALPHA_TERM is planned.\n\nQ2\nplans/a.md\n  7: BETA_TERM is planned.');
   await assert.rejects(search({ questions: [['ALPHA_TERM'], []] }), /--next separates questions/);
   await assert.rejects(search({ questions: Array(21).fill(['ALPHA_TERM']) }), /At most 20 questions/);
 });

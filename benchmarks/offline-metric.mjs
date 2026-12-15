@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { verifyCorpus, OFFLINE_REPLAY_FILE } from './agent-benchmark.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { cleanMarkup } from '../skills/doktimoi/scripts/output.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(path.join(repo, 'skills', 'doktimoi', 'package.json'));
@@ -123,10 +124,26 @@ export function parsePassages(output, sources) {
   return passages.map(({ source, location, also, lines }) => ({ source, location, also, text: lines.join('\n') }));
 }
 
+// Since 0.18 rows of narrow CSV tables print by position (`"a" | "b"` for `1="a" | 2="b"`), Hugo
+// shortcodes print in a bracket form and lines that look like notes carry a leading backslash.
+// A phrase or cited line counts as visible in either spelling, so the metric compares checkouts
+// from before and after that change alike.
+const cellless = text => text.replace(/(^|\| )\d+=(?=")/g, '$1');
+const unescaped = text => text.replace(/\\([\\`*_{}[\]()#+\-.!|~<>=])/g, '$1');
+/** The normalized spellings under which a source line or phrase may be printed. */
+export function spellings(text) {
+  const plain = normalize(text);
+  return [...new Set([plain, cellless(plain), normalize(cleanMarkup(String(text)))])];
+}
+
 /** Tells whether `phrase` is visible, whitespace- and case-normalized, in a passage of `source`. */
 export function phraseVisible(passages, source, phrase) {
-  const wanted = normalize(phrase);
-  return passages.some(item => (item.source === source || item.also?.includes(source)) && normalize(item.text).includes(wanted));
+  const wanted = spellings(phrase);
+  return passages.some(item => {
+    if (item.source !== source && !item.also?.includes(source)) return false;
+    const text = normalize(item.text), plain = unescaped(text);
+    return wanted.some(form => text.includes(form) || plain.includes(form));
+  });
 }
 
 /**
@@ -421,16 +438,18 @@ export function answerCitations(text, sources, lineCount = () => null) {
 export function citationVisibility(citations, passages, sourceLines) {
   const shown = new Map();
   for (const item of passages) {
-    for (const source of [item.source, ...(item.also ?? [])]) shown.set(source, `${shown.get(source) ?? ''} ${normalize(item.text)}`);
+    const text = normalize(item.text);
+    for (const source of [item.source, ...(item.also ?? [])]) shown.set(source, `${shown.get(source) ?? ''} ${text} ${unescaped(text)}`);
   }
   const result = { ranges: 0, fullyVisible: 0, lines: 0, visibleLines: 0, files: citations.files.length, visibleFiles: 0 };
   for (const source of citations.files) if (shown.has(source)) result.visibleFiles++;
   for (const { source, first, last } of citations.ranges) {
     const lines = sourceLines(source);
     if (!lines) { result.files++; if (shown.has(source)) result.visibleFiles++; continue; }
-    const wanted = lines.slice(first - 1, last).map(normalize).filter(line => line.length >= 3 && /[\p{L}\p{N}]/u.test(line));
+    const wanted = lines.slice(first - 1, last).filter(line => { const plain = normalize(line); return plain.length >= 3 && /[\p{L}\p{N}]/u.test(plain); });
     if (!wanted.length) continue;
-    const visible = wanted.filter(line => shown.get(source)?.includes(line)).length;
+    // A line that cleanup prints empty (an anchor only) has nothing left to show.
+    const visible = wanted.filter(line => spellings(line).some(form => (!form && shown.has(source)) || (form && shown.get(source)?.includes(form)))).length;
     result.ranges++;
     result.lines += wanted.length;
     result.visibleLines += visible;

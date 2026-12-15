@@ -423,7 +423,8 @@ test('several references, several questions and exact listing give the same outp
   assert.ok(await readInfo(root), 'the server answered');
   assert.equal(run(cases[0]).stdout, 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n\nguide.md:5-7\n# Other\n\nUnrelated text.\n\nmissing.md:1\n[Error: Not an indexed source: missing.md. Copy paths from search results; linked pages may be absent.]\n');
   assert.match(run(cases[1]).stdout, /^Q1\nguide\.md:1-3 — Guide\n {2}SERVER_TOKEN needs approval\.\n\nQ2\nexample\.docx:/);
-  assert.match(run(cases[2]).stdout, /^Q1\nguide\.md\n {2}3: SERVER_TOKEN needs approval\.\n\nQ2\nexample\.docx\n {2}extracted-lines:[\d-]+: .*multiple agents/);
+  // The small folder is shown whole once before the listings (wholeFolder).
+  assert.match(run(cases[2]).stdout, /^example\.docx:[\s\S]*\nguide\.md:1-7\n[\s\S]*\n\[Every indexed line of the 2 sources is shown above; search answers below point into it\.\]\n\nQ1\nguide\.md\n {2}3: SERVER_TOKEN needs approval\.\n\nQ2\nexample\.docx\n {2}extracted-lines:[\d-]+: .*multiple agents/);
   const empty = ['search', root, '--query', 'x', '--next'];
   assert.deepEqual(run(empty), { stdout: '', stderr: 'doktimoi: --next separates questions: put at least one --query before and after each --next\n', status: 1 });
   assert.deepEqual(run(empty), run(empty, direct));

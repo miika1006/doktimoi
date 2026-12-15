@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto';
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
 
-export function renderRetrieval({ questions, evidence }) {
-  const lines = questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
-    ...q.evidence, q.continuation].filter(Boolean).join(' '));
+export function renderRetrieval({ questions, evidence, coverage }) {
+  const lines = coverage ? [`All questions: ${coverage}`] : [];
+  lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
+    ...q.evidence, q.continuation].filter(Boolean).join(' ')));
   const warned = new Set();
   let heading;
   for (const item of evidence) {
@@ -120,7 +121,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   });
   // Term signals (absent and rare query words) stay with their question whatever its status.
   const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
-  const result = { questions, evidence: [], metrics };
+  const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
   const fits = () => {
     const text = renderRetrieval(result);
     return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;

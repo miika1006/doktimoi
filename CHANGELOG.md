@@ -3,6 +3,40 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.18.0
+
+Output changes chosen offline; agent benchmarks have not been rerun on this version.
+
+- A search in a folder whose whole indexed text fits the first question's budget (at most
+  1,600 tokens, two or more sources) prints that text once, with a note that every indexed line
+  is shown and which sources are not indexed. Each question then names its best matches and
+  keeps its absence notes; exact listings print as before. `--brief` is unchanged.
+- A shown passage gets the condition stated elsewhere in its section (a feature gate, "must be
+  enabled", "not supported", "deprecated", an alpha or beta feature, a prerequisite, Finnish
+  "vain jos" and "ei sovelleta"), up to 4 lines and 80 tokens, for the first four chunks of a
+  question. A passage under a heading that differs from other headings of the same file only by a
+  date or version names those siblings: `[Other versions in this file: lines 159-297 "Liite
+  (5.12.2025/1099)"]`.
+- Display cleanup that keeps every line and value: Hugo heading `{#id}` and empty `<a id>`
+  anchors are dropped, a glossary tooltip prints as its text and other shortcodes print as
+  `[name key=value]`. Code, link targets and `ref` shortcodes stay as written.
+- CSV and TSV: rows of tables up to five columns print by position under one `columns:` line per
+  file per call. A read of a row range returns exactly those rows, joined across chunks, and
+  names rows it could not show. Exact mode matches a phrase such as `Finland,FIN,2024` cell by
+  cell (quotes and spaces around separators ignored); when no row holds it, rows that hold its
+  words in order follow a label saying so. Ranked search hides rows without any query term behind
+  `[… rows A-B: no query term]`, unless a term names a column or no row holds one; reads and exact
+  listings show every row.
+- In a search call with several questions, a run of at least three lines an earlier question
+  already printed becomes `[… lines A-B: see Qn]`. Selection and the per-call cap are computed
+  before this, so no question shows other evidence because of it.
+- A ranked search in which no question found a passage ends with the indexed languages; when at
+  least two questions found none of their terms and the folder has record fields, it also lists
+  those fields and the v1 request template that `files` would print.
+- A v1 batch prints coverage shared by every question (such as an unsupported source) once, as
+  `All questions: partial ...`, instead of on every question.
+- Index format unchanged: no rebuild.
+
 ## 0.17.2
 
 - Fixed: a table written as raw HTML inside a Markdown file ranked below the same table written

@@ -69,6 +69,16 @@ depends on the task: on the receipt question, whose answer sits in a few files n
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
 
+## What's new in 0.18.0
+
+Searches print less for the same evidence: a tiny folder is shown once per call, CSV rows print
+by position and a read of rows returns only those rows, exact mode matches CSV cells, lines an
+earlier question of the call printed become a pointer, and Hugo markup prints as plain text. A
+passage also gets the feature gate or other condition stated in its section, and names other
+dated versions of its heading in the same file. These were chosen with offline replays of
+recorded searches; agent benchmarks have not been rerun on 0.18.0, so the measured results below
+are for 0.17. [Changelog](CHANGELOG.md)
+
 ## What's new in 0.17.2
 
 A table written as raw HTML inside a Markdown file now ranks like the same table written with

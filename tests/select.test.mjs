@@ -70,3 +70,32 @@ test('only the first three chunks are shown whole; lower chunks show their match
   for (const k of [0, 1, 2]) assert.equal(selection.get(k).size, 13, `chunk ${k} whole`);
   for (const k of [3, 4]) assert.deepEqual([...selection.get(k)], [0], `chunk ${k} by its match`);
 });
+
+test('a condition stated elsewhere in the section of the best match follows it as its own step', () => {
+  const filler = Array.from({ length: 40 }, (_, i) => `Routine paragraph ${i} about scheduling and restarts.`);
+  const build = (condition, heading = false) => ['# Sidecars', '', 'The QUOKKA sidecar restarts with its pod.', '', ...filler.slice(0, 3).flatMap(line => [line, '']),
+    ...(heading ? ['## Other', ''] : []), condition, '', ...filler.slice(3).flatMap(line => [line, ''])].join('\n');
+  const steps = text => {
+    const analysed = analyse([{ text }], ['quokka sidecar'], tokens);
+    return { entry: analysed[0], steps: plan(analysed, 1600) };
+  };
+  const gate = 'This needs the RestartPolicy feature gate to be on.';
+  const { entry, steps: planned } = steps(build(gate));
+  const at = entry.lines.indexOf(gate);
+  const index = planned.findIndex(step => step.lines.includes(at) && !step.optional);
+  assert.ok(index > 0, 'the condition line has its own step');
+  // Right after the best unit's step, with the section heading as context and no colon lead-in.
+  assert.ok(planned[index - 1].lines.includes(entry.lines.indexOf('The QUOKKA sidecar restarts with its pod.')));
+  assert.ok(planned[index].lines.includes(0));
+  assert.ok(planned[index].lines.length <= 5);
+  // A heading in between ends the section; `only if` is no trigger.
+  const fenced = steps(build(gate, true));
+  assert.ok(!fenced.steps.some(step => !step.optional && step.lines.includes(fenced.entry.lines.indexOf(gate)) && step.lines.length < 10));
+  const onlyIf = 'It runs only if the node allows it.';
+  const plain = steps(build(onlyIf));
+  assert.ok(!plain.steps.some(step => !step.optional && step.lines.includes(plain.entry.lines.indexOf(onlyIf)) && step.lines.length < 10));
+  // Finnish triggers count too.
+  const finnish = 'Säännöstä sovelletaan vain jos lupa on voimassa.';
+  const fi = steps(build(finnish));
+  assert.ok(fi.steps.some(step => !step.optional && step.lines.includes(fi.entry.lines.indexOf(finnish)) && step.lines.length <= 5));
+});

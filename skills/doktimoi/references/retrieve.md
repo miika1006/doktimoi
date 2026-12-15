@@ -105,7 +105,10 @@ confidence among the operands; below 85 or when unknown the line ends with
 `inspect` and that image, otherwise it ends with `no image check needed`.
 `partial missing_unit` names the `unit` to add to the request. `no_evidence` records an exhaustive miss and
 requires separate documentation before claiming a product gap. A well-formed
-request may exit zero with partial answers. Inspect every question line.
+request may exit zero with partial answers. Inspect every question line. A first
+line `All questions: partial <reason>` names incomplete coverage shared by every
+question; it applies to each answer, and a question without evidence of its own
+then reads `partial coverage`.
 
 The shared output budget defaults to 1,600 tokens per question up to 6,000
 and 20,000 UTF-8 bytes. `--budget` accepts at least 256 tokens. `--metrics`
