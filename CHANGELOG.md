@@ -35,6 +35,12 @@ Output changes chosen offline; agent benchmarks have not been rerun on this vers
   those fields and the v1 request template that `files` would print.
 - A v1 batch prints coverage shared by every question (such as an unsupported source) once, as
   `All questions: partial ...`, instead of on every question.
+- v1 batches, from a v1-only agent trial: a question may carry `refs` and `queries` together
+  (both run; a ref that does not resolve keeps its partial status). A ref range that ends on a
+  blank line between passages reads normally instead of reporting `obsolete_ref`; a ref to a
+  file that is not indexed reports `unknown_path` with nearby paths. v1 evidence prints the
+  `[Other versions in this file: ...]` pointer once per output, and a v1 request whose prose
+  questions all come back empty gets the same language and record-field hint as search.
 - Index format unchanged: no rebuild.
 
 ## 0.17.3

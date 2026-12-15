@@ -68,7 +68,8 @@ function validateQuestion(q) {
   for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
   requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action');
   if ('queries' in q) {
-    requireValue(!('refs' in q || 'lookup' in q || 'compare' in q), 'queries requires prose search');
+    // refs read given ranges and queries search alongside them; record actions compute instead.
+    requireValue(!('lookup' in q || 'compare' in q), 'queries cannot combine with lookup or compare');
     list(q.queries, 'queries', 4, literal);
   }
   if ('refs' in q) {

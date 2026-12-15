@@ -121,7 +121,7 @@ export async function retrieveQuestions(request, options, project) {
     const evidence = async id => {
       const item = await project.readChunk(id);
       return { ref: refOf(item), text: item.text, sourceHash: fileFor(item.source).hash, source: item.source,
-        location: item.location, heading: item.heading, ...(item.warning && { warnings: [item.warning.replace(/^Extraction: /, '')] }),
+        location: item.location, heading: item.heading, ...(project.versionsLine && { versions: project.versionsLine(item) }), ...(item.warning && { warnings: [item.warning.replace(/^Extraction: /, '')] }),
         ...(item.visual && { visual: item.visual, visualHash: path.posix.basename(item.visual, '.png') }) };
     };
     const passages = async source => {
@@ -201,6 +201,11 @@ export async function retrieveQuestions(request, options, project) {
         const ref = project.rootRelative(given);
         const chunks = project.chunksForReference(ref, true);
         if (!chunks.length && fileFor(ref)?.chunks.length) chunks.push(fileFor(ref).chunks[0]);
+        const file = ref.replace(/:[^/]*$/, '');
+        if (!chunks.length && !fileFor(file) && !fileFor(ref)) {
+          answer.status = 'partial'; answer.reason = 'unknown_path ' + file; answer.continuation = 'use an indexed path: ' + nearestPaths(file, names);
+          continue;
+        }
         if (!chunks.length || chunks.some(c => !allow(project.metadata.get(c.id).source))) {
           answer.status = 'partial'; answer.reason = 'obsolete_ref ' + ref; answer.continuation = 'search the selected scope';
           continue;
@@ -216,10 +221,13 @@ export async function retrieveQuestions(request, options, project) {
           answer.evidence.push(item);
         }
       }
-    } else if (!q.compare && !q.lookup) {
+    }
+    // A ref that no longer resolves outranks what the question's own search reports.
+    const refGap = q.refs && answer.status === 'partial' ? { reason: answer.reason, continuation: answer.continuation } : null;
+    if (!q.compare && !q.lookup && (!q.refs || q.queries)) {
       const wanted = source => allow(source) && (!q.editions || answer.selected.includes(source));
       const queries = q.queries ?? [q.ask];
-      const { found, vector, note, signal } = await project.rank(queries, wanted);
+      const { found, vector, note, signal, termless } = await project.rank(queries, wanted);
       const ranks = [], items = [];
       for (const [rank, row] of found.entries()) {
         if (items.length >= MAX_CHUNKS) break;
@@ -259,7 +267,7 @@ export async function retrieveQuestions(request, options, project) {
       }
       if (answer.linked && !answer.continuation) answer.continuation = 'read ' + answer.linked[0];
       delete answer.linked;
-      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note };
+      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note, termless };
       if (note?.startsWith('Vector fallback failed')) {
         answer.status = 'partial'; answer.reason = note; answer.continuation = 'retry semantic search';
       }
@@ -271,6 +279,7 @@ export async function retrieveQuestions(request, options, project) {
       const terms = signal?.(chosen?.first !== undefined ? [found[ranks[chosen.first] - 1].id] : []);
       if (terms) answer.terms = terms;
       delete answer.selected;
+      if (refGap) Object.assign(answer, { status: 'partial' }, refGap);
     }
     if (coverage || project.stale) {
       // Kept so a coverage gap shared by every prose question can be printed once (hoistCoverage).

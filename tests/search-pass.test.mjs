@@ -108,6 +108,12 @@ test('an all-empty ranked search names the indexed language, and record fields o
   assert.doesNotMatch(one, /fields:/);
   // No hint when any question found a passage.
   assert.doesNotMatch(run('search', root, '--query', 'zzqx', '--next', '--query', 'shipment'), /Language:/);
+  // A v1 request whose prose questions all come back empty gets the same hint.
+  const v1 = questions => run('batch', root, '--requests', JSON.stringify({ v: 1, questions }));
+  assert.match(v1([{ ask: 'a', queries: ['largest crate count'] }, { ask: 'b', queries: ['heaviest pallet'] }]),
+    /\n\[Language: en 100%\]\n {2}forms\/ fields: Cases, Tag\n {2}forms2\/ fields: Cases, Tag\nRecord questions /);
+  assert.doesNotMatch(v1([{ ask: 'a', queries: ['zzqx'] }, { ask: 'b', queries: ['shipment'] }]), /Language:/);
+  assert.doesNotMatch(v1([{ ask: 'a', queries: ['zzqx'] }, { ask: 'b', refs: ['logs/1.md:1-3'] }]), /Language:/);
 });
 
 test('a v1 batch prints coverage shared by every question once, before the answers', async t => {

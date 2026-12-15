@@ -100,3 +100,23 @@ test('the heading breadcrumb cites the nearest preceding heading, also for repea
   await write('fenced.md', ['# Manual', '', '## Setup', '', fill('delta'), '', '```sh', '# Setup', '```', '', 'Quokka ' + fill('epsilon')].join('\n'));
   assert.deepEqual(await ask('quokka'), ['fenced.md:1 # Manual', 'fenced.md:3 ## Setup']);
 });
+
+test('a v1 question reads refs and searches together, tolerates blank-line range ends, names unindexed files and points at other editions', async t => {
+  const { project, write } = await setup(t);
+  await write('rates.md', '# Tax\n\n## Annex (2025)\n\nBeer rate 36.71 cents.\n\nSecond line of 2025.\n\n## Annex (2023)\n\nBeer rate 36.20 cents.\n');
+  await write('guide.md', '# Guide\n\nStartup probes delay liveness checks.\n');
+  const result = await project.retrieve({ v: 1, questions: [
+    { ask: 'Old rate and probes', refs: ['rates.md:9-12'], queries: ['startup probes'] },
+    { ask: 'Range past a blank line', refs: ['rates.md:5-8'] },
+    { ask: 'Guessed file', refs: ['missing/rates.md:1-5'], queries: ['beer rate'] },
+  ] });
+  assert.deepEqual(result.questions.map(q => q.status), ['evidence', 'evidence', 'partial']);
+  const refs = id => result.questions[id].evidence.map(e => result.evidence.find(x => x.id === e).ref);
+  assert.ok(refs(0).some(ref => ref.startsWith('rates.md:')) && refs(0).some(ref => ref.startsWith('guide.md:')), refs(0).join());
+  // The ref's own status wins over the question's search.
+  assert.match(result.questions[2].reason, /^unknown_path missing\/rates\.md/);
+  assert.match(result.questions[2].continuation, /use an indexed path: .*rates\.md/);
+  const text = renderRetrieval(result);
+  assert.match(text, /\[Other versions in this file: lines \d+-\d+ "Annex \(2025\)"\]/);
+  assert.equal(text.match(/Other versions in this file: lines \d+-\d+ "Annex \(2025\)"/g).length, 1, 'printed once per output');
+});

@@ -21,7 +21,7 @@ const options = { tokens, conversionSignature: 'test' };
 const item = (ref, text) => ({ ref, text, sourceHash: hash });
 
 test('strict grammar accepts both contracts and bounds, then rejects incompatible operations before dispatch', async () => {
-  for (const q of [{ refs: ['guide.md:2-4'] }, { queries: ['one', 'two'] }, { compare }, { lookup },
+  for (const q of [{ refs: ['guide.md:2-4'] }, { queries: ['one', 'two'] }, { refs: ['guide.md:2-4'], queries: ['one'] }, { compare }, { lookup },
     { compare, asOf: { field: '@date' }, editions: [edition], join: { left: 'ID', in: select, right: 'Key' } },
     { lookup, asOf: '2024-02-29', editions: [{ ...edition, charge: { ...charge, quantity: 'Count', unit: 'box' } }] }]) {
     const input = { ...batch({ ask: 'Q', ...q }), known: [fingerprint], fingerprints: true };

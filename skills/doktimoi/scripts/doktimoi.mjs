@@ -677,8 +677,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const csvLines = !chunks.length;
       if (csvLines) chunks = ranges('csv-lines');
       const overlapping = chunks.filter(chunk => chunk.first <= Number(end) && Number(start) <= chunk.last);
-      if (strict && !overlapping.some(chunk => chunk.first <= Number(start) && Number(start) <= chunk.last)) return [];
-      if (strict && !overlapping.some(chunk => chunk.first <= Number(end) && Number(end) <= chunk.last)) return [];
+      // Strict refs must overlap indexed lines and stay within them; an end on a blank line between
+      // chunks is still a valid range (agents widen returned ranges), only one past the file is not.
+      if (strict && (!overlapping.length || Number(start) < chunks[0].first - 3 || Number(end) > chunks.at(-1).last + 3)) return [];
       // A CSV range reads its rows across the chunks it overlaps (readReference clips them); v1
       // refs and a single row keep the whole first chunk.
       if (csvLines && overlapping.length) return strict || !ranged ? overlapping.slice(0, 1) : Object.assign(overlapping, { rows: [Number(start), Number(end)] });
@@ -849,7 +850,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               }
               return candidates;
             },
-            readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative,
+            readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative, versionsLine,
             rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
             tokens,
             checkInventory: async wanted => {
@@ -1852,6 +1853,12 @@ export async function execute(project, { command, refs: given = [], id, values, 
         budget: values.budget === undefined ? undefined : Number(values.budget), verify: values.verify, metrics: values.metrics,
       });
       result = renderRetrieval(retrieved);
+      // An all-empty prose request gets the same language and record-field hint as search, so a
+      // question asked in the wrong language or about records needs no separate files round.
+      const prose = requests.questions.every(q => q.queries && !q.compare && !q.lookup);
+      if (prose && retrieved.questions.every(q => q.status === 'no_evidence')) {
+        result += await emptyHint(project, values, retrieved.questions.map(q => ({ results: [], termless: /In no source/.test(q.terms ?? '') && !/no passage has every term|Rare:/.test(q.terms ?? '') })));
+      }
       if (values.metrics) notices.push(JSON.stringify(retrieved.metrics));
       if (capNote(values)) notices.push(capNote(values));
     }
