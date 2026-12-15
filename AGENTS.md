@@ -12,7 +12,8 @@ Hooks auto-approve its read-only commands and keep indexes fresh.
   `skills/doktimoi/references/`.
 - `skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
   read, batch). `store.mjs` is the index database (chunk text, full-text search,
-  records, manifest, OCR cache, vectors), `server.mjs` runs the per-folder background
+  records, manifest, OCR cache, vectors), `output.mjs` is the after-selection output pass
+  (markup cleanup, tabular display, within-call pointers), `server.mjs` runs the per-folder background
   search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
 - `skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
   (node-llama-cpp), installed only with the user's consent, like the model download.
