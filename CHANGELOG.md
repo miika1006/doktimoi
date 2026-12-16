@@ -3,6 +3,14 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.20.0
+
+- Suggest one complete, verified v1 read for eligible small text collections
+  at the index root. Preserve scoped requests and existing search budgets.
+- Explain invalid v1 result limits in CLI errors.
+- Measure grouped evidence across corpora, audit Windows file listings and
+  Codex command traces, and compare session guidance against ordinary files.
+
 ## 0.19.1
 
 - Keep v1 output within its token and byte budgets, including hints, shared

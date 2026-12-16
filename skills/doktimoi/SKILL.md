@@ -24,9 +24,9 @@ A v1 request carries every question you can already write (up to 20), each with 
 <doktimoi> files "<folder>"   # sources, languages, record field labels and the record template
 ```
 
-In Codex on Windows PowerShell, preserve JSON quotes with
+Only in PowerShell 5.1 or Legacy mode on Windows, use
 `& "C:\path\node.exe" --% "<skill>\scripts\doktimoi.mjs" batch "<folder>" --requests "{\"v\":1,\"questions\":[{\"ask\":\"question\",\"queries\":[\"two terms\"]}]}"`.
-Use literal paths, avoid `%NAME%` expansion and expect an approval prompt.
+Avoid `%NAME%` expansion. Expect an approval prompt.
 
 - `queries`: up to four phrasings of one fact, each 2–3 distinctive prose terms the
   documents contain (ANDed), in their language, not words describing the question.
@@ -41,8 +41,9 @@ Use literal paths, avoid `%NAME%` expansion and expect an approval prompt.
   [retrieve.md](references/retrieve.md)).
 - Each question reports `evidence`, `complete`, `partial`, `ambiguous` or `no_evidence`;
   act on every question line (a `partial` names the next read or missing input).
-- In a folder of only a few small files, plain `<doktimoi> search "<folder>" --query ...`
-  is fine.
+- When the session suggests `batch "<folder>" --small` for the whole index, run it once.
+  Answer from the complete indexed text when the final marker confirms coverage.
+  For restricted scope or missing coverage use normal v1 requests instead.
 
 Expand only missing evidence, all unresolved references in one request. Cite the
 returned ranges unchanged unless narrower supporting lines are verified. Stop once every

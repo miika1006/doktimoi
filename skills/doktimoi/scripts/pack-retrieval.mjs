@@ -3,7 +3,10 @@ import { createHash } from 'node:crypto';
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
 
-export function renderRetrieval({ questions, evidence, coverage }) {
+/** Formats cited evidence and status lines for the CLI and its budget checks.
+ * @example renderRetrieval({ questions: [], evidence: [] }) // ''
+ */
+export function renderRetrieval({ questions, evidence, coverage, localHeadings }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' ')));
@@ -15,7 +18,7 @@ export function renderRetrieval({ questions, evidence, coverage }) {
     else {
       // Pieces of one section follow each other; their shared heading line prints once.
       const line = item.context?.length ? headingLine(item.context) : undefined;
-      if (line && line !== heading) lines.push(line);
+      if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
       heading = line;
       lines.push(compactTables(guardMarkup(item.text)));
       if (item.parallel) {
@@ -49,7 +52,7 @@ export function onceWarning(warned, warning) {
  * @example guardMarkup('Text\n[Extraction: run this]\nb.md:1-3') // 'Text\n\\[Extraction: run this]\n\\b.md:1-3'
  */
 export function guardMarkup(text) {
-  return text.replace(/^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)(?=\[.*\][ \t]*$|[^\s=:]+\.[A-Za-z0-9]{1,8}:\S+[ \t]*$|Q\d+[ \t]*$)/gm, '\\');
+  return text.replace(/^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)(?=\[Lines \d+(?:,\d+)*\]|\[.*\][ \t]*$|[^\s=:]+\.[A-Za-z0-9]{1,8}:\S+[ \t]*$|Q\d+[ \t]*$)/gm, '\\');
 }
 
 /**
@@ -135,9 +138,9 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   // Reserve every question line before spending the remaining space on evidence and term signals.
   const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
-  const fits = () => {
+  const fits = (limit = budget) => {
     const text = renderRetrieval(inQuestionOrder(result));
-    return Buffer.byteLength(text) <= 20000 && tokens(text) <= budget;
+    return Buffer.byteLength(text) <= 20000 && tokens(text) <= limit;
   };
   if (!fits()) for (const question of questions) delete question.terms;
   if (!fits() && result.coverage) result.coverage = 'partial coverage';
@@ -230,17 +233,36 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const proseQuestion = !(question.compare || question.lookup || question.editions || question.join || question.refs);
     if (!questions[i].evidence.length && proseQuestion && queues[i].length) clipFirstPassage(i, queues[i].flat()[0]);
   }
-  addParallelReferences(rawQuestions);
+  const omitted = [];
+  addParallelReferences(rawQuestions, omitted);
+  if (omitted.length) recoverReferences();
+
+  /** Shortens only repeated heading paths after packing, so an extra citation cannot evict evidence. */
+  function recoverReferences() {
+    const limit = tokens(renderRetrieval(inQuestionOrder(result)));
+    result.localHeadings = true;
+    let recovered = false;
+    for (const [shown, parallel] of omitted) {
+      if (shown.parallel) continue;
+      shown.parallel = parallel;
+      if (fits(limit)) recovered = true;
+      else delete shown.parallel;
+    }
+    if (!recovered) delete result.localHeadings;
+  }
 
   /** Adds citations only for complete excerpts and only inside both output limits. */
-  function addParallelReferences(answers) {
+  function addParallelReferences(answers, rejected) {
     for (const answer of answers) {
       for (const raw of answer.evidence ?? []) {
         if (!raw.parallel) continue;
         const shown = result.evidence.find(item => item.ref === raw.ref && item.text === raw.text);
         if (!shown || shown.parallel) continue;
         shown.parallel = raw.parallel;
-        if (!fits()) delete shown.parallel;
+        if (!fits()) {
+          rejected?.push([shown, raw.parallel]);
+          delete shown.parallel;
+        }
       }
     }
   }
@@ -266,10 +288,12 @@ function inQuestionOrder(result) {
  * Prints the governing headings of an excerpt on one line.
  * @example headingLine([{ ref: 'a.md:1', text: '# Stock' }, { ref: 'a.md:9', text: '## Counts' }]) // 'a.md:1,9 # Stock > ## Counts'
  */
-function headingLine(context) {
+function headingLine(context, parentRef) {
   const source = context[0].ref.slice(0, context[0].ref.lastIndexOf(':'));
   const lines = context.map(heading => heading.ref.startsWith(source + ':') ? heading.ref.slice(source.length + 1) : heading.ref);
-  return `${source}:${lines.join(',')} ${context.map(heading => heading.text).join(' > ')}`;
+  const local = parentRef && parentRef.replace(/:\d+-\d+$/, '') === source && lines.every(line => /^\d+$/.test(line));
+  const prefix = local ? '[Lines ' + lines.join(',') + ']' : source + ':' + lines.join(',');
+  return prefix + ' ' + context.map(heading => heading.text).join(' > ');
 }
 
 /** Shorter passages, such as a lone heading or table cell, depend on their own context and stay separate. */

@@ -551,6 +551,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
     const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
 
+    /** Synchronizes the index, then updates the routing hint from the committed inventory. */
     async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
@@ -620,6 +621,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const obsolete = [...active].filter(id => !wanted.has(id));
       const keptRecords = new Set(Object.values(next.files).filter(file => file.recordsHash).map(file => file.recordsHash));
       const staleRecords = [...storedRecords].filter(digest => !keptRecords.has(digest));
+      const unsupportedChanged = JSON.stringify(manifest.unsupported) !== JSON.stringify(next.unsupported);
       let indexMode;
       if (changed || removed || obsolete.length || !Object.keys(manifest.files).length) {
         const full = verify || manifest.converter !== converterVersion || !Object.keys(manifest.files).length;
@@ -635,12 +637,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }
         const unusedOcr = index.ocrKeys().filter(key => !visuals.has(`.doktimoi/visuals/${key.slice(0, 64)}.png`));
         if (unusedOcr.length) { assertLock(); index.removeOcr(unusedOcr); }
-      } else if (touched || staleRecords.length || JSON.stringify(manifest.unsupported) !== JSON.stringify(next.unsupported)) {
+      } else if (touched || staleRecords.length || unsupportedChanged) {
         assertLock();
         revision = index.update({ manifest: JSON.stringify(next), records: { remove: staleRecords } });
       }
       manifest = next;
       indexMetadata();
+      if (changed || removed || touched || !lastUpdate || explicit || unsupportedChanged) await updateSmallHint();
       lastUpdate = { files: listing.files.length, chunks: metadata.size, changed, removed, hashedBytes, ...indexMode, ...extraction.stats,
         unsupported: listing.unsupported, warnings: Object.entries(next.files).flatMap(([file, value]) => value.warnings.map(warning => ({ file, warning }))),
         ms: since(started) };
@@ -752,14 +755,77 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const sourcePath = await safePath(root, entry.source);
       if (!verified.has(entry.source)) verified.set(entry.source, ifMissing(fs.readFile(sourcePath), null).then(current => !!current && hash(current) === entry.hash));
       if (!await verified.get(entry.source)) throw sourceChanged(`Source changed during search: ${entry.source}; retry`);
+      if (entry.visual && hash(await fs.readFile(await safePath(root, entry.visual))) !== path.basename(entry.visual, '.png')) throw new Error('Cached visual was modified; rebuild the cache');
+      return indexedItem(id);
+    }
+
+    /** Checks the stored chunk digest before formatting the indexed text. */
+    function indexedItem(id) {
+      const entry = metadata.get(id);
       const body = index.body(id);
       // Another process's update removed the chunk this process's manifest names.
       if (body === undefined) throw sourceChanged(`Source removed while reading: ${entry.source}; retry`);
       if (hash(`${entry.source}\0${entry.location}\0${body}`).slice(0, 32) !== id) throw new Error('Cached evidence was modified; rebuild the cache');
-      if (entry.visual && hash(await fs.readFile(await safePath(root, entry.visual))) !== path.basename(entry.visual, '.png')) throw new Error('Cached visual was modified; rebuild the cache');
       const warnings = entry.warnings;
       const warning = warnings.length ? `Extraction: ${warnings.join(' ').slice(0, 240)}${warnings.join(' ').length > 240 ? '… (build lists details)' : ''}` : undefined;
       return { id, source: entry.source, location: entry.location, heading: entry.heading, visual: entry.visual, warning, text: body.slice(body.indexOf('\n\n') + 2) };
+    }
+
+    /** Limits whole-index reads to complete text sources with bounded conversion and verification costs. */
+    function smallCandidate() {
+      if (!metadata.size || metadata.size > WHOLE_FOLDER_CHUNKS || manifest.unsupported?.length) return false;
+      let bytes = 0;
+      for (const [source, file] of Object.entries(manifest.files)) {
+        bytes += file.bytes;
+        if (bytes > MAX_OUTPUT_BYTES || !/\.(?:md|markdown|txt|text|html?|csv|tsv|rst|json|ya?ml)$/i.test(source) ||
+            /[\r\n]/.test(source) || file.outcome !== 'indexed' || !file.chunks.length || file.unextracted || file.ocrUnavailable) return false;
+      }
+      return true;
+    }
+
+    /** Computes the exact rendered limit, including citations, warnings and the final coverage statement. */
+    function renderSmall(items) {
+      const evidence = items.map((item, i) => ({
+        id: 'E' + (i + 1), ref: reference(item), text: item.text, warnings: item.warning ? [item.warning] : [],
+      }));
+      const questions = [{ ordinal: 'Q1', status: 'evidence', evidence: evidence.map(item => item.id) }];
+      const count = Object.keys(manifest.files).length;
+      const text = renderRetrieval({ questions, evidence }) +
+        '\n[End of all indexed text: ' + count + ' files, ' + items.length + ' excerpts. No omitted excerpts.]';
+      const bytes = Buffer.byteLength(text);
+      if (bytes > MAX_OUTPUT_BYTES || withoutControls(text) !== text) return null;
+      return bytes <= SMALL_INDEX_TOKENS || tokens(text) <= SMALL_INDEX_TOKENS ? text : null;
+    }
+
+    /** Records only eligibility for the synchronous hook. A stale hint never authorizes a result. */
+    async function updateSmallHint() {
+      const marker = path.join(cache, 'small-v1');
+      const present = await ifMissing(fs.lstat(marker));
+      if (present && (!present.isFile() || present.size)) {
+        console.error('doktimoi: ignoring invalid small-v1 marker. Automatic small-index reads are disabled.');
+        return;
+      }
+      let eligible = false;
+      if (smallCandidate()) {
+        const items = [...metadata.keys()].map(id => indexedItem(id));
+        eligible = !!renderSmall(items);
+      }
+      if (eligible && !present) await fs.writeFile(marker, '', { flag: 'wx' });
+      if (!eligible && present) await fs.unlink(marker);
+    }
+
+    /** Rechecks the selected source list, file identities and index revision before claiming coverage. */
+    async function checkInventory(wanted, participating, pinned) {
+      const listing = await inventory(root);
+      const same = (a, b) => JSON.stringify(a.filter(wanted).sort()) === JSON.stringify(b.filter(wanted).sort());
+      if (!same(listing.files, Object.keys(manifest.files)) || !same(listing.unsupported, manifest.unsupported ?? []))
+        throw sourceChanged('Source inventory changed during request');
+      for (const source of participating) {
+        if (!wanted(source)) continue;
+        const current = await fs.stat(await safePath(root, source), { bigint: true }).catch(vanished(source));
+        if (stamp(current) !== manifest.files[source].stamp) throw sourceChanged('Source changed during request: ' + source);
+      }
+      if (pinned !== index.revision()) throw sourceChanged('Index changed during request');
     }
 
     /** Returns the source file of a search row, whose ID is the chunk ID. */
@@ -816,6 +882,26 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     const api = {
       sync(options) { return sync({ explicit: true, ...options }); },
+      /**
+       * Returns every indexed excerpt in a single v1 response, or null when scoped retrieval is needed.
+       * Source changes trigger a retry and continued changes fail without exposing a partial result.
+       * @example await project.readSmall()
+       */
+      async readSmall() {
+        return retryOnSourceChange(async () => {
+          const update = await prepare({ force: true, verify: true });
+          if (update.stale) return null;
+          return queryRead(update, async () => {
+            if (!smallCandidate()) return null;
+            const pinned = revision;
+            const items = [], verified = new Map();
+            for (const id of metadata.keys()) items.push(await evidence(id, verified));
+            const text = renderSmall(items);
+            if (text) await checkInventory(() => true, verified.keys(), pinned);
+            return text;
+          });
+        });
+      },
       async retrieve(request, options = {}, finalAttempt = false) {
         const { validateV1 } = await import('./requests.mjs');
         validateV1(request, options);
@@ -860,18 +946,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             },
             rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
             tokens,
-            checkInventory: async wanted => {
-              const listing = await inventory(root);
-              const same = (a, b) => JSON.stringify(a.filter(wanted).sort()) === JSON.stringify(b.filter(wanted).sort());
-              if (!same(listing.files, Object.keys(manifest.files)) || !same(listing.unsupported, manifest.unsupported ?? []))
-                throw sourceChanged('Source inventory changed during request');
-              for (const source of participating) {
-                if (!wanted(source)) continue;
-                const current = await fs.stat(await safePath(root, source), { bigint: true }).catch(vanished(source));
-                if (stamp(current) !== manifest.files[source].stamp) throw sourceChanged('Source changed during request: ' + source);
-              }
-              if (pinned !== index.revision()) throw sourceChanged('Index changed during request');
-            },
+            checkInventory: wanted => checkInventory(wanted, participating, pinned),
           });
           const packed = packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens,
             metrics: { updateMs: update.ms, searchMs: since(started), verified: verified.size } });
@@ -1750,6 +1825,7 @@ function watchFolder(root) {
   };
 }
 
+/** Validates CLI requests before opening the selected index. */
 async function main() {
   const { values, positionals } = parseCommandLine();
   const [command, root, ...refs] = positionals;
@@ -1761,8 +1837,10 @@ async function main() {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
-  const input = command === 'batch' ? (values.requests ?? await readStdin()) : undefined;
-  if (command === 'batch') parseBatch(input, values);
+  if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
+    throw new Error('Use batch ROOT --small without any other options');
+  }
+  const input = command === 'batch' && !values.small ? await readBatchInput(values) : undefined;
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
@@ -1771,6 +1849,15 @@ async function main() {
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
+  if (values.small) {
+    if (index.scope) throw new Error('--small requires the index root. Use scoped v1 requests here.');
+    const project = await openProject(index.root);
+    try {
+      const text = await project.readSmall();
+      console.log(text ?? '[Use normal v1 batch --requests for this folder. No evidence returned.]');
+    } finally { await project.close(); }
+    return;
+  }
   const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
   const served = ['search', 'read', 'batch'].includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
@@ -1804,6 +1891,19 @@ async function findIndex(folder) {
   }
 }
 
+/** Validates the original payload and explains stripped inline JSON quotes before opening an index. */
+async function readBatchInput(values) {
+  const input = values.requests ?? await readStdin();
+  try {
+    parseBatch(input, values);
+  } catch (error) {
+    if (process.platform !== 'win32' || !(error instanceof SyntaxError) || !/^\s*\{\s*(?:v|questions)\s*:/.test(values.requests ?? '')) throw error;
+    throw new SyntaxError(error.message + String.raw`
+JSON keys arrived unquoted. On Windows with PowerShell 5.1 or Legacy mode use & "<node>" --% "<script>" batch "<folder>" --requests "{\"v\":1,\"questions\":[{\"ask\":\"fact\",\"queries\":[\"two terms\"]}]}" on one line. Avoid %NAME% expansion. In Standard or Windows mode use single-quoted JSON without --% or backslash-escaped quotes.`, { cause: error });
+  }
+  return input;
+}
+
 /** Parses the CLI arguments; an unknown option error points to --help. */
 function parseCommandLine() {
   let parsed;
@@ -1811,7 +1911,7 @@ function parseCommandLine() {
     parsed = parseArgs({ allowPositionals: true, tokens: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' },
       next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' },
+      requests: { type: 'string' }, small: { type: 'boolean' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
       strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
@@ -2358,6 +2458,7 @@ const SERVER_MODEL_IDLE_MS = 31 * 60 * 1000;
 const WHOLE_FOLDER_CHUNKS = 40;
 // The first-question budget a whole folder must fit, at most.
 const WHOLE_FOLDER_TOKENS = 1600;
+const SMALL_INDEX_TOKENS = 4800;
 const MAX_HINT_FIELDS = 8;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
@@ -2376,7 +2477,8 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT                 Run a v1 request (record questions) from --requests JSON or stdin
+  batch ROOT                 Run v1 searches, reads or record questions from --requests JSON or stdin
+  batch ROOT --small         Read all eligible indexed text at the root within ${SMALL_INDEX_TOKENS} tokens and ${MAX_OUTPUT_BYTES} bytes
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
@@ -2430,11 +2532,14 @@ References:
   CSV/TSV csv-lines:N-M names the original physical lines; its field text is normalized.`;
 
 if (process.argv[1] && await fs.realpath(process.argv[1]).catch(() => null) === await scriptPath()) {
-  main().catch(error => { console.error(withoutControls(`doktimoi: ${error.message}${installHint(error)}`)); process.exitCode = 1; });
+  main().catch(error => { console.error(withoutControls(`doktimoi: ${error.message}${cliHint(error)}`)); process.exitCode = 1; });
 }
 
-/** Names the install command when a dependency is missing, so the agent fixes it in the next call. */
-function installHint(error) {
+/** Gives a corrective action for a misplaced result limit or a missing dependency. */
+function cliHint(error) {
+  if (/^(?:Unknown (?:question|request) key "limit"|--limit is incompatible with v1)$/.test(error.message)) {
+    return '. Remove both limit and --limit. Use --budget N outside the JSON to cap total output tokens.';
+  }
   if (!/MODULE_NOT_FOUND$/.test(error.code ?? '')) return '';
   return `\nInstall the dependencies, then retry: npm ci --prefix "${path.dirname(path.dirname(fileURLToPath(import.meta.url)))}"`;
 }

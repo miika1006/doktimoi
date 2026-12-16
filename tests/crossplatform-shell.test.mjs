@@ -77,6 +77,42 @@ test('splitCommand keeps UNC and drive paths with backslashes as written', () =>
   assert.deepEqual(splitCommand('read "C:\\Users\\a b\\x.md:1-5"'), ['read', 'C:\\Users\\a b\\x.md:1-5']);
 });
 
+/** Checks what Node actually receives after shell parsing, including each argument boundary. */
+function checkShellArguments(t, cwd, shell, args, expected) {
+  const env = { ...process.env, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH };
+  const result = spawnSync(shell, args, { cwd, env, encoding: 'utf8', windowsHide: true, timeout: 60000 });
+  if (shell === 'pwsh.exe' && (result.error?.code === 'ENOENT' || result.status === 77)) {
+    return t.skip('PowerShell with native argument modes unavailable');
+  }
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), expected);
+}
+
+test('the documented v1 quoting preserves spaces and JSON in the native shell', async t => {
+  const root = await indexedFolder(t);
+  const json = '{"v":1,"questions":[{"ask":"fact","queries":["two terms"]}]}';
+  const args = '"probe file.mjs" batch "docs folder" --requests';
+  const expected = ['batch', 'docs folder', '--requests', json];
+  await fs.writeFile(path.join(root, 'probe file.mjs'), 'process.stdout.write(JSON.stringify(process.argv.slice(2)));');
+  const command = `node ${args} '${json}'`;
+  if (process.platform !== 'win32') return checkShellArguments(t, root, 'sh', ['-c', command], expected);
+  const legacy = `node --% ${args} "${json.replaceAll('"', '\\"')}"`;
+  const actual = `"${cli}" batch "${root}" --requests`;
+  assert.ok(approved('PowerShell', command.replace(args, actual), root));
+  assert.equal(approved('PowerShell', legacy.replace(args, actual), root), false);
+  for (const [shell, mode] of [['powershell.exe', ''], ['pwsh.exe', 'Legacy'], ['pwsh.exe', 'Windows'], ['pwsh.exe', 'Standard']]) {
+    await t.test(mode || 'Windows PowerShell', async subtest => {
+      const source = mode ? `if (Test-Path variable:PSNativeCommandArgumentPassing) { $PSNativeCommandArgumentPassing = '${mode}' }${mode === 'Legacy' ? '' : ' else { exit 77 }'}\r\n` : '';
+      const script = path.join(root, 'probe.ps1');
+      const example = (!mode || mode === 'Legacy' ? legacy : command).replace(/^node/, '& "node.exe"');
+      assert.equal(approved('PowerShell', example.replace(args, actual), root), false);
+      await fs.writeFile(script, '\uFEFF' + source + example + '\r\n');
+      checkShellArguments(subtest, root, shell, ['-NoProfile', '-NonInteractive', '-File', script], expected);
+    });
+  }
+});
+
 test('a batch on stdin is accepted with CRLF endings and with a UTF-8 BOM, as editors and shells write it', async t => {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-stdin-')));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

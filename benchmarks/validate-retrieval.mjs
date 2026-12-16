@@ -8,8 +8,9 @@ import { parseArgs } from 'node:util';
 import { openProject, reference, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { renderRetrieval, retrievalBudget } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 import { copyCorpus, verifyCorpus } from './agent-benchmark.mjs';
+import { questionGroups } from './grouped-retrieval.mjs';
 
-const { values } = parseArgs({ options: { mode: { type: 'string', default: 'lexical' }, prepared: { type: 'string' }, contract: { type: 'string', default: 'legacy' }, budget: { type: 'string' }, 'group-size': { type: 'string', default: '3' } } });
+const { values } = parseArgs({ options: { mode: { type: 'string', default: 'lexical' }, prepared: { type: 'string' }, contract: { type: 'string', default: 'legacy' }, budget: { type: 'string' }, 'group-size': { type: 'string', default: '3' }, rotations: { type: 'string', default: '1' } } });
 const groupSize = Number(values['group-size']);
 assert.ok(Number.isInteger(groupSize) && groupSize >= 1 && groupSize <= 20, '--group-size must be 1 to 20');
 assert.ok(['lexical', 'auto', 'hybrid'].includes(values.mode), '--mode must be lexical, auto or hybrid');
@@ -19,18 +20,23 @@ const budget = Number(values.budget ?? (values.contract === 'v1' ? 1600 : 6000))
 assert.ok(Number.isInteger(budget) && budget >= 256 && budget <= 6000, 'budget must be 256–6000');
 const corpus = await verifyCorpus();
 const queries = JSON.parse(await fs.readFile(new URL('validation-queries.json', import.meta.url), 'utf8'));
+const rotations = Number(values.rotations);
+assert.ok(Number.isInteger(rotations) && rotations >= 1 && rotations <= queries.length, '--rotations must be between 1 and the number of questions');
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-validation-'));
 let project;
 const normalize = text => text.replace(/\s+/g, ' ').toLowerCase();
 
-/** Resolves the expected section when identical words occur under different API objects. */
+/** Credits a parallel citation only for the lines shared by both sections. */
 function supportingReference(item, entry) {
   if (!item.ref.startsWith(entry.source + ':') || !normalize(item.text).includes(normalize(entry.phrase))) return;
   if (!entry.requiredLine) return item.ref;
-  for (const ref of [item.ref, item.parallel?.ref].filter(Boolean)) {
-    const [, first, last] = /:(\d+)-(\d+)$/.exec(ref);
-    if (Number(first) <= entry.requiredLine && entry.requiredLine <= Number(last)) return ref;
-  }
+  const [, first, last] = /:(\d+)-(\d+)$/.exec(item.ref).map(Number);
+  if (first <= entry.requiredLine && entry.requiredLine <= last) return item.ref;
+  if (!item.parallel?.ref.startsWith(entry.source + ':')) return;
+  const { from, to, ref } = item.parallel;
+  const [, start, end] = /:(\d+)-(\d+)$/.exec(ref).map(Number);
+  const shared = item.text.split('\n').slice(from - first, to - first + 1).join('\n');
+  if (start <= entry.requiredLine && entry.requiredLine <= end && normalize(shared).includes(normalize(entry.phrase))) return ref;
 }
 
 try {
@@ -94,14 +100,18 @@ try {
       exactLines: actualLines, resultTokens: found.metrics.resultTokens, ms: Math.round(performance.now() - started) });
   }
   const grouped = [];
+  const groupedCaps = [];
   let groupedTokens = 0;
-  for (let i = 0; i < queries.length; i += groupSize) {
-    const batch = await checkV1(queries.slice(i, i + groupSize), values.contract === 'v1' && values.budget !== undefined ? budget : undefined);
+  const groupedBudget = values.contract === 'v1' && values.budget !== undefined ? budget : undefined;
+  for (const { group, offset, cap } of questionGroups(queries, groupSize, groupedBudget, rotations)) {
+    const batch = await checkV1(group, groupedBudget);
+    groupedCaps.push(cap);
     groupedTokens += batch[0].resultTokens;
-    grouped.push(...batch);
+    grouped.push(...(rotations === 1 ? batch : batch.map(entry => ({ ...entry, offset }))));
   }
-  const missing = grouped.filter(entry => !entry.found).map(entry => entry.id);
-  console.log(JSON.stringify({ contract: values.contract, budget, groupSize, groupedTokens, groupedPassed: grouped.length - missing.length, grouped, mode: values.mode, corpus, build, passed: results.filter(r => r.found).length,
+  const missing = grouped.filter(entry => !entry.found).map(entry => rotations === 1 ? entry.id : entry.id + '@' + entry.offset);
+  console.log(JSON.stringify({ contract: values.contract, budget, groupSize, rotations, groupedBudget: groupedBudget ?? 'default', groupedCaps,
+    groupedTotal: grouped.length, groupedTokens, groupedPassed: grouped.length - missing.length, grouped, mode: values.mode, corpus, build, passed: results.filter(r => r.found).length,
     afterRefinement: results.filter(r => r.found || r.refinement?.found).length, total: results.length, results }, null, 2));
   assert.ok(results.every(r => r.found || r.refinement?.found), 'Evidence remains missing after the recorded query refinement; see results');
   assert.equal(missing.length, 0, 'Missing grouped v1 evidence: ' + missing.join(', '));

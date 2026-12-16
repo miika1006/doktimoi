@@ -10,15 +10,14 @@ search engine. It indexes the files and returns relevant passages with source ci
 and a bounded output size, so the assistant finds evidence in fewer steps instead of
 repeatedly grepping and reading whole files.
 
-**In Claude Code benchmarks on Windows, Doktimoi used 29–76% fewer tokens than the agent's own
-file tools on all ten tasks with a valid comparison and cost less on seven of them, with answers
-within one item of the file tools on every task; on a four-file folder it used 57% more tokens.**
-[Measured results](#measured-results)
-
-**Best fit:** a folder with many documents (the benchmark folders hold 16 to 441 files),
-and questions whose evidence is spread across them or sits in files you cannot name. The
-saving is smaller when the answer is in a few files whose names give them away, and on a
-folder of only a few files the assistant's own file tools did better.
+**Best fit** — questions that need evidence from several documents or from files
+you cannot identify by name. File count alone does not predict token savings.
+On the 409-file Kubernetes review, Windows Codex with v1 used 10.1% more tokens
+than ordinary file tools and passed 18/18 qualifier checks against 13/18.
+On a [four-file policy task](benchmarks/codex/small-index-2026-12-15-windows/README.md),
+Windows Codex with the small-index session guidance used 32.6–33.2% fewer
+tokens across three models. Both approaches found all four values in every
+run. The runner supplied the hook output directly. [Measured results](#measured-results)
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -34,84 +33,47 @@ Doktimoi retrieves; your assistant writes the answer.
 - **Document ingestion and local OCR**, including images inside Word, Excel, PowerPoint
   and PDF. Citations keep files, Markdown lines, PDF pages or Excel sheets and cells.
 - **Automatic refresh** before searching when documents change.
-- **Token-budgeted output**: selected passages (1600 tokens by default), several
-  questions per call, exact-phrase listing in place of `grep -rn`.
+- **Token-budgeted output** with a shared v1 default of 1,600 tokens per question
+  up to 6,000 tokens and 20,000 bytes per response. When precise prose searches
+  compete for space, Doktimoi can select shorter excerpts. A heading marked
+  `[Lines 3,9]` refers to lines in the file named directly above it. This saves
+  space for a second citation when the same text appears under another heading.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
 
 For Markdown-only collections, a Markdown search tool such as
 [QMD](https://github.com/tobi/qmd) with its own skill may be enough.
 
-## Where the token saving comes from
+## What affects token use
 
-An agent re-sends the whole conversation on every model round, so most tokens are
-repeated context. Doktimoi saves by needing fewer rounds and by adding less to each:
+Each model round can repeat earlier context. Smaller tool responses can save
+tokens, but extra rounds can outweigh those savings.
 
-- **Passages, not file names.** A search returns the relevant paragraphs with their
-  source lines, so the agent does not follow a Grep hit with a file read.
-- **Several questions per call.** One `search` call answers up to 20 questions
-  (`--query … --next --query …`), and the skill tells the agent to send independent calls
-  in the same round.
-- **Bounded output.** A call returns at most 6000 tokens and 20 KB, shared between its
-  questions; a passage that does not fit is cut to an excerpt around the match.
-- **No repeated text.** Adjacent hits of one file merge into one result, and a `read`
-  call fetches only the missing line ranges of up to 20 references at once.
-- **Citations come with the passage.** Every result starts with its file and line range,
-  checked against the source file when it is returned, so the agent cites it without
-  reopening the source. A citation describes the file at that moment; it is not stored
-  or updated if the file changes later.
-- **No permission stalls.** The hook approves the read-only commands, so the agent does
-  not fall back to Grep and whole-file reads.
+- **Cited passages.** A search can return enough context to answer a question
+  without opening the whole file.
+- **Several questions per call.** The skill asks for one v1 `batch` request per
+  round with up to 20 questions, each with its own queries, scope and references.
+- **Shared output.** V1 can share an excerpt across questions. The agent can
+  request missing ranges with `refs` when an excerpt omits a condition.
+- **Command approvals.** Trusted hooks can approve eligible read-only calls in
+  indexed folders. Windows PowerShell calls using `--%` can still prompt.
 
-In the Kubernetes review below this meant 5.7 model rounds instead of 12.7 (batched file
+In the Kubernetes review with Doktimoi 0.17.0, Claude Code used
+5.7 model rounds instead of 12.7 (batched file
 tools) or 14.3 (ordinary ones). The saving
 depends on the task: on the receipt question, whose answer sits in a few files named for
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
 
-## What's new in 0.19.0
+## What's new in 0.20.0
 
-Agents now retrieve with one v1 request per round, each question with its own queries, scope
-and references. In Claude Code runs this took about half the tool calls of `search` plus
-`read` and 18–21% fewer tokens on three tasks at the same accuracy; see the
-[changelog](CHANGELOG.md) for the numbers and their limits.
+- At an eligible index root, plugin hooks suggest one `batch ROOT --small`
+  call for whole-folder questions. It returns the complete indexed text
+  with citations or directs the agent to ordinary v1 requests.
+- The CLI explains how to replace an invalid v1 result limit with a shared
+  output budget.
 
-## What's new in 0.18.0
-
-Searches print less for the same evidence: a tiny folder is shown once per call, CSV rows print
-by position and a read of rows returns only those rows, exact mode matches CSV cells, lines an
-earlier question of the call printed become a pointer, and Hugo markup prints as plain text. A
-passage also gets the feature gate or other condition stated in its section, and names other
-dated versions of its heading in the same file. These were chosen with offline replays of
-recorded searches; agent benchmarks have not been rerun on 0.18.0, so the measured results below
-are for 0.17. [Changelog](CHANGELOG.md)
-
-## What's new in 0.17.3
-
-Codex sessions show the hook's Node path for shells with a different PATH.
-The plugin detects partial installs and the [setup guide](skills/doktimoi/references/index.md)
-covers Windows runtime access and shared checkouts without a local index.
-
-## What's new in 0.17.2
-
-A table written as raw HTML inside a Markdown file now ranks like the same table written with
-pipes; before, an older pipe-table version of a statute's tax table outranked the one in force.
-Existing indexes rebuild on their next refresh. [Changelog](CHANGELOG.md)
-
-## What's new in 0.17.1
-
-A `read` of a CSV range inside a chunk returns that chunk instead of failing, the bare `doktimoi`
-command now works with the Bash tool on Windows, lone CR line endings, NFC and NFD file names and a
-byte order mark on `batch` stdin are handled, and the index format changed, so existing indexes
-rebuild on their next refresh. [Changelog](CHANGELOG.md)
-
-## What's new in 0.17.0
-
-A `read` of one reference gets the per-call output cap (6,000 tokens) by default, so a range
-such as `file.md:1-200` no longer stops at 1,600 tokens. The CLI strips control characters,
-Unicode tag characters and bidi overrides from everything it prints, and the hook adds its
-reminder when `cat`, `Get-Content` or `type` print a whole large or Office/PDF file of an
-indexed folder. [Changelog](CHANGELOG.md)
+[Full changelog](CHANGELOG.md)
 
 ## Measured results
 
@@ -266,11 +228,9 @@ Open your documentation folder and ask:
 - “doktimoi status” shows the index, semantic search and background server state.
 - “Turn off semantic search for this folder” removes embeddings; keyword search stays.
 
-The skill selects retrieval depth from the task: one targeted lookup for a single
-question, several questions per call for independent ones, a v1 request for record
-questions, and requirement/constraint discovery
-for feature planning. No mode switch is required. Retrieval budgets limit tool
-output; they do not shorten the requested plan or remove its details.
+The skill uses v1 for individual lookups, groups of independent questions
+and record operations. Retrieval budgets limit tool output. They do not set
+the length of the assistant's answer.
 
 ## Install
 
@@ -342,11 +302,11 @@ The hooks check for the index on every call, so they start working in the same s
 
 | After the build | Starts |
 | --- | --- |
-| One-line reminder with each prompt (`UserPromptSubmit`, before Claude sees it) | next prompt |
-| Automatic approval of `search`, `read`, `files`, `status` | next tool call |
+| Retrieval guidance with each prompt (`UserPromptSubmit`, before Claude sees it) | next prompt |
+| Automatic approval of eligible `batch`, `search`, `read`, `files`, `status` calls | next tool call |
 | Reminders on folder-wide Grep and whole reads of large files | next tool call |
 | Background refresh after Claude edits a file | next edit |
-| Fuller session note, with a first `search` command | next session, resume, `/clear` or compaction |
+| Fuller session note with a v1 `batch` example | next session, resume, `/clear` or compaction |
 
 Prompts that start with `/` get no reminder. Later sessions in the folder need no setup:
 the index refreshes in the background when a session starts or Claude edits a file, and
@@ -368,17 +328,18 @@ folder.
   or name the indexed folders up to two levels below the working folder (not below a
   home folder or filesystem root), and
   say when an updated plugin still needs its npm dependencies (`npm ci`).
-- `UserPromptSubmit` adds one line to each prompt in or above an indexed folder, naming
-  it and asking the model to use doktimoi before Grep or file reads (about 40 tokens a
-  prompt; slash commands get none).
+- `UserPromptSubmit` reminds the agent which retrieval command to use in or above
+  an indexed folder. Slash commands get no reminder.
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed
   files of an existing index in the background. Hooks never create an index or enable
   semantic search.
 
 ## How it works
 
-The index is a disposable, machine-local `.doktimoi/` folder; source documents are never
-rewritten or uploaded. It is one SQLite database, plus extracted images, and keeps no
+The index is a disposable, machine-local `.doktimoi/` folder. Doktimoi does not
+rewrite or upload source files. Returned text becomes part of the assistant's
+context. The index includes a SQLite database, extracted images and an empty
+`small-v1` file when a whole-index read fits. It keeps no
 text copies of your documents for Grep or file listings to find. Keyword search needs no
 AI model. Optional semantic search runs a local embedding model only after you agree to
 install its package and download the model. With it enabled, `--mode auto`
@@ -387,11 +348,32 @@ only when none does. A hidden per-folder server keeps
 the index open (and the model loaded, when enabled) and answers searches in parallel; it never
 creates an index or enables a model.
 
-`search` returns cited passages; `--next` starts another question in the same call
+### Automatic selection for small indexes
+
+When hooks are active at the index root, they suggest `batch ROOT --small`
+for questions about the entire folder if all eligible indexed text fits.
+The CLI checks the current inventory, source hashes and index revision before
+confirming coverage. It prints no partial document text if the folder no
+longer fits. The agent then uses ordinary v1 requests.
+
+The limit is 4,800 rendered tokens and 20,000 UTF-8 bytes including citations
+and warnings. The initial screen permits up to 40 chunks and 20,000 source
+bytes across Markdown, plain text, HTML, CSV, TSV, RST, JSON and YAML files.
+Unsupported, failed or empty sources prevent selection. The final marker
+confirms coverage of **indexed text**. Extraction warnings still apply.
+
+Use ordinary v1 requests for a subfolder or any narrower scope. A whole-index
+read sends all indexed passages to the assistant. The command accepts no
+additional arguments. Existing indexes get the hint on refresh.
+
+### Scoped requests and references
+
+The default v1 `batch` request combines searches and reference reads.
+The standalone `search` command returns cited passages. `--next` starts another question in the same call
 (`--query a --query "a alt" --next --query b`), and `--mode exact` lists every matching line. `read` expands up to
 20 references or Markdown/text line ranges, capped at 6000 tokens per call; a CSV range such as
-`data.csv:5014-5019` (also `data.csv:csv-lines:5014-5019`) returns the first CSV chunk it overlaps,
-whole. Line numbers count CRLF, LF and lone CR line endings alike, and file names match in either
+`data.csv:5014-5019` (also `data.csv:csv-lines:5014-5019`) selects the requested rows
+across chunks, subject to the output budget. Line numbers count CRLF, LF and lone CR line endings alike, and file names match in either
 Unicode normalization form (macOS stores NFD). `files`
 lists the indexed sources, folding large folders to a count, with each folder's record
 field labels and, under them, the v1 request template for record questions. Searches
@@ -404,8 +386,9 @@ with the host named instead of waiting: without OCR data the text is still index
 images are marked for the next `build`. The
 [setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
 
-An optional v1 request answers record comparisons, joins and date-effective rules (it
-also takes strict scopes and prose questions). For example:
+V1 also supports record comparisons, joins and date-effective rules.
+The example uses Bash quoting. For PowerShell, see
+[JSON arguments](skills/doktimoi/references/index.md#json-arguments).
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which order is largest?","compare":{"op":"max","in":{"paths":["orders"]},"field":"Amount"}}]}'
@@ -414,8 +397,7 @@ node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questio
 Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
 `no_evidence` and lists its supporting excerpts. A partial result names the
 next read or missing input. Repair skipped/failed sources and rebuild before
-relying on a finite comparison. Existing skill routing remains available.
-The receipt question above measures v1 on one task.
+relying on a finite comparison.
 [Contract and worked comparison](skills/doktimoi/references/retrieve.md)
 
 [Setup and CLI](skills/doktimoi/references/index.md) ·

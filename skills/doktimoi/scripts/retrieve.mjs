@@ -54,7 +54,11 @@ export async function retrieveQuestions(request, options, project) {
   let headingOf;
   const prepared = new Map();
   const overhead = 60;
-  const allowance = Math.floor(retrievalBudget(request, options.budget) / request.questions.length);
+  const share = Math.floor(retrievalBudget(request, options.budget) / request.questions.length);
+  const tightLimit = 800;
+  // Four default shares exceed the per-call ceiling. Explicit budgets retain their original selection policy.
+  const adaptive = options.budget === undefined && request.questions.length >= 4 && share > tightLimit;
+  const allowance = adaptive ? tightLimit : share;
   const focus = await prepareTightBatch();
   for (const question of request.questions) {
     try { result.push(await run(question)); }
@@ -80,8 +84,9 @@ export async function retrieveQuestions(request, options, project) {
 
   /** Keep the context-first plan if any question needs broad, nonliteral or structured evidence. */
   async function prepareTightBatch() {
-    if (request.questions.length < 2 || allowance > 800 || project.stale || options.mode && options.mode !== 'lexical') return false;
+    if (request.questions.length < 2 || allowance > tightLimit || project.stale || options.mode && options.mode !== 'lexical') return false;
     if (!request.questions.every(q => q.queries?.length === 1 && !q.refs && !q.lookup && !q.compare && !q.editions && !q.join)) return false;
+    const passages = new Map();
     for (const q of request.questions) {
       if (prepared.has(q)) continue;
       if (queryTerms(q.queries).length < 2) return false;
@@ -91,9 +96,17 @@ export async function retrieveQuestions(request, options, project) {
         if (error.code !== 'DOKTIMOI_SOURCE_CHANGED' || !project.finalAttempt) throw error;
         return false;
       }
-      if (!prepared.get(q)?.focused.length) return false;
+      const candidates = prepared.get(q);
+      if (!candidates?.focused.length) return false;
+      // A lookup can match the table header while the answer is in a different row.
+      if (adaptive) {
+        for (const { chunk, units, tokens } of candidates.analysed) {
+          if (units.some(unit => unit.kind === 'header')) return false;
+          passages.set(chunk.ref, tokens);
+        }
+      }
     }
-    return true;
+    return !adaptive || [...passages.values()].reduce((sum, count) => sum + count, 0) > retrievalBudget(request);
   }
 
   // Questions share the output budget in order; an answer that needs less lends the rest to later ones.

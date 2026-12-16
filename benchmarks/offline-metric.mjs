@@ -561,6 +561,21 @@ async function materialize(entry, root) {
   return { pinned: false, contentSha256: hash.digest('hex') };
 }
 
+/**
+ * Copies the corpus and checks expected evidence against raw sources before indexing.
+ * Returns source paths, metadata, normalized text and question errors. Invalid manifests throw.
+ * @example await prepareCorpus({ file, set: validateQuestionSet(data) }, root)
+ */
+export async function prepareCorpus(entry, root) {
+  const corpus = await materialize(entry, root);
+  const sources = await listSources(root);
+  const text = [];
+  for (const source of sources) if (TEXT_SOURCE.test(source)) text.push(normalize(await fs.readFile(path.join(root, ...source.split('/')), 'utf8')));
+  const corpusText = text.join('\n');
+  const questionErrors = await checkQuestions(entry.set, root, sources, term => corpusText.includes(normalize(term)));
+  return { corpus, sources, corpusText, questionErrors };
+}
+
 /** Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json. */
 async function discoverQuestionSets() {
   const files = [];
@@ -831,17 +846,12 @@ export async function runMetric(options = {}) {
       report.corpora.push(corpusRow);
       try {
         let step = performance.now();
-        corpusRow.corpus = await materialize(entry, root);
-        const sources = await listSources(root);
-        const text = [];
-        for (const source of sources) if (TEXT_SOURCE.test(source)) text.push(normalize(await fs.readFile(path.join(root, ...source.split('/')), 'utf8')));
-        let corpusText = text.join('\n');
-        // Raw text sources first; after the build the index's converted text of every source is added.
-        const occurs = term => corpusText.includes(normalize(term));
+        const prepared = await prepareCorpus(entry, root);
+        const { sources, questionErrors } = prepared;
+        corpusRow.corpus = prepared.corpus;
         corpusRow.sources = sources.length;
         corpusRow.unverifiedSources = sources.filter(source => !TEXT_SOURCE.test(source)).length;
         time.copyMs = Math.round(performance.now() - step);
-        const questionErrors = await checkQuestions(set, root, sources, occurs);
         if (questionErrors.length) {
           corpusRow.questionErrors = questionErrors;
           report.errors.push(...questionErrors.map(error => `${set.corpus}: ${error}`));
@@ -854,7 +864,8 @@ export async function runMetric(options = {}) {
         corpusRow.ocrUnavailable = /OCR (?:is )?(?:unavailable|disabled)/i.test(build.visible);
         const converted = indexedText(root);
         corpusRow.claimsCheckedAgainst = converted === null ? 'raw text sources' : 'raw text sources and the converted text of every indexed source';
-        if (converted !== null) corpusText += `\n${converted}`;
+        const corpusText = converted === null ? prepared.corpusText : prepared.corpusText + '\n' + converted;
+        const occurs = term => corpusText.includes(normalize(term));
         try {
           const invalid = new Set(questionErrors.map(error => error.slice(0, error.indexOf(':'))));
           step = performance.now();

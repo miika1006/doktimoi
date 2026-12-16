@@ -57,7 +57,27 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - Code comments and JSDoc are in English. Comment the why, not the what. Mark a known
   limit with `// shortcut: <limit>, <when to upgrade>`.
 
+## Release checks
+
+- At every version bump, review the entire root README against the current
+  skill, CLI, hooks and tests. Verify commands, defaults, limits, examples and
+  platform behavior. Check performance and accuracy claims against the recorded
+  agent, OS, task and version. Qualify or remove unsupported claims.
+- Keep one What's new section for the current release. Move older release notes
+  to CHANGELOG.md and check that the heading matches all version manifests.
+- Block release if any matched Doktimoi run uses as many or more total provider
+  tokens than ordinary files or loses accuracy. Run `node benchmarks/check-token-pairs.mjs`
+  with the planned pair count and result directories. Also check both arms against
+  the task key or qualifier and citation checks. Keep failed pairs in the analysis.
+
 ## Benchmarks
+
+- For each change, state the expected benefit and possible regressions. Choose
+  checks proportional to the risk. Verify documentation against source and
+  evidence. For behavior changes, reproduce the issue, compare before and after
+  under the same conditions and test unaffected scenarios. Use multiple corpora
+  and budgets for retrieval changes and paired agent runs for agent-facing
+  performance claims. Report regressions, uncertainty and untested cases.
 
 - **Accuracy comes first.** Doktimoi must find the evidence at least as well as the
   same agent without it; a token saving with less accurate answers is a regression, not a

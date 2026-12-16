@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { checkRuntime, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { safePath } from '../skills/doktimoi/scripts/sources.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { decide } from '../hooks/pretooluse.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
@@ -299,18 +300,33 @@ function savedToolOutput(file, workspace) {
     parts[at - 2].toLowerCase().endsWith(path.win32.basename(workspace).toLowerCase());
 }
 
-/** Accepts only a single literal skill read or help invocation in a Windows trace. */
-function windowsInfo(command) {
+/** Recognizes standalone usage requests without counting them as searches. */
+function isUsage(args) {
+  return /^(?:help|-h|--help|(?:batch|read|search)[ \t]+--help)$/.test(args);
+}
+
+/** Classifies single literal PowerShell metadata commands without counting them as retrieval. */
+function windowsInfo(command, docs, sourcePath) {
   const shell = /^"[^"\r\n]*\\(?:pwsh|powershell)\.exe" -Command "(.*)"$/i.exec(command);
   const body = (shell?.[1] ?? command).replaceAll('\\"', '"');
   if (/[;&|`$<>\r\n]/.test(body.replace(/^& /, ''))) return false;
-  if (/^& (['"])[^'"]+\\node\.exe\1 (['"])[^'"]+\\scripts\\+doktimoi\.mjs\2 (?:batch|read|search) --help$/i.test(body)) return true;
+  if (body.includes(' --% ') && /%[^%]+%/.test(body.replace(' --% ', ' '))) return false;
+  const cli = /^& (['"])[^'"]+\\node\.exe\1 (?:--% )?(['"])[^'"]+\\scripts\\+doktimoi\.mjs\2 (.+)$/i.exec(body);
+  if (cli) {
+    const listing = /^files (['"])([^'"]+)\1$/.exec(cli[3]);
+    if (listing && (!docs || sourcePath(listing[2]) === docs)) return 'filenameCommands';
+    return isUsage(cli[3]) && 'referenceReads';
+  }
   const read = /^Get-Content (?:-Raw )?(?:-LiteralPath |-Path )?(['"])([^'"]+)\1(?: -Raw)?$/i.exec(body);
   if (!read) return false;
   const relative = path.relative(path.join(repo, 'skills/doktimoi'), read[2]).replaceAll('\\', '/');
-  return relative === 'SKILL.md' || /^references\/[\w-]+\.md$/.test(relative);
+  return (relative === 'SKILL.md' || /^references\/[\w-]+\.md$/.test(relative)) && 'referenceReads';
 }
 
+/**
+ * Audits recorded tool isolation and retrieval usage. Malformed JSON events throw.
+ * @example auditRun(raw, 'doktimoi').passed
+ */
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, calculationCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
@@ -397,15 +413,19 @@ export function auditRun(raw, mode, competitor, workspace) {
       }
     }
     // A bare launcher command that ran was approved by the plugin's hook: Claude's allow-list has only Bash(node:*).
-    const launcher = /^\s*(?:\S*[\\/]bin[\\/])?doktimoi\s/.test(command);
+    const launcher = /^\s*(?:\S*[\\/]bin[\\/])?doktimoi\s+/.exec(command);
     if (launcher) audit.launcherCommands++;
-    const script = /[\\/]scripts[\\/]+doktimoi\.mjs/.test(command);
-    const help = script && /doktimoi\.mjs(?:\\?"|')\s+(?:search|read|batch)\s+--help"?$/.test(command);
-    const doktimoi = !help && (launcher || script) && /\b(search|read|batch)\b/.test(command);
+    const invocation = launcher ?? /[\\/]scripts[\\/]+doktimoi\.mjs(?:\\?"|')?\s+/.exec(command);
+    const args = invocation ? command.slice(invocation.index + invocation[0].length) : '';
+    const doktimoi = /^(?:search|read|batch)\s/.test(args) && !/(?:^|\s)(?:--help|-h)(?=\s|["']?$)/.test(args);
     // Conservative trace audit, not a shell security boundary: mixed commands need manual review.
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
       audit.doktimoiCommands++;
+      if (/\bbatch\s.+\s--small["']?\s*$/.test(command) && item.exit_code === 0 &&
+          /^Q1 evidence E1\b/.test(output) && /\n\[End of all indexed text: \d+ files, \d+ excerpts\. No omitted excerpts\.\]\s*$/.test(output)) {
+        audit.completeSmallReads = (audit.completeSmallReads ?? 0) + 1;
+      }
       const statuses = [...output.matchAll(/^Q(\d+) (evidence|complete|partial|ambiguous|no_evidence)(?: ([^\n]*))?$/gm)];
       // Stop at the evidence section: a retrieved document can itself contain Q-prefixed text.
       const statusLines = output.split(/^E\d+ /m)[0];
@@ -436,8 +456,10 @@ export function auditRun(raw, mode, competitor, workspace) {
       }
     }
     else if (treatment) {
+      const metadata = windowsInfo(command, docs, sourcePath);
       if (/\bcat\b/.test(command) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(command) && !command.includes('/docs/')) audit.referenceReads++;
-      else if (windowsInfo(command) || doktimoiInfo(command)) audit.referenceReads++;
+      else if (metadata) audit[metadata]++;
+      else if (doktimoiInfo(command)) audit.referenceReads++;
       else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
       else if (listsFilenames(command)) audit.filenameCommands++;
       else if (isCalculation(command)) audit.calculationCommands++;
@@ -714,11 +736,12 @@ export async function loadBenchmarkTask(taskPath = path.join(repo, 'benchmarks/t
   return { path: resolved, text, sha256: createHash('sha256').update(text).digest('hex') };
 }
 
+/** Runs paired isolated tasks and records provider usage, instructions and tool audits. */
 async function main() {
   checkRuntime();
   const { values } = parseArgs({ options: {
     output: { type: 'string' }, corpus: { type: 'string', default: defaultCorpus }, task: { type: 'string' }, pairs: { type: 'string', default: '3' },
-    agent: { type: 'string', default: 'codex' },
+    agent: { type: 'string', default: 'codex' }, 'session-context': { type: 'boolean' },
     model: { type: 'string' }, effort: { type: 'string', default: 'medium' },
     retrieval: { type: 'string', default: 'lexical' },
     prepared: { type: 'string' }, competitor: { type: 'string' },
@@ -728,6 +751,10 @@ async function main() {
     'offline-replay': { type: 'string', default: 'include' },
   } });
   const pairs = Number(values.pairs);
+  const sessionContext = values['session-context'];
+  if (sessionContext && (values.agent !== 'codex' || !['both', 'doktimoi'].includes(values.arm) || values.retrieval !== 'lexical' || values.competitor)) {
+    throw new Error('--session-context requires Codex lexical retrieval with --arm both or doktimoi');
+  }
   if (!['codex', 'claude'].includes(values.agent)) throw new Error('--agent must be codex or claude');
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
   if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin', 'subagent', 'batch-subagent'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin, batch-plugin, subagent or batch-subagent');
@@ -787,7 +814,7 @@ async function main() {
     }
   }
   // The plugin arm also runs the hooks, the launcher and the manifest, so their bytes identify the run too.
-  if (values.arm.endsWith('plugin')) {
+  if (values.arm.endsWith('plugin') || sessionContext) {
     const pluginFiles = [...(await fs.readdir(path.join(repo, 'hooks'))).sort().map(file => `hooks/${file}`), 'bin/doktimoi', '.claude-plugin/plugin.json'];
     for (const file of pluginFiles) implementation[`plugin/${file}`] = createHash('sha256').update(await fs.readFile(path.join(repo, file))).digest('hex');
   }
@@ -797,7 +824,7 @@ async function main() {
     startedAt: new Date().toISOString(), corpus, node: process.version,
     platform: `${process.platform}-${process.arch}`, [values.agent]: version.stdout.trim(),
     model: values.model, reasoningEffort: values.effort,
-    arm: values.arm,
+    arm: values.arm, sessionContext,
     competitor: competitorEvidence,
     retrieval: values.retrieval, embeddingModel: competitor ? null : semanticRun ? (process.env.QMD_EMBED_MODEL ?? 'semantic package default; see embed log') : null,
     forceCpu: competitor ? null : process.env.QMD_FORCE_CPU ?? null,
@@ -812,7 +839,7 @@ async function main() {
   };
   if (values.resume) {
     const previous = JSON.parse(await fs.readFile(path.join(output, 'summary.json'), 'utf8'));
-    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
+    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'sessionContext', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
       if (JSON.stringify(previous[key] ?? null) !== JSON.stringify(report[key] ?? null)) throw new Error(`Cannot resume after changing ${key}`);
     }
     report = previous;
@@ -905,7 +932,9 @@ async function main() {
           await fs.writeFile(path.join(output, `${name}.preflight.log`), (preflight.stdout ?? '') + (preflight.stderr ?? ''));
           if (preflight.status !== 0) throw new Error(`${name}: hybrid sandbox preflight failed; see log before running any agent`);
         }
-        const instructions = mode === 'competitor'
+        const instructions = sessionContext && mode === 'doktimoi'
+          ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, repo).hookSpecificOutput.additionalContext
+          : mode === 'competitor'
           ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs'), subagentModel: values['subagent-model'] });
         const runtime = values.agent === 'codex' && process.platform === 'win32'
@@ -962,6 +991,10 @@ async function main() {
           raw = claudeToCodexEvents(raw);
         }
         const metrics = summarizeEvents(raw), audit = auditRun(raw, mode, resolvedCompetitor, workspace);
+        if (sessionContext && mode === 'doktimoi' && /\bbatch\s+"[^"]+"\s+--small\b/.test(instructions) && !audit.completeSmallReads) {
+          audit.violations.push({ reason: 'Missing completed small-index read' });
+          audit.passed = false;
+        }
         if (claudeRounds) metrics.modelRounds = claudeRounds;
         if (vectorModels) metrics.vectorModels = vectorModels;
         if (excerpts) metrics.excerpts = { returned: excerpts.returned, verified: excerpts.verified, unverified: excerpts.unverified.length, unformatted: excerpts.unformatted };

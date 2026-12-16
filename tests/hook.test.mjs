@@ -30,6 +30,46 @@ async function folders(t) {
 const bash = (command, cwd) => ({ tool_name: 'Bash', tool_input: { command }, cwd });
 const allowed = output => output?.hookSpecificOutput?.permissionDecision === 'allow';
 
+test('only an eligible root gets the one-call instruction and exact small batch approval', async t => {
+  const { indexed, plain } = await folders(t);
+  const root = await fs.realpath(indexed);
+  const command = `node "${script}" batch "${root}" --small`;
+  const approve = line => allowed(decide(bash(line, indexed), pluginRoot));
+  const context = (cwd, hook_event_name) => decide({ cwd, hook_event_name, prompt: 'Policy?' }, pluginRoot).hookSpecificOutput.additionalContext;
+  assert.equal(approve(command), false);
+  const project = await openProject(root);
+  try {
+    await project.sync();
+    for (const event of ['SessionStart', 'SubagentStart', 'UserPromptSubmit']) {
+      assert.ok(context(root, event).includes(command));
+      assert.doesNotMatch(context(path.join(root, 'sub'), event), /--small/);
+    }
+    assert.ok(approve(command));
+    assert.ok(allowed(decide({ ...bash(command, indexed), tool_name: 'PowerShell' }, pluginRoot)));
+    for (const other of [plain, path.join(root, 'sub')]) assert.equal(approve(command.replace(root, other)), false);
+    for (const extra of [' --small', ' --path sub', ' --budget 42', ' --requests []', ' && pwd', '; pwd', ' | cat', ' > out', ' $(pwd)']) {
+      assert.equal(approve(command + extra), false, extra);
+    }
+    assert.equal(approve(command.replace(' batch ', ' search ')), false);
+    const marker = path.join(root, '.doktimoi', 'small-v1');
+    await fs.writeFile(marker, 'damaged');
+    await fs.writeFile(path.join(root, 'policy.md'), 'Delivery costs five euros.');
+    await project.sync();
+    assert.equal(approve(command), false);
+    assert.doesNotMatch(context(root, 'SessionStart'), /--small/);
+    const result = await project.retrieve({ v: 1, questions: [{ ask: 'Delivery?', queries: ['delivery costs'] }] });
+    assert.ok(result.evidence.some(item => item.text.includes('five euros')));
+    assert.equal(await fs.readFile(marker, 'utf8'), 'damaged');
+    await fs.unlink(marker);
+    await project.sync();
+    assert.ok(approve(command));
+    await fs.writeFile(path.join(root, 'b.txt'), 'Too large. '.repeat(4000));
+    await project.sync();
+    assert.equal(approve(command), false);
+    assert.doesNotMatch(context(root, 'SessionStart'), /--small/);
+  } finally { await project.close(); }
+});
+
 test('Codex sessions and subagents receive the indexed-folder reminder', async t => {
   const { indexed, plain } = await folders(t);
   for (const hook_event_name of ['SessionStart', 'SubagentStart']) {
@@ -121,7 +161,7 @@ test('Claude Code sessions and reminders show the short doktimoi command on ever
   const root = await fs.realpath(indexed);
   assert.ok(context().includes(`: doktimoi batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["terms"]},{"ask":"question 2","queries":["more terms"]}]}' (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
   assert.ok(context().includes(`run files "${root}" first; it replaces a Glob listing.`));
-  assert.match(context(), /only a few small files .* costs less to read directly/);
+  assert.doesNotMatch(context(), /--small/);
   assert.ok(reminder().includes(`: doktimoi batch "${root}" --requests '{"v":1,`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');
   assert.ok(allowed(decide(bash(`doktimoi batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["drain node"]},{"ask":"question 2","queries":["more terms"]}]}'`, indexed), pluginRoot)), 'the suggested short v1 request is approved');

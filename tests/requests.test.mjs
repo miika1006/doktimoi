@@ -51,10 +51,21 @@ test('invalid inline and stdin v1 fail before starting a server or creating an i
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'request-validation-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
-  for (const args of [[], ['--requests', '{"v":2}']]) {
-    const run = spawnSync(process.execPath, [cli, 'batch', root, ...args], { encoding: 'utf8', input: '{"v":2}' });
+  const stripped = '{v:1,questions:[{ask:fact,queries:[two terms]}]}';
+  for (const [input, inline, expected] of [
+    ['{"v":2}', false, /Unsupported batch request version/],
+    ['{"v":2}', true, /Unsupported batch request version/],
+    [stripped, false, /JSON/],
+    [stripped, true, /JSON/],
+    ['{"v":1,}', true, /JSON/],
+  ]) {
+    const args = inline ? ['--requests', input] : [];
+    const run = spawnSync(process.execPath, [cli, 'batch', root, ...args], { encoding: 'utf8', input });
     assert.equal(run.status, 1);
-    assert.match(run.stderr, /Unsupported batch request version/);
+    assert.match(run.stderr, expected);
+    if (process.platform === 'win32' && inline && input === stripped) {
+      assert.match(run.stderr, /JSON keys arrived unquoted.*Legacy.*--%.*%NAME%.*Standard or Windows/);
+    } else assert.doesNotMatch(run.stderr, /PowerShell/);
     assert.deepEqual(await fs.readdir(root), []);
   }
 });

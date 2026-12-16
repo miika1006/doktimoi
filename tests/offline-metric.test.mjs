@@ -4,14 +4,62 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { PATHS, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
+import { measureGroups, questionGroups } from '../benchmarks/grouped-retrieval.mjs';
+import { PATHS, prepareCorpus, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
   shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const sources = ['guide/install.md', 'guide/limits.md', 'notes/kokous.md'];
+
+test('rotations retain every question and report the actual cap of the last group', () => {
+  const questions = Array.from({ length: 20 }, (_, i) => i);
+  const batches = [...questionGroups(questions, 6, undefined, 2)];
+  assert.deepEqual(batches.map(batch => batch.cap), [6000, 6000, 6000, 3200, 6000, 6000, 6000, 3200]);
+  assert.deepEqual(batches.slice(0, 4).flatMap(batch => batch.group), questions);
+  assert.deepEqual(batches.slice(4).flatMap(batch => batch.group), [...questions.slice(1), 0]);
+  assert.deepEqual(batches.map(batch => batch.offset), [0, 0, 0, 0, 1, 1, 1, 1]);
+  assert.deepEqual([...questionGroups(questions, 6, 6000, 2)].map(batch => batch.cap), Array(8).fill(6000));
+  assert.throws(() => [...questionGroups(questions, 6, undefined, 21)]);
+});
+
+test('group coverage credits either source of shared evidence only for assigned questions', async () => {
+  const expected = sources.slice(0, 2).flatMap(source => ['Needs Node 22', 'Requirements'].map(phrase => ({ source, phrase })));
+  const questions = ['assigned', 'other'].map(id => ({ id, ask: id, queries: [id], expected }));
+  for (const [primary, copy] of [[0, 1], [1, 0]]) {
+    const project = { retrieve: async () => ({
+      questions: [{ status: 'partial', evidence: ['E1'] }, { status: 'missing', evidence: [] }],
+      evidence: [{ id: 'E1', ref: sources[primary] + ':2', also: [sources[copy] + ':2'], text: 'Needs Node 22.',
+        context: [{ ref: sources[primary] + ':1', text: '# Requirements' }] }]
+    }) };
+    const result = await measureGroups(project, new Set(sources), questions, 2);
+    assert.deepEqual([result.calls, result.partial, result.found, result.expected], [1, 1, 3, 8]);
+    assert.deepEqual(result.missing, ['assigned', 'other']);
+  }
+});
+
+test('grouped retrieval runs through a linked benchmark directory', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-link-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const link = path.join(root, 'linked');
+  await fs.symlink(path.join(repo, 'benchmarks'), link, process.platform === 'win32' ? 'junction' : 'dir');
+  const result = spawnSync(process.execPath, [path.join(link, 'grouped-retrieval.mjs'), path.join(fixture, 'questions.json')], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout)[0].runs.length, 9);
+});
+
+test('corpus preparation flags missing sources and phrases before indexing', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-questions-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const file = path.join(fixture, 'questions.json');
+  const set = validateQuestionSet(JSON.parse(await fs.readFile(file, 'utf8')), file);
+  set.questions[0].expected = ['missing.md', sources[0]].map(source => ({ source, phrase: 'missing phrase' }));
+  const { questionErrors } = await prepareCorpus({ file, set }, root);
+  assert.match(questionErrors.join(' '), /missing.md is not in the corpus.*does not occur/);
+});
 
 test('offline discovery keeps security tasks separate and rejects an explicit security run', async () => {
   const selected = await runMetric({ corpora: ['poisoned'], replay: false });

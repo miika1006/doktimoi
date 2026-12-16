@@ -11,10 +11,41 @@ import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hyb
   SUBAGENT_NAME, OFFLINE_REPLAY_FILE } from '../benchmarks/agent-benchmark.mjs';
 import { discoverRuns } from '../benchmarks/offline-metric.mjs';
 
+test('the token check rejects ties, incomplete comparisons and losses hidden by a mean', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-pairs-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL('../benchmarks/check-token-pairs.mjs', import.meta.url));
+  for (const [second, status] of [[99, 0], [100, 1], [101, 1], [null, 1]]) {
+    await writePairReport(dir, [100, 20, 100, second]);
+    const result = spawnSync(process.execPath, [script, '2', dir], { encoding: 'utf8' });
+    assert.equal(result.status, status, result.stderr);
+    if (second !== null) assert.match(result.stdout, /Pair 2:/);
+    else assert.match(result.stderr, /Incomplete doktimoi arm/);
+  }
+  const other = path.join(dir, 'other');
+  await fs.mkdir(other);
+  await writePairReport(dir, [100, 100]);
+  await writePairReport(other, [50, 50]);
+  const mixed = spawnSync(process.execPath, [script, '1', dir, other], { encoding: 'utf8' });
+  assert.equal(mixed.status, 1);
+  assert.match(mixed.stderr, /Expected arm baseline/);
+});
+
+/** Writes alternating control and treatment totals, omitting a missing final run. */
+async function writePairReport(dir, totals) {
+  const runs = totals.filter(n => n !== null).map((totalTokens, i) => ({
+    pair: Math.floor(i / 2) + 1, mode: i % 2 ? 'doktimoi' : 'baseline', totalTokens,
+    usage: { input_tokens: totalTokens - 1, output_tokens: 1 }, audit: { passed: true },
+  }));
+  const report = { arm: 'both', platform: 'win32', node: '26', model: 'test', reasoningEffort: 'medium', codex: 'test',
+    taskSha256: 'task', runnerSha256: 'runner', corpus: { manifestSha256: 'docs' }, runs };
+  await fs.writeFile(path.join(dir, 'summary.json'), JSON.stringify(report));
+}
+
 test('Codex PowerShell traces allow one skill read and reject corpus or chained reads', () => {
   const skill = fileURLToPath(new URL('../skills/doktimoi/SKILL.md', import.meta.url));
   const command = `"C:\\Tools\\pwsh.exe" -Command "Get-Content -LiteralPath '${skill}'"`;
-  const audit = command => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command, exit_code: 0 } }), 'doktimoi');
+  const audit = (command, workspace) => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command, exit_code: 0 } }), 'doktimoi', null, workspace);
   assert.equal(audit(command).referenceReads, 1);
   assert.equal(audit(command.replaceAll('\\', '\\\\')).referenceReads, 1);
   const batch = command.replace(/Get-Content .+/, String.raw`& 'C:\\tools\\node.exe' 'C:\\skills\\doktimoi\\scripts\\doktimoi.mjs' batch 'C:\\docs' --requests '{}'"`);
@@ -23,6 +54,32 @@ test('Codex PowerShell traces allow one skill read and reject corpus or chained 
   assert.equal(help.referenceReads, 1);
   assert.equal(help.doktimoiCommands, 0);
   assert.equal(help.passed, false);
+  const files = batch.replace(/batch .+/, "files 'C:\\docs'\"");
+  const escaped = files.replaceAll('\\', '\\\\').replaceAll("'", '\\"');
+  const literal = escaped.replace('node.exe\\" ', 'node.exe\\" --% ');
+  assert.ok(literal.includes(' --% '));
+  for (const flag of ['--help', 'help', '-h']) {
+    const usage = literal.replace(/files .+/, flag + '"');
+    const result = audit(usage);
+    assert.equal(result.referenceReads, 1);
+    assert.equal(result.doktimoiCommands, 0);
+    assert.equal(result.passed, false);
+    assert.equal(audit(usage.slice(0, -1) + '; Get-Content docs/manual.md"').violations.length, 1);
+    assert.equal(audit(usage.slice(0, -1) + ' docs/manual.md"').violations.length, 1);
+    for (const word of ['search', 'read', 'batch']) {
+      const misleading = audit(usage.slice(0, -1) + ' docs/' + word + '.md"');
+      assert.equal(misleading.doktimoiCommands, 0);
+      assert.equal(misleading.passed, false);
+    }
+  }
+  assert.equal(audit(literal.replace('docs', '%TEMP%')).violations.length, 1);
+  for (const listing of [files, escaped, literal]) {
+    assert.equal(audit(listing).filenameCommands, 1);
+    assert.equal(audit(listing, 'C:\\').filenameCommands, 1);
+    assert.equal(audit(listing, 'C:\\elsewhere').violations.length, 1);
+    assert.equal(audit(listing).passed, false);
+    assert.equal(audit(listing.slice(0, -1) + '; Get-Content docs/manual.md"').violations.length, 1);
+  }
   for (const separator of [' && ', '\n', '; ']) {
     const mixed = 'Get-Content docs/manual.md' + separator + "node 'C:/tools/scripts/doktimoi.mjs' batch --help";
     assert.equal(audit(mixed).violations.length, 1);
@@ -37,11 +94,14 @@ test('qualifier screens recognize inclusive countdown citations and Pod creation
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const refs = [':995-1012', '#L1008', ':1007–1009', ':1701-1701', ':10080', ':999-1007'];
   const permissions = ['Pod-creation permission', 'Pod creation permissions', 'create a Pod', 'Pod creation time', 'Pod deletion permission', ''];
-  for (const [i, ref] of refs.entries()) await fs.writeFile(path.join(dir, i + '.answer.md'), 'pod-v1.md' + ref + '\n' + permissions[i]);
+  const gates = ['StatefulSetAutoDeletePVC', 'feature gate', 'feature-gate prerequisite', 'feature-gates/', 'other feature‑gate settings', ''];
+  for (const [i, ref] of refs.entries()) await fs.writeFile(path.join(dir, i + '.answer.md'), [`pod-v1.md${ref}`, permissions[i], gates[i]].join('\n'));
   const script = fileURLToPath(new URL('../benchmarks/claude/qualifier-check.mjs', import.meta.url));
   const run = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   const lines = run.stdout.trim().split('\n');
+  assert.deepEqual(lines.map(line => line.includes('+statefulSetGate')), [true, true, false, false, false, false]);
+  assert.deepEqual([...run.stderr.matchAll(/(\d+)\.answer\.md mentions/g)].map(match => match[1]), ['2', '4']);
   for (const flag of ['+countdownLine1008', '+createPodSecretAccess']) {
     assert.deepEqual(lines.map(line => line.includes(flag)), [true, true, true, false, false, false]);
   }
@@ -92,6 +152,11 @@ test('the Doktimoi arm may run a pure calculator, never code that reaches files,
 
 test('benchmark audit requires real Doktimoi calls and flags bypasses and partial read errors', () => {
   const raw = items => items.map(item => JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', exit_code: 0, ...item } })).join('\n');
+  const small = { command: 'node "/skill/scripts/doktimoi.mjs" batch docs --small', aggregated_output: 'Q1 evidence E1\n\nE1 a.md:1-1\nHi\n[End of all indexed text: 1 files, 1 excerpts. No omitted excerpts.]' };
+  assert.equal(auditRun(raw([small]), 'doktimoi').completeSmallReads, 1);
+  for (const change of [{ exit_code: 1 }, { aggregated_output: 'Use normal v1' }, { command: small.command.replace('--small', '--help') }]) {
+    assert.ok(!auditRun(raw([{ ...small, ...change }]), 'doktimoi').completeSmallReads);
+  }
   const search = { id: 'search', command: 'node "/skill/scripts/doktimoi.mjs" batch docs --requests \'[{"queries":["a"]}]\'', aggregated_output: 'Q1\nsource.md:1-3\nEvidence.' };
   assert.equal(auditRun(raw([search]), 'doktimoi').passed, true);
   const files = { ...search, command: "/bin/zsh -lc \"rg --files docs -g '!**/.doktimoi/**' | head -70\"" };

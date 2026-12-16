@@ -76,6 +76,37 @@ test('help prints usage without creating an index, taking the lock or starting a
   assert.match(run(['search', root, '--nope']).stderr, /^doktimoi: Unknown option '--nope'; run with --help for usage\n$/);
 });
 
+test('small batch rejects scope changes and extra arguments and falls back without leaking partial evidence', async t => {
+  const root = await folder(t, false);
+  const sub = path.join(root, 'sub');
+  await fs.mkdir(sub);
+  const args = ['batch', root, '--small'];
+  assert.match(run(args).stdout, /SERVER_TOKEN[\s\S]*No omitted excerpts/);
+  for (const invalid of [['batch', sub, '--small'], ['read', root, '--small'], [...args, '--path', 'sub'], [...args, '--requests', '[]']]) {
+    const result = run(invalid);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+  }
+  await fs.writeFile(path.join(root, 'extra.txt'), 'hidden '.repeat(4000));
+  const result = run(args);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Use normal v1/);
+  assert.doesNotMatch(result.stdout, /hidden|SERVER_TOKEN/);
+});
+
+test('invalid v1 result limits point to the budget option without accepting either spelling', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-batch-limit-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const q = { ask: 'Cost?', queries: ['delivery fee'] };
+  const request = { v: 1, questions: [q] };
+  for (const [payload, args] of [[{ ...request, limit: 3 }, []], [{ ...request, questions: [{ ...q, limit: 3 }] }, []], [request, ['--limit', '3']]]) {
+    const result = run(['batch', root, ...args], {}, JSON.stringify(payload));
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Remove both limit and --limit\. Use --budget N outside the JSON/);
+  }
+  assert.deepEqual(await fs.readdir(root), []);
+});
+
 test('lexical searches and the session-start hook reuse a server without enabling a model', async t => {
   const root = await folder(t, false);
   const direct = { DOKTIMOI_NO_SERVER: '1' };

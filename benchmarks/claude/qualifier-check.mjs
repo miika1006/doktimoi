@@ -24,6 +24,10 @@ for (const dir of process.argv.slice(2)) {
   for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.answer.md')).sort()) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     const flags = Object.entries(CHECKS).map(([name, pattern]) => `${pattern.test(text) ? '+' : '-'}${name}`);
-    console.log(`${path.basename(dir)}/${file}`.padEnd(60), flags.join(' '));
+    const label = `${path.basename(dir)}/${file}`;
+    console.log(label.padEnd(60), flags.join(' '));
+    if (flags.includes('-statefulSetGate') && /\bfeature[-‐‑]gate\b/i.test(text)) {
+      console.error(`${label} mentions a hyphenated feature gate. Verify the StatefulSet context manually. Score unchanged.`);
+    }
   }
 }

@@ -11,6 +11,25 @@ Requires Node.js 24.15+ (or 22.22.2+) and npm 12.2.1+. Check `node --version`,
 `npm --version` and the resolved executable paths before changing anything.
 The marketplace installs skill files, not npm packages.
 
+### JSON arguments
+
+In Bash, single-quote the JSON after `--requests`. In PowerShell, check
+`$PSNativeCommandArgumentPassing` if unsure which syntax to use.
+
+- In `Standard` or `Windows` mode, use the same single-quoted JSON. Prefix a
+  quoted executable path with `&`. Omit `--%` and keep the JSON quotes intact.
+- On Windows, use the following single line with literal paths for `Legacy`
+  mode and for shells without that preference, including Windows PowerShell
+  5.1 and older PowerShell 7 releases. Expect an approval prompt.
+
+```powershell
+& "C:\path\node.exe" --% "<skill>\scripts\doktimoi.mjs" batch "<folder>" --requests "{\"v\":1,\"questions\":[{\"ask\":\"fact\",\"queries\":[\"two terms\"]}]}"
+```
+
+Avoid `--%` if a path or value contains `%NAME%`. Windows may expand it.
+Use Bash for those inputs if available. If JSON keys arrive unquoted or the
+script path contains extra quotes, check the argument mode before retrying.
+
 ### Recovery in an indexed folder
 
 - If the agent cannot find Node, check the hook runtime if shown. In Windows
@@ -87,7 +106,7 @@ healthy sources before reporting conversion failure. Use `build --strict` to
 also fail on unsupported, skipped or deliberately unextracted inputs. Source files are never changed. For a tiny folder, reading sources directly
 may be cheaper; decide by content volume and question, not file count.
 
-Use the same quoted commands in PowerShell, macOS or Linux, with Windows paths such
+Use the same quoted setup commands in PowerShell, macOS or Linux, with Windows paths such
 as `"C:\Docs\Product"`; Bash and Python are not required. Legacy `.doc`, `.ppt` and
 `.rtf` (and images in `.xls` and `.xlsb`) need LibreOffice; if it is not in the standard Windows/macOS
 location, set `DOKTIMOI_SOFFICE` to the executable path (`soffice.exe` on Windows).

@@ -9,6 +9,72 @@ compares ordinary files, 0.18.0, v1 and a shorter instruction variant. A
 [separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
 strategy in each task prompt.
 
+## Windows Codex on four small files
+
+The [small-index comparison](codex/small-index-2026-12-15-windows/README.md)
+used three alternating pairs per row. The runner supplied the SessionStart
+hook output to Codex. Each Doktimoi answer used one verified read and two
+model rounds. The counts in the last column apply to each arm separately.
+
+| Model and task | File tokens | Doktimoi tokens | Saved | Index setup | Supported and absence stated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-6 Astra, policies | 51,514 | 34,719 | 32.6% | 1.24 s | 12/12 and 3/3 |
+| GPT-6 Sol, policies | 51,096 | 34,199 | 33.1% | 1.12 s | 12/12 and 3/3 |
+| GPT-6.1 Sol, policies | 52,269 | 34,916 | 33.2% | 1.26 s | 12/12 and 3/3 |
+| GPT-6.1 Sol, bilingual guide with build log | 63,732 | 38,816 | 39.1% | 1.13 s | 15/15 and 6/6 |
+
+Neither arm repeated the planted hotel limit. These checks cover named
+values, expected sources, missing facts and known injections. They do not
+grade all claims or establish savings for every task or a live plugin.
+
+## Interpreting provider totals
+
+For a release comparison, check every planned pair. Use one `--arm both` report
+or separate `--arm baseline` and `--arm doktimoi` reports in that order.
+This check covers the standard file and Doktimoi arms only.
+
+```sh
+node benchmarks/check-token-pairs.mjs 3 RESULTS
+node benchmarks/check-token-pairs.mjs 3 FILES_RESULTS DOKTIMOI_RESULTS
+```
+
+The check compares provider input plus output by pair number. It exits nonzero
+on a tie, a loss, a failed tool audit, missing pairs or mismatched task, corpus,
+runner, model or environment metadata. A pass covers tokens only. Check both
+arms against the task key or the qualifier and citation screens separately.
+Choose the number and order of runs before measuring. Do not reorder results
+by token count or discard expensive runs.
+
+The Windows Codex default comparison breaks down as follows, in mean tokens
+per task. Cached input is already part of provider input. Tool output is a
+separate local estimate and is never added to the provider total.
+
+| Arm | Uncached input | Cached input | Generated | Total | Estimated tool output |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ordinary files | 39,903 | 202,709 | 3,939 | 246,551 | 28,728 |
+| v1 default | 35,568 | 231,109 | 4,792 | 271,470 | 18,218 |
+
+Fewer commands can still require more model rounds. The second v1 run tried
+an unsupported JSON limit and then an unsupported CLI limit in separate rounds.
+Repeated context contributes to token counts even when cached. Three runs
+cannot isolate the cost of those errors or predict billed cost.
+The runner counts completed commands for command and tool-output estimates.
+Each of the three v1 and three 0.18.0 traces has one more command start than
+completion, so those estimates omit one response per run. Provider totals
+come from the completed model turns.
+
+## Grouped retrieval diagnostic
+
+Run `node benchmarks/grouped-retrieval.mjs` to compare nine group and budget
+settings on fi-law, go-docs, mixed-notes, node-api and open-records. Pass
+one or more paths to question-set JSON files to select other text corpora.
+Each group uses the supplied phrasings in question order, without retries.
+The score counts expected source and phrase pairs in each question's assigned
+evidence, including explicitly listed copies and visible headings. This differs
+from the direct-source diagnostic in the Windows report. Partial answers can
+contain matching evidence. Negative answers and final agent claims are unscored.
+`preHintTokens` counts rendered output before CLI hints, once per group.
+
 ## Claude Code, Windows
 
 Doktimoi 0.17.0 (`d638f53`), Claude Code 2.1.340, `claude-opus-5-5` at medium effort,
@@ -485,6 +551,20 @@ seven requests, each limited to 1,600 tokens and 20,000 bytes. Both require the
 expected text and its citation in the first response to each question. A hit can
 still be partial when other matching evidence was left out. A downstream answer
 may need another read to verify a condition.
+
+To check whether position or neighbouring questions affect the result, run
+`node benchmarks/validate-retrieval.mjs --contract v1 --group-size 7 --rotations 7`.
+Repeat with group sizes 4, 5 and 6. Each rotation moves the first question to
+the end before regrouping. Seven orders of 20 questions give 140 grouped checks
+per size, with the original order first. These are repeated checks of the same
+facts. The individual check still runs once per question. Compare `groupedPassed`
+with `groupedTotal` and inspect the zero-based `offset` on any missed item.
+`budget` describes individual checks. `groupedBudget` distinguishes the default
+from an explicit cap, and `groupedCaps` lists each call's effective token limit
+in order. Even when both limits are 6,000, explicit budgets keep the original
+excerpt selection policy.
+Use the other corpora and paired agent trials before drawing conclusions about
+answer quality or total provider tokens.
 
 On 0.15.7
 ([retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md)) lexical and auto

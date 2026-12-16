@@ -397,7 +397,8 @@ test('chunk text, records and OCR results leave no text copies for grep or file 
   /** Checks that no index file holds the source text as written, which a case-sensitive grep would find. */
   async function assertNoCopies(state) {
     const names = await listTree(cache);
-    assert.ok(names.every(name => /^index\.sqlite(?:-wal|-shm)?$/.test(name)), `${state}: ${names.join(', ')}`);
+    assert.ok(names.every(name => /^(?:index\.sqlite(?:-wal|-shm)?|small-v1)$/.test(name)), `${state}: ${names.join(', ')}`);
+    assert.equal((await fs.stat(path.join(cache, 'small-v1'))).size, 0);
     for (const name of names) {
       const bytes = await fs.readFile(path.join(cache, name));
       for (const text of unseen) assert.equal(bytes.includes(text), false, `${state}: ${name} holds ${text}`);
