@@ -216,6 +216,47 @@ test('path traversal, symlinks and ignored files cannot enter retrieval', async 
   assert.equal((await project.search(['PUBLIC_MARKER'])).payload.results.length, 1);
 });
 
+test('inventory skips absent ignore files but rechecks new rules, permissions and symlinks', async t => {
+  const { root } = await fixture(t);
+  const docs = path.join(root, 'docs');
+  await fs.mkdir(docs);
+  await fs.writeFile(path.join(docs, 'note.md'), 'Scoped note');
+  const visible = { files: ['docs/note.md'], unsupported: [] };
+  const hidden = { files: [], unsupported: [] };
+  const read = fs.readFile;
+  for (const [file, rules] of [[path.join(root, '.doktimoiignore'), 'docs/note.md'], [path.join(docs, '.gitignore'), 'note.md']]) {
+    let attempts = 0, deny = false, remove = false;
+
+    /** Models errors between inspecting an ignore file and opening it. */
+    async function readRules(name, ...args) {
+      if (name === file) {
+        attempts++;
+        if (deny) throw Object.assign(new Error('Unreadable rules'), { code: 'EACCES' });
+        if (remove) await fs.unlink(file);
+      }
+      return read(name, ...args);
+    }
+
+    try {
+      fs.readFile = readRules;
+      assert.deepEqual(await inventory(root), visible);
+      assert.equal(attempts, 0);
+      assert.equal(await safePath(root, path.relative(root, file).split(path.sep).join('/')), file);
+      await fs.writeFile(file, rules);
+      assert.deepEqual(await inventory(root), hidden);
+      assert.equal(attempts, 1);
+      deny = true;
+      await assert.rejects(inventory(root), { code: 'EACCES' });
+      deny = false;
+      remove = true;
+      assert.deepEqual(await inventory(root), visible);
+    } finally { fs.readFile = read; }
+    await fs.symlink(root, file, process.platform === 'win32' ? 'junction' : 'dir');
+    await assert.rejects(inventory(root), /Symlink refused/);
+    await fs.unlink(file);
+  }
+});
+
 test('inventory rechecks enclosing gitfiles and honors explicit worktrees outside a repository', async t => {
   const { root } = await fixture(t);
   const tree = path.join(root, 'work');

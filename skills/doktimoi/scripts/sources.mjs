@@ -36,22 +36,33 @@ export function documentError(source, error) {
   return /^(?:Invalid (?:XML document|notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
 }
 
-export async function safePath(root, relative) {
+/**
+ * Checks every path component and rejects unsafe relative paths or symlinks.
+ * With existingOnly, returns null if the final component is missing.
+ * @example await safePath(root, 'guide.md')
+ */
+export async function safePath(root, relative, { existingOnly = false } = {}) {
   if (!relative || /^[a-z]:/i.test(relative) || relative.includes('\\') || relative.split('/').some(p => !p || p === '.' || p === '..')) {
     throw new Error('Expected a relative path inside the selected directory');
   }
-  let current = root;
+  let current = root, stat;
   for (const part of relative.split('/')) {
     current = path.join(current, part);
-    const stat = await ifMissing(fs.lstat(current));
+    stat = await ifMissing(fs.lstat(current));
     if (stat?.isSymbolicLink()) throw new Error(`Symlink refused: ${relative}`);
   }
-  return current;
+  return existingOnly && !stat ? null : current;
 }
 
-/** Reads `.doktimoiignore` (gitignore syntax) from the indexed root; a missing or empty file excludes nothing, a symlink is refused. */
+/** Treats missing ignore files as empty, including files removed after the path check. */
+async function readIgnoreFile(root, relative) {
+  const file = await safePath(root, relative, { existingOnly: true });
+  return file ? ifMissing(fs.readFile(file, 'utf8'), '') : '';
+}
+
+/** Parses the root's additional exclusion rules, stripping a leading byte order mark. */
 async function readUserIgnore(root) {
-  const text = await ifMissing(fs.readFile(await safePath(root, '.doktimoiignore'), 'utf8'), '');
+  const text = await readIgnoreFile(root, '.doktimoiignore');
   return ignore().add(text.replace(/^\uFEFF/, ''));
 }
 
@@ -109,10 +120,10 @@ export async function inventory(root) {
     let dir = path.posix.dirname(file);
     while (dir !== '.') { gitDirs.add(dir); dir = path.posix.dirname(dir); }
   }
+  /** Applies inherited ignore rules before descending into eligible subfolders. */
   async function visit(dir, rules) {
     const relativeDir = path.relative(root, dir).split(path.sep).join('/');
-    const ignoreFile = await safePath(root, [relativeDir, '.gitignore'].filter(Boolean).join('/'));
-    const text = await ifMissing(fs.readFile(ignoreFile, 'utf8'), '');
+    const text = await readIgnoreFile(root, [relativeDir, '.gitignore'].filter(Boolean).join('/'));
     const localRules = [...rules, { base: relativeDir, matcher: ignore().add(text) }];
     for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
       if (entry.name.startsWith('.') || entry.name.startsWith('~$') || excluded.has(entry.name) || entry.isSymbolicLink()) continue;
