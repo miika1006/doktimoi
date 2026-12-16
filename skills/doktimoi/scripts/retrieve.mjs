@@ -59,8 +59,7 @@ export async function retrieveQuestions(request, options, project) {
   const budget = retrievalBudget(request, options.budget);
   const share = Math.floor(budget / request.questions.length);
   const tightLimit = 800;
-  const reduced = options.budget === undefined ? request.questions.length >= 4 : budget < retrievalBudget(request);
-  const adaptive = reduced && share > tightLimit;
+  const adaptive = share > tightLimit && (request.questions.length >= 4 || budget < retrievalBudget(request));
   const allowance = adaptive ? tightLimit : share;
   const focus = await prepareTightBatch();
   for (const question of request.questions) {

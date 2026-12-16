@@ -235,11 +235,13 @@ test('default groups keep precise prose matches and fall back for table rows or 
   assert.match(table, /Winter \| 19/);
 });
 
-test('reduced shares keep the precise rule and its exception among longer near matches', async t => {
+test('shared budgets keep each rule and exception among longer near matches', async t => {
   const { root, project, write } = await setup(t);
   const facts = [
     ['overnight storage charge', 'Overnight storage charge is EUR 25.', 'Except on public holidays.'],
-    ['vehicle battery warranty', 'Vehicle battery warranty lasts eight years.', 'However, rental vehicles require an extra contract.']
+    ['vehicle battery warranty', 'Vehicle battery warranty lasts eight years.', 'However, rental vehicles require an extra contract.'],
+    ['puutarhan kastelu kesällä', 'Puutarhan kastelu kesällä on sallittu öisin.', 'Paitsi vedenjakelun keskeytyessä.'],
+    ['regionalAccess logging timeout', 'RegionalAccess logging timeout is 300 seconds.', 'Only when audit mode is enabled.']
   ];
   const questions = [];
   for (const [i, [query, rule, exception]] of facts.entries()) {
@@ -253,8 +255,8 @@ test('reduced shares keep the precise rule and its exception among longer near m
       await write(folder + '/sample' + j + '.md', ['# Example ' + j, ...samples].join('\n\n'));
     }
   }
-  for (const budget of [1600, 1800, 2000, 2200]) {
-    const result = await project.retrieve({ v: 1, questions }, { budget });
+  for (const [count, budget] of [[2, 1600], [2, 1800], [2, 2000], [2, 2200], [4, 4000], [4, 6000]]) {
+    const result = await project.retrieve({ v: 1, questions: questions.slice(0, count) }, { budget });
     for (const [index, question] of result.questions.entries()) {
       const items = result.evidence.filter(item => question.evidence.includes(item.id));
       assert.ok(items.every(item => item.ref.startsWith('district' + index + '/')));
