@@ -136,14 +136,15 @@ export async function retrieveQuestions(request, options, project) {
     for (const item of items) contexts.push(await headingOf(item));
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
     let compact = focus && focused[0].termCount >= 3;
-    const piecesOf = (selection, compactRows = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
+    /** Applies compact CSV headers only on the final pass to keep the selected rows stable. */
+    const piecesOf = (selection, { compactRows, includeColumns } = {}) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
         const excerpt = entry.lines.slice(from, to + 1);
-        const shown = compactRows && item.location.startsWith('csv-lines:') ? excerpt.map(line => positionalRow(line) ?? line) : excerpt;
+        const shown = compactRows && item.location.startsWith('csv-lines:') ? excerpt.map(line => positionalRow(line, includeColumns) ?? line) : excerpt;
         return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
@@ -175,9 +176,9 @@ export async function retrieveQuestions(request, options, project) {
     if (csvRows) {
       // Keep every selected row before spending the space saved by positional cells.
       const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
-      applyPlan(remaining, candidate => estimate(piecesOf(candidate, true), terms) <= share, selection);
+      applyPlan(remaining, candidate => estimate(piecesOf(candidate, { compactRows: true }), terms) <= share, selection);
     }
-    const pieces = piecesOf(selection, csvRows);
+    const pieces = piecesOf(selection, { compactRows: csvRows, includeColumns: true });
     attachParallelReferences(pieces, analysed);
     const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
     const first = compact ? selection.keys().next().value : Math.min(...selection.keys());

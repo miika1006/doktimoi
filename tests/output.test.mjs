@@ -32,6 +32,10 @@ test('markup cleanup keeps every line and value, and leaves code, links and refs
 test('rows of narrow tables print by position, wide tables keep their cell numbers', () => {
   assert.equal(positionalRow('row 7: 1="Finland" | 2="FIN" | 3="2024"'), 'row 7: "Finland" | "FIN" | "2024"');
   const wide = 'row 7: 1="a" | 2="b" | 3="c" | 4="d" | 5="e" | 6="f"';
+  const columns = 'columns: 1="City" | 2="Area, km²"';
+  assert.equal(positionalRow(columns), null);
+  assert.equal(positionalRow(columns, true), 'columns: "City" | "Area, km²"');
+  assert.equal(positionalRow(wide.replace('row 7:', 'columns:'), true), null);
   assert.equal(positionalRow(wide), null);
   assert.equal(positionalRow('row 7: 1="cut'), null);
 });

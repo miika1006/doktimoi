@@ -100,8 +100,12 @@ function positional(prefix, body) {
   return values && values.length <= POSITIONAL_COLUMNS ? `${prefix}${values.join(' | ')}` : null;
 }
 
-/** A CSV row line printed by position when its table has at most five columns, else null. */
-export function positionalRow(line) {
+/** Prints up to five complete CSV cells by position, or returns null for wider or incomplete lines.
+ * Include column labels only after row selection so header savings cannot displace a matching record.
+ * @example positionalRow('row 2: 1="A" | 2="B"') // 'row 2: "A" | "B"'
+ */
+export function positionalRow(line, includeColumns = false) {
+  if (includeColumns && line.startsWith('columns: ')) return positional('columns: ', line.slice('columns: '.length));
   const row = ROW.exec(line);
   return row && positional(`row ${row[1]}: `, row[2]);
 }

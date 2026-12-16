@@ -70,6 +70,7 @@ test('a narrow export keeps earlier matches when more matching rows fit', async 
   await write('service.csv', rows.join('\n'));
   const request = { v: 1, questions: [{ ask: 'Luleå 2012' }] };
   const result = await project.retrieve(request, { budget: 480 });
+  assert.match(renderRetrieval(result), /^columns: "Harbour" \| "Departure" \| "Arrivals" \| "Zone"$/m);
   for (const row of [13, 73, 133]) {
     const item = result.evidence.find(entry => entry.text.includes('row ' + row + ': "Luleå" | "2012"'));
     assert.ok(item, 'missing row ' + row);
