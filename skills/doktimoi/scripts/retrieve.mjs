@@ -140,14 +140,14 @@ export async function retrieveQuestions(request, options, project) {
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
     let compact = focus && focused[0].termCount >= 3;
     /** Applies compact CSV headers only on the final pass to keep the selected rows stable. */
-    const piecesOf = (selection, { compactRows, includeColumns } = {}) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
+    const piecesOf = (selection, includeColumns = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
-        const excerpt = entry.lines.slice(from, to + 1);
-        const shown = compactRows && item.location.startsWith('csv-lines:') ? excerpt.map(line => positionalRow(line, includeColumns) ?? line) : excerpt;
+        const shown = (entry.rows ?? entry.lines).slice(from, to + 1);
+        if (includeColumns && entry.rows && from === 0) shown[0] = positionalRow(shown[0], true) ?? shown[0];
         return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
@@ -176,10 +176,13 @@ export async function retrieveQuestions(request, options, project) {
     const csvRows = singleSearch && [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
     if (csvRows) {
       // Keep every selected row before spending the space saved by positional cells.
+      for (const entry of analysed) {
+        if (entry.chunk.location.startsWith('csv-lines:')) entry.rows = entry.lines.map(line => positionalRow(line) ?? line);
+      }
       const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
-      applyPlan(remaining, candidate => estimate(piecesOf(candidate, { compactRows: true }), terms) <= share, selection);
+      applyPlan(remaining, candidate => estimate(piecesOf(candidate), terms) <= share, selection);
     }
-    const pieces = piecesOf(selection, { compactRows: csvRows, includeColumns: true });
+    const pieces = piecesOf(selection, csvRows);
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
     const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
