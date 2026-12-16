@@ -202,6 +202,27 @@ test('searches and reads in a semantic folder go through one server with the sam
   assert.ok(alive(info.pid));
 });
 
+test('fallback index cleanup preserves a pending server announcement until the server lock is released', async t => {
+  const root = await folder(t, false);
+  const cache = path.join(root, '.doktimoi');
+  const pending = path.join(cache, 'server.json.12345678-1234-4123-8123-123456789abc.tmp');
+  const orphan = path.join(cache, 'index.dead.tmp');
+  const release = await lockfile.lock(path.join(cache, 'server.json'), {
+    realpath: false, lockfilePath: path.join(cache, 'server.lock'),
+  });
+  const search = ['search', root, '--query', 'SERVER_TOKEN'];
+  const direct = { DOKTIMOI_NO_SERVER: '1' };
+  try {
+    await fs.writeFile(pending, 'pending');
+    await fs.writeFile(orphan, 'orphan');
+    assert.match(run(search, direct).stdout, /SERVER_TOKEN needs approval/);
+    await assert.rejects(fs.stat(orphan), { code: 'ENOENT' });
+    assert.equal(await fs.readFile(pending, 'utf8'), 'pending');
+  } finally { await release(); }
+  assert.equal(run(search, direct).status, 0);
+  await assert.rejects(fs.stat(pending), { code: 'ENOENT' });
+});
+
 test('search falls back to running in-process when the recorded server does not answer', async t => {
   const root = await folder(t, true);
   const pipe = process.platform === 'win32' ? '\\\\.\\pipe\\doktimoi-missing-test' : path.join(os.tmpdir(), 'doktimoi-missing-test.sock');
@@ -210,10 +231,15 @@ test('search falls back to running in-process when the recorded server does not 
   const result = run(['search', root, '--query', 'SERVER_TOKEN']);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /SERVER_TOKEN needs approval/);
-  // The unreachable server is replaced in the background; wait for it so cleanup can stop it.
-  // The token is compared, not the PID, because the OS may hand the old PID to the new process.
-  for (let i = 0; i < 100 && (await readInfo(root))?.token === staleToken; i++) await new Promise(resolve => setTimeout(resolve, 100));
-  assert.notEqual((await readInfo(root))?.token, staleToken);
+  let replacement;
+  for (let i = 0; i < 100; i++) {
+    replacement = await readInfo(root);
+    if (replacement && replacement.token !== staleToken) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.ok(replacement && replacement.token !== staleToken);
+  const status = await request(replacement, { command: 'status', token: replacement.token });
+  assert.equal(JSON.parse(status.output).pid, replacement.pid);
 });
 
 test('a server left running by an older version at the same script path is replaced', async t => {

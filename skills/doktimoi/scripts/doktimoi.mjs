@@ -217,10 +217,12 @@ function clipAround(line, at) {
   return `${start ? '…' : ''}${line.slice(start, start + MATCH_CHARS).trim()}${start + MATCH_CHARS < line.length ? '…' : ''}`;
 }
 
-/** Deletes `*.tmp` files left by a process that died mid atomicWrite; call only while holding the lock. */
+/** Cleans abandoned writes under the index lock. A replacement server publishes under its own lock. */
 async function removeOrphanTemps(dir) {
   for (const name of await ifMissing(fs.readdir(dir), [])) {
-    if (name.endsWith('.tmp')) await fs.rm(path.join(dir, name), { force: true });
+    if (!name.endsWith('.tmp')) continue;
+    if (name.startsWith('server.json.') && await ifMissing(fs.lstat(path.join(dir, 'server.lock')))) continue;
+    await fs.rm(path.join(dir, name), { force: true });
   }
 }
 
