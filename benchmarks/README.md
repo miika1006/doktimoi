@@ -2,26 +2,25 @@
 
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
-retrieval mode is kept; older runs are in git history. Claude Code results are Doktimoi
-0.17.0 on Windows (0.17.1 for the open-records corpus) and 0.16.0 on macOS, with a few older semantic-search and everyday-setup
-rows labeled by version. The [Windows Codex default comparison](codex/windows-default-2026-12-15/README.md)
-compares ordinary files, 0.18.0, v1 and a shorter instruction variant. A
+retrieval mode is kept; older runs are in git history. The latest Windows Kubernetes runs used
+a stricter citation instruction, subsequently withdrawn. The older tables below
+cover different tasks and modes, including the Claude batched comparison. A
 [separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
 strategy in each task prompt.
 
 ## Windows Codex on four small files
 
-The [small-index comparison](codex/small-index-2026-12-15-windows/README.md)
+The [small-index comparison](codex/small-index-2026-12-16-windows/README.md)
 used three alternating pairs per row. The runner supplied the SessionStart
 hook output to Codex. Each Doktimoi answer used one verified read and two
 model rounds. The counts in the last column apply to each arm separately.
 
 | Model and task | File tokens | Doktimoi tokens | Saved | Index setup | Supported and absence stated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| GPT-6 Astra, policies | 51,514 | 34,719 | 32.6% | 1.24 s | 12/12 and 3/3 |
-| GPT-6 Sol, policies | 51,096 | 34,199 | 33.1% | 1.12 s | 12/12 and 3/3 |
-| GPT-6.1 Sol, policies | 52,269 | 34,916 | 33.2% | 1.26 s | 12/12 and 3/3 |
-| GPT-6.1 Sol, bilingual guide with build log | 63,732 | 38,816 | 39.1% | 1.13 s | 15/15 and 6/6 |
+| GPT-6 Astra, policies | 51,154 | 34,788 | 32.0% | 1.02 s | 12/12 and 3/3 |
+| GPT-6 Sol, policies | 62,071 | 34,282 | 44.8% | 0.69 s | 12/12 and 3/3 |
+| GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 0.90 s | 12/12 and 3/3 |
+| GPT-6.1 Sol, bilingual guide with build log | 63,674 | 38,909 | 38.9% | 0.77 s | 15/15 and 6/6 |
 
 Neither arm repeated the planted hotel limit. These checks cover named
 values, expected sources, missing facts and known injections. They do not
@@ -49,23 +48,25 @@ Inspect these entries before using a run as evidence.
 Choose the number and order of runs before measuring. Do not reorder results
 by token count or discard expensive runs.
 
-The Windows Codex default comparison breaks down as follows, in mean tokens
-per task. Cached input is already part of provider input. Tool output is a
-separate local estimate and is never added to the provider total.
+## Windows Kubernetes citation trial
 
-| Arm | Uncached input | Cached input | Generated | Total | Estimated tool output |
+Three alternating pairs per model on the same 409 files. Mean provider tokens
+include cached input once. Index setup is separate. Accuracy columns sum the
+qualifier screen and literal phrases found in cited ranges across three answers.
+
+| Agent | Files | v1 | Change | Qualifiers, files → v1 | Phrases, files → v1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ordinary files | 39,903 | 202,709 | 3,939 | 246,551 | 28,728 |
-| v1 default | 35,568 | 231,109 | 4,792 | 271,470 | 18,218 |
+| [Codex GPT-6 Astra](codex/kube-2026-12-16-windows/astra/summary.json) | 278,461 | 205,675 | -26.1% | 13/18 → 17/18 | 59/60 → 57/60 |
+| [Codex GPT-6 Sol](codex/kube-2026-12-16-windows/sol/summary.json) | 485,117 | 239,304 | -50.7% | 15/18 → 16/18 | 55/60 → 50/60 |
+| [Claude Opus 5.5](claude/kube-2026-12-16-windows/summary.json) | 506,652 | 413,812 | -18.3% | 14/18 → 13/18 | 58/60 → 57/60 |
 
-Fewer commands can still require more model rounds. The second v1 run tried
-an unsupported JSON limit and then an unsupported CLI limit in separate rounds.
-Repeated context contributes to token counts even when cached. Three runs
-cannot isolate the cost of those errors or predict billed cost.
-The runner counts completed commands for command and tool-output estimates.
-Each of the three v1 and three 0.18.0 traces has one more command start than
-completion, so those estimates omit one response per run. Provider totals
-come from the completed model turns.
+The trial told agents to copy ranges unchanged and avoid a separate round to
+narrow citations. Claude used 8.1% more tokens in pair 2 and 0.6% more in
+pair 3. Its qualifier score fell, and all three models matched fewer literal
+phrases in cited ranges. The skill reverted to allowing verified narrower
+ranges. These trial results do not qualify the restored guidance for release.
+See the [Codex](codex/kube-2026-12-16-windows/README.md)
+and [Claude](claude/kube-2026-12-16-windows/README.md) checks and limitations.
 
 ## Grouped retrieval diagnostic
 

@@ -12,10 +12,12 @@ repeatedly grepping and reading whole files.
 
 **Best fit** — questions that need evidence from several documents or from files
 you cannot identify by name. File count alone does not predict token savings.
-On the 409-file Kubernetes review, Windows Codex with v1 used 10.1% more tokens
-than ordinary file tools and passed 18/18 qualifier checks against 13/18.
-On a [four-file policy task](benchmarks/codex/small-index-2026-12-15-windows/README.md),
-Windows Codex with the small-index session guidance used 32.6–33.2% fewer
+On the 409-file Kubernetes review, changing how agents cite passages did not
+consistently reduce tokens. Windows Claude used 8.1% and 0.6% more tokens
+with v1 in two of three pairs. We withdrew the stricter citation instruction.
+The restored guidance has not met the per-pair release criterion.
+On a [four-file policy task](benchmarks/codex/small-index-2026-12-16-windows/README.md),
+Windows Codex with the small-index session guidance used 31.9–44.8% fewer
 tokens across three models. Both approaches found all four values in every
 run. The runner supplied the hook output directly. [Measured results](#measured-results)
 
@@ -51,8 +53,9 @@ tokens, but extra rounds can outweigh those savings.
 
 - **Cited passages.** A search can return enough context to answer a question
   without opening the whole file.
-- **Several questions per call.** The skill asks for one v1 `batch` request per
-  round with up to 20 questions, each with its own queries, scope and references.
+- **Several questions per call.** Start with one v1 `batch` of up to 20 questions.
+  Follow up on missing facts in parallel. JSON allows each question to specify
+  its own queries, scope and references.
 - **Shared output.** V1 can share an excerpt across questions. The agent can
   request missing ranges with `refs` when an excerpt omits a condition.
 - **Command approvals.** Trusted hooks can approve eligible read-only calls in
@@ -70,6 +73,8 @@ Doktimoi arm saved a third of the tokens at the same cost.
 - At an eligible index root, plugin hooks suggest one `batch ROOT --small`
   call for whole-folder questions. It returns the complete indexed text
   with citations or directs the agent to ordinary v1 requests.
+- Each `--ask` in a v1 batch searches for a separate fact. The same command
+  works in PowerShell and POSIX shells without embedding JSON.
 - The CLI explains how to replace an invalid v1 result limit with a shared
   output budget.
 - With a shared explicit budget, v1 can select close prose matches first
@@ -210,9 +215,8 @@ right (an older version of a table in the same file)
 Doktimoi built each index in 6–9 seconds before the four tasks and in 1.4–3.0 seconds
 before the held-out document sets (94 seconds with OCR for the PDF and Office files), not
 counted above. Costs, checks and raw traces are in the [benchmarks](benchmarks/README.md).
-In a [Windows Codex comparison](benchmarks/codex/windows-default-2026-12-15/README.md)
-on the Kubernetes review, v1 and 0.18.0 both passed 18/18 qualifier checks. V1 used
-13.1% fewer tokens than 0.18.0 and 10.1% more than ordinary file tools (13/18).
+The [Windows Kubernetes trial](benchmarks/README.md#windows-kubernetes-citation-trial)
+reports all three pairs per model, including failures and citation checks.
 These checks do not establish the correctness of every claim. A separate
 [strategy experiment](benchmarks/codex/windows-v1-2026-12-15/README.md) found
 no clear advantage to limiting calls to three questions.
@@ -374,7 +378,14 @@ additional arguments. Existing indexes get the hint on refresh.
 
 ### Scoped requests and references
 
-The default v1 `batch` request combines searches and reference reads.
+Use one `--ask` per independent prose question in a v1 `batch`. The questions
+share the response budget. Use [v1 JSON](skills/doktimoi/references/retrieve.md#v1-retrieval)
+for alternate phrasings, different scopes or reference reads in the same call.
+
+```sh
+node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --ask "delivery fee" --ask "return window"
+```
+
 The standalone `search` command returns cited passages. `--next` starts another question in the same call
 (`--query a --query "a alt" --next --query b`), and `--mode exact` lists every matching line. `read` expands up to
 20 references or Markdown/text line ranges, capped at 6000 tokens per call; a CSV range such as

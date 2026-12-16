@@ -237,6 +237,55 @@ test('a duplicate shown by a different question recovers the omitted heading onl
   }
 });
 
+test('multi-question prose shortens only same-file labels and keeps full references in the result', () => {
+  const source = 'archive/operating-agreements/annual-terms/'.repeat(5) + 'returns.md';
+  const questions = [{ ask: 'Returns' }, { ask: 'Exchanges' }];
+  const answers = questions.map(({ ask }, i) => ({
+    status: 'evidence',
+    evidence: [{
+      ref: source + ':' + (4 + i) + '-' + (4 + i), text: ask + ' require proof of purchase.',
+      context: [{ ref: source + ':1', text: '# Terms' }],
+    }],
+  }));
+  const options = { tokens, conversionSignature: 'test' };
+  const full = packRetrieval({ questions }, answers, options);
+  const compact = packRetrieval({ questions }, answers, { ...options, proseBatch: true });
+  assert.deepEqual(compact.questions, full.questions);
+  assert.deepEqual(compact.evidence, full.evidence);
+  assert.ok(renderRetrieval(compact).includes('[Lines 1] # Terms'));
+  assert.ok(tokens(renderRetrieval(compact)) < tokens(renderRetrieval(full)));
+  const single = packRetrieval({ questions: questions.slice(0, 1) }, answers.slice(0, 1), { ...options, proseBatch: true });
+  assert.equal(single.localHeadings, undefined);
+  for (const answer of answers) delete answer.evidence[0].context;
+  const ref = source + ':17-17';
+  const match = { from: 4, to: 4, ref, heading: 'Exceptions' };
+  const copies = [match, { ...match, from: 5, to: 5, ref: source + ':18-18' }];
+  const baseline = answers.map((answer, i) => ({ ...answer, evidence: [{ ...answer.evidence[0], parallel: copies[i] }] }));
+  const first = packRetrieval({ questions }, [baseline[0], answers[1]], options);
+  const budget = tokens(renderRetrieval(first));
+  const existing = packRetrieval({ questions }, baseline, { ...options, budget });
+  assert.deepEqual(existing.evidence, first.evidence);
+  const result = packRetrieval({ questions }, baseline, { ...options, budget, proseBatch: true });
+  assert.deepEqual(result.questions, existing.questions);
+  assert.deepEqual(result.evidence.map(item => item.parallel), copies);
+  const text = renderRetrieval(result);
+  assert.ok(text.includes('[Same text: 4 = 17 under Exceptions]'));
+  assert.ok(text.includes('[Same text: 5 = 18 under Exceptions]'));
+  assert.equal(renderRetrieval(JSON.parse(JSON.stringify(result))), text);
+  assert.ok(tokens(text) <= tokens(renderRetrieval(existing)));
+  assert.ok(Buffer.byteLength(text) <= 20000);
+});
+
+test('same-line shorthand never points to another file or shortens a range', () => {
+  const item = { id: 'E1', ref: 'terms.md:1-4', text: '[Same text: 1 = 9 under Returns]' };
+  for (const [from, to, ref] of [[1, 1, 'other.md:8-8'], [1, 2, 'terms.md:8-9'], [1, 1, 'terms.md:8-9'], [9, 9, 'terms.md:8-8']]) {
+    const parallel = { from, to, ref, heading: 'Terms' };
+    const text = renderRetrieval({ questions: [], evidence: [{ ...item, parallel }], localCopies: true });
+    assert.ok(text.includes('[Same text as lines ' + from + '-' + to + ': ' + ref + ' under Terms]'));
+    assert.ok(text.includes('\\[Same text: 1 = 9 under Returns]'));
+  }
+});
+
 test('a late parallel citation may shorten heading paths but cannot displace evidence or grow the token bill', () => {
   const sources = ['north', 'south', 'west'].map(region => 'archive/annual-contracts/'.repeat(5) + region + '.md');
   const request = { v: 1, questions: [{ ask: 'When?', queries: ['renewal window'] }] };

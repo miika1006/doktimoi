@@ -1,11 +1,9 @@
 # Planning and case-fit analysis
 
 Find the product overview and architecture by filename, heading or a targeted
-search. Search each requirement or proposed capability separately (terms,
-constraints, integrations, access control) so a popular topic cannot crowd out
-another; alternate queries in one call describe the same intent. Retrieve the
-smallest sufficient evidence, put independent lookups after `--next` in one
-`search` call and reuse still-relevant evidence from the conversation.
+search. Give each requirement its own `--ask` in a v1 batch so a popular topic
+cannot crowd out another. Group alternate phrasings of one fact in that
+question’s JSON `queries` list. Reuse evidence that still applies.
 
 ## Gap analysis
 
@@ -41,10 +39,23 @@ remaining uncertainties.
 
 ## v1 retrieval
 
-Pass a JSON object to `batch ROOT --requests JSON`, or supply it on stdin (a leading byte order mark is ignored). Inline
-literal commands support both hosts. Use `search` for an ordinary query and
-`read ROOT "ref" ...` to expand cited evidence. Legacy JSON arrays retain their
-existing search semantics.
+For independent prose questions, use `batch ROOT --ask "delivery fee" --ask "return window"`.
+Each `--ask` sets both `ask` and its single query. The same v1 limits apply
+(1–20 questions, up to 512 characters each and 16 KiB for the expanded JSON).
+Use `--path` or `--exclude` to scope the whole batch. Keep shell operators and
+expansions out of literal arguments. Only indexed folders qualify for automatic
+approval. Use index-relative paths with `/` for filters.
+
+In multi-question `--ask` output, `[Lines 2,7]` gives the heading lines in the
+file named by the evidence header. `[Same text: 4 = 9 under Returns]` means
+that line 4 also appears at line 9 in that file. Cite the line whose heading
+matches the question. Use the full path and line range in the citation.
+
+For alternate terms, individual scopes, records or reference reads, pass an
+object to `batch ROOT --requests JSON` or supply JSON on stdin (a leading byte
+order mark is ignored). Use [shell quoting](index.md#json-arguments). Keep
+`--ask`, `--requests` and `--small` separate. `read ROOT "ref" ...` expands
+cited evidence. Legacy JSON arrays retain their existing search semantics.
 
 | Field | Meaning |
 | --- | --- |
@@ -96,8 +107,8 @@ answer line ends with `inspect`.
 `Q1 complete` identifies a determinate finite operation. `evidence` supplies
 passages or conditional arithmetic for interpretation. `ambiguous` exposes
 competing values and sources. `partial unknown_path` calls for a corrected
-scope. For `partial output_cap`, read the indicated reference or rerun the
-question alone. `output_cap +N lower-ranked` means the best-ranked passages
+scope. For `partial output_cap`, check which facts are still missing before
+reading the indicated reference or rerunning the question alone. `output_cap +N lower-ranked` means the best-ranked passages
 were printed; read the next one only for a point they leave open.
 `partial unknown_field` lists the labels that exist. `partial obsolete_ref` needs fresh discovery. An unreadable
 operand requires its visual. `OCR operands confidence N` gives the lowest OCR

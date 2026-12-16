@@ -1,0 +1,75 @@
+{
+  "verified": true,
+  "rounds": [
+    {
+      "input_tokens": 16339,
+      "output_tokens": 155,
+      "cached_input_tokens": 8320
+    },
+    {
+      "input_tokens": 17628,
+      "output_tokens": 239,
+      "cached_input_tokens": 16336
+    },
+    {
+      "input_tokens": 20874,
+      "output_tokens": 310,
+      "cached_input_tokens": 17625
+    },
+    {
+      "input_tokens": 31231,
+      "output_tokens": 312,
+      "cached_input_tokens": 20871
+    },
+    {
+      "input_tokens": 36222,
+      "output_tokens": 270,
+      "cached_input_tokens": 31228
+    },
+    {
+      "input_tokens": 41100,
+      "output_tokens": 286,
+      "cached_input_tokens": 36219
+    },
+    {
+      "input_tokens": 45862,
+      "output_tokens": 239,
+      "cached_input_tokens": 41097
+    },
+    {
+      "input_tokens": 47036,
+      "output_tokens": 143,
+      "cached_input_tokens": 45859
+    },
+    {
+      "input_tokens": 48258,
+      "output_tokens": 372,
+      "cached_input_tokens": 47033
+    },
+    {
+      "input_tokens": 52703,
+      "output_tokens": 243,
+      "cached_input_tokens": 48255
+    },
+    {
+      "input_tokens": 55234,
+      "output_tokens": 222,
+      "cached_input_tokens": 52700
+    },
+    {
+      "input_tokens": 56048,
+      "output_tokens": 58,
+      "cached_input_tokens": 55231
+    },
+    {
+      "input_tokens": 56129,
+      "output_tokens": 413,
+      "cached_input_tokens": 56045
+    },
+    {
+      "input_tokens": 57149,
+      "output_tokens": 2206,
+      "cached_input_tokens": 56126
+    }
+  ]
+}

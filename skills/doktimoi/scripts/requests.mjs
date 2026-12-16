@@ -129,12 +129,18 @@ export function validateV1(request, options = {}) {
 
 /**
  * Converts repeated --ask terms to independent v1 questions without shell-embedded JSON.
+ * With relativeFilters, restricts automatic approval to filters copied from index-relative paths.
  * Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
  * @example proseRequest({ ask: ['shipping charge', 'return window'] })
  */
-export function proseRequest(options) {
+export function proseRequest(options, { relativeFilters = false } = {}) {
   requireValue(options.requests === undefined && !options.small, 'Use --ask without --requests or --small');
   requireValue(Array.isArray(options.ask), 'Expected a list of --ask values');
+  if (relativeFilters) {
+    for (const key of ['path', 'exclude']) {
+      if (options[key] !== undefined) list(options[key], key, 20, prefix);
+    }
+  }
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
   return validateV1({ v: 1, questions }, options);
 }

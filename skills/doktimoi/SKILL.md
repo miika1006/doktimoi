@@ -16,39 +16,37 @@ directly. Never enable/download a model without consent.
 
 ## Retrieve evidence in few calls
 
-Retrieve with one v1 request per round; do not list files (find, ls, Glob) or read sources first.
-A v1 request carries every question you can already write (up to 20), each with its own scope:
+Use only Doktimoi for document searches and verification. For prose begin
+with one v1 batch at the default budget. Include up to 20 separate facts.
+For each `--ask` pair a name with its condition in 2–3 distinctive source words.
 
 ```sh
-<doktimoi> batch "<folder>" --requests '{"v":1,"questions":[{"ask":"first question","queries":["first terms","alternate phrasing"]},{"ask":"second question","paths":["sub/folder"],"queries":["second terms"]},{"ask":"expand evidence","refs":["returned/a.md:20-65","returned/b.md:90-120"]}]}'
-<doktimoi> files "<folder>"   # sources, languages, record field labels and the record template
+<doktimoi> batch "<folder>" --ask "first terms" --ask "other terms"
+<doktimoi> read "<folder>" "returned/a.md:20-65" "returned/b.md:90-120"
+<doktimoi> files "<folder>"
 ```
 
-Only in PowerShell 5.1 or Legacy mode on Windows, use
-`& "C:\path\node.exe" --% "<skill>\scripts\doktimoi.mjs" batch "<folder>" --requests "{\"v\":1,\"questions\":[{\"ask\":\"question\",\"queries\":[\"two terms\"]}]}"`.
-Avoid `%NAME%` expansion. Expect an approval prompt.
-
-- `queries`: up to four phrasings of one fact, each 2–3 distinctive prose terms the
-  documents contain (ANDed), in their language, not words describing the question.
-  Put each separate fact in its own question. `paths`/`exclude` scope one question
-  (whole path components, copied from returned paths).
-- `refs` reads returned references (Markdown/text line ranges, Office/PDF/image
-  references) instead of a separate read; a question may carry `refs` and `queries`
-  together. Keep `; & | < > $` and backticks out of the JSON: they block auto-approval.
-- **Record questions** (largest, smallest or latest record; an identifier followed into
-  another source; the rule or price in force on a date): run `files` and use its
-  `fields:` labels in `lookup`, `compare`, `join`, `asOf`/`editions` (see
-  [retrieve.md](references/retrieve.md)).
-- Each question reports `evidence`, `complete`, `partial`, `ambiguous` or `no_evidence`;
-  act on every question line (a `partial` names the next read or missing input).
+- Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
+  `no_evidence`. A `partial output_cap` hint is optional when the excerpts
+  suffice. Cite the supporting ranges unchanged unless narrower lines are
+  verified. State the default before advising a change. Name required flags,
+  permissions and thresholds. Cite both the timing clause and the procedure.
+- `[Same text ...]` identifies another location. Cite the line under the applicable heading.
+  `[Lines ...]` and `[Same text: 4 = 9 under Returns]` use the file above.
+- Use `--path` or `--exclude` with returned index-relative paths for scope.
+- **Record questions** (largest, latest, lookup or join by ID, rule or price on
+  a date) start with `files`. Use the field labels and template it returns.
+  For records, alternate terms, individual scopes or mixed searches and reads,
+  see [v1 JSON](references/retrieve.md) and [quoting](references/index.md#json-arguments).
 - When the session suggests `batch "<folder>" --small` for the whole index, run it once.
   Answer from the complete indexed text when the final marker confirms coverage.
   For restricted scope or missing coverage use normal v1 requests instead.
 
-Expand only missing evidence, all unresolved references in one request. Cite the
-returned ranges unchanged unless narrower supporting lines are verified. Stop once every
-requested point has evidence; in meetings, once the governing clause and its exceptions
-are visible.
+Expand only missing evidence in one parallel round. Use focused batches of
+3–4 facts with `--budget 2400`. Prefer `--ask` for missing facts. Expand context
+with a single `read` only for paths copied from E1, E2 or other evidence
+headers. A link is not an indexed path. Search its topic with `--ask`.
+Stop when covered.
 
 ## Reading and correctness
 
@@ -73,7 +71,7 @@ Excel formula values are cached.
 Run each call as one literal command with quoted absolute paths: shell variables,
 `cd`, pipes or chaining stop the plugin from recognizing retrieval. If the shell picks
 an unsupported Node (macOS apps, login shells), use the supported absolute path when
-provided. Report failed/denied calls. With Doktimoi available, limit Grep to filenames or
-edit locations in a returned file. Search refreshes changed sources; new PDF/Office/OCR conversion
+provided. Report failed/denied calls. Use `files` for source listings. While editing,
+limit Grep to edit locations in a returned file. Search refreshes changed sources; new PDF/Office/OCR conversion
 can take minutes. For `Index busy`/`Index lock lost`, retry once with fewer
 concurrent searches. Never build inside another indexed folder.

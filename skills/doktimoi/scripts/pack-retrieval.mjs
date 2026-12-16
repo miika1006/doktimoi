@@ -6,7 +6,7 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 /** Formats cited evidence and status lines for the CLI and its budget checks.
  * @example renderRetrieval({ questions: [], evidence: [] }) // ''
  */
-export function renderRetrieval({ questions, evidence, coverage, localHeadings }) {
+export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' ')));
@@ -21,10 +21,7 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings }
       if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
       heading = line;
       lines.push(compactTables(guardMarkup(item.text)));
-      if (item.parallel) {
-        const { from, to, ref, heading } = item.parallel;
-        lines.push(`[Same text as lines ${from}-${to}: ${ref} under ${heading}]`);
-      }
+      if (item.parallel) lines.push(parallelLine(item, localCopies));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
       // A section kept in several dated editions points at the others once per output, as search does.
@@ -33,6 +30,19 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings }
     if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
   }
   return lines.join('\n');
+}
+
+/** Abbreviates a single repeated line only when both references point to the same file. */
+function parallelLine(item, localCopies) {
+  const { from, to, ref, heading } = item.parallel;
+  if (localCopies && from === to) {
+    const source = /^(.*):(\d+)-(\d+)$/.exec(item.ref);
+    const copy = /^(.*):(\d+)-\2$/.exec(ref);
+    if (source && copy && source[1] === copy[1] && Number(source[2]) <= from && from <= Number(source[3])) {
+      return `[Same text: ${from} = ${copy[2]} under ${heading}]`;
+    }
+  }
+  return `[Same text as lines ${from}-${to}: ${ref} under ${heading}]`;
 }
 
 /** Prints an extraction warning in full the first time in one output and as a short pointer afterwards. */
@@ -72,7 +82,7 @@ export function retrievalBudget(request, budget) {
 }
 
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
-export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {} }) {
+export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {}, proseBatch = false }) {
   budget = retrievalBudget(request, budget);
   const known = request.known ?? [];
   const unique = new Map();
@@ -235,12 +245,21 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   }
   const omitted = [];
   addParallelReferences(rawQuestions, omitted);
-  if (omitted.length) recoverReferences();
+  if (omitted.length) recoverReferences('localHeadings');
+  if (proseBatch && questions.length > 1) {
+    if (!result.localHeadings && result.evidence.some(item => item.context?.length)) {
+      const ordered = inQuestionOrder(result);
+      const full = renderRetrieval(ordered);
+      const short = renderRetrieval({ ...ordered, localHeadings: true });
+      if (Buffer.byteLength(short) < Buffer.byteLength(full) && tokens(short) < tokens(full)) result.localHeadings = true;
+    }
+    if (omitted.some(([shown]) => !shown.parallel)) recoverReferences('localCopies');
+  }
 
-  /** Shortens only repeated heading paths after packing, so an extra citation cannot evict evidence. */
-  function recoverReferences() {
+  /** Tries shorter labels after selection so a recovered citation cannot displace evidence. */
+  function recoverReferences(format) {
     const limit = tokens(renderRetrieval(inQuestionOrder(result)));
-    result.localHeadings = true;
+    result[format] = true;
     let recovered = false;
     for (const [shown, parallel] of omitted) {
       if (shown.parallel) continue;
@@ -248,7 +267,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (fits(limit)) recovered = true;
       else delete shown.parallel;
     }
-    if (!recovered) delete result.localHeadings;
+    if (!recovered) delete result[format];
   }
 
   /** Offers a missing heading when another question printed the duplicate instead. */

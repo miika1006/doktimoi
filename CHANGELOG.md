@@ -7,6 +7,10 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 
 - Suggest one complete, verified v1 read for eligible small text collections
   at the index root. Preserve scoped requests and existing search budgets.
+- Accept repeated `--ask` for independent v1 prose questions and validate
+  literal requests before approving them in an indexed folder.
+- Shorten repeated paths in multi-question `--ask` answers when doing so
+  saves tokens or fits another same-file citation without dropping evidence.
 - Explain invalid v1 result limits in CLI errors.
 - Keep close prose matches and their conditions when explicit v1 budgets
   are shared. Recover a second heading for identical evidence selected

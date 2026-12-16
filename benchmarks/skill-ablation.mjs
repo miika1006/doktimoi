@@ -12,14 +12,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-/**
- * Each unit starts at a line beginning with `start` and runs to the next blank line, bullet or
- * heading. R3 (December 2026) removed the results, exact, planning and absence units from SKILL.md;
- * 0.19.0 made v1 the default retrieval: scope folded into query-rule, refs and statuses are new.
- */
+/** Each unit starts at a distinct line and ends at the next blank line, bullet or heading. */
 export const UNITS = [
-  { name: 'query-rule', start: '- `queries`: up to four phrasings of one fact' },
-  { name: 'refs', start: '- `refs` reads returned references' },
+  { name: 'query-rule', start: 'Use only Doktimoi for document searches and verification.' },
+  { name: 'refs', start: '- `[Same text ...]` identifies another location.' },
   { name: 'records', start: '- **Record questions**' },
   { name: 'statuses', start: '- Each question reports `evidence`' },
   { name: 'read-and-stop', start: 'Expand only missing evidence' },

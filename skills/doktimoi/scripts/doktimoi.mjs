@@ -936,6 +936,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           });
         });
       },
+      /** Packs v1 evidence under the shared budget, with shorter same-file labels for grouped --ask calls. */
       async retrieve(request, options = {}, finalAttempt = false) {
         const { validateV1 } = await import('./requests.mjs');
         validateV1(request, options);
@@ -983,6 +984,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             checkInventory: wanted => checkInventory(wanted, participating, pinned),
           });
           const packed = packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens,
+            proseBatch: options.proseBatch,
             metrics: { updateMs: update.ms, searchMs: since(started), verified: verified.size } });
           packed.metrics = { ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
           return packed;
@@ -1992,6 +1994,7 @@ export async function execute(project, { command, refs: given = [], id, values, 
       result = await searchEach(project, requests.map(request => ({ ...searchOptions({ ...values, brief: request.brief ?? values.brief }), ...request })), values, notices);
     } else {
       const retrieved = await project.retrieve(requests, {
+        proseBatch: values.ask?.length > 1,
         mode: values.mode ?? 'lexical', scope: values.scope, paths: values.path, exclude: values.exclude,
         budget: values.budget === undefined ? undefined : Number(values.budget), verify: values.verify, metrics: values.metrics,
       });

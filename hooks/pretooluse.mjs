@@ -12,7 +12,7 @@
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
-import { parseBatch } from '../skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
@@ -41,12 +41,14 @@ export function decide(input, pluginRoot) {
 }
 
 /**
- * Returns an allow decision when the command is a single safe doktimoi help, search, read, files or status.
+ * Returns an allow decision when the command is a single safe doktimoi help, search, batch, read, files or status.
  * In Git Bash it also rewrites unquoted Windows paths, whose backslashes Bash would
  * strip (C:\Users -> C:Users), so the approved command does not fail with MODULE_NOT_FOUND.
  */
 function approveDoktimoiCommand(input, pluginRoot) {
   const original = String(input.tool_input?.command ?? '').trim();
+  // PowerShell also treats typographic quotes as delimiters, outside the literal parser's grammar.
+  if (input.tool_name === 'PowerShell' && /[\u2018-\u201e]/u.test(original)) return null;
   const line = input.tool_name === 'Bash' && process.platform === 'win32' ? slashUnquotedPaths(original) : original;
   const args = cliArgs(splitCommand(line), input, pluginRoot);
   if (!args?.length) return null;
@@ -65,7 +67,10 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (!options || !['lexical', 'auto', 'hybrid', 'exact'].includes(options.values.mode)) return null;
   const references = options.positionals.length;
   if (command === 'read' ? references < 1 || references > MAX_REFS : references) return null;
-  if (options.values.requests !== undefined) {
+  if (options.values.ask) {
+    if (command !== 'batch') return null;
+    try { proseRequest(options.values, { relativeFilters: true }); } catch { return null; }
+  } else if (options.values.requests !== undefined) {
     if (command !== 'batch') return null;
     try {
       const requests = parseBatch(options.values.requests, options.values);
@@ -188,7 +193,8 @@ function smallInstruction(root, pluginRoot) {
 function firstSearch(root, pluginRoot, above = false) {
   const runtime = process.env.CLAUDECODE === '1' ? '' : `Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. `;
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtime}${lead}, as one v1 request: ${invocation(pluginRoot)} batch "${root}" --requests '{"v":1,"questions":[{"ask":"question 1","queries":["terms"]},{"ask":"question 2","queries":["more terms"]}]}'${fallback(pluginRoot)}. Each query: 2-3 distinctive words the documents contain, in their language; one question object per separate question.`;
+  const shell = runtime && process.platform === 'win32' ? 'In PowerShell prefix a quoted executable path with &. Expect an approval prompt. ' : '';
+  return `${runtime}${shell}${lead}. Use only Doktimoi to search, list and verify. For prose issue one batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic with 2-3 distinctive words the documents contain, in their language. Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. Cite the applicable definition and procedure directly. For repeated text cite the line under the correct heading. State defaults, required flags and permissions explicitly.`;
 }
 
 /**
@@ -201,9 +207,10 @@ function missingDependencies(pluginRoot) {
   return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Follow references/index.md to restore them if permitted, then retry. If unavailable, read relevant originals directly. Install command: npm ci --prefix "${skill}". `;
 }
 
+/** Redirects a content lookup to a literal read-only search in the same index. */
 function remind(root, pluginRoot, bypass) {
   if (!root) return null;
-  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} batch "${root}" --requests '{"v":1,"questions":[{"ask":"question","queries":["terms"]}]}' for cited passages; read only unresolved references with "refs", several per request. Run each call as one command with literal paths, without variables, cd or chaining. Use Grep only for file names or exact edit locations in a file doktimoi returned, or when the user asked not to use doktimoi.` });
+  return output({ additionalContext: `${root} is indexed by doktimoi. For content lookups, fact checks and verification while editing here use the doktimoi skill instead of ${bypass}: ${invocation(pluginRoot)} batch "${root}" --ask "first terms" --ask "other terms" for cited passages. Use read for unresolved references together. Run each call as one command with literal paths, without variables, cd or chaining. Use files for indexed paths. Reserve Grep for exact edit locations in a returned file or when the user opts out of doktimoi.` });
 }
 
 /**
@@ -244,7 +251,7 @@ function parseOptions(args) {
   try {
     return parseArgs({ args, allowPositionals: true, strict: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' }, next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, from: { type: 'string' }, lines: { type: 'string' },
       verify: { type: 'boolean' }, brief: { type: 'boolean' },
