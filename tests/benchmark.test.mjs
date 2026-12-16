@@ -50,13 +50,17 @@ test('Codex PowerShell traces allow one skill read and reject corpus or chained 
   assert.equal(audit(command.replaceAll('\\', '\\\\')).referenceReads, 1);
   const reference = fileURLToPath(new URL('../skills/doktimoi/references/retrieve.md', import.meta.url));
   const limited = command.replace(skill, reference).slice(0, -1) + ' -TotalCount 180"';
-  for (const read of [limited, limited.replaceAll('\\', '\\\\'), limited.replace(reference, skill)]) {
+  const positional = limited.replace('-LiteralPath ', '');
+  for (const read of [limited, limited.replaceAll('\\', '\\\\'), limited.replace(reference, skill),
+    positional, positional.replaceAll('\\', '\\\\'), positional.replace(reference, skill)]) {
     const result = audit(read);
     assert.equal(result.referenceReads, 1);
     assert.equal(result.doktimoiCommands, 0);
     assert.equal(result.passed, false);
   }
   for (const invalid of [limited.replace(reference, 'docs/manual.md'), limited.replace('-LiteralPath', '-Path'),
+    positional.replace(reference, 'docs/manual.md'), positional.replace('180"', '180; Get-Content docs/manual.md"'),
+    ...['*', '?', '[ab]'].map(pattern => positional.replace(reference, reference.replace('retrieve.md', pattern + '/../retrieve.md'))),
     limited.replace('180"', '-1"'), limited.replace('180"', '0"'), limited.replace('180"', '$n"'),
     limited.replace('180"', '1.5"'), limited.replace('180"', '1 -Raw"'),
     limited.replace('180"', '1; Get-Content docs/manual.md"'), limited.replace('180"', '1 | Get-Content"')]) {
