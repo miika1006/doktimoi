@@ -251,12 +251,34 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     if (!recovered) delete result.localHeadings;
   }
 
+  /** Offers a missing heading when another question printed the duplicate instead. */
+  function queueReverseReference(raw, rejected) {
+    const { from, to, ref } = raw.parallel;
+    const range = /^(.*):(\d+)-(\d+)$/.exec(ref);
+    if (!range) return;
+    const source = range[1], start = Number(range[2]), end = Number(range[3]);
+    const original = source + ':' + from + '-' + to;
+    const text = citedLines(raw, source, from, to);
+    if (!text || end - start !== to - from || result.evidence.some(item => citedLines(item, source, from, to) === text)) return;
+    const shown = result.evidence.find(item => !item.parallel && citedLines(item, source, start, end) === text);
+    if (shown) rejected.push([shown, { from: start, to: end, ref: original, heading: raw.heading }]);
+  }
+
+  /** Accepts only complete physical lines within a verbatim excerpt of the same source. */
+  function citedLines(item, source, from, to) {
+    if (!item.text || item.text.endsWith(CUT_NOTE) || !item.ref.startsWith(source + ':')) return;
+    const range = /^(\d+)-(\d+)$/.exec(item.ref.slice(source.length + 1));
+    if (!range || Number(range[1]) > from || Number(range[2]) < to) return;
+    return item.text.split('\n').slice(from - range[1], to - range[1] + 1).join('\n');
+  }
+
   /** Adds citations only for complete excerpts and only inside both output limits. */
   function addParallelReferences(answers, rejected) {
     for (const answer of answers) {
       for (const raw of answer.evidence ?? []) {
         if (!raw.parallel) continue;
         const shown = result.evidence.find(item => item.ref === raw.ref && item.text === raw.text);
+        if (!shown && rejected && raw.heading && questions.length > 1) queueReverseReference(raw, rejected);
         if (!shown || shown.parallel) continue;
         shown.parallel = raw.parallel;
         if (!fits()) {

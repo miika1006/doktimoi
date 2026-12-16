@@ -123,6 +123,38 @@ test('v1 cites a repeated matching passage under both headings without printing 
   assert.equal((await project.read(parallel.ref)).text.trim(), statement);
 });
 
+test('a duplicate shown by a different question recovers the omitted heading only for identical source lines', () => {
+  const request = { v: 1, questions: [{ ask: 'Returns' }, { ask: 'Exclusions' }] };
+  const options = { budget: 650, tokens, conversionSignature: 'test' };
+  const folder = 'archive/annual-contracts/'.repeat(5);
+  const source = folder + 'returns.md';
+  const lines = 'File your claim within one month.\nInclude the original invoice.';
+  const displayed = { ref: source + ':7-10', text: 'Archived terms\n' + lines + '\nEnd',
+    context: [{ ref: source + ':6', text: '# Historical' }] };
+  const notes = ['taxes', 'freight', 'warranty', 'service'].map(name => ({
+    ref: folder + name + '.md:3-3', text: 'Separate terms apply to ' + name,
+    context: [{ ref: folder + name + '.md:1', text: '# Terms' }]
+  }));
+  const missing = { ref: source + ':20-23', heading: 'Current returns', text: 'Current terms\n' + lines + '\n' + 'Extra clauses. '.repeat(400) };
+  const answers = [{ status: 'evidence', evidence: [displayed, ...notes] }, { status: 'evidence', evidence: [notes[0], missing] }];
+  const before = packRetrieval(request, answers, options);
+  assert.equal(before.questions[1].status, 'partial');
+  assert.equal(before.evidence.length, notes.length + 1);
+  missing.parallel = { from: 21, to: 22, ref: source + ':8-9', heading: 'Historical' };
+  const after = packRetrieval(request, answers, options);
+  const parallel = { from: 8, to: 9, ref: source + ':21-22', heading: 'Current returns' };
+  assert.deepEqual(after.questions, before.questions);
+  assert.deepEqual(after.evidence, [{ ...before.evidence[0], parallel }, ...before.evidence.slice(1)]);
+  assert.ok(tokens(renderRetrieval(after)) <= tokens(renderRetrieval(before)));
+  assert.ok(Buffer.byteLength(renderRetrieval(after)) <= 20000);
+
+  for (const change of [{ ref: 'other.md:7-10' }, { ref: source + ':27-30' }, { text: displayed.text.replace('month', 'week') }]) {
+    answers[0].evidence[0] = { ...displayed, ...change };
+    const result = packRetrieval(request, answers, options);
+    assert.ok(!result.evidence.some(item => item.parallel));
+  }
+});
+
 test('a late parallel citation may shorten heading paths but cannot displace evidence or grow the token bill', () => {
   const sources = ['north', 'south', 'west'].map(region => 'archive/annual-contracts/'.repeat(5) + region + '.md');
   const request = { v: 1, questions: [{ ask: 'When?', queries: ['renewal window'] }] };
