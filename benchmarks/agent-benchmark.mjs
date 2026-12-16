@@ -329,6 +329,21 @@ function windowsInfo(command, docs, sourcePath) {
  */
 export function auditRun(raw, mode, competitor, workspace) {
   const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const completed = events.filter(event => event.type === 'item.completed');
+  const finished = new Set(completed.filter(event => event.item.type === 'command_execution').map(event => event.item.id));
+  const incomplete = events.filter(event => event.type === 'item.started' && event.item.type === 'command_execution' &&
+    (event.item.id === undefined || !finished.has(event.item.id)));
+  const audit = auditItems(completed, mode, competitor, workspace);
+  if (incomplete.length) {
+    audit.unconfirmedCommands = incomplete.map(({ item }) => ({ id: item.id, command: item.command }));
+    audit.violations.push(...auditItems(incomplete, mode, competitor, workspace).violations);
+    if (audit.violations.length) audit.passed = false;
+  }
+  return audit;
+}
+
+/** Evaluates one event set so unfinished commands cannot contribute to completed call counts. */
+function auditItems(events, mode, competitor, workspace) {
   const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, calculationCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
     autoCommands: 0, autoOutcomes: { lexical: 0, partial: 0, semantic: 0, failed: 0, meaningOnlyNotes: 0 }, subagentCalls: 0, mainAgentCommands: 0 };
   // The plugin arm is the Doktimoi arm reached through the installed plugin, so the same commands are allowed.
@@ -343,7 +358,7 @@ export function auditRun(raw, mode, competitor, workspace) {
     const relative = paths.relative(docs, sourcePath(file));
     return relative && relative !== '..' && !relative.startsWith(`..${paths.sep}`) && !paths.isAbsolute(relative);
   };
-  for (const event of events.filter(e => e.type === 'item.completed')) {
+  for (const event of events) {
     const item = event.item;
     // The sub-agent arm delegates to its one defined retriever; any other sub-agent is a bypass.
     if (item.type === 'subagent' && mode === 'subagent' && item.subagent === SUBAGENT_NAME && !item.parent) { audit.subagentCalls++; continue; }

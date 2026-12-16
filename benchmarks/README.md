@@ -42,6 +42,10 @@ The check compares provider input plus output by pair number. It exits nonzero
 on a tie, a loss, a failed tool audit, missing pairs or mismatched task, corpus,
 runner, model or environment metadata. A pass covers tokens only. Check both
 arms against the task key or the qualifier and citation screens separately.
+A command start without a matching completion appears in `audit.unconfirmedCommands`.
+The audit checks the attempted command for prohibited access. It cannot verify
+the exit status or output and excludes it from completed command counts.
+Inspect these entries before using a run as evidence.
 Choose the number and order of runs before measuring. Do not reorder results
 by token count or discard expensive runs.
 

@@ -150,6 +150,25 @@ test('the Doktimoi arm may run a pure calculator, never code that reaches files,
   }
 });
 
+test('a command without a completion is checked for bypasses but cannot prove retrieval', () => {
+  const search = { id: 's', type: 'command_execution', command: 'node /a/scripts/doktimoi.mjs batch docs --ask "return window"' };
+  const read = { id: 'r', type: 'command_execution', command: 'cat docs/answer.md' };
+  const start = item => JSON.stringify({ type: 'item.started', item });
+  const finish = item => JSON.stringify({ type: 'item.completed', item: { ...item, exit_code: 0 } });
+  const partial = auditRun([start(search), start(read), finish(search)].join('\n'), 'doktimoi');
+  assert.equal(partial.passed, false);
+  assert.deepEqual(partial.violations, [{ id: read.id, command: read.command }]);
+  assert.deepEqual(partial.unconfirmedCommands, [{ id: read.id, command: read.command }]);
+  assert.equal(partial.doktimoiCommands, 1);
+  assert.equal(auditRun(start(search), 'doktimoi').passed, false);
+  assert.equal(auditRun([start(search), finish(read)].join('\n'), 'baseline').passed, false);
+  const retry = auditRun([start(search), finish({ ...search, id: 'retry' })].join('\n'), 'doktimoi');
+  assert.equal(retry.passed, true);
+  assert.equal(retry.doktimoiCommands, 1);
+  assert.equal(retry.unconfirmedCommands.length, 1);
+  assert.equal(retry.operationErrors.length, 0);
+});
+
 test('benchmark audit requires real Doktimoi calls and flags bypasses and partial read errors', () => {
   const raw = items => items.map(item => JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', exit_code: 0, ...item } })).join('\n');
   const small = { command: 'node "/skill/scripts/doktimoi.mjs" batch docs --small', aggregated_output: 'Q1 evidence E1\n\nE1 a.md:1-1\nHi\n[End of all indexed text: 1 files, 1 excerpts. No omitted excerpts.]' };
