@@ -3,6 +3,18 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.20.1
+
+- Approve an `--ask` list of up to 40 values in an indexed folder when each
+  20-question part is valid. The CLI then says to send the first 20 and the
+  rest as a second batch in the same round. Claude sent 23–27 questions in
+  every fi-law session, and the hook refused them without a reason.
+- Ask agents to run the read named by a `partial` line before calling a fact
+  missing. One answer called a documented deadline undocumented.
+- Remove guidance that mirrored one benchmark's checks (defaults, flags,
+  permissions, timing clauses). The general rule on prerequisites and
+  defaults stays.
+
 ## 0.20.0
 
 - Suggest one complete, verified v1 read for eligible small text collections

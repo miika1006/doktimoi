@@ -68,21 +68,15 @@ depends on the task: on the receipt question, whose answer sits in a few files n
 what they hold, file tools need only about 7 rounds, and on the held-out review the
 Doktimoi arm saved a third of the tokens at the same cost.
 
-## What's new in 0.20.0
+## What's new in 0.20.1
 
-- At an eligible index root, plugin hooks suggest one `batch ROOT --small`
-  call for whole-folder questions. It returns the complete indexed text
-  with citations or directs the agent to ordinary v1 requests.
-- Each `--ask` in a v1 batch searches for a separate fact. The same command
-  works in PowerShell and POSIX shells without embedding JSON.
-- The CLI explains how to replace an invalid v1 result limit with a shared
-  output budget.
-- With a shared explicit budget, v1 can select close prose matches first
-  and then fill the remaining space with context. When two questions find
-  the same text under different headings, v1 can cite both locations.
-- A single v1 search can use spare space for more matching paragraphs or
-  complete rows from narrow CSV and TSV files. Links to unambiguous Markdown
-  heading IDs such as `{#limits}` can supply supporting evidence.
+- A batch of more than 20 `--ask` questions is no longer refused without a
+  reason. The CLI asks for a second batch, which agents send in the same round.
+- Agents run the suggested read before reporting a fact as missing.
+- Guidance tuned to one benchmark was removed from the skill and session text.
+
+0.20.0 added `batch ROOT --small` for small folders and repeated `--ask` for
+independent prose questions.
 
 [Full changelog](CHANGELOG.md)
 

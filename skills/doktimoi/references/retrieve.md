@@ -42,6 +42,7 @@ remaining uncertainties.
 For independent prose questions, use `batch ROOT --ask "delivery fee" --ask "return window"`.
 Each `--ask` sets both `ask` and its single query. The same v1 limits apply
 (1–20 questions, up to 512 characters each and 16 KiB for the expanded JSON).
+With more than 20, the CLI asks for a second batch; send both in the same round.
 Use `--path` or `--exclude` to scope the whole batch. Keep shell operators and
 expansions out of literal arguments. Only indexed folders qualify for automatic
 approval. Use index-relative paths with `/` for filters.
