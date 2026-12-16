@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { headingId } from './output.mjs';
+import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
 import { renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
@@ -136,13 +136,15 @@ export async function retrieveQuestions(request, options, project) {
     for (const item of items) contexts.push(await headingOf(item));
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
     let compact = focus && focused[0].termCount >= 3;
-    const piecesOf = selection => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
+    const piecesOf = (selection, compactRows = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
-        return { ...piece(item, entry.lines.slice(from, to + 1).join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        const excerpt = entry.lines.slice(from, to + 1);
+        const shown = compactRows && item.location.startsWith('csv-lines:') ? excerpt.map(line => positionalRow(line) ?? line) : excerpt;
+        return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
     const steps = plan(analysed, share);
@@ -167,7 +169,15 @@ export async function retrieveQuestions(request, options, project) {
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
     // answer shows evidence or reports output_cap instead of looking like no evidence.
     if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
-    const pieces = piecesOf(selection);
+    const csvRows = request.questions.length === 1 && !request.questions[0].refs && !request.questions[0].editions &&
+      !request.known && !request.fingerprints &&
+      [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
+    if (csvRows) {
+      // Keep every selected row before spending the space saved by positional cells.
+      const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
+      applyPlan(remaining, candidate => estimate(piecesOf(candidate, true), terms) <= share, selection);
+    }
+    const pieces = piecesOf(selection, csvRows);
     attachParallelReferences(pieces, analysed);
     const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
     const first = compact ? selection.keys().next().value : Math.min(...selection.keys());

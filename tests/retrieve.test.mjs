@@ -63,6 +63,38 @@ test('v1 rejects reversed, zero and past-end lines without losing valid blank-li
   assert.equal(result.evidence[0].ref, 'demo.md:3-5');
 });
 
+test('a narrow export keeps earlier matches when more matching rows fit', async t => {
+  const { project, write } = await setup(t);
+  const rows = ['Harbour,Departure,Arrivals,Zone'];
+  for (let i = 1; i <= 180; i++) rows.push([i % 6 === 0 ? 'Luleå' : 'Hanko', 2000 + i % 20, 500 + i, 'Zone-A' + i].join(','));
+  await write('service.csv', rows.join('\n'));
+  const request = { v: 1, questions: [{ ask: 'Luleå 2012' }] };
+  const result = await project.retrieve(request, { budget: 480 });
+  for (const row of [13, 73, 133]) {
+    const item = result.evidence.find(entry => entry.text.includes('row ' + row + ': "Luleå" | "2012"'));
+    assert.ok(item, 'missing row ' + row);
+    const [, from, to] = /^service\.csv:csv-lines:(\d+)-(\d+)$/.exec(item.ref);
+    assert.ok(Number(from) <= row && row <= Number(to));
+  }
+  assert.ok(tokens(renderRetrieval(result)) <= 480);
+});
+
+test('single v1 searches keep narrow CSV values in order without changing reads or wide rows', async t => {
+  const { project, write } = await setup(t);
+  await write('routes.csv', 'Harbour,Service,Fare,Note\nTurku,Express,14,"A | B"\nÅland,Ferry,9,"boat, bus"');
+  await write('ports.tsv', 'Site\tA\tB\tC\tD\tE\nViking\t1\t2\t3\t4\t5');
+  const request = { v: 1, questions: [{ ask: 'Turku Express' }] };
+  const result = await project.retrieve(request);
+  const route = result.evidence.find(item => item.ref.startsWith('routes.csv:csv-lines:'));
+  assert.match(route.text, /^row 2: "Turku" \| "Express" \| "14" \| "A \| B"$/m);
+  const read = await project.retrieve({ v: 1, questions: [{ ask: 'Read', refs: ['routes.csv:2-2'] }] });
+  assert.match(renderRetrieval(read), /row 2: 1="Turku" \| 2="Express"/);
+  const wide = await project.retrieve({ v: 1, questions: [{ ask: 'Viking' }] });
+  assert.match(renderRetrieval(wide), /row 2: 1="Viking" .*6="5"/);
+  const grouped = await project.retrieve({ v: 1, questions: [...request.questions, { ask: 'Åland Ferry' }] });
+  assert.match(renderRetrieval(grouped), /row 2: 1="Turku"/);
+});
+
 test('v1 clips CSV refs to requested rows across chunks and flags omitted rows', async t => {
   const { project, write } = await setup(t);
   await write('rows.csv', 'ID,Name\n' + Array.from({ length: 300 }, (_, i) => i + ',ExampleProductNumber' + i).join('\n'));
