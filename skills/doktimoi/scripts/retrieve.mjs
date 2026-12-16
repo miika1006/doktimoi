@@ -15,19 +15,21 @@ const words = text => folded(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
 const slug = heading => folded(heading).replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s+/g, '-');
 const cleanHeading = text => text.replace(/^#{1,6}\s*/, '').trim();
 
-function piece(item, text, offset) {
+/** Reuses known line numbers for selected runs and derives them from character offsets for paragraphs and records. */
+function piece(item, text, { lineOffset, offset }) {
   const ref = item.ref;
   const line = /^(.*):(\d+)-(\d+)$/.exec(ref);
   if (!line || !/^lines:/.test(item.location)) return { ...item, text };
-  const first = Number(line[2]) + item.text.slice(0, offset).split('\n').length - 1;
+  const first = Number(line[2]) + (lineOffset ?? item.text.slice(0, offset).split('\n').length - 1);
   return { ...item, ref: line[1] + ':' + first + '-' + (first + text.split('\n').length - 1), text };
 }
 
+/** Keeps each non-heading paragraph tied to its source lines. */
 function paragraphs(item) {
   const blocks = [];
   for (const m of item.text.matchAll(/[^\n](?:[^\n]|\n(?![ \t]*\n))*/g)) {
     if (!m[0].trim() || /^\s*#{1,6} [^\n]+$/.test(m[0])) continue;
-    blocks.push(piece(item, m[0], m.index));
+    blocks.push(piece(item, m[0], { offset: m.index }));
   }
   return blocks;
 }
@@ -140,8 +142,7 @@ export async function retrieveQuestions(request, options, project) {
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
-        const offset = entry.lines.slice(0, from).reduce((sum, line) => sum + line.length + 1, 0);
-        return { ...piece(item, entry.lines.slice(from, to + 1).join('\n'), offset), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        return { ...piece(item, entry.lines.slice(from, to + 1).join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
     const steps = plan(analysed, share);
@@ -261,7 +262,7 @@ export async function retrieveQuestions(request, options, project) {
           const end = Math.max(...record.fields.map(f => f.span[1]));
           const first = item.text.lastIndexOf('\n', start - 1) + 1;
           const last = item.text.indexOf('\n', end);
-          return piece(item, item.text.slice(first, last === -1 ? undefined : last), first);
+          return piece(item, item.text.slice(first, last === -1 ? undefined : last), { offset: first });
         }
         return item;
       },

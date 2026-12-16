@@ -107,6 +107,22 @@ test('v1 mixed refs and queries account for unindexed sources in the search scop
   }
 });
 
+test('v1 line references round-trip after Unicode text, blank lines and section breaks', async t => {
+  const { project, write } = await setup(t);
+  const sections = ['Äänet', '時刻', '🌿'].map((name, i) =>
+    ['## ' + name, 'Record ' + i + ' ' + 'Schedule details. '.repeat(60), 'Opening hours vary.\nExcept on holidays.'].join('\n\n'));
+  const lines = ['# Calendar', ...sections].join('\n\n').split('\n');
+  for (const newline of ['\n', '\r\n']) {
+    await write('schedule.md', lines.join(newline));
+    const result = await project.retrieve({ v: 1, questions: [{ ask: 'When?', queries: ['opening hours vary'] }] });
+    assert.ok(result.evidence.some(item => item.text.includes('Except on holidays.')));
+    for (const { ref, text } of result.evidence) {
+      const [, first, last] = /^schedule\.md:(\d+)-(\d+)$/.exec(ref).map(Number);
+      assert.equal(text, lines.slice(first - 1, last).join(newline));
+    }
+  }
+});
+
 test('v1 cites a repeated matching passage under both headings without printing it twice', async t => {
   const { project, write } = await setup(t);
   const statement = 'The countdown begins before the shutdown hook runs and includes the handler time.';
