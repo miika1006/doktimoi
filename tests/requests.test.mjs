@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseBatch, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
-import { execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { createTokenCounter, execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { compactTables, packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 
 const batch = (...questions) => ({ v: 1, questions });
@@ -45,6 +45,33 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
   assert.throws(() => parseBatch(' '.repeat(16384) + JSON.stringify(batch({ ask: 'ab' }))), /16 KiB/);
   assert.doesNotThrow(() => parseBatch(' '.repeat(16384) + '[{"queries":["a"]}]'));
   await assert.rejects(execute({}, { command: 'batch', values: {}, input: '{"v":1,"questions":[{"ask":3}]}' }), /ask/);
+});
+
+test('request-local token counts match whole o200k_base inputs at every proposed cut', () => {
+  const count = createTokenCounter();
+  const prefixes = ['', 'Q1 evidence E1', 'e\u0301', '東京', '👩‍💻', '50%', 'a/', '...\t ', '<|endoftext|>', '\r\n', '\n  '];
+  const suffixes = ['E1 a.md:1-2', 'Yön lämpötila', 'x24', '1234567', 'résumé', 'يوم', '\tE2', '# Title', '\n\n'];
+  for (const prefix of prefixes) {
+    for (const suffix of suffixes) {
+      for (const join of ['\n', '\r\n', '\n\n', ' ']) {
+        const text = prefix + join + suffix;
+        assert.equal(count(text), tokens(text), JSON.stringify(text));
+      }
+    }
+  }
+});
+
+test('repeated excerpts, large inputs and cache turnover preserve exact counts', () => {
+  const count = createTokenCounter();
+  const excerpt = 'Q1 evidence E1\n\nE1 file.md:5-7\nUse the default.\nExcept on holidays.';
+  const expected = tokens(excerpt);
+  for (let i = 0; i < 2200; i++) count(`E${i} a.md:${i + 1}`);
+  assert.equal(count(excerpt), expected);
+  const passage = 'row 1: a, b. '.repeat(800);
+  for (let i = 0; i < 60; i++) count(passage.replaceAll('row 1', 'row ' + i));
+  assert.equal(count(excerpt), expected);
+  const large = passage.repeat(3);
+  assert.equal(count(large), tokens(large));
 });
 
 test('invalid inline and stdin v1 fail before starting a server or creating an index', async t => {

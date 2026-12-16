@@ -34,6 +34,38 @@ export function tokens(text) {
   return encoder.encode(text, [], []).length;
 }
 
+/**
+ * Reuses exact o200k_base counts while comparing excerpts in a single request.
+ * A newline immediately before an ASCII letter or digit ends a pre-tokenization
+ * match, so no token can straddle these cuts. The final output is counted whole.
+ * @example const count = createTokenCounter(); count('Q1 evidence E1\n\nE1 terms.md:1-3')
+ */
+export function createTokenCounter() {
+  const cache = new Map();
+  let chars = 0;
+
+  /** Bounds both the retained text and the number of short strings per request. */
+  function count(text) {
+    if (text.length > MAX_OUTPUT_BYTES) return tokens(text);
+    let total = 0;
+    for (const part of text.split(/(?<=\n)(?=[A-Za-z0-9])/)) {
+      let cost = cache.get(part);
+      if (cost === undefined) {
+        cost = tokens(part);
+        if (cache.size >= 2048 || chars + part.length > 512000) {
+          cache.clear();
+          chars = 0;
+        }
+        cache.set(part, cost);
+        chars += part.length;
+      }
+      total += cost;
+    }
+    return total;
+  }
+  return count;
+}
+
 export const reference = item => `${item.source}:${item.location.replace(/^lines:/, '')}`;
 
 /** Tells whether output stays within the token budget and the byte cap that keeps it inline in Claude Code. */
@@ -947,7 +979,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               return line <= bytes.toString('utf8').split(/\r\n?|\n/).length;
             },
             rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
-            tokens,
+            tokens: createTokenCounter(),
             checkInventory: wanted => checkInventory(wanted, participating, pinned),
           });
           const packed = packRetrieval(request, raw, { budget: options.budget, conversionSignature: manifest.converter, tokens,
