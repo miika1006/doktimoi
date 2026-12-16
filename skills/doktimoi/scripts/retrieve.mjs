@@ -59,6 +59,8 @@ export async function retrieveQuestions(request, options, project) {
   const overhead = 60;
   const budget = retrievalBudget(request, options.budget);
   const share = Math.floor(budget / request.questions.length);
+  const singleSearch = request.questions.length === 1 && !request.questions[0].refs && !request.questions[0].editions &&
+    !request.known && !request.fingerprints;
   const tightLimit = 800;
   const adaptive = share > tightLimit && (request.questions.length >= 4 || budget < retrievalBudget(request));
   const allowance = adaptive ? tightLimit : share;
@@ -120,9 +122,10 @@ export async function retrieveQuestions(request, options, project) {
   }
 
   /** Tokens of one question's evidence rendered alone, as the packer prints it. */
-  function estimate(evidence, terms, byteLimit = 20000) {
+  function estimate(evidence, terms, byteLimit = 20000, status) {
     const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
-    const text = renderRetrieval({ questions: [{ ordinal: 'Q1', status: 'evidence', evidence: items.map(item => item.id), ...(terms && { terms }) }], evidence: items });
+    const question = { ordinal: 'Q1', status: 'evidence', ...status, evidence: items.map(item => item.id), ...(terms && { terms }) };
+    const text = renderRetrieval({ questions: [question], evidence: items });
     return Buffer.byteLength(text) > byteLimit ? Infinity : project.tokens(text);
   }
 
@@ -170,9 +173,7 @@ export async function retrieveQuestions(request, options, project) {
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
     // answer shows evidence or reports output_cap instead of looking like no evidence.
     if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
-    const csvRows = request.questions.length === 1 && !request.questions[0].refs && !request.questions[0].editions &&
-      !request.known && !request.fingerprints &&
-      [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
+    const csvRows = singleSearch && [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
     if (csvRows) {
       // Keep every selected row before spending the space saved by positional cells.
       const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
@@ -180,10 +181,35 @@ export async function retrieveQuestions(request, options, project) {
     }
     const pieces = piecesOf(selection, { compactRows: csvRows, includeColumns: true });
     attachParallelReferences(pieces, analysed);
-    const cut = steps.find(step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line)));
+    /** Tests the tentative selection while the planner adds and rolls back lines. */
+    const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
+    const cut = steps.find(missing);
     const first = compact ? selection.keys().next().value : Math.min(...selection.keys());
     return { pieces, compact, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0,
-      first: selection.size ? first : undefined };
+      first: selection.size ? first : undefined, fillContext };
+
+    /** Offers another matching paragraph once the status, links and term hints have a known cost. */
+    function fillContext(answer) {
+      if (csvRows || answer.reason !== 'output_cap' || answer.evidence.length !== pieces.length ||
+          pieces.some(item => item.parallel || item.versions || item.visual || item.warnings)) return;
+      const remaining = steps.filter(missing).filter(({ chunk, lines }) => {
+        const entry = analysed[chunk];
+        return selection.has(chunk) && items[chunk].location.startsWith('lines:') && !items[chunk].text.includes('](') &&
+          entry.units.some(unit => unit.score > 0 && (unit.kind === 'text' || unit.kind === 'note') &&
+            lines.includes(unit.start) && !selection.get(chunk).has(unit.start));
+      });
+      applyPlan(remaining, candidate => {
+        const omitted = steps.find(missing);
+        const status = omitted
+          ? { status: 'partial', reason: 'output_cap', continuation: 'read ' + items[omitted.chunk].ref }
+          : { status: 'evidence', reason: undefined, continuation: answer.linked && 'read ' + answer.linked[0] };
+        const expanded = piecesOf(candidate);
+        if (pieces.some(item => !expanded.some(next => next.ref === item.ref))) return false;
+        if (estimate(expanded, answer.terms, bytes, status) > budget) return false;
+        Object.assign(answer, status, { evidence: expanded });
+        return true;
+      }, selection);
+    }
   }
 
   /** Loads each question's ranked chunks once, even when a weak match cancels compact selection. */
@@ -368,7 +394,6 @@ export async function retrieveQuestions(request, options, project) {
         else answer.linked = (answer.linked ?? []).concat(linked.ref);
       }
       if (answer.linked && !answer.continuation) answer.continuation = 'read ' + answer.linked[0];
-      delete answer.linked;
       answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note, termless };
       if (note?.startsWith('Vector fallback failed')) {
         answer.status = 'partial'; answer.reason = note; answer.continuation = 'retry semantic search';
@@ -380,6 +405,8 @@ export async function retrieveQuestions(request, options, project) {
       // The signal describes the first chunk the answer shows.
       const terms = signal?.(chosen?.first !== undefined ? [found[ranks[chosen.first] - 1].id] : []);
       if (terms) answer.terms = terms;
+      if (singleSearch && !project.stale && !coverage) chosen.fillContext(answer);
+      delete answer.linked;
       delete answer.selected;
       if (refGap) Object.assign(answer, { status: 'partial' }, refGap);
     }

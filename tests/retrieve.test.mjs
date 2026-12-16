@@ -63,6 +63,39 @@ test('v1 rejects reversed, zero and past-end lines without losing valid blank-li
   assert.equal(result.evidence[0].ref, 'demo.md:3-5');
 });
 
+test('unused v1 status space can carry a separate exception without moving earlier citations', async t => {
+  const { project, write } = await setup(t);
+  const paragraphs = ['# Conditions', 'A seasonal permit includes heating for the cabin.'];
+  for (let i = 1; i <= 23; i++) paragraphs.push('Cabin ' + i + ' requires a winter permit and a deposit of ' + i * 10 + ' euros.');
+  paragraphs[14] = 'A permit issued before June excludes heating.';
+  await write('lodging.md', paragraphs.join('\n\n'));
+  const request = { v: 1, questions: [{ ask: 'winter permit heating' }] };
+  const result = await project.retrieve(request, { budget: 256 });
+  assert.equal(result.questions[0].reason, 'output_cap');
+  assert.equal(result.questions[0].continuation, 'read lodging.md:1-49');
+  assert.equal(result.evidence[0].ref, 'lodging.md:3-23');
+  assert.ok(result.evidence[0].text.includes(paragraphs[1]));
+  const exception = result.evidence.find(item => item.text.includes(paragraphs[14]));
+  assert.ok(exception);
+  const [, from, to] = /^lodging\.md:(\d+)-(\d+)$/.exec(exception.ref);
+  assert.ok(Number(from) <= 29 && Number(to) >= 29);
+  assert.ok(tokens(renderRetrieval(result)) <= 256);
+});
+
+test('a final matching paragraph clears the output cap only when it fits with the earlier citation', async t => {
+  const { project, write } = await setup(t);
+  const rule = 'The winter permit includes heating for the cabin. ' + 'Apply early. '.repeat(50);
+  const exception = 'A permit issued before June excludes heating.';
+  await write('lodging.md', ['# Registration', rule, 'Registration closes on Thursday.', 'Bring equipment. '.repeat(40), exception].join('\n\n'));
+  const request = { v: 1, questions: [{ ask: 'winter permit heating' }] };
+  const result = await project.retrieve(request, { budget: 256 });
+  assert.equal(result.questions[0].status, 'evidence');
+  assert.equal(result.questions[0].continuation, undefined);
+  assert.deepEqual(result.evidence.map(item => item.ref), ['lodging.md:3-5', 'lodging.md:9-9']);
+  assert.equal(result.evidence[1].text, exception);
+  assert.ok(tokens(renderRetrieval(result)) <= 256);
+});
+
 test('a narrow export keeps earlier matches when more matching rows fit', async t => {
   const { project, write } = await setup(t);
   const rows = ['Harbour,Departure,Arrivals,Zone'];
