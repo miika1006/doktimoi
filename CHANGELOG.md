@@ -8,6 +8,16 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - Suggest one complete, verified v1 read for eligible small text collections
   at the index root. Preserve scoped requests and existing search budgets.
 - Explain invalid v1 result limits in CLI errors.
+- Keep close prose matches and their conditions when explicit v1 budgets
+  are shared. Recover a second heading for identical evidence selected
+  by another question when the citation fits.
+- Reuse exact token counts and line offsets within v1 requests. Skip Git
+  discovery only when no enclosing repository or location override applies.
+- In single v1 searches, use remaining space for matching paragraphs and
+  format narrow CSV and TSV rows by position so more complete rows fit.
+  Resolve links to unique Markdown heading IDs in eligible sources.
+- Avoid opening absent ignore files after checking their paths.
+- Protect pending server metadata while another process refreshes the index.
 - Measure grouped evidence across corpora, audit Windows file listings and
   Codex command traces, and compare session guidance against ordinary files.
 

@@ -24,6 +24,9 @@ import { parseArgs } from 'node:util';
 import { verifyCorpus, OFFLINE_REPLAY_FILE } from './agent-benchmark.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 import { cleanMarkup } from '../skills/doktimoi/scripts/output.mjs';
+import { joinInlineRanges, normalize } from './citation-text.mjs';
+
+export { normalize };
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const require = createRequire(path.join(repo, 'skills', 'doktimoi', 'package.json'));
@@ -42,9 +45,6 @@ export function countTokens(text) {
   encoder ??= require('tiktoken').get_encoding('o200k_base');
   return encoder.encode(text, [], []).length;
 }
-
-/** Whitespace- and case-insensitive form used for every visibility comparison. */
-export const normalize = text => String(text).normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
  * Checks a question set in the shared format (benchmarks/corpora/<name>/questions.json) and
@@ -371,6 +371,8 @@ const RANGES = String.raw`L?\d+(?:[-–]L?\d+)?(?:,\s*:?L?\d+(?:[-–]L?\d+)?)*`
  * with it) or bare lines (`(:12-20)`, resolved to the latest mentioned file where every range
  * exists), as benchmarks/check-answers.mjs reads them. Ranges are deduplicated.
  * @param {(source: string) => number|null} lineCount lines of a text source, null otherwise
+ * @returns Resolved files and ranges plus the number of unresolvable references.
+ * @example answerCitations('`guide.md:1-3`, `8-9`', ['guide.md'])
  */
 export function answerCitations(text, sources, lineCount = () => null) {
   const known = sources instanceof Set ? sources : new Set(sources);
@@ -407,7 +409,7 @@ export function answerCitations(text, sources, lineCount = () => null) {
     return lines === null || list.replace(/:/g, '').split(/,\s*/).every(range => Math.max(...range.replace(/L/g, '').split(/[-–]/).map(Number)) <= lines);
   };
   const pattern = new RegExp(String.raw`([\w./-]+\.[A-Za-z0-9]{1,8})(?::|#L)(${RANGES})|[\x60(]:(${RANGES})|([\w./-]*[\w-]\/[\w.-]+\.[A-Za-z0-9]{1,8})`, 'g');
-  for (const match of text.matchAll(pattern)) {
+  for (const match of joinInlineRanges(text).matchAll(pattern)) {
     if (match[4]) { const source = resolve(match[4]); if (source) mentioned.push(source); continue; }
     if (match[1]) {
       let source = resolve(match[1]);

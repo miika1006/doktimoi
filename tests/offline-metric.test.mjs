@@ -183,6 +183,17 @@ test('question sets in the shared format are validated with the file and questio
   broken(copy => { copy.questions[0].ask = 'x'.repeat(513); }, /ask must be 1–512/);
 });
 
+test('inline range lists keep the named source even when a previous file is longer', () => {
+  const cited = answerCitations('guide/install.md:5-7 and `guide/limits.md:1-2`, `3-5`, `6–8`, `9-10`.', sources,
+    name => name === 'guide/limits.md' ? 8 : 11);
+  assert.deepEqual(cited.ranges.map(({ source, first, last }) => [source, first, last]), [
+    ['guide/install.md', 5, 7], ['guide/limits.md', 1, 2], ['guide/limits.md', 3, 5], ['guide/limits.md', 6, 8],
+  ]);
+  assert.equal(cited.unresolved, 1);
+  const prose = '`guide/install.md:5-7`, `2026`, `2-8` or `9-10`.\n`guide/limits.md:1-2`,\n`3-4`';
+  assert.equal(answerCitations(prose, sources).ranges.length, 2);
+});
+
 test('final-answer citations resolve full paths, file names and bare lines, and JSON answers cite files', () => {
   const known = [...sources, 'other/install.md'];
   const lineCount = source => ({ 'guide/install.md': 11, 'guide/limits.md': 8, 'notes/kokous.md': 6, 'other/install.md': 3 })[source] ?? null;

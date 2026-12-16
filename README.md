@@ -72,6 +72,12 @@ Doktimoi arm saved a third of the tokens at the same cost.
   with citations or directs the agent to ordinary v1 requests.
 - The CLI explains how to replace an invalid v1 result limit with a shared
   output budget.
+- With a shared explicit budget, v1 can select close prose matches first
+  and then fill the remaining space with context. When two questions find
+  the same text under different headings, v1 can cite both locations.
+- A single v1 search can use spare space for more matching paragraphs or
+  complete rows from narrow CSV and TSV files. Links to unambiguous Markdown
+  heading IDs such as `{#limits}` can supply supporting evidence.
 
 [Full changelog](CHANGELOG.md)
 

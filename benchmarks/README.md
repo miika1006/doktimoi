@@ -565,8 +565,12 @@ facts. The individual check still runs once per question. Compare `groupedPassed
 with `groupedTotal` and inspect the zero-based `offset` on any missed item.
 `budget` describes individual checks. `groupedBudget` distinguishes the default
 from an explicit cap, and `groupedCaps` lists each call's effective token limit
-in order. Even when both limits are 6,000, explicit budgets keep the original
-excerpt selection policy.
+in order. An explicit cap can yield different excerpts even at 6,000 tokens.
+When several strong prose matches compete for space, v1 can select close
+matches first in both cases. An explicit budget allows more surrounding
+context to fill each share. Check the full-cap case separately with
+`--contract v1 --group-size 4 --budget 6000 --rotations 20`, then repeat
+with group sizes 5, 6 and 7.
 Use the other corpora and paired agent trials before drawing conclusions about
 answer quality or total provider tokens.
 
@@ -575,10 +579,16 @@ On 0.15.7
 mode (lexical first, meaning only when no passage has every term) scored 20/20 at the
 same cost and hybrid 19/20: semantic fusion can demote precise lexical evidence. On the
 bilingual Finnish-archive lookups auto found 5/8 passages against 4/8 lexical and 2/8
-hybrid. [check-answers.mjs](check-answers.mjs) checks answer
-structure and that every cited range exists, which is not proof that a claim is supported;
-answers were also screened for the decision-relevant qualifications
-([qualifier-check.mjs](claude/qualifier-check.mjs), [rubric](codex/quality-review.md)).
+hybrid. [check-answers.mjs](check-answers.mjs) checks the structure of each
+Kubernetes memo and validates its cited ranges, including consecutive inline
+ranges such as `guide.md:10-15`, `18-22` for one source. It also reports how
+many of the 20 retrieval phrases occur in the cited ranges (`citedPhrases`)
+and which of six qualifier passages need a closer look
+(`qualifierReferencesForReview`). These diagnostics apply equally to both
+arms. A memo can rely on another valid source or cite a passage without
+stating its condition. Check the answer itself with the
+[qualifier screen](claude/qualifier-check.mjs) and the [review rubric](codex/quality-review.md).
+The diagnostics do not change the score or the token gate.
 
 ## Reproduce
 
