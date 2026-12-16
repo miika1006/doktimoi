@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { chunkMarkdown, safePath } from '../skills/doktimoi/scripts/sources.mjs';
+import { chunkMarkdown, inventory, safePath } from '../skills/doktimoi/scripts/sources.mjs';
 import { hash } from '../skills/doktimoi/scripts/extraction.mjs';
 import { openDatabase, openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
@@ -214,6 +214,47 @@ test('path traversal, symlinks and ignored files cannot enter retrieval', async 
   await assert.rejects(safePath(root, 'link/secret.md'), /Symlink/);
   assert.equal((await project.search(['SECRET_MARKER'])).payload.results.length, 0);
   assert.equal((await project.search(['PUBLIC_MARKER'])).payload.results.length, 1);
+});
+
+test('inventory rechecks enclosing gitfiles and honors explicit worktrees outside a repository', async t => {
+  const { root } = await fixture(t);
+  const tree = path.join(root, 'work');
+  const docs = path.join(tree, 'docs');
+  const metadata = path.join(root, 'metadata');
+  await fs.mkdir(docs, { recursive: true });
+  await fs.writeFile(path.join(docs, '.gitignore'), '*.md\n');
+  await fs.writeFile(path.join(docs, 'visible.md'), 'Tracked');
+  await fs.writeFile(path.join(docs, 'hidden.md'), 'Ignored');
+  await fs.writeFile(path.join(docs, 'note.other'), 'Unsupported');
+  const plain = { files: [], unsupported: ['note.other'] };
+  const tracked = { files: ['visible.md'], unsupported: ['note.other'] };
+  assert.deepEqual(await inventory(docs), plain);
+  execFileSync('git', ['init', '-q', '--separate-git-dir', metadata, tree], { windowsHide: true });
+  execFileSync('git', ['-C', tree, 'add', '-f', 'docs/visible.md'], { windowsHide: true });
+  assert.deepEqual(await inventory(docs), tracked);
+
+  const lstat = fs.lstat;
+  try {
+    fs.lstat = async (file, ...args) => {
+      if (file === path.join(tree, '.git')) throw Object.assign(new Error('Unavailable metadata'), { code: 'EACCES' });
+      return lstat(file, ...args);
+    };
+    assert.deepEqual(await inventory(docs), tracked);
+  } finally { fs.lstat = lstat; }
+
+  await fs.rename(path.join(tree, '.git'), path.join(root, 'gitfile'));
+  assert.deepEqual(await inventory(docs), plain);
+  const saved = { GIT_DIR: process.env.GIT_DIR, GIT_WORK_TREE: process.env.GIT_WORK_TREE };
+  try {
+    process.env.GIT_DIR = metadata;
+    process.env.GIT_WORK_TREE = tree;
+    assert.deepEqual(await inventory(docs), tracked);
+  } finally {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
 });
 
 test('Git subfolder inventory includes tracked files and excludes ignored directories', async t => {

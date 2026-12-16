@@ -65,19 +65,43 @@ async function xmlHead(file) {
   } finally { await handle.close(); }
 }
 
+/** Asks Git about tracked and untracked paths unless no enclosing repository can apply. */
+async function gitInventory(root) {
+  if (!await mayUseGit(root)) return null;
+  try {
+    const { stdout } = await promisify(execFile)('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
+      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    return new Set(stdout.split('\0'));
+  } catch (error) {
+    if (error.code !== 'ENOENT' && error.code !== 128) throw error;
+    return null;
+  }
+}
+
+/** A gitfile, worktree, bare repository, location override or uncertain filesystem check requires Git itself. */
+async function mayUseGit(root) {
+  const overrides = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'];
+  if (overrides.some(name => process.env[name] !== undefined)) return true;
+  try {
+    let dir = await fs.realpath(root);
+    if (dir !== path.resolve(root)) return true;
+    for (;;) {
+      if (await ifMissing(fs.lstat(path.join(dir, '.git'))) || await ifMissing(fs.lstat(path.join(dir, 'HEAD')))) return true;
+      const parent = path.dirname(dir);
+      if (parent === dir) return false;
+      dir = parent;
+    }
+  } catch {
+    return true;
+  }
+}
+
 /** Lists eligible sources and unsupported files without blocking concurrent writers during Git discovery.
  * @example const { files, unsupported } = await inventory(root);
  */
 export async function inventory(root) {
   const userIgnore = await readUserIgnore(root);
-  let gitFiles = null;
-  try {
-    const { stdout } = await promisify(execFile)('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
-    gitFiles = new Set(stdout.split('\0'));
-  } catch (error) {
-    if (error.code !== 'ENOENT' && error.code !== 128) throw error;
-  }
+  const gitFiles = await gitInventory(root);
   const files = [];
   const unsupported = [];
   const gitDirs = new Set();
