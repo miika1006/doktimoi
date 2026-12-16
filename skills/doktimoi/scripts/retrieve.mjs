@@ -56,10 +56,11 @@ export async function retrieveQuestions(request, options, project) {
   let headingOf;
   const prepared = new Map();
   const overhead = 60;
-  const share = Math.floor(retrievalBudget(request, options.budget) / request.questions.length);
+  const budget = retrievalBudget(request, options.budget);
+  const share = Math.floor(budget / request.questions.length);
   const tightLimit = 800;
-  // Four default shares exceed the per-call ceiling. Explicit budgets retain their original selection policy.
-  const adaptive = options.budget === undefined && request.questions.length >= 4 && share > tightLimit;
+  const reduced = options.budget === undefined ? request.questions.length >= 4 : budget < retrievalBudget(request);
+  const adaptive = reduced && share > tightLimit;
   const allowance = adaptive ? tightLimit : share;
   const focus = await prepareTightBatch();
   for (const question of request.questions) {
@@ -108,13 +109,12 @@ export async function retrieveQuestions(request, options, project) {
         }
       }
     }
-    return !adaptive || [...passages.values()].reduce((sum, count) => sum + count, 0) > retrievalBudget(request);
+    return !adaptive || [...passages.values()].reduce((sum, count) => sum + count, 0) > budget;
   }
 
-  // Questions share the output budget in order; an answer that needs less lends the rest to later ones.
+  /** Lends any unused part of earlier answers' shares to the remaining questions. */
   function shareFor() {
-    const total = retrievalBudget(request, options.budget);
-    const left = total - spent.reduce((sum, value) => sum + value, 0);
+    const left = budget - spent.reduce((sum, value) => sum + value, 0);
     const remaining = request.questions.length - spent.length;
     return Math.max(256, Math.floor(left / Math.max(1, remaining))) - overhead;
   }
@@ -155,10 +155,13 @@ export async function retrieveQuestions(request, options, project) {
       applyPlan(focused, candidate => candidate.size <= 3 &&
         estimate(piecesOf(candidate), terms, 2 * bytes) <= Math.max(share, 2 * allowance - overhead), selection);
       compact = selection.size > 0;
-      const context = steps.filter(step => selection.has(step.chunk));
-      // Leave space for question lines, parallel references and larger answers before adding context.
-      applyPlan(context, candidate =>
-        estimate(piecesOf(candidate), terms, bytes * 0.7) <= Math.min(share, allowance - overhead), selection);
+      if (adaptive && options.budget !== undefined) {
+        applyPlan(steps, candidate => estimate(piecesOf(candidate), terms, bytes) <= share, selection);
+      } else {
+        const context = steps.filter(step => selection.has(step.chunk));
+        applyPlan(context, candidate =>
+          estimate(piecesOf(candidate), terms, bytes * 0.7) <= Math.min(share, allowance - overhead), selection);
+      }
     }
     if (!selection?.size) selection = applyPlan(steps, candidate => estimate(piecesOf(candidate), terms) <= share);
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the

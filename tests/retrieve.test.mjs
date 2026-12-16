@@ -235,6 +235,35 @@ test('default groups keep precise prose matches and fall back for table rows or 
   assert.match(table, /Winter \| 19/);
 });
 
+test('reduced shares keep the precise rule and its exception among longer near matches', async t => {
+  const { root, project, write } = await setup(t);
+  const facts = [
+    ['overnight storage charge', 'Overnight storage charge is EUR 25.', 'Except on public holidays.'],
+    ['vehicle battery warranty', 'Vehicle battery warranty lasts eight years.', 'However, rental vehicles require an extra contract.']
+  ];
+  const questions = [];
+  for (const [i, [query, rule, exception]] of facts.entries()) {
+    const folder = 'district' + i;
+    await fs.mkdir(path.join(root, folder));
+    questions.push({ ask: query, queries: [query], paths: [folder] });
+    await write(folder + '/terms.md', ['# Terms', rule, exception].join('\n\n'));
+    for (let j = 0; j < 7; j++) {
+      const samples = Array.from({ length: 5 }, (_, k) =>
+        query.split(' ').join(' for the ' + j + ' sample of the relevant ') + ' for log ' + k + '. ' + 'Contact your local district for details. '.repeat(5));
+      await write(folder + '/sample' + j + '.md', ['# Example ' + j, ...samples].join('\n\n'));
+    }
+  }
+  for (const budget of [1600, 1800, 2000, 2200]) {
+    const result = await project.retrieve({ v: 1, questions }, { budget });
+    for (const [index, question] of result.questions.entries()) {
+      const items = result.evidence.filter(item => question.evidence.includes(item.id));
+      assert.ok(items.every(item => item.ref.startsWith('district' + index + '/')));
+      for (const phrase of facts[index].slice(1)) assert.ok(items.some(item => item.text.includes(phrase)), phrase);
+    }
+    assert.ok(tokens(renderRetrieval(result)) <= budget);
+  }
+});
+
 test('shared passages count once whether repeated questions have the same object identity or not', async t => {
   const { project, write } = await setup(t);
   const rules = Array.from({ length: 10 }, (_, i) =>
