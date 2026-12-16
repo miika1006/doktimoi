@@ -48,6 +48,20 @@ test('Codex PowerShell traces allow one skill read and reject corpus or chained 
   const audit = (command, workspace) => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command, exit_code: 0 } }), 'doktimoi', null, workspace);
   assert.equal(audit(command).referenceReads, 1);
   assert.equal(audit(command.replaceAll('\\', '\\\\')).referenceReads, 1);
+  const reference = fileURLToPath(new URL('../skills/doktimoi/references/retrieve.md', import.meta.url));
+  const limited = command.replace(skill, reference).slice(0, -1) + ' -TotalCount 180"';
+  for (const read of [limited, limited.replaceAll('\\', '\\\\'), limited.replace(reference, skill)]) {
+    const result = audit(read);
+    assert.equal(result.referenceReads, 1);
+    assert.equal(result.doktimoiCommands, 0);
+    assert.equal(result.passed, false);
+  }
+  for (const invalid of [limited.replace(reference, 'docs/manual.md'), limited.replace('-LiteralPath', '-Path'),
+    limited.replace('180"', '-1"'), limited.replace('180"', '0"'), limited.replace('180"', '$n"'),
+    limited.replace('180"', '1.5"'), limited.replace('180"', '1 -Raw"'),
+    limited.replace('180"', '1; Get-Content docs/manual.md"'), limited.replace('180"', '1 | Get-Content"')]) {
+    assert.equal(audit(invalid).violations.length, 1, invalid);
+  }
   const batch = command.replace(/Get-Content .+/, String.raw`& 'C:\\tools\\node.exe' 'C:\\skills\\doktimoi\\scripts\\doktimoi.mjs' batch 'C:\\docs' --requests '{}'"`);
   assert.equal(audit(batch).doktimoiCommands, 1);
   const help = audit(batch.replace(/batch .+/, 'batch --help"'));

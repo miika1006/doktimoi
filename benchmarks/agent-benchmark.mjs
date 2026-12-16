@@ -317,8 +317,9 @@ function windowsInfo(command, docs, sourcePath) {
     if (listing && (!docs || sourcePath(listing[2]) === docs)) return 'filenameCommands';
     return isUsage(cli[3]) && 'referenceReads';
   }
-  const read = /^Get-Content (?:-Raw )?(?:-LiteralPath |-Path )?(['"])([^'"]+)\1(?: -Raw)?$/i.exec(body);
-  if (!read) return false;
+  const read = /^Get-Content (?:-Raw )?(?:-LiteralPath |-Path )?(['"])([^'"]+)\1(?: -Raw)?$/i.exec(body)
+    ?? /^Get-Content -LiteralPath (['"])([^'"]+)\1 -TotalCount ([1-9]\d*)$/i.exec(body);
+  if (!read || (read[3] && !Number.isSafeInteger(Number(read[3])))) return false;
   const relative = path.relative(path.join(repo, 'skills/doktimoi'), read[2]).replaceAll('\\', '/');
   return (relative === 'SKILL.md' || /^references\/[\w-]+\.md$/.test(relative)) && 'referenceReads';
 }
