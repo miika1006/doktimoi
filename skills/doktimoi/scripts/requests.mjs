@@ -141,8 +141,24 @@ export function proseRequest(options, { relativeFilters = false } = {}) {
       if (options[key] !== undefined) list(options[key], key, 20, prefix);
     }
   }
+  requireValue(options.ask.length <= 20, `A batch takes at most 20 --ask values (got ${options.ask.length}); send the first 20 and the rest as a second batch in the same round`);
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
   return validateV1({ v: 1, questions }, options);
+}
+
+/** The most --ask values the hook approves in one command; more cannot be a single round's work. */
+export const MAX_ASKS = 40;
+
+/**
+ * Validates an --ask list of any approvable length as consecutive 20-question v1 requests, so a
+ * request that fails only on its count is told apart from one that fails on its content.
+ * @example proseRequests({ ask: Array(25).fill('two terms') }).length // 2
+ */
+export function proseRequests(options, settings = {}) {
+  requireValue(Array.isArray(options.ask) && options.ask.length <= MAX_ASKS, `At most ${MAX_ASKS} --ask values`);
+  const chunks = [];
+  for (let i = 0; i < options.ask.length; i += 20) chunks.push(proseRequest({ ...options, ask: options.ask.slice(i, i + 20) }, settings));
+  return chunks;
 }
 
 export function parseBatch(input, options = {}) {

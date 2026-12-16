@@ -28,9 +28,8 @@ For each `--ask` pair a name with its condition in 2–3 distinctive source word
 
 - Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
   `no_evidence`. A `partial output_cap` hint is optional when the excerpts
-  suffice. Cite the supporting ranges unchanged unless narrower lines are
-  verified. State the default before advising a change. Name required flags,
-  permissions and thresholds. Cite both the timing clause and the procedure.
+  suffice. Before calling a fact missing, run the read its `partial` line names.
+  Cite the supporting ranges unchanged unless narrower lines are verified.
 - `[Same text ...]` identifies another location. Cite the line under the applicable heading.
   `[Lines ...]` and `[Same text: 4 = 9 under Returns]` use the file above.
 - Use `--path` or `--exclude` with returned index-relative paths for scope.

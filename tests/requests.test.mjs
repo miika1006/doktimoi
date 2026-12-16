@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, proseRequest, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest, proseRequests, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
 import { createTokenCounter, execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { compactTables, packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 
@@ -83,6 +83,11 @@ test('repeated --ask maps one fact to each v1 question and enforces the same lim
     assert.throws(() => proseRequest({ ask: invalid }), /ask|questions/);
   }
   assert.throws(() => proseRequest({ ask: Array(10).fill('ä'.repeat(500)) }), /16 KiB/);
+  // The count error tells the agent how to split, so an approved oversized command costs one retry.
+  assert.throws(() => proseRequest({ ask: Array(25).fill('fact') }), /at most 20 --ask values \(got 25\); send the first 20 and the rest as a second batch/);
+  assert.deepEqual(proseRequests({ ask: Array(25).fill('fact') }).map(r => r.questions.length), [20, 5]);
+  assert.throws(() => proseRequests({ ask: Array(41).fill('fact') }), /At most 40/);
+  assert.throws(() => proseRequests({ ask: [...Array(24).fill('fact'), ' '] }), /ask/);
   for (const extra of [{ requests: '[]' }, { small: true }, { query: ['x'] }, { next: true },
     { mode: 'exact' }, { brief: true }, { limit: '1' }, { budget: '255' }]) {
     assert.throws(() => proseRequest({ ask, ...extra }), /--/);

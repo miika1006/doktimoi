@@ -249,7 +249,11 @@ test('only validated --ask batches in an existing index qualify for approval', a
     assert.ok(approve(`${base} --ask "other terms" --budget 1600 --path sub --exclude old --mode auto --verify`));
     assert.ok(approve('batch sub --ask "one fact"'));
     assert.ok(approve(base + ' --ask abc'.repeat(19)));
-    for (const suffix of [' --ask " "', ' --ask', ' --ask abc'.repeat(20), ' --ask ' + 'x'.repeat(513),
+    // Over 20 questions the CLI names the limit; every part must still be a valid request.
+    assert.ok(approve(base + ' --ask abc'.repeat(20)), '21 questions');
+    assert.ok(approve(base + ' --ask abc'.repeat(39)), '40 questions');
+    for (const suffix of [' --ask " "', ' --ask', ' --ask abc'.repeat(40), ' --ask abc'.repeat(25) + ' --ask "$(pwd)"',
+      ' --ask abc'.repeat(25) + ' --ask ' + 'x'.repeat(513), ' --ask abc'.repeat(25) + ' --path ..', ' --ask ' + 'x'.repeat(513),
       (' --ask ' + 'y'.repeat(500)).repeat(17), ' --requests \'{"v":1,"questions":[{"ask":"q"}]}\'',
       ' --small', ' --query x', ' --next', ' --mode exact', ' --budget 100', ' --limit 3', ' --brief', ' --unknown',
       ' --path ..', ' --path ../docs', ' --exclude /outside', ' --path C:/folder', ' --path "docs\\folder"',
