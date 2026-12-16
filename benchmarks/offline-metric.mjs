@@ -282,7 +282,7 @@ export function shellWords(command, shell = 'bash') {
   return words;
 }
 
-const VALUE_OPTIONS = new Set(['--query', '--mode', '--requests', '--path', '--exclude', '--budget', '--limit', '--from', '--lines']);
+const VALUE_OPTIONS = new Set(['--query', '--mode', '--requests', '--ask', '--path', '--exclude', '--budget', '--limit', '--from', '--lines']);
 
 /**
  * Recognizes a doktimoi CLI call (`node …/doktimoi.mjs COMMAND ROOT …` or the plugin's `doktimoi`

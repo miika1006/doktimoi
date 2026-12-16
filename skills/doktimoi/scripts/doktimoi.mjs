@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
-import { parseBatch } from './requests.mjs';
+import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { queryTokens } from './terms.mjs';
@@ -1866,6 +1866,7 @@ async function main() {
   // Help must not open the index, take the lock or start a server.
   if (values.help || command === 'help') return console.log(USAGE);
   checkRuntime();
+  if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
@@ -1927,6 +1928,7 @@ async function findIndex(folder) {
 
 /** Validates the original payload and explains stripped inline JSON quotes before opening an index. */
 async function readBatchInput(values) {
+  if (values.ask) return JSON.stringify(proseRequest(values));
   const input = values.requests ?? await readStdin();
   try {
     parseBatch(input, values);
@@ -1945,7 +1947,7 @@ function parseCommandLine() {
     parsed = parseArgs({ allowPositionals: true, tokens: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' },
       next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' }, small: { type: 'boolean' },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
       strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
@@ -2511,6 +2513,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
+  batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 20 in one call
   batch ROOT                 Run v1 searches, reads or record questions from --requests JSON or stdin
   batch ROOT --small         Read all eligible indexed text at the root within ${SMALL_INDEX_TOKENS} tokens and ${MAX_OUTPUT_BYTES} bytes
   files ROOT                 List indexed sources and each folder's record field labels;
@@ -2525,6 +2528,7 @@ Commands:
   help                       Show this text (also --help or -h with any command)
 
 Options:
+  --ask TERMS      batch: repeat for independent searches, e.g. --ask "delivery fee" --ask "return window"
   --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
                    comparisons, joins and dated rules (files prints the template under field
                    labels); legacy [{"queries":["terms"]},...] arrays still work

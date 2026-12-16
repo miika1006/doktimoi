@@ -127,6 +127,18 @@ export function validateV1(request, options = {}) {
   return request;
 }
 
+/**
+ * Converts repeated --ask terms to independent v1 questions without shell-embedded JSON.
+ * Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
+ * @example proseRequest({ ask: ['shipping charge', 'return window'] })
+ */
+export function proseRequest(options) {
+  requireValue(options.requests === undefined && !options.small, 'Use --ask without --requests or --small');
+  requireValue(Array.isArray(options.ask), 'Expected a list of --ask values');
+  const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
+  return validateV1({ v: 1, questions }, options);
+}
+
 export function parseBatch(input, options = {}) {
   if (typeof input !== 'string') throw new Error('Expected a JSON batch payload');
   if (input.trimStart().startsWith('{') && Buffer.byteLength(input) > 16384) throw new Error('v1 request exceeds 16 KiB');

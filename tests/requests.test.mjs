@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
 import { createTokenCounter, execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { compactTables, packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
 
@@ -72,6 +72,34 @@ test('repeated excerpts, large inputs and cache turnover preserve exact counts',
   assert.equal(count(excerpt), expected);
   const large = passage.repeat(3);
   assert.equal(count(large), tokens(large));
+});
+
+test('repeated --ask maps one fact to each v1 question and enforces the same limits', () => {
+  const ask = ['shipping time', 'yön lämpötila', '運賃 上限'];
+  assert.deepEqual(proseRequest({ ask, budget: '800', mode: 'auto', path: ['terms'] }),
+    batch(...ask.map(term => ({ ask: term, queries: [term] }))));
+  assert.equal(proseRequest({ ask: Array(20).fill('fact') }).questions.length, 20);
+  for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(21).fill('fact')]) {
+    assert.throws(() => proseRequest({ ask: invalid }), /ask|questions/);
+  }
+  assert.throws(() => proseRequest({ ask: Array(10).fill('ä'.repeat(500)) }), /16 KiB/);
+  for (const extra of [{ requests: '[]' }, { small: true }, { query: ['x'] }, { next: true },
+    { mode: 'exact' }, { brief: true }, { limit: '1' }, { budget: '255' }]) {
+    assert.throws(() => proseRequest({ ask, ...extra }), /--/);
+  }
+});
+
+test('invalid --ask commands fail before starting a server or creating an index', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'request-ask-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  for (const [command, ...extra] of [['build'], ['read', 'a.md'], ['batch', 'extra'], ['batch', '--small'],
+    ['batch', '--requests', '{}'], ['batch', '--query', 'x'], ['batch', '--next'], ['batch', '--ask', ' ']]) {
+    const result = spawnSync(process.execPath, [cli, command, root, '--ask', 'terms', ...extra], { encoding: 'utf8' });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /--ask|--small|incompatible with v1|Invalid ask/);
+    assert.deepEqual(await fs.readdir(root), []);
+  }
 });
 
 test('invalid inline and stdin v1 fail before starting a server or creating an index', async t => {

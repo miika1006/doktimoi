@@ -95,6 +95,8 @@ test('doktimoi calls are recognized through the script or the plugin launcher, w
   const launcher = doktimoiCall(['doktimoi', 'read', '--budget', '900', '/w/docs', 'guide/a.md:1-5']);
   assert.equal(launcher.command, 'read');
   assert.equal(launcher.args[launcher.rootIndex], '/w/docs');
+  const prose = doktimoiCall(['doktimoi', 'batch', '--ask', 'delivery fee', '--ask', 'return window', '/w/docs']);
+  assert.equal(prose.args[prose.rootIndex], '/w/docs');
   assert.equal(doktimoiCall(['node.exe', 'D:\\x\\doktimoi.mjs', 'files', 'D:\\w\\docs']).command, 'files');
   for (const words of [['node', 'other.mjs', 'search', 'x'], ['python', 'doktimoi.mjs'], [], null]) assert.equal(doktimoiCall(words), null);
 });

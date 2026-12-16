@@ -512,6 +512,26 @@ test('v1 inline, stdin and server transports render the same scoped citations', 
   assert.deepEqual(run(['batch', root], {}, body), direct);
 });
 
+test('--ask and v1 JSON produce identical scoped evidence locally and over the server', async t => {
+  const root = await folder(t, false);
+  const sub = path.join(root, 'warehouse rules');
+  await fs.mkdir(sub);
+  await fs.writeFile(path.join(sub, 'winter.md'), 'Yön lämpötila on viisi astetta.');
+  await fs.writeFile(path.join(sub, 'old.md'), 'Yön lämpötila oli seitsemän astetta.');
+  const terms = ['yön lämpötila', 'SERVER_TOKEN'];
+  const args = ['batch', sub, '--exclude', 'warehouse rules/old.md', '--budget', '1200'];
+  const body = JSON.stringify({ v: 1, questions: terms.map(ask => ({ ask, queries: [ask] })) });
+  const prose = [...args, ...terms.flatMap(term => ['--ask', term])];
+  const direct = { DOKTIMOI_NO_SERVER: '1' };
+  const expected = run([...args, '--requests', body], direct);
+  assert.equal(expected.status, 0, expected.stderr);
+  assert.match(expected.stdout, /viisi astetta/);
+  assert.doesNotMatch(expected.stdout, /seitsemän|needs approval/);
+  assert.deepEqual(run(prose, direct), expected);
+  assert.deepEqual(run(prose), expected);
+  assert.deepEqual(run([...args, '--requests', body]), expected);
+});
+
 test('files names files separately when one listed folder holds different field labels', async t => {
   const root = await folder(t, false);
   await fs.mkdir(path.join(root, 'mixed'));

@@ -219,6 +219,16 @@ test('an absolute Node path is approved only for the hook\'s own interpreter', a
   assert.equal(decide(bash(`"${path.join(indexed, 'node')}" "${script}" search "${indexed}" --query x`, indexed), pluginRoot), null);
 });
 
+test('the --ask shorthand still requires manual approval in indexed folders', async t => {
+  const { indexed } = await folders(t);
+  for (const [tool_name, launcher] of [['Bash', 'doktimoi'], ['Bash', `node "${script}"`], ['PowerShell', `node "${script}"`]]) {
+    for (const extra of ['', ' --ask "other terms" --budget 1600']) {
+      const command = `${launcher} batch "${indexed}" --ask "yön lämpötila"${extra}`;
+      assert.equal(allowed(decide({ tool_name, tool_input: { command }, cwd: indexed }, pluginRoot)), false);
+    }
+  }
+});
+
 test('inline retrieval batches are approved but unknown operations or shell expansion are not', async t => {
   const { indexed } = await folders(t);
   const command = json => `node "${script}" batch "${indexed}" --requests '${json}'`;

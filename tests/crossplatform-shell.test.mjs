@@ -89,14 +89,20 @@ function checkShellArguments(t, cwd, shell, args, expected) {
   assert.deepEqual(JSON.parse(result.stdout), expected);
 }
 
-test('the documented v1 quoting preserves spaces and JSON in the native shell', async t => {
+test('the documented v1 quoting preserves repeated --ask terms and JSON in the native shell', async t => {
   const root = await indexedFolder(t);
   const json = '{"v":1,"questions":[{"ask":"fact","queries":["two terms"]}]}';
-  const args = '"probe file.mjs" batch "docs folder" --requests';
+  const base = '"probe file.mjs" batch "docs folder"';
+  const args = base + ' --requests';
   const expected = ['batch', 'docs folder', '--requests', json];
+  const prose = `node ${base} --ask "first terms" --ask "other terms"`;
+  const terms = ['batch', 'docs folder', '--ask', 'first terms', '--ask', 'other terms'];
   await fs.writeFile(path.join(root, 'probe file.mjs'), 'process.stdout.write(JSON.stringify(process.argv.slice(2)));');
   const command = `node ${args} '${json}'`;
-  if (process.platform !== 'win32') return checkShellArguments(t, root, 'sh', ['-c', command], expected);
+  if (process.platform !== 'win32') {
+    checkShellArguments(t, root, 'sh', ['-c', prose], terms);
+    return checkShellArguments(t, root, 'sh', ['-c', command], expected);
+  }
   const legacy = `node --% ${args} "${json.replaceAll('"', '\\"')}"`;
   const actual = `"${cli}" batch "${root}" --requests`;
   assert.ok(approved('PowerShell', command.replace(args, actual), root));
@@ -107,8 +113,10 @@ test('the documented v1 quoting preserves spaces and JSON in the native shell', 
       const script = path.join(root, 'probe.ps1');
       const example = (!mode || mode === 'Legacy' ? legacy : command).replace(/^node/, '& "node.exe"');
       assert.equal(approved('PowerShell', example.replace(args, actual), root), false);
-      await fs.writeFile(script, '\uFEFF' + source + example + '\r\n');
-      checkShellArguments(subtest, root, shell, ['-NoProfile', '-NonInteractive', '-File', script], expected);
+      for (const [line, argv] of [[prose, terms], [example, expected]]) {
+        await fs.writeFile(script, '\uFEFF' + source + line + '\r\n');
+        checkShellArguments(subtest, root, shell, ['-NoProfile', '-NonInteractive', '-File', script], argv);
+      }
     });
   }
 });
