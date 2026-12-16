@@ -8,7 +8,7 @@ import { holdsAny, queryTerms } from './select.mjs';
 const FENCE = /^\s*(`{3,}|~{3,})/;
 const SHORTCODE = /\{\{([<%])\s*(\/?)([\w-]+)((?:[^>%]|>(?!\}\})|%(?!\}\}))*?)\s*[>%]\}\}/g;
 const SHORTCODE_ARGUMENT = /(?:([\w-]+)=)?(?:"([^"]*)"|'([^']*)'|([^\s"'=]+))/g;
-const HEADING_ID = /^(\s*#{1,6}\s.*?)\s*\{#[\w.:-]+\}\s*$/;
+const HEADING_ID = /^(\s*#{1,6}\s.*?)\s*\{#([\w.:-]+)\}\s*$/;
 const EMPTY_ANCHOR = /<a\s+(?:id|name)="[^"]*"\s*(?:\/>|><\/a>)/g;
 // Tables up to this many columns print their cells by position under one `columns:` line.
 const POSITIONAL_COLUMNS = 5;
@@ -34,6 +34,14 @@ export function cleanMarkup(text) {
     if (anchors !== clean) clean = anchors.trim() ? anchors.replace(/[ \t]+$/, '') : '';
     return clean;
   }).join('\n');
+}
+
+/**
+ * Reads the explicit Markdown heading ID, keeping its spelling for exact link resolution.
+ * @example headingId('## Delivery {#lead-time}') // 'lead-time'
+ */
+export function headingId(line) {
+  return HEADING_ID.exec(line)?.[2];
 }
 
 // Inline code spans and Markdown link targets, which keep their shortcodes as written.

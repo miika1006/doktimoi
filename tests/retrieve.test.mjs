@@ -374,6 +374,39 @@ test('rechecks strict source-line locators, reuses shared evidence and respects 
   assert.match((await project.retrieve({ v: 1, questions, known }, options)).questions[0].reason, /obsolete_ref/);
 });
 
+test('v1 resolves one explicit heading ID within scope and leaves ambiguous links unresolved', async t => {
+  const { project, write } = await setup(t);
+  const rule = 'Lunar dispatch requires [signoff](terms.md#day%2Dlimit).';
+  const heading = '## Lähetys {#day-limit}';
+  await write('guide.md', '# Delivery\n\n' + rule);
+  const question = { ask: 'Lunar dispatch' };
+
+  /** Looks up the same link with optional scope restrictions. */
+  function lookup(options = {}) {
+    return project.retrieve({ v: 1, questions: [{ ...question, ...options }] });
+  }
+  await write('terms.md', [heading, '', 'Two signatures.', '', '### Further details', '', 'A copy is retained.'].join('\n'));
+  const found = await lookup();
+  assert.equal(found.questions[0].status, 'evidence');
+  const linked = found.evidence.find(item => item.ref === 'terms.md:1-3');
+  assert.match(linked.text, /Two signatures/);
+  assert.deepEqual(linked.context, [{ ref: 'terms.md:1', text: heading }]);
+  assert.match((await lookup({ exclude: ['terms.md'] })).questions[0].reason, /missing_link/);
+
+  for (const body of [
+    heading + '\n\nFirst.\n\n' + heading + '\n\nSecond.',
+    '# Other\n\n```md\n' + heading + '\n```',
+    '# Other\n\nA paragraph {#day-limit}',
+    '## Unknown {#DAY-LIMIT}',
+    '## Unknown {#day-limit-longer}',
+  ]) {
+    await write('terms.md', body);
+    const result = await lookup();
+    assert.match(result.questions[0].reason, /missing_link/);
+    assert.ok(result.evidence.every(item => !item.ref.startsWith('terms.md:')));
+  }
+});
+
 test('linked exceptions, missing links, heading provenance and shared limits', async t => {
   const { project, write } = await setup(t);
   await write('export.md', '# Released export\n\nGuest export requires a [permit](access.md#permits).');

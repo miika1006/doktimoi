@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { headingId } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
 import { renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
@@ -342,7 +343,7 @@ export async function retrieveQuestions(request, options, project) {
         let decoded, fragment;
         try { decoded = decodeURIComponent(file); fragment = anchor && decodeURIComponent(anchor); } catch { continue; }
         const target = decoded ? path.posix.normalize(path.posix.join(path.posix.dirname(seed.source), decoded)) : seed.source;
-        const destination = wanted(target) && fileFor(target)?.chunks.find(c => !fragment || c.heading?.split(' > ').some(h => slug(cleanHeading(h)) === folded(fragment)));
+        const destination = wanted(target) && await linkedChunk(fileFor(target)?.chunks, fragment, evidence);
         if (!destination) {
           answer.status = 'partial'; answer.reason = 'missing_link ' + link[1]; answer.continuation = 'check the linked section from ' + seed.ref;
           continue;
@@ -380,6 +381,27 @@ export async function retrieveQuestions(request, options, project) {
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
+}
+
+/** Resolves a heading slug or one literal Markdown ID, ignoring inherited headings and fenced examples. */
+async function linkedChunk(chunks, fragment, evidence) {
+  if (!chunks || !fragment) return chunks?.[0];
+  const name = folded(fragment);
+  const ordinary = chunks.find(c => c.heading?.split(' > ').some(h => slug(cleanHeading(h)) === name));
+  if (ordinary) return ordinary;
+  const marker = '{#' + fragment + '}';
+  let found;
+  for (const chunk of chunks) {
+    if (!chunk.location.startsWith('lines:') || !chunk.heading?.includes(marker)) continue;
+    const lines = (await evidence(chunk.id)).text.split('\n');
+    const fenced = fencedLines(lines);
+    for (const [index, line] of lines.entries()) {
+      if (fenced.has(index) || !/^ {0,3}#/.test(line) || headingId(line) !== fragment) continue;
+      if (found) return;
+      found = chunk;
+    }
+  }
+  return found;
 }
 
 /** Points to an identical matching passage omitted under another heading in the same source. */
