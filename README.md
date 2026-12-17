@@ -52,11 +52,12 @@ of the total. Doktimoi cuts rounds in three ways:
   folders, so no round waits for permission. Windows PowerShell calls using `--%`
   can still prompt.
 
-## What's new in 0.20.2
+## What's new in 0.20.3
 
+- Questions with `&`, `;`, `|`, `<` or `>` inside quotes, such as `"S&P 500"`, are
+  approved like any other retrieval call instead of stopping for permission.
 - On Windows, `search`, `read` and `batch` work again in folders inside a Git
-  repository. The background server failed there since 0.19.1 with "Cannot read
-  properties of undefined (reading 'split')".
+  repository (0.20.2). The background server failed there since 0.19.1.
 
 [Full changelog](CHANGELOG.md)
 

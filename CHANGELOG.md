@@ -3,6 +3,13 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.20.3
+
+- Approve retrieval commands whose quoted text contains `;`, `&`, `|`, `<` or `>`,
+  such as `--ask "S&P 500 energy"`. These are literal inside quotes in Bash,
+  PowerShell and cmd; the hook refused them without a reason, and agents fell back
+  to other commands. Outside quotes they are still refused, as are `$` and backticks.
+
 ## 0.20.2
 
 - Fix `search`, `read` and `batch` on Windows in folders inside a Git
