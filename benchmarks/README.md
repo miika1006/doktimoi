@@ -18,8 +18,9 @@ every pair.
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-17-linux/README.md) | 5 | 942,518 | 169,531 | −82.0% | qualifiers 24/30 → 21/30, phrases 91/100 → 75/100 |
-| [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 3 | 777,626 | 240,036 | −69.1% | equal: 42 supported, 0 false absence, 15/15 absent stated |
-| [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 3 | 280,903 | 55,999 | −80.1% | exact 3/3 → 2/3 (fee cited the price list only) |
+| [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 5 | 763,685 | 227,822 | −70.2% | equal: 70 supported, 0 false absence, 25/25 absent stated |
+| [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
+| [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 
 The Kubernetes qualifier gap is the StatefulSet feature gate (3/5 → 1/5). Part of the
 phrase gap is the literal check: every plugin answer states the 300-second downscale

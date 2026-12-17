@@ -61,8 +61,10 @@ async function main() {
       const events = await read(`${stem}.events.jsonl`);
       const answer = await read(file);
       if (!answer.trim() || !events.trim()) throw new Error(`Empty answer or trace for ${stem}`);
-      const last = JSON.parse(events.trim().split('\n').at(-1));
-      if (last.type !== 'turn.completed' && !(last.type === 'result' && last.subtype === 'success')) {
+      // Newer Claude Code versions write summary events after the result, so find the last result.
+      const done = events.trim().split('\n').map(line => { try { return JSON.parse(line); } catch { return {}; } })
+        .filter(event => event.type === 'turn.completed' || event.type === 'result').at(-1);
+      if (!done || !(done.type === 'turn.completed' || done.subtype === 'success')) {
         throw new Error(`Incomplete trace for ${stem}`);
       }
       results.push({ run: path.join(dir, stem), ...checkRun(answer, events) });

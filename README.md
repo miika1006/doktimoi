@@ -13,7 +13,7 @@ repeatedly grepping and reading whole files.
 **Best fit**: questions that need evidence from several documents, from files you
 cannot identify by name, or from PDF, Office and image files. Savings come from fewer
 model rounds, so they are largest on wide questions over many files. On a folder of a few
-small files, one complete read replaces the search. [Measured results](#measured-results)
+small files, reading them directly costs less. [Measured results](#measured-results)
 
 Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
 (including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
@@ -77,8 +77,9 @@ file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its p
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](benchmarks/claude/kube-2026-12-17-linux/README.md), 409 files | 5 | 942,518 | 169,531 | −82.0% | 25.0 → 4.8 | qualifier screen 24/30 → 21/30 |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-17-linux/README.md), 26 questions | 3 | 777,626 | 240,036 | −69.1% | 19.3 → 6.0 | equal: 42 supported, no false absence |
-| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 3 | 280,903 | 55,999 | −80.1% | 10.7 → 3.0 | exact 3/3 → 2/3 |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-17-linux/README.md), 26 questions | 5 | 763,685 | 227,822 | −70.2% | 18.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
+| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
+| [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 
 Accuracy is not equal on two tasks. In the Kubernetes review the gap is one
 prerequisite: a StatefulSet feature gate, named in 3 of 5 file-tool answers and 1 of 5
@@ -87,6 +88,10 @@ small share of the output, and a condition next to the shown lines can fall outs
 the output names the read that holds it, but agents rarely run it. In one receipt answer
 all values were right, but the fee cited only the price list, not the receipt. Check
 critical prerequisites in the cited source.
+
+On the four-file folder Doktimoi used fewer tokens but cost 50% more ($0.09 against
+$0.06 per run): loading the skill writes about twice as much to the prompt cache as the
+file tools' whole task. On a few small files, reading them directly is cheaper.
 
 **Codex, four small files (0.20.0, Windows).** With the small-folder guidance Codex
 used 32–45% fewer tokens across three models, and both arms found every value and
@@ -100,8 +105,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Not yet measured on 0.20.x** (in progress): Codex on the larger tasks, Windows and
-macOS, held-out document sets, the prompt-injection screen and semantic search. Their results
+**Not yet measured on 0.20.x** (in progress): a repeat of the Kubernetes review, the
+PDF/Office and tabular held-out sets; Codex on the larger tasks, Windows and macOS,
+the other held-out sets and semantic search. Their results
 from 0.14–0.19 remain in the [benchmarks](benchmarks/README.md); they predate the v1
 default and are not comparable.
 
