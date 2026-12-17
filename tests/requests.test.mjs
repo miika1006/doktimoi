@@ -359,3 +359,40 @@ test('experiment next-read merges the suggested reads into one Next line only wh
   const tight = renderRetrieval(packRetrieval(batch(...questions), raw, { ...options, budget: tokens(off) }));
   assert.doesNotMatch(tight, /^Next:/m);
 });
+
+test('experiment w2b lends leftover space first to a question whose next passage is in a file it does not show', t => {
+  const words = (label, n) => `${label} ${'word '.repeat(n)}`;
+  // Q1 has more of the same file; Q2's next passage is in another file, which an agent would have to read.
+  const raw = [
+    { status: 'evidence', evidence: [item('a.md:1-1', words('a1', 20)), item('a.md:2-2', words('a2', 90)), item('a.md:3-3', words('a3', 90))] },
+    { status: 'evidence', evidence: [item('b.md:1-1', words('b1', 20)), item('c.md:1-1', words('c1', 90))] },
+  ];
+  const request = batch({ ask: 'first' }, { ask: 'second' });
+  const shown = budget => renderRetrieval(packRetrieval(request, raw, { ...options, budget }));
+  const previous = process.env.DOKTIMOI_EXPERIMENT;
+  t.after(() => { if (previous === undefined) delete process.env.DOKTIMOI_EXPERIMENT; else process.env.DOKTIMOI_EXPERIMENT = previous; });
+  let checked = 0;
+  for (let budget = 200; budget <= 600; budget += 10) {
+    delete process.env.DOKTIMOI_EXPERIMENT;
+    const off = shown(budget);
+    process.env.DOKTIMOI_EXPERIMENT = 'w2b';
+    const on = shown(budget);
+    assert.ok(tokens(on) <= budget);
+    // Where the leftover fits one more passage, the default lends it to Q1 and w2b to Q2.
+    if (/a2 /.test(off) && !/c1 /.test(off) && !/a2 /.test(on)) {
+      assert.match(on, /c1 /);
+      checked++;
+    }
+  }
+  assert.ok(checked > 0, 'some budget shows the different lending order');
+});
+
+test('one byte limit serves the CLI, packing and estimates', async () => {
+  const { MAX_OUTPUT_BYTES } = await import('../skills/doktimoi/scripts/pack-retrieval.mjs');
+  assert.equal(MAX_OUTPUT_BYTES, 20000);
+  const fs = await import('node:fs/promises');
+  for (const name of ['doktimoi.mjs', 'pack-retrieval.mjs', 'retrieve.mjs']) {
+    const text = await fs.readFile(new URL(`../skills/doktimoi/scripts/${name}`, import.meta.url), 'utf8');
+    assert.equal(text.match(/\b20000\b/g)?.length ?? 0, name === 'pack-retrieval.mjs' ? 1 : 0, name);
+  }
+});

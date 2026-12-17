@@ -15,7 +15,7 @@ import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { queryTokens } from './terms.mjs';
-import { compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
+import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
@@ -197,7 +197,6 @@ async function retryOnSourceChange(run) {
 }
 
 // Claude Code moves tool output above ~25 KB into a file the agent must read separately.
-const MAX_OUTPUT_BYTES = 20000;
 const MAX_BUDGET = 6000;
 // Tag characters and bidi overrides are invisible to a person reading along but not to the model.
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000e-\u001f\u007f-\u009f‪-‮⁦-⁩\u{e0000}-\u{e007f}]/gu;

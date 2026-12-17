@@ -1,3 +1,4 @@
+import { experiments } from './experiments.mjs';
 // Query-focused selection shared by search, legacy batch and v1 batch. A ranked chunk is split
 // into units that can be shown on their own (paragraph, list item, table row, record line, code
 // block); the plan spends the budget first on the best unit of several chunks, then on more of the
@@ -237,6 +238,10 @@ const CONDITION = /\b(?:feature gate|must (?:be )?enabled?|must enable|requires?
 // Conditions are looked for in the first CONDITION_CHUNKS core chunks, at most CONDITION_LINES
 // lines and CONDITION_TOKENS tokens each.
 const CONDITION_CHUNKS = 4, CONDITION_LINES = 4, CONDITION_TOKENS = 80;
+// Experiment w2a (DOKTIMOI_EXPERIMENT=w2a): the plan's wider condition words, in twice as many
+// chunks. The words above were chosen by replays; this list waits for paired agent runs.
+const CONDITION_W2A = new RegExp(`${CONDITION.source}|\\b(?:unless|except|only (?:if|when)|requires?|default|since)\\b|(?<!\\p{L})(?:ellei|edellyttää|on oltava|oletus|lukien|enintään|vähintään|paitsi)(?!\\p{L})`, 'iu');
+const w2a = () => experiments().has('w2a');
 
 /**
  * The lines of the nearest unit in the same section as `best` (no heading between them) that
@@ -253,12 +258,13 @@ function condition(entry, best) {
       const [low, high] = j < at ? [j, at] : [at, j + 1];
       if (entry.units.slice(low + 1, high).some(other => other.kind === 'heading')) continue;
       if (silent(unit) || unit.kind === 'code' || unit.kind === 'code-line') continue;
-      const hits = range(unit.start, unit.end).filter(k => CONDITION.test(entry.lines[k] ?? ''));
+      const words = w2a() ? CONDITION_W2A : CONDITION;
+      const hits = range(unit.start, unit.end).filter(k => words.test(entry.lines[k] ?? ''));
       if (!hits.length || hits.every(k => shown.has(k))) continue;
       let lines = range(Math.max(unit.start, hits[0] - 1), Math.min(unit.end, hits.at(-1) + 1)).slice(0, CONDITION_LINES);
       const cost = list => entry.count?.(list.map(k => entry.lines[k]).join('\n')) ?? 0;
       while (lines.length > 1 && cost(lines) > CONDITION_TOKENS) lines = lines.includes(hits[0]) && lines.at(-1) !== hits[0] ? lines.slice(0, -1) : lines.slice(1);
-      if (cost(lines) > CONDITION_TOKENS || !lines.some(k => CONDITION.test(entry.lines[k] ?? ''))) continue;
+      if (cost(lines) > CONDITION_TOKENS || !lines.some(k => words.test(entry.lines[k] ?? ''))) continue;
       return [...unit.ctx.filter(k => k < unit.start), ...lines];
     }
   }
@@ -361,7 +367,7 @@ export function plan(analysed, budget = 1600) {
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
-    const stated = cores.size <= CONDITION_CHUNKS && condition(entry, best);
+    const stated = cores.size <= CONDITION_CHUNKS * (w2a() ? 2 : 1) && condition(entry, best);
     if (stated) steps.push({ chunk: index, lines: stated });
   });
   // The top chunk usually holds the answer: a small one is shown whole right after its best unit,

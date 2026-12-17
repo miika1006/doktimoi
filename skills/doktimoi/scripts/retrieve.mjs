@@ -2,7 +2,7 @@ import path from 'node:path';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
-import { renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
+import { MAX_OUTPUT_BYTES, renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
@@ -122,7 +122,7 @@ export async function retrieveQuestions(request, options, project) {
   }
 
   /** Tokens of one question's evidence rendered alone, as the packer prints it. */
-  function estimate(evidence, terms, byteLimit = 20000, status) {
+  function estimate(evidence, terms, byteLimit = MAX_OUTPUT_BYTES, status) {
     const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
     const question = { ordinal: 'Q1', status: 'evidence', ...status, evidence: items.map(item => item.id), ...(terms && { terms }) };
     const text = renderRetrieval({ questions: [question], evidence: items });
@@ -153,7 +153,7 @@ export async function retrieveQuestions(request, options, project) {
     });
     const steps = plan(analysed, share);
     // Offer spare candidates to the packer's second pass. Its first pass reserves each question's share.
-    const bytes = Math.floor(20000 / request.questions.length);
+    const bytes = Math.floor(MAX_OUTPUT_BYTES / request.questions.length);
     let selection;
     if (compact) {
       selection = applyPlan(focused, candidate => candidate.size === 1 &&

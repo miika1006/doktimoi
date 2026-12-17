@@ -113,3 +113,23 @@ test('a condition stated elsewhere in the section of the best match follows it a
   const fi = steps(build(finnish));
   assert.ok(fi.steps.some(step => !step.optional && step.lines.includes(fi.entry.lines.indexOf(finnish)) && step.lines.length <= 5));
 });
+
+test('experiment w2a adds the wider condition words, Finnish included, only when switched on', t => {
+  const filler = Array.from({ length: 40 }, (_, i) => `Routine paragraph ${i} about scheduling and restarts.`);
+  const build = condition => ['# Sidecars', '', 'The QUOKKA sidecar restarts with its pod.', '', ...filler.slice(0, 3).flatMap(line => [line, '']),
+    condition, '', ...filler.slice(3).flatMap(line => [line, ''])].join('\n');
+  const stepped = condition => {
+    const analysed = analyse([{ text: build(condition) }], ['quokka sidecar'], tokens);
+    const at = analysed[0].lines.indexOf(condition);
+    return plan(analysed, 1600).some(step => !step.optional && step.lines.includes(at) && step.lines.length <= 5);
+  };
+  const previous = process.env.DOKTIMOI_EXPERIMENT;
+  t.after(() => { if (previous === undefined) delete process.env.DOKTIMOI_EXPERIMENT; else process.env.DOKTIMOI_EXPERIMENT = previous; });
+  const lines = ['It runs only if the node allows it.', 'Hakemus edellyttää huoltajan suostumusta.', 'Loma on enintään 30 päivää.'];
+  delete process.env.DOKTIMOI_EXPERIMENT;
+  for (const line of lines) assert.equal(stepped(line), false, line);
+  process.env.DOKTIMOI_EXPERIMENT = 'w2a';
+  for (const line of lines) assert.equal(stepped(line), true, line);
+  // A longer word holding a Finnish trigger is no match.
+  assert.equal(stepped('Vähintäänkin rutiini toistuu.'), false);
+});

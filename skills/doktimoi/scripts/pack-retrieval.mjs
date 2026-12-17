@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { experiments } from './experiments.mjs';
 
+// Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
+// agent must open, which costs a round. One constant for the CLI, packing and estimates.
+export const MAX_OUTPUT_BYTES = 20000;
+
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
 
@@ -152,7 +156,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
   const fits = (limit = budget) => {
     const text = renderRetrieval(inQuestionOrder(result));
-    return Buffer.byteLength(text) <= 20000 && tokens(text) <= limit;
+    return Buffer.byteLength(text) <= MAX_OUTPUT_BYTES && tokens(text) <= limit;
   };
   if (!fits()) for (const question of questions) delete question.terms;
   if (!fits() && result.coverage) result.coverage = 'partial coverage';
@@ -193,14 +197,16 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
-  const byteShare = Math.floor(20000 / questions.length);
+  const byteShare = Math.floor(MAX_OUTPUT_BYTES / questions.length);
   // Give every question its own share before lending unused space to longer answers.
   for (const shared of [false, true]) {
     // Keep alternate citations for an already printed passage before lending space to extra groups.
     if (shared) addParallelReferences(rawQuestions.filter(answer => answer.compact));
     const rounds = Math.max(1, ...queues.map(q => q.length));
+    const order = shared && experiments().has('w2b') ? lendingOrder() : [...queues.keys()];
     for (let round = 0; round < rounds; round++) {
-      for (const [i, queue] of queues.entries()) {
+      for (const i of order) {
+        const queue = queues[i];
         if (!pending[i].has(round)) continue;
         const group = queue[round] ?? [];
         const previous = questions[i];
@@ -226,6 +232,20 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         }
       }
     }
+  }
+  /**
+   * Experiment w2b: lends unused space first to questions that print evidence but whose next
+   * omitted group starts in a file they do not show yet, the case where an agent has to read.
+   */
+  function lendingOrder() {
+    const file = id => items.get(id)?.ref?.replace(/:[^:]*$/, '');
+    const needsRead = i => {
+      if (!questions[i].evidence.length) return false;
+      const next = queues[i].flat().find(id => !questions[i].evidence.includes(id));
+      return next !== undefined && !questions[i].evidence.some(id => file(id) === file(next));
+    };
+    const indices = [...queues.keys()];
+    return [...indices.filter(needsRead), ...indices.filter(i => !needsRead(i))];
   }
   for (const [i, left] of pending.entries()) {
     if (!left.size) continue;
