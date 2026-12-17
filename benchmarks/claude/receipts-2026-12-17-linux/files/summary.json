@@ -1,0 +1,279 @@
+{
+  "startedAt": "2026-12-17T03:09:27.699Z",
+  "corpus": {
+    "revision": "kirjastokierto-fi-v1",
+    "manifestSha256": "ff3388d3445b862519b92aa3b346032748325b816cd73613247f00e11a307a67",
+    "files": 441,
+    "bytes": 12590557
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.351 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "runnerSha256": "e1c7b449ff03ba3d4b537cf4e3f69a627463b3586e7c7b9eff99af708258d310",
+  "taskPath": "/home/user/doktimoi/benchmarks/finnish-dispatch/receipts.en.md",
+  "taskSha256": "a72468032c9d5ccde867a11a0e52fd44719395685aebfe212c8c6ea08bf67256",
+  "skillSha256": "fcf3d833a46dad386abf843eed8f8b68bb5262c82e05224227037dd3968f0524",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 30469,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "1dbfe92d-36a6-4cfc-ad33-c52452bea773",
+      "usage": {
+        "input_tokens": 284108,
+        "cached_input_tokens": 257984,
+        "cache_write_input_tokens": 26102,
+        "output_tokens": 2909,
+        "cost_usd": 0.3186808,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 284108,
+            "cached_input_tokens": 257984,
+            "cache_write_input_tokens": 26102,
+            "output_tokens": 2909,
+            "cost_usd": 0.3186808
+          }
+        }
+      },
+      "totalTokens": 287017,
+      "uncachedInputTokens": 26124,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 284108,
+          "cached_input_tokens": 257984,
+          "cache_write_input_tokens": 26102,
+          "output_tokens": 2909,
+          "cost_usd": 0.3186808
+        }
+      },
+      "commands": 12,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 12920,
+      "modelRounds": 11,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_0165gqnVdy1zADZRYtZ414KB",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 27004,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "db03be53-8213-4e38-a6be-33a1db9dcbed",
+      "usage": {
+        "input_tokens": 290788,
+        "cached_input_tokens": 260202,
+        "cache_write_input_tokens": 30566,
+        "output_tokens": 2501,
+        "cost_usd": 0.3466684,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 290788,
+            "cached_input_tokens": 260202,
+            "cache_write_input_tokens": 30566,
+            "output_tokens": 2501,
+            "cost_usd": 0.3466684
+          }
+        }
+      },
+      "totalTokens": 293289,
+      "uncachedInputTokens": 30586,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 290788,
+          "cached_input_tokens": 260202,
+          "cache_write_input_tokens": 30566,
+          "output_tokens": 2501,
+          "cost_usd": 0.3466684
+        }
+      },
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 16412,
+      "modelRounds": 10,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_015u5zkxALL6NEdVixB6ZW3T",
+            "command": "grep -v \"Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.$\" paivakirjat/Kide/2025-12.txt; wc -l paivakirjat/Kide/2025-12.txt; grep -rn \"Kide\" paivakirjat --include=2025-12.txt | grep -iv \"Lähettäjä\" | head"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 29151,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "c3843e86-8971-4376-a55a-39d07b791795",
+      "usage": {
+        "input_tokens": 259699,
+        "cached_input_tokens": 240941,
+        "cache_write_input_tokens": 18736,
+        "output_tokens": 2703,
+        "cost_usd": 0.2522242,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 259699,
+            "cached_input_tokens": 240941,
+            "cache_write_input_tokens": 18736,
+            "output_tokens": 2703,
+            "cost_usd": 0.2522242
+          }
+        }
+      },
+      "totalTokens": 262402,
+      "uncachedInputTokens": 18758,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 259699,
+          "cached_input_tokens": 240941,
+          "cache_write_input_tokens": 18736,
+          "output_tokens": 2703,
+          "cost_usd": 0.2522242
+        }
+      },
+      "commands": 13,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 8126,
+      "modelRounds": 11,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_019h4L9i1WqCwNpJpqeh5ydj",
+            "command": "grep -rn \"15251[01]-080\" paivakirjat; head -2 paivakirjat/Kide/2025-12.txt; grep -rh -v \"Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.$\" paivakirjat | head -30"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01JjLQ76R85UABRBUYCGJdr7",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "79a530d9b6e693bc67d371af285400fff308e5b69be35eb3fed273fc189bcec1"
+}

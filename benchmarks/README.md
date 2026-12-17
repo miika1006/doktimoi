@@ -8,6 +8,24 @@ cover different tasks and modes, including the Claude batched comparison. A
 [separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
 strategy in each task prompt.
 
+## Claude Code on Linux, 0.20.1
+
+Claude Code 2.1.351, Opus 5.5 at medium effort, 17 December 2026. Doktimoi ran as a
+plugin with its hooks against the agent's own file tools. Mean provider tokens with
+cached input once; index setup separate. The token columns pass the pair-wise check on
+every pair.
+
+| Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes review](claude/kube-2026-12-17-linux/README.md) | 5 | 942,518 | 169,531 | −82.0% | qualifiers 24/30 → 21/30, phrases 91/100 → 75/100 |
+| [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 3 | 777,626 | 240,036 | −69.1% | equal: 42 supported, 0 false absence, 15/15 absent stated |
+| [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 3 | 280,903 | 55,999 | −80.1% | exact 3/3 → 2/3 (fee cited the price list only) |
+
+The Kubernetes qualifier gap is the StatefulSet feature gate (3/5 → 1/5). Part of the
+phrase gap is the literal check: every plugin answer states the 300-second downscale
+default that the check looks for as "defaults to 5 minutes". Claims were not checked
+against their cited passages one by one.
+
 ## Windows Codex on four small files
 
 The [small-index comparison](codex/small-index-2026-12-16-windows/README.md)

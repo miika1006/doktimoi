@@ -66,9 +66,14 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - Keep one What's new section for the current release. Move older release notes
   to CHANGELOG.md and check that the heading matches all version manifests.
 - Block release if any matched Doktimoi run uses as many or more total provider
-  tokens than ordinary files or loses accuracy. Run `node benchmarks/check-token-pairs.mjs`
-  with the planned pair count and result directories. Also check both arms against
-  the task key or qualifier and citation checks. Keep failed pairs in the analysis.
+  tokens than ordinary files. Run `node benchmarks/check-token-pairs.mjs` (or the same
+  pair-wise check for the plugin arm) with the planned pair count and result directories.
+- Judge accuracy per task on the sum over at least five pairs, not pair by pair: a
+  six-item screen varies by one or two items between runs of the same arm. Check both
+  arms against the task key or qualifier and citation checks, review every item a check
+  marks missing by hand, and count a checker false negative as found. Block release
+  when Doktimoi misses an item more often than ordinary files and a repeat of five more
+  pairs shows the same item missing more often. Keep failed pairs in the analysis.
 
 ## Benchmarks
 
@@ -84,7 +89,9 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   result. Every agent benchmark reports an accuracy check next to its tokens, for the
   Doktimoi arm and the ordinary-file control alike (exact answer key where the task has
   one, otherwise the qualifier screen and citation check), and says what was not checked.
-  Do not ship a retrieval or skill change that lowers a recorded accuracy result.
+  Do not ship a retrieval or skill change that lowers a recorded accuracy result,
+  judged as in the release checks: summed over at least five pairs, misses reviewed by hand,
+  and the drop confirmed by a repeat.
 - Results are evidence: never change the data of a recorded run (`benchmarks/** -text`).
   Record a run's package versions as a plain list (`python-packages.txt`), never under a
   dependency-file name (`requirements*.txt`, lockfiles) that Dependabot would treat as installed.
