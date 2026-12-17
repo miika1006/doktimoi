@@ -128,13 +128,30 @@ existing stem cases are:
 - Paired Claude runs on fi-law, five pairs. The `lomanmääräytymisvuosi` question
   should no longer report `In no source as typed`.
 
-**Status: implemented, not released.** `SI_NOUN = /(vuo|kä|ve)t$/u` in `fold`, after the
-collision review (`benchmarks/stem-collisions.mjs`); `converterVersion` 36. `mesi` was dropped
-because its key joined `media` and `messu`. The `ve-` entry also joins `vesi` with `vety` and
-`vedota`, which already shared the key of `veden`. Results so far:
-- `node --test`: 457 passed, 0 failed, 12 skipped. `validate-retrieval.mjs`: 20/20 and grouped 20/20.
+**Status: implemented, not released.** `siNoun()` in `stem.mjs` maps the `-de-`/`-te-` stem of a
+listed noun to the nominative's `s` before `fold` (`vuode → vuos`, `käte → käs`), Finnish only;
+`converterVersion` 37. The list, `SI_NOUN_STEMS`, comes from Kotus inflection type 27 in
+`data/kotus/nykysuomensanalista2024.txt` (CC BY 4.0). `data/kotus/si-nouns.mjs` shows for each of
+the 23 type 27 words whether the ordinary fold already joins it and which other Kotus headwords
+the rule would catch, and holds the hand decisions; `tests/si-nouns.test.mjs` checks the list
+against them. Included: vuosi, vesi, käsi, reisi, hiisi, paasi, marraskesi, orvaskesi. Excluded,
+because a common word would join: tosi (todeta), viisi (viite), liesi (liete), heisi (heite),
+mesi (ihmetellä), niisi (the pronoun niiden), uusi (puute, uute). kausi, kuukausi, kuusi, köysi,
+susi, sysi and täysi were already joined by the `-us/-ude-` fold. Accepted merge: vuode (bed)
+joins vuosi.
+
+An earlier version of this change (`SI_NOUN = /(vuo|kä|ve)t$/u` on the folded key) also joined
+`veto`/`vetää` with `vesi` and `vuoto`/`vuotaa` with `vuosi`; the collision check missed it
+because those words are not in the benchmark corpora. Matching the stem's `de`/`te` instead keeps
+them apart; tests cover these pairs. Results:
+- Collision check on all seven corpora against the code before W1: only the intended joins
+  (vuosi/vuoden, vesi/veden and their compounds such as kalenterivuoden and pintaveden).
+- `node --test`: 459 passed, 0 failed, 12 skipped. `validate-retrieval.mjs`: 20/20 and grouped 20/20.
 - `offline-metric.mjs` on fi-law and mixed-notes: identical before and after (no question there
   uses the changed words).
+- Coverage beyond the corpora: the headword review covers all of Kotus's about 104,000
+  headwords, but only their base forms. An inflected form of another word can still meet a
+  listed stem; no general Finnish text corpus was available here to check that.
 - Replay of agent questions on fi-law: "lomanmääräytymisvuosi tarkoittaa" went from ten unrelated
   laws to vuosilomalaki passages including the §4 definition. The recorded question
   "lomapäivää kuukaudelta ensimmäinen lomanmääräytymisvuosi" went from six passages marked

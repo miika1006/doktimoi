@@ -80,21 +80,29 @@ export const WORD = /[\p{L}\p{N}]+/gu;
 const VOWELS = 'aeiouyäöõü';
 const TRAILING_VOWELS = new RegExp(`[${VOWELS}]+$`, 'u');
 const DOUBLED = /(\p{L})\1+/gu;
-// Nouns in -si whose other cases take -de-/-te- (vuosi, vuoden, vuotta): after the t/d fold their
-// singular cases end in t while the nominative and plural keep s. A closed list, because most -si
-// words keep s throughout (lasi, lasin; taksi, taksin) and a general t-to-s rule would join
-// unrelated stems. Matched at the key's end, so compounds (lomanmääräytymisvuoden) join as well.
-// mesi is left out: its key would join media and messu. ve- also joins vety and vedota, which
-// already shared the key of veden (checked with benchmarks/stem-collisions.mjs on fi-law).
-const SI_NOUN = /(vuo|kä|ve)t$/u;
+// Nouns in -si whose other cases take -de-/-te- (vuosi, vuoden, vuotena, käteen): the stems that
+// end in de/te map to the nominative's s before folding. Matched on the stem, not the folded key,
+// so veto, vuoto and vuotaa keep their own keys. Matched at the stem's end, so compounds
+// (lomanmääräytymisvuoden) join as well. Generated from Kotus inflection type 27 and reviewed by
+// data/si-nouns.mjs, which also says why the other type 27 words are left out.
+export const SI_NOUN_STEMS = ['hii', 'kä', 'marraske', 'orvaske', 'paa', 'rei', 've', 'vuo'];
+const SI_NOUN = new RegExp(`(${SI_NOUN_STEMS.join('|')})[dt]e+$`, 'u');
 const PLURAL_J = new RegExp(`(?<=[${VOWELS}])j$`, 'u');
+
+/**
+ * Maps the -de-/-te- stem of a listed -si noun to its nominative's s (vuode → vuos), Finnish only.
+ * @example siNoun('lomanmääräytymisvuode') // 'lomanmääräytymisvuos'
+ */
+export function siNoun(stem) {
+  return stem.replace(SI_NOUN, '$1s');
+}
 
 /**
  * Folds what Finnish and Estonian gradation and stem vowels change at the end of a stem, so the
  * strong and weak grades of a word get one key. Only the stem's last letters change: conflating
  * consonants anywhere would merge unrelated words.
  * shortcut: covers the frequent gradation pairs (kk/k, pp/p, tt/t, nt/nn, lt/ll, rt/rr, mp/mm,
- * nk/ng, t/d, p/v, ks/s, -us/-ude-, vuosi/vuoden), not k deletion (aika/ajan, laki/lain); add a lexicon-based lemmatizer
+ * nk/ng, t/d, p/v, ks/s, -us/-ude-), not k deletion (aika/ajan, laki/lain); add a lexicon-based lemmatizer
  * if a Finnish benchmark shows those misses matter.
  * @example fold('kaupa') // 'kaup'
  * @example fold('tarjouks') // 'tarjous'
@@ -106,7 +114,7 @@ export function fold(stem) {
   const bare = key.replace(TRAILING_VOWELS, '').replace(PLURAL_J, '').replace(TRAILING_VOWELS, '');
   if (bare.length >= 3) key = bare;
   return key.replace(/ks$/u, 's').replace(/d$/u, 't').replace(/v$/u, 'p').replace(/ng$/u, 'nk')
-    .replace(/([nlr])t$/u, '$1').replace(/mp$/u, 'm').replace(/([uy])t$/u, '$1s').replace(SI_NOUN, '$1s');
+    .replace(/([nlr])t$/u, '$1').replace(/mp$/u, 'm').replace(/([uy])t$/u, '$1s');
 }
 
 const cache = new Map();
@@ -129,6 +137,7 @@ export function keyFunction(lang) {
     if (lower.length < 3 || /^\p{N}+$/u.test(lower)) key = lower;
     else {
       key = stemWord(lower, lang);
+      if (lang === 'fi') key = siNoun(key);
       if (folds) key = fold(key);
     }
     // Bounded: a long build sees many distinct words, and keys are cheap to recompute.

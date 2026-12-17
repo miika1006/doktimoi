@@ -196,13 +196,17 @@ test('stem keys join inflected and graded forms of Finnish words and leave other
     assert.equal(new Set(forms.map(fi)).size, 1, forms.join(' '));
   }
   // -si nouns with -de- in their other cases, also at the end of a compound.
-  for (const forms of [['vuosi', 'vuoden', 'vuodelta', 'vuosina'], ['lomanmääräytymisvuosi', 'lomanmääräytymisvuoden'],
-    ['vesi', 'veden', 'vesien'], ['käsi', 'käden'], ['kuukausi', 'kuukauden']]) {
+  for (const forms of [['vuosi', 'vuoden', 'vuodelta', 'vuotena', 'vuoteen', 'vuosina'],
+    ['lomanmääräytymisvuosi', 'lomanmääräytymisvuoden'], ['vesi', 'veden', 'veteen', 'vesien'], ['käsi', 'käden', 'käteen'],
+    ['reisi', 'reiden'], ['kuukausi', 'kuukauden']]) {
     assert.equal(new Set(forms.map(fi)).size, 1, forms.join(' '));
   }
-  // Most -si words keep s in every case; mesi stays out of the list because its key would join these.
-  assert.notEqual(fi('lasi'), fi('lato'));
-  assert.notEqual(fi('media'), fi('messu'));
+  // The rule matches the -de-/-te- stem only, so words sharing the letters keep their own keys,
+  // and type 27 words data/kotus/si-nouns.mjs leaves out (liesi, tosi, viisi) are not joined.
+  for (const [a, b] of [['vuosi', 'vuoto'], ['vuoden', 'vuotaa'], ['vesi', 'veto'], ['veden', 'vetää'], ['vesi', 'vety'],
+    ['reisi', 'reitti'], ['liesi', 'liete'], ['tosi', 'todeta'], ['viisi', 'viite'], ['lasi', 'lato'], ['media', 'messu']]) {
+    assert.notEqual(fi(a), fi(b), `${a} ${b}`);
+  }
   assert.deepEqual([fold('kaupa'), fold('tarjouks'), fold('ab')], ['kaup', 'tarjous', 'ab']);
   assert.equal(keyFunction('sv')('tjänsterna'), keyFunction('sv')('tjänst'));
   assert.equal(keyFunction('de')('Häuser'), keyFunction('de')('Haus'.replace('a', 'ä') + 'er'));
