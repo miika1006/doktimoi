@@ -579,7 +579,7 @@ export async function prepareCorpus(entry, root) {
 }
 
 /** Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json. */
-async function discoverQuestionSets() {
+export async function discoverQuestionSets() {
   const files = [];
   const dev = path.join(repo, 'benchmarks', 'offline', 'questions');
   for (const name of (await fs.readdir(dev).catch(() => [])).sort()) if (name.endsWith('.json')) files.push(path.join(dev, name));

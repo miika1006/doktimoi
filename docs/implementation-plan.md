@@ -549,6 +549,31 @@ split across chunks, an absent question, and the whole-file token count on a fix
 - In the README, one line under *Measured results* links the report and states what
   it is and is not.
 
+**Status: implemented.** A separate script, `benchmarks/rank-metrics.mjs`, rather than a
+`--comparable` mode, so `offline-metric.mjs` keeps its report format; it reuses that script's
+question sets, corpus preparation and phrase matching. Each question runs as one `search` with its
+queries, limit 10 and the 6000-token cap (the CLI's ranking as an agent's `search` would get it).
+A result counts as showing an expected passage when the phrase is visible in its text or the
+phrase's source line lies in its line range. Recall@k is over expected passages; MRR is over
+questions (best-ranked expected passage). The whole-file baseline counts the raw file for text
+sources and the indexed text for converted ones. Negative questions are counted but not scored:
+the false-evidence rate stays with `offline-metric.mjs`, which already judges absence claims.
+Tests: `tests/rank-metrics.test.mjs`. Results on this branch (o200k tokens):
+
+| corpus | questions | recall@1 | recall@5 | recall@10 | MRR | search tokens | whole answer files |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| finnish-dispatch | 8 | 50% | 63% | 63% | 0.54 | 5094 | 21996 |
+| kubernetes | 20 | 55% | 90% | 100% | 0.73 | 31892 | 187010 |
+| fi-law | 21 | 77% | 81% | 81% | 0.83 | 20873 | 339673 |
+| go-docs | 19 | 70% | 93% | 93% | 0.79 | 36420 | 255812 |
+| mixed-notes | 20 | 76% | 93% | 93% | 0.91 | 12553 | 129410 |
+| node-api | 20 | 67% | 97% | 100% | 0.88 | 34209 | 681558 |
+| open-records | 16 | 44% | 70% | 89% | 0.70 | 58059 | 2701506 |
+| pdf-office | 19 | 74% | 91% | 91% | 0.85 | 30460 | 113811 |
+
+W1 check: fi-law, finnish-dispatch and mixed-notes give identical numbers at `aafa869` (before W1)
+and after it. The README line waits for the release review.
+
 **Expected benefit.** Fast regression signal for ranking changes, and numbers that
 are directly comparable to other tools' published metrics.
 **Possible regressions.** None in the product. The risk is presentation: a
