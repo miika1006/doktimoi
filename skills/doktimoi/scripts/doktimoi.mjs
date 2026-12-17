@@ -1884,6 +1884,11 @@ async function main() {
   // Help must not open the index, take the lock or start a server.
   if (values.help || command === 'help') return console.log(USAGE);
   checkRuntime();
+  if (command === 'mcp') {
+    if (process.argv.length !== 3) throw new Error('Use mcp without a folder or options');
+    const { serveMcp } = await import('./mcp.mjs');
+    return serveMcp();
+  }
   if (command === 'install') {
     if (process.argv.length !== 3) throw new Error('Use install without a folder or options');
     return install();
@@ -2608,6 +2613,8 @@ Commands:
   disable-semantic ROOT      Remove embeddings; keyword search keeps working
   stop ROOT                  Stop the folder's background search server
   install                    Install this plugin copy's npm packages (npm ci); needs the network once
+  mcp                        Serve doktimoi_batch and doktimoi_read as a stdio MCP server, for
+                             agent hosts without skills (see references/index.md)
   help                       Show this text (also --help or -h with any command)
 
 Options:

@@ -265,6 +265,19 @@ user declines the instructions, report the mode without claiming it will be
 remembered. Do not write global host settings, commit, push or index linked
 repositories during setup.
 
+## Other agent hosts (MCP)
+
+Hosts without skills or hooks (VS Code, Cursor, Zed and others) can run doktimoi as a
+stdio MCP server with two read-only tools, `doktimoi_batch` (`folder`, `asks`, optional
+`budget`, `path`, `exclude`, `where`) and `doktimoi_read` (`folder`, `refs`). Their output
+is the CLI's. The server never builds or installs: build the folder first.
+
+```json
+{ "mcpServers": { "doktimoi": { "command": "node", "args": ["<skill>/scripts/doktimoi.mjs", "mcp"] } } }
+```
+
+No agent benchmark covers MCP hosts yet.
+
 ## Cache
 
 `.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
