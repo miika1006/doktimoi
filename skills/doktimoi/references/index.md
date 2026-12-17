@@ -45,6 +45,10 @@ script path contains extra quotes, check the argument mode before retrying.
   permission, run `npm ci --prefix "<skill>"` once (`npm.cmd` in PowerShell,
   or `& "<absolute path to npm.cmd>" ci --prefix "<skill>"`). Keep installs
   sequential across agents. Retry the original request without rebuilding.
+- Every plugin update creates a new skill folder without npm packages, and Claude
+  Code and Codex keep separate copies: install in the copy that `status` or the error
+  names. Codex also skips updated hooks until the user reviews them, so a session
+  there may start without the missing-package notice.
 - If the skill, runtime, installation permission or local index is unavailable
   in a shared checkout, report the limitation and search the originals directly.
   Reserve new runtime installation and index creation for requested setup.

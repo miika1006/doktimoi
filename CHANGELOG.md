@@ -3,6 +3,14 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.20.4
+
+- `status` names missing npm packages and the install command. After a plugin
+  update it described a healthy index although every search, read and index
+  update failed. With a complete install its output is unchanged.
+- Document that Claude Code and Codex keep separate plugin copies that each need
+  `npm ci` after an update, and that Codex skips updated hooks until you review them.
+
 ## 0.20.3
 
 - Approve retrieval commands whose quoted text contains `;`, `&`, `|`, `<` or `>`,

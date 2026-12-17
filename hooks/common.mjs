@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { missingPackages } from '../skills/doktimoi/scripts/dependencies.mjs';
 
 /** Walks up from a folder to the nearest one holding a `.doktimoi` index; `exact` checks only the folder itself. */
 export function indexedRoot(folder, exact = false) {
@@ -65,14 +66,7 @@ export function insideIndexData(file, root) {
 }
 
 /** A plugin update or interrupted install can leave an empty or partial node_modules directory. */
-export function hasDependencies(skill) {
-  const manifest = path.join(skill, 'package.json');
-  // An unreadable manifest counts as missing: the hook must still give its session context.
-  try {
-    const { dependencies = {} } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-    return Object.keys(dependencies).every(name => isFile(path.join(skill, 'node_modules', name, 'package.json')));
-  } catch { return false; }
-}
+export function hasDependencies(skill) { return !missingPackages(skill).length; }
 
 /** When `url` is the entry script, calls `handler(input, pluginRoot)` with the hook's JSON stdin. */
 export async function runHook(url, name, handler) {

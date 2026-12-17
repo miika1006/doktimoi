@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
+import { missingPackages } from './dependencies.mjs';
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
@@ -2209,6 +2210,8 @@ async function status(root, scope) {
   const files = Object.values(manifest.files ?? {});
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
+  const missing = missingPackages(skillDirectory());
+  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so searches, reads and index updates fail. Install them: ${installCommand()}`);
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
@@ -2582,5 +2585,11 @@ function cliHint(error) {
     return '. Remove both limit and --limit. Use --budget N outside the JSON to cap total output tokens.';
   }
   if (!/MODULE_NOT_FOUND$/.test(error.code ?? '')) return '';
-  return `\nInstall the dependencies, then retry: npm ci --prefix "${path.dirname(path.dirname(fileURLToPath(import.meta.url)))}"`;
+  return `\nInstall the dependencies, then retry: ${installCommand()}`;
 }
+
+/** The command that installs this copy's npm packages. */
+function installCommand() { return `npm ci --prefix "${skillDirectory()}"`; }
+
+/** The folder of this skill copy, which holds package.json and node_modules. */
+function skillDirectory() { return path.dirname(path.dirname(fileURLToPath(import.meta.url))); }

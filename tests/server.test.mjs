@@ -292,6 +292,34 @@ test('stopServer waits for the server process to exit, not only for server.json 
   assert.equal(alive(fake.pid), false);
 });
 
+test('status names missing npm packages and the install command, and stays unchanged once complete', async t => {
+  const root = await folder(t, false);
+  const skill = path.join(await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-copy-'))), 'doktimoi');
+  t.after(() => fs.rm(path.dirname(skill), { recursive: true, force: true }));
+  await fs.cp(path.join(path.dirname(cli)), path.join(skill, 'scripts'), { recursive: true });
+  await fs.copyFile(path.join(path.dirname(cli), '..', 'package.json'), path.join(skill, 'package.json'));
+  const { dependencies } = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));
+  const status = () => {
+    const result = spawnSync(process.execPath, [path.join(skill, 'scripts', 'doktimoi.mjs'), 'status', root], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  const install = async name => {
+    await fs.mkdir(path.join(skill, 'node_modules', name), { recursive: true });
+    await fs.writeFile(path.join(skill, 'node_modules', name, 'package.json'), '{}');
+  };
+
+  assert.ok(status().startsWith(`Not ready: npm packages missing (${Object.keys(dependencies).join(', ')})`));
+  assert.ok(status().includes(`npm ci --prefix "${skill}"`));
+
+  for (const name of Object.keys(dependencies)) if (name !== 'proper-lockfile') await install(name);
+  assert.match(status(), /^Not ready: npm packages missing \(proper-lockfile\), /);
+
+  await install('proper-lockfile');
+  assert.equal(status(), run(['status', root]).stdout);
+  assert.doesNotMatch(status(), /Not ready/);
+});
+
 test('status reports a lexical-only folder without starting or locking anything', async t => {
   const root = await folder(t, false);
   const result = run(['status', root]);

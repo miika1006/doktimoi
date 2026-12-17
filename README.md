@@ -52,10 +52,12 @@ of the total. Doktimoi cuts rounds in three ways:
   folders, so no round waits for permission. Windows PowerShell calls using `--%`
   can still prompt.
 
-## What's new in 0.20.3
+## What's new in 0.20.4
 
+- `status` says when an updated plugin still needs its npm packages and gives the install
+  command, instead of describing a healthy index while searches fail.
 - Questions with `&`, `;`, `|`, `<` or `>` inside quotes, such as `"S&P 500"`, are
-  approved like any other retrieval call instead of stopping for permission.
+  approved like any other retrieval call instead of stopping for permission (0.20.3).
 - On Windows, `search`, `read` and `batch` work again in folders inside a Git
   repository (0.20.2). The background server failed there since 0.19.1.
 
@@ -177,6 +179,12 @@ still loads the skill on its own in indexed folders. Codex has no plugin command
 codex plugin marketplace add miika1006/doktimoi
 codex plugin add doktimoi@doktimoi
 ```
+
+**After each plugin update**, install the npm packages again: an update creates a new folder
+without them, and Claude Code and Codex keep separate copies. Ask the assistant for
+“doktimoi status”; if packages are missing, it prints the `npm ci` command for that copy.
+When an update changes hook scripts, review them again in Codex. Until then they do not
+run, so the session note about missing packages does not appear either.
 
 On macOS a desktop app or login shell can keep an older Node than your terminal. Check
 `node --version` in the assistant's terminal, or use the absolute path from
