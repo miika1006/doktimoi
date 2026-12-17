@@ -195,6 +195,14 @@ test('stem keys join inflected and graded forms of Finnish words and leave other
     ['palkka', 'palkan', 'palkkaa'], ['lupa', 'luvan'], ['katu', 'kadun'], ['kunta', 'kunnan'], ['helsinki', 'helsingin']]) {
     assert.equal(new Set(forms.map(fi)).size, 1, forms.join(' '));
   }
+  // -si nouns with -de- in their other cases, also at the end of a compound.
+  for (const forms of [['vuosi', 'vuoden', 'vuodelta', 'vuosina'], ['lomanmääräytymisvuosi', 'lomanmääräytymisvuoden'],
+    ['vesi', 'veden', 'vesien'], ['käsi', 'käden'], ['kuukausi', 'kuukauden']]) {
+    assert.equal(new Set(forms.map(fi)).size, 1, forms.join(' '));
+  }
+  // Most -si words keep s in every case; mesi stays out of the list because its key would join these.
+  assert.notEqual(fi('lasi'), fi('lato'));
+  assert.notEqual(fi('media'), fi('messu'));
   assert.deepEqual([fold('kaupa'), fold('tarjouks'), fold('ab')], ['kaup', 'tarjous', 'ab']);
   assert.equal(keyFunction('sv')('tjänsterna'), keyFunction('sv')('tjänst'));
   assert.equal(keyFunction('de')('Häuser'), keyFunction('de')('Haus'.replace('a', 'ä') + 'er'));

@@ -1,6 +1,7 @@
 # Implementation plan: fewer retrieval rounds and lower setup friction
 
-Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Nothing here is implemented.
+Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). W0 and W1 are implemented on
+this branch and not released; see their *Status* notes.
 
 This plan turns a review of comparable agent retrieval tools into concrete work items.
 The tools were QMD, GNO, Code Context Engine, jCodeMunch/tokensave, bluera-knowledge,
@@ -82,6 +83,11 @@ batch, one suggested read and one unrelated read.
 
 **Acceptance.** Reproduces the section 0 numbers on the 17 December runs.
 
+**Status: done.** `node benchmarks/followups.mjs benchmarks/claude/*-2026-12-17-linux` reproduces
+51 of 57 suggested reads and 642 of 997 `partial output_cap` lines. It also shows that later
+batches (128 across the Doktimoi arms) are a larger follow-up cost than reads (57). W2 and W3
+are therefore judged by later batches as well as reads.
+
 ---
 
 ## W1. Finnish `-si` / `-de-` stem fold
@@ -121,6 +127,23 @@ existing stem cases are:
   mixed-notes, before and after.
 - Paired Claude runs on fi-law, five pairs. The `lomanmääräytymisvuosi` question
   should no longer report `In no source as typed`.
+
+**Status: implemented, not released.** `SI_NOUN = /(vuo|kä|ve)t$/u` in `fold`, after the
+collision review (`benchmarks/stem-collisions.mjs`); `converterVersion` 36. `mesi` was dropped
+because its key joined `media` and `messu`. The `ve-` entry also joins `vesi` with `vety` and
+`vedota`, which already shared the key of `veden`. Results so far:
+- `node --test`: 457 passed, 0 failed, 12 skipped. `validate-retrieval.mjs`: 20/20 and grouped 20/20.
+- `offline-metric.mjs` on fi-law and mixed-notes: identical before and after (no question there
+  uses the changed words).
+- Replay of agent questions on fi-law: "lomanmääräytymisvuosi tarkoittaa" went from ten unrelated
+  laws to vuosilomalaki passages including the §4 definition. The recorded question
+  "lomapäivää kuukaudelta ensimmäinen lomanmääräytymisvuosi" went from six passages marked
+  `partial` to one passage marked `evidence` that holds every term but is §17 (lomakorvaus),
+  not the §5 answer. Neither version shows §5 for that phrasing. The single `evidence` result
+  could make an agent stop early, so the fi-law paired runs must check that item (fl-01) by hand.
+- Not done here: paired Claude runs (no API key in this environment). Partitives such as
+  `vuotta` and `kuukautta` were already mis-keyed before this change, because `-tta` strips to
+  `vuo` and `kuk`. That is a separate fix.
 
 **Expected benefit.** Fewer empty first answers and retry batches on Finnish corpora.
 **Possible regressions.** New false merges raise noise in Finnish rankings. English

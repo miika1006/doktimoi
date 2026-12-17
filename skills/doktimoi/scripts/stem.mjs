@@ -80,6 +80,13 @@ export const WORD = /[\p{L}\p{N}]+/gu;
 const VOWELS = 'aeiouyäöõü';
 const TRAILING_VOWELS = new RegExp(`[${VOWELS}]+$`, 'u');
 const DOUBLED = /(\p{L})\1+/gu;
+// Nouns in -si whose other cases take -de-/-te- (vuosi, vuoden, vuotta): after the t/d fold their
+// singular cases end in t while the nominative and plural keep s. A closed list, because most -si
+// words keep s throughout (lasi, lasin; taksi, taksin) and a general t-to-s rule would join
+// unrelated stems. Matched at the key's end, so compounds (lomanmääräytymisvuoden) join as well.
+// mesi is left out: its key would join media and messu. ve- also joins vety and vedota, which
+// already shared the key of veden (checked with benchmarks/stem-collisions.mjs on fi-law).
+const SI_NOUN = /(vuo|kä|ve)t$/u;
 const PLURAL_J = new RegExp(`(?<=[${VOWELS}])j$`, 'u');
 
 /**
@@ -87,7 +94,7 @@ const PLURAL_J = new RegExp(`(?<=[${VOWELS}])j$`, 'u');
  * strong and weak grades of a word get one key. Only the stem's last letters change: conflating
  * consonants anywhere would merge unrelated words.
  * shortcut: covers the frequent gradation pairs (kk/k, pp/p, tt/t, nt/nn, lt/ll, rt/rr, mp/mm,
- * nk/ng, t/d, p/v, ks/s, -us/-ude-), not k deletion (aika/ajan, laki/lain); add a lexicon-based lemmatizer
+ * nk/ng, t/d, p/v, ks/s, -us/-ude-, vuosi/vuoden), not k deletion (aika/ajan, laki/lain); add a lexicon-based lemmatizer
  * if a Finnish benchmark shows those misses matter.
  * @example fold('kaupa') // 'kaup'
  * @example fold('tarjouks') // 'tarjous'
@@ -99,7 +106,7 @@ export function fold(stem) {
   const bare = key.replace(TRAILING_VOWELS, '').replace(PLURAL_J, '').replace(TRAILING_VOWELS, '');
   if (bare.length >= 3) key = bare;
   return key.replace(/ks$/u, 's').replace(/d$/u, 't').replace(/v$/u, 'p').replace(/ng$/u, 'nk')
-    .replace(/([nlr])t$/u, '$1').replace(/mp$/u, 'm').replace(/([uy])t$/u, '$1s');
+    .replace(/([nlr])t$/u, '$1').replace(/mp$/u, 'm').replace(/([uy])t$/u, '$1s').replace(SI_NOUN, '$1s');
 }
 
 const cache = new Map();
