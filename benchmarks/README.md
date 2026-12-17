@@ -17,14 +17,15 @@ every pair.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-17-linux/README.md) | 5 | 942,518 | 169,531 | −82.0% | qualifiers 24/30 → 21/30, phrases 91/100 → 75/100 |
+| [Kubernetes review](claude/kube-2026-12-17-linux/README.md) | 10 | 842,954 | 181,263 | −78.5% | qualifiers 47/60 → 46/60, phrases 183/200 → 155/200 |
 | [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 5 | 763,685 | 227,822 | −70.2% | equal: 70 supported, 0 false absence, 25/25 absent stated |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 
-The Kubernetes qualifier gap is the StatefulSet feature gate (3/5 → 1/5). Part of the
-phrase gap is the literal check: every plugin answer states the 300-second downscale
-default that the check looks for as "defaults to 5 minutes". Claims were not checked
+The Kubernetes review ran two series of five pairs: the feature-gate gap of the first
+(3/5 → 1/5) reversed in the repeat (3/5 → 5/5). Part of the phrase gap is the literal
+check: every plugin answer states the 300-second downscale default that the check looks
+for as "defaults to 5 minutes". Claims were not checked
 against their cited passages one by one.
 
 ## Windows Codex on four small files

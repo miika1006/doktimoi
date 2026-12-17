@@ -76,18 +76,19 @@ file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its p
 
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-17-linux/README.md), 409 files | 5 | 942,518 | 169,531 | −82.0% | 25.0 → 4.8 | qualifier screen 24/30 → 21/30 |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-17-linux/README.md), 409 files | 10 | 842,954 | 181,263 | −78.5% | 23.0 → 5.0 | qualifier screen 47/60 → 46/60 |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-17-linux/README.md), 26 questions | 5 | 763,685 | 227,822 | −70.2% | 18.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 
-Accuracy is not equal on two tasks. In the Kubernetes review the gap is one
-prerequisite: a StatefulSet feature gate, named in 3 of 5 file-tool answers and 1 of 5
-Doktimoi answers. When an agent asks 15–25 questions in one call, each question gets a
-small share of the output, and a condition next to the shown lines can fall outside it;
-the output names the read that holds it, but agents rarely run it. In one receipt answer
-all values were right, but the fee cited only the price list, not the receipt. Check
-critical prerequisites in the cited source.
+Accuracy is equal within the spread between runs, except for one receipt answer whose
+values were all right but whose fee cited only the price list, not the receipt. In the
+Kubernetes review the first five pairs showed a gap (a StatefulSet feature gate in 1 of 5
+Doktimoi answers against 3 of 5); a repeat of five pairs found it in 5 of 5 against 3 of
+5, so over ten pairs both arms name it in 6 of 10. When an agent asks 15–25 questions in
+one call, each question gets a small share of the output and a nearby condition can fall
+outside it; the output names the read that holds it. Check critical prerequisites in the
+cited source.
 
 On the four-file folder Doktimoi used fewer tokens but cost 50% more ($0.09 against
 $0.06 per run): loading the skill writes about twice as much to the prompt cache as the
@@ -105,8 +106,7 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Not yet measured on 0.20.x** (in progress): a repeat of the Kubernetes review, the
-PDF/Office and tabular held-out sets; Codex on the larger tasks, Windows and macOS,
+**Not yet measured on 0.20.x** (in progress): the PDF/Office and tabular held-out sets; Codex on the larger tasks, Windows and macOS,
 the other held-out sets and semantic search. Their results
 from 0.14–0.19 remain in the [benchmarks](benchmarks/README.md); they predate the v1
 default and are not comparable.
