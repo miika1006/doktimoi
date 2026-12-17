@@ -222,7 +222,10 @@ function remind(root, pluginRoot, bypass) {
  * @example splitCommand('node "C:\\x\\d.mjs" search . --query "a b"') // ['node', 'C:\\x\\d.mjs', 'search', '.', '--query', 'a b']
  */
 export function splitCommand(command) {
-  if (!command || /[\r\n$`;&|<>]/.test(command) || command.includes('\\"')) return null;
+  // ; & | < > are literal inside single or double quotes in Bash, sh, zsh, PowerShell and
+  // cmd, so a question such as "S&P 500" stays approvable; outside quotes the catch-all
+  // group below refuses them. $ and ` expand even inside double quotes, so they stay out.
+  if (!command || /[\r\n$`]/.test(command) || command.includes('\\"')) return null;
   const words = [];
   const pattern = /"([^"]*)"|'([^']*)'|([A-Za-z0-9_\-.\/:\\=,+~]+)|(\s+)|(.)/g;
   let word = null;

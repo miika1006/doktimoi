@@ -252,12 +252,15 @@ test('only validated --ask batches in an existing index qualify for approval', a
     // Over 20 questions the CLI names the limit; every part must still be a valid request.
     assert.ok(approve(base + ' --ask abc'.repeat(20)), '21 questions');
     assert.ok(approve(base + ' --ask abc'.repeat(39)), '40 questions');
+    // Quoted ; & | < > are literal in Bash and PowerShell; terms like "S&P 500" are common.
+    assert.ok(approve(`${base} --ask "S&P 500 energy" --ask 'R&D | Q&A' --ask "replicas > 3; min < 1"`), 'quoted shell punctuation');
+    assert.ok(approve(`batch "${indexed}" --requests '{"v":1,"questions":[{"ask":"AT&T","queries":["AT&T"]}]}'`), 'quoted & in JSON');
     for (const suffix of [' --ask " "', ' --ask', ' --ask abc'.repeat(40), ' --ask abc'.repeat(25) + ' --ask "$(pwd)"',
       ' --ask abc'.repeat(25) + ' --ask ' + 'x'.repeat(513), ' --ask abc'.repeat(25) + ' --path ..', ' --ask ' + 'x'.repeat(513),
       (' --ask ' + 'y'.repeat(500)).repeat(17), ' --requests \'{"v":1,"questions":[{"ask":"q"}]}\'',
       ' --small', ' --query x', ' --next', ' --mode exact', ' --budget 100', ' --limit 3', ' --brief', ' --unknown',
       ' --path ..', ' --path ../docs', ' --exclude /outside', ' --path C:/folder', ' --path "docs\\folder"',
-      ' --path /', ' --exclude .', ' --path sub'.repeat(21), ' --ask `pwd`', ' --ask "a;b"', ' --ask "${x}"',
+      ' --path /', ' --exclude .', ' --path sub'.repeat(21), ' --ask `pwd`', ' --ask a;b', ' --ask "${x}"', ' --ask "x"&calc', ' --ask "S&P" & calc',
       ' extra', ' && pwd', ' | cat', ' > out', '; pwd', ' --ask "$(pwd)"', ' --ask $HOME', ' --ask *', '\npwd']) {
       assert.equal(approve(base + suffix), false, suffix);
     }
@@ -434,6 +437,9 @@ test('reminds about doktimoi for recursive shell searches and whole reads of big
 test('splitCommand keeps quoted words and refuses shell syntax', () => {
   assert.deepEqual(splitCommand(`node "C:\\x y\\d.mjs" search . --query 'a b'`), ['node', 'C:\\x y\\d.mjs', 'search', '.', '--query', 'a b']);
   for (const bad of ['a | b', 'a $HOME', 'a (b)', 'a *', '@args', 'a "unterminated']) assert.equal(splitCommand(bad), null, bad);
+  // Inside quotes these are literal in every supported shell; outside they chain or redirect.
+  assert.deepEqual(splitCommand(`a "S&P 500" 'x | y' "p < q; r > s"`), ['a', 'S&P 500', 'x | y', 'p < q; r > s']);
+  for (const bad of ['a "x"&b', 'a "x" & b', "a 'x';b", 'a "x"|b', 'a "x">o', 'a <"x"', 'a "x"&&"y"', 'a "$(id)"', 'a "`id`"', 'a "x\\"&b"', `a 'x"' & b '"y'`]) assert.equal(splitCommand(bad), null, bad);
 });
 
 test('sync hook targets indexed folders only, outside the index data', async t => {
