@@ -8,7 +8,7 @@ cover different tasks and modes, including the Claude batched comparison. A
 [separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
 strategy in each task prompt.
 
-## Claude Code on Linux, 0.20.1
+## Claude Code on Linux, 0.20.1–0.20.3
 
 Claude Code 2.1.351, Opus 5.5 at medium effort, 17 December 2026. Doktimoi ran as a
 plugin with its hooks against the agent's own file tools. Mean provider tokens with
@@ -21,6 +21,8 @@ every pair.
 | [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 5 | 763,685 | 227,822 | −70.2% | equal: 70 supported, 0 false absence, 25/25 absent stated |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
+| [PDF/Office held-out](claude/pdf-office-2026-12-17-linux/README.md), 0.20.3 | 3 | 1,556,750 | 251,650 | −83.8% | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
+| [Tabular held-out](claude/open-records-2026-12-17-linux/README.md), 0.20.3 | 3 | 250,006 | 191,186 | −23.5% | equal by hand: 48/48, 12/12 absent; cost +14% |
 
 The Kubernetes review ran two series of five pairs: the feature-gate gap of the first
 (3/5 → 1/5) reversed in the repeat (3/5 → 5/5). Part of the phrase gap is the literal

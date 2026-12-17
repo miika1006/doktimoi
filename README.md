@@ -67,7 +67,7 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, 0.20.1 (17 December 2026, Linux).** Claude Code 2.1.351 with Opus 5.5
+**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux).** Claude Code 2.1.351 with Opus 5.5
 at medium effort; Doktimoi loaded as a plugin with its hooks, against the agent's own
 file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its pair.
 
@@ -77,6 +77,8 @@ file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its p
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-17-linux/README.md), 26 questions | 5 | 763,685 | 227,822 | −70.2% | 18.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
+| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 1,556,750 | 251,650 | −83.8% | 27.3 → 6.7 | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
+| [Tabular held-out set](benchmarks/claude/open-records-2026-12-17-linux/README.md), 20 questions (0.20.3) | 3 | 250,006 | 191,186 | −23.5% | 11.3 → 6.3 | equal by hand: 48/48, 12/12 absent |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
 values were all right but whose fee cited only the price list, not the receipt. In the
@@ -88,8 +90,9 @@ outside it; the output names the read that holds it. Check critical prerequisite
 cited source.
 
 On the four-file folder Doktimoi used fewer tokens but cost 50% more ($0.09 against
-$0.06 per run): loading the skill writes about twice as much to the prompt cache as the
-file tools' whole task. On a few small files, reading them directly is cheaper.
+$0.06 per run), and on the tabular set 14% more ($0.36 against $0.31): loading the skill
+and its excerpts writes more to the prompt cache than the file tools' short reads. On a
+few small files, reading them directly is cheaper.
 
 **Codex, four small files (0.20.0, Windows).** With the small-folder guidance Codex
 used 32–45% fewer tokens across three models, and both arms found every value and
@@ -103,7 +106,7 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Not yet measured on 0.20.x** (in progress): the PDF/Office and tabular held-out sets; Codex on the larger tasks, Windows and macOS,
+**Not yet measured on 0.20.x:** Codex on the larger tasks, Windows and macOS,
 the other held-out sets and semantic search. Their results
 from 0.14–0.19 remain in the [benchmarks](benchmarks/README.md); they predate the v1
 default and are not comparable.
