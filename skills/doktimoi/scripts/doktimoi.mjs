@@ -9,6 +9,7 @@ import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { missingPackages } from './dependencies.mjs';
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
+import { contextLines, contextListing, readContext } from './context.mjs';
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
@@ -2032,6 +2033,7 @@ export async function execute(project, { command, refs: given = [], id, values, 
           if (fits(result + short, cap, MAX_OUTPUT_BYTES)) result += short;
         }
       }
+      result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget));
       if (values.metrics) notices.push(JSON.stringify({ ...retrieved.metrics, resultTokens: tokens(result) }));
       if (capNote(values)) notices.push(capNote(values));
     }
@@ -2056,6 +2058,8 @@ export async function execute(project, { command, refs: given = [], id, values, 
     result = await searchEach(project, questions.map((queries, index) => ({ ...searchOptions(values), queries, verify: values.verify && !index })), values, notices, { whole, payloads });
     if (whole) result = `${whole}\n\n${result}`;
     else result += await emptyHint(project, values, payloads);
+    result = await withContext(project, result, payloads.flatMap(payload => (payload.results ?? []).map(item => item.source)),
+      Math.min(MAX_BUDGET, searchOptions(values).budget * questions.length));
     if (capNote(values)) result += `\n[${capNote(values)}]`;
   }
   if (command === 'search' && !values.questions) {
@@ -2065,10 +2069,23 @@ export async function execute(project, { command, refs: given = [], id, values, 
     const pass = createPass();
     nextQuestion(pass, 1, values.mode === 'exact' ? null : values.query);
     result = whole ? `${whole}\n\n${inWholeFolder(payload, pass)}` : render(payload, pass) + await emptyHint(project, values, [payload]);
+    if (values.mode !== 'exact') result = await withContext(project, result, (search.payload.results ?? []).map(item => item.source), Math.min(MAX_BUDGET, searchOptions(values).budget));
     if (values.metrics) notices.push(JSON.stringify(search.metrics));
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
   return { output: typeof result === 'string' ? result : JSON.stringify(result), notices };
+}
+
+/**
+ * Appends the user's .doktimoicontext descriptions of the printed sources when they fit the
+ * call's cap; they are dropped before any evidence, which was selected first.
+ */
+async function withContext(project, output, sources, cap) {
+  if (!project.root || !sources.length) return output;
+  const lines = contextLines(await readContext(project.root).catch(() => []), sources);
+  let text = output;
+  for (const line of lines) if (fits(`${text}\n${line}`, cap, MAX_OUTPUT_BYTES)) text += `\n${line}`;
+  return text;
 }
 
 /**
@@ -2263,7 +2280,8 @@ async function files(root, scope) {
     // Guidance that only some folders need is printed here, where it applies, instead of costing
     // every session that loads SKILL.md.
     const notes = [state.semantic && SEMANTIC_NOTE, / fields: /.test(listing) && recordTemplate(root)].filter(Boolean);
-    return [listing, ...notes].join('\n\n');
+    const described = contextListing(await readContext(root).catch(() => []));
+    return [described, listing, ...notes].filter(Boolean).join('\n\n');
   } finally { state.close(); }
 }
 
