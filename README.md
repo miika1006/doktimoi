@@ -52,15 +52,11 @@ of the total. Doktimoi cuts rounds in three ways:
   folders, so no round waits for permission. Windows PowerShell calls using `--%`
   can still prompt.
 
-## What's new in 0.20.1
+## What's new in 0.20.2
 
-- A batch of more than 20 `--ask` questions is no longer refused without a
-  reason. The CLI asks for a second batch, which agents send in the same round.
-- Agents run the suggested read before reporting a fact as missing.
-- Guidance tuned to one benchmark was removed from the skill and session text.
-
-0.20.0 added `batch ROOT --small` for small folders and repeated `--ask` for
-independent prose questions.
+- On Windows, `search`, `read` and `batch` work again in folders inside a Git
+  repository. The background server failed there since 0.19.1 with "Cannot read
+  properties of undefined (reading 'split')".
 
 [Full changelog](CHANGELOG.md)
 

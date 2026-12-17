@@ -12,6 +12,7 @@ import path from 'node:path';
 import childProcess, { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
+import { promisify } from 'node:util';
 import { atomicWrite } from './extraction.mjs';
 
 /**
@@ -23,7 +24,11 @@ export function hideChildWindows() {
   if (process.platform !== 'win32') return;
   for (const name of ['spawn', 'spawnSync', 'fork', 'execFile', 'execFileSync', 'exec', 'execSync']) {
     const original = childProcess[name];
-    childProcess[name] = (...args) => original(...withHiddenWindow(name, args));
+    const hidden = (...args) => original(...withHiddenWindow(name, args));
+    // exec and execFile promisify to { stdout, stderr } only through this property, which a plain wrapper loses.
+    const promised = original[promisify.custom];
+    if (promised) hidden[promisify.custom] = (...args) => promised(...withHiddenWindow(name, args));
+    childProcess[name] = hidden;
   }
   syncBuiltinESMExports();
 }
@@ -33,11 +38,10 @@ export function hideChildWindows() {
  * @example withHiddenWindow('fork', ['m.js', [], { silent: true }]) // ['m.js', [], { windowsHide: true, silent: true }]
  */
 export function withHiddenWindow(name, args) {
-  const at = name.startsWith('exec') && !name.startsWith('execFile') ? 1 : Array.isArray(args[1]) ? 2 : 1;
+  const at = name.startsWith('exec') && !name.startsWith('execFile') ? 1 : args[1] == null || Array.isArray(args[1]) ? 2 : 1;
   const given = args[at];
-  if (given && typeof given === 'object' && !Array.isArray(given)) return args.with(at, { windowsHide: true, ...given });
   const result = [...args];
-  result.splice(at, 0, { windowsHide: true });
+  result.splice(at, typeof given === 'function' ? 0 : 1, { windowsHide: true, ...given });
   return result;
 }
 

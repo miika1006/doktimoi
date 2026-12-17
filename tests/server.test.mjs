@@ -496,6 +496,42 @@ test('child processes started by the server default to hidden windows', async ()
   const callback = () => {};
   assert.deepEqual(withHiddenWindow('exec', ['dir', callback]), ['dir', { windowsHide: true }, callback]);
   assert.deepEqual(withHiddenWindow('execSync', ['dir', { cwd: 'C:/' }]), ['dir', { windowsHide: true, cwd: 'C:/' }]);
+  assert.deepEqual(withHiddenWindow('exec', ['dir', undefined, callback]), ['dir', { windowsHide: true }, callback]);
+  assert.deepEqual(withHiddenWindow('execFile', ['git', ['x'], undefined, callback]), ['git', ['x'], { windowsHide: true }, callback]);
+  assert.deepEqual(withHiddenWindow('spawn', ['git', undefined, { cwd: 'C:/' }]), ['git', undefined, { windowsHide: true, cwd: 'C:/' }]);
+});
+
+test('promisified exec and execFile keep their result shape and hide windows', { skip: process.platform !== 'win32' }, () => {
+  // A separate process, because hideChildWindows changes child_process for the whole process.
+  const script = `
+    import { ChildProcess, exec, execFile } from 'node:child_process';
+    import { promisify } from 'node:util';
+    import { hideChildWindows } from ${JSON.stringify(new URL('../skills/doktimoi/scripts/server.mjs', import.meta.url).href)};
+    const start = ChildProcess.prototype.spawn, hidden = [];
+    ChildProcess.prototype.spawn = function (options) { hidden.push(options.windowsHide); return start.call(this, options); };
+    hideChildWindows();
+    const results = [
+      await promisify(execFile)(process.execPath, ['-p', '1']),
+      await promisify(execFile)(process.execPath, ['-p', '1'], { windowsHide: false }),
+      await promisify(exec)('echo 1'),
+      await promisify(exec)('echo 1', { windowsHide: false }),
+    ].map(({ stdout, stderr }) => [stdout.trim(), stderr]);
+    console.log(JSON.stringify({ results, hidden }));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8', windowsHide: true });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { results: Array(4).fill(['1', '']), hidden: [true, false, true, false] });
+});
+
+test('a folder in a Git repository answers repeated requests alike via the server and in-process', async t => {
+  const root = await folder(t, false);
+  assert.equal(spawnSync('git', ['init', '-q', root], { windowsHide: true }).status, 0);
+  for (const args of [['search', root, '--query', 'SERVER_TOKEN'], ['read', root, 'guide.md:1-3'], ['batch', root, '--ask', 'SERVER_TOKEN approval']]) {
+    const direct = run(args, { DOKTIMOI_NO_SERVER: '1' });
+    assert.equal(direct.status, 0, direct.stderr);
+    assert.deepEqual(run(args), direct);
+    assert.deepEqual(run(args), direct);
+  }
+  assert.ok(await readInfo(root), 'the server answered');
 });
 
 test('v1 inline, stdin and server transports render the same scoped citations', async t => {

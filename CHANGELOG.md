@@ -3,6 +3,15 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.20.2
+
+- Fix `search`, `read` and `batch` on Windows in folders inside a Git
+  repository. Since 0.19.1 the background server failed there with "Cannot read
+  properties of undefined (reading 'split')", because its window-hiding wrapper
+  changed what promisified `execFile` and `exec` calls return.
+- Keep the callback and options of child process calls that pass `undefined`
+  for an optional argument in the same wrapper.
+
 ## 0.20.1
 
 - Approve an `--ask` list of up to 40 values in an indexed folder when each
