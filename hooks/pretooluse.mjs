@@ -57,7 +57,12 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (args.length < 2) return null;
   const [command, root, ...rest] = args;
   if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
-  if (['status', 'files'].includes(command) && rest.length) return null;
+  if (command === 'files' && rest.length) return null;
+  if (command === 'status' && rest.length && !usageOptions(rest)) return null;
+  if (command === 'status' && rest.length) {
+    if (!indexedRoot(resolvePath(root, input.cwd))) return null;
+    return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage summary', ...updated });
+  }
   if (command === 'batch' && rest.length === 1 && rest[0] === '--small') {
     const folder = indexedRoot(resolvePath(root, input.cwd), true);
     if (!folder || !smallIndex(folder)) return null;
@@ -263,6 +268,17 @@ function parseOptions(args) {
       verify: { type: 'boolean' }, brief: { type: 'boolean' },
     } });
   } catch { return null; }
+}
+
+/**
+ * Tells whether status's options are exactly --usage with an optional --days of 1 to 365, the only
+ * options status takes; it reads the folder's usage log and changes nothing.
+ */
+function usageOptions(args) {
+  try {
+    const { values, positionals } = parseArgs({ args, allowPositionals: true, strict: true, options: { usage: { type: 'boolean' }, days: { type: 'string' } } });
+    return values.usage === true && !positionals.length && (values.days === undefined || (/^[1-9]\d{0,2}$/.test(values.days) && Number(values.days) <= 365));
+  } catch { return false; }
 }
 
 function samePath(value, expected, cwd) {

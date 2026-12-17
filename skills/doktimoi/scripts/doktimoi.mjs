@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
 import { missingPackages } from './dependencies.mjs';
+import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
@@ -1880,6 +1881,8 @@ async function main() {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT, or install [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
+  if ((values.usage || values.days !== undefined) && command !== 'status') throw new Error('--usage and --days require status');
+  if (values.days !== undefined && !(values.usage && /^[1-9]\d{0,2}$/.test(values.days) && Number(values.days) <= 365)) throw new Error('--days takes a whole number from 1 to 365, with --usage');
   if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
     throw new Error('Use batch ROOT --small without any other options');
   }
@@ -1887,6 +1890,10 @@ async function main() {
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
+  if (command === 'status' && values.usage) {
+    const days = Number(values.days ?? 30);
+    return console.log(index ? summarizeUsage(await readUsage(index.root, days), days) : `No doktimoi index in ${folder} or its parent folders.`);
+  }
   if (command === 'status') return console.log(withoutControls(index ? await status(index.root, index.scope) : `No doktimoi index in ${folder} or its parent folders.`));
   if (command === 'files' && index) return console.log(withoutControls(await files(index.root, index.scope)));
   if (command === 'stop') return index && stopServer(index.root);
@@ -1901,6 +1908,7 @@ async function main() {
     } finally { await project.close(); }
     return;
   }
+  const started = performance.now();
   const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
   const served = ['search', 'read', 'batch'].includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
@@ -1908,6 +1916,12 @@ async function main() {
   const { output, notices } = served || await runInProcess(index.root, request);
   for (const notice of notices) console.error(withoutControls(notice));
   console.log(withoutControls(output));
+  // Bytes, not tokens: counting tokens would load the tokenizer in this client even when the
+  // search server answered, which costs more than the search.
+  if (['search', 'read', 'batch'].includes(command)) {
+    const questions = command === 'read' ? refs.length : values.questions?.length ?? (input === undefined ? 1 : (output.match(/^Q\d+\b/gm) ?? []).length || 1);
+    await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions }));
+  }
 }
 
 /**
@@ -1961,6 +1975,7 @@ function parseCommandLine() {
       strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
       metrics: { type: 'boolean', default: false },
       verify: { type: 'boolean', default: false },
+      usage: { type: 'boolean' }, days: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     } });
   } catch (error) { throw new Error(`${error.message.replace(/\. To specify a positional argument.*$/s, '')}; run with --help for usage`, { cause: error }); }
@@ -2531,6 +2546,7 @@ Commands:
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
   status ROOT                Show index, lock and background server state; changes nothing
+                             --usage [--days N]: what this folder's searches returned (default 30 days)
   build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
   sync ROOT                  Index changed sources; updates embeddings if semantic search is on
   embed ROOT                 Turn semantic search on: downloads a local model (ask the user first)

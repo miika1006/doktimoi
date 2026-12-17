@@ -139,9 +139,16 @@ test('each prompt in or above an indexed folder gets a one-line reminder, slash 
 });
 
 test('the bare doktimoi command from the plugin bin/ is approved in Bash like the node form', async t => {
-  const { indexed } = await folders(t);
-  for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help']) {
+  const { indexed, plain } = await folders(t);
+  for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help',
+    `status "${indexed}" --usage`, `status "${indexed}" --usage --days 7`, `status "${indexed}" --days=365 --usage`]) {
     assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
+  }
+  // status takes only --usage and a whole --days of 1 to 365, in an indexed folder.
+  for (const args of [`status "${indexed}" --days 7`, `status "${indexed}" --usage --days 0`, `status "${indexed}" --usage --days 366`,
+    `status "${indexed}" --usage --days 1e2`, `status "${indexed}" --usage x`, `status "${indexed}" --usage --query a`,
+    `status "${indexed}" --usage --usage=1`, `status "${plain}" --usage`, `files "${indexed}" --usage`]) {
+    assert.equal(decide(bash(`doktimoi ${args}`, indexed), pluginRoot), null, args);
   }
   for (const command of [`doktimoi build "${indexed}"`, `doktimoi embed "${indexed}"`, 'doktimoi install', `doktimoi install "${indexed}"`, `doktimoi search "${indexed}" --query a; rm -rf /`,
     `doktimoi search "${indexed}" --query $(id)`, `./doktimoi files "${indexed}"`, `doktimoi`, `doktimoi files "${indexed}" | head`]) {
