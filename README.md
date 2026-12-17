@@ -79,6 +79,9 @@ file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its p
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 1,556,750 | 251,650 | −83.8% | 27.3 → 6.7 | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-17-linux/README.md), 20 questions (0.20.3) | 3 | 250,006 | 191,186 | −23.5% | 11.3 → 6.3 | equal by hand: 48/48, 12/12 absent |
+| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 715,767 | 272,379 | −61.9% | 23.3 → 8.0 | equal by hand: every checked item, 15/15 absent |
+| [Node API held-out set](benchmarks/claude/node-api-2026-12-17-linux/README.md), 25 questions (0.20.3) | 3 | 304,903 | 154,914 | −49.2% | 11.7 → 5.0 | identical: 42 supported, 15/15 absent |
+| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 657,497 | 146,380 | −77.7% | 17.0 → 4.7 | equal by hand: every checked item, 12/12 absent |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
 values were all right but whose fee cited only the price list, not the receipt. In the
@@ -106,10 +109,14 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Not yet measured on 0.20.x:** Codex on the larger tasks, Windows and macOS,
-the other held-out sets and semantic search. Their results
-from 0.14–0.19 remain in the [benchmarks](benchmarks/README.md); they predate the v1
-default and are not comparable.
+**Summed over all nine Claude tasks** (40 pairs), counting only items a check decides
+or that were reviewed by hand: file tools 500/513 (97.5%), Doktimoi 500/515 (97.1%);
+tokens 24.2 M → 6.5 M (−73%). The difference is one Kubernetes condition and one receipt
+citation. Items left for review were not graded and are not counted.
+
+**Not yet measured on 0.20.x:** Codex on the larger tasks, Claude on Windows and
+macOS, and semantic search. Their results from 0.14–0.19 remain in the
+[benchmarks](benchmarks/README.md); they predate the v1 default and are not comparable.
 
 ## Example uses
 

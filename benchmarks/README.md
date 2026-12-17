@@ -23,6 +23,9 @@ every pair.
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-17-linux/README.md), 0.20.3 | 3 | 1,556,750 | 251,650 | −83.8% | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-17-linux/README.md), 0.20.3 | 3 | 250,006 | 191,186 | −23.5% | equal by hand: 48/48, 12/12 absent; cost +14% |
+| [Go docs held-out](claude/go-docs-2026-12-17-linux/README.md), 0.20.3 | 3 | 715,767 | 272,379 | −61.9% | equal by hand, 15/15 absent |
+| [Node API held-out](claude/node-api-2026-12-17-linux/README.md), 0.20.3 | 3 | 304,903 | 154,914 | −49.2% | identical: 42 supported, 15/15 absent |
+| [Mixed notes held-out](claude/mixed-notes-2026-12-17-linux/README.md), 0.20.3 | 3 | 657,497 | 146,380 | −77.7% | equal by hand, 12/12 absent |
 
 The Kubernetes review ran two series of five pairs: the feature-gate gap of the first
 (3/5 → 1/5) reversed in the repeat (3/5 → 5/5). Part of the phrase gap is the literal
