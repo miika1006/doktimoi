@@ -57,11 +57,11 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (args.length < 2) return null;
   const [command, root, ...rest] = args;
   if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
-  if (command === 'files' && rest.length) return null;
+  if (command === 'files' && rest.length && !(rest.length === 1 && rest[0] === '--fields')) return null;
   if (command === 'status' && rest.length && !usageOptions(rest)) return null;
-  if (command === 'status' && rest.length) {
+  if ((command === 'status' || command === 'files') && rest.length) {
     if (!indexedRoot(resolvePath(root, input.cwd))) return null;
-    return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage summary', ...updated });
+    return output({ permissionDecision: 'allow', permissionDecisionReason: `doktimoi read-only ${command} in an indexed folder`, ...updated });
   }
   if (command === 'batch' && rest.length === 1 && rest[0] === '--small') {
     const folder = indexedRoot(resolvePath(root, input.cwd), true);
@@ -260,13 +260,16 @@ function isHelp(args) {
 /** Parses doktimoi CLI options strictly; unknown options make the command ineligible. */
 function parseOptions(args) {
   try {
-    return parseArgs({ args, allowPositionals: true, strict: true, options: {
+    const parsed = parseArgs({ args, allowPositionals: true, strict: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' }, next: { type: 'boolean', multiple: true },
       requests: { type: 'string' }, ask: { type: 'string', multiple: true },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, from: { type: 'string' }, lines: { type: 'string' },
-      verify: { type: 'boolean' }, brief: { type: 'boolean' },
+      verify: { type: 'boolean' }, brief: { type: 'boolean' }, where: { type: 'string', multiple: true },
     } });
+    // --where is key=value with a plain key and a one-line value; anything else needs approval.
+    if (parsed.values.where?.some(option => !/^[\p{L}\p{N}_.-]{1,64}=[^\u0000-\u001f]{1,128}$/u.test(option))) return null;
+    return parsed;
   } catch { return null; }
 }
 

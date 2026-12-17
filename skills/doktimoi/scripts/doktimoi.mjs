@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { missingPackages } from './dependencies.mjs';
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
+import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
@@ -471,7 +472,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 37, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 38, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -635,6 +636,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (hash(index.record(recordsHash)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
           } else newRecords.set(recordsHash, Buffer.from(bytes));
         }
+        const meta = FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(raw.toString('utf8'), createRequire(import.meta.url)('yaml').parse) : undefined;
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
@@ -642,7 +644,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const detected = result.chunks.map(chunk => detect(chunk.text).lang);
         const languages = {};
         result.chunks.forEach((chunk, i) => { if (detected[i] !== 'unknown') languages[detected[i]] = (languages[detected[i]] ?? 0) + chunk.text.length; });
-        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
+        next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), ...(meta && { meta }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
           // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
@@ -1081,6 +1083,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * indexed text in scope and its record field lines, sibling folders with the same fields
        * folded into one line, at most MAX_HINT_FIELDS lines.
        */
+      /**
+       * The sources in scope whose front matter satisfies `where`, and how many sources in scope
+       * lack one of its keys, so a filter on a key only some files carry says what it skipped.
+       */
+      whereSources(where, scope) {
+        const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
+        const keys = Object.keys(where);
+        return { sources: inScope.filter(([, file]) => matchesWhere(file.meta, where)).map(([source]) => source),
+          lacking: inScope.filter(([, file]) => keys.some(key => !file.meta?.[key])).length };
+      },
       async emptyHint(scope) {
         const sources = Object.keys(manifest.files).filter(source => !scope || under(source, scope));
         const language = languageLine(sources.map(source => manifest.files[source]));
@@ -1882,6 +1894,9 @@ async function main() {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT, or install [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
+  if (values.where && !['search', 'batch'].includes(command)) throw new Error('--where requires search or batch');
+  if (values.fields && (command !== 'files' || process.argv.length !== 5)) throw new Error('Use files ROOT --fields without other options');
+  if (values.where) parseWhere(values.where);
   if ((values.usage || values.days !== undefined) && command !== 'status') throw new Error('--usage and --days require status');
   if (values.days !== undefined && !(values.usage && /^[1-9]\d{0,2}$/.test(values.days) && Number(values.days) <= 365)) throw new Error('--days takes a whole number from 1 to 365, with --usage');
   if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
@@ -1896,7 +1911,7 @@ async function main() {
     return console.log(index ? summarizeUsage(await readUsage(index.root, days), days) : `No doktimoi index in ${folder} or its parent folders.`);
   }
   if (command === 'status') return console.log(withoutControls(index ? await status(index.root, index.scope) : `No doktimoi index in ${folder} or its parent folders.`));
-  if (command === 'files' && index) return console.log(withoutControls(await files(index.root, index.scope)));
+  if (command === 'files' && index) return console.log(withoutControls(await files(index.root, index.scope, values.fields)));
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
@@ -1976,7 +1991,7 @@ function parseCommandLine() {
       strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
       metrics: { type: 'boolean', default: false },
       verify: { type: 'boolean', default: false },
-      usage: { type: 'boolean' }, days: { type: 'string' },
+      usage: { type: 'boolean' }, days: { type: 'string' }, where: { type: 'string', multiple: true }, fields: { type: 'boolean' },
       help: { type: 'boolean', short: 'h', default: false },
     } });
   } catch (error) { throw new Error(`${error.message.replace(/\. To specify a positional argument.*$/s, '')}; run with --help for usage`, { cause: error }); }
@@ -2002,10 +2017,13 @@ function questionGroups(tokens) {
  * Runs one CLI command against an open project and returns its stdout text and stderr notices,
  * so the in-process path and the search server print exactly the same.
  */
-export async function execute(project, { command, refs: given = [], id, values, input }) {
+export async function execute(project, { command, refs: given = [], id, values: requested, input }) {
   // A client from before multi-reference reads sends one `id`.
   const refs = given.length || id === undefined ? given : [id];
   const notices = [];
+  const filtered = requested.where?.length && project.whereSources ? whereFilter(project, requested) : null;
+  if (filtered?.empty) return { output: filtered.empty, notices };
+  const values = filtered?.values ?? requested;
   let result;
   if (command === 'build') result = await project.sync({ verify: true, strict: values.strict, explicit: true, scope: values.scope, paths: values.path, exclude: values.exclude });
   if (command === 'sync') result = await project.refresh({ explicit: true, scope: values.scope });
@@ -2073,7 +2091,24 @@ export async function execute(project, { command, refs: given = [], id, values, 
     if (values.metrics) notices.push(JSON.stringify(search.metrics));
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
+  if (filtered?.note && typeof result === 'string') result += `\n${filtered.note}`;
   return { output: typeof result === 'string' ? result : JSON.stringify(result), notices };
+}
+
+/**
+ * Turns --where into the exact sources to search: those in scope whose front matter matches, kept
+ * only under the call's --path folders. Returns the narrowed values and a note naming how many
+ * sources in scope lack a filtered key, or `empty` when no source matches.
+ */
+function whereFilter(project, values) {
+  const where = parseWhere(values.where);
+  const { sources, lacking } = project.whereSources(where, values.scope);
+  const kept = sources.filter(source => (!values.path?.length || values.path.some(prefix => under(source, prefix)))
+    && !(values.exclude ?? []).some(prefix => under(source, prefix)));
+  const label = values.where.map(option => JSON.stringify(option)).join(' ');
+  const skipped = lacking ? ` ${lacking} source(s) in scope lack ${Object.keys(where).join(' or ')} and were not searched.` : '';
+  if (!kept.length) return { empty: `No indexed source in scope matches --where ${label}.${skipped}` };
+  return { values: { ...values, path: kept }, note: `[--where ${label}: ${kept.length} source(s) searched.${skipped}]` };
 }
 
 /**
@@ -2273,7 +2308,7 @@ async function status(root, scope) {
  * pass that folder as ROOT to list it. Read-only: no lock, server or refresh.
  * @example await files('/docs', 'kuitit') // '3 sources in kuitit\nkuitit/L-49.png\n…'
  */
-async function files(root, scope) {
+async function files(root, scope, withFields = false) {
   const state = await readIndexState(root) ?? { manifest: { files: {} }, record: () => undefined, close() {} };
   try {
     const listing = await listFiles(state, scope);
@@ -2281,7 +2316,9 @@ async function files(root, scope) {
     // every session that loads SKILL.md.
     const notes = [state.semantic && SEMANTIC_NOTE, / fields: /.test(listing) && recordTemplate(root)].filter(Boolean);
     const described = contextListing(await readContext(root).catch(() => []));
-    return [described, listing, ...notes].filter(Boolean).join('\n\n');
+    // Front-matter values only on request: Hugo-style folders carry many keys in every file.
+    const fields = withFields ? whereListing(Object.entries(state.manifest.files ?? {}).filter(([source]) => !scope || under(source, scope)).map(([, file]) => file)) || 'No front-matter fields in scope.' : '';
+    return [described, listing, fields, ...notes].filter(Boolean).join('\n\n');
   } finally { state.close(); }
 }
 
@@ -2589,6 +2626,9 @@ Options:
                    or exact: list every line holding the phrase, ignoring case, as FILE then
                    "  N: line" (Markdown/text source line N; read FILE:N) or "  LOCATION: line"
                    (Office, PDF, OCR; read FILE:LOCATION); repeated --query are alternatives
+  --where K=V      search, batch: only Markdown sources whose front matter has K=V (repeatable:
+                   AND across keys, OR within one key; values ignore case); files ROOT --fields
+                   lists the keys and their common values
   --path PREFIX    search, batch: only sources under this folder or file (repeatable), relative
                    to the indexed folder like references
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)

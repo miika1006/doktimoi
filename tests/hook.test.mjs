@@ -142,6 +142,7 @@ test('the bare doktimoi command from the plugin bin/ is approved in Bash like th
   const { indexed, plain } = await folders(t);
   for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help',
     `status "${indexed}" --usage`, `status "${indexed}" --usage --days 7`, `status "${indexed}" --days=365 --usage`,
+    `search "${indexed}" --query a --where status=accepted --where "tags=two words"`, `batch "${indexed}" --ask a --where=status=draft`, `files "${indexed}" --fields`,
     // The experiment next-read line, copied after `doktimoi read ROOT`.
     `read "${indexed}" "notes/a b&ä.md:1-2" "c (old).md:3-4"`]) {
     assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
@@ -149,7 +150,10 @@ test('the bare doktimoi command from the plugin bin/ is approved in Bash like th
   // status takes only --usage and a whole --days of 1 to 365, in an indexed folder.
   for (const args of [`status "${indexed}" --days 7`, `status "${indexed}" --usage --days 0`, `status "${indexed}" --usage --days 366`,
     `status "${indexed}" --usage --days 1e2`, `status "${indexed}" --usage x`, `status "${indexed}" --usage --query a`,
-    `status "${indexed}" --usage --usage=1`, `status "${plain}" --usage`, `files "${indexed}" --usage`]) {
+    `status "${indexed}" --usage --usage=1`, `status "${plain}" --usage`, `files "${indexed}" --usage`, `files "${indexed}" --fields --fields`, `files "${indexed}" --fields=1`,
+    // --where takes key=value with a plain key; the shell must not expand the value.
+    `search "${indexed}" --query a --where status`, `search "${indexed}" --query a --where "a b=c"`, `search "${indexed}" --query a --where "k=$(id)"`,
+    `search "${indexed}" --query a --where k=\`id\``, `search "${indexed}" --query a --where "k=$HOME"`]) {
     assert.equal(decide(bash(`doktimoi ${args}`, indexed), pluginRoot), null, args);
   }
   for (const command of [`doktimoi build "${indexed}"`, `doktimoi embed "${indexed}"`, 'doktimoi install', `doktimoi install "${indexed}"`, `doktimoi search "${indexed}" --query a; rm -rf /`,

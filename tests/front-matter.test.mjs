@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { frontMatterFields, matchesWhere, parseWhere, whereListing } from '../skills/doktimoi/scripts/front-matter.mjs';
+import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+
+const { parse } = createRequire(fileURLToPath(new URL('../skills/doktimoi/package.json', import.meta.url)))('yaml');
+const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+
+test('front-matter fields are flat strings: lists give several values, nested objects and invalid YAML give none', () => {
+  assert.deepEqual(frontMatterFields('---\r\nStatus: Accepted\r\ntags: [a, b, a]\r\ndate: 2024-01-05\r\nn: 3\r\nowner: {name: x}\r\nempty:\r\n---\r\n# T\r\n', parse),
+    { status: ['Accepted'], tags: ['a', 'b'], date: ['2024-01-05'], n: ['3'] });
+  assert.equal(frontMatterFields('# No front matter\n', parse), undefined);
+  assert.equal(frontMatterFields('---\nkey: [unclosed\n---\n', parse), undefined);
+  assert.equal(frontMatterFields('---\nowner: {name: x}\n---\n', parse), undefined);
+  assert.equal(frontMatterFields(`---\nlong: ${'x'.repeat(300)}\n---\n`, parse).long[0].length, 128);
+  assert.equal(Object.keys(frontMatterFields(`---\n${Array.from({ length: 80 }, (_, i) => `k${i}: v`).join('\n')}\n---\n`, parse)).length, 64);
+});
+
+test('--where is AND across keys and OR within a key, ignoring case, and rejects malformed options', () => {
+  const where = parseWhere(['Status=accepted', 'status=Draft', 'tags=api']);
+  assert.deepEqual(where, { status: ['accepted', 'draft'], tags: ['api'] });
+  assert.ok(matchesWhere({ status: ['Accepted'], tags: ['billing', 'API'] }, where));
+  assert.ok(!matchesWhere({ status: ['Accepted'] }, where));
+  assert.ok(!matchesWhere(undefined, where));
+  for (const bad of ['status', '=x', 'a b=c', 'k=', `k=${'x'.repeat(129)}`, 'k=line\nbreak']) assert.throws(() => parseWhere([bad]), /--where takes key=value/, bad);
+});
+
+test('whereListing names keys by frequency with their top values', () => {
+  const files = [{ meta: { status: ['Accepted'], tags: ['a', 'b'] } }, { meta: { status: ['Accepted'] } }, {}];
+  assert.equal(whereListing(files), 'Front-matter fields (search or batch --where key=value):\n  status: "Accepted" 2\n  tags: "a" 1, "b" 1');
+  assert.equal(whereListing([{}]), '');
+  assert.match(whereListing([{ meta: { k: Array.from({ length: 12 }, (_, i) => `v${i}`) } }]), /, \+2 more$/);
+});
+
+test('search and batch --where limit the sources and say how many lack the key; files --fields lists the fields', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-where-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.mkdir(path.join(dir, 'adr'));
+  await fs.writeFile(path.join(dir, 'adr', '1.md'), '---\nstatus: Accepted\ntags: [billing]\n---\n# ADR 1\n\nUse invoices for billing.\n');
+  await fs.writeFile(path.join(dir, 'adr', '0.md'), '---\nstatus: Superseded\n---\n# ADR 0\n\nUse receipts for billing.\n');
+  await fs.writeFile(path.join(dir, 'notes.md'), '# Notes\n\nBilling notes.\n');
+  const project = await openProject(dir);
+  await project.sync();
+  await project.close();
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' } });
+  const search = run('search', dir, '--query', 'billing', '--where', 'status=accepted').stdout;
+  assert.match(search, /invoices/);
+  assert.doesNotMatch(search, /receipts|Billing notes/);
+  assert.match(search, /\[--where "status=accepted": 1 source\(s\) searched\. 1 source\(s\) in scope lack status and were not searched\.\]/);
+  const batch = run('batch', dir, '--ask', 'billing', '--where', 'status=accepted', '--where', 'status=superseded', '--path', 'adr').stdout;
+  assert.match(batch, /invoices/);
+  assert.match(batch, /receipts/);
+  assert.match(run('batch', dir, '--ask', 'billing', '--where', 'status=accepted', '--exclude', 'adr/1.md').stdout, /^No indexed source in scope matches --where "status=accepted"\./);
+  assert.match(run('read', dir, 'notes.md', '--where', 'a=b').stderr, /--where requires search or batch/);
+  assert.match(run('search', dir, '--query', 'x', '--where', 'a b=c').stderr, /--where takes key=value/);
+  assert.doesNotMatch(run('files', dir).stdout, /Front-matter/);
+  assert.match(run('files', dir, '--fields').stdout, /Front-matter fields \(search or batch --where key=value\):\n {2}status: "Accepted" 1, "Superseded" 1\n {2}tags: "billing" 1/);
+});
