@@ -141,7 +141,9 @@ test('each prompt in or above an indexed folder gets a one-line reminder, slash 
 test('the bare doktimoi command from the plugin bin/ is approved in Bash like the node form', async t => {
   const { indexed, plain } = await folders(t);
   for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help',
-    `status "${indexed}" --usage`, `status "${indexed}" --usage --days 7`, `status "${indexed}" --days=365 --usage`]) {
+    `status "${indexed}" --usage`, `status "${indexed}" --usage --days 7`, `status "${indexed}" --days=365 --usage`,
+    // The experiment next-read line, copied after `doktimoi read ROOT`.
+    `read "${indexed}" "notes/a b&ä.md:1-2" "c (old).md:3-4"`]) {
     assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
   }
   // status takes only --usage and a whole --days of 1 to 365, in an indexed folder.

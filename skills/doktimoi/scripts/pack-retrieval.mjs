@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { experiments } from './experiments.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
@@ -6,7 +7,7 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 /** Formats cited evidence and status lines for the CLI and its budget checks.
  * @example renderRetrieval({ questions: [], evidence: [] }) // ''
  */
-export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies }) {
+export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies, nextRead }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' ')));
@@ -29,6 +30,7 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings, 
     }
     if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
   }
+  if (nextRead) lines.push('', `Next: read ${nextRead.map(ref => `"${ref}"`).join(' ')}`);
   return lines.join('\n');
 }
 
@@ -305,6 +307,16 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
           delete shown.parallel;
         }
       }
+    }
+  }
+  // Experiment next-read: the questions' suggested reads as one command, so an agent that follows
+  // them reads in one call. A reference a shell would expand inside double quotes is left out of
+  // the line, because the hook approves only a command it can parse literally.
+  if (experiments().has('next-read')) {
+    const refs = [...new Set(questions.map(q => /^read (\S.*:\S+)$/.exec(q.continuation ?? '')?.[1]).filter(Boolean))].slice(0, 20);
+    if (refs.length >= 2 && refs.every(ref => !/["$`\\!\n]/.test(ref))) {
+      result.nextRead = refs;
+      if (!fits()) delete result.nextRead;
     }
   }
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
