@@ -1,7 +1,9 @@
 # Implementation plan: fewer retrieval rounds and lower setup friction
 
-Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). W0 and W1 are implemented on
-this branch and not released; see their *Status* notes.
+Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Every item except W9 is
+implemented on this branch and none is released; see each *Status* note. W2 and W3 change agent
+output and sit behind `DOKTIMOI_EXPERIMENT` until paired runs; W1 changes ranking and also waits
+for them. No release step (version bump, README review, What's new) has been done.
 
 This plan turns a review of comparable agent retrieval tools into concrete work items.
 The tools were QMD, GNO, Code Context Engine, jCodeMunch/tokensave, bluera-knowledge,
@@ -233,6 +235,19 @@ prerequisites, such as the StatefulSet feature gate in the Kubernetes review.
 condition interpretable. W2b can starve later questions. W2c increases context per
 call and prompt-cache writes, which already makes small folders cost more.
 
+**Status: implemented behind switches, not released.** `DOKTIMOI_EXPERIMENT=w2a` and `=w2b`
+(`skills/doktimoi/scripts/experiments.mjs`); default output is unchanged. W2c: `MAX_OUTPUT_BYTES`
+is one constant exported from `pack-retrieval.mjs` and used by the CLI, packing and
+`retrieve.mjs`, with a test; its value stays 20000 because the inline limit was not measured
+here (no Claude Code run). w2a uses letter boundaries for the Finnish words, since `\b` does not
+see `ä` as a word character. Offline metric, `batch-v1`, all corpora:
+- w2a: go-docs falls from 17/19 to 16/19 covered questions and 28/30 to 27/30 phrases; Kubernetes,
+  fi-law, mixed-notes and node-api use 0.1-0.3% more tokens with equal coverage; pdf-office uses
+  slightly fewer. This repeats the replay finding in `select.mjs` that wider words can hide cited
+  lines: w2a needs the go-docs miss explained before any agent run.
+- w2b: identical to the default, because the offline questions are asked one per call and lending
+  happens only between questions. Only paired runs with multi-question batches can measure it.
+
 ---
 
 ## W3. One merged next-step read line
@@ -262,6 +277,13 @@ reported separately through W0's suggested-read count.
 **Expected benefit.** Fewer `read` calls and fewer split read rounds.
 **Possible regressions.** Agents may read everything listed even when the excerpts
 already suffice, which adds tokens. Watch total tokens per pair.
+
+**Status: implemented behind a switch, not released.** `DOKTIMOI_EXPERIMENT=next-read`. The line
+lists distinct suggested reads, only when two or more exist, it fits the cap and no reference
+holds `"`, `$`, a backtick, `\` or `!`. `SKILL.md` is unchanged until the paired runs; the hook
+test covers a copied `read` with spaces, `&`, parentheses and non-ASCII letters. The benchmark
+runner passes its environment to the agent, and each run's per-folder server starts in the run's
+own workspace, so the switch reaches only the arm started with it.
 
 ---
 
@@ -311,6 +333,14 @@ step. The native `@napi-rs/canvas` and `tesseract.js` data would still need an
 install, and reviewing a large generated bundle is costly. Revisit if `install`
 failures remain the top support issue.
 
+**Status: done, not released.** `doktimoi install` (no folder or options) runs `npm ci --prefix
+<skill> --no-audit --no-fund`, through `cmd.exe` with the prefix quoted on Windows, then checks the
+packages. `status`, missing-module errors and the SessionStart notice name it and keep the raw
+`npm ci` command as the fallback; messages say `doktimoi` when `bin/doktimoi` started the CLI.
+SheetJS 0.20.3 is vendored with the same npm integrity as before; the lockfile was edited by
+hand for the two xlsx lines, because this environment's npm 10.9 rewrote unrelated `libc` fields.
+`npm ci` from the vendored tarball installed xlsx 0.20.3 without the CDN. The tarball is 2.4 MB.
+
 ---
 
 ## W5. Folder and path descriptions in results
@@ -358,6 +388,13 @@ sources in folders where the user describes them.
 A misleading description written by the user can steer the agent. That is mitigated
 by printing it as data with its path.
 
+**Status: done, not released.** In `skills/doktimoi/scripts/context.mjs`. Deviations: the
+descriptions print after the evidence (end of output), not after the question lines, so they can
+be dropped without moving any citation; the file is reread when its mtime or size changes
+instead of joining the manifest hash; brackets in a description become parentheses so it cannot
+close its line and add a fake note. Not done: the agent runs on derived poisoned and mixed-notes
+corpora.
+
 ---
 
 ## W6. Local usage summary (`status --usage`)
@@ -391,6 +428,11 @@ logging disabled by the variable, concurrent appends from the server and CLI
 maintainers get a reason distribution from real use when users share it.
 **Possible regressions.** One small write per call (measure latency in
 `lexical-server-latency.mjs`), and a new file in `.doktimoi/` that backups may pick up.
+
+**Status: done, not released.** `skills/doktimoi/scripts/usage.mjs`. The log is written by the CLI
+process after printing (`main()`), which covers server-answered calls too. Output size is logged
+in bytes, not tokens: counting tokens would load the tokenizer in the client, which costs more
+than a served search. `status --usage` therefore prints mean output bytes; no estimate is shown.
 
 ---
 
@@ -433,6 +475,13 @@ metadata exists.
 is missing. Agents may filter on a key that only some files carry and miss
 untagged sources. The output must say how many sources in scope lack the key.
 
+**Status: done, not released.** Fields live in the manifest (`files[source].meta`) instead of a new
+table, and `--where` resolves to an exact source list passed as `--path`, so ranking code is
+unchanged. `files ROOT --fields` lists keys and values only on request, because Hugo-style folders
+carry many keys in every file (Kubernetes: 400 titles). Per-question `where` in v1 JSON and the
+`SKILL.md` clause are not done. Kubernetes build: 6.2-6.3 s before, 6.3-6.5 s after; index +0.1%.
+`converterVersion` 38.
+
 ---
 
 ## W8. Optional stdio MCP server
@@ -467,6 +516,10 @@ agent claims are made for MCP hosts until a paired run exists. The README says s
 **Expected benefit.** Doktimoi works in hosts without skills or hooks.
 **Possible regressions.** A second interface to keep in step with the CLI. The
 byte-identical test guards it.
+
+**Status: done, not released.** `doktimoi mcp`; each tool call runs the CLI as a child process
+without a shell, so output equals the CLI's (tested byte for byte). Not added to
+`instruction-cost.mjs`, since no host loads the schemas yet.
 
 ---
 
