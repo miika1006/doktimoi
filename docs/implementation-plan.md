@@ -1,0 +1,534 @@
+# Implementation plan: fewer retrieval rounds and lower setup friction
+
+Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Nothing here is implemented.
+
+This plan turns a review of comparable agent retrieval tools into concrete work items.
+The tools were QMD, GNO, Code Context Engine, jCodeMunch/tokensave, bluera-knowledge,
+claude-local-docs, doc-search and skillc, plus Anthropic's programmatic tool calling.
+Every item states the evidence behind it, the files it touches, its tests, the
+benchmark that decides whether it ships, and its expected benefit and possible
+regressions, as AGENTS.md requires. Accuracy comes first. An item that lowers a
+recorded accuracy result does not ship, even if it saves tokens.
+
+## 0. Baseline evidence from recorded runs
+
+Source: the Doktimoi arm event logs of the nine 17 December Linux Claude runs
+(`benchmarks/claude/*-2026-12-17-linux/plugin*/*.events.jsonl`). These are read-only
+counts. The script that produced them becomes work item W0.
+
+| Measure | Value |
+| --- | ---: |
+| Doktimoi `batch` calls | 169 |
+| Doktimoi `read` calls | 57 |
+| `read` calls that open a file a `partial ... read <ref>` line had named | 51 (89%) |
+| Question status lines | 997 |
+| Lines with `partial output_cap` | 642 (64%) |
+| Lines with `In no source as typed` | 139 (14%) |
+
+What these numbers show:
+
+1. **Output cap.** The 6,000-token and 20,000-byte cap per call is the binding
+   constraint. Most questions in a multi-question batch end as `partial output_cap`.
+   Agents then spend a round on the read that the tool itself suggested. That
+   expansion round is the main remaining round cost.
+2. **Vocabulary misses.** Most `In no source as typed` lines are deliberate absent
+   items in the held-out tasks (`koiravero`, `etätyö`, `lomaraha`, `pyyntöraja` occur
+   only in `task.md`). At least one is a real stemming miss. The fi-law corpus has
+   `lomanmääräytymisvuoden` 19 times, but the agent asked for `lomanmääräytymisvuosi`.
+   `keyFunction('fi')` maps `vuosi` to `vuos` and `vuoden` to `vuot`, so the
+   normalized index cannot match them. The same holds for `vesi/veden` and
+   `käsi/käden`. `kuukausi/kuukauden` already works through the `-us/-ude-` rule.
+
+## Work items and order
+
+| ID | Item | Kind | Target release |
+| --- | --- | --- | --- |
+| W0 | Round and follow-up analysis script | benchmark tooling | 0.21.0 |
+| W1 | Finnish `-si`/`-de-` stem fold | ranking (index rebuild) | 0.21.0 |
+| W2 | Output-cap coverage experiment (three variants) | selection / output | 0.21.0 if a variant passes |
+| W3 | One merged next-step read line | output | 0.21.0 |
+| W4 | One-command dependency install and vendored SheetJS | install | 0.21.0 |
+| W5 | Folder and path descriptions in results | output + new file | 0.22.0 |
+| W6 | Local usage summary (`status --usage`) | CLI | 0.22.0 |
+| W7 | Front-matter metadata filters (`--where`) | index + CLI + hook | 0.23.0 |
+| W8 | Optional stdio MCP server | new entry point | 0.23.0 |
+| W9 | README and benchmark index restructure | documentation | with each release |
+| W10 | Comparability metrics: recall@k, MRR, whole-file baseline | benchmark tooling | 0.21.0 |
+
+Each release bumps the version in `.claude-plugin/plugin.json`,
+`.claude-plugin/marketplace.json` (if it carries one), the root `plugin.json` and
+`skills/doktimoi/package.json` together. Each release also reviews the whole README
+and moves the previous What's new section to CHANGELOG.md.
+
+---
+
+## W0. Round and follow-up analysis script
+
+**Why.** The decisions for W2 and W3 need a repeatable before/after measure of
+expansion rounds, not only total tokens.
+
+**Change.**
+- New `benchmarks/followups.mjs <run-dir>...`. It reads `*.events.jsonl` only and never
+  writes into a run folder. For each run it reports:
+  - assistant turns with tool calls, and Doktimoi calls by command;
+  - question lines by status and reason;
+  - `read` calls whose references match an earlier `... read <ref>` continuation;
+  - batches issued after the first round, and whether each repeats an earlier `--ask`.
+- Output is JSON plus a short table. Arms are kept apart: `plugin`, `files` and
+  their `-repeat` folders.
+
+**Tests.** `tests/followups.test.mjs` with a synthetic three-turn events file: one
+batch, one suggested read and one unrelated read.
+
+**Acceptance.** Reproduces the section 0 numbers on the 17 December runs.
+
+---
+
+## W1. Finnish `-si` / `-de-` stem fold
+
+**Evidence.** Section 0, item 2. `vuosi → vuos` but `vuoden → vuot`.
+
+**Change.** `skills/doktimoi/scripts/stem.mjs`:
+- In `keyFunction`, when `lang` is `fi` and the lower-cased word ends in `si`, with a
+  vowel before the `s` and at least five letters, map the folded key's final `s`
+  to `t`. Then `vuosi`, `vesi` and `käsi` share a key with `vuoden`, `veden` and
+  `käden`.
+- Restrict the rule to the nominative `-si` form (the word itself ends in `si`).
+  A stem that ends in `s` after suffix stripping (`tarjous`, `kaus`) must keep the
+  existing `-us/-ude-` handling.
+- Update the `shortcut:` comment on `fold` to list the new pair.
+- Bump `converterVersion` in `openProject` (`doktimoi.mjs:471`, `version: 35 → 36`).
+  The normalized index changes, so existing indexes must rebuild.
+
+**Collision check, before merging.** Add a one-off mode to W0 or a small script
+(`benchmarks/stem-collisions.mjs`). It collects every distinct Finnish word in
+`benchmarks/corpora/*/docs` and `examples/`, computes old and new keys, and lists
+groups of words that newly share a key. Review the list by hand. If unrelated words
+merge (likely candidates: verb forms like `-isi` conditionals such as `tekisi`),
+narrow the rule. One option is to exclude words whose stem before `si` ends in `i`.
+
+**Tests.** `tests/language.test.mjs` or `tests/store.test.mjs`, wherever the
+existing stem cases are:
+- `keyFunction('fi')` for `vuosi/vuoden/vuodelta`, `vesi/veden`, `käsi/käden`,
+  `lomanmääräytymisvuosi/lomanmääräytymisvuoden` gives the same key per pair;
+- a negative case for a conditional verb (`tekisi` vs `tekit`, or whatever the
+  collision review shows);
+- unchanged keys for `kuukausi/kuukauden`, `tarjous/tarjouksen`, `kauppa/kaupan`.
+
+**Benchmarks.**
+- `node --test`, `node benchmarks/validate-retrieval.mjs` (20/20 must hold).
+- `benchmarks/offline-metric.mjs` and `grouped-retrieval.mjs` on fi-law and
+  mixed-notes, before and after.
+- Paired Claude runs on fi-law, five pairs. The `lomanmääräytymisvuosi` question
+  should no longer report `In no source as typed`.
+
+**Expected benefit.** Fewer empty first answers and retry batches on Finnish corpora.
+**Possible regressions.** New false merges raise noise in Finnish rankings. English
+is unaffected because it uses porter in the main index.
+
+---
+
+## W2. Output-cap coverage experiment
+
+**Evidence.** 64% of question lines end as `partial output_cap`. 89% of reads follow
+the tool's own suggestion. That expansion round is the largest remaining round cost.
+Code Context Engine (compressed hit + `expand_chunk`) and programmatic tool calling
+(one script, final result only) both target the same round.
+
+The per-call cap cannot simply grow. The 20,000-byte limit keeps output inline in
+Claude Code, and evidence beyond that is spilled to a file the agent must open, which
+costs a round. So the experiment compares ways to fit the deciding lines into the
+same cap, plus one cap variant to check whether the byte limit is still right.
+
+**Variants.** Each sits behind an internal environment switch,
+`DOKTIMOI_EXPERIMENT=w2a|w2b|w2c`, read only in the CLI process and never by the
+hook. The switch is removed before release, keeping only the winner.
+
+- **W2a: condition-first selection.** In `skills/doktimoi/scripts/select.mjs`,
+  `analyse()` and `plan()` give a priority boost to lines that carry conditions:
+  - English: `unless`, `except`, `only if`, `requires`, `must`, `default`,
+    `deprecated`, `since`, `beta`, `feature gate`;
+  - Finnish: `paitsi`, `ellei`, `vain`, `edellyttää`, `on oltava`, `oletus`,
+    `lukien`, `enintään`, `vähintään`.
+
+  The lists live in `language.mjs` next to the existing language data. Within a
+  question's token share, these lines are kept before plain explanatory lines.
+  `[… lines N-M]` omission markers stay as they are. Because ranking of lines
+  changes, bump `converterVersion` only if chunk text or index keys change (they do
+  not here). Record the reasoning in the commit.
+- **W2b: lend unused share to omitted groups first.** In `pack-retrieval.mjs`, the
+  second (`shared`) pass lends leftover space in question order. Change the order:
+  first questions that already print evidence but have `+N lower-ranked` omitted
+  groups whose first item is in a different file than the printed evidence. A
+  different file is the case where the agent has to read. Then everything else.
+- **W2c: byte-limit check.** Confirm the current Claude Code inline threshold for
+  Bash output (check its documentation and changelog, and measure with
+  `plugin-smoke.mjs` by printing 20, 25 and 30 KB). Only if the threshold is
+  demonstrably higher, raise `MAX_OUTPUT_BYTES` and the 20,000 constant in
+  `pack-retrieval.mjs` together. Use one shared constant exported from
+  `pack-retrieval.mjs` so they cannot drift. Raise `MAX_BUDGET` in proportion.
+  Otherwise drop W2c.
+
+**Tests.**
+- `tests/select.test.mjs`: a section where a condition line sits past the share
+  boundary is kept under W2a.
+- `tests/retrieve.test.mjs`: W2b lending order with two questions, one with an
+  omitted group in another file.
+- A test that both cap constants are the same object (W2c refactor, kept even if the
+  value does not change).
+
+**Benchmarks.** For each variant against the current code:
+- `validate-retrieval.mjs`, `offline-metric.mjs`, `golden-parity.mjs`;
+- paired Claude runs, five pairs each, on Kubernetes (wide, condition-heavy), fi-law,
+  Go docs and node-api, with W0 reporting expansion rounds and suggested reads.
+
+**Ship rule.** Ship the variant that lowers mean rounds or Doktimoi calls and does
+not raise total tokens, with accuracy judged as in AGENTS.md: summed over at least
+five pairs, misses reviewed by hand, a drop confirmed by a repeat. If none passes,
+record the negative result in `benchmarks/README.md` and ship nothing.
+
+**Expected benefit.** One fewer expansion round on wide tasks. Fewer dropped
+prerequisites, such as the StatefulSet feature gate in the Kubernetes review.
+**Possible regressions.** W2a can drop the explanatory sentence that makes a
+condition interpretable. W2b can starve later questions. W2c increases context per
+call and prompt-cache writes, which already makes small folders cost more.
+
+---
+
+## W3. One merged next-step read line
+
+**Evidence.** Agents follow the suggested reads (51 of 57). When several questions
+are partial they issue several reads, sometimes in separate rounds.
+
+**Change.** In `pack-retrieval.mjs`, after the per-question continuations are set,
+collect the distinct `read <ref>` continuations (at most 20, the `refs` limit). If
+there are two or more, append one final line:
+`Next: read <ref1> <ref2> ...`, each reference quoted as the CLI expects. Add it only
+if it fits the cap. Otherwise keep the per-question lines alone. Update one sentence
+in `SKILL.md` ("Run the `Next:` read as one call when its evidence is needed") and
+measure the instruction cost with `benchmarks/instruction-cost.mjs`.
+
+**Security.** The line is plain text the agent copies. The hook already approves a
+single `read` with several quoted references in an indexed folder. Add a hook test
+that the exact rendered `Next:` command, with paths containing spaces, `&` and
+non-ASCII letters, is approved.
+
+**Tests.** `tests/retrieve.test.mjs` (line present, deduplicated, absent when it
+does not fit) and `tests/hook.test.mjs`.
+
+**Benchmarks.** Same runs as W2, measured together with the winning W2 variant and
+reported separately through W0's suggested-read count.
+
+**Expected benefit.** Fewer `read` calls and fewer split read rounds.
+**Possible regressions.** Agents may read everything listed even when the excerpts
+already suffice, which adds tokens. Watch total tokens per pair.
+
+---
+
+## W4. One-command dependency install and vendored SheetJS
+
+**Evidence.** A plugin install or update does not install npm packages, and Claude
+Code and Codex keep separate copies. The 0.20.4 `status` message exists only because
+users hit failing searches. The `xlsx` dependency is fetched from
+`cdn.sheetjs.com`, which restricted networks often block.
+
+**Change.**
+1. New CLI command `doktimoi install`. It runs `npm ci --prefix <skill>` for the copy
+   the launcher belongs to, then checks with `missingPackages()` and prints the
+   result. It is not added to the hook's auto-approval list, because it writes and
+   uses the network.
+2. The SessionStart notice from `missingDependencies()` in `hooks/pretooluse.mjs` and
+   the `status` line in `doktimoi.mjs` name `doktimoi install` (via `invocation()`)
+   instead of the raw `npm ci` path. Keep the raw command in `references/index.md` as
+   the fallback.
+3. Vendor SheetJS CE 0.20.3 (Apache-2.0) as `skills/doktimoi/vendor/xlsx-0.20.3.tgz`
+   and point `package.json` at `file:vendor/xlsx-0.20.3.tgz`. Regenerate
+   `package-lock.json`. Record the tarball's SHA-256 in `vendor/README.md` with its
+   source URL and license.
+4. Do not install anything automatically from a hook. Installing stays a visible
+   command the user or agent runs, so no network access happens without the user
+   seeing it.
+
+**Tests.**
+- `tests/commands.test.mjs`: `install` with a fake npm on PATH (exit 0 and exit 1
+  cases) and the message when npm is missing.
+- `tests/hook.test.mjs`: the session notice names `install`; `install` is never
+  auto-approved.
+- A test that `npm ci` resolves without `cdn.sheetjs.com`. Run CI with that host
+  blocked, or check that the lockfile has no `cdn.sheetjs.com` URL.
+- CI on Linux, Windows and macOS (`file:` paths in `package.json` must use forward
+  slashes).
+
+**Expected benefit.** First use and every update become one command, and the
+dependency works in networks that block the SheetJS CDN.
+**Possible regressions.** Repository size grows by the tarball (about 7 MB unpacked,
+around 1.5 MB packed; measure). A `file:` dependency in a plugin cache must still
+resolve relative to the skill folder.
+
+**Not in scope (evaluated and deferred).** Bundling all pure-JS dependencies with
+esbuild into the repository would make Markdown and PDF search work with no npm
+step. The native `@napi-rs/canvas` and `tesseract.js` data would still need an
+install, and reviewing a large generated bundle is costly. Revisit if `install`
+failures remain the top support issue.
+
+---
+
+## W5. Folder and path descriptions in results
+
+**Evidence.** QMD's `context add` returns a short description with matching
+documents. In mixed folders (current and archived rules, editions), the agent
+otherwise spends a `files` call or a scoped retry deciding which path governs.
+
+**Change.**
+- New optional file `.doktimoicontext` in the indexed folder root, next to
+  `.doktimoiignore`. YAML is parsed with the existing `yaml` dependency. Keys are
+  index-relative path prefixes with forward slashes; values are one line of at most
+  200 characters:
+
+  ```yaml
+  policies/: Current, signed customer terms.
+  archive/: Superseded terms kept for reference; never governs.
+  ```
+- `sources.mjs` reads it like the ignore file. It is not indexed as a source. Its
+  hash joins the manifest, so an edit refreshes cached output without a rebuild.
+- `renderRetrieval` (`pack-retrieval.mjs`) and `render` (`doktimoi.mjs`) print
+  `[Context: archive/ = Superseded terms ...]` once per call, for the longest
+  matching prefix of each printed evidence item, after the question lines. The text
+  counts against the budget. When it does not fit, it is dropped before any
+  evidence.
+- The text passes through `guardMarkup` and the control-character filter like
+  document text. It is data, not instructions, and `SKILL.md` already says so for
+  documents. `files` lists the descriptions at the top.
+- `/doktimoi:build` and `references/index.md` mention the file once. Nothing creates
+  it automatically.
+
+**Tests.** Rendering and budget order, longest-prefix match, Windows paths
+(`archive\old.md` matches `archive/`), an injection attempt in a description
+(`tests/injection.test.mjs`), and an edit that triggers a refresh
+(`tests/incremental.test.mjs`).
+
+**Benchmarks.** The poisoned and mixed-notes tasks with a `.doktimoicontext` added
+to a copy of the corpus. Never edit the pinned corpora; use a derived copy recorded
+with its hash. Five pairs, measuring wrong-edition citations and `files` calls.
+`instruction-cost.mjs` for the added lines.
+
+**Expected benefit.** Fewer scope-finding calls. Fewer citations of superseded
+sources in folders where the user describes them.
+**Possible regressions.** Extra tokens in every result for folders that use the file.
+A misleading description written by the user can steer the agent. That is mitigated
+by printing it as data with its path.
+
+---
+
+## W6. Local usage summary (`status --usage`)
+
+**Evidence.** Code Context Engine's `cce savings` lets users see the effect on their
+own work. Doktimoi's savings depend on folder size. The README already says small
+folders can cost more, but users have no way to check their own case.
+
+**Change.**
+- `execute()` in `doktimoi.mjs` appends one JSON line per `batch`, `search` and
+  `read` to `.doktimoi/usage.jsonl`. Each line holds the time, command, question
+  count, status counts (`complete`, `partial` by reason, `no_evidence`), output
+  tokens and bytes, and duration. It holds **no query text and no paths.**
+- The file rotates at 1 MB (keep one previous file). Writes use `fs.appendFile`
+  with a single write per line. Failures go to stderr and never fail the command.
+- `doktimoi status --usage [--days N]` (default 30) summarizes calls per day, mean
+  output tokens per call, the share of `partial output_cap` and `no_evidence`, and
+  the share of reads that followed a suggestion (same-call matching as W0 is not
+  possible here, so count reads only). It prints measured values only and no
+  estimated saving.
+- `DOKTIMOI_USAGE=0` disables logging. `disable-semantic` and `stop` do not touch it.
+  `.doktimoi/` is already excluded from indexing.
+- Hook: allow `--usage` and `--days` only on `status`. Add strict validation (`--days`
+  is an integer from 1 to 365) and tests.
+
+**Tests.** `tests/commands.test.mjs` (log line shape and no query text), rotation,
+logging disabled by the variable, concurrent appends from the server and CLI
+(`tests/server.test.mjs`), and `tests/hook.test.mjs` for the new options.
+
+**Expected benefit.** Users can judge whether Doktimoi pays off in their folder, and
+maintainers get a reason distribution from real use when users share it.
+**Possible regressions.** One small write per call (measure latency in
+`lexical-server-latency.mjs`), and a new file in `.doktimoi/` that backups may pick up.
+
+---
+
+## W7. Front-matter metadata filters (`--where`)
+
+**Evidence.** QMD exposes a `metadata` tool and a filter AST, and GNO has similar
+filters. Folders such as ADRs, wiki exports and dated policies carry `status`,
+`date` and `tags` in front matter. Today the agent can only scope by path.
+
+**Change.**
+- `sources.mjs`: parse YAML front matter of Markdown-family files (already detected
+  for chunking) into flat string pairs. Lists become several pairs. Ignore nested
+  objects. Limits: 64 keys, 128-character values.
+- `store.mjs`: new table `meta(source TEXT, key TEXT, value TEXT)`, indexed on
+  `(key, value)`, written with the source's chunks and deleted with them. Bump
+  `converterVersion`.
+- CLI: `--where key=value` (repeatable, AND across keys, OR within the same key),
+  applied as a source filter before ranking like `--path`. v1 JSON gets `where` per
+  question. `files --fields` lists the keys and their most common values (top 10 per
+  key), so the agent writes filters without trial queries.
+- Hook (`hooks/pretooluse.mjs`, `parseOptions`): add `where` with the validation
+  `^[\p{L}\p{N}_.-]{1,64}=[^\u0000-\u001f]{1,128}$` after parsing. Reject anything
+  else, which makes the command ineligible for auto-approval. The existing
+  shell-expansion checks still apply to the whole command.
+- `SKILL.md`: one clause on `--where` under scope, measured with
+  `instruction-cost.mjs`.
+
+**Tests.** Parsing edge cases (no front matter, invalid YAML, lists, dates as
+strings), filter semantics, `files --fields` output, Windows paths, and hook
+approval/denial cases for every new form (AGENTS.md requires a test per widened
+case).
+
+**Benchmarks.** `validate-retrieval.mjs` (no change expected), and a derived corpus
+with front matter (for example a dated policy folder) with five pairs. Cost of a
+rebuild on the Kubernetes corpus (`benchmarks/scale.mjs`).
+
+**Expected benefit.** Fewer trial searches and less wrong-version evidence where
+metadata exists.
+**Possible regressions.** Index size and build time. No benefit where front matter
+is missing. Agents may filter on a key that only some files carry and miss
+untagged sources. The output must say how many sources in scope lack the key.
+
+---
+
+## W8. Optional stdio MCP server
+
+**Evidence.** QMD, GNO, Code Context Engine and bluera-knowledge all ship MCP
+servers, which other agent hosts (VS Code, Cursor, Zed, Gemini CLI) use directly.
+Doktimoi's CLI works there too, but each call needs a permission and there is no
+tool schema.
+
+**Change.**
+- New `skills/doktimoi/scripts/mcp.mjs`: a stdio JSON-RPC 2.0 server written with
+  Node built-ins only (no SDK dependency). It implements `initialize`, `tools/list`
+  and `tools/call`.
+- Two tools, both read-only:
+  - `doktimoi_batch` with `{ folder, asks: string[] (1–20), budget?, path?, exclude? }`;
+  - `doktimoi_read` with `{ folder, refs: string[] (1–20) }`.
+- Both call `execute()` through the existing per-folder server client, so output is
+  byte-identical to the CLI. A folder without an index returns an error naming
+  `/doktimoi:build`. The server never builds, syncs explicitly, embeds or installs.
+- Not registered in the Claude Code or Codex plugin manifests: those hosts keep the
+  skill plus hooks, which costs less fixed context. `references/index.md` documents
+  the JSON config for other hosts.
+- `bin/doktimoi mcp` starts it, so other hosts get one stable command.
+
+**Tests.** `tests/mcp.test.mjs` spawns the server, runs `initialize`, `tools/list`
+and a `tools/call` against a fixture index, and compares the output with the CLI.
+Add invalid argument cases and the missing-index case. Run on all three OSes.
+
+**Benchmarks.** `instruction-cost.mjs` gains a line for the two tool schemas. No
+agent claims are made for MCP hosts until a paired run exists. The README says so.
+
+**Expected benefit.** Doktimoi works in hosts without skills or hooks.
+**Possible regressions.** A second interface to keep in step with the CLI. The
+byte-identical test guards it.
+
+---
+
+## W9. README and benchmark index restructure
+
+**Change** (documentation only, reviewed at each release per AGENTS.md):
+- **First screen:** three sentences (what it does, for whom, why it saves rounds), a
+  three-line quick start, then the results table. Move the format list below
+  *Install*.
+- **"When not to use it" box** directly under the results: a few small files (cost
+  can be 14–50% higher, citing the recorded runs), questions about code rather than
+  documents, and Markdown-only folders where QMD may suffice.
+- **Security model** section: exactly which commands the hooks approve, under which
+  conditions, what is never approved (`build`, `install`, `embed`, chained or
+  redirected commands), and the poisoned-folder result. Link `SECURITY.md` and
+  `tests/hook.test.mjs`.
+- **Privacy** line: everything runs locally, with no telemetry. Network use is
+  limited to `install` and a consented model download. `usage.jsonl` holds no query
+  text (W6).
+- **Comparison table** with QMD, GNO, Code Context Engine and plain file tools:
+  what each fits, with no unmeasured claims. The pre-registered comparison was
+  stopped after one run per arm, so present its numbers as single runs or leave
+  them out.
+- **FAQ:** why not grep, why not embeddings by default, folder size limits (from
+  `benchmarks/scale`), other agent hosts (W8), and prompt injection.
+- **Node version reason:** one sentence on why the exact Node minimums are needed
+  (`node:sqlite` features).
+- **Reproduce a result:** one documented command that runs a single pair on the
+  pinned Kubernetes corpus, with its approximate token cost from the recorded runs.
+- **`benchmarks/README.md`:** a short "Start here" index at the top, listing the
+  current result folder per agent and OS. Check the folders against the AGENTS.md
+  rule that only the latest measurement per benchmark is kept, and remove
+  superseded folders with a `removedRuns` note.
+
+---
+
+## W10. Comparability metrics: recall@k, MRR and a whole-file baseline
+
+**Evidence.** The other tools report numbers that Doktimoi's agent benchmarks
+cannot be compared with:
+- QMD's `qmd bench` reports precision@k, recall, MRR and F1 of the ranking.
+- Code Context Engine (94%) and jCodeMunch (95%) report tokens saved against
+  reading the whole files that hold the answer, and say themselves that real agent
+  savings are lower.
+
+Doktimoi measures the paired agent outcome: total provider tokens, rounds and
+accuracy against the same agent with its own file tools. That stays the primary
+measure, because it is what a user pays for and it includes the answer's accuracy.
+`benchmarks/offline-metric.mjs` already measures whether each expected phrase is
+visible at the default budget, which is recall at a token budget. It reports neither
+rank-based metrics nor a whole-file baseline.
+
+**Recommendation.** Add both as secondary, clearly labeled metrics, without agent
+runs. They are cheap to compute, catch ranking regressions quickly, and let readers
+place Doktimoi next to tools that publish only these numbers. They never replace the
+paired runs or appear in the README without them.
+
+**Change.** Extend `benchmarks/offline-metric.mjs`, which already drives the CLI on
+the pinned and held-out corpora, with a `--comparable` report:
+- **Recall@k and MRR.** For each question with an expected passage (from
+  `validation-queries.json` and the corpora's `questions.json`), find the rank of the
+  first result whose reference covers the expected lines or text, for k = 1, 5 and
+  10. Use `search --limit 10` without the output pass, so the ranking is measured
+  apart from budget selection. Report per corpus and per question type (prose,
+  record, absent). Absent questions are excluded from recall and reported as the
+  false-evidence rate instead.
+- **Whole-file baseline.** Count the o200k tokens of the converted text of every file
+  that holds an expected passage, which is what an agent would read if it opened those
+  files whole. Report it next to Doktimoi's output tokens for the same question. Name
+  the row "against reading the answer files whole (not an agent measurement)".
+- **Budget recall.** The existing expected-phrase visibility, kept as the bridge
+  between ranking and what the agent sees.
+
+**Tests.** `tests/offline-metric.test.mjs`: rank computation with ties, a passage
+split across chunks, an absent question, and the whole-file token count on a fixture.
+
+**Use.**
+- Run it for W1, W2 and W7 before any agent run. A drop in recall@5 or MRR on any
+  corpus blocks the change until explained.
+- In the README, one line under *Measured results* links the report and states what
+  it is and is not.
+
+**Expected benefit.** Fast regression signal for ranking changes, and numbers that
+are directly comparable to other tools' published metrics.
+**Possible regressions.** None in the product. The risk is presentation: a
+whole-file saving looks larger than the agent saving and must never be the headline.
+
+---
+
+## Cross-cutting checks for every item
+
+- `node --test` on Linux, Windows and macOS CI. Use `path` APIs only, and test
+  Windows drive letters, `/c/...` Git Bash paths, 8.3 names and `/private/var` on
+  macOS where paths are involved.
+- `pretooluse.mjs` stays on Node built-ins and fast. Every widened approval case has
+  a test (W3, W6, W7).
+- Hooks never create an index or install anything (W4).
+- No model download or enablement without consent (unchanged; W8 exposes no
+  `embed`).
+- `converterVersion` bumps: W1 and W7. W2a only if its implementation touches chunk
+  text.
+- Benchmark results: new runs go in new folders. Superseded runs are deleted with a
+  `removedRuns` note, and README tables show one row per arm.
+- Each item's PR states its expected benefit, possible regressions, the checks run,
+  and what remains untested.
