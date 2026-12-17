@@ -30,3 +30,44 @@ test('every Claude Code slash command is user-only and names a real CLI command'
     assert.ok(usage.includes(`  ${name} ROOT`), `${name} is a CLI command`);
   }
 });
+
+test('install runs npm ci for this skill copy and reports the result, or says npm is missing', async t => {
+  const { spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-npm-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const cli = path.join(root, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
+  const fake = async status => {
+    const bin = path.join(dir, String(status));
+    await fs.mkdir(bin, { recursive: true });
+    // Records its arguments so the test sees what install passed; changes nothing.
+    await fs.writeFile(path.join(bin, 'npm'), `#!/bin/sh\necho "fake npm $*"\nexit ${status}\n`, { mode: 0o755 });
+    await fs.writeFile(path.join(bin, 'npm.cmd'), `@echo fake npm %*\r\n@exit /b ${status}\r\n`);
+    return bin;
+  };
+  // Windows keeps the variable as Path; one entry, whatever its case, so the fake npm is the only one.
+  const env = PATH => ({ ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PATH')), PATH });
+  const run = PATH => spawnSync(process.execPath, [cli, 'install'], { encoding: 'utf8', env: env(PATH) });
+  const ok = run(await fake(0));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, new RegExp(`fake npm ci --prefix "?${path.join(root, 'skills', 'doktimoi').replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`));
+  assert.match(ok.stdout, /Doktimoi is ready/);
+  const failed = run(await fake(3));
+  assert.equal(failed.status, 1);
+  assert.match(failed.stderr, /Install failed\. See the npm output above, or run: npm ci --prefix/);
+  const missing = run(path.join(dir, 'empty'));
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /npm was not found/);
+  assert.match(spawnSync(process.execPath, [cli, 'install', dir], { encoding: 'utf8' }).stderr, /without a folder or options/);
+});
+
+test('the SheetJS dependency resolves from the vendored tarball, not its CDN', async () => {
+  const skill = path.join(root, 'skills', 'doktimoi');
+  const pkg = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));
+  assert.equal(pkg.dependencies.xlsx, 'file:vendor/xlsx-0.20.3.tgz');
+  const lock = await fs.readFile(path.join(skill, 'package-lock.json'), 'utf8');
+  assert.ok(!lock.includes('cdn.sheetjs.com'), 'the lockfile names no CDN URL');
+  const { createHash } = await import('node:crypto');
+  const digest = createHash('sha256').update(await fs.readFile(path.join(skill, 'vendor', 'xlsx-0.20.3.tgz'))).digest('hex');
+  assert.ok((await fs.readFile(path.join(skill, 'vendor', 'README.md'), 'utf8')).includes(digest), 'vendor/README.md records the SHA-256');
+});

@@ -143,7 +143,7 @@ test('the bare doktimoi command from the plugin bin/ is approved in Bash like th
   for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help']) {
     assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
   }
-  for (const command of [`doktimoi build "${indexed}"`, `doktimoi embed "${indexed}"`, `doktimoi search "${indexed}" --query a; rm -rf /`,
+  for (const command of [`doktimoi build "${indexed}"`, `doktimoi embed "${indexed}"`, 'doktimoi install', `doktimoi install "${indexed}"`, `doktimoi search "${indexed}" --query a; rm -rf /`,
     `doktimoi search "${indexed}" --query $(id)`, `./doktimoi files "${indexed}"`, `doktimoi`, `doktimoi files "${indexed}" | head`]) {
     assert.equal(decide(bash(command, indexed), pluginRoot), null, command);
   }
@@ -187,6 +187,7 @@ test('a session in an indexed folder is told when this plugin version lacks its 
   const context = decide({ hook_event_name: 'SessionStart', cwd: indexed }, updated).hookSpecificOutput.additionalContext;
   assert.ok(context.startsWith("Doktimoi's npm dependencies are not installed"));
   assert.ok(context.includes(`npm ci --prefix "${path.join(updated, 'skills', 'doktimoi')}"`));
+  assert.match(context, /Install command: (doktimoi|node ".+") install/);
   assert.match(context, /indexed by doktimoi/);
   assert.equal(decide({ hook_event_name: 'SessionStart', cwd: plain }, updated), null);
 });

@@ -207,7 +207,7 @@ function firstSearch(root, pluginRoot, above = false) {
 function missingDependencies(pluginRoot) {
   const skill = path.join(pluginRoot, 'skills', 'doktimoi');
   if (hasDependencies(skill)) return '';
-  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Follow references/index.md to restore them if permitted, then retry. If unavailable, read relevant originals directly. Install command: npm ci --prefix "${skill}". `;
+  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Follow references/index.md to restore them if permitted, then retry. If unavailable, read relevant originals directly. Install command: ${invocation(pluginRoot)} install (it runs npm ci --prefix "${skill}"). `;
 }
 
 /** Redirects a content lookup to a literal read-only search in the same index. */

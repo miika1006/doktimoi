@@ -6,5 +6,7 @@
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 // The CLI runs only when argv[1] is its own path.
+// Messages name `doktimoi` rather than the script path when this launcher started the CLI.
+process.env.DOKTIMOI_LAUNCHER = '1';
 process.argv[1] = path.join(__dirname, '..', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 import(pathToFileURL(process.argv[1]).href).catch(error => { console.error(error.message); process.exitCode = 1; });

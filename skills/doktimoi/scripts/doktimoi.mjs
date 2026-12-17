@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
+import { spawnSync } from 'node:child_process';
 import { missingPackages } from './dependencies.mjs';
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
@@ -1869,10 +1870,14 @@ async function main() {
   // Help must not open the index, take the lock or start a server.
   if (values.help || command === 'help') return console.log(USAGE);
   checkRuntime();
+  if (command === 'install') {
+    if (process.argv.length !== 3) throw new Error('Use install without a folder or options');
+    return install();
+  }
   if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
-    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
+    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT, or install [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
   if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
@@ -2211,7 +2216,7 @@ async function status(root, scope) {
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
   const missing = missingPackages(skillDirectory());
-  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so searches, reads and index updates fail. Install them: ${installCommand()}`);
+  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so searches, reads and index updates fail. Install them: ${commandName()} install (runs ${installCommand()})`);
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
@@ -2531,6 +2536,7 @@ Commands:
   embed ROOT                 Turn semantic search on: downloads a local model (ask the user first)
   disable-semantic ROOT      Remove embeddings; keyword search keeps working
   stop ROOT                  Stop the folder's background search server
+  install                    Install this plugin copy's npm packages (npm ci); needs the network once
   help                       Show this text (also --help or -h with any command)
 
 Options:
@@ -2585,11 +2591,41 @@ function cliHint(error) {
     return '. Remove both limit and --limit. Use --budget N outside the JSON to cap total output tokens.';
   }
   if (!/MODULE_NOT_FOUND$/.test(error.code ?? '')) return '';
-  return `\nInstall the dependencies, then retry: ${installCommand()}`;
+  return `\nInstall the dependencies, then retry: ${commandName()} install (runs ${installCommand()})`;
+}
+
+/** How to name this CLI in a message: the launcher's short name when it ran, else the script path. */
+function commandName() {
+  return process.env.DOKTIMOI_LAUNCHER === '1' ? 'doktimoi' : `node "${fileURLToPath(import.meta.url)}"`;
 }
 
 /** The command that installs this copy's npm packages. */
 function installCommand() { return `npm ci --prefix "${skillDirectory()}"`; }
+
+/**
+ * Installs this skill copy's npm packages from its lockfile (`npm ci`), then checks them. Claude
+ * Code and Codex keep separate plugin copies and an update installs no packages, so each copy
+ * needs this once per version. Never run from a hook: it writes and uses the network.
+ */
+function install({ run = spawnSync } = {}) {
+  const skill = skillDirectory();
+  console.log(`Installing doktimoi's npm packages in ${skill}`);
+  const args = ['ci', '--prefix', skill, '--no-audit', '--no-fund'];
+  // npm is npm.cmd on Windows, which only cmd runs; the prefix (this file's own folder, never user
+  // input) is quoted because a profile path can hold spaces.
+  const result = process.platform === 'win32'
+    ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === skill ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
+    : run('npm', args, { stdio: 'inherit' });
+  // cmd reports a missing npm.cmd with status 9009 instead of an ENOENT error.
+  if (result.status === 9009) result.error = { code: 'ENOENT' };
+  if (result.error?.code === 'ENOENT') throw new Error(`npm was not found. Install Node.js with npm, then run: ${installCommand()}`);
+  const missing = missingPackages(skill);
+  if (result.status !== 0 || missing.length) {
+    process.exitCode = 1;
+    return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, or run: ${installCommand()}`);
+  }
+  console.log('Doktimoi is ready: all npm packages are installed.');
+}
 
 /** The folder of this skill copy, which holds package.json and node_modules. */
 function skillDirectory() { return path.dirname(path.dirname(fileURLToPath(import.meta.url))); }
