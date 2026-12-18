@@ -240,7 +240,10 @@ const CONDITION = /\b(?:feature gate|must (?:be )?enabled?|must enable|requires?
 const CONDITION_CHUNKS = 4, CONDITION_LINES = 4, CONDITION_TOKENS = 80;
 // Experiment w2a (DOKTIMOI_EXPERIMENT=w2a): the plan's wider condition words, in twice as many
 // chunks. The words above were chosen by replays; this list waits for paired agent runs.
-const CONDITION_W2A = new RegExp(`${CONDITION.source}|\\b(?:unless|except|only (?:if|when)|requires?|default|since)\\b|(?<!\\p{L})(?:ellei|edellyttää|on oltava|oletus|lukien|enintään|vähintään|paitsi)(?!\\p{L})`, 'iu');
+// default/oletus are left out: as a query term (go-docs go-11, "profile-guided optimization
+// default") it marks nearly every unit, and an unrelated "by default" line displaced the cited
+// "Before Go 1.21, the default is -pgo=off" note.
+const CONDITION_W2A = new RegExp(`${CONDITION.source}|\\b(?:unless|except|only (?:if|when)|requires?|since)\\b|(?<!\\p{L})(?:ellei|edellyttää|on oltava|lukien|enintään|vähintään|paitsi)(?!\\p{L})`, 'iu');
 const w2a = () => experiments().has('w2a');
 
 /**

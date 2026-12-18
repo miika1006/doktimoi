@@ -241,10 +241,16 @@ is one constant exported from `pack-retrieval.mjs` and used by the CLI, packing 
 `retrieve.mjs`, with a test; its value stays 20000 because the inline limit was not measured
 here (no Claude Code run). w2a uses letter boundaries for the Finnish words, since `\b` does not
 see `ä` as a word character. Offline metric, `batch-v1`, all corpora:
-- w2a: go-docs falls from 17/19 to 16/19 covered questions and 28/30 to 27/30 phrases; Kubernetes,
-  fi-law, mixed-notes and node-api use 0.1-0.3% more tokens with equal coverage; pdf-office uses
-  slightly fewer. This repeats the replay finding in `select.mjs` that wider words can hide cited
-  lines: w2a needs the go-docs miss explained before any agent run.
+- w2a, first version: go-docs fell from 17/19 to 16/19 covered questions and 28/30 to 27/30
+  phrases, all from go-11 ("profile-guided optimization default", "default.pgo"). Cause: the
+  word `default` is also a query term there, so it marks nearly every unit as a condition; an
+  unrelated `doc/go1.20.md` line ("rejected ... by default") took a condition step and pushed
+  out the cited `doc/pgo.md:71` note "Before Go 1.21, the default is `-pgo=off`". Removing
+  `default` restores the line with 8 chunks; keeping it loses the line even with 4 chunks, so the
+  word, not the chunk count, is the cause. This repeats the replay finding in `select.mjs`.
+- w2a without `default`/`oletus`: coverage equal to the default on every corpus (go-docs 17/19,
+  28/30 again), 0.1-0.4% more tokens. It also adds no offline coverage, so any benefit can only
+  show in agent runs.
 - w2b: identical to the default, because the offline questions are asked one per call and lending
   happens only between questions. Only paired runs with multi-question batches can measure it.
 
