@@ -12,6 +12,7 @@
  *   node benchmarks/instruction-cost.mjs [--root CHECKOUT] [--output report.json]
  */
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -95,8 +96,20 @@ export async function instructionCost(root) {
     tokenizer: 'o200k_base (tiktoken), an approximation of Claude tokens',
     fixed,
     onDemand: { help: measure(help), ...Object.fromEntries(Object.entries(files).map(([name, text]) => [`files.${name}`, measure(text)])) },
+    // Fixed context in MCP hosts only (W8): the tool list and server instructions they load.
+    // Not part of the Claude Code or Codex cost, which do not register the server.
+    mcpHost: await mcpCost(root),
     texts: { description, hooks },
   };
+}
+
+/** The tools/list schemas and initialize instructions of `doktimoi mcp`; {} before it existed. */
+async function mcpCost(root) {
+  const file = path.join(root, 'skills', 'doktimoi', 'scripts', 'mcp.mjs');
+  if (!existsSync(file)) return {};
+  const { TOOLS, handle } = await import(pathToFileURL(file).href);
+  const init = await handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+  return { tools: measure(JSON.stringify(TOOLS)), instructions: measure(init.result.instructions) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -104,7 +117,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const report = await instructionCost(path.resolve(values.root));
   const text = JSON.stringify(report, null, 2) + '\n';
   if (values.output) await fs.writeFile(values.output, text);
-  for (const [group, entries] of [['fixed', report.fixed], ['on demand', report.onDemand]]) {
+  for (const [group, entries] of [['fixed', report.fixed], ['on demand', report.onDemand], ['MCP host', report.mcpHost ?? {}]]) {
     for (const [name, { chars, tokens }] of Object.entries(entries)) console.log(`${group}\t${name}\t${chars} chars\t${tokens} tokens`);
   }
 }

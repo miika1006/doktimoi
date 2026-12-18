@@ -238,8 +238,10 @@ call and prompt-cache writes, which already makes small folders cost more.
 **Status: implemented behind switches, not released.** `DOKTIMOI_EXPERIMENT=w2a` and `=w2b`
 (`skills/doktimoi/scripts/experiments.mjs`); default output is unchanged. W2c: `MAX_OUTPUT_BYTES`
 is one constant exported from `pack-retrieval.mjs` and used by the CLI, packing and
-`retrieve.mjs`, with a test; its value stays 20000 because the inline limit was not measured
-here (no Claude Code run). w2a uses letter boundaries for the Finnish words, since `\b` does not
+`retrieve.mjs`, with a test; its value stays 20000. The Claude Code documentation gives the Bash inline limit as
+`BASH_MAX_OUTPUT_LENGTH`, default 30,000 characters (larger output goes to a file with a
+2,000-character preview), so 20,000 bytes is always inline; raising it is an agent-facing change
+that needs paired runs, and Codex's limit was not checked. w2a uses letter boundaries for the Finnish words, since `\b` does not
 see `ä` as a word character. Offline metric, `batch-v1`, all corpora:
 - w2a, first version: go-docs fell from 17/19 to 16/19 covered questions and 28/30 to 27/30
   phrases, all from go-11 ("profile-guided optimization default", "default.pgo"). Cause: the
@@ -439,6 +441,8 @@ maintainers get a reason distribution from real use when users share it.
 process after printing (`main()`), which covers server-answered calls too. Output size is logged
 in bytes, not tokens: counting tokens would load the tokenizer in the client, which costs more
 than a served search. `status --usage` therefore prints mean output bytes; no estimate is shown.
+Latency: 40 served searches on Kubernetes, median 71 ms with the log and 72 ms without; one-off
+processes 401 ms and 392 ms. No measurable cost.
 
 ---
 
@@ -524,8 +528,9 @@ agent claims are made for MCP hosts until a paired run exists. The README says s
 byte-identical test guards it.
 
 **Status: done, not released.** `doktimoi mcp`; each tool call runs the CLI as a child process
-without a shell, so output equals the CLI's (tested byte for byte). Not added to
-`instruction-cost.mjs`, since no host loads the schemas yet.
+without a shell, so output equals the CLI's (tested byte for byte). `instruction-cost.mjs`
+reports it as a separate `mcpHost` group, since only MCP hosts load it: tool schemas 404 tokens,
+server instructions 31 tokens (o200k_base).
 
 ---
 
