@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
-import { realpathSync, watch } from 'node:fs';
+import { existsSync, realpathSync, watch } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -2696,8 +2696,8 @@ function install({ run = spawnSync } = {}) {
   const result = process.platform === 'win32'
     ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === skill ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
     : run('npm', args, { stdio: 'inherit' });
-  // cmd reports a missing npm.cmd with status 9009 instead of an ENOENT error.
-  if (result.status === 9009) result.error = { code: 'ENOENT' };
+  // cmd reports a missing npm.cmd as a failed command (exit 1 or 9009), not an ENOENT error.
+  if (process.platform === 'win32' && result.status !== 0 && !onPath('npm.cmd')) result.error = { code: 'ENOENT' };
   if (result.error?.code === 'ENOENT') throw new Error(`npm was not found. Install Node.js with npm, then run: ${installCommand()}`);
   const missing = missingPackages(skill);
   if (result.status !== 0 || missing.length) {
@@ -2705,6 +2705,12 @@ function install({ run = spawnSync } = {}) {
     return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, or run: ${installCommand()}`);
   }
   console.log('Doktimoi is ready: all npm packages are installed.');
+}
+
+/** Tells whether an executable file of this name is in a folder on PATH (Path on Windows). */
+function onPath(name, env = process.env) {
+  const value = Object.entries(env).find(([key]) => key.toUpperCase() === 'PATH')?.[1] ?? '';
+  return value.split(path.delimiter).filter(Boolean).some(dir => existsSync(path.join(dir, name)));
 }
 
 /** The folder of this skill copy, which holds package.json and node_modules. */

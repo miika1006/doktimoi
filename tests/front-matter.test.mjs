@@ -58,6 +58,16 @@ test('search and batch --where limit the sources and say how many lack the key; 
   assert.match(batch, /receipts/);
   assert.match(run('batch', dir, '--ask', 'billing', '--where', 'status=accepted', '--exclude', 'adr/1.md').stdout, /^No indexed source in scope matches --where "status=accepted"\./);
   assert.match(run('read', dir, 'notes.md', '--where', 'a=b').stderr, /--where requires search or batch/);
+  // v1 JSON takes where per question; an unmatched filter is a partial answer naming it, not an absence.
+  const v1 = run('batch', dir, '--requests', JSON.stringify({ v: 1, questions: [
+    { ask: 'billing', queries: ['billing'], where: ['status=superseded'] },
+    { ask: 'billing', queries: ['billing'], where: ['status=draft'] },
+  ] })).stdout;
+  assert.match(v1, /^Q1 evidence /m);
+  assert.match(v1, /receipts/);
+  assert.doesNotMatch(v1, /invoices/);
+  assert.match(v1, /^Q2 partial no_source_matches where status=draft files ROOT --fields lists the values$/m);
+  assert.match(run('batch', dir, '--requests', '{"v":1,"questions":[{"ask":"a","queries":["a"],"where":["a b=c"]}]}').stderr, /where must be key=value/);
   assert.match(run('search', dir, '--query', 'x', '--where', 'a b=c').stderr, /--where takes key=value/);
   assert.doesNotMatch(run('files', dir).stdout, /Front-matter/);
   assert.match(run('files', dir, '--fields').stdout, /Front-matter fields \(search or batch --where key=value\):\n {2}status: "Accepted" 1, "Superseded" 1\n {2}tags: "billing" 1/);

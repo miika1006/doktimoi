@@ -63,9 +63,12 @@ function edition(value, question) {
 }
 
 function validateQuestion(q) {
-  object(q, ['ask', 'paths', 'exclude', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
+  object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
   literal(q.ask, 'ask');
   for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
+  // Front-matter filters as on the command line (front-matter.mjs WHERE); kept here so the hook,
+  // which uses only Node built-ins, validates requests without loading the converters.
+  if ('where' in q) list(q.where, 'where', 8, (value, name) => requireValue(typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,64}=[^\u0000-\u001f]{1,128}$/u.test(value), `${name} must be key=value`));
   requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action');
   if ('queries' in q) {
     // refs read given ranges and queries search alongside them; record actions compute instead.

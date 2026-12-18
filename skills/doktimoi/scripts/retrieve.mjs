@@ -3,6 +3,7 @@ import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
 import { MAX_OUTPUT_BYTES, renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
+import { matchesWhere, parseWhere } from './front-matter.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
@@ -223,11 +224,14 @@ export async function retrieveQuestions(request, options, project) {
     const cli = normalize(options.paths), question = normalize(q.paths);
     const excluded = normalize([...(options.exclude ?? []), ...(q.exclude ?? [])]);
     const scope = options.scope && project.prefixOf(options.scope);
+    const where = q.where ? parseWhere(q.where) : null;
     const allow = source => (!scope || under(source, scope)) && [cli, question].every(list => !list.length || list.some(p => under(source, p)))
-      && !excluded.some(p => under(source, p));
+      && !excluded.some(p => under(source, p)) && (!where || matchesWhere(project.manifest.files[source]?.meta, where));
     const selectors = [q.lookup?.in, q.compare?.in, q.join?.in, ...(q.editions ?? []).map(e => e.in)].filter(Boolean);
     const missing = [...(scope ? [scope] : []), ...cli, ...question, ...selectors.flatMap(s => normalize(s.paths))].find(p => !names.some(source => under(source, p)));
     if (missing) return { status: 'partial', reason: 'unknown_path ' + missing, continuation: 'use an indexed path: ' + nearestPaths(missing, names), evidence: [] };
+    // A where that no source in scope satisfies is not an absence of evidence: say which filter.
+    if (where && !names.some(allow)) return { status: 'partial', reason: `no_source_matches where ${q.where.join(' ')}`, continuation: 'files ROOT --fields lists the values', evidence: [] };
     const selected = (s, source) => allow(source) && (!s?.paths || normalize(s.paths).some(p => under(source, p)))
       && (!s?.formats || s.formats.some(format => source.toLowerCase().endsWith('.' + format)));
     const finite = !!(q.compare || q.lookup || q.editions);

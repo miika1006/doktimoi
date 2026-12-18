@@ -848,6 +848,8 @@ async function main() {
     preparedIndex: values.prepared ? path.resolve(values.prepared) : null,
     subagentModel: values.arm.endsWith('subagent') ? values['subagent-model'] : null,
     offlineReplay: values['offline-replay'],
+    // Output experiments the plugin arm ran with (skills/doktimoi/scripts/experiments.mjs).
+    experiment: process.env.DOKTIMOI_EXPERIMENT || null,
     runnerSha256: createHash('sha256').update(await fs.readFile(fileURLToPath(import.meta.url))).digest('hex'),
     taskPath: task.path,
     taskSha256: task.sha256,
@@ -856,7 +858,7 @@ async function main() {
   };
   if (values.resume) {
     const previous = JSON.parse(await fs.readFile(path.join(output, 'summary.json'), 'utf8'));
-    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'sessionContext', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
+    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'sessionContext', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'experiment', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
       if (JSON.stringify(previous[key] ?? null) !== JSON.stringify(report[key] ?? null)) throw new Error(`Cannot resume after changing ${key}`);
     }
     report = previous;

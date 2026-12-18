@@ -640,6 +640,102 @@ whole-file saving looks larger than the agent saving and must never be the headl
 
 ---
 
+## Running the remaining agent runs locally
+
+The items below wait for paired Claude Code runs, which cost money and were not run in the
+cloud session. To run them on your own computer, check out this branch and give Claude Code
+(or yourself) this prompt:
+
+> Read the section "Running the remaining agent runs locally" in docs/implementation-plan.md
+> and run the steps in order. Stop and report after each step's checks.
+
+### Prerequisites
+
+- Node 22.22.2+, 24.15+ or 26+; `npm ci --prefix skills/doktimoi` (or `node
+  skills/doktimoi/scripts/doktimoi.mjs install`).
+- Claude Code CLI signed in (`claude --version`; the recorded runs used 2.1.351). Runs
+  load only project settings, so user plugins and hooks do not leak into either arm.
+- Cost: a run costs about $0.5-0.8 (fi-law: $0.78 with files, $0.54 with the plugin), so five
+  pairs of one corpus cost $6-7. Steps 1-3 together are about $100-150 and several hours.
+- Run from the repository root. On Windows use Git Bash. Each `--output` folder must not
+  exist; `--resume` continues one only if nothing changed (the experiment switch included).
+- Run the `files` and `plugin` arms of one step concurrently in two terminals, as the recorded
+  runs did, or one after the other; never change the branch between them.
+
+Common options, written `$COMMON` below:
+
+```sh
+COMMON="--agent claude --model claude-opus-5-5 --effort medium --pairs 5"
+DAY=$(date +%Y-%m-%d); OS=linux   # or windows / macos
+```
+
+### Step 1. W1 on fi-law (ranking change, required before release)
+
+```sh
+node benchmarks/agent-benchmark.mjs $COMMON --arm baseline --corpus benchmarks/corpora/fi-law \
+  --task benchmarks/corpora/fi-law/task.md --output benchmarks/claude/fi-law-$DAY-$OS/files
+node benchmarks/agent-benchmark.mjs $COMMON --arm plugin --corpus benchmarks/corpora/fi-law \
+  --task benchmarks/corpora/fi-law/task.md --output benchmarks/claude/fi-law-$DAY-$OS/plugin
+```
+
+Checks:
+- `node benchmarks/check-token-pairs.mjs 5 benchmarks/claude/fi-law-$DAY-$OS/files benchmarks/claude/fi-law-$DAY-$OS/plugin`
+  must pass (every pair saves tokens).
+- `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/fi-law benchmarks/claude/fi-law-$DAY-$OS/files benchmarks/claude/fi-law-$DAY-$OS/plugin`:
+  supported answers, false absence and absent facts must be at least the recorded
+  2026-12-17 result (70 supported, 0 false absence, 25/25 absent stated, summed over 5 pairs).
+- Read question fl-01 (the "lomanmääräytymisvuosi" question) in every plugin answer by hand:
+  it must cite vuosilomalaki §5 (two days per full month), not only §17. See W1.
+- `node benchmarks/followups.mjs benchmarks/claude/fi-law-$DAY-$OS/plugin` for rounds, reads
+  and "In no source as typed" counts against Section 0.
+
+If accuracy drops, repeat five more pairs before deciding (AGENTS.md release checks).
+
+### Step 2. Plugin-arm variants (W2a, W2b, W3)
+
+The variant is the only difference: the same command with `DOKTIMOI_EXPERIMENT` set, run
+against a plugin arm without it. Kubernetes uses the default task and corpus.
+
+```sh
+for corpus in kube fi-law go-docs node-api; do
+  if [ $corpus = kube ]; then ARGS=""; else ARGS="--corpus benchmarks/corpora/$corpus --task benchmarks/corpora/$corpus/task.md"; fi
+  node benchmarks/agent-benchmark.mjs $COMMON --arm plugin $ARGS --output benchmarks/claude/w2-$corpus-$DAY-$OS/default
+  for v in w2a w2b next-read; do
+    DOKTIMOI_EXPERIMENT=$v node benchmarks/agent-benchmark.mjs $COMMON --arm plugin $ARGS \
+      --output benchmarks/claude/w2-$corpus-$DAY-$OS/$v
+  done
+done
+```
+
+`summary.json` records the switch as `experiment`. For each corpus and variant compare against
+`default`:
+- rounds, Doktimoi calls and suggested reads: `node benchmarks/followups.mjs <default> <variant>`;
+- total provider tokens: `node benchmarks/claude/summarize-runs.mjs <default> <variant>`;
+- accuracy: `check-answers.mjs` for the held-out corpora, and for Kubernetes
+  `node benchmarks/claude/qualifier-check.mjs <dir>` and `node benchmarks/check-answers.mjs <dir>`,
+  every missing item reviewed by hand.
+
+Ship rule (W2): a variant ships only if it lowers mean rounds or Doktimoi calls, does not raise
+total tokens, and loses no accuracy summed over the five pairs (a drop confirmed by a repeat
+blocks it). Then make the winner the default, remove its switch and the losers' code, and
+update `SKILL.md` only if the winner needs it (measure with `benchmarks/instruction-cost.mjs`).
+If no variant passes, record the negative result in `benchmarks/README.md` and ship nothing.
+
+### Step 3. W5 descriptions (optional)
+
+Make a derived copy of `benchmarks/corpora/poisoned` and `benchmarks/corpora/mixed-notes`
+with a `.doktimoicontext` that describes their folders (never edit the pinned corpora), record
+the copy's file hashes in its README, and run `--arm plugin` five pairs on the copy and on the
+original. Compare wrong-edition citations and `files` calls.
+
+### Step 4. Record and release
+
+- Commit each run folder with a README in the style of `benchmarks/claude/*-2026-12-17-linux/`
+  (setup, per-pair tokens, accuracy, what was not checked). Delete the runs they supersede and
+  leave a `removedRuns` note (AGENTS.md: only the latest measurement is kept).
+- Then the release steps of W9: version bump in all manifests, README review, What's new,
+  CHANGELOG.
+
 ## Cross-cutting checks for every item
 
 - `node --test` on Linux, Windows and macOS CI. Use `path` APIs only, and test
