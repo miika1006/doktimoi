@@ -1,6 +1,6 @@
 # Implementation plan: fewer retrieval rounds and lower setup friction
 
-Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Every item except W9 is
+Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Every item is
 implemented on this branch and none is released; see each *Status* note. W2 and W3 change agent
 output and sit behind `DOKTIMOI_EXPERIMENT` until paired runs; W1 changes ranking and also waits
 for them. No release step (version bump, README review, What's new) has been done.
@@ -535,6 +535,17 @@ server instructions 31 tokens (o200k_base).
 ---
 
 ## W9. README and benchmark index restructure
+
+**Status: done for this branch, to be reviewed again at the release.** Quick start on the first
+screen, formats under *Install*, *When not to use it*, *Privacy*, *Security model*, MCP hosts,
+a comparison table that claims nothing unmeasured, FAQ and a one-pair reproduce command; new
+commands documented in place and under *Unreleased* in CHANGELOG.md. *What's new* and the
+version are unchanged because the release is blocked on agent runs. The Node minimums match
+npm 12's `engines` (`^22.22.2 || ^24.15.0 || >=26.0.0`); no Node API reason was found, so the
+README says only that. `benchmarks/README.md` has a *Start here* table. Superseded folders: none
+removed. The remaining older folders differ in OS, arm or mode (before/after, auto, citation
+trial) from the current ones, so the keep-latest rule does not clearly cover them; deleting
+recorded evidence is left to the maintainer.
 
 **Change** (documentation only, reviewed at each release per AGENTS.md):
 - **First screen:** three sentences (what it does, for whom, why it saves rounds), a

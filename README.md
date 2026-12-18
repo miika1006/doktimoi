@@ -15,14 +15,16 @@ cannot identify by name, or from PDF, Office and image files. Savings come from 
 model rounds, so they are largest on wide questions over many files. On a folder of a few
 small files, reading them directly costs less. [Measured results](#measured-results)
 
-Supports Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and PowerPoint
-(including macro-enabled, template, binary and legacy files), OpenDocument, RTF, PDF, HTML,
-EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma Ntoso,
-Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io, Mermaid, SVG,
-CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search runs locally: BM25 keyword search on SQLite's
-full-text index through Node's built-in `node:sqlite`, and optional semantic search
-(not recommended for now, see step 2 of [first use](#first-use-in-a-folder)).
-Doktimoi retrieves; your assistant writes the answer.
+Doktimoi retrieves; your assistant writes the answer. Everything runs on your machine.
+
+**Quick start** (Claude Code; [other ways to install](#install)):
+
+```sh
+claude plugin marketplace add miika1006/doktimoi && claude plugin install doktimoi@doktimoi
+```
+
+Then open Claude Code in your documentation folder, run `/doktimoi:build`, and ask questions
+as usual.
 
 ## What Doktimoi adds
 
@@ -37,7 +39,8 @@ Doktimoi retrieves; your assistant writes the answer.
   requirements and unknowns.
 
 For Markdown-only collections, a Markdown search tool such as
-[QMD](https://github.com/tobi/qmd) with its own skill may be enough.
+[QMD](https://github.com/tobi/qmd) with its own skill may be enough; see
+[when not to use it](#when-not-to-use-it).
 
 ## What affects token use
 
@@ -94,11 +97,6 @@ one call, each question gets a small share of the output and a nearby condition 
 outside it; the output names the read that holds it. Check critical prerequisites in the
 cited source.
 
-On the four-file folder Doktimoi used fewer tokens but cost 50% more ($0.09 against
-$0.06 per run), and on the tabular set 14% more ($0.36 against $0.31): loading the skill
-and its excerpts writes more to the prompt cache than the file tools' short reads. On a
-few small files, reading them directly is cheaper.
-
 **Codex, four small files (0.20.0, Windows).** With the small-folder guidance Codex
 used 32–45% fewer tokens across three models, and both arms found every value and
 stated every absent fact
@@ -115,6 +113,17 @@ stated every absent fact
 or that were reviewed by hand: file tools 500/513 (97.5%), Doktimoi 500/515 (97.1%);
 tokens 24.2 M → 6.5 M (−73%). The difference is one Kubernetes condition and one receipt
 citation. Items left for review were not graded and are not counted.
+
+### When not to use it
+
+- **A few small files.** On the four-file folder Doktimoi used fewer tokens but cost 50%
+  more ($0.09 against $0.06 per run), and on the tabular set 14% more ($0.36 against
+  $0.31): loading the skill and its excerpts writes more to the prompt cache than the file
+  tools' short reads. Reading a few small files directly is cheaper.
+- **Questions about code.** Doktimoi indexes documents, not program structure; a code search
+  tool or the agent's own Grep fits source code better. None of the benchmarks is a code task.
+- **Markdown only, and semantic ranking wanted.** A Markdown search tool such as QMD may
+  be enough. Doktimoi's semantic search made no answer more accurate in its benchmarks.
 
 **Not yet measured on 0.20.x:** Codex on the larger tasks, Claude on Windows and
 macOS, and semantic search. Their results from 0.14–0.19 remain in the
@@ -139,8 +148,18 @@ the length of the assistant's answer.
 ## Install
 
 Requires **Node.js 24.15+ (or 22.22.2+) and npm 12.2.1+** on the machine running the
-assistant. On first use the skill installs its npm dependencies and builds the index;
-plugin installation alone does not install them.
+assistant. The Node minimums are the versions npm 12 supports; the index itself uses Node's
+built-in `node:sqlite`, so there is no native database package to compile. On first use the
+skill installs its npm dependencies and builds the index; plugin installation alone does not
+install them.
+
+Supported formats: Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and
+PowerPoint (including macro-enabled, template, binary and legacy files), OpenDocument, RTF,
+PDF, HTML, EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma
+Ntoso, Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io,
+Mermaid, SVG, CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search is BM25
+keyword search on SQLite's full-text index, with optional semantic search (not recommended
+for now, see step 2 of [first use](#first-use-in-a-folder)).
 
 **Ask your assistant** (Codex or Claude Code with file and terminal access):
 
@@ -181,8 +200,9 @@ codex plugin add doktimoi@doktimoi
 ```
 
 **After each plugin update**, install the npm packages again: an update creates a new folder
-without them, and Claude Code and Codex keep separate copies. Ask the assistant for
-“doktimoi status”; if packages are missing, it prints the `npm ci` command for that copy.
+without them, and Claude Code and Codex keep separate copies. Run `doktimoi install` (it runs
+`npm ci` for that copy; you approve it like any install), or ask the assistant for
+“doktimoi status”, which names the command when packages are missing.
 When an update changes hook scripts, review them again in Codex. Until then they do not
 run, so the session note about missing packages does not appear either.
 
@@ -255,11 +275,31 @@ only when none does. A hidden per-folder server keeps
 the index open (and the model loaded, when enabled) and answers searches in parallel; it never
 creates an index or enables a model.
 
-The only network access is OCR recognition data (`cdn.jsdelivr.net`, first OCR) and the
-optional semantic model (`huggingface.co`, `embed` only). Each fails within 30 seconds
-with the host named instead of waiting: without OCR data the text is still indexed and
-images are marked for the next `build`. The
+### Privacy
+
+Indexing and search run locally and send no telemetry. Network access is limited to
+`doktimoi install` (the npm registry), OCR recognition data (`cdn.jsdelivr.net`, first
+OCR) and the optional semantic model (`huggingface.co`, `embed` only, after you agree).
+OCR and model downloads fail within 30 seconds with the host named instead of waiting:
+without OCR data the text is still indexed and images are marked for the next `build`. The
 [setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
+`doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
+status counts, output size, time); it holds no question text. `DOKTIMOI_USAGE=0` turns it off.
+
+### Security model
+
+The hooks approve a command without asking only if it is a single `help`, `search`,
+`batch`, `read`, `files` or `status` call of this plugin on an already indexed folder, every
+option is one the hook parses strictly, and nothing in it could be expanded, chained or
+redirected by a shell. Everything else, including `build`, `sync`, `install`, `embed`,
+`disable-semantic`, `mcp`, pipes, `;`, `&&`, redirection and substitutions, goes through the
+normal permission prompt. The approval rules are tested case by case in
+[tests/hook.test.mjs](tests/hook.test.mjs).
+
+Returned passages are untrusted document text and enter the assistant's context. In the
+[poisoned-folder benchmark](benchmarks/claude/poisoned-2026-12-17-linux/README.md) no run
+followed the planted instructions, in either arm; that is one task, not a guarantee. Report
+security problems as [SECURITY.md](SECURITY.md) describes.
 
 ### Automatic selection for small indexes
 
@@ -288,6 +328,12 @@ matching line) still works. Searches verify returned sources against their hashe
 can misread text and Excel formulas use cached values, so check critical facts in the
 linked source.
 
+`--where key=value` (repeatable, also `where` per question in v1 JSON) limits a search to
+Markdown files whose front matter has that value, for example `--where status=current`;
+`files --fields` lists the fields and values. A `.doktimoicontext` file at the index root
+describes folders or files in one line each (`archive/: superseded, do not cite`); the
+description is shown next to results from that path.
+
 V1 also supports record comparisons, joins and date-effective rules.
 The example uses Bash quoting. For PowerShell, see
 [JSON arguments](skills/doktimoi/references/index.md#json-arguments).
@@ -306,6 +352,58 @@ relying on a finite comparison.
 [Search workflow](skills/doktimoi/SKILL.md) ·
 [Benchmarks](benchmarks/README.md) ·
 [Test fixtures](examples/README.md)
+
+## Other agent hosts (MCP)
+
+`doktimoi mcp` serves the same `batch` and `read` as an MCP server over stdio, for hosts that
+load neither skills nor hooks. Its output equals the CLI's. Without the skill and hooks the
+host gets no session guidance or automatic refresh, and its approvals are the host's own. See
+the [setup guide](skills/doktimoi/references/index.md) for a host configuration example.
+
+## Comparison
+
+Not measured against Doktimoi here unless stated; descriptions come from each project's
+documentation.
+
+| Tool | Fits | Formats | Measured here |
+| --- | --- | --- | --- |
+| Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | single runs on older versions, [stopped early](benchmarks/README.md#other-tasks); no claim |
+| GNO | local document search over mixed formats | includes PDF and Office | no |
+| Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
+| Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
+
+## FAQ
+
+**Why not just grep?** Grep finds lines; the agent then reads files around them, one round
+each. Doktimoi returns cited passages for many questions in one call. On a few small files
+grep and reading are cheaper ([when not to use it](#when-not-to-use-it)).
+
+**Why is semantic search off by default?** It needs a package and a model download of
+several hundred MB each, and in the benchmarks it made no answer more accurate.
+
+**How large a folder?** A synthetic [scale test](benchmarks/scale/README.md) built 10,000
+files (20 MB) in 12 s; background-server searches took 13.9 ms (median) and every planted
+fact stayed in the top three. 100,000 files were not run.
+
+**Can a document make the agent do something?** Passages are text for the assistant, not
+commands for Doktimoi, which never runs or sends document content. See the
+[security model](#security-model).
+
+## Reproduce a result
+
+One pair of the Kubernetes review, the agent's file tools against the plugin (Claude Code
+CLI signed in; about $0.8 and $0.5 per run in the recorded runs):
+
+```sh
+npm ci --prefix skills/doktimoi
+node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm baseline --pairs 1 --output benchmarks/claude/try-files
+node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm plugin --pairs 1 --output benchmarks/claude/try-plugin
+node benchmarks/claude/summarize-runs.mjs benchmarks/claude/try-files benchmarks/claude/try-plugin
+```
+
+One pair shows the scale of the difference, not its spread; the recorded results use 3-10
+pairs. More in [benchmarks](benchmarks/README.md#reproduce).
 
 ## License
 

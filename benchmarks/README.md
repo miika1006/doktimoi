@@ -1,5 +1,20 @@
 # Agent benchmark
 
+**Start here.** The current result for each agent and OS:
+
+| Agent, OS | Version | Section | Result folders |
+| --- | --- | --- | --- |
+| Claude Code, Linux | 0.20.1–0.20.3 | [Claude Code on Linux](#claude-code-on-linux-02010203) | `claude/*-2026-12-17-linux` |
+| Claude Code, Windows | 0.17.0, with later trials | [Claude Code, Windows](#claude-code-windows) | `claude/*-2026-12-09-windows` and later Windows folders |
+| Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
+| Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
+| Codex, macOS | 0.14.4–0.14.7 | [Codex, macOS](#codex-macos) | `codex/mac-2026-11-22` |
+
+Only the Linux Claude results describe the current retrieval (v1 default). Secondary,
+agent-free checks: `validate-retrieval.mjs` (20 expected passages), `offline-metric.mjs`
+(phrase coverage at the default budget) and `rank-metrics.mjs` (recall@k, MRR and the
+whole-file baseline); none replaces a paired agent run.
+
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
 retrieval mode is kept; older runs are in git history. The latest Windows Kubernetes runs used

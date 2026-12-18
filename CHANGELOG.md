@@ -3,6 +3,25 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+Implemented on the development branch; not released until the paired agent runs in
+`docs/implementation-plan.md` pass.
+
+- `doktimoi install` runs `npm ci` for the plugin copy in use. SheetJS ships in the plugin
+  (`skills/doktimoi/vendor/`), so installing needs only the npm registry.
+- `status --usage [--days N]` summarizes a local call log without question text
+  (`DOKTIMOI_USAGE=0` turns it off).
+- `.doktimoicontext` describes folders and files; descriptions appear next to their results.
+- `--where key=value` and per-question `where` filter by Markdown front matter;
+  `files --fields` lists the fields.
+- `doktimoi mcp` serves `batch` and `read` to MCP hosts.
+- Finnish `-si` nouns (vuosi/vuoden, vesi/veden, käsi/käden) share a search key; indexes
+  rebuild.
+- Experiments behind `DOKTIMOI_EXPERIMENT` (`next-read`, `w2a`, `w2b`); default output is
+  unchanged.
+- Benchmarks: `followups.mjs` and `rank-metrics.mjs`.
+
 ## 0.20.4
 
 - `status` names missing npm packages and the install command. After a plugin
