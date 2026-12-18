@@ -143,7 +143,7 @@ test('the bare doktimoi command from the plugin bin/ is approved in Bash like th
   for (const args of [`search "${indexed}" --query "a b"`, `files "${indexed}"`, `read "${indexed}" a.md:1-5`, 'help', 'files --help',
     `status "${indexed}" --usage`, `status "${indexed}" --usage --days 7`, `status "${indexed}" --days=365 --usage`,
     `search "${indexed}" --query a --where status=accepted --where "tags=two words"`, `batch "${indexed}" --ask a --where=status=draft`, `files "${indexed}" --fields`, `batch "${indexed}" --requests '{"v":1,"questions":[{"ask":"a","queries":["a"],"where":["status=accepted"]}]}'`,
-    // The experiment next-read line, copied after `doktimoi read ROOT`.
+    // Several quoted references holding spaces, & and umlauts.
     `read "${indexed}" "notes/a b&ä.md:1-2" "c (old).md:3-4"`]) {
     assert.ok(allowed(decide(bash(`doktimoi ${args}`, indexed), pluginRoot)), args);
   }

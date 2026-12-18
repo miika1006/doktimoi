@@ -22,3 +22,5 @@ node benchmarks/claude/summarize-runs.mjs $O/default $O/w2a $O/w2b $O/next-read
 node benchmarks/followups.mjs $O/default $O/w2a $O/w2b $O/next-read
 for v in default w2a w2b next-read; do node benchmarks/corpora/check-answers.mjs benchmarks/corpora/node-api $O/$v; done
 ```
+
+A five-pair repeat of `default` and `w2b`: [repeat.md](repeat.md).

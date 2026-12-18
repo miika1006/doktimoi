@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { experiments } from './experiments.mjs';
 
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
@@ -11,7 +10,7 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 /** Formats cited evidence and status lines for the CLI and its budget checks.
  * @example renderRetrieval({ questions: [], evidence: [] }) // ''
  */
-export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies, nextRead }) {
+export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation].filter(Boolean).join(' ')));
@@ -34,7 +33,6 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings, 
     }
     if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
   }
-  if (nextRead) lines.push('', `Next: read ${nextRead.map(ref => `"${ref}"`).join(' ')}`);
   return lines.join('\n');
 }
 
@@ -203,9 +201,8 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     // Keep alternate citations for an already printed passage before lending space to extra groups.
     if (shared) addParallelReferences(rawQuestions.filter(answer => answer.compact));
     const rounds = Math.max(1, ...queues.map(q => q.length));
-    const order = shared && experiments().has('w2b') ? lendingOrder() : [...queues.keys()];
     for (let round = 0; round < rounds; round++) {
-      for (const i of order) {
+      for (const i of queues.keys()) {
         const queue = queues[i];
         if (!pending[i].has(round)) continue;
         const group = queue[round] ?? [];
@@ -232,20 +229,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         }
       }
     }
-  }
-  /**
-   * Experiment w2b: lends unused space first to questions that print evidence but whose next
-   * omitted group starts in a file they do not show yet, the case where an agent has to read.
-   */
-  function lendingOrder() {
-    const file = id => items.get(id)?.ref?.replace(/:[^:]*$/, '');
-    const needsRead = i => {
-      if (!questions[i].evidence.length) return false;
-      const next = queues[i].flat().find(id => !questions[i].evidence.includes(id));
-      return next !== undefined && !questions[i].evidence.some(id => file(id) === file(next));
-    };
-    const indices = [...queues.keys()];
-    return [...indices.filter(needsRead), ...indices.filter(i => !needsRead(i))];
   }
   for (const [i, left] of pending.entries()) {
     if (!left.size) continue;
@@ -327,16 +310,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
           delete shown.parallel;
         }
       }
-    }
-  }
-  // Experiment next-read: the questions' suggested reads as one command, so an agent that follows
-  // them reads in one call. A reference a shell would expand inside double quotes is left out of
-  // the line, because the hook approves only a command it can parse literally.
-  if (experiments().has('next-read')) {
-    const refs = [...new Set(questions.map(q => /^read (\S.*:\S+)$/.exec(q.continuation ?? '')?.[1]).filter(Boolean))].slice(0, 20);
-    if (refs.length >= 2 && refs.every(ref => !/["$`\\!\n]/.test(ref))) {
-      result.nextRead = refs;
-      if (!fits()) delete result.nextRead;
     }
   }
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,

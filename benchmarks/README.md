@@ -109,6 +109,22 @@ ranges. These trial results do not qualify the restored guidance for release.
 See the [Codex](codex/kube-2026-12-16-windows/README.md)
 and [Claude](claude/kube-2026-12-16-windows/README.md) checks and limitations.
 
+## Output variants W2/W3 (negative result)
+
+Plugin arm only, five pairs per arm, Claude Code 2.1.352–2.1.353 on Linux, 18–19 December
+2026, development branch. Mean provider tokens against a default arm on the same corpus and
+Claude Code version; accuracy equal unless noted.
+
+| Variant | [fi-law](claude/w2-fi-law-2026-12-18-linux/README.md) | [Kubernetes](claude/w2-kube-2026-12-18-linux/README.md) | [go-docs](claude/w2-go-docs-2026-12-18-linux/README.md) | [node-api](claude/w2-node-api-2026-12-18-linux/README.md) |
+| --- | ---: | ---: | ---: | ---: |
+| w2a, wider condition words | −8.0% | +1.3%, qualifiers 23/30 against 24/30 | +7.7% | +16.7% |
+| w2b, lend spare output to questions that need a read | −2.1% | −3.5%, qualifiers 25/30 | 0.0% over ten pairs | +6.9% over ten pairs |
+| next-read, one combined `Next: read` line | +5.9% | +15.7%, qualifiers 23/30 | −2.4% | +22.5% |
+
+None lowered tokens on every corpus, so none shipped and the variant code was removed. w2b's
+go-18 miss (3/5 against 1/5) did not repeat (3/5 in both arms). The two go-docs default arms
+differed by 10% with the same settings, which is the noise level of five pairs.
+
 ## Grouped retrieval diagnostic
 
 Run `node benchmarks/grouped-retrieval.mjs` to compare nine group and budget

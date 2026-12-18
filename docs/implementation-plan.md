@@ -1,9 +1,7 @@
 # Implementation plan: fewer retrieval rounds and lower setup friction
 
 Status: proposal, 17 December 2026, against 0.20.4 (`34cc730`). Every item is
-implemented on this branch and none is released; see each *Status* note. W2 and W3 change agent
-output and sit behind `DOKTIMOI_EXPERIMENT` until paired runs; W1 changes ranking and also waits
-for them. No release step (version bump, README review, What's new) has been done.
+implemented on this branch and none is released; see each *Status* note. W1 passed its paired run; the W2/W3 output variants failed theirs and were removed. No release step (version bump, README review, What's new) has been done.
 
 This plan turns a review of comparable agent retrieval tools into concrete work items.
 The tools were QMD, GNO, Code Context Engine, jCodeMunch/tokensave, bluera-knowledge,
@@ -762,8 +760,15 @@ accuracy identical.
 | w2b | −2.1% | −3.5% | −4.3% | +6.6% | undecided: raises tokens on node-api; go-18 3/5 misses needs a repeat |
 | next-read | +5.9% | +15.7% | −2.4% | +22.5% | fails: raises tokens and rounds on three corpora |
 
-Next: repeat `default` and `w2b` five pairs on go-docs and node-api. If w2b still misses go-18
-more often or raises tokens, ship none of W2/W3 and remove the switches.
+**Repeat, 19 December** (`default-repeat`, `w2b-repeat` in the go-docs and node-api folders):
+go-docs w2b +5.0% (238,103 against 226,743), go-18 right 3/5 in both; node-api w2b +7.3%
+(166,316 against 155,031), accuracy identical. Over ten pairs on Claude Code 2.1.353: go-docs
+244,525 default against 244,567 w2b (0.0%), go-18 7/10 against 5/10; node-api 156,234 against
+167,036 (+6.9%). The go-18 gap did not repeat, but w2b saves nothing on go-docs and costs more on
+node-api.
+
+**Decision: no W2/W3 variant ships.** The switches, `experiments.mjs` and the variant code were
+removed; default output was never changed. W2c (one byte constant) stays.
 
 ### Step 3. W5 descriptions (optional)
 

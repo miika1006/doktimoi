@@ -848,7 +848,7 @@ async function main() {
     preparedIndex: values.prepared ? path.resolve(values.prepared) : null,
     subagentModel: values.arm.endsWith('subagent') ? values['subagent-model'] : null,
     offlineReplay: values['offline-replay'],
-    // Output experiments the plugin arm ran with (skills/doktimoi/scripts/experiments.mjs).
+    // DOKTIMOI_EXPERIMENT of the run: the W2/W3 variant arms set it; the CLI no longer reads it.
     experiment: process.env.DOKTIMOI_EXPERIMENT || null,
     runnerSha256: createHash('sha256').update(await fs.readFile(fileURLToPath(import.meta.url))).digest('hex'),
     taskPath: task.path,

@@ -18,8 +18,9 @@ Implemented on the development branch; not released until the paired agent runs 
 - `doktimoi mcp` serves `batch` and `read` to MCP hosts.
 - Finnish `-si` nouns (vuosi/vuoden, vesi/veden, käsi/käden) share a search key; indexes
   rebuild.
-- Experiments behind `DOKTIMOI_EXPERIMENT` (`next-read`, `w2a`, `w2b`); default output is
-  unchanged.
+- Tried and dropped after paired runs on four corpora: wider condition words (w2a), lending
+  spare output to questions that would need a read (w2b) and one combined `Next: read` line
+  (next-read). Each raised tokens on at least one corpus without improving accuracy.
 - Benchmarks: `followups.mjs` and `rank-metrics.mjs`.
 - Node 22.16+, 24+ or 26+ instead of 22.22.2+, 24.15+ or 26+, and npm 10.9.2+ instead of
   12.2.1+. The old minimums copied npm 12's own; the whole suite passes on Node 22.16.0 and
