@@ -12,7 +12,9 @@ async function main() {
   assert.ok(/^[1-9]\d*$/.test(count) && files && !extra.length,
     'Usage: node benchmarks/check-token-pairs.mjs PAIRS RESULTS [DOKTIMOI_RESULTS]');
   const baseline = await readReport(files, files === treatment ? 'both' : 'baseline');
-  const candidate = files === treatment ? baseline : await readReport(treatment, 'doktimoi');
+  // The plugin arm (Claude Code with hooks) is a treatment like the CLI arm.
+  const arm = files === treatment ? 'doktimoi' : await treatmentArm(treatment);
+  const candidate = files === treatment ? baseline : await readReport(treatment, arm);
   for (const key of ['platform', 'node', 'model', 'reasoningEffort', 'taskSha256', 'runnerSha256']) {
     assert.ok(baseline[key], 'Missing ' + key);
     assert.equal(candidate[key], baseline[key], 'Mismatched ' + key);
@@ -22,12 +24,17 @@ async function main() {
   assert.equal(candidate[agent], baseline[agent], 'Mismatched agent');
   assert.equal(candidate.corpus.manifestSha256, baseline.corpus.manifestSha256, 'Mismatched corpus');
   const controls = collectTotals(baseline, 'baseline', Number(count));
-  const treatments = collectTotals(candidate, 'doktimoi', Number(count));
+  const treatments = collectTotals(candidate, arm, Number(count));
   for (const [pair, total] of controls) {
     const used = treatments.get(pair);
     console.log(`Pair ${pair}: files ${total}, Doktimoi ${used}, saved ${total - used}`);
     if (used >= total) process.exitCode = 1;
   }
+}
+
+async function treatmentArm(directory) {
+  const { arm } = JSON.parse(await fs.readFile(path.join(directory, 'summary.json'), 'utf8'));
+  return arm === 'plugin' ? 'plugin' : 'doktimoi';
 }
 
 /** Keeps paired reports intact so unrelated controls cannot replace expensive pairs. */

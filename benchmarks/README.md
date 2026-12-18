@@ -4,7 +4,7 @@
 
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
-| Claude Code, Linux | 0.20.1–0.20.3 | [Claude Code on Linux](#claude-code-on-linux-02010203) | `claude/*-2026-12-17-linux` |
+| Claude Code, Linux | 0.20.1–0.20.3 | [Claude Code on Linux](#claude-code-on-linux-02010203) | `claude/*-2026-12-17-linux`, `claude/fi-law-2026-12-18-linux` |
 | Claude Code, Windows | 0.17.0, with later trials | [Claude Code, Windows](#claude-code-windows) | `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
@@ -25,7 +25,8 @@ strategy in each task prompt.
 
 ## Claude Code on Linux, 0.20.1–0.20.3
 
-Claude Code 2.1.351, Opus 5.5 at medium effort, 17 December 2026. Doktimoi ran as a
+Claude Code 2.1.351, Opus 5.5 at medium effort, 17 December 2026; Finnish statutes rerun on
+18 December on the development branch (W1) with Claude Code 2.1.352. Doktimoi ran as a
 plugin with its hooks against the agent's own file tools. Mean provider tokens with
 cached input once; index setup separate. The token columns pass the pair-wise check on
 every pair.
@@ -33,7 +34,7 @@ every pair.
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-17-linux/README.md) | 10 | 842,954 | 181,263 | −78.5% | qualifiers 47/60 → 46/60, phrases 183/200 → 155/200 |
-| [Finnish statutes](claude/fi-law-2026-12-17-linux/README.md) | 5 | 763,685 | 227,822 | −70.2% | equal: 70 supported, 0 false absence, 25/25 absent stated |
+| [Finnish statutes](claude/fi-law-2026-12-18-linux/README.md), development branch | 5 | 1,056,793 | 232,043 | −78.0% | equal: 70 supported, 0 false absence, 25/25 absent stated; fl-01 cites §5 in 10/10 |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-17-linux/README.md), 0.20.3 | 3 | 1,556,750 | 251,650 | −83.8% | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |

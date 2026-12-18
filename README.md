@@ -72,14 +72,15 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux).** Claude Code 2.1.351 with Opus 5.5
+**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux; Finnish statutes rerun on the
+development branch on 18 December with Claude Code 2.1.352).** Claude Code 2.1.351 with Opus 5.5
 at medium effort; Doktimoi loaded as a plugin with its hooks, against the agent's own
 file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its pair.
 
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](benchmarks/claude/kube-2026-12-17-linux/README.md), 409 files | 10 | 842,954 | 181,263 | −78.5% | 23.0 → 5.0 | qualifier screen 47/60 → 46/60 |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-17-linux/README.md), 26 questions | 5 | 763,685 | 227,822 | −70.2% | 18.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-18-linux/README.md), 26 questions (development branch) | 5 | 1,056,793 | 232,043 | −78.0% | 22.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 1,556,750 | 251,650 | −83.8% | 27.3 → 6.7 | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
@@ -111,7 +112,7 @@ stated every absent fact
 
 **Summed over all nine Claude tasks** (40 pairs), counting only items a check decides
 or that were reviewed by hand: file tools 500/513 (97.5%), Doktimoi 500/515 (97.1%);
-tokens 24.2 M → 6.5 M (−73%). The difference is one Kubernetes condition and one receipt
+tokens 25.7 M → 6.5 M (−75%). The difference is one Kubernetes condition and one receipt
 citation. Items left for review were not graded and are not counted.
 
 ### When not to use it

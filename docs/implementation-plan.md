@@ -130,7 +130,11 @@ existing stem cases are:
 - Paired Claude runs on fi-law, five pairs. The `lomanmääräytymisvuosi` question
   should no longer report `In no source as typed`.
 
-**Status: implemented, not released.** `siNoun()` in `stem.mjs` maps the `-de-`/`-te-` stem of a
+**Status: implemented and measured, not released.** Paired run on fi-law, 18 December
+(`benchmarks/claude/fi-law-2026-12-18-linux`): every pair saves tokens (mean 1,056,793 →
+232,043), accuracy equal to the 0.20.1 run in both arms (70 supported, 0 false absence, 25/25
+absent), fl-01 cites §5 in 10/10 answers, plugin rounds unchanged at 5.8. W1 passes Step 1.
+`siNoun()` in `stem.mjs` maps the `-de-`/`-te-` stem of a
 listed noun to the nominative's `s` before `fold` (`vuode → vuos`, `käte → käs`), Finnish only;
 `converterVersion` 37. The list, `SI_NOUN_STEMS`, comes from Kotus inflection type 27 in
 `data/kotus/nykysuomensanalista2024.txt` (CC BY 4.0). `data/kotus/si-nouns.mjs` shows for each of
@@ -707,6 +711,10 @@ Checks:
   and "In no source as typed" counts against Section 0.
 
 If accuracy drops, repeat five more pairs before deciding (AGENTS.md release checks).
+
+**Done 18 December** in the cloud session: passed every check above; see
+`benchmarks/claude/fi-law-2026-12-18-linux/README.md`. `check-token-pairs.mjs` now accepts the
+plugin arm as the treatment.
 
 ### Step 2. Plugin-arm variants (W2a, W2b, W3)
 
