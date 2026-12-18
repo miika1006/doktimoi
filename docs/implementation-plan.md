@@ -751,7 +751,19 @@ If no variant passes, record the negative result in `benchmarks/README.md` and s
 +5.9% and 6.0 rounds; accuracy identical in all. kube done (`w2-kube-2026-12-18-linux`): w2a
 +1.3%, w2b −3.5% and 5.2 rounds against 5.4, next-read +15.7% and 6.0 rounds; qualifier screen
 24/30 default, 23 w2a, 25 w2b, 23 next-read (StatefulSet gate 4, 3, 5, 2 of 5, misses checked by
-hand). next-read raised tokens and rounds on both corpora. Undecided until go-docs and node-api.
+hand). go-docs (`w2-go-docs-2026-12-18-linux`): w2a +7.7%, next-read −2.4%, w2b −4.3% against a
+default on the same Claude Code version; go-18 right tutorial 2/5 with w2b against 4/5 in every
+other arm. node-api (`w2-node-api-2026-12-18-linux`): w2a +16.7%, w2b +6.6%, next-read +22.5%,
+accuracy identical.
+
+| Variant | fi-law | kube | go-docs | node-api | Decision |
+| --- | ---: | ---: | ---: | ---: | --- |
+| w2a | −8.0% | +1.3% | +7.7% | +16.7% | fails: raises tokens on three corpora |
+| w2b | −2.1% | −3.5% | −4.3% | +6.6% | undecided: raises tokens on node-api; go-18 3/5 misses needs a repeat |
+| next-read | +5.9% | +15.7% | −2.4% | +22.5% | fails: raises tokens and rounds on three corpora |
+
+Next: repeat `default` and `w2b` five pairs on go-docs and node-api. If w2b still misses go-18
+more often or raises tokens, ship none of W2/W3 and remove the switches.
 
 ### Step 3. W5 descriptions (optional)
 
