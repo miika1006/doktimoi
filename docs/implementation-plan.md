@@ -748,7 +748,10 @@ If no variant passes, record the negative result in `benchmarks/README.md` and s
 
 **Progress.** fi-law done 18 December (`benchmarks/claude/w2-fi-law-2026-12-18-linux`, default
 = the Step 1 plugin arm): w2a −8.0% tokens and 5.4 rounds against 5.8, w2b −2.1%, next-read
-+5.9% and 6.0 rounds; accuracy identical in all. Undecided until kube, go-docs and node-api.
++5.9% and 6.0 rounds; accuracy identical in all. kube done (`w2-kube-2026-12-18-linux`): w2a
++1.3%, w2b −3.5% and 5.2 rounds against 5.4, next-read +15.7% and 6.0 rounds; qualifier screen
+24/30 default, 23 w2a, 25 w2b, 23 next-read (StatefulSet gate 4, 3, 5, 2 of 5, misses checked by
+hand). next-read raised tokens and rounds on both corpora. Undecided until go-docs and node-api.
 
 ### Step 3. W5 descriptions (optional)
 
