@@ -15,10 +15,10 @@ const require = createRequire(new URL('../skills/doktimoi/package.json', import.
 const XLSX = require('xlsx');
 
 test('unsupported Node versions fail before loading native dependencies', () => {
-  for (const version of ['20.18.0', '22.22.1', '23.0.0', '24.14.0', '25.0.0']) {
+  for (const version of ['20.18.0', '22.13.1', '22.15.1', '23.0.0', '25.0.0']) {
     assert.throws(() => checkRuntime(version), /quoted absolute path.*different PATH/);
   }
-  for (const version of ['22.22.2', '22.23.0', '24.15.0', '26.0.0']) checkRuntime(version);
+  for (const version of ['22.16.0', '22.22.2', '24.0.0', '24.15.0', '26.0.0']) checkRuntime(version);
 });
 
 async function fixture(t) {

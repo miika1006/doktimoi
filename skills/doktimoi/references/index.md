@@ -7,7 +7,8 @@ Contents: [Runtime and installation](#runtime-and-installation) ·
 
 ## Runtime and installation
 
-Requires Node.js 24.15+ (or 22.22.2+) and npm 12.2.1+. Check `node --version`,
+Requires Node.js 22.16+, 24+ or 26+ (latest patch recommended); npm 12.2.1+ is recommended,
+and the npm bundled with those Node releases (10.9+) also works. Check `node --version`,
 `npm --version` and the resolved executable paths before changing anything.
 The marketplace installs skill files, not npm packages.
 

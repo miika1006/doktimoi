@@ -52,7 +52,7 @@ same command with `--resume` (it continues only when every hash matches).
 
 ## Prerequisites (once)
 
-1. **Node and npm:** Node 22.22.2+, 24.15+ or 26+, npm 12.2.1+ (`node --version`,
+1. **Node and npm:** Node 22.16+, 24+ or 26+, npm 10.9.2+ (12.2.1+ recommended) (`node --version`,
    `npm --version`).
 2. **Checkouts.** The runner measures the checkout it lives in (skill, hooks, launcher,
    manifest), so each implementation gets its own worktree with its own dependencies. Outputs

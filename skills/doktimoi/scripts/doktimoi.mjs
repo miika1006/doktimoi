@@ -29,10 +29,12 @@ const stamp = stat => [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs
 const since = started => Math.round((performance.now() - started) * 100) / 100;
 const EXCEL_NOTE = 'Excel formula results are cached, not recalculated.';
 const SPREADSHEET = /\.(?:xls[xmb]?|xlt[xm]|ods)$/i;
+// The floor is where node:sqlite ships with FTS5: Node 22.13-22.15 bundle SQLite without it
+// ("no such module: fts5"); 22.16.0 and 24.0.0 pass the whole suite. Odd majors are not tested.
 export function checkRuntime(version = process.versions.node) {
-  const [major, minor, patch] = version.split('.').map(Number);
-  if ((major === 22 && (minor > 22 || (minor === 22 && patch >= 2))) || (major === 24 && minor >= 15) || major >= 26) return;
-  throw new Error(`Node ${version} is unsupported; use Node 22.22.2+, 24.15+ or 26+. This shell uses ${process.execPath}. Use the quoted absolute path of a supported Node executable; desktop apps and login shells may have a different PATH.`);
+  const [major, minor] = version.split('.').map(Number);
+  if ((major === 22 && minor >= 16) || major === 24 || major >= 26) return;
+  throw new Error(`Node ${version} is unsupported; use Node 22.16+, 24+ or 26+ (the latest patch release is recommended). This shell uses ${process.execPath}. Use the quoted absolute path of a supported Node executable; desktop apps and login shells may have a different PATH.`);
 }
 export function tokens(text) {
   encoder ??= createRequire(import.meta.url)('tiktoken').get_encoding('o200k_base');

@@ -33,7 +33,7 @@ Hooks auto-approve its read-only commands and keep indexes fresh.
 ## Commands
 
 ```sh
-npm ci --prefix skills/doktimoi        # dependencies (Node 22.22.2+, 24.15+ or 26+; npm 12.2.1+)
+npm ci --prefix skills/doktimoi        # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
 node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1
 node benchmarks/validate-retrieval.mjs # 20 expected passages against the pinned corpus
 node benchmarks/plugin-smoke.mjs       # real Claude Code with the plugin: hooks, skill, bin/, approval, a slash command

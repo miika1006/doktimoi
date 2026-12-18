@@ -540,9 +540,10 @@ server instructions 31 tokens (o200k_base).
 screen, formats under *Install*, *When not to use it*, *Privacy*, *Security model*, MCP hosts,
 a comparison table that claims nothing unmeasured, FAQ and a one-pair reproduce command; new
 commands documented in place and under *Unreleased* in CHANGELOG.md. *What's new* and the
-version are unchanged because the release is blocked on agent runs. The Node minimums match
-npm 12's `engines` (`^22.22.2 || ^24.15.0 || >=26.0.0`); no Node API reason was found, so the
-README says only that. `benchmarks/README.md` has a *Start here* table. Superseded folders: none
+version are unchanged because the release is blocked on agent runs. The old Node minimums only
+copied npm 12's `engines`; the floor is now Node 22.16+, 24+ or 26+, where `node:sqlite` has
+FTS5 (22.13-22.15 do not) and the whole suite passes (Linux, 22.16.0 and 24.0.0), with npm 10.9.2+
+allowed because the lockfiles hold no install script outside `allowScripts` (tested). `benchmarks/README.md` has a *Start here* table. Superseded folders: none
 removed. The remaining older folders differ in OS, arm or mode (before/after, auto, citation
 trial) from the current ones, so the keep-latest rule does not clearly cover them; deleting
 recorded evidence is left to the maintainer.
@@ -667,7 +668,7 @@ cloud session. To run them on your own computer, check out this branch and give 
 
 ### Prerequisites
 
-- Node 22.22.2+, 24.15+ or 26+; `npm ci --prefix skills/doktimoi` (or `node
+- Node 22.16+, 24+ or 26+; `npm ci --prefix skills/doktimoi` (or `node
   skills/doktimoi/scripts/doktimoi.mjs install`).
 - Claude Code CLI signed in (`claude --version`; the recorded runs used 2.1.351). Runs
   load only project settings, so user plugins and hooks do not leak into either arm.

@@ -3,7 +3,7 @@
 [![Test](https://github.com/miika1006/doktimoi/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/miika1006/doktimoi/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/package-json/v/miika1006/doktimoi?filename=skills%2Fdoktimoi%2Fpackage.json&label=version)](.claude-plugin/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-22.22.2%2B%20%7C%2024.15%2B%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
+[![Node.js](https://img.shields.io/badge/node-22.16%2B%20%7C%2024%2B%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
 
 Doktimoi is a Claude Code and Codex skill that gives a documentation folder a local
 search engine. It indexes the files and returns relevant passages with source citations
@@ -147,9 +147,12 @@ the length of the assistant's answer.
 
 ## Install
 
-Requires **Node.js 24.15+ (or 22.22.2+) and npm 12.2.1+** on the machine running the
-assistant. The Node minimums are the versions npm 12 supports; the index itself uses Node's
-built-in `node:sqlite`, so there is no native database package to compile. On first use the
+Requires **Node.js 22.16+, 24+ or 26+** on the machine running the assistant; the latest
+patch release of your line is recommended. The index uses Node's built-in `node:sqlite`, so
+there is no native database package to compile; Node 22.13–22.15 bundle SQLite without the
+full-text module it needs. npm 12.2.1+ is recommended: it runs only the install script that
+the skill allows (tesseract.js). The bundled npm of older Node releases (10.9 or 11) installs
+the same packages, since that is the only install script in the lockfile. On first use the
 skill installs its npm dependencies and builds the index; plugin installation alone does not
 install them.
 

@@ -21,6 +21,9 @@ Implemented on the development branch; not released until the paired agent runs 
 - Experiments behind `DOKTIMOI_EXPERIMENT` (`next-read`, `w2a`, `w2b`); default output is
   unchanged.
 - Benchmarks: `followups.mjs` and `rank-metrics.mjs`.
+- Node 22.16+, 24+ or 26+ instead of 22.22.2+, 24.15+ or 26+, and npm 10.9.2+ instead of
+  12.2.1+. The old minimums copied npm 12's own; the whole suite passes on Node 22.16.0 and
+  24.0.0, while 22.13–22.15 lack SQLite's FTS5. CI tests both with their bundled npm.
 
 ## 0.20.4
 
