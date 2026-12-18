@@ -746,6 +746,10 @@ blocks it). Then make the winner the default, remove its switch and the losers' 
 update `SKILL.md` only if the winner needs it (measure with `benchmarks/instruction-cost.mjs`).
 If no variant passes, record the negative result in `benchmarks/README.md` and ship nothing.
 
+**Progress.** fi-law done 18 December (`benchmarks/claude/w2-fi-law-2026-12-18-linux`, default
+= the Step 1 plugin arm): w2a −8.0% tokens and 5.4 rounds against 5.8, w2b −2.1%, next-read
++5.9% and 6.0 rounds; accuracy identical in all. Undecided until kube, go-docs and node-api.
+
 ### Step 3. W5 descriptions (optional)
 
 Make a derived copy of `benchmarks/corpora/poisoned` and `benchmarks/corpora/mixed-notes`
