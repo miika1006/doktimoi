@@ -38,9 +38,8 @@ as usual.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
 
-Markdown-only collections are covered too. On 358 Markdown notes the QMD arm used 1.9 times
-Doktimoi's tokens and supported one answer fewer (one run per arm, Doktimoi 0.17.1; see
-[comparisons](benchmarks/README.md#other-tasks)).
+Against six other document search tools, Doktimoi used the fewest tokens on every task
+compared, with answers equally accurate within one item ([other search tools](#other-search-tools)).
 
 ## What affects token use
 
@@ -114,6 +113,31 @@ stated every absent fact
 or that were reviewed by hand: file tools 500/513 (97.5%), Doktimoi 500/515 (97.1%);
 tokens 25.7 M → 6.5 M (−75%). The difference is one Kubernetes condition and one receipt
 citation. Items left for review were not graded and are not counted.
+
+### Other search tools
+
+One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
+own file tools ([pre-registered comparison](benchmarks/claude/prereg-2026-12-10-windows/README.md),
+stopped early because every alternative used more tokens). Tokens are a multiple of
+Doktimoi's on the same task; answers are supported positives and absent facts stated,
+against Doktimoi's.
+
+| Tool | Finnish statutes | Markdown notes | PDF and Office | Answers against Doktimoi |
+| --- | ---: | ---: | ---: | --- |
+| **Doktimoi** | **1.00** | **1.00** | **1.00** | statutes 13/21 with one wrong value (fl-20); notes 18/20, 4/4; PDF 13/19, 4/5 |
+| rga (ripgrep-all) | 2.51 | 1.33 | 1.67 | statutes +1; notes −3; PDF −1 and three false absences |
+| rgx | 2.08 | 1.89 | 2.35 | statutes +1; notes equal; PDF +1 absent stated |
+| Recoll | 4.84 | 2.30 | 1.85 | statutes +1; notes −2; PDF +1 absent stated (that run broke the arm's rules) |
+| QMD | 5.74 | 1.89 | – | statutes +1; notes −1 |
+| bm25-search | – | 1.56 | – | notes −2 |
+| bm25s | – | 1.42 | – | notes equal (its run broke the arm's rules) |
+| Agent's file tools only | 3.81 | 1.88 | 2.94 | statutes +1; notes one absent fact fewer; PDF equal |
+
+A single run per arm cannot show variation between runs, and these are older versions of
+Doktimoi than the tables above. An earlier comparison on the Kubernetes review (0.16.0,
+three runs per arm) found the same order: QMD 1.44 and Meme 1.34 times Doktimoi's tokens,
+four other tools more than the agent's own file tools
+([details](benchmarks/claude/competitors-2026-11-16/README.md)).
 
 ### When not to use it
 
@@ -377,13 +401,13 @@ the [setup guide](skills/doktimoi/references/index.md) for a host configuration 
 
 ## Comparison
 
-Not measured against Doktimoi here unless stated; descriptions come from each project's
-documentation.
+Descriptions come from each project's documentation; the measured tools are in
+[other search tools](#other-search-tools).
 
 | Tool | Fits | Formats | Measured here |
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
-| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | single runs on older versions, [stopped early](benchmarks/README.md#other-tasks): QMD used 1.4–5.7 times Doktimoi's tokens on three tasks, with answers within one item of it; no general claim |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, single runs on older versions: see [other search tools](#other-search-tools) |
 | GNO | local document search over mixed formats | includes PDF and Office | no |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
