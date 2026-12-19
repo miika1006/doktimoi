@@ -83,7 +83,7 @@ Doktimoi run used fewer tokens than its pair.
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-18-linux/README.md), 26 questions (development branch) | 5 | 1,056,793 | 232,043 | −78.0% | 22.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
-| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 1,556,750 | 251,650 | −83.8% | 27.3 → 6.7 | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
+| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions (development branch) | 5 | 1,299,648 | 245,941 | −81.1% | 27.8 → 6.6 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions (development branch) | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
 | [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 715,767 | 272,379 | −61.9% | 23.3 → 8.0 | equal by hand: every checked item, 15/15 absent |
 | [Node API held-out set](benchmarks/claude/node-api-2026-12-17-linux/README.md), 25 questions (0.20.3) | 3 | 304,903 | 154,914 | −49.2% | 11.7 → 5.0 | identical: 42 supported, 15/15 absent |
@@ -110,7 +110,7 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (44 pairs): tokens 28.4 M → 7.1 M (−75%). Per task,
+**Summed over all nine Claude tasks** (46 pairs): tokens 30.2 M → 7.6 M (−75%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one Kubernetes condition and
 one receipt citation. Items left for review were not graded.
 

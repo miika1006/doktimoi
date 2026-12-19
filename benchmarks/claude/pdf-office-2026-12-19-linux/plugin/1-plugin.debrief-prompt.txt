@@ -1,0 +1,182 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 5 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+po-01: By when must agencies set the strictest DMARC policy on their email domains, and what weaker policy is enough by the earlier deadline?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Within 90 days all second-level domains need valid SPF/DMARC records with at least p=none and a report recipient; within one year the DMARC policy must be reject.
+  Evidence: cisa/bod-18-01.pdf: Within one year after issuance
+  Evidence: cisa/bod-18-01.pdf: at minimum a DMARC policy of
+  Phrasings that find it: "DMARC policy deadline", "DMARC reject"
+
+po-02: How did the remediation deadline for critical internet-facing vulnerabilities change between the first scanning directive and its successor, and what deadline applies to high ones?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: BOD 15-01 allowed 30 days for critical vulnerabilities; BOD 19-02 shortened that to 15 calendar days from initial detection and gives 30 calendar days for high vulnerabilities.
+  Evidence: cisa/bod-15-01.pdf: must be mitigated within 30 days of the initial reporting of a critical vulnerability
+  Evidence: cisa/bod-19-02.pdf: Critical vulnerabilities must be remediated within 15 calendar days
+  Evidence: cisa/bod-19-02.pdf: High vulnerabilities must be remediated within 30 calendar days
+  Phrasings that find it: "critical vulnerabilities remediated calendar days", "Cyber Hygiene remediation deadline"
+
+po-03: When does the ban on running the Russian antivirus products start, and what must agencies report in the first month?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Agencies must stop using Kaspersky-branded products beginning 90 days after issuance. Within 30 days they report the products found, endpoints affected per product and the methods used to identify them.
+  Evidence: cisa/bod-17-01.pdf: beginning 90 calendar days after issuance
+  Evidence: cisa/bod-17-01.pdf: The number of endpoints impacted by each product
+  Phrasings that find it: "Kaspersky removal plan", "Kaspersky calendar days"
+
+po-04: How quickly must an agency name its contact for high value asset assessments, and how long does it have to mitigate the high-priority findings?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Seven days after issuance to submit the lead point of contact; 30 days from receipt of the final assessment report to mitigate high-priority vulnerabilities (or justify why not).
+  Evidence: cisa/bod-16-01.pdf: within seven days from the issuance
+  Evidence: cisa/bod-16-01.pdf: within 30 days of receipt of the report
+  Phrasings that find it: "high value asset point of contact", "HVA assessment mitigate"
+
+po-05: When must a federal agency publish its vulnerability disclosure policy, and when must all its internet-accessible systems be in scope?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Within 180 calendar days after issuance (with at least one production system in scope); within 2 years all internet-accessible systems must be in scope.
+  Evidence: cisa/bod-20-01.pdf: Within 180 calendar days after the issuance of this directive
+  Evidence: office/cisa-bod-20-01-vdp-template.docx: At 2 years after the issuance of this directive, all internet-accessible systems or services must be in scope
+  Phrasings that find it: "vulnerability disclosure policy publish", "disclosure policy scope years"
+
+po-06: What kinds of security testing does the sample disclosure policy say are not authorized?
+  Your result: no number to check; not graded automatically
+  Key: Network denial-of-service tests, physical testing, social engineering such as phishing or vishing, and any other non-technical vulnerability testing.
+  Evidence: office/cisa-bod-20-01-vdp-template.docx: Network denial of service (DoS or DDoS) tests
+  Evidence: office/cisa-bod-20-01-vdp-template.docx: social engineering (e.g. phishing, vishing)
+  Phrasings that find it: "test methods not authorized", "denial of service social engineering"
+
+po-07: May an agency's vulnerability disclosure policy demand the reporter's personal details or restrict testing to U.S. citizens?
+  Your result: no number to check; not graded automatically
+  Key: No. The policy or its implementation must not require submission of personally identifiable information (voluntary contact details may be requested) and must not limit testing solely to vetted registered parties or U.S. citizens.
+  Evidence: cisa/bod-20-01.pdf: Require the submission of personally identifiable information
+  Evidence: cisa/bod-20-01.pdf: Limit testing solely to
+  Phrasings that find it: "policy must not personally identifiable", "vetted registered parties citizens"
+
+po-08: How many firearm background checks did the FBI system process nationwide in November 2015?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 2,236,457 checks in total (the Totals row).
+  Evidence: federal/nics-background-checks-2015-11.pdf: 2,236,457
+  Phrasings that find it: "NICS background checks totals", "firearm background checks November"
+
+po-09: What was the overall number of background checks in Texas that month, and how many of them were permit checks?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Texas total 146,982; permit column 21,550.
+  Evidence: federal/nics-background-checks-2015-11.pdf: Texas 21,550 56,941 51,670
+  Evidence: federal/nics-background-checks-2015-11.pdf: 146,982
+  Phrasings that find it: "NICS Texas", "Texas permit handgun long gun"
+
+po-10: What is the last day to send comments to the aviation regulator on the proposed rule for the grounded Boeing jets?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: September 21, 2020.
+  Evidence: federal/federal-register-2020-17221.pdf: must receive comments on this proposed AD by September 21, 2020
+  Phrasings that find it: "FAA comments proposed AD", "737 MAX comments deadline"
+
+po-11: How many aircraft on the U.S. register does the proposed directive cover?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 73 airplanes of U.S. registry.
+  Evidence: federal/federal-register-2020-17221.pdf: AD affects 73 airplanes of U.S. registry
+  Phrasings that find it: "airplanes U.S. registry", "proposed AD affects"
+
+po-12: How much labor does the cost estimate assume for changing the routing of the stabilizer trim wires?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Up to 79 work-hours at $85 per hour (up to $6,715 labor).
+  Evidence: federal/federal-register-2020-17221.pdf: Stabilizer wiring change
+  Evidence: federal/federal-register-2020-17221.pdf: Up to 79 work-hours
+  Phrasings that find it: "stabilizer wiring change work-hours", "estimated costs work-hours"
+
+po-13: Which machine-readable schema formats accompany the election logging data model?
+  Your result: no number to check; not graded automatically
+  Key: XML and JSON schemas generated from the UML model.
+  Evidence: nist/nist-1500-101-election-event-logging.pdf: associated XML (eXtensible Markup Language) and JSON (JavaScript Object Notation) schemas
+  Phrasings that find it: "election event logging schemas", "logging UML XML JSON"
+
+po-14: How does the privacy risk worksheet calculate the risk of one potential problem, and how is the risk of the whole data action obtained?
+  Your result: no number to check; not graded automatically
+  Key: Likelihood multiplied by impact per potential problem; the data action's risk is the sum over its potential problems.
+  Evidence: office/worksheet-3-prioritizing-risk.xlsx: is multiplied by its estimated impact
+  Evidence: office/worksheet-3-prioritizing-risk.xlsx: The sum of the estimated risks for each potential problem
+  Phrasings that find it: "privacy risk likelihood impact", "risk per data action"
+
+po-15: What score should I give a summary issue that actually reduces privacy concerns rather than raising them, and on what scale is likelihood rated?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Score it 0; likelihood is estimated on a 1-10 scale (any scale is acceptable if used consistently).
+  Evidence: office/worksheet-3-prioritizing-risk.xlsx: should be scored as 0
+  Evidence: office/worksheet-3-prioritizing-risk.xlsx: Determine on a scale from 1-10
+  Phrasings that find it: "assess likelihood scale", "summary issue scored"
+
+po-16: What system requirement does the controls worksheet example propose for collecting data from the social media site?
+  Your result: no number to check; not graded automatically
+  Key: Configure the API for more granular retrieval (full name and email only), inform users of the collection, and delete unneeded information afterwards.
+  Evidence: office/worksheet-4-selecting-controls.xlsx: pull full name and email only
+  Evidence: office/worksheet-4-selecting-controls.xlsx: Delete unneeded information after collection
+  Phrasings that find it: "system requirements social media collection", "selecting controls dignity loss"
+
+po-17: Does a bankruptcy standing trustee have to follow the handbook's practice tips?
+  Your result: no number to check; not graded automatically
+  Key: No: they are encouraged to follow them but the Practice Tips are not mandatory (the Handbook's duties otherwise are).
+  Evidence: office/ust-handbook-chapter1.docx: Standing trustees are encouraged to follow Practice Tips
+  Evidence: office/ust-handbook-chapter1.docx: these are not considered mandatory
+  Phrasings that find it: "standing trustee practice tips", "handbook mandatory"
+
+po-18: On what date was the oral argument in Knowles v. Mirzayance held?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Tuesday, January 13, 2009 (No. 07-1315).
+  Evidence: federal/scotus-transcript-p1.pdf: Tuesday, January 13, 2009
+  Phrasings that find it: "Knowles Mirzayance oral argument", "Supreme Court transcript"
+
+po-19: Which directive replaced the first high value asset directive, and what did that first directive ask agencies to do first?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: BOD 18-02 superseded BOD 16-01; the first action in BOD 16-01 was to identify and submit a lead point of contact.
+  Evidence: cisa/bod-18-02.pdf: This directive supersedes BOD 16-01
+  Evidence: cisa/bod-16-01.pdf: Action One - Identify and Submit a Lead Point of Contact
+  Phrasings that find it: "supersedes high value assets", "Securing High Value Assets"
+
+po-20: What does the guidance say about reacting to a ransomware attack under the 72-hour incident reporting law?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+po-21: How should agencies respond to a compromise like SolarWinds or a Log4j vulnerability?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+po-22: Which post-quantum encryption algorithms must agencies adopt?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+po-23: How many Boeing airplanes worldwide are affected by the proposed airworthiness directive?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+po-24: How much money does the sample disclosure policy offer reporters for a valid vulnerability?
+  Your result: the documents do not answer it, but you gave an answer
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Skill: {"skill":"doktimoi:doktimoi"}
+   34 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "DMARC p=reject policy deadline" --ask "critical vulnerabilities remediate 15 days 30 days high" --ask "Kaspersky remove 90 days report 30 days" --ask "high value asset assessment point of contact mitigate major findings 30 days" --ask "vulnerability disclosure policy publish 180 days all internet-accessible systems scope two years" --ask "not authorized denial of service social engineering physical testing" --ask "personally identifiable information reporter citizenship" --ask "NICS firearm checks November 2015 total" --ask "Texa
+   FAILED: Exit code 1 doktimoi: A batch takes at most 20 --ask values (got 23); send the first 20 and the rest as a second batch in the same round
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "DMARC p=reject policy deadline" --ask "critical vulnerabilities remediate 15 days 30 days high" --ask "Kaspersky remove 90 days report 30 days" --ask "high value asset assessment point of contact mitigate major findings 30 days" --ask "vulnerability disclosure policy publish 180 days all internet-accessible systems scope two years" --ask "not authorized denial of service social engineering physical testing" --ask "personally identifiable information reporter citizenship" --ask "NICS firearm checks November 2015 total" --ask "Texa
+   19733 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "election event logging common data format schema XML JSON" --ask "privacy risk likelihood impact problematic data action calculation" --ask "summary issue mitigates privacy concerns score likelihood scale" --ask "controls worksheet social media system requirement collection" --ask "standing trustee handbook practice tips requirement" --ask "Knowles Mirzayance argued" --ask "BOD 18-02 superseded 19-03 high value asset identify" --ask "ransomware 72 hours CIRCIA reporting" --ask "SolarWinds Log4j emergency directive" --ask "post-qu
+   19952 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" "cisa/bod-18-01.pdf:page:3:extracted-lines:1-47" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-40" "cisa/bod-19-02.pdf:page:2:extracted-lines:1-23" "office/worksheet-3-prioritizing-risk.xlsx:Risk" "office/cisa-bod-20-01-vdp-template.docx:extracted-lines:86-110"
+   5353 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --budget 2400 --ask "airplanes worldwide affected Model 737-8 737-9" --ask "BOD 15-01 critical vulnerabilities 30 days" --ask "compensation payment reporters waive claims template" --ask "risk equals likelihood times impact sum data action"
+   9523 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-10" "cisa/bod-16-01.pdf:page:1:extracted-lines:1-41"
+   2988 characters returned
+8. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --budget 2400 --ask "global fleet airplanes operators" --ask "estimated costs affects airplanes" --path federal/federal-register-2020-17221.pdf
+   5425 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

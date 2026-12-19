@@ -1,0 +1,19 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2** failed because I sent 23 `--ask` values. SKILL.md says "up to 20", but the hook said "Include every topic", so I put all of them in one batch without counting. The error message was clear, and I sent two batches in the same round. That cost one round.
+   - **Call 5** included four line ranges I had widened or guessed, such as `bod-17-01 page:2:1-50` and `template:100-125`. They didn't match chunk boundaries and came back as "Unknown or obsolete chunk". My habit was to widen ranges to get more context, although SKILL.md says to use only paths copied from the evidence headers.
+   - **Call 9** re-read the template chunks that call 5 had rejected. The work in calls 8 and 9 was all caused by those rejected references.
+   - **Call 6:** I wanted BOD 15-01's own 30-day text and a worldwide Boeing figure. It was partly redundant, since BOD 19-02 already quoted the 30-day rule.
+   - **Call 7 (`files`)** was unnecessary. I ran it to confirm that the questions with no answer were truly uncovered. The record-question template it printed was noise for this task.
+
+2. **What would have saved rounds:**
+   - **Snap reads instead of failing:** when a range overlaps known chunks, return the covering chunks with a note like "snapped to 1-18, 20-50". That alone would have removed calls 8 and 9.
+   - **Auto-split large batches:** accept more than 20 `--ask` values and split them internally, or say in SKILL.md: "count your asks; more than 20 → two batch calls in the same message."
+   - **Name every next read in `partial` lines:** when a `partial` line names a next read, list all likely continuation chunks, such as the page before and the page after. For example, BOD 20-01's "Within 180 calendar days" sat in a chunk that was never returned.
+   - **Hook wording:** change "Include every topic" to "Include every topic, at most 20 per batch".
+
+3. **Not needed:** the record and `files` guidance with its v1 JSON template, the repeated `[Extraction: … OCR may misread …]` banners (one per source would do), the `[Visual: …]` paths, and the Excel "cached formula" notes after the first one.
+
+4. **Verdicts:**
+   - **po-24** is debatable. The documents do answer it: the template suggests a statement that reporters have "no expectation of payment" and waive pay claims, and BOD 20-01 advises saying reporters won't be paid. "None" is a documented answer, not an invented amount. If the key wants NOT DOCUMENTED, the checker should accept "no payment" as equivalent.
+   - **po-03:** the key says use stops "beginning 90 calendar days after issuance". I gave "at 90 days, begin implementing the removal plan". The timing matches, but I never retrieved the exact sentence the key quotes.
+   - **po-05:** the key places the 2-year rule in the template docx. I found it in `bod-20-01.pdf` page 6, which is also valid.

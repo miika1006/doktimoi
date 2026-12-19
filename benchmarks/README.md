@@ -38,7 +38,7 @@ every pair.
 | [Finnish statutes](claude/fi-law-2026-12-18-linux/README.md), development branch | 5 | 1,056,793 | 232,043 | −78.0% | equal: 70 supported, 0 false absence, 25/25 absent stated; fl-01 cites §5 in 10/10 |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
-| [PDF/Office held-out](claude/pdf-office-2026-12-17-linux/README.md), 0.20.3 | 3 | 1,556,750 | 251,650 | −83.8% | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
+| [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md), development branch | 5 | 1,299,648 | 245,941 | −81.1% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md), development branch | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
 | [Go docs held-out](claude/go-docs-2026-12-17-linux/README.md), 0.20.3 | 3 | 715,767 | 272,379 | −61.9% | equal by hand, 15/15 absent |
 | [Node API held-out](claude/node-api-2026-12-17-linux/README.md), 0.20.3 | 3 | 304,903 | 154,914 | −49.2% | identical: 42 supported, 15/15 absent |

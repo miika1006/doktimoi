@@ -109,5 +109,9 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - `--debrief` (Claude, held-out corpora) resumes each plugin run after it is measured, reveals
   the key and its failed calls, and stores the agent's account of what would have helped. Use the
   replies as leads for changes, confirmed in the call log and by new paired runs, never as results.
+- Do not tune for the benchmark corpora. A change must help any documentation folder: state the
+  general case it fixes, test it on new synthetic data rather than benchmark files, and confirm it
+  with paired runs on a corpus that did not suggest it. Never add corpus-specific words, paths,
+  fields or examples to the skill, hints or code.
 - Claude runs load only project settings (no user plugins or hooks) and allow-list tools.
   User-level CLAUDE.md and rules still load, equally in both arms.

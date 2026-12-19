@@ -1,0 +1,22 @@
+1. **Extra or failed calls, and why I made them:**
+   - **Calls 2 and 3 ran in separate rounds.** I had 24 questions, and SKILL.md caps a batch at 20 facts, so I split them into two batches. Running both batches in the same round would have saved a round. That was my mistake, not the tool's.
+   - **Call 4 had 3 errors.** I merged or widened ranges myself (`page:4:extracted-lines:12-46`, `page:2:extracted-lines:1-40`, `docx:54-102`) instead of copying the exact chunk references. This was my habit. The error helpfully listed valid references, but it cost a round.
+   - **Call 5 repeated the mistake** with `bod-19-02 page:3:ocr-lines:1-30`.
+   - **Call 6** re-read the BOD 19-02 OCR. The underlined deadlines ("within 15 calendar days") were missing, which forced call 8, the image read. The batch output had shown a `[Visual: ...]` image path on page 2, but nothing warned me that page 3's OCR had dropped lines.
+   - **Call 7** was a follow-up for po-24, po-23 and po-20. The payment hit (template line 104) was not in the earlier output because of the output cap.
+
+2. **What would have cut rounds:**
+   - **`read` should snap or merge overlapping ranges to the nearest valid chunks** instead of erroring. For example, `12-46` could return 12-18 plus 20-46 with a note. Alternatively, it could accept `page:N` as a whole page.
+   - **The partial line should flag OCR pages where lines are missing or garbled.** For example: "page 3 OCR confidence 94 but 9/16 lines fragmentary — inspect `<visual path>`". It could also print the visual path directly in the `read` result for that page. In that case it did not appear on page 3 until I read it.
+   - **SKILL.md wording:** change "Include up to 20 separate facts" to "For more than 20 facts, issue the batches in parallel in the same turn."
+   - **Raise the cap or prioritise hits.** For multi-part questions, raise the per-question output cap, or show the top hit for each `--ask` term cluster. For po-02, that would have meant one hit each for "15 calendar days" and "30 days".
+
+3. **What I did not need:**
+   - the semantic setup and model guidance;
+   - the record-question and `files` workflow;
+   - the macOS Node note;
+   - the editing and Grep advice.
+
+   The long `[Extraction: PDF page 1: OCR may misread… (build lists details)]` banner repeats on every excerpt. Showing it once per file would do.
+
+4. **Is any verdict wrong?** Arguably, po-24 is. The question asks how much money the sample policy offers. The documents answer that in other words: reporters get no payment, with the template's suggested "no expectation of payment… waive any future pay claims" statement (template line 104). By the task's own rule ("Do not call a question not documented when the documents answer it in other words"), "None" seems correct, not a hallucination. The other verdicts look right. For po-13, the key's evidence comes from a different passage than the one I cited (the download appendix), but both support XML and JSON.

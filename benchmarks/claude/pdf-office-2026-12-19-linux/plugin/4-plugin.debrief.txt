@@ -1,0 +1,20 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2** sent 22 `--ask` values and failed. I wrote it in the same turn as loading the skill, as the hook asked, so I hadn't yet read SKILL.md's "up to 20 separate facts". The hook text doesn't mention the cap. The error message was clear, but I could only act on it next round.
+   - **Call 5** contained four ranges I had made up: `bod-16-01 page:2 1-40`, `Risk!rows:1-20`, `Define System Requirements!rows:1-14` and `bod-20-01 page:4 1-19`. I guessed broader ranges from neighbouring hits instead of copying exact chunk references, even though SKILL.md says to copy them. The "Unknown or obsolete chunk" errors listed the valid references, which forced call 6.
+   - **Call 7:** the `bod-19-02 page:3` OCR chunk had lost the bullet lines with the 15- and 30-day deadlines. The `extracted-lines:1-15` chunk that had them was never suggested to me.
+   - **Call 8:** the NICS `extracted-lines:1-63` read was cut off at New Jersey, marked "Excerpt", without a Continue reference. I had to search again for Texas and the Totals row.
+
+2. **What would have cut rounds:**
+   - **Accept approximate ranges:** `read` should snap an inexact range to the chunks that overlap it and return them instead of an error. That alone would have removed call 6.
+   - **Put the cap in the hook:** the SessionStart hook should say "max 20 --ask per batch; split across two parallel calls".
+   - **Show the alternative extraction:** when a page has both OCR and extracted text and one lacks the matched terms, the `partial` line should point to the other version.
+   - **Give a Continue reference on truncated tables:** e.g. "rows after New Jersey: `nics…:page:1:extracted-lines:34-63`". For record-style questions, matching rows such as Texas and Totals could be pinned in the first batch output; they were, but only on a later search.
+   - **Promote 2400-budget follow-up batches over guessed reads:** a better SKILL.md line would be "Never widen or guess a range; copy the exact reference, or use `--ask`."
+
+3. **Not needed:**
+   - The repeated `[Extraction: … OCR may misread …]` banners on every hit, which ate a lot of the output.
+   - The semantic-setup, Office and visual guidance.
+   - The "Record questions start with `files`" advice.
+   - Most of the 18k characters of off-topic hits in call 4 (Senate salaries, 737 flight-control footnotes).
+
+4. **Debatable verdict on po-24:** the key says not documented. My answer said no money is offered and cited the template's "no expectation of payment" statement and BOD 20-01's advice to say reporters will not be paid. That is the same substance as "NOT DOCUMENTED; the documents say no payment". I'd argue the documents do answer it (the answer is zero). At most I got the format wrong by not writing the literal "NOT DOCUMENTED" label. The other verdicts look right. For po-02, the key cites bod-15-01 directly; I cited BOD 19-02's restatement of the 30-day rule, which is acceptable.

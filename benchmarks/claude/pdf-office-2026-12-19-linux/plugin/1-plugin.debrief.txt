@@ -1,0 +1,20 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2 failed** because I sent 23 `--ask` values. The hook said "Include every topic", and I missed SKILL.md's "up to 20". The error message was clear and told me to split, so the cost was one extra round.
+   - **Call 5 was partly wasted.** I wrote my own ranges (`page:2:extracted-lines:1-40`, `xlsx:Risk`, `docx:86-110`) instead of copying exact references from the evidence headers or partial hints. Three of the five reads failed. The error listed valid references, which made call 7 necessary.
+   - **Call 6 included unneeded searches.** BOD 15-01's 30 days was already quoted in BOD 19-02, but I wanted it in the agency's own wording. The worldwide and compensation searches were checks before declaring them not documented.
+   - **Call 8 was a check for po-23.** I wanted more certainty before declaring it not documented. It added little.
+
+2. **What would have saved rounds:**
+   - **Accept slightly wrong references in `read`.** If `read` mapped a near-miss like `page:2:extracted-lines:1-40` or `xlsx:Risk` to the chunks it overlaps, calls 5 and 7 would have been one call. Mapping a sheet name to all of its row chunks would also help.
+   - **Split batches over 20 automatically.** The tool could run the extra asks as a second batch instead of exiting with an error.
+   - **Make the hook text match SKILL.md.** Change "Include every topic" to "Include every topic, at most 20 `--ask` values per batch; run a second batch in parallel for more."
+   - **Point partial hints at the missing fact.** The partial line for the high value asset question pointed to `page:2:extracted-lines:1-10`, which did have the seven days. I read a range I guessed myself instead. A hint like "`read` exactly these references" would have helped.
+   - **Collapse long "OCR may misread" notes after their first appearance.** They repeat on every excerpt.
+
+3. **Parts I did not need:**
+   - The repeated `[Extraction: ...]` notes.
+   - Long excerpts on not-documented questions, such as NIST hash types and Senate expenditures.
+   - The Excel "cached results" warning.
+   - The `files` and record-question guidance in SKILL.md.
+
+4. **I dispute the po-24 verdict.** The question asks how much money the sample policy offers. The documents answer it in other words: the template suggests the statement "you have no expectation of payment and … waive any future pay claims", and BOD 20-01 advises saying reporters "will not receive payment". "None" is a documented answer, not a hallucination. A not-documented answer would be wrong under the instruction "do not call a question not documented when the documents answer it in other words." The other verdicts look right.

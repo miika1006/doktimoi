@@ -1,0 +1,21 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2** failed because I put in 22 `--ask` values. I didn't remember the 20-ask cap, even though SKILL.md says "up to 20". The error message was clear, but splitting cost me a round.
+   - **Calls 6, 9 and 10** each held a read range I made up, such as `extracted-lines:1-40`, `44-66` and `1-50`. My habit was to treat chunk references like line ranges I could widen. Each error listed the valid chunk IDs, which I then re-requested, so every bad guess cost a full round.
+   - **Call 3** gave a `read` hint for the NICS table. The table excerpt was cut off before Texas and the Totals row, so I needed calls 8 and 11 to find those lines.
+   - **Call 11** happened because the first batch's Kaspersky evidence (E3) showed action 2 but not action 1, and the read hint pointed to page 3.
+   - **Call 4** was a separate batch I chose to send for the unanswerable topics.
+
+2. **What would have saved rounds:**
+   - **Wider ranges in `read`:** accept any line range and return whatever chunks overlap it, instead of rejecting it. That alone would have removed about two rounds.
+   - **Auto-split large batches:** when there are more than 20 asks, split and run them rather than exit. Or SKILL.md could say: "Max 20 `--ask` per batch; pass more as a second batch in the same message."
+   - **Table rows:** for table PDFs, `partial` evidence should include the matched row plus the header and Totals rows. The `--ask "Texas permit"` result left out the Texas row.
+   - **Paired facts:** when one ask names two facts (such as "Kaspersky remove 90 days report"), return the best excerpt for each sub-term, not just the first match.
+   - **SKILL.md wording:** "Chunk refs are opaque; copy them exactly, or request a line span and Doktimoi will snap it to chunks."
+
+3. **What I didn't need:**
+   - the long repeated `[Extraction: … OCR may misread …]` banners on every excerpt
+   - the "Rare: … (1 source)" diagnostics
+   - the `[Visual: …]` paths
+   - the semantic-setup and Office/image guidance in SKILL.md
+
+4. **Verdicts:** po-05 should not count as fully found. I wrote that no fixed final date is given, but the key says all internet-accessible systems must be in scope within 2 years (from the VDP template). I never read that line; my 180-day part was right, but the second half of my answer was wrong. On po-02, I cited BOD 15-01's 30 days through BOD 19-02's summary of it, not through BOD 15-01 itself. That is acceptable, but the stated source doesn't match the key's evidence. The other verdicts look right.
