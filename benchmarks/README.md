@@ -42,7 +42,7 @@ every pair.
 | [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 245,941 | −81.1% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md) | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
 | [Go docs held-out](claude/go-docs-2026-12-19-linux/README.md) | 5 | 812,427 | 233,544 | −71.3% | by hand equal except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
-| [Node API held-out](claude/node-api-2026-12-19-linux/README.md) | 5 | 368,490 | 138,273 | −62.5% | supported 70 → 69 (one real miss), 25/25 absent in both |
+| [Node API held-out](claude/node-api-2026-12-19-linux/README.md) | 5 | 368,490 | 118,805 | −67.8% | equal: 70 supported, 25/25 absent |
 | [Mixed notes held-out](claude/mixed-notes-2026-12-19-linux/README.md) | 5 | 715,037 | 170,903 | −76.1% | with hand review 90/100 → 89/100 (one mn-18 partial), 20/20 absent |
 
 In the Kubernetes review the StatefulSet feature gate is in 2/5 file-tools and 5/5 plugin

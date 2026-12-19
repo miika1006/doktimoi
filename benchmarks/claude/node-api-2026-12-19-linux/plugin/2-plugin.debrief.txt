@@ -1,19 +1,18 @@
-1. **The extra calls and why I made them.**
-   - **Call 3 (second batch):** I asked again for three things the first batch partly covered: the header-size history, the allocUnsafe pool condition and the stream highWaterMark. I also asked about the five topics I suspected were not documented. I should have put those five in the first batch, since it had room for 20 asks and I only used 20 of the first questions. I split them out from habit. The SKILL.md "up to 20 facts" limit also made me think one batch could not hold all 25 questions.
-   - **Calls 4 and 5 (two reads):** I needed the YAML change history for the header size and maxConnections, which the excerpts leave out. I also needed the "10" for defaultMaxListeners. The first batch returned E1 starting at line 1168, just after the sentence with the number. The `partial … read events.md:1150-1201` hint pointed to the right lines, but I ran that read one round later than I could have. The events read and the cli/net reads should have been one call. Both happened because I hadn't settled what was still missing before calling.
+1. **Extra calls.**
+   - Call 3: my first batch held only 20 of the 25 questions. The hook text said to send every batch in parallel when there are more than 20, but I sent one batch and held the other topics back. That was my habit, not the tool's fault. I also added follow-ups for "default 10 listeners" and the header-size change history. The first batch's E1 started at "This is not a hard limit" (events.md:1168), which is just past the "maximum of `10`" sentence at 1156. My na-01 ask stressed "memory leak warning" rather than "default 10", so the top excerpt began a few lines too late.
+   - Call 4: I wanted the YAML change history for `--max-http-header-size` and `WebSocket`. Excerpts strip YAML `changes:` blocks, so "did it ever change" questions always need a read. The http.md:3478-3516 range was wasted, since the change was recorded only in cli.md.
 
-2. **What would have saved rounds.**
-   - Raise the cap above 20 asks per batch. Failing that, SKILL.md could say: "For more than 20 questions, run two batches in parallel in the same turn." The session hook says this, but SKILL.md does not.
-   - When an excerpt starts right after a section heading's first paragraph, include the lead paragraph. That paragraph usually holds the default value.
-   - Include the YAML `changes:` descriptions in excerpts, or say "history available". Questions about "did it change" need them.
-   - Allow `--ask` and `read` together in one call, so missing context and new searches cost one round.
+2. **What would cut rounds.**
+   - SKILL.md could say: "With more than 20 facts, send all batches in parallel in the first round." It is in the hook text but not in the skill.
+   - When an ask contains "changed", "history" or "version", include the nearest YAML `changes:` entry in the excerpt. That would have answered na-05 in the first round.
+   - When an excerpt starts mid-section, prepend the section's first sentence when it holds a `Default`/number. That would have answered na-01 at once.
+   - For questions with no evidence, a one-line "closest headings" list (e.g. `server.maxConnections`: no Default) helps confirm a "not documented" answer without another round. It worked for maxConnections already.
 
-3. **What I didn't need:** the record-question and `files` guidance, the Office/PDF/OCR notes, the semantic-setup and lock-retry notes, and the `--small` mode text. The E16 http OutgoingMessage 16384 excerpt for the highWaterMark ask was a distractor that could have misled me.
+3. **Not needed:** the semantic-setup, Office/PDF, OCR, Visual, records/`files` and `--small` guidance; the editing/Grep note; most "Rare:" / "First result lacks" hints. For example, the hint for na-16 said the first result lacked "allocunsafe, half", yet E39 covered both.
 
-4. **Problems with the key and verdicts.**
-   - **na-09:** The key cites "SCHED_RR is the default on all operating systems except Windows". My evidence (cluster.md:98-105) says the same in other words, so my answer is correct. I didn't mention that Windows leaves scheduling to the OS.
-   - **na-12:** The key adds a Windows note, "only S_IRUSR and S_IWUSR are available", which I didn't see. My evidence said only that on Windows only the write permission can be changed.
-   - **na-19:** The key's isolation evidence comes from test.md, but cli.md says the same thing.
-   - **na-13:** The key cites a rrtype table, which I didn't read. I cited the resolveCaa sections, and they are equivalent.
-
-   None of these verdicts looks wrong to me.
+4. **Key and verdict checks.**
+   - **na-16:** the key says "below half (`poolSize >>> 1`)". The excerpt I read (buffer.md:832-838) says "less than or equal to half". The docs may say both in different places; I cited what I read, so my answer is accurate for that passage.
+   - **na-09:** the key cites `SCHED_RR` wording I did not retrieve. My answer, from cluster.md:98-115, has the same meaning.
+   - **na-12:** the key adds a Windows note about S_IRUSR/S_IWUSR availability. I gave a related but different caveat from fs.md:2294-2296.
+   - **na-19:** the key cites test.md for the isolation case; I cited cli.md, which states the same thing.
+   - Otherwise the verdicts look right.

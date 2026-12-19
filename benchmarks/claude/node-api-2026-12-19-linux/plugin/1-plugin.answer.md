@@ -1,99 +1,99 @@
 ## na-01
-Answer: By default you can register 10 listeners for a single event. That is not a hard cap. The EventEmitter still accepts more listeners, but it prints a trace warning to stderr about a "possible EventEmitter memory leak". The warning's name is `MaxListenersExceededWarning`. You can change the limit for one emitter with `emitter.setMaxListeners(n)`, or for all emitters with `events.defaultMaxListeners`. A non-positive value throws a `RangeError`, and `setMaxListeners` takes precedence over the global default. Running with `--trace-warnings` shows the stack trace.
-Sources: events.md:1156-1201; process.md:685-687
+Answer: By default an `EventEmitter` prints a warning once more than 10 listeners are added for a single event. This is not a hard cap. Node still adds the extra listeners, but writes a "possible EventEmitter memory leak" trace warning (`MaxListenersExceededWarning`) to stderr. You can change the limit for one emitter with `emitter.setMaxListeners(n)`, where `Infinity` or `0` means unlimited. You can change it for all emitters with `events.defaultMaxListeners`, which must be a positive number or a `RangeError` is thrown. A per-emitter `setMaxListeners` takes precedence over `defaultMaxListeners`.
+Sources: events.md:1015-1024, events.md:1156-1201
 
 ## na-02
-Answer: The default backlog is 511 (not 512). The OS decides the actual queue length through sysctl settings such as `tcp_max_syn_backlog` and `somaxconn` on Linux.
+Answer: The default backlog is 511 (not 512). The actual queue length is decided by the OS through sysctl settings such as `tcp_max_syn_backlog` and `somaxconn` on Linux.
 Sources: net.md:420-426
 
 ## na-03
-Answer: A delay larger than 2147483647 or less than 1 is set to 1. Non-integer delays are cut down to an integer. The default delay is 1.
+Answer: If the delay is larger than 2147483647 or less than 1, it is set to 1. Non-integer delays are truncated to an integer. The default delay is 1.
 Sources: timers.md:234-248
 
 ## na-04
-Answer: The default `keepAliveTimeout` is 5000 ms (5 seconds). This is how long the server waits for more incoming data after it finishes writing the last response, before it destroys the socket.
-Sources: http.md:3548-3552; https.md:231-233
+Answer: `server.keepAliveTimeout` defaults to 5000 ms (5 seconds) of inactivity after the last response is written, after which the socket is destroyed. A value of 0 disables the keep-alive timeout. A change to this value only affects new connections.
+Sources: http.md:1913-1933, http.md:3548-3556
 
 ## na-05
-Answer: The default is 16 KiB (16384 bytes). You can set it with `--max-http-header-size`, or per server or request with the `maxHeaderSize` option. It did change: v13.13.0 raised the default from 8 KiB to 16 KiB.
-Sources: cli.md:1594-1606; http.md:3749-3764; http.md:3553-3556
+Answer: The default is 16 KiB (16384 bytes), set by `--max-http-header-size`. You can override it per server or per request with the `maxHeaderSize` option. Yes, it changed: in v13.13.0 the default rose from 8 KiB to 16 KiB.
+Sources: cli.md:1594-1608, http.md:3548-3556, http.md:3838-3841
 
 ## na-06
-Answer: `cost` (alias `N`) must be a power of two greater than one. The default is 16384, and you can give only one of `cost` or `N`.
-Sources: crypto.md:5242-5247 (the same text for crypto.scrypt is at crypto.md:5159-5160)
+Answer: `cost` (alias `N`; only one of the two may be given) must be a power of two greater than one. The default is 16384.
+Sources: crypto.md:5242-5247, crypto.md:5159-5160
 
 ## na-07
-Answer: Exit code 9, "Invalid Argument". It means an unknown option was given, or an option that needs a value was given without one.
-Sources: process.md:4352-4355
+Answer: Exit code 9, "Invalid Argument". It means either an unknown option was given, or an option that needs a value was given without one.
+Sources: process.md:4352-4363
 
 ## na-08
-Answer: The default highWaterMark is 65536 bytes (64 KiB). Object mode is different: the default there is 16 objects. You can change the defaults with `stream.setDefaultHighWaterMark()`.
-Sources: stream.md:3464-3468; stream.md:3478-3481
+Answer: The default `highWaterMark` is 65536 bytes (64 KiB). Object mode differs: its default is 16 (objects).
+Sources: stream.md:3464-3468, stream.md:3973-3978
 
 ## na-09
-Answer: The default is round-robin (`cluster.SCHED_RR`) on every OS except Windows, where the OS handles it. Windows will switch to round-robin once libuv can distribute IOCP handles without a large performance hit. You can change it with `cluster.schedulingPolicy` or the `NODE_CLUSTER_SCHED_POLICY` environment variable (`'rr'` or `'none'`). The setting is effectively frozen once the first worker is spawned or `setupPrimary()` is called.
-Sources: cluster.md:885-896
+Answer: The default is round-robin: the primary process accepts connections and hands them to the workers in turn. This is not the same everywhere, because it is the default on all platforms except Windows. The other method is for the primary to create the listen socket and send it to the workers, which then accept connections directly. In practice that method tends to spread load very unevenly.
+Sources: cluster.md:98-115
 
 ## na-10
-Answer: Yes, by default. `strict` defaults to `true`, and in that mode an undeclared argument throws `ERR_PARSE_ARGS_UNKNOWN_OPTION`. So does an argument that doesn't match its configured type. With `strict: false` it does not throw.
-Sources: util.md:1509-1515; errors.md:2426-2427
+Answer: Yes, by default. `strict` defaults to `true`, and in strict mode an unknown argument throws `ERR_PARSE_ARGS_UNKNOWN_OPTION`. With `strict: false` it does not throw.
+Sources: util.md:1509-1515, errors.md:2426-2429
 
 ## na-11
-Answer: `'ax'` appends but fails if the path exists. `'ax+'` does the same for reading and appending. The `x` flag is `O_EXCL`; on POSIX it also fails on a symlink, and it might not work on network file systems.
-Sources: fs.md:8286-8297; fs.md:8337-8340
+Answer: `'ax'` works like `'a'` (append, creating the file if needed) but fails if the path exists. `'ax+'` is the same for read and append. The exclusive flag might not work on network file systems.
+Sources: fs.md:8286-8297, fs.md:8337-8340
 
 ## na-12
-Answer: `fs.constants.S_IWUSR` is `0o200`.
-Sources: fs.md:2254-2260
+Answer: `fs.constants.S_IWUSR` is `0o200` (write by owner).
+Sources: fs.md:2254-2257
 
 ## na-13
-Answer: `dns.resolveCaa(hostname, callback)`, or `dnsPromises.resolveCaa(hostname)` in the promises API.
-Sources: dns.md:606-615; dns.md:1301-1307
+Answer: `dns.resolveCaa(hostname, callback)`, or `dnsPromises.resolveCaa(hostname)` in the promises API. It resolves CAA (certification authority authorization) records.
+Sources: dns.md:606-615, dns.md:1301-1307
 
 ## na-14
 Answer: 21.
-Sources: url.md:388-398
+Sources: url.md:388-405
 
 ## na-15
-Answer: `'iso-8859-2'`. The table lists it under encodings supported by default with full ICU data.
-Sources: util.md:1986-1991
+Answer: `'iso-8859-2'`. `latin2` is one of its aliases, among encodings supported by default with full ICU data.
+Sources: util.md:1988-1991
 
 ## na-16
-Answer: The pool is used only by `Buffer.allocUnsafe()`, `Buffer.from(array)`, `Buffer.from(string)` and `Buffer.concat()`, when `size` is less than `Buffer.poolSize >>> 1` (half the pool size, rounded down). A nearby passage says "less than or equal to half". `Buffer.alloc()` never uses the pool. `Buffer.poolSize` defaults to 8192 bytes and can be changed.
-Sources: buffer.md:826-838; buffer.md:1502-1505
+Answer: `Buffer.allocUnsafe(size)` uses the internal pool when `size` is less than or equal to half of `Buffer.poolSize`. `Buffer.poolSize` defaults to 8192 bytes and can be changed. `Buffer.alloc` never uses the pool.
+Sources: buffer.md:832-838, buffer.md:1502-1505
 
 ## na-17
-Answer: `--max-old-space-size` wins: when it is set on the command line, it overrides `resourceLimits.maxOldGenerationSizeMb`. Note that you cannot pass `--max-old-space-size` through the Worker's `execArgv`.
-Sources: worker_threads.md:1180-1182; worker_threads.md:1148-1152
+Answer: The command-line `--max-old-space-size` wins: if it is set, it overrides `resourceLimits.maxOldGenerationSizeMb`. Also, V8 options such as `--max-old-space-size` are not supported in the Worker's `execArgv`.
+Sources: worker_threads.md:1180-1189, worker_threads.md:1148-1152
 
 ## na-18
-Answer: It creates a race condition, because another process may change the file between the check and the open, read or write. Open, read or write the file directly and handle the error if it doesn't exist. `fs.exists` is also deprecated (use `fs.stat()` or `fs.access()`), and its callback takes only a boolean, unlike other Node.js callbacks.
-Sources: fs.md:2728; fs.md:2745-2758
+Answer: It creates a race condition, because other processes may change the file's state between the check and the open. Instead, open, read or write the file directly and handle the error if it does not exist. `fs.exists` is also deprecated, and its callback takes a single boolean instead of the usual `err` first argument.
+Sources: fs.md:2754-2760, fs.md:2728, fs.md:2734-2749
 
 ## na-19
-Answer: The CLI runs `os.availableParallelism() - 1` test files at once by default (`--test-concurrency`). If `--experimental-test-isolation` is `'none'`, that flag is ignored and concurrency is 1. In the programmatic `run()` API, `concurrency` defaults to `false`, meaning one file at a time.
-Sources: cli.md:2283-2286; test.md:1271-1279
+Answer: With the CLI, concurrency defaults to `os.availableParallelism() - 1` test files. If `--experimental-test-isolation` is set to `'none'`, `--test-concurrency` is ignored and concurrency is 1. In the `run()` API, the `concurrency` option defaults to `false`, meaning one file at a time; `true` means `os.availableParallelism() - 1`.
+Sources: cli.md:2283-2286, test.md:1271-1284
 
 ## na-20
-Answer: No. `basename` compares the suffix case-sensitively, so `path.win32.basename('C:\\foo.HTML', '.html')` returns `'foo.HTML'`.
-Sources: path.md:95-106
+Answer: No. `basename` treats the suffix as case-sensitive, so `path.win32.basename('C:\\foo.HTML', '.html')` returns `'foo.HTML'`.
+Sources: path.md:79-109
 
 ## na-21
-Answer: NOT DOCUMENTED. The documents never mention GraphQL or MongoDB.
-Sources: none
+Answer: NOT DOCUMENTED. The documents do not mention GraphQL or MongoDB. The only built-in database module documented is SQLite (`DatabaseSync`), and query-related material covers URL query strings (`querystring`).
+Sources: sqlite.md:115-169, querystring.md:1-36, url.md:1514-1522
 
 ## na-22
-Answer: NOT DOCUMENTED. The documents never mention Kubernetes or PostgreSQL.
-Sources: none
+Answer: NOT DOCUMENTED. The documents do not mention Kubernetes or PostgreSQL. They document only a built-in SQLite module, and "deploy" appears only in notes such as Corepack's offline workflow and `requestTimeout` advice.
+Sources: sqlite.md:115-169, corepack.md:92-100, http.md:1839-1849
 
 ## na-23
-Answer: NOT DOCUMENTED. The documents describe `server.maxConnections` as an integer threshold but give no default. When the limit is reached, Node closes connections, or in cluster mode routes them to another worker unless `dropMaxConnection` is true.
-Sources: net.md:612-621; net.md:629-631; net.md:307-317
+Answer: NOT DOCUMENTED. The documents describe `server.maxConnections` only as an integer threshold with no default. When it is reached, the connection is closed, or in cluster mode routed to another worker unless `server.dropMaxConnection` is `true`.
+Sources: net.md:612-631
 
 ## na-24
-Answer: NOT DOCUMENTED. There is no built-in WebSocket server API. The docs list a browser-compatible `WebSocket` (client) global. They also show a server answering the `'upgrade'` event by writing a "101 Web Socket Protocol Handshake" response on the raw socket, but only as an echo demo, not as a full WebSocket implementation.
-Sources: http.md:4229-4236; http.md:712-767
+Answer: NOT DOCUMENTED. The documents give no WebSocket server API. They only show an `http` server handling the `'upgrade'` event and writing a "101 Web Socket Protocol Handshake" response by hand, as an example of protocol upgrade.
+Sources: http.md:706-808
 
 ## na-25
-Answer: NOT DOCUMENTED. The documents give no default body size limit for http.createServer. They only document header limits (`maxHeaderSize`, default 16 KiB) and say to set `Content-Length` to limit the response body size.
-Sources: http.md:3553-3556; http.md:401-435
+Answer: NOT DOCUMENTED. The documents state no default limit on request body size. Related defaults they do give are a 16 KiB header-size limit (`maxHeaderSize`) and a 300000 ms `requestTimeout` for receiving the whole request.
+Sources: http.md:3548-3556, http.md:1839-1849

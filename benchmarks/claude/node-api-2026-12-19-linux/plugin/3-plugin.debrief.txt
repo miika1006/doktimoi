@@ -1,15 +1,23 @@
-1. Extra calls and the miss:
-   - Call 3 (second batch): I had only 20 asks in the first batch, so the 5 unanswerable questions and the follow-ups for na-01 and na-05 went into a second round. That followed SKILL.md's "at most 20 per batch". Under the hook's "second batch in the same turn" rule, I could have sent both batches in round one.
-   - Call 4 (read): E1 for na-01 stopped just before "This is not a hard limit", and E10 for na-05 left out the YAML `changes:` block. Both lines were next to excerpts I already had. The `partial output_cap` hints pointed me to the right ranges, so the read was justified.
-   - na-16 (miss): E45 mentioned `Buffer.poolSize` only as a link. My ask was "allocUnsafe poolSize pool", and the ranking favoured the allocUnsafe section over the `Buffer.poolSize` property section that says `Default: 8192`. I chose not to spend another round on it and wrote that the default wasn't in what I'd read. The skill even warns that "a link is not an indexed path, search its topic with --ask". I didn't, because I was trying to save rounds.
+1. Extra calls and why I made them:
+   - Call 3 was a second batch that ran in parallel with call 2. I split it off on purpose because the hook said "at most 20 per batch". That split was needed, not wasted.
+   - Call 4 had two causes. For Q1 (events), the first batch returned only the tail of the defaultMaxListeners section. The hit at events.md:1163 missed the "10" and "not a hard limit" lines, because my query used API names ("setMaxListeners defaultMaxListeners warning") instead of prose words. For the header-size history, the excerpts strip YAML history blocks, so the "did it ever change" part was invisible. I made a guess that the change note was there.
+   - Call 5 read cli.md:1594-1610 to see that YAML block, and test.md for the run() concurrency default. The "partial output_cap … read test.md:1271-1271" hint was only one line, so it wasn't useful.
+   - Calls 4 and 5 could have been one round if I had read events.md:1150-1200 right away. The E1 header showed that section heading, so I had the information to do it.
 
-2. What would have saved rounds:
-   - When an excerpt references another API property (e.g. `Buffer.poolSize`) and that property's own section has a `Default:` line, attach it as a one-line sub-evidence.
-   - When a key phrase in a section falls just past the excerpt cut (e.g. "not a hard limit"), extend the excerpt to the end of the paragraph.
-   - Always include the YAML `changes:` descriptions in evidence, since version-history questions depend on them.
-   - SKILL.md could say: "If you have more than 20 topics, issue both batches in the same round", and "Questions with two parts (default + exception/history) need both parts in the ask terms."
-   - Let a batch accept more than 20 asks, auto-split, so a 25-question set fits in one call.
+2. Ideas that would have saved rounds:
+   - When the hit starts mid-section, show the section's first paragraph, or at least the line range from its heading. The excerpt for events.defaultMaxListeners skipped the paragraph that defines the default.
+   - Surface YAML `changes:` descriptions as a one-line note, e.g. "[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]". Questions like "did it change" depend entirely on this.
+   - A `partial` read hint like "read test.md:1271-1271" is useless. It should give the whole option list or the matching sub-bullet range.
+   - Let `batch` accept `--read` paths together with `--ask`, so expanding missing context doesn't take a separate round.
+   - SKILL.md could say: "for 'did it change / since which version' questions, read the heading's YAML block (it is omitted from excerpts)."
 
-3. What I didn't need: the Record-questions/`files` guidance, the `--small` mode, the Office/PDF/OCR notes, the semantic setup, and most of the "Same text" explanation. The non-matching filler evidence for no_evidence-type asks (e.g. the ClientRequest body text for "request body size limit") was noise. A plain `no_evidence` line was more useful.
+3. Parts I didn't need:
+   - The record-question / `files` guidance, the semantic-setup text, and the Office/PDF/OCR notes.
+   - Large duplicated code examples in the output: mjs and cjs pairs for the upgrade and setMaxListeners samples, and the console.count noise in Q15 and Q3 of the follow-up. These used up the output cap that the needed facts could have had.
 
-4. Verdicts: na-16 is fairly marked as a miss. My answer also mentioned the "less than or equal to half" wording from buffer.md:832-838, which conflicts with the key's "below half". The docs contradict themselves there, so the key could note both. na-18's key adds that `fs.access()` is preferred; my answer gave `fs.stat()`/`fs.access()` from the deprecation note, which is consistent. The other verdicts look correct.
+4. Checker verdicts:
+   - The verdicts look right.
+   - na-16: the key says "below half", while buffer.md:836 says "less than or equal to"; I noted the inconsistency.
+   - na-19: the test.md evidence ("top level tests are executed with a concurrency of one") is a line I never saw. My answer used the cli.md wording, which says the same thing.
+   - na-12: the key's Windows note (only S_IRUSR/S_IWUSR) wasn't in my answer, but it was graded found, which is fine.
+   - na-13 and na-17 match.

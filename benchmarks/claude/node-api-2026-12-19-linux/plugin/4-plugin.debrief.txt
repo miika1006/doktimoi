@@ -1,21 +1,22 @@
-1. **Failed, repeated and extra calls:**
-   - **Call 2 (approval failure).** I added `--timeout 120000` to the batch out of my own habit. Neither SKILL.md nor the hook mentions that flag. I think the flag is what broke the approval pattern match. Call 3 was the same command without it, and it ran.
-   - **Call 4 (second batch).** Three of the five unanswerable topics (21, 22, 24/25) could have gone in the first batch: it had 20 asks, and the extra topics would have needed a second batch in the same turn anyway. The other part re-searched na-01, where Q1 was flagged "partial output_cap" but its excerpt had the 10/hard-limit text cut off. I also re-searched the header-size history: the `read` hint pointed to http.md:3803, but the change history was in cli.md YAML. I also re-asked for the poolSize default.
-   - **Calls 5 and 6 (reads).** I split these into two rounds. Call 6 (events.md:1150-1185) was exactly the read that Q1's `partial` hint suggested in call 3. I should have bundled it with the reads in call 5, or run it alongside call 4. That's my own error.
+1. Extra calls and why:
+   - **Call 3 (second batch, 5 asks):** sent in parallel with the first because I had 25 questions and the first batch was capped at 20. It was planned, not extra. Merging both into one call would have needed a higher per-batch limit.
+   - **Call 4 (verification batch):**
+     - na-01 "not a hard cap": the first batch returned only the `setMaxListeners` passage, ranked above the `defaultMaxListeners` passage that holds "This is not a hard limit". The hint said `read events.md:1150-1201`, but I re-asked instead.
+     - na-05 "did it change": excerpts strip the YAML history, so I couldn't see version changes.
+     - na-17 "which wins": the first batch showed `execArgv` but not the `resourceLimits` override sentence.
+     - na-23: confirming there was no default.
+     The `partial output_cap … read X` hints would have covered the first and third. I re-searched by habit, because SKILL.md calls following the hint "optional when excerpts suffice" and I couldn't tell whether they did.
+   - **Call 5 (read):** needed to see the YAML `changes:` block that excerpts hide.
 
-2. **What would have cut rounds:**
-   - **Unanswerable topics:** SKILL.md could say: "Put topics you expect to be unanswerable in the first batch too; split across two batches in the same turn if over 20."
-   - **History lines:** For default-value asks, show the YAML `changes:` lines of the matching heading (e.g. "changed 8 KiB→16 KiB in v13.13.0") in the excerpt. Version questions then need no extra read.
-   - **Better first excerpt:** When `partial output_cap` applies, start the first excerpt at the heading's opening prose ("By default, a maximum of 10…") rather than a later paragraph. For Q1 it returned the "Take caution" paragraph and skipped the key sentence just above it.
-   - **One pass:** Accept a `--read-partials` flag on batch so the suggested reads run in the same call.
-   - **Approval:** Document which flags are allowed, or ignore unknown flags instead of breaking the approval match.
+2. What would have saved rounds:
+   - **Keep version history in excerpts.** Add a compact line, e.g. `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`, whenever an excerpt sits under a heading whose YAML has `changes:`. That would have removed call 5.
+   - **Make the partial hint say what's missing.** Instead of `partial output_cap read X`, say `partial: terms "hard limit" unmatched in shown lines; read events.md:1150-1201`.
+   - **Allow more than 20 asks per batch,** or give one shared budget for 25, so everything fits in one call.
+   - **SKILL.md wording:** "When a question asks 'did it change' / 'since when', add `--history` or read the heading's YAML."
 
-3. **What I didn't need:** the record-question/`files` guidance, the semantic-setup and Office/PDF/OCR notes, the `--small` paragraph, and the duplicate code examples in the output. Q7's http.md upgrade example appeared in both mjs and cjs, and E14/E16 repeated each other.
+3. Unneeded: the record-question/`files` guidance, the `--small` paragraph, the Office/PDF/OCR/visual notes, the Excel note, the macOS Node note and the index-lock advice. Most `[Same text …]` notices didn't matter either. In output, the long duplicated code samples (the mjs and cjs upgrade examples) wasted characters on the WebSocket question.
 
-4. **Key and verdict issues:**
-   - **na-04:** The evidence quotes "Timeout in milliseconds. **Default:** `5000` (5 seconds)" from http.md, but I cited https.md:231-233 and http.md:3548-3552. The value is the same, so the verdict is fine.
-   - **na-09:** The key says Windows leaves scheduling "to the OS". The document only says SCHED_RR is the default except on Windows; that Windows uses SCHED_NONE is an inference, though a reasonable one.
-   - **na-12:** The key adds a Windows-only note I didn't retrieve, but my answer has the core value.
-   - **na-13:** The key cites a "CA authorization records" table that I didn't see; my resolveCaa answer matches anyway.
-
-   Otherwise the verdicts look right.
+4. Verdicts look right.
+   - na-16: the docs disagree with themselves ("less than" vs "less than or equal to" half). The key uses "below half", which is fine.
+   - na-12: the key's added Windows note ("only S_IRUSR and S_IWUSR available") was not in the excerpts I saw. I only saw the general Windows caveat, so the key may come from a part I didn't read.
+   - na-19: the key cites test.md ("concurrency of one"). I cited only cli.md, which says the same thing.

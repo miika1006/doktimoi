@@ -1,4 +1,4 @@
-The documentation corpus is in /tmp/doktimoi-bench-3-plugin-9ab6TY/docs.
+The documentation corpus is in /tmp/doktimoi-bench-3-plugin-Wu4nt6/docs.
 Node v22.23.5 is first on PATH; run Node commands as plain `node`, as a single command without cd or chaining.
 A lexical index is already built; no setup or semantic model is needed.
 

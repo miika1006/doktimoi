@@ -158,14 +158,14 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-mS3NZg/docs" --ask "setMaxListeners default 10 memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default 5000" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default 16 objectMode" --ask "cluster round-robin approach default except Windows" --ask "parseArgs strict unknown option throw" --ask "flag ax append fails if path exists" --ask "S_IWUSR owner write permi
-   19919 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-mS3NZg/docs" --budget 3000 --ask "max-http-header-size changed default 8 KiB 16 KiB" --ask "GraphQL MongoDB" --ask "Kubernetes PostgreSQL" --ask "server.maxConnections" --ask "WebSocket server" --ask "request body size limit maximum"
-   10934 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-mS3NZg/docs" "events.md:1150-1201" "buffer.md:790-831" "test.md:1265-1290" "http.md:3749-3756"
-   4484 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-mS3NZg/docs" "cli.md:1594-1607" "net.md:601-612"
-   708 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-wn2166/docs" --ask "setMaxListeners default 10 listeners memory leak" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default 16 KiB objectMode" --ask "cluster schedulingPolicy round-robin Windows" --ask "parseArgs strict unknown option" --ask "ax flag append fails if path exists" --ask "S_IWUSR owner write permission" --ask "resolve
+   19844 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-wn2166/docs" --ask "GraphQL" --ask "MongoDB" --ask "Kubernetes deploy" --ask "PostgreSQL" --ask "server.maxConnections" --ask "WebSocket server" --ask "request body size limit createServer" --ask "maxRequestsPerSocket headersTimeout requestTimeout"
+   18680 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-wn2166/docs" --budget 2400 --ask "max-http-header-size changed 8 KiB to 16 KiB" --ask "maxConnections default undefined Infinity" --ask "maxListeners not a hard limit warning"
+   7510 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-wn2166/docs" "cli.md:1594-1608" "http.md:3749-3758" "net.md:601-612"
+   836 characters returned
 
 ## Questions
 

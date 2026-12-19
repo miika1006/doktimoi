@@ -86,7 +86,7 @@ Doktimoi run used fewer tokens than its pair.
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 245,941 | −81.1% | 27.8 → 6.6 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
 | [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions | 5 | 812,427 | 233,544 | −71.3% | 25.6 → 7.0 | by hand every graded item in both, except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
-| [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 138,273 | −62.5% | 13.8 → 4.8 | supported 70 → 69 (one real miss), 25/25 absent in both |
+| [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 118,805 | −67.8% | 13.8 → 4.0 | equal: 70 supported, 25/25 absent |
 | [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-19-linux/README.md), 24 questions | 5 | 715,037 | 170,903 | −76.1% | 17.8 → 5.0 | with hand review 90/100 → 89/100, 20/20 absent in both |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
@@ -109,9 +109,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 7.2 M (−75%). Per task,
+**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 7.1 M (−76%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation and one
-answer each on Go documentation, Node documentation and the notes set (1 of 5 runs each). Items left for review were not
+answer each on Go documentation and the notes set (1 of 5 runs each). Items left for review were not
 graded.
 
 ### Other search tools

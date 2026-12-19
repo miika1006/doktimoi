@@ -1,25 +1,18 @@
-1. Extra calls and why I made them:
-   - **Call 3** (the second batch): the first batch only took 20 asks, so 7 topics were left over. That is my fault. The hook said to put the extra topics in a second batch in the same turn, and I ran it in a later round instead. The extra asks for defaultMaxListeners and the header-size history came from my own habit: Q1 had found the warning but not the "10 / not a hard limit" text, and Q5 had no version history.
-   - **Call 4** (read): the YAML `changes:` history isn't shown in excerpts. I suspected it sat above the heading, so I read the raw lines. It was the only way to see "8 KiB to 16 KiB".
-   - **Call 5**: I wanted to confirm there was no maxConnections default and check whether a WebSocket API existed. That was habit, double-checking before I called something not documented. The output came back mostly noise (console.count, X509 "default"), 9 KB of it.
-   - **Call 6**: the allocUnsafe excerpt mentioned `Buffer.poolSize` but not its value. That was a link-like reference, so I searched for it, as SKILL.md says.
-   - Every question was found.
+1. **Calls I'd change.** Loading the skill and running the first batch happened in the same round, which was fine.
+   - **Batch 2 (call 3)** added a round I didn't need. The batch limit is 20 asks and there were 25 questions, so a second batch was always required. The hook text said to send every batch in parallel, but I sent the first, then added the missing topics plus two follow-ups after seeing results. The two follow-ups were the "changed" history for na-05 and the "not a hard limit" text for na-01. My habit of checking results before covering the rest overrode the instruction.
+   - **The read (call 4)** was needed for the version history in the cli.md YAML block and for the full keepAliveTimeout text. The `http.md:3803-3812` range was wasted: the Q5 `partial` hint pointed at the `http.request` options, not the server's `maxHeaderSize`. `test.md` was only a double-check.
 
-2. What would have cut rounds:
-   - Allow more than 20 asks per batch, or split them automatically into a second batch inside one call. 25 questions forced a second batch.
-   - Add the YAML `changes:` descriptions to evidence headers as a one-line "History: v13.13.0 changed default 8 KiB→16 KiB". That would have saved call 4.
-   - When an excerpt mentions an API property that has its own "Default:" line (like `Buffer.poolSize`), add that line as a related snippet automatically.
-   - Mark `no_evidence` / `Rare:` results more strongly: for example, "term X appears only in sections Y; no Default: stated". Then I wouldn't need confirmation searches. When a term is found but the qualifier isn't (as with "default undefined"), stop padding with unrelated evidence from other files.
-   - SKILL.md could say: "Put all topics, including not-documented candidates, in the first round. Use two batch calls in parallel if you have more than 20."
+2. **What would save rounds:**
+   - Allow more than 20 asks per batch, or have the tool split them itself, e.g. accept 25 asks and run them as two internal batches. That would have saved one round.
+   - In SKILL.md, say plainly: "With more than 20 facts, write all batches in the first tool round."
+   - Include YAML `changes:` history in evidence excerpts when the ask contains "changed", "history" or "version". E9/E10 left out the 8 KiB → 16 KiB note, which forced the read.
+   - Make `partial output_cap` hints point at the section holding the best excerpt, not the first one.
+   - For questions with no match, a short line like "no_evidence: graphql, kubernetes absent from all sources" was already shown ("In no source as typed"). That was enough to answer NOT DOCUMENTED with confidence.
 
-3. What I didn't need:
-   - The record/`files` template guidance, OCR/Visual/Excel notes, `--small` mode, the index setup references, and the editing/Grep notes.
-   - In the output, most of each partial's `output_cap` text. The hint was right, but the excerpts were usually enough already.
-   - The long code examples (the full mjs/cjs duplicates in events.md and http.md upgrade, shown twice). That repetition took up a lot of the characters.
+3. **What I didn't need:** the record/`files` guidance, `--small`, OCR/visual notes, Office/PDF reading and the index-setup material. Most `partial output_cap` read suggestions were also unnecessary because the excerpts were enough.
 
-4. Key/verdict issues:
-   - na-04: the key quotes "Timeout in milliseconds. Default: 5000 (5 seconds)". I cited http.md:3548-3552 and https.md, which give the same value, so that's fine.
-   - na-13: the key cites a "CA authorization records" rrtype table that I didn't cite. My resolveCaa sections are equally valid.
-   - na-19: the key says "top level tests concurrency of one" from test.md. I cited cli.md, which says the same thing, plus the `run()` default of `false`. That `run()` default is a different context the key doesn't mention, though it isn't wrong.
-   - na-16: the docs contradict themselves ("less than" in one passage, "less than or equal to half" in another). The key picks one. I reported both, which is fair.
-   - I don't see a wrong verdict.
+4. **Key and verdict accuracy:**
+   - **na-16:** the key says sizes *below* half of `poolSize` (`poolSize >>> 1`). I wrote "less than or equal to half", taken from the `allocUnsafe(size).fill` passage. The docs may word this differently in two places; my answer follows one passage, while the key's wording is the more precise rule from another.
+   - **na-12:** the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I left out. That is extra detail, not a contradiction.
+   - **na-09:** the key mentions `SCHED_RR`. My answer says the same thing in other words ("round-robin, default except Windows").
+   - The not-documented verdicts (na-21 to na-25) look correct.

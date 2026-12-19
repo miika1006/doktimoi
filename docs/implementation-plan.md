@@ -967,7 +967,8 @@ Debrief leads from fi-law and mixed-notes, both general:
   round, though the session hint said "in the same turn". Reworded after the runs: "send every
   batch now as parallel calls, not after the first results". Rerun of the fi-law plugin arm at
   3dfe534: three of five runs sent both batches at once (before: one), rounds 5.6 → 4.4,
-  tokens 220,818 → 196,673 (−10.9%), accuracy equal. A corpus that did not suggest it follows.
+  tokens 220,818 → 196,673 (−10.9%), accuracy equal. Confirmed on node-api, which did not suggest
+  it: plugin arm 138,273 → 118,805 tokens (−14.1%), rounds 4.8 → 4.0, supported 69 → 70.
 - A term the first result lacks and only one source holds: the signal now names the source,
   `First result lacks: 3.10.2017 (only in _posts/...)`. Offline: no phrase or replay change,
   +0.03-0.1% tokens on two corpora.
