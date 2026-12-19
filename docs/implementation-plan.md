@@ -1021,7 +1021,7 @@ in `/hooks`, and in a scratch folder with a few Markdown files inside a Git repo
    prompt and the answer cites a file.
 4. Ask for `status --usage` and `files --fields`: both run without a prompt.
 5. Edit a file with `apply_patch` and search for the new text: the index refreshed.
-6. On an index built by the released version, the first search rebuilds it (converter 39)
+6. On an index built by the released version, the first search rebuilds it (converter 40)
    and still answers.
 
 Record each result in this table, with the host versions, before merging.
