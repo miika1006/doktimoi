@@ -88,6 +88,10 @@ test('a mostly tabular folder starts the session with an approved files call, an
     assert.ok(text.includes(files));
     assert.match(text, /lookup plus "where"/);
     assert.ok(allowed(decide(bash(files, indexed), pluginRoot)));
+    // A session opened in the parent folder gets the same start.
+    const parent = decide({ cwd: path.dirname(indexed), hook_event_name: 'SessionStart' }, pluginRoot).hookSpecificOutput.additionalContext;
+    assert.match(parent, /mostly tables/);
+    assert.ok(parent.includes(files));
     for (const name of ['b.md', 'c.md']) await fs.writeFile(path.join(root, name), '# Notes\n\nProse.');
     await project.sync();
     await assert.rejects(fs.stat(marker), { code: 'ENOENT' });

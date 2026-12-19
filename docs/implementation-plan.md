@@ -711,7 +711,7 @@ visible lines); the corpus-mixed-notes pairs trade one range each way.
 - Filepath weight 1.0 and 1.5 instead of 0.5: no gain; 1.5 lowered open-records recall@10.
 
 **Status.** Implemented and tested offline. Agent runs on open-records, 19 December
-([results](../benchmarks/claude/w11-open-records-2026-12-19-linux/README.md)): ten runs before
+(removed in favour of the run below; in git history before that commit): ten runs before
 and ten with W11 gave the same supported answers (135 → 136), fewer false absences (5 → 2)
 and 4–8% more tokens (median 182,068 → 190,253, mean 197,767 → 214,145), within run-to-run
 variation. One run of each version used more tokens than its file-tools pair. The owner kept W11 on 19 December. Then mixed-notes, five pairs
@@ -879,7 +879,7 @@ the recorded phrasings and its failed or repeated calls, and asked why it
 missed and what would have helped (`*.debrief.txt`).
 
 ```sh
-O=benchmarks/claude/debrief-open-records-2026-12-19-linux
+O=benchmarks/claude/open-records-2026-12-19b-linux
 C="--agent claude --model claude-opus-5-5 --effort medium --pairs 5 --corpus benchmarks/corpora/open-records --task benchmarks/corpora/open-records/task.md"
 node benchmarks/agent-benchmark.mjs $C --arm baseline --output $O/files          # done
 node benchmarks/agent-benchmark.mjs $C --arm plugin --debrief --output $O/plugin # add --resume after a usage limit
@@ -906,7 +906,12 @@ saves 24%. Debrief leads, in the order to try:
 5. Considered: a `ratio` across two record files on shared keys (per-capita questions
    took a `node` call or mental arithmetic). Larger change; only after 3 and 4.
 
-Next: implement 3 and 4, then rerun both arms (5 pairs, plugin with `--debrief`). Then fold the debrief findings into the
+Rerun at 197b971, five pairs
+([results](../benchmarks/claude/open-records-2026-12-19b-linux/README.md)): **every pair
+saved** (15–64%, sum 1,595,485 → 910,649, −42.9%); by hand 74/80 → 78/80, 20/20 absent in
+both. The release blocker is cleared for this task. The session started one folder above
+`docs/`, where the tabular hint was not yet given; the following commit adds it there, and a
+plugin-arm repeat against the same files arm measures it. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

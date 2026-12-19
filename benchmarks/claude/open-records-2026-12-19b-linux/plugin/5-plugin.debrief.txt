@@ -1,0 +1,15 @@
+1. **Extra calls and the miss.**
+   - **Call 3 (`files`)** was extra. SKILL.md says record questions "start with `files`", but I ran a prose batch first. Then the `files` output told me to send a v1 request, which cost a whole round. The skill text calls for loading the skill and running the batch together, so `files` came after. If the first batch output had included the field list, I wouldn't have needed it.
+   - **Call 5** was extra. I didn't put the US 2025 population lookup into call 4 because I wanted to confirm the largest economy first. That was my own caution: the US was an obvious guess and could have gone in as a lookup right away. The politician lookup returned `partial output_cap`, and its next-step hint pointed only at the `arts` sheet.
+   - **Call 6** was needed because that hint listed only one sheet. I read both sheets so I wouldn't miss a politician, and in fact both politicians were on the `other` sheet.
+   - **or-05 miss:** this was my arithmetic, not retrieval. 404651706117.557 / 5946952 = 68,043.55, which I truncated instead of rounding to 68 044.
+
+2. **Fewer rounds:**
+   - Put the field labels from `files` into the header of the first prose batch whenever the folder contains CSV or XLSX files. Then I could have sent v1 lookups in round 2 with nothing in between.
+   - SKILL.md could say: "If questions name rows (country + year, company, person), send v1 lookups in the first call; you can mix plain `ask` and `lookup` entries in one request."
+   - For a `lookup` with several matches across sheets, return every matching row, or at least name all sheets in the `partial` hint, not just the first.
+   - Accept a `derive` shape, e.g. `{"divide":[lookupA, lookupB]}` for per-capita values, or have the output print the ratio already rounded. That would remove arithmetic mistakes like or-05.
+
+3. **What I didn't need:** the `[Extraction: ...]` notes on every xlsx excerpt, which were repeated twice per read. The long runs of Aruba and US rows (E17/E18, E1–E5), when the min/max answer plus one row would have been enough. The template placeholders for `editions`, `charge` and `asOf` in the `files` output. The guidance on semantic setup and index rebuilding.
+
+4. **Key and verdicts:** they look correct. My or-05 figure was off by one from rounding, so the miss is fair. One point on or-13: the key names only Fidel Castro, but the list also has Jo Cox as a politician. The question says "he", so Castro is the intended answer, but the key could mention that there are two.

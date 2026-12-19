@@ -1,0 +1,16 @@
+1. **Calls and why I made them:**
+   - **Call 2 (prose batch):** The SessionStart hook told me to start with a prose `--ask` batch. These were record questions, though, and SKILL.md says record questions should start with `files`. I followed the hook, so call 2 was mostly wasted. Most `--ask` results came back `partial output_cap` with the wrong rows, e.g. Sweden 1976 and Denmark 1973.
+   - **Call 3 (`files`):** SKILL.md's rule for record questions. It was useful because it gave me the field labels and the request template.
+   - **Call 5:** Mostly a check that the population data ends at 2025, for or-18, plus the US population for 2025. That second lookup depended on call 4's "largest economy" result, so it couldn't have gone in the same batch. The Pittsburgh lookup returned `ambiguous multiple_records`, which was fine. The deaths.xlsx lookup returned `unknown_layout`, but the excerpts were enough to answer.
+   - **Call 6:** I wanted a count of Energy rows in constituents.csv to cross-check sector-counts.csv. With `--budget 800` it returned only `partial output_cap` and no count. This call was unnecessary.
+
+2. **What would have saved rounds:**
+   - Make the hook text route record questions too, e.g. "If `files` shows CSV/XLSX fields, run `files` first instead of the prose batch." Better still, the first prose batch could include the `files` field summary, so one round does both.
+   - Add a `count` op: `{"op":"count","field":"GICS Sector","value":"Energy"}` returning just the number.
+   - Allow chained lookups, so a compare result feeds the next lookup: "max gdp_trillion for 2025 → population for that country". In this data the join needs a name mapping (top-economies `country` → population `Country Name`). That would have removed call 5.
+   - Add a `join` on Country Code + Year that returns GDP and population together. That covers per-capita questions in one request.
+   - When `lookup` runs over budget, it should still report the number of matches, e.g. "21 matches".
+
+3. **What I didn't need:** the full JSON template in the `files` output (editions, charge, asOf, cap, currency), the long 30-row Finland population excerpt in call 5 when only the max year mattered, and the Excel extraction caveat repeated on every excerpt.
+
+4. **Verdicts:** The or-03 verdict looks wrong. I didn't write NOT DOCUMENTED. I gave about US$53,156, computed from the cited GDP and population rows, which matches the key. My opening clause, "The documents don't give a GDP per capita figure", probably triggered the not-documented reading. That was a fair hedge, but the per-capita answer was there. The other verdicts look right. For or-02 I hedged on "current US dollars" because the file has no unit label, but the key accepts it.

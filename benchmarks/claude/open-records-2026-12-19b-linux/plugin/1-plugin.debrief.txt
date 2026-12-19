@@ -1,0 +1,21 @@
+1. Extra and repeated calls:
+   - **Call 3 (`files`):** SKILL.md says record questions start with `files`. I skipped it and ran a prose batch first. Call 2's results were mostly row fragments from the wrong year or a nearby row (Sweden 1994, Denmark 1973), so I went back to `files` to get the field labels.
+   - **Calls 4 and 5:** these should have been one call. I left out Norway/Sweden GDP and Denmark's figures because I hadn't yet worked out every operand that per-capita needs. That was my own planning slip.
+   - **Call 7 (bare workbook read):** habit. I wanted to confirm the sheet list so I wouldn't miss a politician.
+   - **Call 8:** call 7's "First of 4 passages; next: …" notice showed rows 15–19 existed, so I read them. My call 6 reads of `rows:1-14` gave no sign the sheet continued.
+
+2. What would save rounds:
+   - Put the `files` field labels and the v1 template in the skill's first output, or in the SessionStart hook, when the index holds CSV/XLSX. Then round 1 could be one v1 batch with lookups.
+   - Let a lookup take several values or keys, e.g. `"value":["Norway","Sweden"]` with `"where":{"Year":["2023","2024"]}`, or a `"joinOn":["Country Code","Year"]` across gdp and population that returns both values. That would cover per-capita and growth questions in one request.
+   - A read of `sheet!rows:1-14` should say "sheet continues to row 19" when it does.
+   - When a prose `--ask` lands on a CSV, the output should say so: "structured source: use lookup on Country Name/Year". That beats returning a row from a nearby year.
+   - SKILL.md could say: "For derived values (per capita, growth), request every operand in one v1 batch."
+
+3. Not needed:
+   - The `editions`, `charge` and `asOf` parts of the `files` template.
+   - The OCR/visual guidance.
+   - The `--small` paragraph.
+   - The repeated `[Extraction: …]` notes on every xlsx passage. Once per file is enough.
+   - The `partial output_cap` reads named in call 2: they pointed to the wrong rows (population.csv:4953-4980, for example).
+
+4. The verdicts look right. One caveat on or-13: there are two politicians in the list. "He" settles it as Castro, and I named Jo Cox as well. The or-16 key's note that population data starts in 1960 is something I didn't check, but it doesn't change the answer.

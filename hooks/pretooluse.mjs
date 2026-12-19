@@ -30,6 +30,8 @@ export function decide(input, pluginRoot) {
     if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
+    // Opened one level above the docs (the usual project layout): the same tabular start applies.
+    if (children.length === 1 && recordsIndex(children[0])) return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children[0]}, whose sources are mostly tables. ${recordsFirst(children[0], pluginRoot)}`);
     return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children.join(', ')}. When a question may be answered by their documents (specs, policies, manuals, notes, Office files, PDFs), use the doktimoi skill on that folder before Grep, Glob or file reads, also when the user does not mention doktimoi. ${firstSearch(children[0], pluginRoot, true)}`);
   }
   if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input, pluginRoot);
