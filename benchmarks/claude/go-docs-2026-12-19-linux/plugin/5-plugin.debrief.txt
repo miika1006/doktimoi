@@ -1,21 +1,25 @@
-1. Calls and misses:
-   - Call 2, the first batch, had only 20 asks for 24 questions. I left out go-18 and go-20 to go-24 on purpose, so the second batch (call 4) was needed anyway. SKILL.md does say "with more, send every batch now as parallel calls". I didn't follow that, out of habit.
-   - Call 3: I read the paths named in the `partial` hints. SKILL.md says to run that read "before calling a fact missing", but most excerpts were already enough. Only the go1.17 and go1.19 reads added anything.
-   - Call 5: I re-asked about loop variables, go.mod keywords and the tutorial because the first batch stopped at the output cap (Q18 was cut off, and go1.22 surfaced the vet text first). In call 4, the fuzz ask returned `no_evidence` even though `go test -fuzz` is in the docs. I suspect the `-fuzz` token got lost in tokenization.
-   - Calls 6 and 7: I was hunting for the GOGC default. The `Rare: gogc=100 (1 source)` hint pointed me at go1.18.md, which turned out to be about TLS, so the hint misled me.
-   - go-10: I cited toolchain.md and ref/mod.md; the key's second source is go1.21.md ("suggested minimum toolchain"). I think this is a source mismatch, not a wrong answer.
-   - go-11: I cited go1.21.md, not doc/pgo.md, because pgo.md never came up in the results.
+1. **Extra calls and misses, one by one**
+   - **Call 3:** I sent this as a separate batch because I had 24 questions and the limit is 20 per batch. The session hint said to send every batch as parallel calls, which I did in the same round, so this cost a call but no extra round.
+   - **Call 4:** this ran the `read` hints from the `partial output_cap` lines. I chose them by habit, picking the ones where the facts I needed (GOMEMLIMIT, the 5% figure, the `toolchain` line, the go.mod keywords) might sit just past the excerpt. Most of them were needed.
+   - **Calls 5 and 6:** these re-asked for facts. Q19 (fuzz) came back `no_evidence` in batch 1, probably because my wording, "fuzz test command line go test -fuzz", contained punctuation. The GOGC default needed a second try before I accepted it was missing. In call 5 the register-convention ask was redundant, because call 4 had already returned go1.17.md:371-381.
+   - **Call 7:** this was a last check before writing NOT DOCUMENTED for the GOGC default.
+   - **go-11:** I cited go1.21.md, which says the same thing as doc/pgo.md. Batch 1 ranked the release notes first and never surfaced pgo.md.
+   - **go-18:** I took the first `go mod init` hit, from call-module-code.html. I did not check that it came from the "getting started" tutorial the question named. I should have put "getting started" in the ask, as SKILL.md says to include section and document names.
+   - **go-16:** I answered from go1.15 and managing-dependencies.md. The ref/mod.md sentence "tries the next entry… If no entries are left, an error is reported" never showed up.
 
-2. What would have saved rounds:
-   - Let me send all 24 asks in one call and have the tool split them into batches itself.
-   - Treat a leading `-` inside an ask as a literal search term, not a flag.
-   - When a question is cut off at the output cap, show its top excerpt anyway, not just "partial output_cap".
-   - Show what a `Rare:` term actually matched, so I can tell whether the source is relevant.
-   - For release-note topics, also return the guide page on that topic (for example pgo.md next to go1.21.md).
+2. **What would have saved rounds**
+   - A batch could accept more than 20 asks, or split them automatically.
+   - When a question's terms point to a document (a title containing "pgo" or "getting-started"), the output could rank that document's passage first, or say "also in doc/pgo.md".
+   - `no_evidence` could suggest a rephrasing with the punctuated tokens removed.
+   - For partial lines, the tool could inline the suggested `read` when it is short (under about 30 lines), which would remove call 4.
+   - In SKILL.md I would add: "If a question names a tutorial or guide, put its title words in the ask."
 
-3. Not needed: the repeated `[Extraction: ...]` notes on every HTML excerpt, the same gc-guide passage shown three or four times in one output, and the semantic-setup and record-question sections of SKILL.md.
+3. **What I didn't need**
+   - The repeated `[Extraction: ...]` notices.
+   - The weekly.html changelog hits, and the long `+N lower-ranked` excerpts on the unanswerable questions (19.8k characters for four NOT DOCUMENTED answers).
+   - The JSON/record guidance and the `--small` paragraph.
 
-4. Verdicts:
-   - go-10: I said `auto` and named the `toolchain` directive, so the answer matches the key. The checker flagged it as "key value not found", which looks like a checker or format mismatch, possibly because I didn't say "added in Go 1.21".
-   - go-11: My answer is correct; the only difference is which source I cited.
-   - go-15: The key agrees with my answer.
+4. **Key disputes**
+   - **go-15:** the key adds "toolchain, godebug and others in newer versions". The passage I found (ref/mod.md:397-398) lists only six keywords, so my answer matches what the source states. The key's extra items may come from other parts of ref/mod.md that I never saw.
+   - **go-11:** my answer has the same content as the key, with an equivalent citation from the release notes. Marking it "no expected source cited" is strict but technically correct.
+   - **go-18:** the verdict is correct. I cited the wrong tutorial and gave the wrong module path (example.com/hello instead of example/hello).

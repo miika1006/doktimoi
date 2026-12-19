@@ -85,7 +85,7 @@ Doktimoi run used fewer tokens than its pair.
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
-| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions | 5 | 812,427 | 218,901 | −73.1% | 25.6 → 6.2 | by hand every graded item in both, except go-18 (Doktimoi 2 of 5 missed, file tools 0); 25/25 absent |
+| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions | 5 | 812,427 | 187,286 | −76.9% | 25.6 → 5.4 | by hand every graded item in both, except go-18 (Doktimoi 2 of 5 missed, file tools 0); 25/25 absent |
 | [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 118,805 | −67.8% | 13.8 → 4.0 | equal: 70 supported, 25/25 absent |
 | [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-19-linux/README.md), 24 questions | 5 | 715,037 | 170,903 | −76.1% | 17.8 → 5.0 | with hand review 90/100 → 89/100, 20/20 absent in both |
 
@@ -109,9 +109,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 6.8 M (−77%). Per task,
+**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 6.6 M (−77%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation, one
-notes-set answer (1 of 5 runs) and one Go question (go-18, 3 of the last 10 Doktimoi runs
+notes-set answer (1 of 5 runs) and one Go question (go-18, 6 of 20 Doktimoi runs
 against 0 of 5), where the question names a tutorial that the file tools find by its file name. Items left for review were not
 graded.
 

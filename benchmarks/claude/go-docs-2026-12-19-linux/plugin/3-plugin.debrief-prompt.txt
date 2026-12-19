@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 7 model rounds and 9 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 5 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -65,7 +65,7 @@ go-09: Which release introduced the soft memory limit and which environment vari
   Phrasings that find it: "soft memory limit", "GOMEMLIMIT"
 
 go-10: What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).
   Evidence: doc/toolchain.md: The default `GOTOOLCHAIN` setting is `auto`
   Evidence: doc/go1.21.md: The new `toolchain` directive sets a suggested minimum toolchain to use
@@ -118,13 +118,13 @@ go-17: With 8 MiB live heap, 1 MiB of stacks and 1 MiB of globals, how much new 
   Phrasings that find it: "GOGC heap target", "GC memory trade-off"
 
 go-18: Which command creates the go.mod file in the getting started tutorial?
-  Your result: no number to check; not graded automatically
+  Your result: no expected source cited
   Key: go mod init example/hello.
   Evidence: doc/tutorial/getting-started.html: go mod init example/hello
   Phrasings that find it: "getting started go mod init", "tutorial hello module"
 
 go-19: How do I run a fuzz test from the command line?
-  Your result: no number to check; not graded automatically
+  Your result: no expected source cited
   Key: go test -fuzz=FuzzTestName.
   Evidence: doc/security/fuzz/index.md: go test -fuzz=FuzzTestName
   Phrasings that find it: "go test fuzz", "fuzzing command"
@@ -153,22 +153,18 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --ask "ternary conditional operator" --ask "share memory by communicating" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal prefix underscore" --ask "generic type aliases" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "SetMaxIdleConns idle connections default" --ask "placeholder parameters driver" --as
-   19811 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" "doc/go1.22.md:129-143" "doc/go1.25.md:94-104" "doc/go1.24.md:18-25" "doc/go1.19.md:153-164" "doc/toolchain.md:20-46" "doc/go1.20.md:141-169"
-   5506 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --budget 3000 --ask "clear deletes all entries sets elements zero" --ask "register-based calling convention performance 5% amd64" --ask "go test -fuzz FuzzXxx" --ask "Django Ruby Rails" --ask "Terraform Ansible" --ask "machine learning blockchain" --ask "GOGC environment variable default 100" --ask "proxy.golang.org number of modules served" --ask "module retract exclude replace godebug tool ignore directive"
-   11235 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" "doc/go1.17.md:371-383" "doc/gc-guide.html:extracted-lines:85-93" "doc/go1.22.md:15-40" "doc/toolchain.md:1-20"
-   8742 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --budget 2400 --ask "fuzzing go test -fuzz flag run" --ask "GOGC default 100 environment" --ask "gomod-ref toolchain godebug directive" --ask "public module mirror proxy modules count"
-   9145 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --budget 2400 --ask "fuzz target go test fuzzing" --ask "go.mod file includes directives module go toolchain godebug require tool ignore" --ask "GOGC default setting"
-   9092 characters returned
-8. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --budget 1500 --path doc/tutorial/getting-started.md --ask "go mod init example/hello"
-   242 characters returned
-9. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-jZZuOR/docs" --budget 1500 --ask "getting started go mod init example/hello go.mod file"
-   2708 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" --ask "ternary conditional operator ?:" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default 
+   19788 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" --ask "Django Ruby on Rails deploy" --ask "Terraform Ansible infrastructure" --ask "machine learning model blockchain" --ask "module proxy serves number of modules" --ask "Kubernetes CPU request limit"
+   19744 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" "doc/go1.21.md:36-83" "doc/go1.22.md:20-40" "doc/go1.17.md:371-383" "doc/go1.19.md:150-172" "doc/toolchain.md:6-46" "ref/mod.md:390-401"
+   7740 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" --budget 2400 --ask "fuzz flag go test fuzzing command line" --ask "GOGC environment variable default 100" --ask "GOPROXY proxy list falls back direct" --ask "toolchain directive go.mod minimum"
+   8437 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" --budget 2400 --ask "GOGC default value 100 SetGCPercent" --ask "toolchain directive godebug directive tool directive go.mod"
+   9528 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-0HShwr/docs" "doc/gc-guide.html:extracted-lines:85-95"
+   6056 characters returned
 
 ## Questions
 

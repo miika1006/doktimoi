@@ -991,7 +991,14 @@ Debrief leads from fi-law and mixed-notes, both general:
   matched terms are all inside fenced code behind prose in the OR fallback (no effect on the
   case). The general case to fix: a question that names a document by its file name; the path
   words only complete a query that has no full match today (W11), so `go mod init tutorial`
-  never reaches `getting-started.html`, whose text lacks "tutorial". Then fold the debrief findings into the
+  never reaches `getting-started.html`, whose text lacks "tutorial".
+  Two general changes followed, each measured on go-docs (five plugin runs): every cut question
+  keeps the read of its next passage (the space is reserved; run 2's go-18 question had lost it
+  at the byte cap): go-18 missed 1 of 5, 228,470 tokens; then the session hint keeps any
+  document or section name the question gives: 2 of 5 missed, 187,286 tokens. The last misses
+  asked "go mod init tutorial create go.mod" and say in their debriefs that they left the name
+  out. Over the day 6 of 20 plugin runs miss go-18, file tools 0 of 5: still open, for the
+  owner to decide. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

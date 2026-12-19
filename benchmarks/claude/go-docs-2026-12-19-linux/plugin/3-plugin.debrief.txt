@@ -1,26 +1,29 @@
-1. **Extra calls and misses**
-   - **Call 3 (read).** I ran the reads the `partial output_cap` hints pointed to. That was my own caution. SKILL.md calls these hints optional, but they look like they're flagging a gap. Several reads added little: go1.20 for PGO was the wrong source, since doc/pgo.md was never returned.
-   - **Call 4.** I re-asked clear, calling convention, fuzz, off-topic and directives. Clear and the 5% figure were already within reach through the hinted reads. Fuzz had come back `no_evidence` in the first batch.
-   - **Calls 6–7 (repeats).** "-fuzz FuzzXxx" got `no_evidence`, which suggests a rare token wrecked the query. Plain words worked on the next try. Repeating GOGC default was redundant: I already suspected it wasn't documented.
-   - **Call 8.** I guessed a `.md` path for `--path`, which SKILL.md tells me not to do. The `unknown_path` error was useful, but its list was cut short before the `.html` file appeared.
-   - **go-10.** I cited the toolchain directive from ref/mod and gomod-ref, not go1.21.md's "suggested minimum toolchain" line. My answer is still right.
-   - **go-11.** doc/pgo.md never surfaced, and I didn't ask a second phrasing such as "go build detect default.pgo".
+1. **Extra calls and missed sources:**
+   - **Call 3** was a second batch for the remaining questions (not-documented topics plus go-24). I split the work because the hook said "at most 20 per batch". Starting both batches in parallel was correct.
+   - **Call 4** expanded the `partial` hints, as SKILL.md says to: "Before calling a fact missing, run the read its partial line names". Most of the reads were needed: clear, loopvar, the 5% figure, GOMEMLIMIT and the go.mod keywords.
+   - **Call 5:**
+     - The first batch returned `no_evidence` for fuzz (I had put the fuzz and GOGC topics in one confusing pair), so I asked again.
+     - The GOGC and toolchain asks were mostly a habit of re-confirming.
+   - **Calls 6 and 7** were me chasing the default GOGC value. Since the answer was NOT DOCUMENTED, these were wasted, but I can't prove absence without searching.
+   - **go-11:** I cited go1.21.md instead of doc/pgo.md, because pgo.md never ranked in the results. My answer also left out that before 1.21 the default was `-pgo=off`.
+   - **go-18:** I cited call-module-code instead of getting-started.html, and gave `example.com/hello` rather than `example/hello`. The question named "getting started tutorial", but I didn't add "getting started" to the query.
+   - **go-19:** the fuzz ask ranked go1.18 and the tutorial above security/fuzz/index.md.
+   - **go-16:** I missed the ref/mod.md passage "If no modules are found ... tries the next entry", because the batch returned the comma/pipe passage first.
 
-2. **What would have cut rounds**
-   - When the first result already covers the question, the batch should mark it `evidence` and not `partial output_cap`. Or add the line "If the excerpt answers the question, do not read."
-   - When a query is `no_evidence` because of one rare token (`fuzzxxx`), automatically retry without it and say so.
-   - `unknown_path` should suggest the nearest-named path first, e.g. "did you mean doc/tutorial/getting-started.html".
-   - Add a `--prefer-topic-doc` mode that ranks a dedicated guide (pgo.md) above release notes.
-   - SKILL.md: "Questions marked no_evidence for off-topic terms are final; do not re-ask."
+2. **What would cut rounds:**
+   - When a question names a document ("getting started tutorial", "GOPROXY"), the tool should give extra weight to files whose title or path matches. SKILL.md should say: "put the named document title words in the ask".
+   - In batch output, show the file paths behind "+N lower-ranked" (e.g. `+1 lower-ranked: doc/pgo.md`). Then I could cite the canonical doc or read it in the same round.
+   - For `partial output_cap` hints, return the suggested read inline when it is under ~40 lines. That would have removed call 4.
+   - For "default value" questions, return an explicit "no passage contains 'default' near 'GOGC'" note. That would let me stop with confidence instead of making calls 6 and 7.
 
-3. **What I didn't need**
-   - The repeated `[Extraction: HTML ...]` notices; one per file would be enough.
-   - The full gc-guide passages returned again for GOGC queries.
-   - Most of SKILL.md's record, OCR, Excel and editing guidance.
-   - The long E5–E7 noise for the off-topic asks.
+3. **Not needed:**
+   - The `[Extraction: HTML ...]` boilerplate repeated on every HTML excerpt; once per file is enough.
+   - The record-question, `files`, OCR, `--small` and Excel guidance in SKILL.md.
+   - Most of the irrelevant evidence in the not-documented batch (the jsonv2, threat-model and weekly excerpts) cost about 20k characters.
 
-4. **Disputes with the key**
-   - **go-10:** I disagree with "key value not found." My answer says `GOTOOLCHAIN=auto` and the `toolchain` directive. The checker probably wanted "Go 1.21" or "minimum", which is wording, not a wrong answer.
-   - **go-11:** My substance matches the key: on by default since 1.21 through `default.pgo` in the main package directory. Only the doc/pgo.md citation is missing.
-   - **go-15:** The key's quoted list (module, go, require, replace, exclude, retract) comes from an older section. My fuller list follows the current grammar plus the separate directive sections, and I'd treat it as correct.
-   - **go-16:** The key says "if no entries are left, an error is reported". I left that out but described the fallback rules correctly, so it's partly complete.
+4. **Key disputes:**
+   - **go-18:** the key's "example/hello" depends on which tutorial is meant. My command is also a valid `go mod init` from a tutorial, but the question did say "getting started", so the key is fair.
+   - **go-11:** the key is right. My answer was substantively correct but cited a different source.
+   - **go-15:** the key mentions godebug, which I didn't verify; I only saw toolchain and tool.
+
+   The other verdicts look correct.

@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 6 model rounds and 9 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -65,7 +65,7 @@ go-09: Which release introduced the soft memory limit and which environment vari
   Phrasings that find it: "soft memory limit", "GOMEMLIMIT"
 
 go-10: What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).
   Evidence: doc/toolchain.md: The default `GOTOOLCHAIN` setting is `auto`
   Evidence: doc/go1.21.md: The new `toolchain` directive sets a suggested minimum toolchain to use
@@ -85,7 +85,7 @@ go-12: How many idle connections does sql.DB keep around by default?
   Phrasings that find it: "sql.DB idle connections", "connection pool defaults"
 
 go-13: Do query placeholders look the same for every database driver?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: No: ? for many drivers, $1 for Postgres; never build SQL with Sprintf.
   Evidence: doc/database/sql-injection.md: Parameter placeholders vary depending on the DBMS and driver
   Evidence: doc/database/sql-injection.md: placeholder form such as `$1`
@@ -118,7 +118,7 @@ go-17: With 8 MiB live heap, 1 MiB of stacks and 1 MiB of globals, how much new 
   Phrasings that find it: "GOGC heap target", "GC memory trade-off"
 
 go-18: Which command creates the go.mod file in the getting started tutorial?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: go mod init example/hello.
   Evidence: doc/tutorial/getting-started.html: go mod init example/hello
   Phrasings that find it: "getting started go mod init", "tutorial hello module"
@@ -153,22 +153,20 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --ask "conditional ternary operator" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "SetMaxIdleConns idle connections default" --as
-   19804 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" "doc/go1.21.md:36-83" "doc/go1.22.md:129-143" "doc/go1.17.md:360-383" "doc/go1.19.md:154-166" "doc/toolchain.md:6-46"
-   6869 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --budget 4000 --ask "Django Ruby on Rails deploy" --ask "Terraform Ansible provision" --ask "machine learning blockchain node" --ask "GOGC default 100 environment variable" --ask "module proxy number of modules served" --ask "fuzz test run go test -fuzz flag" --ask "tutorial create module go mod init greetings" --ask "go.mod keywords module go require exclude replace retract"
-   15098 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --budget 2400 --ask "GOPROXY default proxy.golang.org direct module not found next proxy" --ask "register-based calling convention 5% performance amd64"
-   6438 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --budget 3000 --ask "go1.22 loop each iteration new variables sharing bugs" --ask "go test -fuzz FuzzXxx run fuzzing" --ask "toolchain line suggested toolchain minimum" --ask "GOGC default 100 gc-guide" --ask "create-module go mod init example.com/greetings"
-   11910 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --budget 2000 --path ref/mod.md --ask "resolving package to module proxy list no module next proxy"
-   7495 characters returned
-8. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" --budget 2400 --ask "fuzzing command line run fuzz target" --ask "GOGC is 100 by default" --ask "proxy.golang.org module mirror serves modules count"
-   9603 characters returned
-9. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-OtaOyl/docs" "doc/gc-guide.html:extracted-lines:85-100"
-   6056 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" --ask "ternary conditional operator ?:" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention performance percent" --ask "binary integer literal prefix 0b digit separators underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sq
+   19768 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" "doc/go1.22.md:129-143" "doc/go1.16.md:332-343" "doc/go1.19.md:150-170" "doc/toolchain.md:20-46" "ref/mod.md:397-401" "ref/mod.md:4460-4475" "doc/go1.21.md:36-60"
+   6371 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" --budget 2400 --ask "loop variable created each iteration Go 1.22 sharing bugs" --ask "register-based calling convention 5% amd64 Linux macOS Windows" --ask "GOMEMLIMIT environment variable" --ask "fuzzing go test -fuzz FuzzXxx run"
+   6540 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" --budget 2400 --ask "GOGC default 100 environment variable" --ask "Django Rails deploy" --ask "Terraform Ansible provision" --ask "machine learning blockchain node" --ask "proxy.golang.org number of modules served" --ask "go.mod file keywords module go toolchain godebug require tool ignore"
+   9068 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" --budget 2400 --ask "fuzz flag go test fuzzing tutorial" --ask "GOGC default value GOGC=100" --ask "Kubernetes deploy Go service web framework"
+   9168 characters returned
+7. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" --budget 2400 --ask "go test -fuzz=Fuzz fuzztime" --ask "getting started enable dependency tracking go mod init example/hello" --ask "GOGC environment variable defaults"
+   9285 characters returned
+8. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-bz9jJv/docs" "doc/gc-guide.html:extracted-lines:85-92" "ref/mod.md:4475-4492"
+   4649 characters returned
 
 ## Questions
 

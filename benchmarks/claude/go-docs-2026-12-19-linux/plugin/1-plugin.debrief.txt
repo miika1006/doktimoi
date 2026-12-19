@@ -1,24 +1,20 @@
-1. Calls:
-   - **Call 3 (read):** I wanted the text the `partial` hints pointed to: the 1.22 loopvar change, the 1.17 speed figures, GOMEMLIMIT, and the go.mod keywords. SKILL.md says to run the read a `partial` line names before calling a fact missing. Two of the hinted ranges were wrong: `go1.22.md:129-143` was the vet section, not the language change, and `ref/mod.md:374-379` was the go.mod intro, not the keywords. So that read cost a round and still left gaps.
-   - **Call 4:** Q19 (fuzz) came back `no_evidence`, and Q18, Q20 and Q24 hit the batch's 20-question limit, so I sent them as a second batch. Because I followed up serially, the batch took a whole extra round. I should have sent it in parallel with call 3.
-   - **Call 5:** I re-asked loopvar, keywords, toolchain and fuzz because call 3 had missed them.
-   - **Call 6:** Failed with "requires approval". I think the `-run=Fuzz` term, with its leading dash, looked like a flag.
-   - **Calls 7–8:** I was hunting for a GOGC default that doesn't exist, plus the fuzz command again. Q19 returned `no_evidence` the first time even though `go test -fuzz=FuzzTestName` is literally in security/fuzz/index.md. I suspect the leading `-fuzz` term or the rare word FuzzReverse hurt ranking.
-   - **Q11:** I cited go1.21.md, not pgo.md. The batch never surfaced pgo.md, so I didn't know it existed.
+1. **Calls and misses**
+   - **Call 3 (reads):** I expanded five `partial output_cap` hints because the hints said "read". For go-06 and go-09 this was justified, since E11 and E15 lacked the 5% figure and the GOMEMLIMIT line. The go-22 and toolchain reads were partly redundant: E12 and E14 had already covered them. That came from my own caution, prompted by the "Before calling a fact missing, run the read its partial line names" rule.
+   - **Call 4:** Fuzz returned `no_evidence` for "go test -fuzz run fuzz test". I suspect the `-fuzz` token or the mix of terms hurt it. I also re-asked about the loop variable because E7 and E8 never showed the Go 1.22 statement.
+   - **Call 5:** I re-asked fuzz with different words, plus the GOGC default and the toolchain directive.
+   - **Calls 6–7:** I hunted for the GOGC default, which is a not-documented question, through the extracted gc-guide lines. That cost two rounds to confirm a negative.
+   - **go-11:** Batch top hits came from go1.21.md, so I never saw doc/pgo.md. Nothing hinted that a dedicated pgo.md existed.
 
-2. What would have saved rounds:
-   - The `partial … read X` hint should point at the passage containing the matched terms, not at a neighbouring section.
-   - Strip or quote leading dashes in `--ask` text, and say in SKILL.md: "Don't start ask terms with `-`."
-   - When `no_evidence` comes back but a near-match exists, print the closest line anyway. For Q19, that line would have been the answer.
-   - Let one batch take more than 20 asks, or say plainly: "Send the second batch in the same round as the first."
-   - SKILL.md could add: "When you're checking that something is absent, one targeted ask is enough. Don't repeat it."
-   - Return dedicated guide pages (pgo.md) alongside release notes when both match.
+2. **What would cut rounds**
+   - **(a)** When a file name matches the query topic (pgo.md ↔ "profile-guided"; fuzz/index.md ↔ "fuzz"), the output should list it: "Also relevant: doc/pgo.md (title match)".
+   - **(b)** For `no_evidence`, return the nearest headings or titles, e.g. "Closest: doc/security/fuzz/index.md ## Running fuzz tests". I would then have read it directly in round 2.
+   - **(c)** When `partial output_cap` is reported, show the 1–2 lines that hold the query's distinctive term (e.g. "5%", "GOMEMLIMIT") instead of the first passage. That removes most expansion reads.
+   - **(d)** In SKILL.md, add: "For negative/default-value questions, one targeted ask plus one read is enough; report NOT DOCUMENTED rather than paging through extracted HTML."
+   - **(e)** Let `batch` accept `--read` paths alongside `--ask`, so expansions and new searches share one round.
 
-3. Not needed: the long repeated `[Extraction: …]` notes on every HTML excerpt (once per file is enough), the Excel/OCR/record-question guidance, and the gc-guide passages repeated across questions (E29, E30 and E37 were the same text).
+3. **Not needed:** the record-question/`files` guidance, the `--small` paragraph, the Office/PDF/OCR/Excel notes, the editing/Grep note, and the repeated `[Extraction: ...]` boilerplate on every HTML excerpt. That boilerplate appeared about 10 times, and once per file would be enough.
 
-4. Two judgement calls on the key:
-   - **go-16:** The key wants "tries next entry; error if none left". My answer explained comma/pipe fallback and 404/410 behaviour, which is consistent with that but didn't state the "error if none left" part.
-   - **go-11:** The verdict "no expected source cited" is fair, since I cited go1.21.md and not pgo.md. But go1.21.md does state the same facts, so the answer content is right.
-   - **go-15:** The key adds `toolchain` and `godebug`. I mentioned `toolchain` from toolchain.md; `godebug` I never saw.
-
-   Otherwise the verdicts look right.
+4. **Key and verdict notes**
+   - **go-11:** Marked "no expected source cited", yet doc/go1.21.md:180-186 states the same fact correctly (`-pgo=auto`, `default.pgo` in the main package directory). The answer is substantively right; only the preferred source differs.
+   - **go-15:** The key adds `toolchain` and `godebug`, but the cited evidence lists only six keywords. My answer matches the evidence.
+   - **go-16:** My answer is valid but framed around the 404/410 comma rule. I missed the explicit "If no entries are left, an error is reported" line.

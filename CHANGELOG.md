@@ -33,6 +33,7 @@ Implemented on the development branch; not released until the paired agent runs 
   passages it overlaps and names them, instead of an error. The session hint states the
   20-question limit per batch and that `$` or backticks in a question block auto-approval.
   With more than 20 questions it says to send every batch at once, not after the first results.
+  It also asks to keep any document or section name the question gives among the words.
 - A question cut at the output cap names the read of its next passage even at the end of a
   full batch: the space for that hint is reserved up front. Before, the last questions of a
   20-question batch often got only "narrow scope".

@@ -17,7 +17,7 @@
   "scripts/office.mjs": "5959899e629625041170a8cbb6d5267abf73fc074997c0af147f068a828d5a02",
   "scripts/opendocument.mjs": "813a9197b93b4ecb84644be6f29b518e906b12161955ce4c0afed241203df176",
   "scripts/output.mjs": "087b26b4a12ba712b046abea573f66ce65715c3bb41fd20048a42a7eb4fd17c7",
-  "scripts/pack-retrieval.mjs": "1d301a90e1f09774ead35d849e94f3fdbf116a54081f00b41b08cc1ee97e7166",
+  "scripts/pack-retrieval.mjs": "bff7f316f6ca6065ac67499aca2dcb7ff46c678ec22dd2b8e2d35b412630f213",
   "scripts/pdftext.mjs": "b8aba16864b3e83af6cf6e366409d8f88913c0493884a5abfbc3dd18197b3ee1",
   "scripts/records.mjs": "db1449fa648bff2a8fb81f0ee343da1a6d9b08fe3eda66dae3ab8b2aa9b9d939",
   "scripts/requests.mjs": "0e2520b4cec9704b6b2c1d41b30ff13c60d5cf9d7dc07019aef0ec84cc3b298b",
@@ -39,7 +39,7 @@
   "references/retrieve.md": "3cd9d6df6a5a9954045496066ca2e9140767bb8f84ed9210f57f5171dca6ec30",
   "plugin/hooks/common.mjs": "cc679425f7c7b04bba710387b8a76a2c32fccd35880af35c7dd4804f83740702",
   "plugin/hooks/hooks.json": "3fda5c6a0d4410853bb323f96fd9d544f1e8a4bbb4cf18b20fdb88d87e7c5349",
-  "plugin/hooks/pretooluse.mjs": "e3bcc2678039aa26212eafee22d2f05897f07d7f6d3bb143e862322281db9e64",
+  "plugin/hooks/pretooluse.mjs": "fe728282b0faa4b5f3b7f0b4bd1dbd62b0896c0261e024740d31407ff9ebf15f",
   "plugin/hooks/sync.mjs": "5ab9db9a90c850a9925160464376edd087ea57ade2e58e18ff2d46ec19b46721",
   "plugin/bin/doktimoi": "c8f839a9d417af3219d71d4e847dbfa0afc2f0030be3729f9912fb072d27d60d",
   "plugin/.claude-plugin/plugin.json": "a7a87cd2526773c469bce6e62d0847a6fa339e4ce045cba4269c53e68018a50b"
