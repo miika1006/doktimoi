@@ -102,6 +102,15 @@ function clipLines(item, [start, end]) {
  * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
  * changes; converterVersion bumps rewrite every chunk.
  */
+/**
+ * A chunk's name, which also lets a search check the stored text. The `path` tag marks chunks
+ * whose full-text row holds the source path's words: an index update leaves an unchanged chunk's
+ * row alone, so a new row layout needs new names.
+ */
+function chunkId(source, location, body) {
+  return hash(`path\0${source}\0${location}\0${body}`).slice(0, 32);
+}
+
 function assignKeyLanguages(writes, files) {
   const main = weights => Object.entries(weights ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   const folder = {};
@@ -473,7 +482,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 38, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 39, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -646,11 +655,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const languages = {};
         result.chunks.forEach((chunk, i) => { if (detected[i] !== 'unknown') languages[detected[i]] = (languages[detected[i]] ?? 0) + chunk.text.length; });
         next.files[source] = { outcome: result.outcome ?? 'indexed', ...(Object.keys(languages).length && { languages }), ...(unextracted && { unextracted }), ...(ocrUnavailable && { ocrUnavailable }), ...(recordsHash && { recordsHash }), ...(meta && { meta }), hash: digest, stamp: signature, bytes: raw.length, ...(result.skipped && { skipped: true }), warnings: result.warnings, chunks: result.chunks.map((chunk, at) => {
-          // Repeating the source path makes filename-only hits outrank actual evidence in BM25.
+          // The source path goes to its own low-weight column (store.mjs), never into the text:
+          // repeated in the text it made filename-only hits outrank actual evidence in BM25.
           // A chunk without a heading gets a title of no search terms: a placeholder word would match queries.
           const body = `# ${chunk.heading || '-'}\n\n${chunk.text}`;
-          const id = hash(`${source}\0${chunk.location}\0${body}`).slice(0, 32);
-          writes.push({ id, body, lang: detected[at], languages });
+          const id = chunkId(source, chunk.location, body);
+          writes.push({ id, body, lang: detected[at], languages, source });
           return { id, location: chunk.location, heading: chunk.heading, visual: chunk.visual };
         }) };
         changed++;
@@ -806,7 +816,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const body = index.body(id);
       // Another process's update removed the chunk this process's manifest names.
       if (body === undefined) throw sourceChanged(`Source removed while reading: ${entry.source}; retry`);
-      if (hash(`${entry.source}\0${entry.location}\0${body}`).slice(0, 32) !== id) throw new Error('Cached evidence was modified; rebuild the cache');
+      if (chunkId(entry.source, entry.location, body) !== id) throw new Error('Cached evidence was modified; rebuild the cache');
       const warnings = entry.warnings;
       const warning = warnings.length ? `Extraction: ${warnings.join(' ').slice(0, 240)}${warnings.join(' ').length > 240 ? '… (build lists details)' : ''}` : undefined;
       return { id, source: entry.source, location: entry.location, heading: entry.heading, visual: entry.visual, warning, text: body.slice(body.indexOf('\n\n') + 2) };
@@ -1276,7 +1286,31 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (inflected) for (const [i, query] of queries.entries()) {
         if (!lists[i].length) keyed.add(lists[i] = await ranked(count => index.normalized(query, count)));
       }
-      const matched = lists.some(list => list.length);
+      // A query with no full match beside queries that have one, holding a word found only in a
+      // file or folder name (population for world-bank/population.csv), keeps the best passage of
+      // each subset that drops one term: a question's queries can name different parts of it (one
+      // country each), and the name completes one part's match but not another's. Narrowed to
+      // path-only words because relaxing every unmatched query took budget from full matches in
+      // replays of recorded runs; a term in no source is never relaxed around, so absences stay.
+      const relaxed = new Set();
+      if (typed) for (const [i, query] of queries.entries()) {
+        if (lists[i].length) continue;
+        const terms = fallbackTerms([query]);
+        if (terms.length < 3 || !terms.some(term => index.pathOnlyTerm(term))) continue;
+        if (terms.some(term => !index.termChunks(term).length)) continue;
+        const best = new Map();
+        for (const [drop] of terms.entries()) {
+          const subset = terms.filter((_, k) => k !== drop).map(term => /[\s"]/.test(term) ? '' : term).join(' ');
+          const [row] = await ranked(count => index.lexical(subset, count));
+          if (row && !best.has(row.id)) best.set(row.id, row);
+        }
+        // A new list, not the empty one: that may be a key-match list, whose hits rank lower.
+        if (best.size) lists[i] = [...best.values()], relaxed.add(i);
+      }
+      // A match the file name completes lacks a term in the text, so it is partial: the
+      // partial-term passages still print beside it. Without them a replayed Kubernetes search
+      // (immutable ConfigMap) showed only a summary whose path held configmap.
+      const matched = lists.some(list => list.length && !list[0].pathOnly);
       // Key matches of some phrasings add to the partial-term fallback, never replace it: one
       // inflected match must not hide the passage that holds most terms of the other phrasings.
       const partialToo = !typed && lists.some(list => !list.length);
@@ -1352,7 +1386,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
-      const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length);
+      const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length || relaxed.has(i));
       const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale) : () => undefined;
       const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
       // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.

@@ -55,6 +55,7 @@ What these numbers show:
 | W8 | Optional stdio MCP server | new entry point | 0.23.0 |
 | W9 | README and benchmark index restructure | documentation | with each release |
 | W10 | Comparability metrics: recall@k, MRR, whole-file baseline | benchmark tooling | 0.21.0 |
+| W11 | File and folder names as search terms | index + ranking | after agent runs |
 
 Each release bumps the version in `.claude-plugin/plugin.json`,
 `.claude-plugin/marketplace.json` (if it carries one), the root `plugin.json` and
@@ -659,6 +660,67 @@ whole-file saving looks larger than the agent saving and must never be the headl
 
 ---
 
+## W11. File and folder names as search terms
+
+**Why.** The W10 rank metrics showed open-records as the weakest corpus (recall@1 44 %).
+Its file names carry meaning (`world-bank/population.csv`, `top-economies.csv`) that
+no row repeats, and the index's `filepath` column held only `docs/<hash>.md`, a leftover
+of the QMD layout, so searches could not see them ("In no source as typed: population").
+finnish-dispatch was investigated too: fd-07 and fd-08 are English questions on Finnish
+documents (agents write Finnish queries themselves), and fd-04's answer sits in a sheet
+holding none of the query words; "enimmäisveloitus" would need closed-compound
+splitting. No change was made for finnish-dispatch.
+
+**Implemented (converterVersion 39).**
+- The source path's words (extension dropped, `/ \ . _ -` as spaces) fill the FTS
+  `filepath` column at BM25 weight 0.5. Chunk names include a `path` tag so every
+  chunk is rewritten.
+- A query is first matched in the text only (`{title body}`); the path is used only
+  when the text alone has no passage with every term. Such a match counts as partial:
+  the partial-term passages print beside it, as for any query with no full match.
+- A query with no full match beside queries that have one, holding a word found only
+  in a file or folder name, keeps the best passage of each subset that drops one term,
+  with the per-query weak-match note. A term in no source is never relaxed around.
+- The partial-term fallback (`anyTerm`) searches the text only.
+
+**Measured against the previous commit (e8626c7), same machine.**
+
+| Check | Before | After |
+| --- | --- | --- |
+| batch-v1 covered questions / phrases | open-records 14/16, 24/27; mixed-notes 18/20, 27/29 | 15/16, 25/27; 19/20, 28/29; all other corpora equal |
+| batch-v1 tokens, all eight corpora | 179,762 | 179,298 (open-records 25,543 → 25,572, mixed-notes 15,213 → 14,863, the rest within ±0.2 %) |
+| Absence claims and signals | | equal on every corpus |
+| rank-metrics open-records recall@1/5/10, MRR | 44 / 70 / 89 %, 0.70 | 59 / 93 / 93 %, 0.88 |
+| rank-metrics mixed-notes recall@1/5/10, MRR | 76 / 93 / 93 %, 0.91 | 83 / 97 / 97 %, 0.94 |
+| rank-metrics, other six corpora | | equal |
+| Replay of recorded runs: cited ranges fully visible / lines / tokens | 921 / 14,776 / 555,934 | 920 / 14,836 / 555,901 |
+| validate-retrieval | 20/20 | 20/20 |
+
+The replay's one lost range is in plugin-mixed-notes pair 1 (20 → 19 ranges, 284 → 302
+visible lines); the corpus-mixed-notes pairs trade one range each way.
+
+**Variants measured and not kept.**
+- Path words in the heading line (the old layout's title): filename-only files
+  outranked evidence; a test guards this.
+- An OR fallback per unmatched query: fi-law recall@1 77 → 69 %, mixed-notes +49 % tokens.
+- Relaxing every unmatched query (not only those with a path-only word): fi-law and
+  mixed-notes gained a question, but the replay lost 6–12 ranges (meeting 52 → 46).
+- Path-completed matches as full matches: a replayed Kubernetes search ("immutable
+  ConfigMap environment variables not updated") showed one summary passage instead
+  of the passages the agent cited (replay 921 → 918).
+- Filepath weight 1.0 and 1.5 instead of 0.5: no gain; 1.5 lowered open-records recall@10.
+
+**Status.** Implemented and tested offline. Not released: paired agent runs (at least
+five pairs) on open-records, mixed-notes and one unaffected corpus (Kubernetes) are
+needed, judged as in AGENTS.md.
+
+**Expected benefit.** Fewer follow-up reads where a folder's file names carry the topic
+(data exports, per-topic notes). **Possible regressions.** A path word now counts as
+present in absence signals, so a term that names a file is no longer reported "in no
+source"; slightly larger indexes (one short column per chunk).
+
+---
+
 ## Running the remaining agent runs locally
 
 The items below wait for paired Claude Code runs, which cost money and were not run in the
@@ -776,6 +838,25 @@ Make a derived copy of `benchmarks/corpora/poisoned` and `benchmarks/corpora/mix
 with a `.doktimoicontext` that describes their folders (never edit the pinned corpora), record
 the copy's file hashes in its README, and run `--arm plugin` five pairs on the copy and on the
 original. Compare wrong-edition citations and `files` calls.
+
+### Step 3b. W11 file and folder names (ranking change, required before release)
+
+Five pairs each on open-records and mixed-notes (the corpora W11 changes) and Kubernetes
+(unaffected, as a control), with the corpus task files:
+
+```sh
+for C in open-records mixed-notes; do
+  node benchmarks/agent-benchmark.mjs $COMMON --arm baseline --corpus benchmarks/corpora/$C \
+    --task benchmarks/corpora/$C/task.md --output benchmarks/claude/w11-$C-$DAY-$OS/files
+  node benchmarks/agent-benchmark.mjs $COMMON --arm plugin --corpus benchmarks/corpora/$C \
+    --task benchmarks/corpora/$C/task.md --output benchmarks/claude/w11-$C-$DAY-$OS/plugin
+done
+node benchmarks/agent-benchmark.mjs $COMMON --arm plugin --output benchmarks/claude/w11-kube-$DAY-$OS/plugin
+```
+
+Checks: `check-token-pairs.mjs` for each corpus; `corpora/check-answers.mjs` for open-records
+and mixed-notes and `check-answers.mjs` for Kubernetes, each at least the latest recorded
+plugin result; misses reviewed by hand; a drop repeated with five more pairs before deciding.
 
 ### Step 4. Record and release
 

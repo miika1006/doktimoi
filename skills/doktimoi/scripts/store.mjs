@@ -107,6 +107,12 @@ const NORM_VERSION = 3;
 // The share of chunks a language needs before searches reduce query words to its keys.
 const NORM_MIN_SHARE = 0.05;
 
+// The source path's words go to the filepath column only, weighted below the body, so a file or
+// folder name (world-bank/population.csv) completes a query whose content matches the rest. In
+// the heading line the path once became the title and filename-only hits outranked evidence.
+const FILEPATH_WEIGHT = 0.5;
+const pathTerms = source => source === undefined ? undefined : source.replace(/\.[^./\\]+$/, '').replace(/[\/\\._-]+/g, ' ');
+
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
   CREATE TABLE chunks (
@@ -323,7 +329,7 @@ class Index {
   update({ writes = [], obsolete = [], expected, manifest, records }) {
     const select = this.sql('SELECT id, hash, active FROM chunks WHERE name = ?');
     return transaction(this.db, () => {
-      for (const { id: name, body, lang } of writes) {
+      for (const { id: name, body, lang, source } of writes) {
         // QMD indexed the text as read back from a UTF-8 chunk file: lone surrogates become U+FFFD.
         const content = Buffer.from(body).toString('utf8');
         const digest = hash(content);
@@ -337,7 +343,7 @@ class Index {
           id = Number(this.sql('INSERT INTO chunks (name, hash, body, active) VALUES (?, ?, ?, 1)').run(name, digest, pack(content)).lastInsertRowid);
         }
         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
-          .run(id, normalizeCjkForFTS(`docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
+          .run(id, normalizeCjkForFTS(pathTerms(source) ?? `docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
         this.#normalize(id, content, digest, lang);
       }
       for (const name of obsolete) {
@@ -373,10 +379,14 @@ class Index {
     const match = buildFTS5Query(query);
     if (!match) return [];
     // MATERIALIZED keeps SQLite from folding the active filter into the MATCH scan.
-    return this.sql(`WITH matches AS MATERIALIZED (
-        SELECT rowid, bm25(chunks_fts, 1.5, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ?)
+    const run = expression => this.sql(`WITH matches AS MATERIALIZED (
+        SELECT rowid, bm25(chunks_fts, ${FILEPATH_WEIGHT}, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ?)
       SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1
-      ORDER BY m.score, c.name LIMIT ?`).all(match, limit).map(row => ({ id: row.id }));
+      ORDER BY m.score, c.name LIMIT ?`).all(expression, limit).map(row => ({ id: row.id }));
+    // The path only completes a match the text cannot make alone: a file named after the query
+    // must never outrank a passage that holds every term.
+    const content = run(`{title body} : (${match})`);
+    return content.length ? content : run(match).map(row => ({ ...row, pathOnly: true }));
   }
 
   /**
@@ -387,10 +397,13 @@ class Index {
    * @returns {{ id: string }[]}
    */
   anyTerm(terms, limit) {
-    const match = terms.map(termMatch).filter(Boolean).join(' OR ');
-    if (!match) return [];
+    const any = terms.map(termMatch).filter(Boolean).join(' OR ');
+    if (!any) return [];
+    // Content only: a path word matches every chunk of its file, which would crowd out the
+    // passages that hold the other terms. The ANDed lexical query keeps the path.
+    const match = `{title body} : (${any})`;
     return this.sql(`WITH matches AS (
-        SELECT rowid, bm25(chunks_fts, 1.5, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score, rowid LIMIT ?)
+        SELECT rowid, bm25(chunks_fts, ${FILEPATH_WEIGHT}, 4.0, 1.0) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score, rowid LIMIT ?)
       SELECT c.name AS id FROM matches m JOIN chunks c ON c.id = m.rowid WHERE c.active = 1 ORDER BY m.score, c.id`)
       .all(match, limit).map(row => ({ id: row.id }));
   }
@@ -408,6 +421,15 @@ class Index {
     // A word that occurs only inflected is not absent: the normalized search finds it.
     const normalized = this.#normalizedTermChunks(term);
     return normalized.length ? [...new Set([...lexical, ...normalized])] : lexical;
+  }
+
+  /** Tells whether a query term occurs in some source path but in no chunk's text. */
+  pathOnlyTerm(term) {
+    const match = termMatch(term);
+    if (!match) return false;
+    const has = column => Boolean(this.sql(`SELECT 1 FROM chunks_fts f JOIN chunks c ON c.id = f.rowid
+      WHERE chunks_fts MATCH ? AND c.active = 1 LIMIT 1`).get(`${column} : (${match})`));
+    return has('filepath') && !has('{title body}') && !this.#normalizedTermChunks(term).length;
   }
 
   /** Tells whether an active chunk holds a query term as the lexical search matches it (see termChunks). */

@@ -118,6 +118,46 @@ test('filename-only matches cannot outrank source evidence or masquerade as it',
   assert.equal((await project.search(['startup readiness liveness'], { paths: ['startup-readiness-liveness.md'] })).payload.results.length, 0);
 });
 
+test('a file or folder name completes a match the text cannot make, and only then', async t => {
+  const { root, project } = await fixture(t);
+  await fs.mkdir(path.join(root, 'stats'), { recursive: true });
+  await fs.writeFile(path.join(root, 'stats', 'population.csv'), 'country,year,value\nNorway,2024,5572279\nSweden,2024,10569709\n');
+  await fs.writeFile(path.join(root, 'stats', 'gdp.csv'), 'country,year,value\nNorway,2024,500886\nSweden,2024,604827\n');
+  await fs.writeFile(path.join(root, 'notes.md'), '# Notes\n\nNorway has fjords.');
+  // population is only a file name: with the text alone no passage holds every term.
+  const named = await project.search(['Norway population 2024']);
+  assert.equal(named.payload.results[0].source, 'stats/population.csv');
+  assert.match(named.payload.results[0].text, /5572279/);
+  // The text lacks a term, so the match is partial and labelled so: the partial-term passages
+  // (notes.md has Norway) print beside it.
+  assert.ok(named.payload.results.some(result => result.source === 'notes.md'));
+  // A passage holding every term in its text is the only kind returned while one exists.
+  const text = await project.search(['Norway fjords']);
+  assert.deepEqual(text.payload.results.map(result => result.source), ['notes.md']);
+});
+
+test('a query completed only by a file name keeps the best passage of each part, and a term in no source is not relaxed around', async t => {
+  const { root } = await fixture(t);
+  await fs.mkdir(path.join(root, 'stats'), { recursive: true });
+  // Norway and Sweden rows far apart, so no passage of population.csv holds both.
+  await fs.writeFile(path.join(root, 'stats', 'population.csv'), 'country,year,value\nNorway,2024,5572279\n' + 'Denmark,2023,5900000\n'.repeat(400) + 'Sweden,2024,10569709\n');
+  await fs.writeFile(path.join(root, 'stats', 'gdp.csv'), 'country,year,gdp\nNorway,2024,500886\nSweden,2024,604827\n');
+  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const run = queries => execFileSync(process.execPath, [cli, 'batch', root, '--requests', JSON.stringify({ v: 1, questions: [{ ask: 'x', queries }] })],
+    { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' }, timeout: 30000, windowsHide: true });
+  // gdp is in the text of gdp.csv, so query 1 matches fully and query 2 is the one relaxed.
+  const relaxed = run(['Norway gdp 2024', 'Norway Sweden population 2024']);
+  assert.match(relaxed, /5572279/);
+  assert.match(relaxed, /10569709/);
+  assert.match(relaxed, /Query 2: no passage has every term/);
+  // An absent term means the folder may lack the fact: no near misses for that query.
+  const absent = run(['Norway gdp 2024', 'Norway Sweden population zebrafish']);
+  assert.match(absent, /In no source as typed: zebrafish/);
+  assert.doesNotMatch(absent, /10569709/);
+  // Without a word found only in a name, an unmatched query is not relaxed either.
+  assert.doesNotMatch(run(['Norway gdp 2024', 'Norway Sweden value 2024']), /10569709/);
+});
+
 test('inline batches keep question-specific scopes and work without stdin', async t => {
   const { root } = await fixture(t);
   await fs.writeFile(path.join(root, 'a.md'), '# A\n\nALPHA matches the first question.');

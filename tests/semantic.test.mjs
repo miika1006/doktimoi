@@ -118,7 +118,8 @@ test('auto-mode meaning matches are labelled as possibly lacking the fact, besid
   assert.match(render(meaning.payload), /\[No passage has every term of a query; these match some terms or the meaning of the first query\. All results match only by meaning and may lack the fact\. In no source as typed: kitty\.\]$/);
   // purr is a keyword of cats.md; the other two passages come from meaning alone.
   const mixed = await project.search(['kitty purr'], { mode: 'auto', limit: 3, budget: 4000 });
-  assert.deepEqual(sources(mixed), ['cats.md', 'dogs.md', 'cars.md']);
+  // dogs.md and cars.md have the same stand-in vector, so their order is a tie.
+  assert.deepEqual([sources(mixed)[0], sources(mixed).slice(1).sort()], ['cats.md', ['cars.md', 'dogs.md']]);
   assert.match(render(mixed.payload), /Results 2, 3 match only by meaning and may lack the fact\. In no source as typed: kitty\. Rare: purr \(1 source\)\.\]$/);
   // With semantic search on, a lexical miss suggests auto, not hybrid.
   assert.equal(render((await project.search(['zebra'])).payload), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language, or --mode auto. In no source as typed: zebra.]");

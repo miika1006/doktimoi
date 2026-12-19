@@ -8,6 +8,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 Implemented on the development branch; not released until the paired agent runs in
 `docs/implementation-plan.md` pass.
 
+- File and folder names are search terms (W11): a name such as `population.csv` completes a
+  query the text cannot match alone, labelled as a partial match; a passage holding every term
+  in its text still ranks alone. Indexes rebuild (converter 39).
 - `doktimoi install` runs `npm ci` for the plugin copy in use. SheetJS ships in the plugin
   (`skills/doktimoi/vendor/`), so installing needs only the npm registry.
 - `status --usage [--days N]` summarizes a local call log without question text
