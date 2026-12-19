@@ -13,7 +13,8 @@
 Only the Linux Claude results describe the current retrieval (v1 default). Secondary,
 agent-free checks: `validate-retrieval.mjs` (20 expected passages), `offline-metric.mjs`
 (phrase coverage at the default budget) and `rank-metrics.mjs` (recall@k, MRR and the
-whole-file baseline); none replaces a paired agent run.
+whole-file baseline); none replaces a paired agent run. `--debrief` asks each plugin run, after
+it is measured, why it missed and what would have helped ([run guide](run-guide.md#debriefs-ask-the-agent-why-it-missed-plugin-arm-claude)).
 
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and

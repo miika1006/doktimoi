@@ -1,0 +1,25 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2:** I followed the session hook and SKILL.md and started with a plain prose batch. That doesn't work for CSV record questions; the `--ask` searches hit the output cap and brought back nearby rows instead of the 2024 rows I needed.
+   - **Call 3 (`files`):** SKILL.md says record questions should start with `files`. I ran it second, which cost a round.
+   - **Call 4:** I combined `lookup` and `compare` in one question, guessing the request shape from the template. The error message was clear.
+   - **Call 5:** `compare max Year` with `where Country Name` was the wrong tool. I wanted one row (Country, Year), but it returned the whole country series. For Denmark and the populations it hit the cap and pointed me to the block where each series starts.
+   - **Call 7:** I worked out row offsets from those starting rows and read them.
+   - **Calls 8 and 9:** These were the same problem again for the US population.
+   - **Call 10 (node):** I used it to check the division, which seemed reasonable.
+
+2. **What would have saved rounds:**
+   - A lookup that accepts several fields, e.g. `"lookup":{"in":{"paths":["world-bank/gdp.csv"]},"where":{"Country Name":"Sweden","Year":"2024"}}`, documented in the `files` template as "exact row: use lookup with where on every key field."
+   - A join of gdp.csv and population.csv on Country Code + Year, which would cover the per-capita questions.
+   - A shorter route for record questions in the session hook: "If `files` shows CSV/XLSX fields, run `files` first and use v1 requests, not `--ask`."
+   - When a compare hits the cap, it should return the rows that match the year mentioned in `ask` ("Norway GDP 2024") instead of the start of the series.
+   - Also: `"in":{"paths":["sp500/sector-counts.csv"]}` with no action should list the file. It's rejected now.
+   - With those, the job takes about 3 rounds: skill + `files`, one v1 batch, then answer.
+
+3. **Parts I didn't need:** the semantic, OCR and visual guidance; the `editions`, `charge` and `asOf` parts of the template; the long prose-batch advice in the hook; and the repeated column headers in every evidence block.
+
+4. **Checker verdicts:** I think the three misses are format mismatches, not wrong answers.
+   - **or-02:** I wrote "604,827,393,488.58" (dropping the final digit of .582) and "US$604.83 billion". Both match the key's value but not its exact digits.
+   - **or-03:** I wrote "About US$53,156". That is the key value, so the "US$" prefix or the comma probably broke the match.
+   - **or-05:** I wrote "Noin 68 044 USD". That matches the key's "68 044", so the spacing (a non-breaking or different space character) is a likely cause.
+
+   The or-13 key gives only Fidel Castro, but Jo Cox is also listed as a politician in the sheet. The question's "he" points to Castro, and I named both.

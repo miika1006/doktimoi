@@ -45,6 +45,27 @@ export function numbers(text) {
   return [...grouped.replace(/(\d),(\d)/g, '$1.$2').matchAll(/\d+(?:\.\d+)*/g)].map(match => match[0].replace(/^0+(?=\d)/, ''));
 }
 
+// "about 53,156" or "noin 68 044" in a reference names the derived result a person reports, which
+// counts like the first (input) number: per-capita keys start with the GDP they divide.
+const APPROXIMATE = /(?:about|approximately|around|roughly|noin|n\.|~)\s*([\d][\d,.\u00a0\u202f\u2009 ]*)/giu;
+
+/** The values that count as the key: the first reference number and any approximate result. */
+export function keyValues(answer, first) {
+  const approximate = [...answer.normalize('NFC').matchAll(APPROXIMATE)].flatMap(match => numbers(match[1]).slice(0, 1));
+  return [...new Set([first, ...approximate])];
+}
+
+/**
+ * A stated number matches a key when equal, or when rounding it to the key's decimals gives the
+ * key (604.83 for 604.8, 53156.4 for 53156): an answer may carry more precision than the reference.
+ */
+export function sameValue(stated, key) {
+  if (stated === key) return true;
+  const decimals = key.split('.')[1]?.length ?? 0;
+  if (!/^\d+(?:\.\d+)?$/.test(stated) || !/^\d+(?:\.\d+)?$/.test(key) || (stated.split('.')[1]?.length ?? 0) <= decimals) return false;
+  return Number(stated).toFixed(decimals) === key;
+}
+
 /**
  * Splits an answer into its question sections by the question ids (`## fl-01`, `**fl-01**`,
  * `fl-01:` at a line start). Text before the first id belongs to no question.
@@ -117,7 +138,7 @@ export function gradeAnswer(text, questionFile, sources, lines = () => undefined
     if (absent) return { ...result, status: 'false_absence' };
     if (!result.citedExpected.length) return { ...result, status: 'uncited' };
     if (keyValue === undefined) return { ...result, status: 'review' };
-    return { ...result, status: stated.has(keyValue) ? 'supported' : 'value_missing' };
+    return { ...result, status: keyValues(question.answer, keyValue).some(key => [...stated].some(value => sameValue(value, key))) ? 'supported' : 'value_missing' };
   });
   const count = status => graded.filter(q => q.status === status).length;
   return {

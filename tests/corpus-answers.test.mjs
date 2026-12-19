@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { gradeAnswer, numbers, sections, citations, claimsAbsence, loadCorpus } from '../benchmarks/corpora/check-answers.mjs';
+import { gradeAnswer, numbers, sections, citations, claimsAbsence, loadCorpus, keyValues, sameValue } from '../benchmarks/corpora/check-answers.mjs';
 import { taskText } from '../benchmarks/corpora/make-task.mjs';
 
 const corpora = fileURLToPath(new URL('../benchmarks/corpora/', import.meta.url));
@@ -105,4 +105,15 @@ test('the checker CLI grades run folders per arm', async t => {
   assert.equal(run.status, 0, run.stderr);
   const report = JSON.parse(run.stdout);
   assert.deepEqual([report.arms.doktimoi.supported, report.arms.baseline.supported, report.arms.baseline.valueMissing], [2, 1, 1]);
+});
+
+test('a derived result named with "about" or "noin" counts as the key, and extra precision rounds to it', () => {
+  assert.deepEqual(keyValues('298729432711.719 / 5619911, about 53,156 current US dollars', '298729432711.719'), ['298729432711.719', '53156']);
+  assert.deepEqual(keyValues('404651706117.557 / 5946952, noin 68 044 käypää dollaria', '404651706117.557'), ['404651706117.557', '68044']);
+  assert.deepEqual(keyValues('Exactly 42 records.', '42'), ['42']);
+  assert.equal(sameValue('604.83', '604.8'), true);
+  assert.equal(sameValue('604.9', '604.8'), false);
+  assert.equal(sameValue('60', '604.8'), false);
+  assert.equal(sameValue('53156.4', '53156'), true);
+  assert.equal(sameValue('53157', '53156'), false);
 });

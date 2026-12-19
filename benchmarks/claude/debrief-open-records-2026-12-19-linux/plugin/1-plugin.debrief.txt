@@ -1,0 +1,20 @@
+1. Extra calls and why I made them:
+   - **Call 2 (the broad batch):** I followed the SessionStart hook's advice to batch every topic. It worked for prose and spreadsheet lookups. For the CSV questions it mostly returned `output_cap` partials that showed the wrong years, or only column headers.
+   - **Call 3 (`files`):** SKILL.md says record questions should start with `files`. I ran it after the batch, which cost one round. Had I run it first, I could have built typed requests straight away.
+   - **Calls 5 and 6 (reads):** I worked out row offsets myself (Norway 1976 at row 11634, so 2024 at row 11682). That was guesswork based on the excerpts, not something the tool offered.
+   - **Call 7 (failed):** I put `lookup` and `compare` in one question. That was my own mistake. The error message was clear, and I fixed it straight away.
+   - **or-02 to or-05:** I think these are partly a format mismatch and partly my fault. For or-02 I wrote "604.83 billion (604,827,393,488.58)", which drops the last decimal and adds commas. For or-04 and or-05 I rounded my mental arithmetic carelessly: I wrote 89,890 where the key has 89,889, and 68 040 where it has 68 044. I should have quoted the raw values and computed the ratios exactly.
+
+2. What would have saved rounds:
+   - Let one question take a `where` with several values, for example `{"Country Name":["Norway","Sweden"],"Year":"2024"}`. Better still, add a `join` across gdp.csv and population.csv on Country Code + Year, with an optional `ratio` that outputs per-capita figures. That would have answered or-03, or-04 and or-05 in one request.
+   - Put the `files` field listing at the top of the plain batch output whenever a question hits CSVs. The model could then build typed requests in round 2 without a separate `files` call.
+   - When a plain `--ask` names a country and a year, rank or filter the matching CSV row first. "Finland population 2024" worked; "Sweden GDP current US dollars" returned Sweden's 1994 row.
+   - SKILL.md could say: "For tables, quote the Value exactly as written; for derived figures, give the full inputs and an unrounded result."
+
+3. Parts I didn't need: the semantic setup and reference-file pointers, the edition, charge and currency template in the `files` output, the `[Extraction: ...]` notes repeated on every xlsx excerpt, and the long lists of irrelevant rows (Eswatini, Fiji) in the range reads.
+
+4. On the verdicts:
+   - **or-03:** I think this one is wrong. I wrote "About US$53,156", which matches the key's "about 53,156". The checker may expect the raw inputs or a different format.
+   - **or-02:** The value is right, but I wrote it in a different form, so this is a format mismatch.
+   - **or-04 and or-05:** These verdicts are fair. My rounded figures were off by a few dollars.
+   - **or-13:** The key names only Fidel Castro, but Jo Cox is also listed as a politician. The key should accept both.

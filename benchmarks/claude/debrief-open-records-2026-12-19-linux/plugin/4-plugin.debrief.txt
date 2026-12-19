@@ -1,0 +1,22 @@
+1. **Extra and failed calls.**
+   - **Call 3 (`files`).** The first batch came back `partial output_cap`, and SKILL.md says record questions should start with `files`. I hadn't done that because I didn't recognise the corpus as records-only until I saw the excerpts. Starting with `files` would have saved a round.
+   - **Call 4 (failed).** I guessed that `where` belonged under `compare` and combined it with `lookup`. The error message explained the right shape, and the fix worked straight away.
+   - **Call 6.** I hadn't asked for the US 2025 population, the Finland 2030 check or the full politician list in call 5, because I only decided "largest economy is the US" after call 5's results. A join from top-economies to population would have needed a `join`, and I wasn't sure how to write one.
+   - **or-03 and or-05.** I had the values in the answer; see item 4.
+
+2. **What would have saved rounds.**
+   - **Make `files` the first step.** The SessionStart hook says to "load skill and run first search in the same turn". For a corpus that is entirely CSV/XLSX, that pushes you into prose `--ask`. Suggested hook wording: "If sources are tabular, run `files` together with the skill load."
+   - **Put a working lookup example in SKILL.md.** For example: `{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}}`. The template in the `files` output shows `compare` with `where` but no lookup example.
+   - **Show a join example.** Something like a max over top-economies joined to population on country name and year. That would have folded or-06 into one request. Better still, the tool could accept a plain `--ask "Sweden GDP 2024"` and route it to a lookup automatically when the fields match.
+   - **Point out per-capita joins.** When two files share Country Name and Year, the output could add a note such as "join gdp.csv and population.csv on Country Code+Year".
+
+3. **What I didn't need.**
+   - The charge, editions and currency parts of the template.
+   - The OCR and visual-inspection guidance.
+   - The semantic-setup notes.
+   - Most of the noisy first-batch excerpts, such as the Dollar General and Domino's rows returned for "inflation consumer prices", and the East Asia population row returned for "2030".
+
+4. **Verdicts I think are wrong.**
+   - **or-03:** I believe this is a format mismatch. I wrote "About US$53,156", which is the key value; the checker probably failed on "US$" sitting right against the number.
+   - **or-05:** I wrote "Noin 68 044 USD", which matches the key "68 044". The mismatch is probably the space used as a thousands separator, possibly a different space character. Both answers should count as found.
+   - **The other keys** look correct to me.

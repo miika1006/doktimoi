@@ -160,6 +160,52 @@ node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const ev=f
 
 The recorded 0.15.7 Doktimoi runs print `Read` (SKILL.md alone) for every text task.
 
+## Debriefs: ask the agent why it missed (plugin arm, Claude)
+
+Add `--debrief` to a plugin-arm run on a held-out corpus (`benchmarks/corpora/NAME`, which has a
+`questions.json`). After each run has finished and its tokens are logged, the runner resumes the
+same Claude session once and sends `benchmarks/debrief.mjs`'s prompt:
+
+- the answer key: each question with its reference answer, the evidence lines and the recorded
+  query phrasings that find them, and the checker's verdict for this run;
+- the run's own call log, with every failed call (the error text) and every repeated call marked;
+- four questions: why each extra or failed call was made, what in the skill, the hint text or the
+  CLI would have saved rounds, which parts of the loaded instructions went unused, and which
+  verdicts the agent thinks the checker got wrong.
+
+The reply is capped at 400 words and the agent is told to run no more commands. The debrief
+starts after the measured run, so it never changes the run's tokens, rounds or answer; its own
+cost is not counted in any result. Files per run: `N-plugin.debrief-prompt.txt` (what was sent),
+`N-plugin.debrief.jsonl` (raw events) and `N-plugin.debrief.txt` (the reply). Print all replies
+of a folder with `node benchmarks/debrief.mjs DIR`.
+
+```sh
+node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --effort medium --pairs 5 \
+  --corpus benchmarks/corpora/open-records --task benchmarks/corpora/open-records/task.md \
+  --arm plugin --debrief --output DIR
+```
+
+How to use the replies:
+
+- Look for points that several runs raise. One run's suggestion is an anecdote.
+- Treat a reply as a lead, not as evidence. Check every suggestion against the call log before
+  changing anything, then measure the change with paired runs as usual.
+- A claimed checker false negative is checked by hand against the answer; when it holds, fix the
+  checker for both arms and note it, never the recorded answer.
+- The agent sees the key only after answering, so a debriefed run stays a valid measurement.
+  A fresh run, not a debriefed session, measures the next change.
+
+The first use (open-records, four plugin runs) gave four leads:
+
+1. `lookup` with `where` was unknown to the agents, because the `files` template showed `where`
+   only under `compare`.
+2. Record folders should start with `files`.
+3. `output_cap` partials point to the start of a series, not the asked year.
+4. A per-capita reference starts with the GDP input, so the checker missed answers that gave
+   only the result.
+
+Leads 1 and 4 were fixed; 2 and 3 are open in `docs/implementation-plan.md`.
+
 ## R1. Plugin arm, before vs after the branch
 
 The plugin arm loads the checkout as a real plugin (hooks, Skill tool, `bin/` launcher), so it is

@@ -889,7 +889,21 @@ node benchmarks/debrief.mjs $O/plugin
 ```
 
 Pass: every pair saves tokens and supported answers are at least the files
-arm's (misses reviewed by hand). Then fold the debrief findings into the
+arm's (misses reviewed by hand).
+
+Status (partial run, see its README): two of four pairs lose (+14%, +37%); the sum
+saves 24%. Debrief leads, in the order to try:
+
+1. Fixed: the `files` record note now says one exact row is lookup plus `where`.
+2. Fixed: the checker accepts the derived result ("about 53,156") and extra precision.
+3. Open: on a folder whose sources are all tabular, the SessionStart and SKILL.md
+   path should start with `files`, not a prose batch (every run lost a round here).
+4. Open: an `output_cap` partial should point to the rows matching a year or name in
+   the ask, not to the start of the series (runs 1, 3 guessed offsets and read twice).
+5. Considered: a `ratio` across two record files on shared keys (per-capita questions
+   took a `node` call or mental arithmetic). Larger change; only after 3 and 4.
+
+Next: implement 3 and 4, then rerun both arms (5 pairs, plugin with `--debrief`). Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

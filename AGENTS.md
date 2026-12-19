@@ -106,5 +106,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - Results are separated by agent: `benchmarks/codex/` and `benchmarks/claude/`.
   `node benchmarks/agent-benchmark.mjs --agent codex|claude --output benchmarks/<agent>/<name> --pairs 3`.
   Report negative results as plainly as positive ones, and keep setup time separate.
+- `--debrief` (Claude, held-out corpora) resumes each plugin run after it is measured, reveals
+  the key and its failed calls, and stores the agent's account of what would have helped. Use the
+  replies as leads for changes, confirmed in the call log and by new paired runs, never as results.
 - Claude runs load only project settings (no user plugins or hooks) and allow-list tools.
   User-level CLAUDE.md and rules still load, equally in both arms.
