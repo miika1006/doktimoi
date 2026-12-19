@@ -1,0 +1,22 @@
+1. Failed, repeated and extra calls:
+   - **Call 3 (grep on retrieve.md):** I wanted the exact syntax for `lookup`/`where`. The `files` template only showed `compare`/`join`/`editions`, plus a prose hint that "lookup plus where" exists. That was my own habit of grepping; it was blocked, so I did a full Read (call 4). The read cost a whole round just to learn where `where` goes.
+   - **Call 5:** I sent the JSON across several lines and it hit "requires approval." I expected multi-line quoting to be fine. Nothing in the docs says the command must be on a single line for auto-approval.
+   - **Call 7, the second batch:** It was partly unavoidable, since the US population depends on Q9's answer. The rest of it was my own planning gaps:
+     - I put the Aruba GDP question as `compare min` on `Year`, and it came back `partial output_cap` with no answer.
+     - I re-checked the politician lookup because of "+6 other layouts," which looked like more sheets might be unsearched.
+     - I asked about Finland in 2030 to confirm there were no projections.
+
+2. What would have saved rounds:
+   - **Show `lookup` in the `files` template:** a concrete example like `{"ask":"...","lookup":{"in":{"paths":["x.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}}`. That alone would have saved calls 3–4.
+   - **Allow a `join` with a `where` on the target:** a request shape like `compare max top-economies year=2025 → join country=Country Name in population.csv where Year=2025`. That would have answered Q6 in one round. The current `join` requires matching field labels and has no per-target `where`.
+   - **Let `compare` on a numeric field like `Year` return a value:** `min` across one country's rows should return a `complete` answer instead of `output_cap`.
+   - **Explain "+N other layouts":** say whether those layouts were already searched (e.g. "searched all 7 sheets; 2 matches").
+   - **Add a SKILL.md line** saying JSON must be passed on a single line.
+
+3. What I didn't need:
+   - Most of retrieve.md: the planning, gap-analysis and feature-planning sections, plus the editions/charge/asOf material.
+   - The `editions`/`charge` placeholders in the `files` template, which don't apply to this corpus.
+   - In the output, the long Finland row dumps (E10–E13) from the max-Year compare.
+   - Repeated copies of the deaths sheet.
+
+4. The key and verdicts look right to me. One small point on or-13: the list also has Jo Cox as a politician. The key's "he" points to Fidel Castro, and my answer gave him and mentioned Jo Cox, so that's fine.

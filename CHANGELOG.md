@@ -29,6 +29,9 @@ Implemented on the development branch; not released until the paired agent runs 
   equal to one record's value (`Sweden GDP 2024` → `Year=2024`) returns that record and says
   so. A question-level `in: {paths}` is read as `paths`, and each rejected request names its fix
   and the valid keys.
+- A spreadsheet lookup prints the header row and the matched rows instead of each match's whole
+  passage, and unmatched-layout examples (free-text note rows) are cited only when nothing
+  matched; before, a two-row lookup could print no row at all.
 - A folder whose sources are mostly CSV, TSV or spreadsheets starts the session with `files`
   instead of a prose batch (`.doktimoi/records-v1`). Indexes rebuild (converter 40).
 - Benchmarks: `followups.mjs`, `rank-metrics.mjs` and `--debrief`, which asks each measured

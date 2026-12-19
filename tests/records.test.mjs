@@ -356,3 +356,22 @@ test('records from front matter, fenced or indented code and prose paragraphs ar
     ['if err,message, err', 'code'], ['Sinetti,Paketteja', ''], ['Profile,Description', 'table'],
   ]);
 });
+
+test('a spreadsheet lookup prints its header and matched rows, not whole passages or note rows', async t => {
+  // The open-records workbook: free-text notes above each sheet's table, two politicians on "other".
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-sheet-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.copyFile(new URL('../benchmarks/corpora/open-records/docs/people/deaths.xlsx', import.meta.url), path.join(root, 'deaths.xlsx'));
+  const project = await openProject(root);
+  t.after(() => project.close());
+  await project.sync();
+  const lookup = value => project.retrieve({ v: 1, questions: [{ ask: value, lookup: { in: { paths: ['deaths.xlsx'] }, field: 'Profession', value } }] });
+  const result = await lookup('politician');
+  const text = result.evidence.map(e => e.text).join('\n');
+  assert.equal(result.questions[0].evidence.length, 1, JSON.stringify(result.questions[0]));
+  assert.match(text, /Fidel Castro/);
+  assert.match(text, /Jo Cox/);
+  assert.match(text, /B5="Profession"/);
+  assert.doesNotMatch(text, /Antonin Scalia|For the sake/);
+  assert.match(result.questions[0].reason, /unknown_layout/);
+});

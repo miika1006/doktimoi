@@ -298,6 +298,15 @@ export async function retrieveQuestions(request, options, project) {
           const wanted = [lines[0], ...(record.row ? [lines.find(line => line.startsWith(`row ${record.row}:`))] : [])];
           if (wanted.every(Boolean)) return { ...item, text: [...new Set(wanted)].join('\n'), rows: true };
         }
+        if (record.sheet && record.row && /!rows:/.test(item.location)) {
+          // Like a CSV row: the sheet line, the header row and the matched row. The whole
+          // 14-row passage per match filled the output before a two-row lookup could print.
+          const lines = item.text.split('\n');
+          const rowOf = line => Number(line.match(/^[A-Z]+(\d+)=/)?.[1]);
+          const headerRow = Number(record.fields.find(f => f.header)?.header.match(/\d+$/)?.[0]);
+          const wanted = lines.filter((line, i) => i === 0 && !rowOf(line) || rowOf(line) === record.row || headerRow && rowOf(line) === headerRow);
+          if (wanted.some(line => rowOf(line) === record.row)) return { ...item, text: wanted.join('\n'), rows: true };
+        }
         if (record.line != null && /^lines:/.test(item.location)) {
           const first = Number(item.location.match(/^lines:(\d+)/)[1]);
           const line = item.text.split('\n')[record.line - first];

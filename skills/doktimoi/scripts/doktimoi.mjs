@@ -2388,6 +2388,8 @@ function recordTemplate(root) {
   return [
     'Record questions (largest, smallest or latest record, an identifier followed into another source, the rule or price in force on a date): send one v1 request built from the fields: labels above, unchanged and in the sources\' language, without reading sources first. Keep only the parts the question needs; lookup ("in", "field", "value") replaces compare for a known value, and one exact row is lookup plus "where" on its other keys ({"Year": "2024"}); compare takes the same "where" to keep one year or category. A charge needs unit, copied from the rate label (GBP / box -> box). The answer excerpts are the evidence: do not re-read those sources; open an image only when a line ends with inspect; a partial line ends with its next step, so take it (v1 section of references/retrieve.md for unclear lines).',
     `<doktimoi> batch "${root}" --requests '${request}'`,
+    // The debriefed runs read references/retrieve.md for this shape: the template had no lookup.
+    'One exact row (a lookup question): {"ask":"<question>","lookup":{"in":{"paths":["<records>"]},"field":"<key>","value":"<value>","where":{"<other key>":"<value>"}}}. Send the JSON on one line.',
   ].join('\n');
 }
 

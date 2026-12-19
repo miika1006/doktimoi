@@ -911,7 +911,12 @@ Rerun at 197b971, five pairs
 saved** (15–64%, sum 1,595,485 → 910,649, −42.9%); by hand 74/80 → 78/80, 20/20 absent in
 both. The release blocker is cleared for this task. The session started one folder above
 `docs/`, where the tabular hint was not yet given; the following commit adds it there, and a
-plugin-arm repeat against the same files arm measures it. Then fold the debrief findings into the
+plugin-arm repeat against the same files arm measures it.
+
+That repeat (`plugin-tabular-start`, cbae74c) was worse: mean 206,625 against 182,130, one pair
+lost. Its run 2 found a spreadsheet bug (a two-row lookup printed nothing: whole 14-row passages
+per match plus note-row layout examples in one all-or-nothing group) and the missing lookup
+example in the `files` template. Both are fixed in the next commit; a second repeat follows. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

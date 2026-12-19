@@ -87,10 +87,15 @@ export async function recordQuestion(q, ctx) {
     const shown = new Set(same.text.split('\n'));
     same.text += item.text.split('\n').filter(line => !shown.has(line)).map(line => '\n' + line).join('');
   };
+  const layoutExamples = [];
   const cite = async record => {
-    add(await ctx.recordEvidence(record));
+    const own = await ctx.recordEvidence(record);
+    add(own);
     for (const location of distinct(record.fields.flatMap(f => [f.headerLocation, f.groupHeaderLocation]).filter(Boolean))) {
-      add(await ctx.recordEvidence({ source: record.source, location, fields: [] }));
+      const header = await ctx.recordEvidence({ source: record.source, location, fields: [] });
+      // A trimmed sheet row already shows its header row when both are in one passage.
+      if (own.rows && header.ref === own.ref) continue;
+      add(header);
     }
   };
   const fail = (reason, ref, status = 'partial') => issue(answer, status, reason, ref ? 'read ' + ref : 'narrow the source selector');
@@ -216,7 +221,9 @@ export async function recordQuestion(q, ctx) {
     } else if (!comparison) {
       // Citing every unmatched layout of a large folder overflowed the output and hid this reason behind output_cap.
       const unbound = [...shapes].filter(([shape]) => !boundShapes.has(shape)).map(([, record]) => record);
-      for (const record of unbound.slice(0, LAYOUT_EXAMPLES)) await cite(record);
+      // Cited only without matches: a sheet's free-text note rows filled the output before two
+      // matching rows of a lookup (open-records debrief), which then showed no record at all.
+      layoutExamples.push(...unbound.slice(0, LAYOUT_EXAMPLES));
       if (unbound.length) fail('unknown_layout ' + unbound[0].source + (unbound.length > 1 ? ` (+${unbound.length - 1} other layouts)` : ''), at(unbound[0]));
     }
     if (!joinValue) {
@@ -366,6 +373,9 @@ export async function recordQuestion(q, ctx) {
   }
   if (!winners.length && answer.status === 'complete') answer.status = 'no_evidence';
   for (const winner of winners) await cite(winner);
+  // With matches, the unknown_layout reason and its read hint stay, but the examples do not:
+  // a record answer prints as one group, so the examples crowded out the matches themselves.
+  if (!winners.length) for (const record of layoutExamples) await cite(record);
   if (q.lookup && winners.length > 1) fail('multiple_records', at(winners[0]), 'ambiguous');
   if (answer.status === 'partial' || answer.status === 'ambiguous') return answer;
   if (winners.length) answer.intermediates = [{ value: answer.value, evidence: [...answer.evidence] }];
