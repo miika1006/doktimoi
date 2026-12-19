@@ -938,7 +938,16 @@ Doktimoi) and node-api at f537dad (−62.5%, supported 70 → 69, one real miss:
 `Buffer.poolSize` only as a link). Both single misses are an agent stopping at a passage that
 points elsewhere (a link, a sibling tutorial). Open lead, general and not tuned to either corpus:
 when a returned excerpt links to a section of an indexed file whose heading matches an ask term,
-name that section as the next read. Needs offline checks on all corpora and paired runs. Then fold the debrief findings into the
+name that section as the next read. Needs offline checks on all corpora and paired runs.
+
+Analysis of na-16: asked alone, "allocUnsafe poolSize pool" returns `buffer.md:867-897`, whose
+line 868 gives the 4 KiB half-pool default; in the 20-question batch the per-question share cut
+it, and the partial hint named `buffer.md:5459-5483`, a less relevant passage. The section
+defining the property (`### Class property: Buffer.poolSize`, line 1496) is not among the top
+candidates, because passages matching all three terms outrank it. Candidate change: for each rare
+ask term, keep the passage whose heading names it as a candidate and prefer it as the partial
+hint's read. It is a ranking change for every folder, so it waits for an offline comparison over
+all eight corpora and budgets before any agent run; not started. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release
