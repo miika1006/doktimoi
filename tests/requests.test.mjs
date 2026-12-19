@@ -67,6 +67,14 @@ test('compare.where is bounded, and an unknown key names its fix and the valid k
   assert.throws(() => validateV1(batch({ ask: 'Q', compare: { ...compare, filter: {} } })), /use "where".*compare keys are in, field, op, unit, where/);
 });
 
+test('join.where takes the same bounded filter', () => {
+  const base = { ask: 'x', lookup: { in: { paths: ['a.csv'] }, field: 'id', value: '1' } };
+  const join = { in: { paths: ['b.csv'] }, left: 'id', right: 'id' };
+  assert.doesNotThrow(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { Year: 2024 } } }] }));
+  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: [] } }] }), /join\.where must be an object/);
+  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { a: 1, b: 2, c: 3, d: 4, e: 5 } } }] }), /join\.where takes 1–4 fields/);
+});
+
 test('request-local token counts match whole o200k_base inputs at every proposed cut', () => {
   const count = createTokenCounter();
   const prefixes = ['', 'Q1 evidence E1', 'e\u0301', '東京', '👩‍💻', '50%', 'a/', '...\t ', '<|endoftext|>', '\r\n', '\n  '];

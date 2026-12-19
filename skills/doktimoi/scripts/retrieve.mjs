@@ -337,6 +337,18 @@ export async function retrieveQuestions(request, options, project) {
         if (!chunks.length || chunks.some(c => !allow(project.metadata.get(c.id).source)) ||
             (chunks.checkEnd && !await project.hasLine(project.metadata.get(chunks[0].id).source, chunks.checkEnd))) {
           answer.status = 'partial'; answer.reason = 'obsolete_ref ' + ref; answer.continuation = 'search the selected scope';
+          // A guessed sheet range: point to the passage holding its first row, or name the
+          // sheet's last row, instead of a bare obsolete_ref that sends the agent searching.
+          const sheet = ref.match(/^(.+)!rows:(\d+)-\d+$/);
+          const ranges = sheet ? (fileFor(file)?.chunks ?? []).map(c => (file + ':' + c.location).match(/^(.+)!rows:(\d+)-(\d+)$/))
+            .filter(found => found && found[1] === sheet[1]).map(found => [Number(found[2]), Number(found[3])]) : [];
+          if (ranges.length) {
+            const start = Number(sheet[2]);
+            const holding = ranges.find(([first, last]) => first <= start && start <= last);
+            const end = Math.max(...ranges.map(([, last]) => last));
+            if (holding) answer.continuation = `read ${sheet[1]}!rows:${holding[0]}-${holding[1]}`;
+            else if (start > end) { answer.reason = `obsolete_ref ${ref} (sheet ends at row ${end})`; answer.continuation = 'answer from the rows read'; }
+          }
           continue;
         }
         const range = /:(\d+)(?:-(\d+))?$/.exec(ref);

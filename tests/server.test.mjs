@@ -351,7 +351,7 @@ test('files lists indexed sources and folds large folders unless that folder is 
   const logs = run(['files', path.join(root, 'logs')]).stdout;
   assert.match(logs, /^21 sources in logs\nlogs\/10\.md\n/);
   // The record template is printed only under field labels, with this folder as its root.
-  assert.match(all.stdout, /\n\nRecord questions \(largest, smallest or latest record.*lookup \("in", "field", "value"\) replaces compare.*A charge needs unit.*\n<doktimoi> batch "[^"]+" --requests '\{"v":1,"questions":\[\{"ask":"<question>","compare".*"editions".*\}'\nOne exact row \(a lookup question\): \{"ask":"<question>","lookup":\{.*"where".*Send the JSON on one line\.\n?$/);
+  assert.match(all.stdout, /\n\nRecord questions \(largest, smallest or latest record.*lookup \("in", "field", "value"\) replaces compare.*A charge needs unit.*\n<doktimoi> batch "[^"]+" --requests '\{"v":1,"questions":\[\{"ask":"<question>","compare".*"editions".*\}'\nOne exact row \(a lookup question\): \{"ask":"<question>","lookup":\{.*"where".*"join":\{"left".*Send the JSON on one line\.\n?$/);
   const template = all.stdout.match(/^<doktimoi> batch "([^"]+)" --requests '(.+)'$/m);
   assert.equal(await fs.realpath(template[1]), await fs.realpath(root));
   assert.equal(JSON.parse(template[2]).v, 1);

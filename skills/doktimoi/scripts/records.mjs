@@ -141,6 +141,12 @@ export async function recordQuestion(q, ctx) {
     const needle = comparison ? null : (joinValue ?? operation.value).trim();
     const locations = comparison ? null : ctx.exactCandidates(needle, operation.in);
     const units = new Set();
+    // Exact first, since identifiers can differ only by case; otherwise a value equal but for
+    // case ("Politician" for "politician") is taken and the answer says so.
+    const caseless = [];
+    let caseNote;
+    // Layouts without the field whose records contain the value: only these can hide a match.
+    const holding = new Set();
     let filteredOut;
     const separators = new Map();
     for (const source of sources) {
@@ -161,6 +167,7 @@ export async function recordQuestion(q, ctx) {
         const shape = record.fields.filter(f => !aliases(label).includes(folded(f.label))).map(f => folded(f.label)).sort().join('|');
         const matches = fieldsFor(record, label);
         if (!matches.length) {
+          if (!comparison && record.fields.some(f => folded(String(f.value ?? '')).includes(folded(needle)))) holding.add(shape);
           // Optional keys in a parsed ledger can be absent on ordinary rows.
           if (comparison || !record.fields.length) {
             fail(record.ocr ? 'needs_visual ' + source : 'missing_field ' + [].concat(label).join('|'), at(record));
@@ -187,7 +194,7 @@ export async function recordQuestion(q, ctx) {
             if (record.line && !locations.has(at(record))) throw new Error('Record disagrees with indexed evidence: ' + at(record));
             winners.push(record);
             if (record.ocr || field.ocr) ocrOperand(answer, record, at(record));
-          }
+          } else if (folded(field.value) === folded(needle)) caseless.push(record);
           continue;
         }
         await cite(record);
@@ -220,7 +227,12 @@ export async function recordQuestion(q, ctx) {
         labels.length ? 'use a field from: ' + labels.slice(0, 12).join(', ') + (labels.length > 12 ? ', …' : '') : 'read ' + at(example));
     } else if (!comparison) {
       // Citing every unmatched layout of a large folder overflowed the output and hid this reason behind output_cap.
-      const unbound = [...shapes].filter(([shape]) => !boundShapes.has(shape)).map(([, record]) => record);
+      if (!winners.length && caseless.length) {
+        winners.push(...caseless);
+        caseNote = `matched ${String(fieldsFor(caseless[0], label)[0].value).trim()} ignoring case`;
+      }
+      // With a match, a layout whose records never contain the value cannot hold another one.
+      const unbound = [...shapes].filter(([shape]) => !boundShapes.has(shape) && (!winners.length || holding.has(shape))).map(([, record]) => record);
       // Cited only without matches: a sheet's free-text note rows filled the output before two
       // matching rows of a lookup (open-records debrief), which then showed no record at all.
       layoutExamples.push(...unbound.slice(0, LAYOUT_EXAMPLES));
@@ -231,7 +243,7 @@ export async function recordQuestion(q, ctx) {
       answer.metrics.matched = winners.length;
       answer.value = comparison
         ? (best ? (['partial','ambiguous'].includes(answer.status) ? 'observed ' : '') + operation.op + ' ' + display(best) + (operation.unit ? ' ' + operation.unit : '') + ' ' : '') + '(' + winners.length + '/' + seen + ')' + (winners.length ? ' ' + winners.map(at).join(', ') : '')
-        : winners.length + '/' + seen;
+        : winners.length + '/' + seen + (caseNote ? ` (${caseNote})` : '');
     }
     return winners;
   }
@@ -240,12 +252,13 @@ export async function recordQuestion(q, ctx) {
    * "Sweden GDP 2024" as lookup Country Name=Sweden matched 66 yearly rows, and the agent then
    * guessed read offsets (open-records debriefs). When exactly one word of the ask equals a field
    * value of exactly one matched record, that record is the one asked for; the answer says which
-   * field narrowed it. Any other split stays ambiguous.
+   * field narrowed it. Any other split stays ambiguous, and one-character words ("3 boxes")
+   * never narrow, since they match quantities by chance.
    */
   function narrowByAsk(records, lookup, ask) {
     const looked = folded(String(lookup.value ?? ''));
     const words = new Set([...String(ask ?? '').normalize('NFC').matchAll(/[\p{L}\p{N}][\p{L}\p{N}.\-]*/gu)]
-      .map(match => folded(match[0].replace(/[.\-]+$/, ''))).filter(word => word && word !== looked));
+      .map(match => folded(match[0].replace(/[.\-]+$/, ''))).filter(word => word.length > 1 && word !== looked));
     const hits = new Map();
     for (const record of records) {
       for (const field of record.fields ?? []) {

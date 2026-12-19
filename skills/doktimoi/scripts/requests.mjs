@@ -13,6 +13,18 @@ const KEY_HINTS = {
   compare: { filter: 'use "where": {"<field>": "<value>"}' },
 };
 
+/** Only records whose fields hold these whole values take part (one year, one country). */
+function recordFilter(where, key) {
+  requireValue(where && typeof where === 'object' && !Array.isArray(where), `${key}.where must be an object of field: value`);
+  const entries = Object.entries(where);
+  requireValue(entries.length >= 1 && entries.length <= 4, `${key}.where takes 1–4 fields`);
+  for (const [field, value] of entries) {
+    literal(field, `${key}.where field`);
+    requireValue(typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)), `${key}.where values are strings or numbers`);
+    literal(String(value), `${key}.where value`);
+  }
+}
+
 function object(value, keys, where) {
   requireValue(value && typeof value === 'object' && !Array.isArray(value), `Expected object at ${where}`);
   for (const key of Object.keys(value)) {
@@ -109,24 +121,16 @@ function validateQuestion(q) {
       requireValue(['min', 'max'].includes(op.op), 'compare.op must be min or max');
       if ('unit' in op) literal(op.unit, 'unit');
     } else literal(op.value, 'lookup.value');
-    if ('where' in op) {
-      // Only records whose fields hold these whole values take part (one year, one country).
-      requireValue(op.where && typeof op.where === 'object' && !Array.isArray(op.where), `${key}.where must be an object of field: value`);
-      const entries = Object.entries(op.where);
-      requireValue(entries.length >= 1 && entries.length <= 4, `${key}.where takes 1–4 fields`);
-      for (const [field, value] of entries) {
-        literal(field, `${key}.where field`);
-        requireValue(typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)), `${key}.where values are strings or numbers`);
-        literal(String(value), `${key}.where value`);
-      }
-    }
+    if ('where' in op) recordFilter(op.where, key);
   }
   if ('join' in q) {
     requireValue(q.compare || q.lookup, 'join requires a record action');
-    object(q.join, ['in', 'left', 'right'], 'join');
+    object(q.join, ['in', 'left', 'right', 'where'], 'join');
     selector(q.join.in);
     label(q.join.left, 'left');
     label(q.join.right, 'right');
+    // A target table with one row per year or category needs the same filter as the base action.
+    if ('where' in q.join) recordFilter(q.join.where, 'join');
   }
   requireValue(('asOf' in q) === ('editions' in q), 'Supply asOf and editions together');
   if ('asOf' in q) {

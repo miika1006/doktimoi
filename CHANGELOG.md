@@ -29,6 +29,10 @@ Implemented on the development branch; not released until the paired agent runs 
   equal to one record's value (`Sweden GDP 2024` → `Year=2024`) returns that record and says
   so. A question-level `in: {paths}` is read as `paths`, and each rejected request names its fix
   and the valid keys.
+- `join` takes `where` too, for a target table with a row per year or category. A lookup with no
+  exact match takes a value equal but for case and says so; a matched lookup stays complete when
+  unrecognized layouts never contain its value; a guessed sheet range points to the passage holding
+  its first row or names the sheet's last row.
 - A spreadsheet lookup prints the header row and the matched rows instead of each match's whole
   passage, and unmatched-layout examples (free-text note rows) are cited only when nothing
   matched; before, a two-row lookup could print no row at all.

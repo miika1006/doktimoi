@@ -65,7 +65,7 @@ cited evidence. Legacy JSON arrays retain their existing search semantics.
 | `queries`, `refs` | Use up to four phrasings for prose (default `ask`), and/or read 1–20 returned references in the same question. |
 | `lookup` | Select a complete literal `value` for `field` in selector `in`; `where` as for `compare`. Several matches with one ask word equal to one match's value (a year) select that match, marked `where <field>=<value> from the ask`. |
 | `compare` | Compute `op` (`min` or `max`) for numeric `field` across selector `in`, optionally with `unit`; `where` (`{"year": "2025"}`, 1–4 fields) keeps only records whose field holds that whole value. |
-| `join` | After lookup or comparison, match the selected record's `left` field to the whole `right` field in target selector `in`. Every target record should carry the `right` label (check `files`); keep `in` to those files. |
+| `join` | After lookup or comparison, match the selected record's `left` field to the whole `right` field in target selector `in`; `where` as for `compare` keeps one row of a target with a row per year or category. Every target record should carry the `right` label (check `files`); keep `in` to those files. |
 | `asOf`, `editions` | Supply both. A calendar date (YYYY-MM-DD) or record field selects 1–4 document families. One file is one edition with a single `start` date (one file per effective date). Each family uses `in`, effective `start`, optional inclusive `end`, optional observed `match`, and optional `charge`. |
 | `fingerprints`, `known` | Ask for fingerprints with `fingerprints:true`. Send up to 20 in envelope `known` only while their **full excerpts** are still in context. |
 

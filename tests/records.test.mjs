@@ -373,5 +373,67 @@ test('a spreadsheet lookup prints its header and matched rows, not whole passage
   assert.match(text, /Jo Cox/);
   assert.match(text, /B5="Profession"/);
   assert.doesNotMatch(text, /Antonin Scalia|For the sake/);
-  assert.match(result.questions[0].reason, /unknown_layout/);
+  // The note rows never mention the value, so only the two matches decide the status.
+  assert.match(result.questions[0].reason, /multiple_records/);
+});
+
+test('a lookup prefers an exact value, falls back to one equal but for case, and ignores layouts that cannot hold the value', async t => {
+  const { write, project } = await archive(t);
+  const ask = async (value, paths = ['staff']) => (await project.retrieve({ v: 1, questions: [{ ask: value, lookup: { in: { paths }, field: 'Code', value } }] })).questions[0];
+  await write('staff/codes.csv', 'Code,Owner\nAB-1,Ada\nab-1,Bea\nXY-9,Cy\n');
+  // Exact wins even though another value differs only by case.
+  const exact = await ask('AB-1');
+  assert.equal(exact.status, 'complete', JSON.stringify(exact));
+  assert.doesNotMatch(exact.value, /ignoring case/);
+  // No exact match: the caseless one is taken and named.
+  const caseless = await ask('xy-9');
+  assert.equal(caseless.status, 'complete', JSON.stringify(caseless));
+  assert.match(caseless.value, /matched XY-9 ignoring case/);
+  // A second layout without a Code field that never mentions the value does not make a match partial.
+  await write('staff/notes.txt', 'Room: 4\nFloor: 2');
+  assert.equal((await ask('XY-9')).status, 'complete');
+  // A layout without the field that does mention the value could hold another match.
+  await write('staff/more.txt', 'Label: XY-9\nOwner: Dee');
+  const doubt = await ask('XY-9');
+  assert.equal(doubt.status, 'partial', JSON.stringify(doubt));
+  assert.match(doubt.reason, /unknown_layout/);
+});
+
+test('a guessed sheet range points to the passage holding its first row or names the last row', async t => {
+  const { default: xlsx } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-range-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const workbook = xlsx.utils.book_new();
+  const rows = [['Item', 'Note'], ...Array.from({ length: 40 }, (_, i) => [`Item ${i + 1}`, 'x'.repeat(120)])];
+  xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet(rows), 'Stock');
+  await fs.writeFile(path.join(root, 'stock.xlsx'), xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
+  const project = await openProject(root);
+  t.after(() => project.close());
+  await project.sync();
+  const read = await project.read('stock.xlsx', 1, 9999, 400);
+  const ranges = [...new Set([...JSON.stringify(read).matchAll(/Stock!rows:\d+-\d+/g)].map(m => m[0]))];
+  assert.ok(ranges.length > 1, ranges.join(', '));
+  const [, first, last] = ranges[1].match(/rows:(\d+)-(\d+)/).map(Number);
+  const end = rows.length;
+  const ref = async r => (await project.retrieve({ v: 1, questions: [{ ask: 'items', refs: [r] }] })).questions[0];
+  const inside = await ref(`stock.xlsx:Stock!rows:${first + 1}-${last + 5}`);
+  assert.match(inside.reason, /^obsolete_ref/);
+  assert.equal(inside.continuation, `read stock.xlsx:Stock!rows:${first}-${last}`);
+  const past = await ref(`stock.xlsx:Stock!rows:${end + 5}-${end + 9}`);
+  assert.match(past.reason, new RegExp(`sheet ends at row ${end}\\)$`));
+});
+
+test('join.where picks one row of a target table that has a row per year', async t => {
+  const { write, project } = await archive(t);
+  await write('t/sales.csv', 'region,year,revenue\nNorth,2024,5\nSouth,2024,9\nSouth,2025,4\n');
+  await write('t/staff.csv', 'Region Name,Year,Headcount\nSouth,2023,11\nSouth,2024,12\nNorth,2024,7\n');
+  const base = { ask: 'staff of the top region', compare: { op: 'max', in: { paths: ['t/sales.csv'] }, field: 'revenue', where: { year: '2024' } } };
+  const join = { left: 'region', in: { paths: ['t/staff.csv'] }, right: 'Region Name' };
+  const without = (await project.retrieve({ v: 1, questions: [{ ...base, join }] })).questions[0];
+  assert.match(without.reason, /duplicate_join South/);
+  const result = await project.retrieve({ v: 1, questions: [{ ...base, join: { ...join, where: { Year: 2024 } } }] });
+  assert.equal(result.questions[0].status, 'complete', JSON.stringify(result.questions[0]));
+  const text = result.evidence.map(e => e.text).join('\n');
+  assert.match(text, /"South" \| 2="2024" \| 3="12"/);
+  assert.doesNotMatch(text, /"11"/);
 });
