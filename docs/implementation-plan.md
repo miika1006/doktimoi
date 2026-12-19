@@ -11,6 +11,50 @@ benchmark that decides whether it ships, and its expected benefit and possible
 regressions, as AGENTS.md requires. Accuracy comes first. An item that lowers a
 recorded accuracy result does not ship, even if it saves tokens.
 
+## Resuming work (handoff, 19 December 2026)
+
+State of branch `claude/nifty-knuth-l0fz2b` at the handoff (commit 96b5218 or later). Nothing is
+released and nothing is merged to main. Start a session on this branch and prompt:
+
+> Read "Resuming work" in docs/implementation-plan.md and continue from the first open item.
+> Work in English; give only the final summary in Finnish.
+
+**Done and recorded** (Claude Code, Linux, five pairs each, every Doktimoi run below its pair):
+fi-law −81.6%, mixed-notes −76.1%, Kubernetes −78.6%, node-api −67.8%, pdf-office −84.4%,
+go-docs −76.9%, open-records −52.3%. Accuracy equals file tools by hand everywhere except the
+two items below. Full tests: 494 pass, 0 fail. CI was green through 9d4b422; check it for 96b5218.
+
+**Open items, in order:**
+
+1. **CI for the latest commit.** `gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`.
+   On a failure read the failed job's log (`.../actions/jobs/<id>/logs`), fix, push.
+2. **go-18 release blocker (go-docs).** Doktimoi misses it in 6 of 20 runs of the day, file
+   tools 0 of 5. The agent asks without the tutorial's name ("getting started") and lands on
+   another tutorial's `example.com/hello`; file tools find `getting-started.html` by file name.
+   Needs a general fix (not Go-specific), or the owner's decision to accept it. Leads: when a
+   question names a document ("the getting started tutorial"), a file- or title-name match
+   should rank above body matches of another document; test it on new synthetic data, check
+   `node benchmarks/offline-metric.mjs` on all eight corpora, then five go-docs plugin pairs
+   (`--debrief`) and one corpus that did not suggest it.
+3. **mixed-notes mn-18** partial in 1 of 5 runs: review again if a later rerun repeats it.
+4. **Debrief leads not yet acted on** (general cases): partial read hints that point at
+   unrelated ranges; tables cut off after their heading; marking the version in force in
+   multi-version appendices; YAML `changes:` blocks dropped from excerpts; case-insensitive
+   join keys; a `ratio` of two lookups. Each needs offline checks first, then paired runs.
+5. **Pre-merge host gate** (below): Claude Code on Windows (`node benchmarks/plugin-smoke.mjs`),
+   Codex on Windows and on one other OS. Needs the owner's machines.
+6. **Release** only when the owner asks: version bump in both manifests and
+   `skills/doktimoi/package.json`, What's new, README review, `check-token-pairs.mjs` per task.
+
+**Run rules that bit before:**
+- Plugin runs load the plugin live from the repository: do not edit code while they run.
+- Create the output folder's parent first (`mkdir -p`); the runner refuses existing folders,
+  `--resume` continues an interrupted arm. Move a run cut off by the usage limit out of the
+  folder before `--resume`.
+- Keep only the latest run per benchmark; delete what it supersedes and update both READMEs
+  and the total line in the root README.
+- Never add corpus words, paths or fields to the skill, hints or code.
+
 ## 0. Baseline evidence from recorded runs
 
 Source: the Doktimoi arm event logs of the nine 17 December Linux Claude runs
