@@ -22,6 +22,8 @@ const excelFormats = new Set(['.xlsx', '.xlsm', '.xltx', '.xltm', '.xlsb', '.xls
 const powerPointFormats = new Set(['.pptx', '.pptm', '.potx', '.potm', '.ppsx', '.ppsm', '.ppt']);
 const MACROS = 'Macros are neither run nor indexed.';
 const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
+/** Formats read as records with field labels; a folder made mostly of these starts with `files`. */
+export const tabularFormats = new Set([...excelFormats, '.csv', '.tsv']);
 export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 

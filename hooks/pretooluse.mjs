@@ -26,6 +26,7 @@ export function decide(input, pluginRoot) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
     if (root && cwd === root && smallIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + smallInstruction(root, pluginRoot));
+    if (root && recordsIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi and its sources are mostly tables. ${recordsFirst(root, pluginRoot)}`);
     if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing.`);
     const children = cwd ? indexedChildren(cwd) : [];
     if (!children.length) return null;
@@ -187,6 +188,27 @@ function smallIndex(root) {
   return hint?.isFile() && hint.size === 0 && isFile(path.join(root, '.doktimoi', 'index.sqlite'));
 }
 
+/** Outside Claude Code (Codex): where Node is, and the PowerShell call form on Windows. */
+function runtimeNote() {
+  if (process.env.CLAUDECODE === '1') return '';
+  const runtime = `Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. `;
+  return runtime + (process.platform === 'win32' ? 'In PowerShell prefix a quoted executable path with &. Expect an approval prompt. ' : '');
+}
+
+/** Set by the indexer when most indexed sources are CSV, TSV or spreadsheets; only advice. */
+function recordsIndex(root) {
+  const hint = fs.lstatSync(path.join(root, '.doktimoi', 'records-v1'), { throwIfNoEntry: false });
+  return hint?.isFile() && hint.size === 0 && isFile(path.join(root, '.doktimoi', 'index.sqlite'));
+}
+
+/**
+ * For a mostly tabular folder: `files` with the skill load, then one v1 request. A prose batch
+ * first returned capped rows from the wrong years and cost every debriefed open-records run a round.
+ */
+function recordsFirst(root, pluginRoot) {
+  return `${runtimeNote()}For questions its documents may answer, load the doktimoi skill and in the same turn run ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)}, before Grep, Glob or file reads. Then send one v1 batch request with every question: record questions as lookup or compare built from the fields: labels (one exact row is lookup plus "where" on its other keys), prose questions with "ask" and "queries". Use only Doktimoi to search, list and verify; the answer excerpts are the evidence.`;
+}
+
 /** Allows a single complete read for a whole-folder question while preserving narrower scopes. */
 function smallInstruction(root, pluginRoot) {
   const load = shortCommand(pluginRoot) ? 'load the doktimoi skill and in the same round ' : '';
@@ -199,10 +221,8 @@ function smallInstruction(root, pluginRoot) {
  * is read. Record questions keep `files` first, since their v1 request is built from its labels.
  */
 function firstSearch(root, pluginRoot, above = false) {
-  const runtime = process.env.CLAUDECODE === '1' ? '' : `Hook runtime: "${process.execPath.split(path.sep).join('/')}". If the shell cannot find Node, check this path first. `;
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  const shell = runtime && process.platform === 'win32' ? 'In PowerShell prefix a quoted executable path with &. Expect an approval prompt. ' : '';
-  return `${runtime}${shell}${lead}. Use only Doktimoi to search, list and verify. For prose issue one batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic with 2-3 distinctive words the documents contain, in their language. Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue one batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic with 2-3 distinctive words the documents contain, in their language. Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
 }
 
 /**

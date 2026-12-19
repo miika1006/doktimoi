@@ -229,6 +229,33 @@ export async function recordQuestion(q, ctx) {
     return winners;
   }
 
+  /**
+   * "Sweden GDP 2024" as lookup Country Name=Sweden matched 66 yearly rows, and the agent then
+   * guessed read offsets (open-records debriefs). When exactly one word of the ask equals a field
+   * value of exactly one matched record, that record is the one asked for; the answer says which
+   * field narrowed it. Any other split stays ambiguous.
+   */
+  function narrowByAsk(records, lookup, ask) {
+    const looked = folded(String(lookup.value ?? ''));
+    const words = new Set([...String(ask ?? '').normalize('NFC').matchAll(/[\p{L}\p{N}][\p{L}\p{N}.\-]*/gu)]
+      .map(match => folded(match[0].replace(/[.\-]+$/, ''))).filter(word => word && word !== looked));
+    const hits = new Map();
+    for (const record of records) {
+      for (const field of record.fields ?? []) {
+        if (!field.label || folded(field.label) === folded(String(lookup.field))) continue;
+        const value = folded(String(field.value ?? '').trim());
+        if (!words.has(value)) continue;
+        const key = field.label + '\u0000' + value;
+        if (!hits.has(key)) hits.set(key, { label: field.label, value: String(field.value).trim(), records: new Set() });
+        hits.get(key).records.add(record);
+      }
+    }
+    const single = [...hits.values()].filter(hit => hit.records.size === 1);
+    const distinctRecords = new Set(single.map(hit => [...hit.records][0]));
+    if (distinctRecords.size !== 1 || single.length !== 1) return null;
+    return { record: [...distinctRecords][0], label: single[0].label, value: single[0].value };
+  }
+
   async function editions(records, date) {
     const selected = [];
     const clauses = [];
@@ -328,7 +355,15 @@ export async function recordQuestion(q, ctx) {
     answer.selected = await editions([], q.asOf);
     return answer;
   }
-  const winners = await scan(q.compare ?? q.lookup);
+  let winners = await scan(q.compare ?? q.lookup);
+  if (q.lookup && winners.length > 1 && answer.status === 'complete') {
+    const narrowed = narrowByAsk(winners, q.lookup, q.ask);
+    if (narrowed) {
+      winners = [narrowed.record];
+      answer.metrics.matched = 1;
+      answer.value = `1/${answer.metrics.examined} (where ${narrowed.label}=${narrowed.value} from the ask)`;
+    }
+  }
   if (!winners.length && answer.status === 'complete') answer.status = 'no_evidence';
   for (const winner of winners) await cite(winner);
   if (q.lookup && winners.length > 1) fail('multiple_records', at(winners[0]), 'ambiguous');

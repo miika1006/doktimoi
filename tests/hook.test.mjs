@@ -70,6 +70,31 @@ test('only an eligible root gets the one-call instruction and exact small batch 
   } finally { await project.close(); }
 });
 
+test('a mostly tabular folder starts the session with an approved files call, and the marker follows the sources', async t => {
+  const { indexed } = await folders(t);
+  const root = await fs.realpath(indexed);
+  const csv = 'Country Name,Year,Value\nNorway,2024,483\n'.repeat(400);
+  await fs.writeFile(path.join(root, 'gdp.csv'), csv);
+  await fs.writeFile(path.join(root, 'population.csv'), csv);
+  const marker = path.join(root, '.doktimoi', 'records-v1');
+  const start = () => decide({ cwd: indexed, hook_event_name: 'SessionStart' }, pluginRoot).hookSpecificOutput.additionalContext;
+  const project = await openProject(root);
+  try {
+    await project.sync();
+    assert.equal((await fs.stat(marker)).size, 0);
+    const text = start();
+    const files = `node "${script}" files "${root}"`;
+    assert.match(text, /sources are mostly tables/);
+    assert.ok(text.includes(files));
+    assert.match(text, /lookup plus "where"/);
+    assert.ok(allowed(decide(bash(files, indexed), pluginRoot)));
+    for (const name of ['b.md', 'c.md']) await fs.writeFile(path.join(root, name), '# Notes\n\nProse.');
+    await project.sync();
+    await assert.rejects(fs.stat(marker), { code: 'ENOENT' });
+    assert.doesNotMatch(start(), /mostly tables/);
+  } finally { await project.close(); }
+});
+
 test('Codex sessions and subagents receive the indexed-folder reminder', async t => {
   const { indexed, plain } = await folders(t);
   for (const hook_event_name of ['SessionStart', 'SubagentStart']) {

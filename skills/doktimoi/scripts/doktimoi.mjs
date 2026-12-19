@@ -479,10 +479,10 @@ function breadcrumb(item) {
  */
 export async function openProject(directory, { modelIdleMs, watch: watchSources = false, embedder } = {}) {
   checkRuntime();
-  const [{ default: lockfile }, { convert, documentError, inventory, safePath }] = await Promise.all([
+  const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 39, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 40, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -694,7 +694,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       }
       manifest = next;
       indexMetadata();
-      if (changed || removed || touched || !lastUpdate || explicit || unsupportedChanged) await updateSmallHint();
+      if (changed || removed || touched || !lastUpdate || explicit || unsupportedChanged) { await updateSmallHint(); await updateRecordsHint(); }
       lastUpdate = { files: listing.files.length, chunks: metadata.size, changed, removed, hashedBytes, ...indexMode, ...extraction.stats,
         unsupported: listing.unsupported, warnings: Object.entries(next.files).flatMap(([file, value]) => value.warnings.map(warning => ({ file, warning }))),
         ms: since(started) };
@@ -863,6 +863,21 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       }
       if (eligible && !present) await fs.writeFile(marker, '', { flag: 'wx' });
       if (!eligible && present) await fs.unlink(marker);
+    }
+
+    /**
+     * Marks a folder whose indexed sources are mostly tables, so the session hook can start with
+     * `files`: the v1 record request is built from its field labels, and a prose batch first
+     * costs a round (every open-records debrief named it). Only advice, never an approval.
+     */
+    async function updateRecordsHint() {
+      const marker = path.join(cache, 'records-v1');
+      const sources = Object.keys(manifest.files);
+      const tabular = sources.filter(source => tabularFormats.has(path.extname(source).toLowerCase())).length;
+      const eligible = sources.length > 0 && tabular * 2 > sources.length;
+      const present = await ifMissing(fs.lstat(marker));
+      if (eligible && !present) await fs.writeFile(marker, '', { flag: 'wx' });
+      if (!eligible && present?.isFile()) await fs.unlink(marker);
     }
 
     /** Rechecks the selected source list, file identities and index revision before claiming coverage. */

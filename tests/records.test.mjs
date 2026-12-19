@@ -113,6 +113,15 @@ test('compare.where compares only the records holding a value, and a column with
   assert.match(row.value, /^1\//);
   assert.match(row.text, /19\.498/);
   assert.doesNotMatch(row.text, /40\.1/);
+  // Without where, one ask word equal to one matched record's value picks that record and says so.
+  const asked = await run({ ask: 'China GDP 2026', lookup: { in: { paths: ['economies.csv'] }, field: 'country', value: 'China' } });
+  assert.equal(asked.status, 'complete', JSON.stringify(asked));
+  assert.match(asked.value, /\(where year=2026 from the ask\)/);
+  assert.match(asked.text, /40\.1/);
+  assert.doesNotMatch(asked.text, /19\.498/);
+  // No narrowing word, or a word that two records share, stays ambiguous.
+  assert.equal((await run({ ask: 'China GDP', lookup: { in: { paths: ['economies.csv'] }, field: 'country', value: 'China' } })).status, 'ambiguous');
+  assert.equal((await run({ ask: 'United States 2025 or 2024', lookup: { in: { paths: ['economies.csv'] }, field: 'country', value: 'United States' } })).status, 'ambiguous');
   // Without a decimal point elsewhere in the column, three digits after a dot stay ambiguous.
   await write('thousands.csv', 'item,count\nA,19.498\nB,7\n');
   assert.equal((await run({ ask: 'most', compare: { op: 'max', in: { paths: ['thousands.csv'] }, field: 'count' } })).status, 'partial');

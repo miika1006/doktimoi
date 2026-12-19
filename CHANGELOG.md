@@ -24,7 +24,16 @@ Implemented on the development branch; not released until the paired agent runs 
 - Tried and dropped after paired runs on four corpora: wider condition words (w2a), lending
   spare output to questions that would need a read (w2b) and one combined `Next: read` line
   (next-read). Each raised tokens on at least one corpus without improving accuracy.
-- Benchmarks: `followups.mjs` and `rank-metrics.mjs`.
+- Record requests: `lookup` and `compare` take `where: {"<field>": "<value>"}` (1–4 fields) to
+  keep one year or category; a lookup that matches several records and has exactly one ask word
+  equal to one record's value (`Sweden GDP 2024` → `Year=2024`) returns that record and says
+  so. A question-level `in: {paths}` is read as `paths`, and each rejected request names its fix
+  and the valid keys.
+- A folder whose sources are mostly CSV, TSV or spreadsheets starts the session with `files`
+  instead of a prose batch (`.doktimoi/records-v1`). Indexes rebuild (converter 40).
+- Benchmarks: `followups.mjs`, `rank-metrics.mjs` and `--debrief`, which asks each measured
+  plugin run why it missed and what would have helped. The corpus checker accepts a derived
+  result the reference names ("about 53,156") and extra precision.
 - Node 22.16+, 24+ or 26+ instead of 22.22.2+, 24.15+ or 26+, and npm 10.9.2+ instead of
   12.2.1+. The old minimums copied npm 12's own; the whole suite passes on Node 22.16.0 and
   24.0.0, while 22.13–22.15 lack SQLite's FTS5. CI tests both with their bundled npm.
