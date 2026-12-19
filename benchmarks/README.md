@@ -39,7 +39,7 @@ every pair.
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md) | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-17-linux/README.md), 0.20.3 | 3 | 1,556,750 | 251,650 | −83.8% | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
-| [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md), development branch | 5 | 319,097 | 182,130 | −42.9% | by hand 74/80 → 78/80, 20/20 absent; every pair saved |
+| [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md), development branch | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
 | [Go docs held-out](claude/go-docs-2026-12-17-linux/README.md), 0.20.3 | 3 | 715,767 | 272,379 | −61.9% | equal by hand, 15/15 absent |
 | [Node API held-out](claude/node-api-2026-12-17-linux/README.md), 0.20.3 | 3 | 304,903 | 154,914 | −49.2% | identical: 42 supported, 15/15 absent |
 | [Mixed notes held-out](claude/w11-mixed-notes-2026-12-19-linux/README.md), development branch | 5 | 774,224 | 155,413 | −79.9% | with hand review 90/100 → 91/100, absent 19/20 → 20/20 |

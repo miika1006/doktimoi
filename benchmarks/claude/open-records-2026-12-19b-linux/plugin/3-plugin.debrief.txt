@@ -1,20 +1,23 @@
-1. **Failed, repeated or extra calls:**
-   - **Call 3 (`files`):** SKILL.md says record questions should start with `files`. I skipped that in call 2 because the hook told me to run a prose batch alongside the skill load. Once the first batch returned CSV rows, I needed the field labels to write lookups. So the order the hook asked for was the wrong one for this record-heavy corpus.
-   - **Call 4 (failed):** I put `where` at question level. The template line in the `files` output says "one exact row is lookup plus "where" on its other keys", which I read as a sibling of lookup. The error message was clear, and I fixed it in one retry.
-   - **Call 6:** The US population lookup depended on the compare result in call 5, so that one was unavoidable unless the tool supports a join from compare to lookup. I could have put the politician lookup in call 5.
-   - **Call 7:** The sector-counts lookup returned only the Energy row, so I read the whole 12-row file. A `rank`/`all` mode, or returning small files in full, would have avoided this. I re-read the deaths sheet out of caution; call 6 had already returned it, so that read was redundant.
+1. **Extra calls and why I made them**
+   - **Call 4 (US population 2025):** I didn't know the largest economy until call 3 returned. The `files` template did show `join`, but I didn't trust it to join top-economies `country` to population `Country Name` with a `Year` filter, so I spent a second round on a plain lookup. My extra `compare max Year` question in that call was redundant. It also dumped all 66 US rows (about 5k characters) when I only needed one.
+   - **Calls 5 and 6 (politician):** My lookup for `Profession = "Politician"` came back `partial unknown_layout`, and its next step pointed to `arts!rows:1-14`, the wrong sheet. The politicians were on `other`. I suspect the capitalised "Politician" didn't match the stored "politician". The Vera Rubin answer (E29) had already shown me the `other!rows:1-14` reference. Out of habit I read the bare workbook first to list its sheets. That reprinted the `arts` sheet, and only its last line named `other`.
+   - Every question was answered correctly in the end.
 
-2. **What would have cut rounds:**
-   - If the session hook detects that the corpus is all CSV/XLSX, it should say "start with `files`" rather than "issue one batch".
-   - Even better, the first batch output could include the `files` field labels whenever the results are tabular.
-   - Put `where` inside lookup in the template itself: `"lookup":{"field":..,"value":..,"where":{"Year":"2024"}}`.
-   - Accept a question-level `where` with structured keys by moving it into lookup automatically, instead of failing.
-   - For files under about 50 rows, return all rows on any lookup hit.
-   - Allow chaining compare → lookup, e.g. `"then":{"lookup":{"value":"$country"}}`.
-   With those changes this could have been 3 rounds.
+2. **What would have saved rounds**
+   - Match lookup values case-insensitively, or report "matched 'politician' after ignoring case".
+   - When a match fails on one sheet, list every sheet ref in the hint, e.g. "read people/deaths.xlsx:arts!rows:1-14 | other!rows:1-14", not just the first.
+   - Put a filled-in join example in the `files` output, e.g. `{"compare":{"op":"max","in":{"paths":["world-bank/top-economies.csv"]},"field":"gdp_trillion","where":{"year":"2025"}},"join":{"left":"country","in":{"paths":["world-bank/population.csv"]},"right":"Country Name","where":{"Year":"2025"}}}`. That would have answered or-06 in the first batch.
+   - A lookup across two paths that finds one row in each should report `complete (1 row per path)`, not `ambiguous multiple_records`. The current label made me doubt answers that were right.
+   - `compare max` should print only the winning row and its neighbours, not the whole group.
+   - Add one SKILL.md line: "Lookups can't filter across sheets; for a categorical field, read every sheet ref listed by `files`."
 
-3. **Parts I didn't need:** The `editions`/`charge`/`asOf` parts of the long request template. The many row-1 header evidence blocks (E2, E4) that repeat the column names. Population rows for unrelated countries in the prose batch (Angola, Barbados and others). The `partial output_cap` hints on questions that were already answered.
+3. **What I didn't need**
+   - The `editions`, `asOf` and `charge` parts of the template.
+   - The repeated `[Extraction: ...]` warnings on every excerpt.
+   - The SKILL.md guidance on Markdown, semantic setup and editing.
+   - The long Aruba listing: one row was enough to answer or-16.
 
-4. **Verdicts:** All look right.
-   - or-02: the key says "current US dollars", but as far as I saw the CSV has no currency label, so the key relies on knowledge from outside the documents. My answer gave the value and noted the missing label, so the verdict stands.
-   - or-13: the key gives only Fidel Castro. I also listed Jo Cox, who is a politician in the same sheet. The documents don't say anyone's gender, so the question's "he" is the only thing that rules her out. Mentioning both is defensible.
+4. **Key and verdicts**
+   - or-02: The key says "current US dollars", but gdp.csv only labels the column "Value". The unit is assumed, not documented. My answer said so; the verdict is still fine.
+   - or-13: The list has two politicians, Fidel Castro and Jo Cox. The key's choice of Castro rests on the question's "he", which is reasonable.
+   - All other verdicts look correct.

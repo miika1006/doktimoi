@@ -1,15 +1,20 @@
-1. **Extra calls and the miss.**
-   - **Call 3 (`files`)** was extra. SKILL.md says record questions "start with `files`", but I ran a prose batch first. Then the `files` output told me to send a v1 request, which cost a whole round. The skill text calls for loading the skill and running the batch together, so `files` came after. If the first batch output had included the field list, I wouldn't have needed it.
-   - **Call 5** was extra. I didn't put the US 2025 population lookup into call 4 because I wanted to confirm the largest economy first. That was my own caution: the US was an obvious guess and could have gone in as a lookup right away. The politician lookup returned `partial output_cap`, and its next-step hint pointed only at the `arts` sheet.
-   - **Call 6** was needed because that hint listed only one sheet. I read both sheets so I wouldn't miss a politician, and in fact both politicians were on the `other` sheet.
-   - **or-05 miss:** this was my arithmetic, not retrieval. 404651706117.557 / 5946952 = 68,043.55, which I truncated instead of rounding to 68 044.
+1. Failed, repeated and extra calls:
+   - **Call 4 (`"read"` key):** I guessed the question keys from the CLI verb `read`, which SKILL.md lists under prose retrieval. The error listed the valid keys, so I fixed it with `refs`, but that cost a round.
+   - **Call 5 (US population):** this was needed. Q6 was a join (largest economy, then its population), and I didn't put it in the first batch as a `join` because I wasn't sure it would work across `country` and `Country Name`. I could have added a "United States population 2025" lookup up front. That wasn't a tool problem; I just didn't think of it.
+   - **Calls 6, 8, 9 (politicians):** the "politician" lookup came back partial/`unknown_layout` for the arts sheet. I then wanted to make sure the other sheet had no further politicians beyond row 14. Running `refs` directly needed approval. Running `refs` inside batch returned `obsolete_ref ... search the selected scope`, which I couldn't interpret; it never said whether rows 15+ exist. The compare in call 9 finally showed "(0/2)", so there were two matches, but it also reported `invalid_quantity` because dates aren't numbers.
+   - **Call 7 (node):** done by hand to get the per-capita figures. The tool can't do arithmetic across rows.
 
-2. **Fewer rounds:**
-   - Put the field labels from `files` into the header of the first prose batch whenever the folder contains CSV or XLSX files. Then I could have sent v1 lookups in round 2 with nothing in between.
-   - SKILL.md could say: "If questions name rows (country + year, company, person), send v1 lookups in the first call; you can mix plain `ask` and `lookup` entries in one request."
-   - For a `lookup` with several matches across sheets, return every matching row, or at least name all sheets in the `partial` hint, not just the first.
-   - Accept a `derive` shape, e.g. `{"divide":[lookupA, lookupB]}` for per-capita values, or have the output print the ratio already rounded. That would remove arithmetic mistakes like or-05.
+2. What would cut rounds:
+   - Let the lookup accept `"value":"politician"` on any field and return every matching row across all sheets, with a count like "2 rows match in 2 sheets; none elsewhere". That would have settled Q13 in call 3.
+   - When a ref is past the end of a sheet, say so plainly: "other sheet ends at row 14". The current `obsolete_ref` wording doesn't tell me that.
+   - Let compare take `op:"list"` or `op:"min"` on dates without an `invalid_quantity` error.
+   - Support a ratio or derived field for joins on shared keys (for example GDP ÷ population on Country Code + Year), or at least say in SKILL.md that arithmetic is left to the caller.
+   - Have the `files` template show a worked join example ("record in A, then attribute in B"), so multi-hop questions go in the first batch.
+   - Add a line to SKILL.md: "inside v1 JSON use `refs`, not `read`".
 
-3. **What I didn't need:** the `[Extraction: ...]` notes on every xlsx excerpt, which were repeated twice per read. The long runs of Aruba and US rows (E17/E18, E1–E5), when the min/max answer plus one row would have been enough. The template placeholders for `editions`, `charge` and `asOf` in the `files` output. The guidance on semantic setup and index rebuilding.
+3. Not needed:
+   - The `editions` and `charge`/`asOf` parts of the template, and the semantic-setup and OCR guidance. Nothing in this corpus is priced or versioned.
+   - The full Aruba and US year-by-year listings (E3–E6, E30–E31). They were mostly noise, though E30 did confirm 1986 for Q16.
+   - The prose `queries` question for unemployment and inflation. The "In no source as typed" line was useful, but it came back marked partial with an irrelevant read.
 
-4. **Key and verdicts:** they look correct. My or-05 figure was off by one from rounding, so the miss is fair. One point on or-13: the key names only Fidel Castro, but the list also has Jo Cox as a politician. The question says "he", so Castro is the intended answer, but the key could mention that there are two.
+4. Verdicts: I see nothing wrong. Q13's key takes "he" to mean Fidel Castro. Jo Cox is also listed as a politician, and I mentioned her in my answer. The key could note that she's in the list too, so answers naming both aren't penalised.

@@ -1,22 +1,22 @@
-1. **Extra and failed calls, and the miss:**
-   - **Call 3 (`files`):** SKILL.md says record questions should start with `files`. I skipped that and ran a prose batch first. The batch output was largely `partial output_cap` and pointed me to random CSV rows, so I fell back to `files`. That cost one round.
-   - **Call 4 (failed):** I put `where` at the question level because the `files` hint says "lookup plus 'where' on its other keys ({"Year": "2024"})". That reads as if `where` sits next to `lookup`. The error message was clear and I fixed it right away.
-   - **Call 6:** I left US population 2025 and the sector counts out of call 5. I couldn't name the largest economy before seeing the result, so a dependent lookup was unavoidable without a join. The sector counts were my own omission.
-   - **Call 7:** The Energy lookup returned only one row, but or-09 needed every sector. I should have read the small file in call 6.
-   - **Call 8:** I divided in Node because the tool can't calculate across files.
-   - **or-03:** The true value is 53,155.5. I wrote "about 53,155", which truncates instead of rounding. That was my error, not the tool's.
+1. **Extra calls and why they happened:**
+   - **Call 4, US population (or-06):** In the first batch I left out the second hop, from largest economy to its population. The files template shows a `join`, but the country field is named `country` in top-economies.csv and `Country Name` in population.csv. I wasn't sure a join would accept different names, so I waited for the max result first.
+   - **Call 4, politician:** My first lookup used `"value":"Politician"`. The sheet has lowercase `politician`, and I think the lookup failed because exact matching is case-sensitive. It came back `partial unknown_layout` and pointed at the *arts* sheet, which has no politician. I retried with plain `queries`.
+   - **Call 4, Finland's latest year:** I added this myself as a cheap check for or-18 (projections). It was marginal.
+   - **Call 5, read of the `other` sheet:** This was redundant. It ran alongside call 4, whose E7 already returned that whole sheet. I sent it out of habit instead of waiting.
+   - **Call 6, node arithmetic:** I used it to compute per-capita figures safely. The tool has no derived values.
 
-2. **What would have saved rounds:**
-   - Change the `files` hint to show the exact shape: `"lookup":{"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}`. The current wording caused call 4.
-   - Let `files` print small files (≤20 rows) in full. sector-counts.csv would have answered or-07, or-09 and or-14 with no extra calls.
-   - Add a SessionStart hint: "folder is all CSV/XLSX records: start with `files`, then one v1 batch". That would have replaced the useless prose batch.
-   - Accept a derived request for ratios across sources, such as `{"ratio":{"num":gdp lookup,"den":population lookup}}`. This would cover the per-capita questions.
-   - Accept a chained request, where the max of one file feeds a lookup in another (largest economy → its population).
-   - With these, the run would be: skill + `files`, then one v1 batch, then answer. That is 3 rounds instead of 7.
+2. **What would have cut rounds:**
+   - Make lookup value matching case-insensitive, or say "no exact match; closest: `politician` (other sheet)".
+   - Return every matching row across all sheets. Both Fidel Castro and Jo Cox should come back.
+   - When `unknown_layout` points at a sheet, name the sheet that actually contains the value, not the first sheet.
+   - In the `files` output, add one worked two-hop example where the key field names differ, such as `"join":{"left":"country","in":{"paths":["world-bank/population.csv"]},"right":"Country Name","where":{"Year":"2025"}}`. Then or-06 would have fit in the first batch.
+   - Accept a `"ratio"` request on two lookups that share keys (GDP ÷ population) and return the computed value with both rows cited. That would cover or-03, or-04 and or-05 and remove the node call.
+   - In SKILL.md, say: "Do not run `read` on a range a batch is already returning; wait for its excerpts."
 
-3. **What I didn't need:**
-   - The long `files` request template: the editions, charge, asOf and join fields.
-   - The OCR and visual guidance, the semantic-model notes and the editing rules in SKILL.md.
-   - In the first batch, the column-header-only E entries (e.g. E1, E3, E5) and the unrelated rows (Pacific island states, Barbados, Lao PDR). They cost many characters and added nothing.
+3. **Not needed:**
+   - The `editions`, `charge`, `asOf` and `cap` parts of the template.
+   - SKILL.md text on Markdown line reads, images and OCR, semantic setup, editing and Grep, and `--small`.
+   - The full Aruba series (E20–E21, about 40 rows). A min result plus the first row would have been enough.
+   - Finland's full 1960–2025 listing in call 4. Only the last row mattered.
 
-4. **Are the key or verdicts wrong?** No. The or-03 verdict is fair: 53,155 versus 53,156 comes from my rounding, not from the checker reading the format wrong. For or-02, my caveat that the file doesn't state "current US dollars" is accurate, but the key accepts the value either way. For or-13, I also listed Jo Cox, which is correct data. The question's "he" points to Castro, and I named him first.
+4. **Key and verdicts:** I don't see any errors. For or-13, the key names Fidel Castro, which matches "he". Jo Cox is also listed as a politician, and I mentioned her as well, so the verdict stands. For or-02, the World Bank values carry no unit in the CSV. "Current US dollars" comes from the question, which is acceptable.

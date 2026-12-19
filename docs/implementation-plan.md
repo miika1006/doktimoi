@@ -916,7 +916,13 @@ plugin-arm repeat against the same files arm measures it.
 That repeat (`plugin-tabular-start`, cbae74c) was worse: mean 206,625 against 182,130, one pair
 lost. Its run 2 found a spreadsheet bug (a two-row lookup printed nothing: whole 14-row passages
 per match plus note-row layout examples in one all-or-nothing group) and the missing lookup
-example in the `files` template. Both are fixed in the next commit; a second repeat follows. Then fold the debrief findings into the
+example in the `files` template. Both are fixed in the next commit; a second repeat follows.
+
+Second repeat at ddd7acc: mean 152,156 tokens, every pair saved (−52.3% summed), 80/80
+supported and 20/20 absent. It replaces both earlier plugin arms in the results folder.
+Next leads from its debriefs, in order: case-insensitive lookup values; report a clean
+single match as complete despite a sheet's note rows; a join example with differently named
+keys and `where`; a `ratio` of two lookups; "sheet ends at row N" instead of `obsolete_ref`. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release
