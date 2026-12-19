@@ -995,12 +995,12 @@ search server in Git repositories (0.20.2), found only on real hosts. CI runs th
 on Linux, Windows and macOS but no real Claude Code or Codex session. This branch changes
 host-facing parts: hook approvals (`status --usage`, `files --fields`, `--where`), the
 missing-packages message, `doktimoi install`, the launcher, the MCP server, the Node floor
-and an index rebuild (converter 39). Merge only when every row below passes.
+and an index rebuild (converter 40). Merge only when every row below passes.
 
 | Host | Check | State |
 | --- | --- | --- |
-| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on f0dae7a |
-| Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on f0dae7a (cloud session) |
+| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on 9d4b422 |
+| Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
 | Claude Code, Windows | the same, in Git Bash from the branch checkout | not run |
 | Codex, Windows | manual session below | not run |
 | Codex, macOS or Linux | manual session below | not run |
