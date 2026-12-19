@@ -14,6 +14,8 @@ import { checkRuntime, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { safePath } from '../skills/doktimoi/scripts/sources.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 import { decide } from '../hooks/pretooluse.mjs';
+import { debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
+import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
@@ -758,7 +760,7 @@ async function main() {
   checkRuntime();
   const { values } = parseArgs({ options: {
     output: { type: 'string' }, corpus: { type: 'string', default: defaultCorpus }, task: { type: 'string' }, pairs: { type: 'string', default: '3' },
-    agent: { type: 'string', default: 'codex' }, 'session-context': { type: 'boolean' },
+    agent: { type: 'string', default: 'codex' }, 'session-context': { type: 'boolean' }, debrief: { type: 'boolean' },
     model: { type: 'string' }, effort: { type: 'string', default: 'medium' },
     retrieval: { type: 'string', default: 'lexical' },
     prepared: { type: 'string' }, competitor: { type: 'string' },
@@ -773,6 +775,7 @@ async function main() {
     throw new Error('--session-context requires Codex lexical retrieval with --arm both or doktimoi');
   }
   if (!['codex', 'claude'].includes(values.agent)) throw new Error('--agent must be codex or claude');
+  if (values.debrief && (values.agent !== 'claude' || !existsSync(path.join(values.corpus, 'questions.json')))) throw new Error('--debrief needs --agent claude and a corpus with questions.json');
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
   if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin', 'subagent', 'batch-subagent'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin, batch-plugin, subagent or batch-subagent');
   if (values.arm.endsWith('plugin') && values.agent !== 'claude') throw new Error('--arm plugin and batch-plugin load the Claude Code plugin; use --agent claude');
@@ -1004,6 +1007,7 @@ async function main() {
           });
           await fs.writeFile(path.join(output, `${name}.excerpts.json`), JSON.stringify(excerpts, null, 2) + '\n');
         }
+        const claudeRaw = raw;
         if (values.agent === 'claude') {
           await fs.writeFile(path.join(output, `${name}.answer.md`), raw.trim().split('\n').map(line => JSON.parse(line)).findLast(e => e.type === 'result')?.result ?? '');
           claudeRounds = claudeModelRounds(raw);
@@ -1028,6 +1032,7 @@ async function main() {
         // Auto may legitimately stay lexical (every query matched), but a broken vector fallback is not auto.
         if (indexed && values.retrieval === 'auto' && audit.autoOutcomes.failed) throw new Error(`${name}: an auto search's semantic fallback failed (see the recorded outputs); auto retrieval was not measured`);
         console.log(`${name}: ${metrics.totalTokens} tokens, ${(elapsedMs / 1000).toFixed(1)} s; build ${(buildMs / 1000).toFixed(1)} s; embed ${(embedMs / 1000).toFixed(1)} s`);
+        if (values.debrief && mode !== 'baseline') await debrief({ values, args, workspace, output, name, env, raw: claudeRaw, rounds: metrics.modelRounds });
       } finally {
         if (['doktimoi', 'plugin', 'subagent'].includes(mode)) {
           const stop = [cli, 'stop', path.join(workspace, 'docs')];
@@ -1041,6 +1046,26 @@ async function main() {
       }
     }
   }
+}
+
+/**
+ * Resumes a finished Claude run once with the debrief (debrief.mjs). Its output goes to files no
+ * checker reads (.debrief.jsonl, .debrief.txt), so the measured run stays as it was.
+ */
+async function debrief({ values, args, workspace, output, name, env, raw, rounds }) {
+  const id = sessionId(raw);
+  const answer = await fs.readFile(path.join(output, `${name}.answer.md`), 'utf8');
+  const { questionFile, sources, lines } = await loadCorpus(values.corpus);
+  const prompt = debriefPrompt({ questionFile, grade: gradeAnswer(answer, questionFile, sources, lines), calls: transcriptCalls(raw), rounds });
+  await fs.writeFile(path.join(output, `${name}.debrief-prompt.txt`), prompt);
+  const events = path.join(output, `${name}.debrief.jsonl`);
+  const stdout = openSync(events, 'wx');
+  try {
+    const run = spawnSync('claude', [...args, '--resume', id], { cwd: workspace, env, input: prompt, stdio: ['pipe', stdout, 'ignore'], timeout: 600000 });
+    if (run.status !== 0) console.error(`${name} debrief failed (${run.status})`);
+  } finally { closeSync(stdout); }
+  const result = (await fs.readFile(events, 'utf8')).trim().split('\n').map(line => { try { return JSON.parse(line); } catch { return {}; } }).findLast(e => e.type === 'result');
+  await fs.writeFile(path.join(output, `${name}.debrief.txt`), (result?.result ?? '(no debrief answer)') + '\n');
 }
 
 /** Stages Node for sandboxed Codex commands because user-local version managers can be inaccessible. */
@@ -1110,7 +1135,8 @@ export function claudeArgs(values, mode, docs, { skill = path.join(repo, 'skills
   const corpus = readdirSync(docs).filter(entry => entry !== '.doktimoi').map(entry => `Read(${absolute}/${entry}${statSync(path.join(docs, entry)).isDirectory() ? '/**' : ''})`);
   const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
   return ['-p', '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
-    ...(plugin ? ['--plugin-dir', path.resolve(repo)] : []), '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence',
+    // --debrief resumes the session after the measured run, so it must be kept.
+    ...(plugin ? ['--plugin-dir', path.resolve(repo)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(values.debrief ? [] : ['--no-session-persistence']),
     // Permission rules apply to the sub-agent too, so it keeps the Doktimoi arm's allow-list and denies; the audit holds the main agent to delegation.
     ...(subagent ? ['--agents', JSON.stringify(subagentDefinition({ skill, docs, model: subagentModel, retrieval: values.retrieval }))] : []),
     '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), 'Edit', 'Write', 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];

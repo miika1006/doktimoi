@@ -511,6 +511,8 @@ test('both hosts accept bounded v1 actions only as one literal command in an ind
   for (const tool_name of ['Bash', 'PowerShell']) {
     for (const fields of [{ queries: ['one', 'two'] }, { refs: ['a.md:1'] },
       { lookup: { in: selector, field: 'ID', value: '001' } },
+      { compare: { in: selector, field: 'Units', op: 'min', where: { Year: '2025', 'Country Name': 'Smith & Sons' } } },
+      { lookup: { in: selector, field: 'ID', value: '001', where: { Year: 2023 } } }, { in: { paths: ['data/a.csv'] } },
       { compare: { in: selector, field: ['Units', 'Count'], op: 'max' }, join: { in: selector, left: 'ID', right: 'ID' },
         asOf: { field: '@date' }, editions: [{ in: selector, start: 'Start', charge }] }]) {
       const payload = { v: 1, fingerprints: true, known: [], questions: [{ ask: 'Which?', ...fields }] };

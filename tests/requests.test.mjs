@@ -47,6 +47,26 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
   await assert.rejects(execute({}, { command: 'batch', values: {}, input: '{"v":1,"questions":[{"ask":3}]}' }), /ask/);
 });
 
+test('compare.where is bounded, and an unknown key names its fix and the valid keys', () => {
+  for (const where of [{ year: '2025' }, { year: 2025 }, { Year: '2025', 'Country Name': 'Norway' }]) {
+    assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
+  }
+  for (const where of [{}, [], 'year=2025', { year: true }, { year: '' }, { a: '1', b: '2', c: '3', d: '4', e: '5' }, { year: 'x'.repeat(513) }]) {
+    assert.throws(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
+  }
+  assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', lookup: { ...lookup, where: { Year: '2023' } } })));
+  assert.throws(() => validateV1(batch({ ask: 'Q', lookup: { ...lookup, where: { Year: true } } })), /lookup\.where/);
+  assert.throws(() => validateV1(batch({ ask: 'Q', paths: ['a.csv'], where: { Year: '2023' } })), /inside lookup or compare/);
+  assert.throws(() => validateV1(batch({ ask: 'Q', lookup, compare })), /Select one base action: .*ask a second question/);
+  // Keys agents guessed in recorded open-records runs (in, scope) now say what to send instead.
+  // A question-level selector with paths only is read as paths; anything else names the fix.
+  assert.deepEqual(validateV1(batch({ ask: 'Q', in: { paths: ['a'] } })).questions[0], { ask: 'Q', paths: ['a'] });
+  assert.throws(() => validateV1(batch({ ask: 'Q', in: { formats: ['csv'] } })), /Unknown question key "in": scope a question with "paths".*question keys are ask, paths/);
+  assert.throws(() => validateV1(batch({ ask: 'Q', paths: ['b'], in: { paths: ['a'] } })), /Unknown question key "in"/);
+  assert.throws(() => validateV1(batch({ ask: 'Q', scope: { paths: ['a'] } })), /"paths"/);
+  assert.throws(() => validateV1(batch({ ask: 'Q', compare: { ...compare, filter: {} } })), /use "where".*compare keys are in, field, op, unit, where/);
+});
+
 test('request-local token counts match whole o200k_base inputs at every proposed cut', () => {
   const count = createTokenCounter();
   const prefixes = ['', 'Q1 evidence E1', 'e\u0301', '東京', '👩‍💻', '50%', 'a/', '...\t ', '<|endoftext|>', '\r\n', '\n  '];

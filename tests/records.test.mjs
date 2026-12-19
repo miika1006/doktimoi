@@ -85,6 +85,39 @@ test('extremum, exact join, dated editions and conditional charge round trip thr
   assert.equal((await run(comparison)).status, 'partial');
 });
 
+test('compare.where compares only the records holding a value, and a column with decimal points reads 19.498 as a decimal', async t => {
+  const { write, project } = await archive(t);
+  // The excerpt lists the cited rows only, so each of its lines, not the whole, is in the read.
+  const run = async q => {
+    const result = await project.retrieve({ v: 1, questions: [q] });
+    for (const item of result.evidence) {
+      const text = (await project.read(item.ref, 1, 9999, 6000)).text;
+      for (const line of item.text.split('\n')) assert.ok(text.includes(line), `${item.ref}: ${line}`);
+    }
+    return { ...result.questions[0], text: result.evidence.map(e => e.text).join('\n') };
+  };
+  await write('economies.csv', 'country,year,gdp_trillion\nUnited States,2024,29.1844\nUnited States,2025,30.7697\nChina,2025,19.498\nChina,2026,40.1\n');
+  const ask = 'largest economy in 2025';
+  const base = { op: 'max', in: { paths: ['economies.csv'] }, field: 'gdp_trillion' };
+  const year = await run({ ask, compare: { ...base, where: { year: '2025' } } });
+  assert.equal(year.status, 'complete', JSON.stringify(year));
+  assert.match(year.value, /max 30\.7697 \(1\/2\)/);
+  assert.match(year.text, /United States/);
+  assert.equal((await run({ ask, compare: { ...base, op: 'min', where: { year: 2025 } } })).value.match(/min 19\.498/)?.[0], 'min 19.498');
+  assert.match((await run({ ask, compare: base })).value, /max 40\.1 \(1\/4\)/);
+  const none = await run({ ask, compare: { ...base, where: { year: '2031' } } });
+  assert.equal(none.status, 'partial');
+  assert.match(none.reason, /no_record_matches where year=2031/);
+  // lookup takes where too: one country's row of one year.
+  const row = await run({ ask: 'China 2025', lookup: { in: { paths: ['economies.csv'] }, field: 'country', value: 'China', where: { year: '2025' } } });
+  assert.match(row.value, /^1\//);
+  assert.match(row.text, /19\.498/);
+  assert.doesNotMatch(row.text, /40\.1/);
+  // Without a decimal point elsewhere in the column, three digits after a dot stay ambiguous.
+  await write('thousands.csv', 'item,count\nA,19.498\nB,7\n');
+  assert.equal((await run({ ask: 'most', compare: { op: 'max', in: { paths: ['thousands.csv'] }, field: 'count' } })).status, 'partial');
+});
+
 test('folder paths may end in a slash, and a charge without a unit names the field to add', async t => {
   const { run, request } = await archive(t);
   const slashed = structuredClone(request);

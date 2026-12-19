@@ -47,9 +47,13 @@ function ocrOperand(answer, record, ref) {
   answer.continuation = lowest < LOW_OCR_CONFIDENCE ? 'inspect ' + answer.ocrRef : 'no image check needed';
 }
 
-function decimal(text) {
+/**
+ * Reads an unsigned decimal. Three digits after one separator (19.498) could be thousands, so it is
+ * refused unless `decimalSeparator` says the same column writes that separator as a decimal point.
+ */
+function decimal(text, decimalSeparator) {
   const match = /^(\d+)(?:([.,])(\d+))?$/.exec(String(text ?? '').trim());
-  if (!match || (match[3]?.length === 3 && match[1] !== '0' && match[1].length <= 3)) return;
+  if (!match || (match[3]?.length === 3 && match[1] !== '0' && match[1].length <= 3 && match[2] !== decimalSeparator)) return;
   const digits = match[3] ?? '';
   return { n: BigInt(match[1] + digits), scale: digits.length };
 }
@@ -106,6 +110,21 @@ export async function recordQuestion(q, ctx) {
     return found[0].field;
   };
 
+  /**
+   * The decimal separator a column proves: some value has it with other than three fraction digits
+   * (30.7697) and no value has the other separator. Undefined when the column does not settle it.
+   */
+  function columnSeparator(records, label) {
+    const used = new Set(), decimalPoint = new Set();
+    for (const record of records) for (const field of fieldsFor(record, label)) {
+      const match = /^\d+([.,])(\d+)$/.exec(String(field.numeric ?? field.value ?? '').trim());
+      if (!match) continue;
+      used.add(match[1]);
+      if (match[2].length !== 3) decimalPoint.add(match[1]);
+    }
+    return used.size === 1 && decimalPoint.size === 1 ? [...decimalPoint][0] : undefined;
+  }
+
   async function scan(operation, joinValue) {
     const winners = [];
     const shapes = new Map();
@@ -117,8 +136,15 @@ export async function recordQuestion(q, ctx) {
     const needle = comparison ? null : (joinValue ?? operation.value).trim();
     const locations = comparison ? null : ctx.exactCandidates(needle, operation.in);
     const units = new Set();
+    let filteredOut;
+    const separators = new Map();
     for (const source of sources) {
-      const records = (await ctx.records(source)).filter(r => r.kind !== 'header');
+      const all = (await ctx.records(source)).filter(r => r.kind !== 'header');
+      // where (compare and lookup) keeps the records whose fields hold these whole values.
+      const where = operation.where ? Object.entries(operation.where).map(([field, value]) => [field, String(value).trim()]) : [];
+      const records = where.length ? all.filter(r => where.every(([field, value]) => fieldsFor(r, field).some(f => String(f.value ?? '').trim() === value))) : all;
+      if (all.length && !records.length) { filteredOut ??= all[0]; continue; }
+      if (comparison) separators.set(source, columnSeparator(records, label));
       if (!records.length) {
         const visual = (await ctx.passages(source)).find(item => item.visual);
         if (visual) add(visual);
@@ -166,7 +192,7 @@ export async function recordQuestion(q, ctx) {
         if (units.size > 1 || unit && operation.unit && folded(unit) !== folded(operation.unit)) {
           fail('mixed_units ' + [...units].join('|'), at(record), 'ambiguous'); continue;
         }
-        const val = decimal(field.numeric ?? parts?.[1] ?? field.value);
+        const val = decimal(field.numeric ?? parts?.[1] ?? field.value, separators.get(source));
         if (!val) { fail(record.ocr ? 'needs_visual ' + source : 'invalid_quantity ' + field.value, at(record)); continue; }
         if (record.ocr || field.ocr) ocrOperand(answer, record, record.visual ?? at(record));
         const order = best ? compare(val, best) : 0;
@@ -175,6 +201,10 @@ export async function recordQuestion(q, ctx) {
         winners.push(record);
         best = val;
       }
+    }
+    if (!seen && filteredOut) {
+      await cite(filteredOut);
+      fail('no_record_matches where ' + Object.entries(operation.where).map(([field, value]) => `${field}=${value}`).join(', '), at(filteredOut));
     }
     if (!bound && seen && !comparison) {
       // Citing every record shape overflowed the output and hid this reason behind output_cap.

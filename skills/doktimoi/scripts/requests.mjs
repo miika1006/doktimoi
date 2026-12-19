@@ -6,9 +6,19 @@ function requireValue(valid, message) {
   if (!valid) throw new Error(message);
 }
 
+// Keys agents guessed in recorded runs, with the request shape they meant. An unknown key cost a
+// round each; naming the fix and the valid keys lets the next request succeed.
+const KEY_HINTS = {
+  question: { in: 'scope a question with "paths": [...] at the question level; "in" selectors go inside lookup, compare, join and editions', scope: 'scope a question with "paths": [...]', path: 'use "paths": [...]', files: 'use "paths": [...]' },
+  compare: { filter: 'use "where": {"<field>": "<value>"}' },
+};
+
 function object(value, keys, where) {
   requireValue(value && typeof value === 'object' && !Array.isArray(value), `Expected object at ${where}`);
-  for (const key of Object.keys(value)) requireValue(keys.includes(key), `Unknown ${where} key "${key}"`);
+  for (const key of Object.keys(value)) {
+    const hint = Object.hasOwn(KEY_HINTS[where] ?? {}, key) ? KEY_HINTS[where][key] + '. ' : '';
+    requireValue(keys.includes(key), `Unknown ${where} key "${key}": ${hint}${where} keys are ${keys.join(', ')}`);
+  }
 }
 
 function literal(value, name) {
@@ -63,13 +73,24 @@ function edition(value, question) {
 }
 
 function validateQuestion(q) {
+  // A question-level {"in": {"paths": [...]}} copies the selector of lookup and compare; agents
+  // sent it in a third of the recorded open-records runs and lost a round to the error.
+  if (q && typeof q === 'object' && !('paths' in q) && q.in && typeof q.in === 'object' && !Array.isArray(q.in)
+    && Object.keys(q.in).length === 1 && Array.isArray(q.in.paths)) {
+    q.paths = q.in.paths;
+    delete q.in;
+  }
   object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
   literal(q.ask, 'ask');
   for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
   // Front-matter filters as on the command line (front-matter.mjs WHERE); kept here so the hook,
   // which uses only Node built-ins, validates requests without loading the converters.
-  if ('where' in q) list(q.where, 'where', 8, (value, name) => requireValue(typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,64}=[^\u0000-\u001f]{1,128}$/u.test(value), `${name} must be key=value`));
-  requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action');
+  if ('where' in q) {
+    // Agents wrote a record filter here as an object; it belongs inside lookup or compare.
+    requireValue(Array.isArray(q.where), 'Question "where" filters Markdown front matter as ["key=value"]; to keep records with field values, put "where": {"<field>": "<value>"} inside lookup or compare');
+    list(q.where, 'where', 8, (value, name) => requireValue(typeof value === 'string' && /^[\p{L}\p{N}_.-]{1,64}=[^\u0000-\u001f]{1,128}$/u.test(value), `${name} must be key=value`));
+  }
+  requireValue(['refs', 'lookup', 'compare'].filter(key => key in q).length <= 1, 'Select one base action: refs, lookup or compare. lookup and compare both take "where": {"<field>": "<value>"} to keep matching records; ask a second question for a second action');
   if ('queries' in q) {
     // refs read given ranges and queries search alongside them; record actions compute instead.
     requireValue(!('lookup' in q || 'compare' in q), 'queries cannot combine with lookup or compare');
@@ -81,13 +102,24 @@ function validateQuestion(q) {
   }
   for (const key of ['compare', 'lookup']) if (key in q) {
     const op = q[key];
-    object(op, key === 'compare' ? ['in', 'field', 'op', 'unit'] : ['in', 'field', 'value'], key);
+    object(op, key === 'compare' ? ['in', 'field', 'op', 'unit', 'where'] : ['in', 'field', 'value', 'where'], key);
     selector(op.in);
     label(op.field, 'field');
     if (key === 'compare') {
       requireValue(['min', 'max'].includes(op.op), 'compare.op must be min or max');
       if ('unit' in op) literal(op.unit, 'unit');
     } else literal(op.value, 'lookup.value');
+    if ('where' in op) {
+      // Only records whose fields hold these whole values take part (one year, one country).
+      requireValue(op.where && typeof op.where === 'object' && !Array.isArray(op.where), `${key}.where must be an object of field: value`);
+      const entries = Object.entries(op.where);
+      requireValue(entries.length >= 1 && entries.length <= 4, `${key}.where takes 1–4 fields`);
+      for (const [field, value] of entries) {
+        literal(field, `${key}.where field`);
+        requireValue(typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)), `${key}.where values are strings or numbers`);
+        literal(String(value), `${key}.where value`);
+      }
+    }
   }
   if ('join' in q) {
     requireValue(q.compare || q.lookup, 'join requires a record action');
