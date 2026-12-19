@@ -147,6 +147,8 @@ test('absence claims are found in every output form and judged against the quest
   assert.deepEqual(parseAbsenceClaims('a.md\n  3: alpha\n[No line contains "beta gamma". OCR or partial text in 1 source: c.docx.]'), [{ kind: 'exact', terms: ['beta gamma'] }]);
   assert.deepEqual(parseWeakSignals('[No passage has every term of a query; these match some terms. Rare: abc (1 source), xyz (2 sources). First result lacks: vero, summa.]'),
     { partial: true, lacks: ['vero', 'summa'], rare: ['abc', 'xyz'] });
+  assert.deepEqual(parseWeakSignals('[No passage has every term of a query; these match some terms. Rare: 3.10.2017 (1 source). First result lacks: 3.10.2017 (only in notes/2017-10-03.md), summa.]').lacks,
+    ['3.10.2017', 'summa']);
   assert.ok(signalTokens('x\n[No passage has every term. In no source as typed: zebracorn.]') > 0);
   assert.equal(signalTokens('x\n[No passage has every term of a query.]'), 0);
   const termNegative = { kind: 'negative', absence: 'terms', absentTerms: ['ruby on rails'] };

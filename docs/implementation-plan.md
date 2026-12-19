@@ -715,9 +715,9 @@ visible lines); the corpus-mixed-notes pairs trade one range each way.
 and ten with W11 gave the same supported answers (135 → 136), fewer false absences (5 → 2)
 and 4–8% more tokens (median 182,068 → 190,253, mean 197,767 → 214,145), within run-to-run
 variation. One run of each version used more tokens than its file-tools pair. The owner kept W11 on 19 December. Then mixed-notes, five pairs
-([results](../benchmarks/claude/w11-mixed-notes-2026-12-19-linux/README.md)): every pair saved
+(`w11-mixed-notes-2026-12-19-linux`, now in git history): every pair saved
 (−79.9%), accuracy with hand review 90 → 91 of 100 against file tools; and the Kubernetes
-control, five plugin runs ([results](../benchmarks/claude/w11-kube-2026-12-19-linux/README.md)):
+control, five plugin runs (`w11-kube-2026-12-19-linux`, now in git history):
 tokens, qualifiers and phrases within the recorded range. Release check still open: one
 open-records pair used more tokens than its file-tools pair.
 
@@ -953,7 +953,28 @@ candidates, once after the full matches and once in second place. The offline me
 new question or phrase on any of the eight corpora, its outputs grew 1-3% (Kubernetes +2.6%),
 and the replay of recorded first rounds lost cited ranges (Kubernetes 28 → 26, Node 27 → 26
 of 115). The heading passage often holds only the term's definition, while the batch's share
-was already spent on the passages that hold every term, so it became a second partial read. Then fold the debrief findings into the
+was already spent on the passages that hold every term, so it became a second partial read.
+
+Reruns with the current code (4bc95d1), five pairs each, both arms at the same time: fi-law
+−79.3% (accuracy equal, 70 supported), mixed-notes −76.1% (by hand 90 → 89 of 100: one mn-18
+partial in plugin run 2, found in all ten W11 answers, so a single miss) and Kubernetes −78.6%
+(qualifiers 23/30 → 25/30, the StatefulSet gate 2/5 → 5/5). Every pair saved. They replace
+`fi-law-2026-12-18-linux` as the main fi-law result (kept as the W2 default arm),
+`kube-2026-12-17-linux`, `w11-kube-2026-12-19-linux` and `w11-mixed-notes-2026-12-19-linux`.
+Debrief leads from fi-law and mixed-notes, both general:
+
+- With more than 20 questions, 6 of 10 runs sent one batch of 20 and held the rest for the next
+  round, though the session hint said "in the same turn". Reworded after the runs: "send every
+  batch now as parallel calls, not after the first results". Needs a paired run to confirm.
+- A term the first result lacks and only one source holds: the signal now names the source,
+  `First result lacks: 3.10.2017 (only in _posts/...)`. Offline: no phrase or replay change,
+  +0.03-0.1% tokens on two corpora.
+- Rejected after an offline check: ordering partial-term (OR) matches by the idf-weighted
+  number of distinct query terms before BM25, for a table row losing to a code sample that
+  repeats one term. The replay of recorded first rounds lost cited ranges on Kubernetes
+  (64 → 61, 41 → 37), fi-law (65 → 60) and the held-out set (105 → 99).
+- Open: `partial output_cap` read hints that point at an unrelated range (4 of 10 runs name
+  one) and tables cut off after their heading (3 of 10). Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

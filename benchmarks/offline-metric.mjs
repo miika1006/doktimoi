@@ -179,7 +179,7 @@ const quotedPhrases = list => [...list.matchAll(/"(.*?)"(?= or "|$)/g)].map(matc
 export function parseWeakSignals(output) {
   return {
     partial: /No passage has every term of a query|: no passage has every term\./.test(output),
-    lacks: [...output.matchAll(/First result lacks: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)].flatMap(([, list]) => list.split(', ')),
+    lacks: [...output.matchAll(/First result lacks: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)].flatMap(([, list]) => list.split(', ').map(term => term.replace(/ \(only in [^)]*\)$/, ''))),
     rare: [...output.matchAll(/Rare: ((?:[^.\]\n]|\.(?=[^\s\]]))+)\./g)].flatMap(([, list]) => list.split(', ').map(item => item.replace(/ \(\d+ sources?\)$/, ''))),
   };
 }

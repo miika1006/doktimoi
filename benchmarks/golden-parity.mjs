@@ -293,7 +293,7 @@ const SIGNAL_SENTENCES = [
   / ?In no source(?: in scope)? as typed: [^.\]\n]*\./g,
   / ?Only inside longer words: [^.\]\n]*\./g,
   / ?Rare: [^.\]\n]*\./g,
-  / ?First result lacks: [^.\]\n]*\./g,
+  / ?First result lacks: (?:[^.\]\n]|\.(?=[^\s\]]))+\./g,
   / ?OCR or partial text in \d+ sources?: [^\]\n]*?\.(?=\]|$| [A-Z])/gm,
   / ?No line(?: in scope)? contains [^\]\n]*?\.(?=\]|$| [A-Z])/gm,
   / ?(?:All results match|Results? [\d, ]+ match(?:es)?) only by meaning and may lack the fact\./g,

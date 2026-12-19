@@ -862,7 +862,7 @@ test('weak and empty lexical searches name absent, compound-only and rare terms 
   assert.equal(await note(['common words', 'zebra words']), '[Query 2: no passage has every term. In no source as typed: zebra.]');
   assert.equal(await note(['zebra'], { paths: ['b.md'] }), "[No query term is in any passage: try other word forms, synonyms or the documents' language. In no source in scope as typed: zebra.]");
   // A term in three of four sources is neither rare nor absent, so it is not named.
-  assert.equal(await note(['common again more']), '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. Rare: again (1 source), more (1 source). First result lacks: more.]');
+  assert.equal(await note(['common again more']), '[No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing. Rare: again (1 source), more (1 source). First result lacks: more (only in d.md).]');
 });
 
 test('exact mode states absence as a literal scan of every indexed line, notes phrases across line breaks and partial extraction', async t => {

@@ -1456,7 +1456,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const source = metadata.get(id)?.source;
           if (source && (!wanted || wanted(source))) sources.add(source);
         }
-        return { term, sources: sources.size, inside: false };
+        return { term, sources: sources.size, only: sources.size === 1 ? [...sources][0] : undefined, inside: false };
       });
       const zero = stats.filter(stat => !stat.sources);
       if (zero.length) {
@@ -1474,6 +1474,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         for (const stat of zero) {
           const hit = hits.get(stat.term);
           stat.sources = hit.sources.size;
+          stat.only = hit.sources.size === 1 ? [...hit.sources][0] : undefined;
           stat.inside = stat.sources > 0 && !hit.wordStart;
         }
       }
@@ -1491,7 +1492,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         // A merged result spans several chunks: a term lacks only when none of them holds it.
         const texts = ids.map(id => index.body(id)).filter(Boolean).map(literalText);
         const lacks = texts.length ? stats.filter(stat => stat.sources > 0
-          && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term))).map(stat => stat.term) : [];
+          && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term)))
+          // A lacking term held by one source: name it, so the agent can scope or read it directly.
+          .map(stat => stat.only && !stat.inside ? `${stat.term} (only in ${stat.only})` : stat.term) : [];
         return [...parts, lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
       };
     }
