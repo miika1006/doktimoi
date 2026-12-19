@@ -365,10 +365,9 @@ test('records from front matter, fenced or indented code and prose paragraphs ar
 test('a spreadsheet lookup prints its header and matched rows, not whole passages or note rows', async t => {
   // The open-records workbook: free-text notes above each sheet's table, two politicians on "other".
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-sheet-'));
-  t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.copyFile(new URL('../benchmarks/corpora/open-records/docs/people/deaths.xlsx', import.meta.url), path.join(root, 'deaths.xlsx'));
   const project = await openProject(root);
-  t.after(() => project.close());
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
   await project.sync();
   const lookup = value => project.retrieve({ v: 1, questions: [{ ask: value, lookup: { in: { paths: ['deaths.xlsx'] }, field: 'Profession', value } }] });
   const result = await lookup('politician');
@@ -407,13 +406,12 @@ test('a lookup prefers an exact value, falls back to one equal but for case, and
 test('a guessed sheet range points to the passage holding its first row or names the last row', async t => {
   const { default: xlsx } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-range-'));
-  t.after(() => fs.rm(root, { recursive: true, force: true }));
   const workbook = xlsx.utils.book_new();
   const rows = [['Item', 'Note'], ...Array.from({ length: 40 }, (_, i) => [`Item ${i + 1}`, 'x'.repeat(120)])];
   xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet(rows), 'Stock');
   await fs.writeFile(path.join(root, 'stock.xlsx'), xlsx.write(workbook, { type: 'buffer', bookType: 'xlsx' }));
   const project = await openProject(root);
-  t.after(() => project.close());
+  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
   await project.sync();
   const read = await project.read('stock.xlsx', 1, 9999, 400);
   const ranges = [...new Set([...JSON.stringify(read).matchAll(/Stock!rows:\d+-\d+/g)].map(m => m[0]))];
