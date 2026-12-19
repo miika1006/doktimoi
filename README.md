@@ -38,9 +38,9 @@ as usual.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
 
-For Markdown-only collections, a Markdown search tool such as
-[QMD](https://github.com/tobi/qmd) with its own skill may be enough; see
-[when not to use it](#when-not-to-use-it).
+Markdown-only collections are covered too. On 358 Markdown notes the QMD arm used 1.9 times
+Doktimoi's tokens and supported one answer fewer (one run per arm, Doktimoi 0.17.1; see
+[comparisons](benchmarks/README.md#other-tasks)).
 
 ## What affects token use
 
@@ -123,8 +123,8 @@ citation. Items left for review were not graded and are not counted.
   tools' short reads. Reading a few small files directly is cheaper.
 - **Questions about code.** Doktimoi indexes documents, not program structure; a code search
   tool or the agent's own Grep fits source code better. None of the benchmarks is a code task.
-- **Markdown only, and semantic ranking wanted.** A Markdown search tool such as QMD may
-  be enough. Doktimoi's semantic search made no answer more accurate in its benchmarks.
+- **Semantic ranking as the reason to install.** Doktimoi's optional semantic search made no
+  answer more accurate in its benchmarks; its keyword search is what saves the tokens.
 
 **Not yet measured on 0.20.x:** Codex on the larger tasks, Claude on Windows and
 macOS, and semantic search. Their results from 0.14–0.19 remain in the
@@ -383,7 +383,7 @@ documentation.
 | Tool | Fits | Formats | Measured here |
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
-| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | single runs on older versions, [stopped early](benchmarks/README.md#other-tasks); no claim |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | single runs on older versions, [stopped early](benchmarks/README.md#other-tasks): QMD used 1.4–5.7 times Doktimoi's tokens on three tasks, with answers within one item of it; no general claim |
 | GNO | local document search over mixed formats | includes PDF and Office | no |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
