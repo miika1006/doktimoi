@@ -929,7 +929,16 @@ Generalization check on pdf-office (suggested none of these changes), five pairs
 ([results](../benchmarks/claude/pdf-office-2026-12-19-linux/README.md)): every pair saved
 (−81.1%), supported 64 → 65, invalid citations 23 → 0. Its debriefs added two general leads,
 done next: `read` returns the passages an inexact range overlaps (5/5 runs lost a round to the
-error), and the session hint states the 20-question limit (4/5 runs). Then fold the debrief findings into the
+error), and the session hint states the 20-question limit (4/5 runs). Both done in 5ddaf3d;
+go-docs debriefs added the `$`/backtick note (f537dad).
+
+Further generalization checks, five pairs each, corpora that suggested none of the changes:
+go-docs at 5ddaf3d (−71.3%, every graded item found in both arms except go-18 once for
+Doktimoi) and node-api at f537dad (−62.5%, supported 70 → 69, one real miss: na-16 named
+`Buffer.poolSize` only as a link). Both single misses are an agent stopping at a passage that
+points elsewhere (a link, a sibling tutorial). Open lead, general and not tuned to either corpus:
+when a returned excerpt links to a section of an indexed file whose heading matches an ask term,
+name that section as the next read. Needs offline checks on all corpora and paired runs. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release
