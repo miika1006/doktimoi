@@ -61,7 +61,9 @@ test('install runs npm ci for this skill copy and reports the result, or says np
   assert.match(spawnSync(process.execPath, [cli, 'install', dir], { encoding: 'utf8' }).stderr, /without a folder or options/);
   // A plugin copy under a profile path with a space (C:\Users\First Last) and before its packages
   // are installed, as after every update: the CLI must start and pass the whole folder to npm.
-  const copy = path.join(dir, 'First Last', 'skills', 'doktimoi');
+  await fs.mkdir(path.join(dir, 'First Last'));
+  // The CLI names its realpath: macOS's /var is /private/var.
+  const copy = path.join(await fs.realpath(path.join(dir, 'First Last')), 'skills', 'doktimoi');
   await fs.cp(path.join(root, 'skills', 'doktimoi'), copy, { recursive: true, filter: source => path.basename(source) !== 'node_modules' });
   const spaced = spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env: env(await fake(0)) });
   assert.equal(spaced.status, 1, spaced.stderr);
