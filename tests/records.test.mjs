@@ -199,7 +199,12 @@ test('frozen archive yields both sourced nine-field answers', { skip: process.en
       };
       const { questions: [q], evidence } = await project.retrieve({ v: 1, questions: [question] });
       assert.equal(q.status, 'evidence', JSON.stringify(q));
-      for (const item of evidence) assert.ok((await project.read(item.ref, 1, 9999, 6000)).text.includes(item.text), item.ref);
+      for (const item of evidence) {
+        const text = (await project.read(item.ref, 1, 9999, 6000)).text;
+        // A sheet record cites its header and matched rows only, so each of its lines is in the read.
+        if (/!rows:/.test(item.ref)) for (const line of item.text.split('\n')) assert.ok(text.includes(line), `${item.ref}: ${line}`);
+        else assert.ok(text.includes(item.text), item.ref);
+      }
       const slips = evidence.filter(e => e.ref.startsWith('kuitit/'));
       assert.equal(slips.length, december ? 3 : 1);
       for (const slip of slips) assert.ok(slip.visual);
