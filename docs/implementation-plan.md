@@ -710,9 +710,13 @@ visible lines); the corpus-mixed-notes pairs trade one range each way.
   of the passages the agent cited (replay 921 → 918).
 - Filepath weight 1.0 and 1.5 instead of 0.5: no gain; 1.5 lowered open-records recall@10.
 
-**Status.** Implemented and tested offline. Not released: paired agent runs (at least
-five pairs) on open-records, mixed-notes and one unaffected corpus (Kubernetes) are
-needed, judged as in AGENTS.md.
+**Status.** Implemented and tested offline. Agent runs on open-records, 19 December
+([results](../benchmarks/claude/w11-open-records-2026-12-19-linux/README.md)): ten runs before
+and ten with W11 gave the same supported answers (135 → 136), fewer false absences (5 → 2)
+and 4–8% more tokens (median 182,068 → 190,253, mean 197,767 → 214,145), within run-to-run
+variation. One run of each version used more tokens than its file-tools pair. Whether a
+small token rise is acceptable for fewer false absences is the owner's decision. Still not
+run: mixed-notes and the Kubernetes control.
 
 **Expected benefit.** Fewer follow-up reads where a folder's file names carry the topic
 (data exports, per-topic notes). **Possible regressions.** A path word now counts as
