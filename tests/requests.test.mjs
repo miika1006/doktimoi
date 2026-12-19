@@ -374,3 +374,19 @@ test('one byte limit serves the CLI, packing and estimates', async () => {
     assert.equal(text.match(/\b20000\b/g)?.length ?? 0, name === 'pack-retrieval.mjs' ? 1 : 0, name);
   }
 });
+
+test('every cut question of a full batch keeps the read of its next passage, the last ones too', () => {
+  const questions = Array.from({ length: 20 }, (_, i) => ({ ask: `topic ${i}` }));
+  // Each answer has a printable passage and a larger lower-ranked one that cannot fit.
+  const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [
+    { ...item(`notes/topic-${i}.md:1-12`, `fact ${i} `.repeat(90)), proofGroup: `a${i}` },
+    { ...item(`notes/topic-${i}-details.md:20-80`, `detail ${i} `.repeat(400)), proofGroup: `b${i}` },
+  ] }));
+  const result = packRetrieval(batch(...questions), raw, options);
+  const cut = result.questions.filter(q => q.status === 'partial');
+  assert.ok(cut.length >= 10, `${cut.length} cut`);
+  for (const q of cut) {
+    const n = Number(q.ordinal.slice(1)) - 1;
+    assert.match(q.continuation, new RegExp(`^read notes/topic-${n}(?:-details)?\\.md:`), q.ordinal);
+  }
+});

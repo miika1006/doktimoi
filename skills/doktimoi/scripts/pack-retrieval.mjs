@@ -150,7 +150,13 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     return queue;
   });
   // Reserve every question line before spending the remaining space on evidence and term signals.
-  const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : 'narrow scope', evidence: [] }));
+  // A cut question's read hint is its pointer to the evidence left out. Reserve room for the
+  // longest it can be, so later questions of a full batch keep it instead of "narrow scope".
+  const placeholder = i => {
+    const refs = queues[i].flat().map(id => items.get(id)?.ref).filter(Boolean);
+    return refs.length ? 'read ' + refs.reduce((a, b) => (b.length > a.length ? b : a)) : 'narrow scope';
+  };
+  const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : placeholder(i), evidence: [] }));
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
   const fits = (limit = budget) => {
     const text = renderRetrieval(inQuestionOrder(result));
@@ -240,10 +246,12 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (!fits()) questions[i].reason = 'output_cap';
     }
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
-    if (first) {
-      const continuation = questions[i].continuation;
-      questions[i].continuation = `read ${items.get(first).ref}`;
-      if (!fits()) questions[i].continuation = continuation;
+    const fallback = request.questions[i].refs ? 'read input refs' : 'narrow scope';
+    // The reserved placeholder names no real read: replace it, falling back to shorter text.
+    for (const text of [first && `read ${items.get(first).ref}`, fallback, 'retry']) {
+      if (!text) continue;
+      questions[i].continuation = text;
+      if (fits()) break;
     }
     const proseQuestion = !(question.compare || question.lookup || question.editions || question.join || question.refs);
     if (!questions[i].evidence.length && proseQuestion && queues[i].length) clipFirstPassage(i, queues[i].flat()[0]);
