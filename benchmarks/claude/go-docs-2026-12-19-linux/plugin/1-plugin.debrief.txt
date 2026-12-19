@@ -1,0 +1,25 @@
+1. **Failed, extra and missed calls**
+   - **Call 2 (bare `doktimoi`):** the session hook said to use the bare `doktimoi` command and only fall back to `node …` if it was missing. The call didn't fail as "not found"; it was denied with "requires approval". That cost a whole round.
+   - **Call 4 (read):** I did this because of the `partial output_cap` hints. Most of those excerpts already held the answer (Q4, Q5, Q9 and Q10 were already complete), so the read mostly confirmed things. Only go1.21:36-51 (`clear`) and go1.17:371-381 (5%) were really needed.
+   - **Calls 5, 6 and 8:** these chased facts I didn't have yet. The GOGC default took three tries (calls 5, 6, 8) plus a useless read of go1.5 (call 9) because I couldn't accept that it was missing. The same habit drove the go.mod directive searches (calls 6, 8).
+   - **Call 7:** a guessed range in gc-guide that found nothing.
+   - **go-11:** I cited the go1.20/go1.21 release notes, not doc/pgo.md. The batch never surfaced pgo.md for "profile-guided optimization default.pgo". Release notes outranked the guide.
+   - **go-15:** I missed the "Allowed keywords are …" sentence in ref/mod.md. I searched for grammar terms, and the read of 337-373 stopped just short of it.
+   - **go-16:** I cited the GOPROXY comma/pipe rule but missed ref/mod.md's "tries the next entry… if no entries are left, an error is reported".
+
+2. **What would have saved rounds**
+   - **Command form:** make the hook say which command works. For example: "If `doktimoi` needs approval or isn't found, use `node …/doktimoi.mjs`", or just give the node form.
+   - **`partial` hints:** show `output_cap` only when the excerpt is missing a query term. The output already does this with "First result lacks: X"; make that the only trigger for a read.
+   - **Rank guides above release notes:** for "default" and "how" questions, put a dedicated guide like doc/pgo.md ahead of release notes. Or add a "+N other sources" line naming the files.
+   - **Missing facts:** for a never-found fact like the GOGC default, print something like "no passage states a value for 'default GOGC'". Then I could stop after one try.
+   - **SKILL.md:** add "If a v1 batch returns `no_evidence` or 'In no source as typed' for the key term, treat the fact as undocumented; don't retry with synonyms more than once."
+
+3. **What I didn't need**
+   - The repeated `[Extraction: HTML …]` notice on every excerpt.
+   - Records/`files` guidance, the `--small` paragraph, Office/OCR notes, and the editing/Grep notes.
+   - Low-ranked noise excerpts (weekly.html, jsonv2-migration, workspaces), which used up budget.
+
+4. **Key and verdicts**
+   - **go-23:** the key says not documented. That looks right; I found no explicit default.
+   - **go-15:** the key lists the six "allowed keywords". The grammar I quoted also includes `tool` and `ignore`, and I added `toolchain` and `godebug`. My answer is a superset and should still count as correct.
+   - **go-11:** my answer matches the key. It was marked "no expected source cited" only because I cited release notes that say the same thing. That verdict seems harsh.

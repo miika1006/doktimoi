@@ -1,0 +1,21 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2 (failed):** I followed the hook's "doktimoi batch" form. It needed approval, probably because `?:` and `$1` were in the arguments. The hook said to rerun with node only "if doktimoi is not found", and that didn't match an approval failure. I switched to node anyway, which cost a round.
+   - **Call 3, Q19 (fuzz):** this returned no_evidence because there were 20 asks and the query didn't include "-fuzz". Calls 7 and 8 were the retries; only call 8, with "-fuzz flag", found it. That's two rounds for one fact.
+   - **Calls 4 and 6 (reads):** I split the `partial` reads across two rounds instead of one. That was my own sequencing, not the tool. The GOPROXY passage was cut off mid-sentence ("fallback behavior is determined"), so I needed a second read.
+   - **Call 9:** I wanted more confidence that GOGC's default really isn't stated. That was my habit, but the call was cheap.
+   - **go-10 miss:** go1.21.md's line "toolchain directive sets a suggested minimum toolchain" never surfaced. toolchain.md ranked first, and I didn't search the release notes.
+   - **go-11 miss:** doc/pgo.md never came up. go1.21.md won the ranking.
+   - **go-16:** I answered with the comma/pipe rules. The "tries the next entry… If no entries are left, an error is reported" passage elsewhere in mod.md wasn't returned.
+
+2. **What would have cut rounds:**
+   - Treat an approval or permission failure the same as "not found" in the hook text, e.g. "if the call fails or needs approval, rerun with node…". Also warn: "avoid `?`, `$` and backticks in --ask".
+   - When one file dominates a question, also return the best hit from a second file (pgo.md, go1.21.md for toolchain). Answers are often split across files.
+   - A `partial output_cap` should print the next 10–15 lines of a passage cut mid-sentence, not just a read hint.
+   - SKILL.md could say: "Run all `partial` reads plus all re-asks in one parallel round." That would merge calls 4–8 into one round.
+
+3. **Not needed:** the record/`files` guidance, `--small`, the Office/OCR/Excel notes, and the repeated `[Extraction: …]` banners, which appeared on every HTML hit and cost a lot of tokens. The workspaces and index.html hits for out-of-scope topics were noise.
+
+4. **Possible errors in the key or verdicts:**
+   - **go-10:** I'd call the verdict half-right. I did name the `toolchain` line, just as the "preferred toolchain" rather than a "suggested minimum". The key's wording comes from a source I never saw, so the miss is fair on sources.
+   - **go-11:** my answer matches the substance, but go1.21.md, which I cited, does state it. Marking it "no expected source" seems strict.
+   - **go-15:** the key adds toolchain/godebug, but the source the key cites lists only the six keywords. My answer matched that source.

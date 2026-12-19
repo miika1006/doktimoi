@@ -1,0 +1,25 @@
+1. **Calls that failed, repeated, or weren't needed:**
+   - **Call 2** (bare `doktimoi`) failed because it needed approval. The session hook said to run `doktimoi` first and switch to the node path only if it was "not found". I followed that order. A denied call isn't "not found", so it cost me a round.
+   - **Call 4** expanded `partial` hints, as SKILL.md says to. The `gomod-ref.md:1-40` read was my own guess at the go.mod keywords, and it didn't help.
+   - **Calls 5 and 6** both searched fuzzing and GOGC. In call 3, Q19 (fuzz) came back `no_evidence` even though `doc/security/fuzz/index.md` exists. My guess is that "-fuzz" got tokenized badly. I also kept looking for a stated GOGC default because I didn't trust calling it absent.
+   - **Call 8** re-checked GOGC and the FAQ loop-variable text. **Call 9** read go1.28.md only because it ranked for "default". That was a pointless check of a lower-ranked hit.
+   - **go-10:** I had the evidence. My answer said "`toolchain` directive" but called it "suggested", not "suggested minimum", and didn't mention Go 1.21. The go1.21.md line never surfaced, and the ref/mod.md wording was enough.
+   - **go-11 and go-13:** my sources weren't the expected files (pgo.md, sql-injection.md). Equivalent evidence from go1.21.md and prepared-statements.md ranked first, so I stopped there.
+
+2. **What would have cut rounds:**
+   - Change the hook text to: "if `doktimoi` is not found **or requires approval**, use node …". Better still, give only the node command, so call 2 never happens.
+   - Make the `partial output_cap` hints readable all at once: one suggested `read` command covering every partial Q, rather than one per question.
+   - Mark `no_evidence` for queries with flags like `-fuzz` with a tokenization note, e.g. "term '-fuzz' normalized to 'fuzz'". Or retry automatically without the punctuation.
+   - Add a "negative confirmation" mode, e.g. `--absent "GOGC default"`. It would report whether the exact co-occurrence exists anywhere, so I wouldn't spend two rounds proving a fact is missing.
+   - When several files carry the same fact, list them (e.g. "also in doc/pgo.md, doc/database/sql-injection.md"). Then citing the canonical source wouldn't cost another search.
+
+3. **What I didn't need:**
+   - The repeated `[Extraction: HTML …]` notice on every gc-guide excerpt.
+   - Duplicate excerpts of the same gc-guide paragraph (E33/E34/E39).
+   - Irrelevant low-ranked hits on no-evidence queries (go1.12 binary-only packages, the security policy).
+   - The SKILL.md sections on records/`files`, `--small`, Office/OCR and visual inspection.
+
+4. **Possible problems with the key or checker:**
+   - **go-10:** I think "not found" is too harsh. My answer names `auto` and the `toolchain` directive, which is what the key asks for. Only the wording "minimum" and "Go 1.21" is missing.
+   - **go-16:** the key's wording ("tries the next entry; error if none left") comes from a different ref/mod.md passage than the one I cited. My comma/pipe 404/410 answer is consistent with it, though I didn't state the "error if none left" part.
+   - **go-11 and go-13:** "no expected source cited" seems strict. The sources I cited do state the facts.
