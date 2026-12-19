@@ -722,6 +722,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entries = [...metadata.entries()];
       const exact = entries.find(([, item]) => reference(item) === ref);
       if (exact) return [{ id: exact[0] }];
+      if (!strict) {
+        const snapped = snapToPassages(ref, entries);
+        if (snapped) return snapped;
+      }
       const [, source, csv, start, end = start, ranged] = /^(.+?)(:csv-lines)?:(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
       const ranges = kind => entries.flatMap(([id, item]) => {
         const [, first, last] = item.source === source && new RegExp(`^${kind}:(\\d+)-(\\d+)$`).exec(item.location) || [];
@@ -741,6 +745,31 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (overlapping.length) return ranged ? Object.assign(overlapping, { range: [Number(start), Number(end)] }) : overlapping;
       const near = chunks.find(chunk => chunk.first > Number(start)) ?? chunks.at(-1);
       return near ? [near] : [];
+    }
+
+    /**
+     * A range on a page, OCR page, sheet or other numbered location that does not match a passage
+     * (`page:4:extracted-lines:12-46` where the passages are 12-18 and 20-46): the passages of the
+     * same location kind that it overlaps. Every debriefed pdf-office run lost a round to the error.
+     */
+    function snapToPassages(ref, entries) {
+      const source = Object.keys(manifest.files).filter(key => ref.startsWith(key + ':')).sort((a, b) => b.length - a.length)[0];
+      const [, prefix, start, end] = source && /^(.*\D)(\d+)-(\d+)$/.exec(ref.slice(source.length + 1)) || [];
+      if (!prefix || prefix === 'lines:' || prefix === 'csv-lines:' || Number(start) > Number(end)) return null;
+      const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\d+)-(\\d+)$`);
+      const overlapping = entries.flatMap(([id, item]) => {
+        const [, first, last] = item.source === source && pattern.exec(item.location) || [];
+        return first && Number(first) <= Number(end) && Number(start) <= Number(last) ? [{ id, first: Number(first), last: Number(last), location: item.location }] : [];
+      }).sort((a, b) => a.first - b.first);
+      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix } }) : null;
+    }
+
+    /** The passages a snapped range overlaps, in order, under one location spanning them. */
+    async function joinSnapped(chunks) {
+      const items = [];
+      const verified = new Map();
+      for (const chunk of chunks) items.push(await evidence(chunk.id, verified));
+      return { ...items[0], location: `${chunks.snapped.prefix}${chunks[0].first}-${chunks.at(-1).last}`, text: items.map(item => item.text).join('\n') };
     }
 
     /**
@@ -1662,9 +1691,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
           : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
       }
-      const joined = chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
+      if (chunks.snapped) {
+        const names = chunks.map(chunk => `"${reference({ source: chunks.snapped.source, location: chunk.location })}"`).join(', ');
+        nextPassage = [`No passage has exactly this range; showing ${chunks.length > 1 ? 'the passages it overlaps' : 'the passage it overlaps'}: ${names}.`, nextPassage].filter(Boolean).join(' ');
+      }
+      const joined = chunks.snapped ? await joinSnapped(chunks) : chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
       const item = chunks.range ? clipLines(joined, chunks.range) : joined;
-      lines ??= chunks.range || chunks.rows ? Infinity : 40;
+      lines ??= chunks.range || chunks.rows || chunks.snapped ? Infinity : 40;
       const all = item.text.split('\n');
       if (from > all.length) throw new Error(`Chunk has only ${all.length} lines`);
       const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: from > 1 || from + lines - 1 < all.length };

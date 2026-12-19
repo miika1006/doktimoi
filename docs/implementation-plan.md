@@ -922,7 +922,14 @@ Second repeat at ddd7acc: mean 152,156 tokens, every pair saved (−52.3% summed
 supported and 20/20 absent. It replaces both earlier plugin arms in the results folder.
 Next leads from its debriefs, in order: case-insensitive lookup values; report a clean
 single match as complete despite a sheet's note rows; a join example with differently named
-keys and `where`; a `ratio` of two lookups; "sheet ends at row N" instead of `obsolete_ref`. Then fold the debrief findings into the
+keys and `where`; a `ratio` of two lookups; "sheet ends at row N" instead of `obsolete_ref`.
+All but `ratio` are done in 631461b, each tested on synthetic data.
+
+Generalization check on pdf-office (suggested none of these changes), five pairs at 631461b
+([results](../benchmarks/claude/pdf-office-2026-12-19-linux/README.md)): every pair saved
+(−81.1%), supported 64 → 65, invalid citations 23 → 0. Its debriefs added two general leads,
+done next: `read` returns the passages an inexact range overlaps (5/5 runs lost a round to the
+error), and the session hint states the 20-question limit (4/5 runs). Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

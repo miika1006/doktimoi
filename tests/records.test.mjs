@@ -421,6 +421,14 @@ test('a guessed sheet range points to the passage holding its first row or names
   assert.equal(inside.continuation, `read stock.xlsx:Stock!rows:${first}-${last}`);
   const past = await ref(`stock.xlsx:Stock!rows:${end + 5}-${end + 9}`);
   assert.match(past.reason, new RegExp(`sheet ends at row ${end}\\)$`));
+  // read returns the passages an inexact range overlaps, and names them.
+  const [, firstStart, firstEnd] = ranges[0].match(/rows:(\d+)-(\d+)/).map(Number);
+  const spanning = await project.read(`stock.xlsx:Stock!rows:${firstEnd - 1}-${first + 1}`, 1, undefined, 6000);
+  assert.match(spanning.text, new RegExp(`Item ${firstEnd - 2}\\b`));
+  assert.match(spanning.text, new RegExp(`Item ${first}\\b`));
+  assert.match(spanning.continuation, /No passage has exactly this range; showing the passages it overlaps/);
+  assert.ok(firstStart >= 1);
+  await assert.rejects(project.read(`stock.xlsx:Stock!rows:${end + 5}-${end + 9}`), /Unknown or obsolete chunk/);
 });
 
 test('join.where picks one row of a target table that has a row per year', async t => {

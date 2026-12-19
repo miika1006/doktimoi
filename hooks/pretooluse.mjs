@@ -224,7 +224,7 @@ function smallInstruction(root, pluginRoot) {
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue one batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic with 2-3 distinctive words the documents contain, in their language. Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue one batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic, at most 20 per batch (more go in a second batch in the same turn), with 2-3 distinctive words the documents contain, in their language. Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
 }
 
 /**

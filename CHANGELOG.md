@@ -29,6 +29,9 @@ Implemented on the development branch; not released until the paired agent runs 
   equal to one record's value (`Sweden GDP 2024` → `Year=2024`) returns that record and says
   so. A question-level `in: {paths}` is read as `paths`, and each rejected request names its fix
   and the valid keys.
+- `read` of a page, OCR, sheet or other numbered range that matches no passage returns the
+  passages it overlaps and names them, instead of an error. The session hint states the
+  20-question limit per batch.
 - `join` takes `where` too, for a target table with a row per year or category. A lookup with no
   exact match takes a value equal but for case and says so; a matched lookup stays complete when
   unrecognized layouts never contain its value; a guessed sheet range points to the passage holding
