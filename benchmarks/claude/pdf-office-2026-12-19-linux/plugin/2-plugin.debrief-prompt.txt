@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 8 model rounds and 11 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -157,26 +157,20 @@ po-24: How much money does the sample disclosure policy offer reporters for a va
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" --ask "DMARC p=reject deadline" --ask "critical vulnerabilities remediate 15 days internet-facing" --ask "Kaspersky remove 90 days report" --ask "high value asset assessment point of contact" --ask "vulnerability disclosure policy publish 180 days scope" --ask "not authorized denial of service social engineering" --ask "personally identifiable information reporter citizenship" --ask "NICS November 2015 total" --ask "Texas permit" --ask "comments due date Boeing" --ask "airplanes of U.S. registry costs" --ask "stabilizer trim wire routin
-   FAILED: Exit code 1 doktimoi: A batch takes at most 20 --ask values (got 22); send the first 20 and the rest as a second batch in the same round
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" --ask "DMARC p=reject deadline" --ask "critical vulnerabilities remediate 15 days internet-facing" --ask "Kaspersky remove 90 days report" --ask "high value asset assessment point of contact" --ask "vulnerability disclosure policy publish 180 days scope" --ask "not authorized denial of service social engineering" --ask "personally identifiable information reporter citizenship" --ask "NICS November 2015 total" --ask "Texas permit" --ask "comments due date Boeing" --ask "airplanes of U.S. registry costs" --ask "stabilizer trim wire routin
-   17114 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" --ask "post-quantum cryptography algorithms" --ask "bug bounty monetary reward payment" --ask "airplanes worldwide affected"
-   18267 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" "cisa/bod-18-01.pdf:page:2:extracted-lines:1-17" "cisa/bod-18-01.pdf:page:3:extracted-lines:1-47" "cisa/bod-19-02.pdf:page:2:ocr-lines:1-23" "cisa/bod-15-01.pdf:page:2:extracted-lines:1-33" "cisa/bod-17-01.pdf:page:3:extracted-lines:1-20" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-40" "cisa/bod-16-01.pdf:page:2:ocr-lines:1-5"
-   11246 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" "cisa/bod-20-01.pdf:page:4:extracted-lines:12-46" "cisa/bod-20-01.pdf:page:5:extracted-lines:34-48" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:44-66" "office/worksheet-3-prioritizing-risk.xlsx:Introduction!rows:1-10" "office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:1-14"
-   3850 characters returned
-7. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" "cisa/bod-20-01.pdf:page:4:extracted-lines:12-18" "cisa/bod-20-01.pdf:page:4:extracted-lines:20-46" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:65-65" "office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:1-8" "office/worksheet-4-selecting-controls.xlsx:Define System Requirements!rows:9-14" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-10" "cisa/bod-16-01.pdf:page:2:extracted-lines:12-40" "cisa/bod-16-01.pdf:page:1:extracted-lines:1-41"
-   12138 characters returned
-8. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" --budget 2400 --ask "Texas totals permit" --ask "risk equals likelihood multiplied impact sum potential problems" --ask "likelihood scale 1 10 summary issue reduces privacy risk" --ask "critical vulnerabilities 15 calendar days high 30 days"
-   8891 characters returned
-9. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" "cisa/bod-17-01.pdf:page:2:extracted-lines:1-50" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:1-63" "office/cisa-bod-20-01-vdp-template.docx:extracted-lines:40-56"
-   4032 characters returned
-10. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" "cisa/bod-17-01.pdf:page:2:extracted-lines:1-18" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:73-77" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:55-63"
-   2523 characters returned
-11. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ppf1VO/docs" --budget 2400 --ask "Grand Total NICS Wyoming" --ask "Within 30 calendar days identify use presence Kaspersky report"
-   4817 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" --ask "DMARC p=reject p=none deadline" --ask "critical vulnerabilities remediate 15 days 30 days high" --ask "Kaspersky remove report 30 days" --ask "high value asset point of contact assessment mitigate major findings" --ask "vulnerability disclosure policy publish 180 days scope two years" --ask "not authorized denial of service social engineering testing" --ask "personal identifiable information reporter citizenship" --ask "NICS November 2015 total background checks" --ask "Texas permit totals" --ask "comments due date Boeing 737 MAX
+   19913 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" "cisa/bod-18-01.pdf:page:3:extracted-lines:1-47" "cisa/bod-17-01.pdf:page:2:extracted-lines:20-50" "cisa/bod-17-01.pdf:page:3:extracted-lines:1-20" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-40" "cisa/bod-20-01.pdf:page:4:extracted-lines:12-46" "federal/federal-register-2020-17221.pdf:page:6:extracted-lines:115-140" "office/worksheet-3-prioritizing-risk.xlsx:Risk!rows:1-22" "cisa/bod-19-02.pdf:page:2:extracted-lines:1-23"
+   18034 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" --budget 2400 --ask "BOD 15-01 critical vulnerabilities 30 days" --ask "Texas totals background checks" --ask "NICS total November grand total" --ask "SolarWinds Log4j compromise" --ask "post-quantum cryptography algorithms" --ask "worldwide affected airplanes 737" --ask "bounty monetary compensation reward"
+   8717 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:1-63" "cisa/bod-20-01.pdf:page:5:extracted-lines:1-48" "office/cisa-bod-20-01-vdp-template.docx:extracted-lines:1-110"
+   18616 characters returned
+6. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:40-80" "federal/federal-register-2020-17221.pdf:page:5:extracted-lines:180-207"
+   8637 characters returned
+7. Bash: doktimoi files "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs"
+   2822 characters returned
+8. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-NoqmTv/docs" --budget 2400 --ask "likelihood scale 1 10 probability" --ask "airplanes worldwide fleet global" --ask "incident reporting hours CISA report"
+   10449 characters returned
 
 ## Questions
 

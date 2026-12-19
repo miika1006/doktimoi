@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 5 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -157,20 +157,18 @@ po-24: How much money does the sample disclosure policy offer reporters for a va
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "DMARC p=reject policy deadline" --ask "critical vulnerabilities remediate 15 days 30 days high" --ask "Kaspersky remove 90 days report 30 days" --ask "high value asset assessment point of contact mitigate major findings 30 days" --ask "vulnerability disclosure policy publish 180 days all internet-accessible systems scope two years" --ask "not authorized denial of service social engineering physical testing" --ask "personally identifiable information reporter citizenship" --ask "NICS firearm checks November 2015 total" --ask "Texa
-   FAILED: Exit code 1 doktimoi: A batch takes at most 20 --ask values (got 23); send the first 20 and the rest as a second batch in the same round
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "DMARC p=reject policy deadline" --ask "critical vulnerabilities remediate 15 days 30 days high" --ask "Kaspersky remove 90 days report 30 days" --ask "high value asset assessment point of contact mitigate major findings 30 days" --ask "vulnerability disclosure policy publish 180 days all internet-accessible systems scope two years" --ask "not authorized denial of service social engineering physical testing" --ask "personally identifiable information reporter citizenship" --ask "NICS firearm checks November 2015 total" --ask "Texa
-   19733 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --ask "election event logging common data format schema XML JSON" --ask "privacy risk likelihood impact problematic data action calculation" --ask "summary issue mitigates privacy concerns score likelihood scale" --ask "controls worksheet social media system requirement collection" --ask "standing trustee handbook practice tips requirement" --ask "Knowles Mirzayance argued" --ask "BOD 18-02 superseded 19-03 high value asset identify" --ask "ransomware 72 hours CIRCIA reporting" --ask "SolarWinds Log4j emergency directive" --ask "post-qu
-   19952 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" "cisa/bod-18-01.pdf:page:3:extracted-lines:1-47" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-40" "cisa/bod-19-02.pdf:page:2:extracted-lines:1-23" "office/worksheet-3-prioritizing-risk.xlsx:Risk" "office/cisa-bod-20-01-vdp-template.docx:extracted-lines:86-110"
-   5353 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --budget 2400 --ask "airplanes worldwide affected Model 737-8 737-9" --ask "BOD 15-01 critical vulnerabilities 30 days" --ask "compensation payment reporters waive claims template" --ask "risk equals likelihood times impact sum data action"
-   9523 characters returned
-7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-10" "cisa/bod-16-01.pdf:page:1:extracted-lines:1-41"
-   2988 characters returned
-8. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-gth2PI/docs" --budget 2400 --ask "global fleet airplanes operators" --ask "estimated costs affects airplanes" --path federal/federal-register-2020-17221.pdf
-   5425 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs" --ask "DMARC reject policy deadline" --ask "critical vulnerabilities remediate within 15 days 30 days" --ask "Kaspersky remove 90 days inventory" --ask "high value asset point of contact assessment mitigate" --ask "vulnerability disclosure policy publish 180 days scope" --ask "testing not authorized denial of service social engineering" --ask "personally identifiable information reporter citizenship" --ask "NICS firearm checks November 2015 total" --ask "Texas permit totals" --ask "comments due date proposed AD Boeing 737 MAX" --ask "af
+   19938 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs" "cisa/bod-18-01.pdf:page:3:extracted-lines:1-47" "cisa/bod-19-02.pdf:page:2:extracted-lines:1-23" "cisa/bod-17-01.pdf:page:2:extracted-lines:20-50" "cisa/bod-17-01.pdf:page:3:extracted-lines:1-20" "cisa/bod-16-01.pdf:page:2:extracted-lines:1-40" "cisa/bod-20-01.pdf:page:4:extracted-lines:1-60" "federal/federal-register-2020-17221.pdf:page:1:extracted-lines:1-83"
+   16731 characters returned
+4. Bash: doktimoi files "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs"
+   2822 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs" --budget 4000 --ask "policy must not require submission personally identifiable information U.S. citizens" --ask "all internet-accessible systems in scope two years" --ask "Texas grand total NICS" --ask "Risk likelihood multiplied impact sum data action" --ask "BOD 18-02 supersedes BOD 16-01" --ask "worldwide airplanes affected" --ask "bounty payment compensation reporters"
+   12572 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs" --budget 2400 --ask "NICS Grand Total November 2015" --ask "template payment waive compensation" --ask "SolarWinds Log4j emergency directive" --path federal/nics-background-checks-2015-11.pdf --path office/cisa-bod-20-01-vdp-template.docx --path cisa
+   9812 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-wO8XMS/docs" "federal/nics-background-checks-2015-11.pdf:page:1:extracted-lines:50-63" "federal/federal-register-2020-17221.pdf:page:2:extracted-lines:70-136" "office/cisa-bod-20-01-vdp-template.docx:extracted-lines:40-54"
+   8763 characters returned
 
 ## Questions
 

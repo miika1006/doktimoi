@@ -2,7 +2,7 @@
   "scripts/archive.mjs": "007c2e3e5a2110f4a0c6c95df2771603bac76646ee96efdf0beacbbeb015d4fb",
   "scripts/context.mjs": "bf6067d1abec3102c5c87dd6d7b08348551cf943c69a917b1e9d08613a6c4d1e",
   "scripts/dependencies.mjs": "33cf686063aed8e3cfde2112bcac58a3a1a6ef46f613e5c4ed74d114e01d0c0a",
-  "scripts/doktimoi.mjs": "19f4300616723c41fad5821fb7fc5051ea894006e1b14c84bfcb7750da045d37",
+  "scripts/doktimoi.mjs": "78bba31deb89957d4e94cfde34b33a9f6b7d72ce79143eec5dc674682983f0e6",
   "scripts/drawio.mjs": "4ff8b66f81b0bb1b7b705d613eca69fbc0da6374f408e1cad3379a7e48fef4ef",
   "scripts/email.mjs": "ebca0b0aeca22ae3c865411e9b5d9e9e3afbf23f10856cac4a905f193c77dca0",
   "scripts/epub.mjs": "856b3639ad88e12642c0273eac5acbc99f41a96504240e09f52198370ff52656",
@@ -39,7 +39,7 @@
   "references/retrieve.md": "3cd9d6df6a5a9954045496066ca2e9140767bb8f84ed9210f57f5171dca6ec30",
   "plugin/hooks/common.mjs": "cc679425f7c7b04bba710387b8a76a2c32fccd35880af35c7dd4804f83740702",
   "plugin/hooks/hooks.json": "3fda5c6a0d4410853bb323f96fd9d544f1e8a4bbb4cf18b20fdb88d87e7c5349",
-  "plugin/hooks/pretooluse.mjs": "4e6206dc78084956237067a3ba74cde75fc94ca76f44ad378af84287df4d7cd9",
+  "plugin/hooks/pretooluse.mjs": "e3bcc2678039aa26212eafee22d2f05897f07d7f6d3bb143e862322281db9e64",
   "plugin/hooks/sync.mjs": "5ab9db9a90c850a9925160464376edd087ea57ade2e58e18ff2d46ec19b46721",
   "plugin/bin/doktimoi": "c8f839a9d417af3219d71d4e847dbfa0afc2f0030be3729f9912fb072d27d60d",
   "plugin/.claude-plugin/plugin.json": "a7a87cd2526773c469bce6e62d0847a6fa339e4ce045cba4269c53e68018a50b"

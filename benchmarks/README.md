@@ -39,9 +39,9 @@ every pair.
 | [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 196,673 | −81.6% | equal: 70 supported, 0 false absence, 25/25 absent stated |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
-| [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 245,941 | −81.1% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
+| [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 202,365 | −84.4% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md) | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
-| [Go docs held-out](claude/go-docs-2026-12-19-linux/README.md) | 5 | 812,427 | 233,544 | −71.3% | by hand equal except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
+| [Go docs held-out](claude/go-docs-2026-12-19-linux/README.md) | 5 | 812,427 | 218,901 | −73.1% | by hand equal except go-18 (Doktimoi 2 of 5 missed, 3 of 10 with the earlier run); 25/25 absent |
 | [Node API held-out](claude/node-api-2026-12-19-linux/README.md) | 5 | 368,490 | 118,805 | −67.8% | equal: 70 supported, 25/25 absent |
 | [Mixed notes held-out](claude/mixed-notes-2026-12-19-linux/README.md) | 5 | 715,037 | 170,903 | −76.1% | with hand review 90/100 → 89/100 (one mn-18 partial), 20/20 absent |
 

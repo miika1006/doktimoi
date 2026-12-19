@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 6 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -85,7 +85,7 @@ go-12: How many idle connections does sql.DB keep around by default?
   Phrasings that find it: "sql.DB idle connections", "connection pool defaults"
 
 go-13: Do query placeholders look the same for every database driver?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: No: ? for many drivers, $1 for Postgres; never build SQL with Sprintf.
   Evidence: doc/database/sql-injection.md: Parameter placeholders vary depending on the DBMS and driver
   Evidence: doc/database/sql-injection.md: placeholder form such as `$1`
@@ -153,18 +153,20 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" --ask "ternary conditional operator ?:" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal 0b prefix underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default" --ask "que
-   19777 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" "doc/go1.21.md:36-83" "doc/go1.22.md:129-143" "doc/go1.19.md:147-193" "doc/toolchain.md:20-46"
-   6415 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" --budget 3600 --ask "register-based calling convention performance 5% amd64" --ask "go.mod keywords module go toolchain godebug require replace exclude retract tool" --ask "go test -fuzz FuzzXxx command line" --ask "GOGC environment variable default 100" --ask "Django Ruby on Rails deploy" --ask "Terraform Ansible provision" --ask "machine learning blockchain" --ask "module proxy number of modules served proxy.golang.org"
-   13853 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" --budget 2400 --ask "for loop variables created anew each iteration Go 1.22" --ask "fuzzing go test -fuzz flag" --ask "GOGC default 100 setting" --ask "go.mod toolchain godebug tool directive"
-   8786 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" --budget 2400 --ask "run fuzz target command" --ask "fuzzing tutorial go test" --ask "GOGC=100 default value"
-   8923 characters returned
-7. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-rtEhuu/docs" "doc/gc-guide.html:extracted-lines:85-92" "doc/gc-guide.html:extracted-lines:109-119"
-   6178 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" --ask "ternary conditional operator" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "SetMaxIdleConns idle connections de
+   19793 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" "doc/go1.21.md:36-83" "doc/go1.22.md:129-143" "doc/go1.17.md:371-383" "doc/go1.19.md:147-172" "doc/toolchain.md:20-46"
+   6168 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" --budget 3000 --ask "go.mod keywords module go toolchain godebug require exclude replace retract tool ignore" --ask "proxy returns 404 410 next proxy direct" --ask "go test -fuzz FuzzXxx run fuzzing" --ask "Django Ruby on Rails" --ask "Terraform Ansible" --ask "machine learning blockchain" --ask "GOGC environment variable default value 100" --ask "proxy.golang.org number of modules served"
+   11235 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" "ref/mod.md:381-416" "doc/go1.22.md:1-40"
+   3257 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" --budget 2400 --ask "fuzzing fuzz target corpus go test" --ask "GOGC=100 default setting" --ask "toolchain directive suggested toolchain go.mod" --ask "resolve package module proxy each path prefix not found"
+   9215 characters returned
+7. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" --budget 2400 --ask "GOGC default value" --path "doc/gc-guide.html" --ask "go.mod directives godebug tool ignore" --path "doc/modules/gomod-ref.md"
+   9573 characters returned
+8. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-dORt5r/docs" "doc/go1.18.md:601-613" "doc/gc-guide.html:extracted-lines:109-127"
+   4341 characters returned
 
 ## Questions
 

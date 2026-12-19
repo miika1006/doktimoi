@@ -1,19 +1,20 @@
-1. **Failed, repeated and extra calls:**
-   - **Call 2** failed because I sent 23 `--ask` values. SKILL.md says "up to 20", but the hook said "Include every topic", so I put all of them in one batch without counting. The error message was clear, and I sent two batches in the same round. That cost one round.
-   - **Call 5** included four line ranges I had widened or guessed, such as `bod-17-01 page:2:1-50` and `template:100-125`. They didn't match chunk boundaries and came back as "Unknown or obsolete chunk". My habit was to widen ranges to get more context, although SKILL.md says to use only paths copied from the evidence headers.
-   - **Call 9** re-read the template chunks that call 5 had rejected. The work in calls 8 and 9 was all caused by those rejected references.
-   - **Call 6:** I wanted BOD 15-01's own 30-day text and a worldwide Boeing figure. It was partly redundant, since BOD 19-02 already quoted the 30-day rule.
-   - **Call 7 (`files`)** was unnecessary. I ran it to confirm that the questions with no answer were truly uncovered. The record-question template it printed was noise for this task.
+1. **Extra and repeated calls**
+   - **Call 3:** this was the second batch. The hook said to send every batch at once, but I sent it in a separate step after the first one instead of in parallel. Sending both together would have saved a round.
+   - **Call 4:** a big multi-range `read`. I expected all 9 ranges to come back. It hit the output cap and silently dropped the two worksheet ranges, which forced call 6. Some of the ranges I copied from the `partial` hints were also on the wrong page: for BOD 19-02 the hint pointed at page 2 OCR, but the 15/30-day rule is on page 3.
+   - **Call 5:** a re-search because the first batch's excerpts left out the Texas row, the Totals row and the 19-02 deadlines. The `--budget 2400` focused batch found all of them at once, so for tables and deadlines a focused `--ask` beat `read`.
+   - **Call 7:** a check for po-24. I wanted to confirm whether the template mentions payment.
 
-2. **What would have saved rounds:**
-   - **Snap reads instead of failing:** when a range overlaps known chunks, return the covering chunks with a note like "snapped to 1-18, 20-50". That alone would have removed calls 8 and 9.
-   - **Auto-split large batches:** accept more than 20 `--ask` values and split them internally, or say in SKILL.md: "count your asks; more than 20 → two batch calls in the same message."
-   - **Name every next read in `partial` lines:** when a `partial` line names a next read, list all likely continuation chunks, such as the page before and the page after. For example, BOD 20-01's "Within 180 calendar days" sat in a chunk that was never returned.
-   - **Hook wording:** change "Include every topic" to "Include every topic, at most 20 per batch".
+2. **What would have saved rounds**
+   - When `read` hits the cap, have it return the remaining ranges as a ready-to-run command, or lower the per-range cap so all ranges fit. Better still, warn me before the call that the requested ranges are larger than the output cap.
+   - A `partial` hint should point to the passage that best matches the query terms (here 19-02 page 3), not the first page the document hit.
+   - For table rows, the evidence should always include the matching row plus the header and Totals row. Texas and Totals were cut off in the first batch's excerpt even though they were in the indexed passage.
+   - SKILL.md: change "Before calling a fact missing, run the read its partial line names" to "If the excerpt already contains the key value, skip the read." Also add "Put every topic, including suspected-absent ones, in one batch call."
 
-3. **Not needed:** the record and `files` guidance with its v1 JSON template, the repeated `[Extraction: … OCR may misread …]` banners (one per source would do), the `[Visual: …]` paths, and the Excel "cached formula" notes after the first one.
+3. **What I didn't need**
+   - The repeated `[Extraction: ...OCR may misread...]` banners on every excerpt. They took a lot of characters; once per file would be enough.
+   - The v1 JSON, records and `--small` guidance, and the Visual-image instructions.
+   - The "In no source as typed" diagnostics helped with the not-documented questions and are worth keeping.
 
-4. **Verdicts:**
-   - **po-24** is debatable. The documents do answer it: the template suggests a statement that reporters have "no expectation of payment" and waive pay claims, and BOD 20-01 advises saying reporters won't be paid. "None" is a documented answer, not an invented amount. If the key wants NOT DOCUMENTED, the checker should accept "no payment" as equivalent.
-   - **po-03:** the key says use stops "beginning 90 calendar days after issuance". I gave "at 90 days, begin implementing the removal plan". The timing matches, but I never retrieved the exact sentence the key quotes.
-   - **po-05:** the key places the 2-year rule in the template docx. I found it in `bod-20-01.pdf` page 6, which is also valid.
+4. **Key and verdict check**
+   - I'd dispute po-24. The template suggests telling reporters they have "no expectation of payment" and waive future pay claims, and BOD 20-01 says agencies should consider stating reporters "will not receive payment." So the documents answer "how much money" with "none". That's an answer in other words, which your instructions say not to call not documented. The verdict should be correct, or at least the key should accept "no payment".
+   - The other keys look right. On po-02, I cited BOD 19-02's summary of BOD 15-01's 30-day rule, not bod-15-01.pdf itself, so a strict source check might mark the BOD 15-01 part as not cited from the expected source.

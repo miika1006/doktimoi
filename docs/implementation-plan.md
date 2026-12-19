@@ -977,7 +977,21 @@ Debrief leads from fi-law and mixed-notes, both general:
   repeats one term. The replay of recorded first rounds lost cited ranges on Kubernetes
   (64 → 61, 41 → 37), fi-law (65 → 60) and the held-out set (105 → 99).
 - Open: `partial output_cap` read hints that point at an unrelated range (4 of 10 runs name
-  one) and tables cut off after their heading (3 of 10). Then fold the debrief findings into the
+  one) and tables cut off after their heading (3 of 10).
+- Plugin arms of go-docs and pdf-office rerun at 3dfe534: go-docs 233,544 → 218,901 tokens
+  (−6.3%), pdf-office 245,941 → 202,365 (−17.7%, same checker result). Every pair saved.
+- **Release blocker: go-18.** "Which command creates the go.mod file in the getting started
+  tutorial?" Doktimoi missed it in 2 of 5 runs at 3dfe534 and 1 of 5 at 5ddaf3d (3 of 10),
+  file tools in 0 of 5. The misses answer from another tutorial (create-module's
+  `example.com/greetings`) or with a generic module path: the asks dropped the document's name
+  ("go mod init tutorial") or a second ask pulled in the other tutorial. The file-tools arm
+  finds `getting-started.html` by its name. The released 0.20.3 run shows the same pattern (one of
+  three answers, graded as found then), so it predates the branch, but the rule blocks release
+  until it is fixed or the owner accepts it. Measured and rejected for this: moving passages whose
+  matched terms are all inside fenced code behind prose in the OR fallback (no effect on the
+  case). The general case to fix: a question that names a document by its file name; the path
+  words only complete a query that has no full match today (W11), so `go mod init tutorial`
+  never reaches `getting-started.html`, whose text lacks "tutorial". Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release

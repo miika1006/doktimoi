@@ -1,21 +1,20 @@
-1. **Failed, repeated and extra calls:**
-   - **Call 2 (failed):** I followed the hook's "doktimoi batch" form. It needed approval, probably because `?:` and `$1` were in the arguments. The hook said to rerun with node only "if doktimoi is not found", and that didn't match an approval failure. I switched to node anyway, which cost a round.
-   - **Call 3, Q19 (fuzz):** this returned no_evidence because there were 20 asks and the query didn't include "-fuzz". Calls 7 and 8 were the retries; only call 8, with "-fuzz flag", found it. That's two rounds for one fact.
-   - **Calls 4 and 6 (reads):** I split the `partial` reads across two rounds instead of one. That was my own sequencing, not the tool. The GOPROXY passage was cut off mid-sentence ("fallback behavior is determined"), so I needed a second read.
-   - **Call 9:** I wanted more confidence that GOGC's default really isn't stated. That was my habit, but the call was cheap.
-   - **go-10 miss:** go1.21.md's line "toolchain directive sets a suggested minimum toolchain" never surfaced. toolchain.md ranked first, and I didn't search the release notes.
-   - **go-11 miss:** doc/pgo.md never came up. go1.21.md won the ranking.
-   - **go-16:** I answered with the comma/pipe rules. The "tries the next entry… If no entries are left, an error is reported" passage elsewhere in mod.md wasn't returned.
+1. **Extra calls and misses, with what led me there:**
+   - **Call 2 stopped short.** It was capped at 20 asks, so questions 20–24 were never sent. The hook said to send every batch in parallel when there are more than 20 topics, but I didn't. That was my mistake: two parallel batches would have saved round 3.
+   - **Round 3 (calls 3–5) was mostly over-verification.** I followed the `partial output_cap` "read" hints even where the excerpts already had the answer. For example, the 1.17 hint pointed to the wrong lines (144–148 in go1.26), so I had to re-ask in call 5. The hint "First result lacks: faster" made me think the 5% figure was missing.
+   - **Calls 6–9 were spread over too many rounds.** Fuzz returned `no_evidence` for "fuzz test command line go test -fuzz". I suspect the `-fuzz` token or the word mix hurt matching; "fuzzing command line run fuzz target" worked. For GOGC's default I searched three times without success. The answer really isn't there, but I had no signal that would let me stop sooner.
+   - **go-11:** I cited go1.21.md, not doc/pgo.md. The batch's top hits were release notes, and I never asked for pgo.md, which has the "before 1.21 the default is off" condition.
+   - **go-18:** I matched "tutorial" to create-module. getting-started.html (`example/hello`) never came up because my ask didn't include "getting started".
 
-2. **What would have cut rounds:**
-   - Treat an approval or permission failure the same as "not found" in the hook text, e.g. "if the call fails or needs approval, rerun with node…". Also warn: "avoid `?`, `$` and backticks in --ask".
-   - When one file dominates a question, also return the best hit from a second file (pgo.md, go1.21.md for toolchain). Answers are often split across files.
-   - A `partial output_cap` should print the next 10–15 lines of a passage cut mid-sentence, not just a read hint.
-   - SKILL.md could say: "Run all `partial` reads plus all re-asks in one parallel round." That would merge calls 4–8 into one round.
+2. **What would have saved rounds:**
+   - Accept more than 20 asks in one call, or warn explicitly: "asks 21+ dropped; send another batch".
+   - When a topic has several candidate documents, show the source spread, e.g. "also in: doc/pgo.md, doc/tutorial/getting-started.html". A dedicated guide often holds conditions the release notes leave out.
+   - Make `partial output_cap` mean only "may need more". Drop the "First result lacks: X" warning when X is just a phrasing word like "faster" or "default". SKILL.md could say: "Skip the read when the excerpt already states the asked value."
+   - For a `no_evidence` result with a confident lexical miss, add something like "terms absent from corpus: default+GOGC co-occurrence none" so I can stop.
+   - Strip flags like `-fuzz` from asks, or match them literally.
 
-3. **Not needed:** the record/`files` guidance, `--small`, the Office/OCR/Excel notes, and the repeated `[Extraction: …]` banners, which appeared on every HTML hit and cost a lot of tokens. The workspaces and index.html hits for out-of-scope topics were noise.
+3. **Not needed:** the record and `files` guidance, the semantic-model and lock notes, the OCR and Excel notes, and the repeated `[Extraction: ...]` banners (one per file would do). The long ref/mod.md environment-variable fragments (E2–E16) were noise.
 
-4. **Possible errors in the key or verdicts:**
-   - **go-10:** I'd call the verdict half-right. I did name the `toolchain` line, just as the "preferred toolchain" rather than a "suggested minimum". The key's wording comes from a source I never saw, so the miss is fair on sources.
-   - **go-11:** my answer matches the substance, but go1.21.md, which I cited, does state it. Marking it "no expected source" seems strict.
-   - **go-15:** the key adds toolchain/godebug, but the source the key cites lists only the six keywords. My answer matched that source.
+4. **Verdicts:**
+   - go-11: my answer was right in substance, but I missed the pre-1.21 "off" default from pgo.md. The verdict is fair.
+   - go-18: the key's tutorial is getting-started (`example/hello`). create-module's `go mod init example.com/greetings` also creates go.mod in a tutorial, so the question is ambiguous. The verdict is defensible, but harsh.
+   - go-15: the key adds toolchain/godebug, which I only partly mentioned. The other verdicts look correct.

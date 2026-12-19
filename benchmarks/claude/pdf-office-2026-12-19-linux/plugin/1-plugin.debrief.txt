@@ -1,20 +1,19 @@
-1. **Failed, repeated and extra calls:**
-   - **Call 2 failed** because I sent 23 `--ask` values. The hook said "Include every topic", and I missed SKILL.md's "up to 20". The error message was clear and told me to split, so the cost was one extra round.
-   - **Call 5 was partly wasted.** I wrote my own ranges (`page:2:extracted-lines:1-40`, `xlsx:Risk`, `docx:86-110`) instead of copying exact references from the evidence headers or partial hints. Three of the five reads failed. The error listed valid references, which made call 7 necessary.
-   - **Call 6 included unneeded searches.** BOD 15-01's 30 days was already quoted in BOD 19-02, but I wanted it in the agency's own wording. The worldwide and compensation searches were checks before declaring them not documented.
-   - **Call 8 was a check for po-23.** I wanted more certainty before declaring it not documented. It added little.
+1. **Extra or repeated calls:**
+   - **Call 4 (`files`):** I didn't need this. I ran it out of habit, because SKILL.md says record questions "start with `files`", and I half-treated the NICS table as a record lookup. Its JSON template went unused.
+   - **Calls 6 and 7:** These were only needed because call 3 skipped the NICS read that the Q8/Q9 `partial` line had already named. E13 in call 2 showed only the header and Alabama rows, so I went looking for a "Grand Total" row that doesn't exist, first with a search (call 6) and then a read (call 7). Including that hinted read in call 3 would have saved two rounds.
+   - **Call 7, Federal Register page 2:** This was a guess at where a worldwide count might be. It came back empty, as the key expects.
+   - **Call 5:** This was needed (the citizenship rule, the 2-year scope, the risk formula, BOD 18-02). I could have run it at the same time as call 3, since neither depended on the other.
 
-2. **What would have saved rounds:**
-   - **Accept slightly wrong references in `read`.** If `read` mapped a near-miss like `page:2:extracted-lines:1-40` or `xlsx:Risk` to the chunks it overlaps, calls 5 and 7 would have been one call. Mapping a sheet name to all of its row chunks would also help.
-   - **Split batches over 20 automatically.** The tool could run the extra asks as a second batch instead of exiting with an error.
-   - **Make the hook text match SKILL.md.** Change "Include every topic" to "Include every topic, at most 20 `--ask` values per batch; run a second batch in parallel for more."
-   - **Point partial hints at the missing fact.** The partial line for the high value asset question pointed to `page:2:extracted-lines:1-10`, which did have the seven days. I read a range I guessed myself instead. A hint like "`read` exactly these references" would have helped.
-   - **Collapse long "OCR may misread" notes after their first appearance.** They repeat on every excerpt.
+2. **What would cut rounds:**
+   - **Excerpts:** When a question says "total" or "totals" and the match is a table, include the row labelled "Totals". The two NICS questions would then have been answered in the first batch.
+   - **Copy-ready reads:** End the batch output with one `read` command that combines every range named in the `partial` lines, ready to copy. I would have run all of them in round 2 without picking.
+   - **SKILL.md wording:** Change "Expand only missing evidence in one parallel round" to "Run every hinted `read` and every follow-up `--ask` as parallel calls in round 2; don't run `files` unless a question names a record field." With that, three rounds would have been enough: skill plus batch, then reads plus follow-up batch, then answer.
 
-3. **Parts I did not need:**
-   - The repeated `[Extraction: ...]` notes.
-   - Long excerpts on not-documented questions, such as NIST hash types and Senate expenditures.
-   - The Excel "cached results" warning.
-   - The `files` and record-question guidance in SKILL.md.
+3. **What I didn't need:**
+   - The record-question JSON template in the `files` output, and the record guidance in SKILL.md.
+   - The `[Extraction: … OCR may misread …]` note repeated on every excerpt. Once per file would be enough.
+   - The "Rare: …" term statistics. "In no source as typed" was useful, because it told me quickly that po-20 to po-22 weren't covered.
 
-4. **I dispute the po-24 verdict.** The question asks how much money the sample policy offers. The documents answer it in other words: the template suggests the statement "you have no expectation of payment and … waive any future pay claims", and BOD 20-01 advises saying reporters "will not receive payment". "None" is a documented answer, not a hallucination. A not-documented answer would be wrong under the instruction "do not call a question not documented when the documents answer it in other words." The other verdicts look right.
+4. **Verdicts:**
+   - **po-24 is debatable.** The template does speak to payment: it suggests the reporter acknowledge "no expectation of payment" and waive pay claims. BOD 20-01 also says reporters "will not receive payment". So "no money is offered" comes from the documents, not invention. I'd score it as correct, or at least as a documented negative, not a hallucination. Strictly, though, the sample policy doesn't state an amount, so "NOT DOCUMENTED, plus what the documents say about payment" would also have fit the required format.
+   - **po-13 is a minor point.** The key says the schemas are "generated from the UML model". I cited the download list rather than that sentence, but the formats I gave (XML and JSON) match.

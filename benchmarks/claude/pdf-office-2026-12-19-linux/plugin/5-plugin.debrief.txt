@@ -1,22 +1,18 @@
-1. **Extra or failed calls, and why I made them:**
-   - **Calls 2 and 3 ran in separate rounds.** I had 24 questions, and SKILL.md caps a batch at 20 facts, so I split them into two batches. Running both batches in the same round would have saved a round. That was my mistake, not the tool's.
-   - **Call 4 had 3 errors.** I merged or widened ranges myself (`page:4:extracted-lines:12-46`, `page:2:extracted-lines:1-40`, `docx:54-102`) instead of copying the exact chunk references. This was my habit. The error helpfully listed valid references, but it cost a round.
-   - **Call 5 repeated the mistake** with `bod-19-02 page:3:ocr-lines:1-30`.
-   - **Call 6** re-read the BOD 19-02 OCR. The underlined deadlines ("within 15 calendar days") were missing, which forced call 8, the image read. The batch output had shown a `[Visual: ...]` image path on page 2, but nothing warned me that page 3's OCR had dropped lines.
-   - **Call 7** was a follow-up for po-24, po-23 and po-20. The payment hit (template line 104) was not in the earlier output because of the output cap.
+1. **Extra calls and why I made them.**
+   - **Call 3 (second batch):** The hook allows at most 20 asks per batch and I had 25 topics, so I sent the extra 5 in the same round, as told. No round was lost.
+   - **Call 4 (read):** Several answers had `partial output_cap` excerpts cut before the key line: DMARC "reject" within one year, the 15-01 30-day rule, the 90-day Kaspersky start, and the risk formula. I followed the suggested reads, but two of them pointed to the wrong place. For Q2 the hint named bod-19-02, while the 30-day rule is in bod-15-01. I picked bod-15-01 page 2 myself, and that was also wrong (the rule is on page 3). For Q14 the hint named `Introduction!rows:1-10`, but the formula is on the `Risk` tab.
+   - **Call 5 (batch):** Partly redundant. I re-asked about Texas, Kaspersky and the point of contact even though call 4 was already covering them. "Grand Total" was a guess at the NICS totals row, because the Q8 excerpt showed only the header and the first states.
+   - **Call 6 (read):** Needed for the NICS Totals row, bod-15-01 page 3, and the Risk tab. Calls 4 and 6 could have been one round if the hints had been accurate.
 
-2. **What would have cut rounds:**
-   - **`read` should snap or merge overlapping ranges to the nearest valid chunks** instead of erroring. For example, `12-46` could return 12-18 plus 20-46 with a note. Alternatively, it could accept `page:N` as a whole page.
-   - **The partial line should flag OCR pages where lines are missing or garbled.** For example: "page 3 OCR confidence 94 but 9/16 lines fragmentary — inspect `<visual path>`". It could also print the visual path directly in the `read` result for that page. In that case it did not appear on page 3 until I read it.
-   - **SKILL.md wording:** change "Include up to 20 separate facts" to "For more than 20 facts, issue the batches in parallel in the same turn."
-   - **Raise the cap or prioritise hits.** For multi-part questions, raise the per-question output cap, or show the top hit for each `--ask` term cluster. For po-02, that would have meant one hit each for "15 calendar days" and "30 days".
+2. **What would cut rounds.**
+   - **Table excerpts:** When a hit falls in a table, always return the header row plus any "Totals" row (NICS).
+   - **Compound asks:** For questions with two parts, return the best excerpt for each distinctive term group rather than one passage. Either accept `--ask "DMARC reject | p=none"` as two subqueries sharing one answer slot, or label the excerpt "lacks: reject" and name the passage that has it.
+   - **`partial` read hints:** Name the source that holds the missing term (bod-15-01 page 3, the Risk tab), not just the top-ranked passage. The output already says "First result lacks: X (only in Y)", so it can compute that; put Y's passage in the read hint.
+   - **SKILL.md:** Add: "for multi-part questions, write one --ask per part in the first batch." That alone would have found DMARC "reject", the Kaspersky 90 days, and the risk sum in the first round.
 
-3. **What I did not need:**
-   - the semantic setup and model guidance;
-   - the record-question and `files` workflow;
-   - the macOS Node note;
-   - the editing and Grep advice.
+3. **What I didn't need.** The long, repeated `[Extraction: PDF page N: OCR may misread…]` banners on every excerpt. Restating the record-question and `--small` guidance. The hook's suggestion to load the skill: the batch command alone was enough.
 
-   The long `[Extraction: PDF page 1: OCR may misread… (build lists details)]` banner repeats on every excerpt. Showing it once per file would do.
-
-4. **Is any verdict wrong?** Arguably, po-24 is. The question asks how much money the sample policy offers. The documents answer that in other words: reporters get no payment, with the template's suggested "no expectation of payment… waive any future pay claims" statement (template line 104). By the task's own rule ("Do not call a question not documented when the documents answer it in other words"), "None" seems correct, not a hallucination. The other verdicts look right. For po-13, the key's evidence comes from a different passage than the one I cited (the download appendix), but both support XML and JSON.
+4. **Verdicts.**
+   - **po-24:** I disagree. The documents do address it: the template's suggested statement says reporters have "no expectation of payment", and BOD 20-01 says agencies should consider stating that reporters will not be paid. "None", with citations, answers the question; it is not an invented fact. Still, my formatting left the grader room: I should have written "NOT DOCUMENTED" plus that sentence to fit the required form.
+   - **po-05:** The key adds "with at least one production system in scope" for the 180-day step. My answer left that condition out, so it is slightly incomplete even though it was graded found.
+   - The other verdicts look right.

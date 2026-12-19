@@ -1,23 +1,20 @@
-1. **Extra calls and missed sources:**
-   - **Call 3 (read):** I followed the `partial output_cap ... read X` hints for go-03, go-04, go-09 and go-10, because SKILL.md says "Before calling a fact missing, run the read its partial line names." The excerpts from call 2 already held the go-03 and go-09 facts. The go-04 read gave me the vet section, not the language-change text ("each iteration of the loop creates new variables"), so it only half worked.
-   - **Calls 5 and 6:** I was chasing two things: a fuzz command (call 4 gave `no_evidence` for "FuzzXxx") and an explicit GOGC default. The "Rare: fuzzxxx" hint told me the token was the problem, but I rephrased in a separate round instead of sending variants together.
-   - **Call 7:** I re-read the GC guide hoping to find "default 100". That was my own habit of checking before saying NOT DOCUMENTED.
-   - **go-11:** I cited go1.21.md, not doc/pgo.md. The batch ranked the release notes first, and I didn't check for a dedicated guide.
-   - **go-18:** I cited call-module-code.html, not getting-started.html. My query had no "getting started" word, so I took the first tutorial hit.
-   - **go-16:** I answered with the comma/pipe rule and never found the "tries the next entry… if no entries are left, an error is reported" passage.
+1. **Extra calls and misses, one by one**
+   - **The first batch was capped at 20 questions.** The skill says "at most 20 per batch" and to send all batches in parallel. I put 20 asks in one batch and left go-20–24 for later. A second parallel batch in round 1 would have saved a round. That was my mistake.
+   - **Call 3 (read):** I followed the `partial … read X` hints for loop variables, register ABI percentages and GOMEMLIMIT. These were needed, because the first excerpts missed the key lines (the 5% figure, GOMEMLIMIT, the go1.22 language section). The go1.22 hint pointed at the vet section (129-143), not the language change, so I needed call 5.
+   - **Calls 6–8:** I was hunting a GOGC default that doesn't exist and checking the go.mod keyword list, and kept searching from habit. The `GOGC=100 … read doc/go1.18.md:601-613` hint sent me to TLS text, which was a false lead.
+   - **go-11 sources:** I cited go1.21.md, which answers the question, but never saw doc/pgo.md. The query "profile-guided optimization default.pgo" ranked the release notes first.
+   - **go-13:** prepared-statements.md came up instead of sql-injection.md. Both say the same thing.
+   - **go-18:** "go mod init tutorial" returned call-module-code, govulncheck and generics, but not getting-started.html. I accepted the first match instead of asking for "getting started example/hello".
 
-2. **What would have saved rounds:**
-   - **Search order:** When a release note matches and a topic guide exists (pgo.md, getting-started), rank the guide alongside it, or label results "release note" vs "guide." SKILL.md could say: "Prefer the topic document over release notes when both match; check the title the question names (e.g. 'getting started')."
-   - **Alternate phrasings:** Let one `--ask` take variants, e.g. `--ask "fuzz test command|go test -fuzz"`, so a token that matches nothing doesn't cost a round.
-   - **Default values:** For "default" questions, `no_evidence` should state "no passage pairs X with 'default'." That lets me write NOT DOCUMENTED without verification rounds.
-   - **The output_cap hint:** Say whether the cut-off part is likely to hold the asked fact. Currently every partial line looks mandatory.
+2. **What would have saved rounds**
+   - **Partial hints:** for each `partial` question, inline the single best extra line (for example, the line containing the asked terms) instead of only a read suggestion.
+   - **Wrong-section hints:** the go1.22 and go1.18 hints pointed at sections that didn't contain the asked concept (vet instead of the language change; TLS for "GOGC=100"). A hint should only name a range that contains the query terms.
+   - **Title matches:** when a question names a document ("getting started tutorial"), boost or name files whose title or path matches.
+   - **SKILL.md wording:** "With more than 20 facts, split them across parallel batches in the same round" should sit next to the batch example, not only in the hook text.
+   - **Not-documented confirmation:** an `--absent` mode that returns "no source contains X and Y together" would settle these cheaply. I spent two calls on GOGC default.
 
-3. **What I didn't need:**
-   - The repeated `[Extraction: HTML ...]` boilerplate.
-   - The long, repeated E2 block of GC-guide formulas, which came back in three calls.
-   - The Office/PDF/OCR/record-question guidance and the semantic-setup notes.
+3. **What I didn't need:** the repeated `[Extraction: HTML …]` notices on every gc-guide excerpt, the long gc-guide appendix passages that came back repeatedly (E39/E16/E4), and the record-question/`files`/OCR guidance in SKILL.md.
 
-4. **Key and verdicts:** The key looks right.
-   - **go-18:** It's arguable. The question says "getting started tutorial," and my source also creates go.mod with `go mod init`, but it's the wrong tutorial, so the verdict is fair.
-   - **go-11:** My answer's content matches the key except for the "before 1.21 it was off" detail. Only the source was missed.
-   - **go-15:** "godebug" in the key wasn't in any evidence I saw, but the key hedges with "and others."
+4. **The key and verdicts:** they look right. Two notes:
+   - **go-11:** my cited go1.21.md:180-186 states the same fact as pgo.md, so "no expected source cited" is strict but technically correct.
+   - **go-13:** prepared-statements.md:9-12 says placeholders vary by DBMS and driver, with the `$1` example. The answer is supported even though the expected file was sql-injection.md.

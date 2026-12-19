@@ -1,25 +1,21 @@
-1. **Failed, repeated and extra calls:**
-   - **Call 2 (bare `doktimoi`):** the hook said to use `doktimoi` and to fall back to node only "if doktimoi is not found". What I got was a permission prompt, not "not found". I treated that as the same thing and reran with node. That cost a round.
-   - **Call 4 (read):** I followed the `partial … read X` hints from Q3–Q10 and expected the conditions the excerpts had left out. That was useful for go1.17 (5%, platforms) and go1.19 (GOMEMLIMIT).
-   - **Calls 5–6:** call 5 covered topics I hadn't put in the first batch (it was capped at 20). Call 6 was a follow-up to fill gaps: Go 1.22 language text, the getting-started tutorial and GOGC's default. The first batch's Q4 hint had pointed me to the vet section (go1.22.md:129-143), not the language section, so I needed another search.
-   - **Call 7:** I was hunting for a stated GOGC default and checked one more range before calling it not documented. It didn't change the answer.
-   - **go-10:** the key wants "toolchain directive … suggested minimum toolchain" from go1.21.md. I cited ref/mod.md's "suggested Go toolchain" and toolchain.md, which give the same fact. I think the checker missed a phrasing difference, not a wrong fact.
-   - **go-11, go-13:** I cited go1.21.md and prepared-statements.md. The key expects doc/pgo.md and sql-injection.md. Batch 1 even hinted at sql-injection.md:23-33, but E24 already answered the question, so I skipped that read.
+1. Calls and misses:
+   - Call 2, the first batch, had only 20 asks for 24 questions. I left out go-18 and go-20 to go-24 on purpose, so the second batch (call 4) was needed anyway. SKILL.md does say "with more, send every batch now as parallel calls". I didn't follow that, out of habit.
+   - Call 3: I read the paths named in the `partial` hints. SKILL.md says to run that read "before calling a fact missing", but most excerpts were already enough. Only the go1.17 and go1.19 reads added anything.
+   - Call 5: I re-asked about loop variables, go.mod keywords and the tutorial because the first batch stopped at the output cap (Q18 was cut off, and go1.22 surfaced the vet text first). In call 4, the fuzz ask returned `no_evidence` even though `go test -fuzz` is in the docs. I suspect the `-fuzz` token got lost in tokenization.
+   - Calls 6 and 7: I was hunting for the GOGC default. The `Rare: gogc=100 (1 source)` hint pointed me at go1.18.md, which turned out to be about TLS, so the hint misled me.
+   - go-10: I cited toolchain.md and ref/mod.md; the key's second source is go1.21.md ("suggested minimum toolchain"). I think this is a source mismatch, not a wrong answer.
+   - go-11: I cited go1.21.md, not doc/pgo.md, because pgo.md never came up in the results.
 
-2. **What would have saved rounds:**
-   - Allow 24+ `--ask` per batch, or split automatically. Then one batch covers everything.
-   - Have the `partial` hint name the section where the missing term appears ("lacks: faster → doc/go1.17.md:371-381"), rather than a neighbouring range.
-   - Hook wording: "if `doktimoi` is not found or needs approval, use node …". Better still, make node the default command.
-   - When the same fact exists in a dedicated guide (pgo.md) and in release notes, rank the dedicated guide first, or show "also in: doc/pgo.md".
-   - Let `read` take several ranges alongside `--ask` in one call, so filling gaps takes one round.
+2. What would have saved rounds:
+   - Let me send all 24 asks in one call and have the tool split them into batches itself.
+   - Treat a leading `-` inside an ask as a literal search term, not a flag.
+   - When a question is cut off at the output cap, show its top excerpt anyway, not just "partial output_cap".
+   - Show what a `Rare:` term actually matched, so I can tell whether the source is relevant.
+   - For release-note topics, also return the guide page on that topic (for example pgo.md next to go1.21.md).
 
-3. **Not needed:**
-   - The HTML `[Extraction: …]` boilerplate, repeated on every excerpt.
-   - Duplicate excerpts: E31/E32/E37 were the same passage.
-   - The SKILL.md notes on records, `--small`, OCR and editing.
+3. Not needed: the repeated `[Extraction: ...]` notes on every HTML excerpt, the same gc-guide passage shown three or four times in one output, and the semantic-setup and record-question sections of SKILL.md.
 
-4. **Key or verdict errors:**
-   - go-10: I think my answer is correct. It has "auto" and the toolchain directive "suggests" a toolchain; the checker probably wanted the go1.21.md wording.
-   - go-13 and go-11: my answers are right, but I cited other valid sources, so those verdicts are about citations, not content.
-   - go-16: the key's "error reported if no entries left" is fair, but I left it out. That's a real gap in my answer.
-   - The other verdicts look right.
+4. Verdicts:
+   - go-10: I said `auto` and named the `toolchain` directive, so the answer matches the key. The checker flagged it as "key value not found", which looks like a checker or format mismatch, possibly because I didn't say "added in Go 1.21".
+   - go-11: My answer is correct; the only difference is which source I cited.
+   - go-15: The key agrees with my answer.
