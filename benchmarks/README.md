@@ -41,7 +41,7 @@ every pair.
 | [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md), development branch | 5 | 1,299,648 | 245,941 | −81.1% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md), development branch | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
 | [Go docs held-out](claude/go-docs-2026-12-19-linux/README.md), development branch | 5 | 812,427 | 233,544 | −71.3% | by hand equal except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
-| [Node API held-out](claude/node-api-2026-12-17-linux/README.md), 0.20.3 | 3 | 304,903 | 154,914 | −49.2% | identical: 42 supported, 15/15 absent |
+| [Node API held-out](claude/node-api-2026-12-19-linux/README.md), development branch | 5 | 368,490 | 138,273 | −62.5% | supported 70 → 69 (one real miss), 25/25 absent in both |
 | [Mixed notes held-out](claude/w11-mixed-notes-2026-12-19-linux/README.md), development branch | 5 | 774,224 | 155,413 | −79.9% | with hand review 90/100 → 91/100, absent 19/20 → 20/20 |
 
 The Kubernetes review ran two series of five pairs: the feature-gate gap of the first

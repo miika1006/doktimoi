@@ -1,0 +1,22 @@
+1. **Extra rounds.**
+   - **Round 2 (second batch) was my mistake.** I put exactly 20 asks in batch 1 and held back questions 21–25 and the header-history follow-up. The SessionStart hook said to send more than 20 as a second batch in the same turn; I could have done that.
+   - **Calls 4 and 5 (reads).** Three gaps forced them:
+     - Batch 1's excerpts for events.md (E1/E2) left out "This is not a hard limit". The `partial` hint named events.md:1150-1201, but I only ran it a round later.
+     - The `Buffer.poolSize >>> 1` condition was missing from E38/E39.
+     - For na-05, the excerpts strip the YAML `changes:` block, so the 8 KiB → 16 KiB change in v13.13.0 never showed up in search results. I had to read cli.md directly in a fifth call. The net.md maxConnections history came the same way.
+   
+   No question went unfound.
+
+2. **What would cut rounds.**
+   - **Show version history in excerpts.** When a matched heading has a YAML `changes:` block, add one line such as `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`. At minimum, do it when the ask contains "changed", "history", "version" or "previously". That alone would have removed call 5.
+   - **Auto-expand partial hints.** When a hint's range is small (under about 60 lines) and the budget allows, include the read automatically, or offer `--expand-partials`. Then the events, buffer and test reads would have come back in batch 1.
+   - **SKILL.md wording.** Add: "With more than 20 facts, issue all batches in the same turn; never defer questions to a later round." Right now that rule appears only in the hook.
+   - **Request shape.** Let `batch` accept `--read path:range` alongside `--ask`, so follow-up searches and reads can go in one call.
+
+3. **Not needed:** the records/`files` workflow, the Office/PDF/OCR/`[Visual]` notes, semantic setup, `--small`, the Excel caching note, the editing/Grep note, and the index-lock advice. The `Rare: …` and `First result lacks: label` diagnostics for na-15 were also noise, since the right row was already in E34.
+
+4. **Verdicts:** I don't see a wrong one. Two small mismatches:
+   - **na-12:** The key says only S_IRUSR and S_IWUSR exist on Windows. The section I read says only write permission can be changed. These are related, and the key likely comes from a different passage I didn't read.
+   - **na-09:** The key cites a `SCHED_RR` passage I never saw. My answer ("default on all platforms except Windows") matches it in substance.
+
+   The not-documented calls for na-21 to na-25 match the key.

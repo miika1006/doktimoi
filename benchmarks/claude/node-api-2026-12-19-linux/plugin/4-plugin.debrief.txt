@@ -1,0 +1,21 @@
+1. **Failed, repeated and extra calls:**
+   - **Call 2 (approval failure).** I added `--timeout 120000` to the batch out of my own habit. Neither SKILL.md nor the hook mentions that flag. I think the flag is what broke the approval pattern match. Call 3 was the same command without it, and it ran.
+   - **Call 4 (second batch).** Three of the five unanswerable topics (21, 22, 24/25) could have gone in the first batch: it had 20 asks, and the extra topics would have needed a second batch in the same turn anyway. The other part re-searched na-01, where Q1 was flagged "partial output_cap" but its excerpt had the 10/hard-limit text cut off. I also re-searched the header-size history: the `read` hint pointed to http.md:3803, but the change history was in cli.md YAML. I also re-asked for the poolSize default.
+   - **Calls 5 and 6 (reads).** I split these into two rounds. Call 6 (events.md:1150-1185) was exactly the read that Q1's `partial` hint suggested in call 3. I should have bundled it with the reads in call 5, or run it alongside call 4. That's my own error.
+
+2. **What would have cut rounds:**
+   - **Unanswerable topics:** SKILL.md could say: "Put topics you expect to be unanswerable in the first batch too; split across two batches in the same turn if over 20."
+   - **History lines:** For default-value asks, show the YAML `changes:` lines of the matching heading (e.g. "changed 8 KiB→16 KiB in v13.13.0") in the excerpt. Version questions then need no extra read.
+   - **Better first excerpt:** When `partial output_cap` applies, start the first excerpt at the heading's opening prose ("By default, a maximum of 10…") rather than a later paragraph. For Q1 it returned the "Take caution" paragraph and skipped the key sentence just above it.
+   - **One pass:** Accept a `--read-partials` flag on batch so the suggested reads run in the same call.
+   - **Approval:** Document which flags are allowed, or ignore unknown flags instead of breaking the approval match.
+
+3. **What I didn't need:** the record-question/`files` guidance, the semantic-setup and Office/PDF/OCR notes, the `--small` paragraph, and the duplicate code examples in the output. Q7's http.md upgrade example appeared in both mjs and cjs, and E14/E16 repeated each other.
+
+4. **Key and verdict issues:**
+   - **na-04:** The evidence quotes "Timeout in milliseconds. **Default:** `5000` (5 seconds)" from http.md, but I cited https.md:231-233 and http.md:3548-3552. The value is the same, so the verdict is fine.
+   - **na-09:** The key says Windows leaves scheduling "to the OS". The document only says SCHED_RR is the default except on Windows; that Windows uses SCHED_NONE is an inference, though a reasonable one.
+   - **na-12:** The key adds a Windows-only note I didn't retrieve, but my answer has the core value.
+   - **na-13:** The key cites a "CA authorization records" table that I didn't see; my resolveCaa answer matches anyway.
+
+   Otherwise the verdicts look right.
