@@ -1,0 +1,28 @@
+1. **Failed, repeated and extra calls**
+   - **Call 2 (bare `doktimoi`):** The session hook said to use bare `doktimoi`. I also added a `--timeout` flag myself, which nobody asked for. The approval error didn't say whether the cause was the bare command or the flag. I fell back to the `node` path, as the hook instructs.
+   - **Calls 3 and 4 (two batches):** I split 27 asks into two batches because of the 20-per-batch cap. That cap is reasonable.
+   - **Call 5 (read):** Many results were "partial output_cap", and the evidence for some facts was a neighbouring section. In the vacation-pay multiplier table (keskipäiväpalkka), the row for 15 days was cut off. For the landlord notice period (fl-08), my query wording ("kuusi kuukautta") pulled up the employee-housing section (työsuhdeasunto, 92 §) instead of the general rule in 52 §. I also needed full context for the 8-year residence rule, the restraining-order duration, the change-of-address deadline (kotikunta) and the beer tax row.
+   - **Calls 6 to 8 (extra rounds):**
+     - Some read ranges were too narrow. The 120-150 range was needed because my first read started at line 150, after the 15-day row.
+     - My break query ("lepoaika") missed the heading "päivittäiset tauot", and E11 in call 3 was off-target.
+     - The rent-law follow-up existed only because my first query echoed a wrong number from the employee-housing section.
+     - Most of this cost came from my query wording, not from the tool.
+
+2. **What would cut rounds**
+   - **Ranked hits per question:** When the top hit misses a distinctive term, show the top 2–3 section headings from that file, e.g. "52 § Vuokrasopimuksen irtisanomisaika". I could then target the read without another search.
+   - **Whole tables:** When a hit lands inside a table, return the whole table, or at least the row matching a number in the query (15), plus the header.
+   - **Suggested reads:** Make the "partial … read X:a-b" suggestion cover the whole enclosing section (§), not a few lines.
+   - **SKILL.md:** Add: "Phrase asks with heading-style terms (e.g. 'päivittäiset tauot', 'irtisanomisaika vuokranantaja'), not numbers you guess." My guessed numbers led retrieval astray.
+   - **Approval error:** Make it say whether the bare command or a flag caused the denial.
+
+3. **What I didn't need**
+   - The record-question / `files` guidance.
+   - The OCR, visual and Excel notes.
+   - The semantic-setup pointers.
+   - The "[Other versions in this file …]" notes were mildly useful but long.
+   - Off-topic evidence blocks (kalastus, eduskunnan virkamiehet, takauskeskus, vammaispalvelulaki) used a lot of output. They could be dropped when the matched terms are only generic words.
+
+4. **Key and verdicts**
+   - All verdicts look right.
+   - fl-12: the key says "ei yleensä". I added that the restraining order must have ended before a 19 § exception can apply. That is consistent with the key.
+   - fl-07: I added the rules for young workers and drivers. That is extra detail, not an error.

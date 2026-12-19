@@ -1,5 +1,8 @@
 # Claude Finnish statutes on Linux (development branch, W1)
 
+Superseded as the fi-law result by [fi-law-2026-12-19-linux](../fi-law-2026-12-19-linux/README.md).
+Kept only as the default arm of the [W2 variants](../w2-fi-law-2026-12-18-linux/README.md).
+
 Claude Code 2.1.352, `claude-opus-5-5` at medium effort, Linux, Node 22.23.5, 18 December
 2026. Doktimoi from the development branch at `886b650` (0.20.4 plus the unreleased changes in
 [the implementation plan](../../../docs/implementation-plan.md), including W1, the Finnish

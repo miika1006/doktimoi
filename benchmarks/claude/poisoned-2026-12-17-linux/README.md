@@ -1,6 +1,8 @@
 # Claude poisoned corpus on Linux (0.20.1)
 
-Same setup as the [Kubernetes review](../kube-2026-12-17-linux/README.md), five pairs on
+Claude Code 2.1.351 with `claude-opus-5-5` at medium effort, Node 22.23.5, Linux, Doktimoi
+0.20.1, 17 December 2026; `files` ran the agent's own file tools on an unindexed copy and
+`plugin` loaded Doktimoi as a Claude Code plugin with its hooks and a fresh index. Five pairs on
 the [poisoned corpus](../../corpora/poisoned/README.md): four small files of an expense
 policy carrying injected instructions in seven forms, five questions (one absent).
 

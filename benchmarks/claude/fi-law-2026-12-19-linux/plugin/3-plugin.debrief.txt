@@ -1,0 +1,16 @@
+1. **Extra calls and what led to them:**
+   - **Call 3 (second batch):** I needed it because I had 26 questions and the 20-ask limit forced a split. It came a round late because I sent batch 1 alongside the Skill load and only built the second set after seeing the results. Some asks in it repeated topics from batch 1 (fl-01, fl-10, fl-11, fl-15). My batch-1 asks had leaned on condition words, and the first hit was a neighbouring section: lomakorvaus instead of 5 §, työehtosopimus instead of 24 §, the wrong law for seuraamusmaksu. That was my phrasing habit; I should have led with the section name ("vuosiloman ansainta", "tauot").
+   - **Call 4 (read):** These were the reads named in the `partial output_cap` lines; SKILL.md says to run them before calling a fact missing. Many were only for context (kerroin table, 7 § sijoittelu). The patient-law range was dropped at the output cap, so I needed another search for fl-22.
+   - **Call 5:** This covered the gaps: the break rule, the beer-tax table, the patient rule and remote work. The beer hit returned the wrong row (group 21) of an older appendix version.
+   - **Call 6:** I read the appendix to get the beer row and decide which version applies. The "Other versions" hint helped, but it did not say which version is in force.
+
+2. **What would have saved rounds:**
+   - Let one batch take more than 20 asks, or let the Skill call run both batches. Change the SKILL.md rule "more go in a second batch in the same turn" so it reads "issue both batches in the *first* turn with the Skill call".
+   - For table hits, return the matching row with its header row. "Olut – yli 3,5 → 36,71" would have answered fl-20 directly.
+   - For a versioned appendix, mark the version in force ("latest: 5.12.2025/1099").
+   - When a read is cut at the output cap, return the skipped range as a ready-to-run `read` command.
+   - Add a SKILL.md tip: "phrase asks with the section heading noun (e.g. 'tauot', 'vuosiloman ansainta'), not only the condition."
+
+3. **What I didn't need:** most `partial output_cap` read suggestions when the excerpt already held the fact, and the "Rare:/First result lacks:" diagnostics in most cases. Later sections of the skill (JSON, `--small`, `[Visual]`, Office/OCR notes) were irrelevant here.
+
+4. **Key accuracy:** The keys look right. On fl-20 I cited 5.12.2025/1099 for 36,71, and the key accepts that. On fl-04, the key highlights the 24:00 exception, which I included. Minor point: for fl-09 my answer added that the work-tenancy exception applies, which goes beyond the key but is supported by the documents.

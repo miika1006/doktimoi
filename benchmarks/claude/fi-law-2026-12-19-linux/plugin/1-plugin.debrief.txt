@@ -1,0 +1,17 @@
+1. **Extra calls and one gap:**
+   - **Batch split across rounds.** I sent 16 asks in round 2 and only wrote the other 20 in round 3. The hook says "more go in a second batch in the same turn", so I should have sent both batches in round 2. That cost one full round. This was my own sequencing.
+   - **Read in call 4.** The vuosilomalaki coefficient table and kotikuntalaki 7 § came back only as partial excerpts. I followed the `read` hints, which was correct. The alkoholivero 6 § read was not needed.
+   - **Calls 6 and 8 (beer tax).** E3 already showed "yli 3,5 → 36,71" under Liite 5.12.2025/1099. Two things made me re-check. The file has five versions of the Liite. And `[Same text: 188 = 326]` pointed at the 28,75 line, not the 36,71 line, so I couldn't tell whether the 2026 table had the same rate. A clearer output would have saved both calls.
+   - **Call 7.** I re-searched koiravero, lomaraha and etätyö even though call 3 already said "no_evidence, In no source as typed". This was habit: I wanted a second phrasing before saying "not documented."
+   - **Missed in fl-04.** I didn't read 7 § fully, so I missed the "kello 24 kaksivuorotyö" exception for vocational training. The hit (E6, line 81) showed the kello 23 exception, and nothing told me another exception was nearby. The output had `partial output_cap`, but I treated it as optional, as SKILL.md permits.
+
+2. **What would cut rounds:**
+   - **Bold the multi-batch rule in SKILL.md:** "With more than 20 facts, issue all batches in parallel in the first round."
+   - **Multiple versions:** label the newest or currently effective one, e.g. "latest: Liite 5.12.2025/1099 (applies 2026)". Then I wouldn't need to read every version.
+   - **Same-text notes:** give the line for the matched row as well, e.g. `[Same text: 191-193 = 329-331]`.
+   - **Partial hints:** when a section has more exceptions or momentit that were cut, say so plainly, e.g. "§ has 3 more momentit not shown: read 73-83". The bare `output_cap` doesn't say that.
+   - **Not-documented questions:** a no_evidence result could add "searched N synonyms/stems", so I can trust it without searching again.
+
+3. **What I didn't need:** the semantic-setup, OCR, Office and record-question guidance; the `[Other versions in this file]` lists once I knew which table applied; and the off-topic lower-ranked hits (hissiturvallisuuslaki, kalastuslaki, eläketukilaki).
+
+4. **Key and checker:** The key looks correct. fl-04 is marked "found", but my answer left out the kello 24 kaksivuorotyö exception in the key, so it was incomplete. A stricter checker should flag that. I see no other errors.

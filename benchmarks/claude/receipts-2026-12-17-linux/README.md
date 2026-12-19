@@ -1,6 +1,8 @@
 # Claude receipt question on Linux (0.20.1)
 
-Same setup as the [Kubernetes review](../kube-2026-12-17-linux/README.md), five pairs
+Claude Code 2.1.351 with `claude-opus-5-5` at medium effort, Node 22.23.5, Linux, Doktimoi
+0.20.1, 17 December 2026; `files` ran the agent's own file tools on an unindexed copy and
+`plugin` loaded Doktimoi as a Claude Code plugin with its hooks and a fresh index. Five pairs
 on the [receipt question](../../finnish-dispatch/receipts.en.md) over the corpus in
 `benchmarks/finnish-dispatch/corpus.zip` (photographed slips, logs, circulars and a
 price list). Pairs 4 and 5 continued the same run.

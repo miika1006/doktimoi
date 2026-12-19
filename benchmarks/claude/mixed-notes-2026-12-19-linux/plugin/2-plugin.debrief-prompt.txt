@@ -1,0 +1,176 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 5 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+mn-01: How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 5 requests per minute per IP address.
+  Evidence: pages/ohjeita-en.md: **MQTT** | 5 | IP
+  Phrasings that find it: "MQTT requests per minute limit", "Digitraffic-User header restrictions"
+
+mn-02: Kuinka monta kyselyä minuutissa saa tehdä kelikamerakuviin ilman Digitraffic-User-otsikkoa?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 60 kyselyä minuutissa IP-osoitetta kohti.
+  Evidence: pages/ohjeita.md: **Kelikamerakuvat** | 60 | IP
+  Phrasings that find it: "kelikamerakuvat rajoitus", "pyyntöjen rajoittaminen minuutti"
+
+mn-03: What error code do I get if my request does not allow compression?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: HTTP 406; compression is mandatory except for weather camera images.
+  Evidence: pages/ohjeita-en.md: the service returns error code `406`
+  Phrasings that find it: "compression error code", "Accept-Encoding gzip"
+
+mn-04: Kuinka kauan vanha rajapintaversio on käytettävissä, kun uusi versio on julkaistu?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Kuusi kuukautta, minkä jälkeen se poistetaan palvelusta.
+  Evidence: pages/ohjeita.md: Vanha rajapintaversio on saatavilla vielä kuusi kuukautta
+  Phrasings that find it: "rajapinnan elinkaari vanhentunut", "vanha rajapintaversio poistetaan"
+
+mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 31 August 2017 (Finnish-only announcement).
+  Evidence: _posts/2017-08-31-old-api-eol.md: elinkaari päättyi 31.8.2017
+  Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
+
+mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
+  Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
+  Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
+  Phrasings that find it: "travel time system capital region endpoints", "fluency-current endpoint"
+
+mn-07: What was changed in the Digitraffic production update of 3 October 2017?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: TMS station data also in Datex II format (DPO-188) and a separate controller for beta APIs (DPO-196).
+  Evidence: _posts/2017-10-03-release.md: LAM-asemien tiedot myös Datex II -muodossa
+  Evidence: _posts/2017-10-03-release.md: BETA rajapinnoille oma Controller
+  Phrasings that find it: "production update 3.10.2017", "DPO-188 DATEX II"
+
+mn-08: Kuinka usein junien GTFS-paketti generoidaan ja miltä ajalta se sisältää junia?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Päivittäin noin klo 5:00; sisältää kaikki tulevaisuuden junat ja menneisyyden junat viimeiseltä seitsemältä päivältä.
+  Evidence: pages/rautatieliikenne.md: Paketti generoidaan uusiksi päivittäin noin klo 5:00
+  Evidence: pages/rautatieliikenne.md: menneisyyden junat viimeiseltä seitsemältä päivältä
+  Phrasings that find it: "junien GTFS paketti", "gtfs-passenger generoidaan"
+
+mn-09: Kuinka usein GTFS-RT:n sijaintisyöte ja muutostiedot päivittyvät?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Sijainnit 10 sekunnin välein, muutostiedot (ennusteet, toteumat, perumiset) minuutin välein.
+  Evidence: pages/rautatieliikenne.md: gtfs-rt-locations sisältää junien sijainnit ja se päivitetään 10s välein
+  Evidence: pages/rautatieliikenne.md: päivitetään minuutin välein
+  Phrasings that find it: "gtfs-rt-locations päivitys", "gtfs-rt-updates"
+
+mn-10: How many subsectors does an Sm5 train unit take up in the stop sector calculation?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Six subsectors (Sm1, Sm2 and Sm4 take four; IC, P and S one).
+  Evidence: pages/pysahdyssektorit-en.md: Sm5: one unit is the size of six subsectors
+  Phrasings that find it: "stop sectors carriage size", "Sm5 subsectors"
+
+mn-11: Mille arvolle tankkeri-alustyyppi muunnetaan Digitrafficin AIS-viesteissä?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Arvoon 80 (alkuperäiset 80 - 89).
+  Evidence: pages/ais-kuvaus.md: 80 - 89 | 80 | Tankkeri
+  Phrasings that find it: "AIS alustyyppi muunnos", "tankkeri alustyyppi"
+
+mn-12: Näkyvätkö kalastusalukset Digitrafficin AIS-viesteissä?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Eivät: kaikki kalastusalukset (alustyyppi 30) on suodatettu pois.
+  Evidence: pages/ais-kuvaus.md: Kaikki kalastusalukset (alustyyppi 30) ovat suodatettu pois aineistosta
+  Phrasings that find it: "AIS kalastusalukset", "kalastusalus suodatus"
+
+mn-13: What is the page size of the AFIR charging network API and how do I get the whole dataset at once?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Page size is fixed at 500 (may change); the full dataset via limit=ALL (HTTP 302 redirect) or the /all snapshot endpoint.
+  Evidence: pages/afir-en.md: the page size is fixed at 500
+  Evidence: pages/afir-en.md: setting the `limit` parameter to `ALL`
+  Phrasings that find it: "AFIR API page size", "limit=ALL snapshot"
+
+mn-14: Milloin Port Call v1 -rajapinnat poistuvat käytöstä ja milloin niihin ei tule enää uutta dataa?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Uutta dataa ei tule 1.1.2027 alkaen; rajapinnat poistuvat käytöstä 1.7.2027.
+  Evidence: _posts/2026-11-13-port-call-v1.md: /api/port-call/v1/ rajapinnoista ei tule enää uutta dataa
+  Evidence: _posts/2026-11-13-port-call-v1.md: /api/port-call/v1/ rajapinnat poistuvat käytöstä
+  Phrasings that find it: "Port Call v1", "port-call v1 poistuvat"
+
+mn-15: Mitkä Digitrafficin rajapinnat poistuvat käytöstä vuonna 2027 ja milloin?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Port Call v1 1.7.2027; muut säätietojen v1-rajapinnat, kaikki liikennetiedotteiden v1-rajapinnat ja DATEX II 2.2.3 -rajapinnat 13.4.2027.
+  Evidence: _posts/2026-11-13-port-call-v1.md: /api/port-call/v1/ rajapinnat poistuvat käytöstä
+  Evidence: _posts/2026-10-27-road-deprecated-apis.md: muut säätietojen v1-rajapinnat ja kaikki liikennetiedotteiden v1-rajapinnat
+  Phrasings that find it: "rajapinnat poistuvat 2027", "v1-rajapinnat poistumispäivät"
+
+mn-16: Milloin DATEX II 2.2.3 -rajapinnat poistuvat?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 13.4.2027; aiemmin ilmoitettu päivä 20.10.2026 siirtyi.
+  Evidence: _posts/2026-10-27-road-deprecated-apis.md: Poisto siirtyy samaan päivään liikennetiedotteiden v1-rajapintojen kanssa
+  Evidence: _posts/2026-10-27-road-deprecated-apis.md: että ne poistuvat 20.10.2026
+  Phrasings that find it: "DATEX II 2.2.3 poistuu", "DATEX II 2.2.3 end of life"
+
+mn-17: Onko SSE-rajapinnalle korvaavaa tietolähdettä?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ei ole; /api/sse/v1/measurements merkitään poistuvaksi 27.10.2026 eikä se vastaanota uutta dataa.
+  Evidence: _posts/2026-10-21-marine-sse-data-end-of-life.md: eikä sille ole korvaavaa tietolähdettä
+  Phrasings that find it: "SSE rajapinta poistuu", "sse measurements"
+
+mn-18: Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunnassa 1 LAM-asemilla?
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Key: Anturi 5122 (suunta 2: 5125), KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1.
+  Evidence: pages/lam.md: KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA2
+  Phrasings that find it: "LAM anturit keskinopeus", "keskinopeus viideltä minuutilta sensori"
+
+mn-19: What should I not put in the Digitraffic-User header?
+  Your result: no number to check; not graded automatically
+  Key: No personal information such as a name or email address; use an application or nickname identifier.
+  Evidence: pages/ohjeita-en.md: Don't send any PII (personally identifiable information) via the headers!
+  Phrasings that find it: "Digitraffic-User header", "header identify application"
+
+mn-20: Mikä on pyyntöraja minuutissa, kun käytän Digitraffic-User-otsikkoa?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+mn-24: How are API users told about deprecations and sunset dates?
+  Your result: no number to check; not graded automatically
+  Key: Via the status page (and API changes page), plus Deprecation and Sunset HTTP headers returned by deprecated APIs.
+  Evidence: pages/ohjeita-en.md: deprecated APIs will return the HTTP headers `Deprecation` and `Sunset`
+  Evidence: pages/tukikanavat-en.md: We will also be notifying about API sunsets via the status page
+  Phrasings that find it: "API deprecation notice sunset", "deprecated APIs headers Sunset"
+
+mn-21: What is the price per API call for commercial use of Digitraffic data?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+mn-22: Miten haen OAuth-tunnuksen Digitrafficin rajapintaa varten?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Skill: {"skill":"doktimoi:doktimoi"}
+   34 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" --ask "MQTT Digitraffic-User requests per minute" --ask "kelikamera kuvat kyselyä minuutissa" --ask "compression error code Accept-Encoding gzip" --ask "vanha rajapintaversio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "capital region travel time shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS" --ask "kalastusalukset AIS" --ask "AFIR charging page size" --ask "Port Call v1 poistuu" -
+   17004 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" --budget 4000 --ask "rate limit requests per minute IP address" --ask "pyyntöraja minuutissa Digitraffic-User" --ask "travel time matka-aika pääkaupunkiseutu" --ask "release 03.10.2017 changelog" --ask "personal information email header" --ask "commercial use price free" --ask "OAuth token authentication" --ask "rajapintojen muutokset 2027 poistuva"
+   7595 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" "pages/ohjeita.md:22-62" "pages/ohjeita-en.md:22-68" "_posts/2017-08-31-old-api-eol.md:12-40"
+   3865 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-32" "pages/ohjeita.md:62-80" "pages/afir-en.md:46-90" "pages/ohjeita-en.md:126-150"
+   3743 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" --budget 3000 --ask "tuotantoon päivitetty 3.10.2017" --ask "Production applications updated 3.10.2017" --ask "maksuton kaupallinen käyttö lisenssi" --ask "API changes deprecated sunset 2027"
+   8669 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-Yd2QMq/docs" "pages/afir-en.md:86-115"
+   1548 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

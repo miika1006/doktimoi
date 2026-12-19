@@ -1,0 +1,23 @@
+1. **Extra calls and why I made them:**
+   - **Call 3 (read):** The first batch only gave `partial output_cap` hints and gave mn-01 no evidence. That batch even surfaced unrelated Python/JS samples for it. I read the larger sections myself, but I guessed some ranges (the SOAP post, LAM) where the hint had already pointed to them.
+   - **Call 4 (second batch):** Covered the topics where the first batch missed: travel time (my query used the English word "capital", which isn't in the Finnish post), 3.10.2017, pricing, OAuth and rate limits.
+   - **Call 5:** The rate-limit table still hadn't appeared, so I repeated the search scoped to the two `ohjeita` files.
+   - **Call 7:** The English table was cut off just after `**Restrictions:**`, so I had to read again.
+   - **Call 8:** Licence wording for mn-21, which had already partly appeared in call 4.
+
+   My own habit made this worse: I asked about English topics in English when the content exists only in Finnish posts.
+2. **What would have cut rounds:**
+   - **Avoid splitting tables:** When a hit lands in a section whose next lines start a table, include the whole table. A rule like "include a table in full if its section heading matched" would have answered mn-01, mn-02 and mn-20 in round 1.
+   - **Retry in the other language:** When a term is "In no source as typed", automatically retry in the corpus's other language, or say "try the Finnish term". The travel-time query would then have hit "matka-aika" in round 1.
+   - **Don't fill the cap with code:** In round 1, code samples (Python/JS) used up the evidence slot for "requests per minute". Rank prose and table lines above code blocks for non-code questions.
+   - **Show the `Continue:` reads together:** List all pending `Continue:` reads at the end of the output as one ready-to-run `read` command. I could then make a single follow-up round.
+   - **SKILL.md wording:** "If a question is in English but the corpus is bilingual, include terms in both languages in the same `--ask`."
+3. **Unused output:**
+   - The long front-matter/YAML headers in excerpts (title, tags, categories).
+   - The repeated E-blocks for unrelated matches (counting-site directions, Tampere cameras).
+   - The record-question and `--small` guidance in SKILL.md.
+4. **Possible checker error:** I think the mn-06 verdict is a format mismatch. My answer lists all four fluency endpoints and says free-flow-speeds kept updating for LAM points. But I wrote "29 December 2017" instead of "29.12.2017", which the checker probably missed.
+
+   Also, the mn-24 key cites pages/tukikanavat-en.md, which I never retrieved. My answer still covered the status page, the headers and the API changes page.
+
+   The other verdicts look right.

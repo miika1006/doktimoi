@@ -1,0 +1,16 @@
+1. **Extra calls and what led to them:**
+   - **Call 3 should have been part of round one.** The session hook said to send more than 20 topics as a second batch in the same turn. I sent only 20, so fl-20 to fl-26 waited a full round. That was my mistake, not the tool's.
+   - **Call 3 also re-asked things call 2 had partly answered** (loman kertyminen, kerroin, nuorten ylityö, tauko). The `partial output_cap` lines had already named a `read` for each one, so I should have run those reads together with call 3.
+   - **Call 5 retried the not-documented topics** (koiravero, lomaraha, etätyö) with other wording. Call 3 had already said "no_evidence / In no source as typed". I did it out of habit, to be sure before calling something missing.
+   - **Calls 6 and 7 were for the beer tax.** My first query matched the definition section, not the table in the annex (Liite). When I scoped to the file, the output showed five annex versions with only the 2021 rows in full. So I needed another read to get the current figure (36,71).
+   - **fl-04 missed part of the key.** My answer leaves out the exception allowing work until 24:00 in two-shift work tied to vocational training. The excerpt only showed line 75, and I didn't read the rest of 7 §.
+
+2. **What would have cut rounds:**
+   - **Multi-version annexes:** put the latest version's matching row first, labelled e.g. "latest: Liite (5.12.2025/1099)", instead of the oldest version in full.
+   - **Exceptions in the same section:** when a hit ends with "on sijoitettava kello 6:n ja 22:n väliseen aikaan", show the next sentence of the section if it begins with "kuitenkin" or "Poiketen". Or add a hint such as "section continues: exception at line 77".
+   - **SKILL.md wording:** add "If you have more than 20 asks, issue every batch in the first turn." Also add "`no_evidence ... In no source as typed` is conclusive for a single-word term; do not retry synonyms unless the term is a compound." That would have saved call 5.
+   - **Request shape:** allow `batch --ask ... --read path:range` in one call, so the follow-up reads and the second-round asks can share a round.
+
+3. **Not needed:** the semantic and setup notes, the record-question/`files` guidance, the `--small` guidance and the Office/OCR notes. The "Rare:" token lists were mostly noise. Unrelated hits (the fisheries sanction law, the drinking-water decree, aluevalvontalaki) took up budget.
+
+4. **Key and verdicts:** they look right. The "found" verdict for fl-04 is generous, because my answer lacks the exception to 24:00 that the key includes. On fl-07 my answer matches the key and adds the provisions for young workers. On fl-12 the key says "Ei yleensä"; mine says the grant is barred until the restraining order has ended, which is consistent with it.

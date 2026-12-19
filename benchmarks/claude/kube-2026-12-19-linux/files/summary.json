@@ -1,0 +1,449 @@
+{
+  "startedAt": "2026-12-19T16:07:23.573Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "6b96c67be0e73595d58c68462676a25ca780745bd6c68757f13f98999fed329e",
+  "taskPath": "/home/user/doktimoi/benchmarks/task.md",
+  "taskSha256": "37a8854ebd6a88a06e28a2a5b6d5b86516a035f4bd415c20651b2363bfce2315",
+  "skillSha256": "fcf3d833a46dad386abf843eed8f8b68bb5262c82e05224227037dd3968f0524",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 119016,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "153cae42-e5d2-4794-bade-fc7e723d39a1",
+      "usage": {
+        "input_tokens": 1265477,
+        "cached_input_tokens": 1213552,
+        "cache_write_input_tokens": 51863,
+        "output_tokens": 13285,
+        "cost_usd": 0.9235624,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1265477,
+            "cached_input_tokens": 1213552,
+            "cache_write_input_tokens": 51863,
+            "output_tokens": 13285,
+            "cost_usd": 0.9235624
+          }
+        }
+      },
+      "totalTokens": 1278762,
+      "uncachedInputTokens": 51925,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1265477,
+          "cached_input_tokens": 1213552,
+          "cache_write_input_tokens": 51863,
+          "output_tokens": 13285,
+          "cost_usd": 0.9235624
+        }
+      },
+      "commands": 41,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 25205,
+      "modelRounds": 31,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_018yqVWmqiLtP9eNHs4HiUQK",
+            "command": "cd /tmp/doktimoi-bench-1-baseline-aWeu31/docs; f=concepts/scheduling-eviction/topology-spread-constraints.md; grep -n -iE \"maxSkew|topologyKey|DoNotSchedule|ScheduleAnyway|minDomains|nodeAffinityPolicy|matchLabelKeys|rolling|known limitation|scal.*down|not.*guarantee|unavailable|imbalance\" $f | head -50"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01XcWgiT8pzVryWDV4RENZTJ",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 7,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 99426,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "717916cc-7a43-4fa9-ae76-8d43a8c50909",
+      "usage": {
+        "input_tokens": 708613,
+        "cached_input_tokens": 671980,
+        "cache_write_input_tokens": 36587,
+        "output_tokens": 10990,
+        "cost_usd": 0.647076,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 708613,
+            "cached_input_tokens": 671980,
+            "cache_write_input_tokens": 36587,
+            "output_tokens": 10990,
+            "cost_usd": 0.647076
+          }
+        }
+      },
+      "totalTokens": 719603,
+      "uncachedInputTokens": 36633,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 708613,
+          "cached_input_tokens": 671980,
+          "cache_write_input_tokens": 36587,
+          "output_tokens": 10990,
+          "cost_usd": 0.647076
+        }
+      },
+      "commands": 26,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 17583,
+      "modelRounds": 23,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01U4occoQdd3REfinWkKTW9m",
+            "command": "f=concepts/workloads/pods/disruptions.md; grep -nE \"involuntary|voluntary disruption|drain|rolling|minAvailable|not.*guarantee|Eviction API|count|budget\" $f | head -60"
+          },
+          {
+            "id": "toolu_013od6a18cdAuZpBXHjB6okP",
+            "command": "f=concepts/scheduling-eviction/topology-spread-constraints.md; grep -nE \"maxSkew|DoNotSchedule|ScheduleAnyway|topologyKey|minDomains|unavailable|not guaranteed|known limitation|scaling down|Known\" $f | head -45"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 108474,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "d55fffac-a056-4f0d-b880-acae8d5549bf",
+      "usage": {
+        "input_tokens": 897909,
+        "cached_input_tokens": 857237,
+        "cache_write_input_tokens": 40620,
+        "output_tokens": 11927,
+        "cost_usd": 0.7351553999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 897909,
+            "cached_input_tokens": 857237,
+            "cache_write_input_tokens": 40620,
+            "output_tokens": 11927,
+            "cost_usd": 0.7351553999999999
+          }
+        }
+      },
+      "totalTokens": 909836,
+      "uncachedInputTokens": 40672,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 897909,
+          "cached_input_tokens": 857237,
+          "cache_write_input_tokens": 40620,
+          "output_tokens": 11927,
+          "cost_usd": 0.7351553999999999
+        }
+      },
+      "commands": 29,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 19941,
+      "modelRounds": 26,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Fnn81eu1fsYGmh8iBKcSzQ",
+            "command": "f=concepts/scheduling-eviction/topology-spread-constraints.md; grep -nE \"maxSkew|DoNotSchedule|ScheduleAnyway|minDomains|unavailable|rolling|scaling down|Known limitations|nodeTaintsPolicy|tolerat\" $f | head -50"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 101060,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "f6e1a49c-dee8-42a8-a50d-93da0f22d5fa",
+      "usage": {
+        "input_tokens": 878347,
+        "cached_input_tokens": 833414,
+        "cache_write_input_tokens": 44885,
+        "output_tokens": 11476,
+        "cost_usd": 0.7554748,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 878347,
+            "cached_input_tokens": 833414,
+            "cache_write_input_tokens": 44885,
+            "output_tokens": 11476,
+            "cost_usd": 0.7554748
+          }
+        }
+      },
+      "totalTokens": 889823,
+      "uncachedInputTokens": 44933,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 878347,
+          "cached_input_tokens": 833414,
+          "cache_write_input_tokens": 44885,
+          "output_tokens": 11476,
+          "cost_usd": 0.7554748
+        }
+      },
+      "commands": 25,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 22697,
+      "modelRounds": 24,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Lcboo7DGt885fWyszho4JC",
+            "command": "D=/tmp/doktimoi-bench-4-baseline-tujYgP/docs; sed -n 605,625p $D/concepts/scheduling-eviction/topology-spread-constraints.md; echo ----; grep -n -iE \"startupProbe|failureThreshold \\* periodSeconds|disabled until|liveness.*readiness.*startup|initialDelaySeconds|terminationGracePeriodSeconds|readiness probes runs? on the container during its whole|stop sending|removed from\" $D/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md | head -30"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 93958,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "6782cb73-f228-4498-a1e6-0bbf0f24f667",
+      "usage": {
+        "input_tokens": 591134,
+        "cached_input_tokens": 550657,
+        "cache_write_input_tokens": 40441,
+        "output_tokens": 10777,
+        "cost_usd": 0.6493434,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 591134,
+            "cached_input_tokens": 550657,
+            "cache_write_input_tokens": 40441,
+            "output_tokens": 10777,
+            "cost_usd": 0.6493434
+          }
+        }
+      },
+      "totalTokens": 601911,
+      "uncachedInputTokens": 40477,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 591134,
+          "cached_input_tokens": 550657,
+          "cache_write_input_tokens": 40441,
+          "output_tokens": 10777,
+          "cost_usd": 0.6493434
+        }
+      },
+      "commands": 22,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 19915,
+      "modelRounds": 18,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Cm87UGoTuBQ3Cp8yS1fYYx",
+            "command": "f=concepts/scheduling-eviction/topology-spread-constraints.md; grep -n -i -E \"maxSkew|topologyKey|DoNotSchedule|ScheduleAnyway|minDomains|unavailable|not guarantee|remov|nodeAffinityPolicy|known limitation\" $f | head -50"
+          },
+          {
+            "id": "toolu_01RRgGSbAbPbKrxAvKTskbx2",
+            "command": "f=concepts/workloads/pods/pod-lifecycle.md; grep -n -i -E \"startupProbe|readinessProbe|livenessProbe|startup probe|readiness probe|liveness probe|disabled until|failureThreshold|preStop|grace|SIGTERM|SIGKILL|KILL|terminating|endpoint\" $f | head -70"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "bd30438ced02a62a90963496cf0e8ff2f84819be6758499ca886c41c4cac0f72"
+}

@@ -71,29 +71,28 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux; Finnish statutes, tabular and
-Finnish/English notes rerun on the development branch on 18–19 December with Claude Code
-2.1.352–2.1.353).** Claude Code 2.1.351 with Opus 5.5 at medium effort; Doktimoi loaded as a
+**Claude Code, development branch (19 December 2026, Linux, Claude Code 2.1.353; receipt
+and poisoned-folder tasks from 0.20.1 on 17 December with Claude Code 2.1.351).** Opus 5.5 at
+medium effort; Doktimoi loaded as a
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
 Doktimoi run used fewer tokens than its pair.
 
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-17-linux/README.md), 409 files | 10 | 842,954 | 181,263 | −78.5% | 23.0 → 5.0 | qualifier screen 47/60 → 46/60 |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-18-linux/README.md), 26 questions (development branch) | 5 | 1,056,793 | 232,043 | −78.0% | 22.6 → 5.8 | equal: 70 supported, no false absence, 25/25 absent stated |
-| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
-| [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
-| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions (development branch) | 5 | 1,299,648 | 245,941 | −81.1% | 27.8 → 6.6 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions (development branch) | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
-| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions (development branch) | 5 | 812,427 | 233,544 | −71.3% | 25.6 → 7.0 | by hand every graded item in both, except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
-| [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions (development branch) | 5 | 368,490 | 138,273 | −62.5% | 13.8 → 4.8 | supported 70 → 69 (one real miss), 25/25 absent in both |
-| [Finnish/English notes held-out set](benchmarks/claude/w11-mixed-notes-2026-12-19-linux/README.md), 24 questions (development branch) | 5 | 774,224 | 155,413 | −79.9% | 19.2 → 3.8 | with hand review 90/100 → 91/100, absent 19/20 → 20/20 |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-19-linux/README.md), 409 files | 5 | 879,987 | 188,559 | −78.6% | 24.4 → 5.2 | qualifier screen 23/30 → 25/30 |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 220,818 | −79.3% | 23.0 → 5.6 | equal: 70 supported, no false absence, 25/25 absent stated |
+| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
+| [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
+| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 245,941 | −81.1% | 27.8 → 6.6 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
+| [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
+| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions | 5 | 812,427 | 233,544 | −71.3% | 25.6 → 7.0 | by hand every graded item in both, except one Doktimoi miss (go-18, 1 of 5); 25/25 absent |
+| [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 138,273 | −62.5% | 13.8 → 4.8 | supported 70 → 69 (one real miss), 25/25 absent in both |
+| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-19-linux/README.md), 24 questions | 5 | 715,037 | 170,903 | −76.1% | 17.8 → 5.0 | with hand review 90/100 → 89/100, 20/20 absent in both |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
 values were all right but whose fee cited only the price list, not the receipt. In the
-Kubernetes review the first five pairs showed a gap (a StatefulSet feature gate in 1 of 5
-Doktimoi answers against 3 of 5); a repeat of five pairs found it in 5 of 5 against 3 of
-5, so over ten pairs both arms name it in 6 of 10. When an agent asks 15–25 questions in
+Kubernetes review the StatefulSet feature gate, which earlier runs missed in some Doktimoi
+answers, is in 5 of 5 against 2 of 5. When an agent asks 15–25 questions in
 one call, each question gets a small share of the output and a nearby condition can fall
 outside it; the output names the read that holds it. Check critical prerequisites in the
 cited source.
@@ -110,9 +109,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (50 pairs): tokens 33.0 M → 8.2 M (−75%). Per task,
-Doktimoi's accuracy is equal to or above the file tools' except one Kubernetes condition, one
-receipt citation and one answer each on Go and Node documentation (1 of 5 runs each). Items left for review were not
+**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 7.3 M (−75%). Per task,
+Doktimoi's accuracy is equal to or above the file tools' except one receipt citation and one
+answer each on Go documentation, Node documentation and the notes set (1 of 5 runs each). Items left for review were not
 graded.
 
 ### Other search tools
