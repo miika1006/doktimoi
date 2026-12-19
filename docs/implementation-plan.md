@@ -965,7 +965,9 @@ Debrief leads from fi-law and mixed-notes, both general:
 
 - With more than 20 questions, 6 of 10 runs sent one batch of 20 and held the rest for the next
   round, though the session hint said "in the same turn". Reworded after the runs: "send every
-  batch now as parallel calls, not after the first results". Needs a paired run to confirm.
+  batch now as parallel calls, not after the first results". Rerun of the fi-law plugin arm at
+  3dfe534: three of five runs sent both batches at once (before: one), rounds 5.6 → 4.4,
+  tokens 220,818 → 196,673 (−10.9%), accuracy equal. A corpus that did not suggest it follows.
 - A term the first result lacks and only one source holds: the signal now names the source,
   `First result lacks: 3.10.2017 (only in _posts/...)`. Offline: no phrase or replay change,
   +0.03-0.1% tokens on two corpora.

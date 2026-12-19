@@ -1,16 +1,23 @@
-1. **Extra calls and what led to them:**
-   - **Call 3 (second batch):** I needed it because I had 26 questions and the 20-ask limit forced a split. It came a round late because I sent batch 1 alongside the Skill load and only built the second set after seeing the results. Some asks in it repeated topics from batch 1 (fl-01, fl-10, fl-11, fl-15). My batch-1 asks had leaned on condition words, and the first hit was a neighbouring section: lomakorvaus instead of 5 §, työehtosopimus instead of 24 §, the wrong law for seuraamusmaksu. That was my phrasing habit; I should have led with the section name ("vuosiloman ansainta", "tauot").
-   - **Call 4 (read):** These were the reads named in the `partial output_cap` lines; SKILL.md says to run them before calling a fact missing. Many were only for context (kerroin table, 7 § sijoittelu). The patient-law range was dropped at the output cap, so I needed another search for fl-22.
-   - **Call 5:** This covered the gaps: the break rule, the beer-tax table, the patient rule and remote work. The beer hit returned the wrong row (group 21) of an older appendix version.
-   - **Call 6:** I read the appendix to get the beer row and decide which version applies. The "Other versions" hint helped, but it did not say which version is in force.
+1. **Extra calls and why I made them:**
+   - **Call 3** split 6 questions off from the first batch. I guessed at a 20-question limit and kept them apart instead of firing both batches in parallel the way the hook said. My own sequencing, not the tool's fault. It cost no extra round, because both batches ran in the same turn.
+   - **Call 4** re-read sections the hints pointed to, such as the vacation multiplier table and the youth overtime rule. The first excerpts showed nearby lines (the "over 30" multiplier rule, emergency work) instead of the key line. Each `partial output_cap … read X` hint was right, so the read was needed. It hit the output cap and dropped the citizenship range, which I then repeated in call 6.
+   - **Call 5** followed up on misses. Q8 in the first batch returned the employee-housing notice period (§92) instead of the general §52, because my query said "kuusi kuukautta" and that biased it. The fine-cap query landed on a fisheries law. The beer query returned table headers with no numbers. The not-documented queries were rephrased in case the topic existed under other wording.
+   - **Calls 6–7** read the rest. The beer tax table needed a separate read because the excerpt cut off the rows. Call 7 came last because I hadn't known the table's line range.
 
-2. **What would have saved rounds:**
-   - Let one batch take more than 20 asks, or let the Skill call run both batches. Change the SKILL.md rule "more go in a second batch in the same turn" so it reads "issue both batches in the *first* turn with the Skill call".
-   - For table hits, return the matching row with its header row. "Olut – yli 3,5 → 36,71" would have answered fl-20 directly.
-   - For a versioned appendix, mark the version in force ("latest: 5.12.2025/1099").
-   - When a read is cut at the output cap, return the skipped range as a ready-to-run `read` command.
-   - Add a SKILL.md tip: "phrase asks with the section heading noun (e.g. 'tauot', 'vuosiloman ansainta'), not only the condition."
+2. **What would have cut rounds:**
+   - **Table rows:** a hit on a table header should include the matching data rows, e.g. Olut → "yli 3,5 | 36,71". Then call 7 isn't needed.
+   - **Pre-applied reads:** when the hint is `partial … read X:a-b` and the range is short (under about 15 lines), the output could include it inline instead of suggesting it. Most of call 4 would go away.
+   - **Read cap:** `read` should tell me upfront which ranges it will drop at the cap, or accept `--budget`, so call 6 isn't needed.
+   - **SKILL.md wording:** "Don't put the expected answer value in an --ask (e.g. 'kuusi kuukautta'); use the section's topic words." My value-guessing caused the Q8 miss.
+   - **Same-law hint:** when a hit and the asked topic are in the same law, name the sibling section, e.g. "§52 Vuokrasopimuksen irtisanomisaika also matches."
 
-3. **What I didn't need:** most `partial output_cap` read suggestions when the excerpt already held the fact, and the "Rare:/First result lacks:" diagnostics in most cases. Later sections of the skill (JSON, `--small`, `[Visual]`, Office/OCR notes) were irrelevant here.
+3. **Not needed:**
+   - The `Rare:` and `First result lacks:` diagnostics, mostly.
+   - The esityöt (HE/VaVM legislative-history) noise hits (E29–E32).
+   - The semantic setup and index.md references.
+   - The skill text on record questions and `--small`, which didn't apply here.
 
-4. **Key accuracy:** The keys look right. On fl-20 I cited 5.12.2025/1099 for 36,71, and the key accepts that. On fl-04, the key highlights the 24:00 exception, which I included. Minor point: for fl-09 my answer added that the work-tenancy exception applies, which goes beyond the key but is supported by the documents.
+4. **Answer key and verdicts:** they look correct to me.
+   - fl-08 is graded found. My answer also gave the employee-housing rule (6 or 3 months), clearly marked as a separate case, so that's fine.
+   - fl-16: the documents only refer to GDPR Article 83 and give no euro amount, so NOT DOCUMENTED is right.
+   - fl-20: two appendix versions (5.12.2025 and 28.11.2025) both give 36,71, so the key holds.

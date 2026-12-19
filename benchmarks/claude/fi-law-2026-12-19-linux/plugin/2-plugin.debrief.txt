@@ -1,28 +1,22 @@
-1. **Failed, repeated and extra calls**
-   - **Call 2 (bare `doktimoi`):** The session hook said to use bare `doktimoi`. I also added a `--timeout` flag myself, which nobody asked for. The approval error didn't say whether the cause was the bare command or the flag. I fell back to the `node` path, as the hook instructs.
-   - **Calls 3 and 4 (two batches):** I split 27 asks into two batches because of the 20-per-batch cap. That cap is reasonable.
-   - **Call 5 (read):** Many results were "partial output_cap", and the evidence for some facts was a neighbouring section. In the vacation-pay multiplier table (keskipäiväpalkka), the row for 15 days was cut off. For the landlord notice period (fl-08), my query wording ("kuusi kuukautta") pulled up the employee-housing section (työsuhdeasunto, 92 §) instead of the general rule in 52 §. I also needed full context for the 8-year residence rule, the restraining-order duration, the change-of-address deadline (kotikunta) and the beer tax row.
-   - **Calls 6 to 8 (extra rounds):**
-     - Some read ranges were too narrow. The 120-150 range was needed because my first read started at line 150, after the 15-day row.
-     - My break query ("lepoaika") missed the heading "päivittäiset tauot", and E11 in call 3 was off-target.
-     - The rent-law follow-up existed only because my first query echoed a wrong number from the employee-housing section.
-     - Most of this cost came from my query wording, not from the tool.
+1. **Extra calls and why I made them**
+   - **Call 4 (read):** Several items came back `partial output_cap` and pointed to a range to read. I already had the key facts for fl-04 and fl-05 from the excerpts. I read anyway because the skill says to "expand before relying on omitted conditions", and I wanted the exceptions (the 24:00 limit, the 80-hour cap, the tauko rules). For the vuosiloma 5 § and the kerroin table, the read was really needed: the batch had returned the wrong lines of the right section.
+   - **Call 5:** My first fl-08 query included "kuusi kuukautta". That steered the search to 92 § (työsuhdeasunto). The follow-up query, worded the same way, got 92 § again.
+   - **Call 7:** Only the 52 § wording ("vuokranantajan irtisanoessa … yhtäjaksoisesti") found the general rule. My own wording caused this. The tool did not flag that another section has the same heading, "Vuokranantajan irtisanomisaika".
+   - **Call 6:** The beer-tax table is HTML. The batch returned only the `<tr>` headers and an "Olut" label, not the rows with the values. The "Other versions" note was useful, because it showed that 5.12.2025/1099 is the newest annex.
+   - The koiravero, lomaraha and etätyö retries were extra checks before calling them not documented. "In no source as typed" was enough, so they were not needed.
 
-2. **What would cut rounds**
-   - **Ranked hits per question:** When the top hit misses a distinctive term, show the top 2–3 section headings from that file, e.g. "52 § Vuokrasopimuksen irtisanomisaika". I could then target the read without another search.
-   - **Whole tables:** When a hit lands inside a table, return the whole table, or at least the row matching a number in the query (15), plus the header.
-   - **Suggested reads:** Make the "partial … read X:a-b" suggestion cover the whole enclosing section (§), not a few lines.
-   - **SKILL.md:** Add: "Phrase asks with heading-style terms (e.g. 'päivittäiset tauot', 'irtisanomisaika vuokranantaja'), not numbers you guess." My guessed numbers led retrieval astray.
-   - **Approval error:** Make it say whether the bare command or a flag caused the denial.
+2. **What would have cut rounds**
+   - **Tables:** When a match falls in an HTML or Markdown table, return the matched row plus the header row, not the `<tr>` fragments. That would have removed call 6.
+   - **Duplicate headings:** When the same heading exists in several sections or chapters, add a line such as "Same heading also at 52 § (7 luku) lines 481-489". That would have removed call 7.
+   - **When to read:** SKILL.md could say: "If an evidence line already contains the asked value, do not read the suggested range unless conditions matter." That would shrink call 4.
+   - **Request shape:** A combined `batch … --read "path:range"` in one call would let me mix reads and new asks in a single round.
 
 3. **What I didn't need**
-   - The record-question / `files` guidance.
-   - The OCR, visual and Excel notes.
-   - The semantic-setup pointers.
-   - The "[Other versions in this file …]" notes were mildly useful but long.
-   - Off-topic evidence blocks (kalastus, eduskunnan virkamiehet, takauskeskus, vammaispalvelulaki) used a lot of output. They could be dropped when the matched terms are only generic words.
+   - The semantic-setup, Office/PDF/OCR and Excel notes.
+   - The `--small` guidance.
+   - Most of the "partial output_cap" hint text, because the excerpts were usually enough.
+   - Low-ranked noise excerpts, such as the kuntien takauskeskus and kriisinhallinta hits for the koiravero and etätyö queries. These cost tokens.
 
-4. **Key and verdicts**
-   - All verdicts look right.
-   - fl-12: the key says "ei yleensä". I added that the restraining order must have ended before a 19 § exception can apply. That is consistent with the key.
-   - fl-07: I added the rules for young workers and drivers. That is extra detail, not an error.
+4. **Key and verdicts:** They look correct. Two notes:
+   - fl-07: the key leaves out the nuoret's 30-minute break after 4 h 30 min. That is a fine omission.
+   - fl-12: "Ei yleensä" fits, since 19 § allows an exception only after the kielto has ended. The key's "tavallinen ≤ 1 vuosi" also matches.

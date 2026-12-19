@@ -80,7 +80,7 @@ Doktimoi run used fewer tokens than its pair.
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](benchmarks/claude/kube-2026-12-19-linux/README.md), 409 files | 5 | 879,987 | 188,559 | −78.6% | 24.4 → 5.2 | qualifier screen 23/30 → 25/30 |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 220,818 | −79.3% | 23.0 → 5.6 | equal: 70 supported, no false absence, 25/25 absent stated |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 245,941 | −81.1% | 27.8 → 6.6 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
@@ -109,7 +109,7 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 7.3 M (−75%). Per task,
+**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 7.2 M (−75%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation and one
 answer each on Go documentation, Node documentation and the notes set (1 of 5 runs each). Items left for review were not
 graded.

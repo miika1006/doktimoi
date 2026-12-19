@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 7 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -159,20 +159,18 @@ fl-26: Onko työnantajan korvattava etätyön kustannukset?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" --ask "lomapäivää kuukaudelta ensimmäinen lomanmääräytymisvuosi" --ask "keskipäiväpalkka kerroin lomapäivien lukumäärä" --ask "täysi lomanmääräytymiskuukausi 14 työpäivää" --ask "nuori työntekijä kello 22 iltatyö" --ask "nuoren työntekijän ylityö vuodessa tuntia" --ask "ylityökorvaus 50 prosenttia korotettu palkka" --ask "lepoaika työpäivän aikana tunti tauko" --ask "vuokranantajan irtisanomisaika vuoden" --ask "vuokran korotus voimaan aikaisintaan" --ask "vuokran korotus enimmäismäärä prosenttia" --ask "kansalaisuus asumisaika vuotta" 
-   17038 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" --ask "tiedoksianto kirjeenä seitsemäntenä päivänä" --ask "yhdistyksen perustamiskirja allekirjoitettava kolme henkilöä" --ask "15 vuotta täyttänyt alaikäinen yhdistyksen perustaja" --ask "alaikäinen työsopimus 15 vuotta täyttänyt" --ask "olut alkoholivero yli 3,5 tilavuusprosenttia" --ask "keskimäärin 48 tuntia viikossa ylityö" --ask "hoitotahto tajuton potilas vastoin tahtoa" --ask "tasa-arvosuunnitelma vähintään 30 työntekijää" --ask "koiravero" --ask "lomaraha lomaltapaluuraha" --ask "etätyö kustannukset korvaus" --ask "nuori työnte
-   17213 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" "lait/2005/162-vuosilomalaki.md:125-165" "lait/1994/201-kotikuntalaki.md:102-130" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:77-81"
-   5729 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" --budget 2400 --ask "vuokranantajan irtisanoessa vuokrasopimuksen irtisanomisaika kolme kuukautta" --ask "työsopimuksen tehdä 15 vuotta täyttänyt huoltaja" --ask "olut euroa senttilitraa etyylialkoholia" --ask "seuraamusmaksu 20 000 000 euroa"
-   6699 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:155-194" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:299-330" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:786-830"
-   2990 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" --budget 2400 --ask "koiran omistaja vero kunnalle" --ask "lomaraha 50 prosenttia vuosilomapalkasta" --ask "etätyö työnantaja korvaa työvälineet kotona" --ask "olut yli 3,5 tuoteryhmä 12 veron määrä 2026"
-   5912 characters returned
-8. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-sC4Aj8/docs" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:328-333"
-   230 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" --ask "lomapäivää kuukaudelta ensimmäinen lomanmääräytymisvuosi" --ask "keskipäiväpalkka kerroin lomapäivien lukumäärä" --ask "täysi lomanmääräytymiskuukausi 14 työpäivää" --ask "nuori työntekijä 16 vuotta kello 22 ilta" --ask "nuoren työntekijän ylityö vuodessa tuntia" --ask "ylityökorvaus 50 prosentilla korotettu" --ask "lepoaika työpäivän aikana tunti" --ask "vuokranantajan irtisanomisaika kuusi kuukautta" --ask "vuokran korotus ilmoitus voimaan" --ask "vuokran korotus enintään prosenttia" --ask "kansalaisuus asumisaika vuotta" --ask
+   16805 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" --ask "säännöllinen työaika ylityö keskimäärin 48 tuntia" --ask "hoitotahto tajuton potilas kieltäytyy hoidosta" --ask "tasa-arvosuunnitelma vähintään 30 työntekijää" --ask "koiravero kunta" --ask "lomaraha lomaltapaluuraha" --ask "etätyö kustannukset korvaus"
+   17957 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" "lait/2005/162-vuosilomalaki.md:52-72" "lait/2005/162-vuosilomalaki.md:125-166" "lait/1993/998-laki-nuorista-tyontekijoista.md:55-95" "lait/2019/872-tyoaikalaki.md:296-330" "lait/2018/1050-tietosuojalaki.md:215-235" "lait/1998/898-laki-lahestymiskiellosta.md:80-95" "lait/1994/201-kotikuntalaki.md:110-140"
+   17290 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" --budget 4000 --ask "lepoaika vuorokautinen työaika yli kuusi tuntia" --ask "vuokranantajan irtisanomisaika vuokrasuhde kestänyt yhden vuoden" --ask "kansalaisuus nuhteettomuus lähestymiskielto" --ask "lähestymiskielto määrätä enintään vuodeksi" --ask "muuttoilmoitus viimeistään viikon kuluttua muutosta" --ask "hallinnollinen seuraamusmaksu tietosuoja-asetuksen 83 artikla" --ask "olut vero senttiä litra" --ask "hoitotahto vakaasti ilmaisema tahto hoidosta kieltäytyminen" --ask "lomaraha vuosilomapalkka työehtosopimus" --ask "etätyö työn
+   11121 characters returned
+6. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" "lait/1994/201-kotikuntalaki.md:100-110" "lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md:86-96" "lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md:159-200"
+   3866 characters returned
+7. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zbZjR1/docs" --budget 2400 --ask "vuokran korotus prosenttia vuodessa enimmäismäärä" --ask "seuraamusmaksu 20 000 000 euroa 4 prosenttia liikevaihdosta" --ask "koiravero" --ask "etätyö kotona työskentely kustannukset"
+   6546 characters returned
 
 ## Questions
 

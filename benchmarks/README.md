@@ -36,7 +36,7 @@ every pair.
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-19-linux/README.md) | 5 | 879,987 | 188,559 | −78.6% | qualifiers 23/30 → 25/30, phrases 74/80 (4 parsed) → 75/100 |
-| [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 220,818 | −79.3% | equal: 70 supported, 0 false absence, 25/25 absent stated |
+| [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 196,673 | −81.6% | equal: 70 supported, 0 false absence, 25/25 absent stated |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 245,941 | −81.1% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |

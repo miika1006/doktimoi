@@ -1,27 +1,14 @@
-1. **Extra calls and what led to them**
-   - **Call 3:** I needed it because I left 6 topics out of call 2. The skill caps a batch at 20 asks and I had 26 questions. The hook text says to put extra topics in a second batch in the same turn. I didn't do that, which cost a round.
-   - **Calls 4–7:** Most were caused by the output cap. Many answers came back `partial output_cap` with the wrong excerpt, for example:
-     - Q7 matched the youth law's rest periods, not työaikalaki § 24.
-     - Q2 returned the ">30 days" sentence instead of the coefficient table.
-     - Q8 returned the employee-housing section first.
-     - Q20 returned the 2023 appendix, not the current one.
-   - I followed the suggested `read` ranges, but several pointed at neighbouring sections. For example, the Q7 hint said `tyoaikalaki.md:329-335` (weekly rest) when the answer was at 297-303. That sent me to calls 5 and 7.
-   - **Q20:** The table appears in several appendix versions, so I needed calls 6 and 7 to see which one applies now. `[Other versions …]` listed the versions but not the effective dates. Only a later search turned up the "tulee voimaan 1.4.2026" note.
-   - **Not-documented questions:** I re-searched these in call 5 out of my own caution, because the hint "In no source as typed: lomaraha" isn't conclusive.
+1. **Extra calls and why I made them:**
+   - **Call 3** (second batch of 7 questions). The hook said at most 20 asks per batch and to send all batches in parallel. I sent the first 20, then sent the remaining 7 in the next round instead of alongside them. That was my own mistake, and it cost one round.
+   - **Calls 4 and 6** (reads). Many results came back `partial output_cap`. The first excerpt for fl-05 showed only the §5 second paragraph, not the 80-hour first paragraph. The fl-07 excerpt landed on §34, and the beer table excerpt showed only wine rows. The "read X:a-b" hints were useful, but my read in call 4 started at line 300, one line short of the general 24 § rule. That miss forced call 6.
+   - **Calls 5 and 7** (re-searching the not-documented topics: koiravero, lomaraha, etätyö, vuokra %). I wanted extra confidence before writing NOT DOCUMENTED. "In no source as typed: lomaraha" was already strong evidence, so call 7 was mostly redundant. It came from my own caution, not from the instructions.
 
-2. **What would have saved rounds**
-   - **Version labels:** Mark the version that is in force, e.g. `Liite (5.12.2025/1099) — in force from 1.4.2026 (current)`, so no extra read is needed to compare versions.
-   - **Section-heading matches:** When the asked terms match a heading (such as "Päivittäiset tauot"), return that section's first paragraph even if the cap is hit.
-   - **Read hints:** Make the `read` hint cover the whole best-matching section (§ heading to the next §), not a span around a lower-ranked excerpt.
-   - **Stronger no-evidence signal:** When no term or synonym occurs anywhere, say "no_evidence: none of [koiravero, koira] occur in any indexed source; treat as not documented" so it's clear no retry is needed.
-   - **SKILL.md wording:** Strengthen it to: "If there are more than 20 questions, issue all batches in the same turn." Bigger per-question budgets for large batches would also help, since 20 asks produced many output-cap partials.
+2. **What would have saved rounds:**
+   - **Better excerpt choice:** when a hit's section has a numbered table or a first paragraph containing a number, show that paragraph first. For example, choose 5 § paragraph 1 ("80 tuntia kalenterivuodessa") over paragraph 2. For tables (the beer tax), choose the row that matches the query terms ("Olut … yli 3,5"), not the first row with matching words.
+   - **Read hints should cover the whole section:** a hint like `read …:422-432` pointed to §34 instead of the §24 heading. Hints should point to the complete enclosing § range.
+   - **A clear absence verdict:** a line like `no_evidence: term absent from all N sources` would let me record NOT DOCUMENTED without searching again. Suggested SKILL.md wording: "A `no_evidence` or 'In no source as typed' result for the core term is sufficient; do not search again with synonyms more than once."
+   - **Accept more than 20 asks:** let `batch` take more and split them internally, or make the hook text more prominent ("send ALL batches in the SAME turn"), to avoid misses like my call 3.
 
-3. **What I didn't need**
-   - Guidance on record questions and `files`, Office/PDF/visual notes, semantic setup, and Excel caching.
-   - The "Rare: …" term diagnostics, mostly.
-   - Off-topic filler excerpts such as the fisheries law, Kuntien takauskeskus and Poliisiammattikorkeakoulu.
+3. **What I didn't need:** the Office/PDF/visual/OCR guidance, the record-question `files` workflow, the semantic setup notes, and the `[Other versions in this file …]` notices (though those did help me pick the latest beer tax annex). Long off-topic evidence blocks also took up output, such as the CO2 subsidy regulation and the fisheries sanctions.
 
-4. **Key and verdict check:** All verdicts look right.
-   - **fl-07 key:** It omits the extra break of up to half an hour after eight hours when the workday exceeds 10 hours. That's optional detail, not a wrong key.
-   - **fl-08 key:** Correct. It reflects the 2026 amendment (four months).
-   - **fl-20 key:** Matches both the 2026 appendices.
+4. **Key and verdicts:** they look right to me. fl-08 could also mention the one-month period for employee housing (työsuhdeasunto), which I included. For fl-20, several annex versions exist; 36,71 c is from the latest one (5.12.2025), which fits the key. No disagreements.
