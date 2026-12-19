@@ -71,10 +71,12 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux; Finnish statutes rerun on the
-development branch on 18 December with Claude Code 2.1.352).** Claude Code 2.1.351 with Opus 5.5
-at medium effort; Doktimoi loaded as a plugin with its hooks, against the agent's own
-file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its pair.
+**Claude Code, 0.20.1–0.20.3 (17 December 2026, Linux; Finnish statutes, tabular and
+Finnish/English notes rerun on the development branch on 18–19 December with Claude Code
+2.1.352–2.1.353).** Claude Code 2.1.351 with Opus 5.5 at medium effort; Doktimoi loaded as a
+plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
+Doktimoi run used fewer tokens than its pair except one tabular pair (development branch:
+327,914 against 248,128).
 
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -83,10 +85,10 @@ file tools on an unindexed copy. Every Doktimoi run used fewer tokens than its p
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 1,556,750 | 251,650 | −83.8% | 27.3 → 6.7 | equal: 39 supported, 15/15 absent by hand; invalid citations 6 → 0 |
-| [Tabular held-out set](benchmarks/claude/open-records-2026-12-17-linux/README.md), 20 questions (0.20.3) | 3 | 250,006 | 191,186 | −23.5% | 11.3 → 6.3 | equal by hand: 48/48, 12/12 absent |
+| [Tabular held-out set](benchmarks/claude/w11-open-records-2026-12-19-linux/README.md), 20 questions (development branch) | 5 | 331,820 | 242,525 | −26.9% | 12.8 → 6.8 | checker 59/80 → 68/80, 20/20 absent in both; or-03 and or-05 checker false negatives in both |
 | [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 715,767 | 272,379 | −61.9% | 23.3 → 8.0 | equal by hand: every checked item, 15/15 absent |
 | [Node API held-out set](benchmarks/claude/node-api-2026-12-17-linux/README.md), 25 questions (0.20.3) | 3 | 304,903 | 154,914 | −49.2% | 11.7 → 5.0 | identical: 42 supported, 15/15 absent |
-| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-17-linux/README.md), 24 questions (0.20.3) | 3 | 657,497 | 146,380 | −77.7% | 17.0 → 4.7 | equal by hand: every checked item, 12/12 absent |
+| [Finnish/English notes held-out set](benchmarks/claude/w11-mixed-notes-2026-12-19-linux/README.md), 24 questions (development branch) | 5 | 774,224 | 155,413 | −79.9% | 19.2 → 3.8 | with hand review 90/100 → 91/100, absent 19/20 → 20/20 |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
 values were all right but whose fee cited only the price list, not the receipt. In the
@@ -109,10 +111,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (40 pairs), counting only items a check decides
-or that were reviewed by hand: file tools 500/513 (97.5%), Doktimoi 500/515 (97.1%);
-tokens 25.7 M → 6.5 M (−75%). The difference is one Kubernetes condition and one receipt
-citation. Items left for review were not graded and are not counted.
+**Summed over all nine Claude tasks** (44 pairs): tokens 28.5 M → 7.5 M (−74%). Per task,
+Doktimoi's accuracy is equal to or above the file tools' except one Kubernetes condition and
+one receipt citation. Items left for review were not graded.
 
 ### Other search tools
 
@@ -142,8 +143,8 @@ four other tools more than the agent's own file tools
 ### When not to use it
 
 - **A few small files.** On the four-file folder Doktimoi used fewer tokens but cost 50%
-  more ($0.09 against $0.06 per run), and on the tabular set 14% more ($0.36 against
-  $0.31): loading the skill and its excerpts writes more to the prompt cache than the file
+  more ($0.09 against $0.06 per run), and on the tabular set 7% more ($0.38 against
+  $0.35, list-price estimates): loading the skill and its excerpts writes more to the prompt cache than the file
   tools' short reads. Reading a few small files directly is cheaper.
 - **Questions about code.** Doktimoi indexes documents, not program structure; a code search
   tool or the agent's own Grep fits source code better. None of the benchmarks is a code task.

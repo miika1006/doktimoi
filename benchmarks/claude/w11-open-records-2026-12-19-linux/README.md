@@ -11,6 +11,8 @@ no documented answer). W11 indexes file and folder names as search terms
 - `plugin-before-w11/`, `plugin-before-w11-repeat/`: Doktimoi at `e8626c7`, the commit before
   W11, 5 + 5 runs, from a separate worktree.
 
+The pairs `files/` and `plugin/` replace the 0.20.3 run of 17 December
+(`open-records-2026-12-17-linux`, three pairs, in git history before this commit).
 `files/` and `plugin/` ran at the same time, then `plugin-before-w11/` alone, then both
 repeats at the same time, then `plugin-repeat-b/`.
 

@@ -714,9 +714,12 @@ visible lines); the corpus-mixed-notes pairs trade one range each way.
 ([results](../benchmarks/claude/w11-open-records-2026-12-19-linux/README.md)): ten runs before
 and ten with W11 gave the same supported answers (135 → 136), fewer false absences (5 → 2)
 and 4–8% more tokens (median 182,068 → 190,253, mean 197,767 → 214,145), within run-to-run
-variation. One run of each version used more tokens than its file-tools pair. Whether a
-small token rise is acceptable for fewer false absences is the owner's decision. Still not
-run: mixed-notes and the Kubernetes control.
+variation. One run of each version used more tokens than its file-tools pair. The owner kept W11 on 19 December. Then mixed-notes, five pairs
+([results](../benchmarks/claude/w11-mixed-notes-2026-12-19-linux/README.md)): every pair saved
+(−79.9%), accuracy with hand review 90 → 91 of 100 against file tools; and the Kubernetes
+control, five plugin runs ([results](../benchmarks/claude/w11-kube-2026-12-19-linux/README.md)):
+tokens, qualifiers and phrases within the recorded range. Release check still open: one
+open-records pair used more tokens than its file-tools pair.
 
 **Expected benefit.** Fewer follow-up reads where a folder's file names carry the topic
 (data exports, per-topic notes). **Possible regressions.** A path word now counts as
