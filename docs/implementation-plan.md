@@ -947,7 +947,13 @@ defining the property (`### Class property: Buffer.poolSize`, line 1496) is not 
 candidates, because passages matching all three terms outrank it. Candidate change: for each rare
 ask term, keep the passage whose heading names it as a candidate and prefer it as the partial
 hint's read. It is a ranking change for every folder, so it waits for an offline comparison over
-all eight corpora and budgets before any agent run; not started. Then fold the debrief findings into the
+all eight corpora and budgets before any agent run. Measured and rejected: a term found in at
+most 30 passages, whose own heading names it in at most two of them, added that section to the
+candidates, once after the full matches and once in second place. The offline metric covered no
+new question or phrase on any of the eight corpora, its outputs grew 1-3% (Kubernetes +2.6%),
+and the replay of recorded first rounds lost cited ranges (Kubernetes 28 → 26, Node 27 → 26
+of 115). The heading passage often holds only the term's definition, while the batch's share
+was already spent on the passages that hold every term, so it became a second partial read. Then fold the debrief findings into the
 skill or error messages, rerun, and replace the w11 open-records folder.
 
 ### Step 4. Record and release
