@@ -865,6 +865,33 @@ Checks: `check-token-pairs.mjs` for each corpus; `corpora/check-answers.mjs` for
 and mixed-notes and `check-answers.mjs` for Kubernetes, each at least the latest recorded
 plugin result; misses reviewed by hand; a drop repeated with five more pairs before deciding.
 
+### Step 3c. Release blocker: open-records token pair (in progress)
+
+The W11 open-records runs had one pair where Doktimoi used more tokens than
+ordinary files (327,914 against 248,128). Runs with a rejected batch request
+averaged about 270k tokens, runs without about 170k. Commit 66bd306 adds
+`where` to lookup and compare, reads a question-level `in: {paths}` as `paths`,
+and makes each rejection name its fix. An intermediate run with only part of
+these fixes still lost two pairs; it is not kept.
+
+Run with debriefs: the plugin arm is resumed after each run, shown the key,
+the recorded phrasings and its failed or repeated calls, and asked why it
+missed and what would have helped (`*.debrief.txt`).
+
+```sh
+O=benchmarks/claude/debrief-open-records-2026-12-19-linux
+C="--agent claude --model claude-opus-5-5 --effort medium --pairs 5 --corpus benchmarks/corpora/open-records --task benchmarks/corpora/open-records/task.md"
+node benchmarks/agent-benchmark.mjs $C --arm baseline --output $O/files          # done
+node benchmarks/agent-benchmark.mjs $C --arm plugin --debrief --output $O/plugin # add --resume after a usage limit
+node benchmarks/check-token-pairs.mjs 5 $O/files $O/plugin
+node benchmarks/corpora/check-answers.mjs benchmarks/corpora/open-records $O/files $O/plugin
+node benchmarks/debrief.mjs $O/plugin
+```
+
+Pass: every pair saves tokens and supported answers are at least the files
+arm's (misses reviewed by hand). Then fold the debrief findings into the
+skill or error messages, rerun, and replace the w11 open-records folder.
+
 ### Step 4. Record and release
 
 - Commit each run folder with a README in the style of `benchmarks/claude/*-2026-12-17-linux/`
