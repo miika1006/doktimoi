@@ -866,6 +866,44 @@ plugin result; misses reviewed by hand; a drop repeated with five more pairs bef
 - Then the release steps of W9: version bump in all manifests, README review, What's new,
   CHANGELOG.
 
+## Pre-merge host gate (before anything reaches main)
+
+Earlier releases broke where CI does not reach: Codex installs (0.17.3) and the Windows
+search server in Git repositories (0.20.2), found only on real hosts. CI runs the unit tests
+on Linux, Windows and macOS but no real Claude Code or Codex session. This branch changes
+host-facing parts: hook approvals (`status --usage`, `files --fields`, `--where`), the
+missing-packages message, `doktimoi install`, the launcher, the MCP server, the Node floor
+and an index rebuild (converter 39). Merge only when every row below passes.
+
+| Host | Check | State |
+| --- | --- | --- |
+| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on f0dae7a |
+| Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on f0dae7a (cloud session) |
+| Claude Code, Windows | the same, in Git Bash from the branch checkout | not run |
+| Codex, Windows | manual session below | not run |
+| Codex, macOS or Linux | manual session below | not run |
+
+**Claude Code on Windows.** `npm ci --prefix skills/doktimoi`, then
+`node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,
+bare `doktimoi` from bin/, auto-approval, a session in a Git repository (the 0.20.2 case)
+and a slash command.
+
+**Codex (each OS).** Install the branch as the plugin (`codex plugin marketplace add` with
+the local checkout or the branch, then `codex plugin add doktimoi@doktimoi`), trust the hooks
+in `/hooks`, and in a scratch folder with a few Markdown files inside a Git repository:
+1. Before installing packages, start a session: the session note names the missing packages
+   and the `node "...doktimoi.mjs" install` command (not bare `doktimoi`).
+2. Run that install command; it must end with "Doktimoi is ready". On Windows use a profile
+   path with a space if one is available.
+3. `$doktimoi` build the folder, then ask one question: the search runs without an approval
+   prompt and the answer cites a file.
+4. Ask for `status --usage` and `files --fields`: both run without a prompt.
+5. Edit a file with `apply_patch` and search for the new text: the index refreshed.
+6. On an index built by the released version, the first search rebuilds it (converter 39)
+   and still answers.
+
+Record each result in this table, with the host versions, before merging.
+
 ## Cross-cutting checks for every item
 
 - `node --test` on Linux, Windows and macOS CI. Use `path` APIs only, and test

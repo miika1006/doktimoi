@@ -326,7 +326,7 @@ rebuild the disposable index from verified original documents. Preserve
 
 A `partial` v1 answer identifies incomplete coverage. Correct the named scope,
 repair a failed document or install the missing converter and rebuild. For
-missing npm packages run `doktimoi install` (it runs `npm ci` in the installed skill); the
+missing npm packages run `doktimoi install` (in Codex `node "<skill>/scripts/doktimoi.mjs" install`; it runs `npm ci` in the installed skill); the
 optional semantic package installs separately, only with consent (above).
 For a runtime error, invoke the verified absolute Node path. For skipped legacy
 Office files, install LibreOffice or set `DOKTIMOI_SOFFICE`, then run `build`.

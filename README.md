@@ -203,9 +203,20 @@ codex plugin marketplace add miika1006/doktimoi
 codex plugin add doktimoi@doktimoi
 ```
 
+To update Codex's copy to the latest release, refresh the marketplace; the installed plugin
+moves to the new version with it (checked with Codex CLI 0.179.0, which replaced the 0.20.2
+folder with 0.20.4). Removing and re-adding the marketplace is not needed. Then start a new
+session, install the npm packages and trust the hooks again (below):
+
+```sh
+codex plugin marketplace upgrade doktimoi
+codex plugin list    # doktimoi@doktimoi shows the new version
+```
+
 **After each plugin update**, install the npm packages again: an update creates a new folder
-without them, and Claude Code and Codex keep separate copies. Run `doktimoi install` (it runs
-`npm ci` for that copy; you approve it like any install), or ask the assistant for
+without them, and Claude Code and Codex keep separate copies. Run `doktimoi install` (in Codex,
+where `doktimoi` is not on the PATH, `node "<plugin>/skills/doktimoi/scripts/doktimoi.mjs" install`;
+it runs `npm ci` for that copy; you approve it like any install), or ask the assistant for
 “doktimoi status”, which names the command when packages are missing.
 When an update changes hook scripts, review them again in Codex. Until then they do not
 run, so the session note about missing packages does not appear either.
