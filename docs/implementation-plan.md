@@ -11,58 +11,75 @@ benchmark that decides whether it ships, and its expected benefit and possible
 regressions, as AGENTS.md requires. Accuracy comes first. An item that lowers a
 recorded accuracy result does not ship, even if it saves tokens.
 
-## Resuming work (handoff, 19 December 2026)
+## Resuming work (handoff, 20 December 2026)
 
-State of branch `claude/nifty-knuth-l0fz2b` at the handoff (commit 96b5218 or later). Nothing is
-released and nothing is merged to main. Start a session on this branch and prompt:
+State of branch `claude/nifty-knuth-l0fz2b` at the handoff. Nothing is released and nothing is
+merged to main. The owner continues on their own computer. Check out the branch, run
+`npm ci --prefix skills/doktimoi`, start Claude Code in the checkout and prompt:
 
 > Read "Resuming work" in docs/implementation-plan.md and continue from the first open item.
 > Work in English; give only the final summary in Finnish.
 
 **Done and recorded** (Claude Code, Linux, five pairs each, every Doktimoi run below its pair):
-fi-law −81.6%, mixed-notes −76.1%, Kubernetes −78.6%, node-api −67.8%, pdf-office −84.4%,
-go-docs −76.9%, open-records −52.3%. Accuracy equals file tools by hand everywhere except the
-two items below. Full tests: 494 pass, 0 fail. CI was green through 9d4b422; check it for 96b5218.
 
-**Open items, in order:**
+| Task | Tokens vs file tools | Accuracy by hand | Plugin code measured |
+| --- | ---: | --- | --- |
+| fi-law | −81.6% | equal | 3dfe534 |
+| node-api | −67.8% | equal (70 = 70) | 3dfe534 |
+| pdf-office | −84.4% | equal | 3dfe534 |
+| go-docs | −76.9% | equal except go-18 (accepted, below) | 0fc1a2a + name clause |
+| open-records | −52.3% | 74 → 75/80 | before 3dfe534 |
+| mixed-notes | −76.1% | 90 → 89/100 (mn-18 partial in 1 of 5) | 4bc95d1 |
+| Kubernetes | −78.6% | qualifiers 23 → 25/30 | 4bc95d1 |
 
-1. **CI for the latest commit.** `gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`.
-   On a failure read the failed job's log (`.../actions/jobs/<id>/logs`), fix, push.
-2. **go-18: accepted by the owner on 20 December** as a known limit, because the released 0.20.3
-   run on main missed it too (plugin run 1 of 3 answered `example.com/hello` from
-   `call-module-code.html`, then counted as found). Former blocker notes: Doktimoi misses it in 6 of 20 runs of the day, file
-   tools 0 of 5. The agent asks without the tutorial's name ("getting started") and lands on
-   another tutorial's `example.com/hello`; file tools find `getting-started.html` by file name.
-   Needs a general fix (not Go-specific), or the owner's decision to accept it. Leads: when a
-   question names a document ("the getting started tutorial"), a file- or title-name match
-   should rank above body matches of another document; test it on new synthetic data, check
-   `node benchmarks/offline-metric.mjs` on all eight corpora, then five go-docs plugin pairs
-   (`--debrief`) and one corpus that did not suggest it.
-   Checked on 20 December: in runs 3 and 5 the ask was "go mod init tutorial create go.mod",
-   and Doktimoi's answer already held `getting-started.html` (E16 of 16); the agent took E1
-   (`call-module-code.html`). Retrieval found the file; the ask was ambiguous between nine
-   tutorials. Rejected the same day: naming the files a cut answer left out ("output_cap (also
-   in a, b)", asked for in both debriefs). Offline coverage and replay were identical, with
-   tokens up 0.1–0.6%, but it would not have helped go-18 (the file was already shown) or
-   go-11 (`doc/pgo.md` never ranks, and that answer is not cut).
-3. **mixed-notes mn-18** partial in 1 of 5 runs: review again if a later rerun repeats it.
-4. **Debrief leads not yet acted on** (general cases): partial read hints that point at
-   unrelated ranges; tables cut off after their heading; marking the version in force in
-   multi-version appendices; YAML `changes:` blocks dropped from excerpts; case-insensitive
-   join keys; a `ratio` of two lookups. Each needs offline checks first, then paired runs.
-5. **Pre-merge host gate** (below): Claude Code on Windows (`node benchmarks/plugin-smoke.mjs`),
-   Codex on Windows and on one other OS. Needs the owner's machines.
-6. **Release** only when the owner asks: version bump in both manifests and
-   `skills/doktimoi/package.json`, What's new, README review, `check-token-pairs.mjs` per task.
+Tests: 494 pass, 0 fail. CI green on every commit through 6d45e7f.
 
-**Run rules that bit before:**
-- Plugin runs load the plugin live from the repository: do not edit code while they run.
-- Create the output folder's parent first (`mkdir -p`); the runner refuses existing folders,
-  `--resume` continues an interrupted arm. Move a run cut off by the usage limit out of the
-  folder before `--resume`.
-- Keep only the latest run per benchmark; delete what it supersedes and update both READMEs
-  and the total line in the root README.
-- Never add corpus words, paths or fields to the skill, hints or code.
+**go-18 is accepted** as a known limit (owner, 20 December): the released 0.20.3 run on main
+missed it too (1 of 3 plugin answers took another tutorial's `example.com/hello`). The agent
+leaves the tutorial's name out of its ask; Doktimoi's answer still shows the right file further
+down. Tried and rejected: naming the files a cut answer left out (no help in either case).
+
+**Open items, in order (everything that still blocks main):**
+
+1. **Pre-merge host gate** (section below, needs the owner's machines):
+   - Claude Code on Windows: `node benchmarks/plugin-smoke.mjs` in Git Bash, every line PASS.
+   - Codex on Windows and on macOS or Linux: the manual steps in that section.
+   Record the results and host versions in its table. Fix anything that fails, push, and
+   check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
+2. **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
+   because later changes (batch hint, "(only in ...)", reserved read hint, name clause) were
+   not measured there. This also settles mn-18: a repeat decides whether its one partial
+   answer was chance. Commands (run from the checkout; the plugin loads live from it, so do not
+   edit code while they run):
+   ```sh
+   C="--agent claude --model claude-opus-5-5 --effort medium --pairs 5"
+   mkdir -p benchmarks/claude/mixed-notes-<date>-<os>
+   node benchmarks/agent-benchmark.mjs $C --corpus benchmarks/corpora/mixed-notes --task benchmarks/corpora/mixed-notes/task.md --arm baseline --output benchmarks/claude/mixed-notes-<date>-<os>/files
+   node benchmarks/agent-benchmark.mjs $C --corpus benchmarks/corpora/mixed-notes --task benchmarks/corpora/mixed-notes/task.md --arm plugin --debrief --output benchmarks/claude/mixed-notes-<date>-<os>/plugin
+   mkdir -p benchmarks/claude/kube-<date>-<os>
+   node benchmarks/agent-benchmark.mjs $C --arm baseline --output benchmarks/claude/kube-<date>-<os>/files
+   node benchmarks/agent-benchmark.mjs $C --arm plugin --debrief --output benchmarks/claude/kube-<date>-<os>/plugin
+   ```
+   Checks: `node benchmarks/check-token-pairs.mjs 5 <dir>/files <dir>/plugin` (every pair must
+   save tokens); `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/mixed-notes <dir>/files <dir>/plugin`;
+   for Kubernetes `benchmarks/claude/qualifier-check.mjs` and `benchmarks/check-answers.mjs`.
+   Review every item marked missing by hand. If the runs are on Linux, they replace the
+   2026-12-19 folders (delete those and update both README tables and the total line); on
+   another OS they are a new benchmark next to them. If a run is cut by the usage limit, move
+   its files out of the folder and continue with `--resume`.
+3. **Release**, only when the owner asks: version bump in both manifests and
+   `skills/doktimoi/package.json`, What's new, a full README review against the code,
+   `check-token-pairs.mjs` for every task, then merge to main.
+
+**Optional leads from the debriefs** (general cases only; offline checks first, then paired
+runs on a corpus that did not suggest them): partial read hints that point at unrelated
+ranges; tables cut off after their heading; marking the version in force in multi-version
+appendices; YAML `changes:` blocks dropped from excerpts; case-insensitive join keys; a
+`ratio` of two lookups.
+
+**Rules that bit before:** create the output folder's parent first; the runner refuses
+existing folders; keep only the latest run per benchmark; never add corpus words, paths or
+fields to the skill, hints or code.
 
 ## 0. Baseline evidence from recorded runs
 
@@ -1073,7 +1090,7 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 
 | Host | Check | State |
 | --- | --- | --- |
-| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on 9d4b422 |
+| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green through 6d45e7f |
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
 | Claude Code, Windows | the same, in Git Bash from the branch checkout | not run |
 | Codex, Windows | manual session below | not run |
