@@ -36,6 +36,13 @@ two items below. Full tests: 494 pass, 0 fail. CI was green through 9d4b422; che
    should rank above body matches of another document; test it on new synthetic data, check
    `node benchmarks/offline-metric.mjs` on all eight corpora, then five go-docs plugin pairs
    (`--debrief`) and one corpus that did not suggest it.
+   Checked on 20 December: in runs 3 and 5 the ask was "go mod init tutorial create go.mod",
+   and Doktimoi's answer already held `getting-started.html` (E16 of 16); the agent took E1
+   (`call-module-code.html`). Retrieval found the file; the ask was ambiguous between nine
+   tutorials. Rejected the same day: naming the files a cut answer left out ("output_cap (also
+   in a, b)", asked for in both debriefs). Offline coverage and replay were identical, with
+   tokens up 0.1–0.6%, but it would not have helped go-18 (the file was already shown) or
+   go-11 (`doc/pgo.md` never ranks, and that answer is not cut).
 3. **mixed-notes mn-18** partial in 1 of 5 runs: review again if a later rerun repeats it.
 4. **Debrief leads not yet acted on** (general cases): partial read hints that point at
    unrelated ranges; tables cut off after their heading; marking the version in force in
