@@ -28,7 +28,9 @@ two items below. Full tests: 494 pass, 0 fail. CI was green through 9d4b422; che
 
 1. **CI for the latest commit.** `gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`.
    On a failure read the failed job's log (`.../actions/jobs/<id>/logs`), fix, push.
-2. **go-18 release blocker (go-docs).** Doktimoi misses it in 6 of 20 runs of the day, file
+2. **go-18: accepted by the owner on 20 December** as a known limit, because the released 0.20.3
+   run on main missed it too (plugin run 1 of 3 answered `example.com/hello` from
+   `call-module-code.html`, then counted as found). Former blocker notes: Doktimoi misses it in 6 of 20 runs of the day, file
    tools 0 of 5. The agent asks without the tutorial's name ("getting started") and lands on
    another tutorial's `example.com/hello`; file tools find `getting-started.html` by file name.
    Needs a general fix (not Go-specific), or the owner's decision to accept it. Leads: when a

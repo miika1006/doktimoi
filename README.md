@@ -112,7 +112,7 @@ stated every absent fact
 **Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 6.6 M (−77%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation, one
 notes-set answer (1 of 5 runs) and one Go question (go-18, 6 of 20 Doktimoi runs
-against 0 of 5), where the question names a tutorial that the file tools find by its file name. Items left for review were not
+against 0 of 5), where the question names a tutorial that the file tools find by its file name (the released 0.20.3 run missed it in 1 of 3 as well). Items left for review were not
 graded.
 
 ### Other search tools
