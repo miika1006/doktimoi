@@ -299,7 +299,7 @@ folder.
 - `SessionStart` and `SubagentStart` add a short retrieval reminder in indexed folders,
   or name the indexed folders up to two levels below the working folder (not below a
   home folder or filesystem root), and
-  say when an updated plugin still needs its npm dependencies (`npm ci`).
+  say when an updated plugin still needs its npm dependencies (`doktimoi install`).
 - `UserPromptSubmit` reminds the agent which retrieval command to use in or above
   an indexed folder. Slash commands get no reminder.
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed

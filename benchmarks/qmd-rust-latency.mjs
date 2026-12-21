@@ -14,8 +14,8 @@ import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 const [output, meme] = process.argv.slice(2);
 assert.ok(output && meme, 'Usage: qmd-rust-latency.mjs NEW_OUTPUT_DIR ABSOLUTE_MEME_EXE');
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const cli = path.join(repo, 'skills/doktimoi/scripts/doktimoi.mjs');
-const qmd = path.join(repo, 'skills/doktimoi/node_modules/@tobilu/qmd/dist/cli/qmd.js');
+const cli = path.join(repo, 'plugin/skills/doktimoi/scripts/doktimoi.mjs');
+const qmd = path.join(repo, 'plugin/skills/doktimoi/node_modules/@tobilu/qmd/dist/cli/qmd.js');
 // Doktimoi no longer depends on QMD, so a normal install lacks it; fail before creating the output folder.
 if (!existsSync(qmd)) {
   console.error(`QMD is not installed: this comparison runs its CLI from ${qmd}. Doktimoi no longer depends on QMD; install @tobilu/qmd 2.8.3 there (with its native better-sqlite3 and sqlite-vec builds) to rerun the comparison.`);

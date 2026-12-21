@@ -78,6 +78,46 @@ test('install runs npm ci for this skill copy and reports the result, or says np
   assert.match(missing.stderr, /npm was not found/);
 });
 
+test('install replaces a package home that lacks packages and leaves a complete one alone', async t => {
+  const { spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-repair-')));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const copy = path.join(base, 'plugin', 'skills', 'fake');
+  await fs.cp(path.join(root, 'skills', 'doktimoi', 'scripts'), path.join(copy, 'scripts'), { recursive: true });
+  await fs.writeFile(path.join(copy, 'package.json'), JSON.stringify({ name: 'fake-skill', dependencies: { fakepkg: '1.0.0' } }));
+  await fs.writeFile(path.join(copy, 'package-lock.json'), '{\n  "lockfileVersion": 3\n}\n');
+  // A fake npm that installs the one package into the --prefix folder, through node on either platform.
+  const bin = path.join(base, 'bin');
+  await fs.mkdir(bin);
+  await fs.writeFile(path.join(bin, 'fake-npm.mjs'), [
+    `import fs from 'node:fs';`, `import path from 'node:path';`,
+    `const prefix = process.argv[process.argv.indexOf('--prefix') + 1];`,
+    `fs.mkdirSync(path.join(prefix, 'node_modules', 'fakepkg'), { recursive: true });`,
+    `fs.writeFileSync(path.join(prefix, 'node_modules', 'fakepkg', 'package.json'), '{"name":"fakepkg"}');`,
+  ].join('\n'));
+  await fs.writeFile(path.join(bin, 'npm'), '#!/bin/sh\nexec node "$(dirname "$0")/fake-npm.mjs" "$@"\n', { mode: 0o755 });
+  await fs.writeFile(path.join(bin, 'npm.cmd'), '@node "%~dp0fake-npm.mjs" %*\r\n');
+  const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH');
+  const env = { ...process.env, [pathKey]: [bin, path.dirname(process.execPath), process.env[pathKey]].join(path.delimiter), DOKTIMOI_PACKAGES: path.join(base, 'packages') };
+  const install = () => spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env });
+  const { missingPackages, packageHome } = await import('../plugin/skills/doktimoi/scripts/dependencies.mjs');
+  const home = packageHome(copy, env);
+  const installed = path.join(home, 'node_modules', 'fakepkg', 'package.json');
+
+  await fs.mkdir(path.join(home, 'node_modules'), { recursive: true });
+  const repaired = install();
+  assert.equal(repaired.status, 0, repaired.stderr);
+  assert.deepEqual(missingPackages(copy, env), []);
+  assert.ok((await fs.readdir(path.dirname(home))).every(name => !name.includes('.partial-')), 'no staging folder is left');
+
+  await fs.writeFile(path.join(home, 'marker'), 'kept');
+  const again = install();
+  assert.match(again.stdout, /Doktimoi is ready: all npm packages are installed \(/);
+  assert.equal(await fs.readFile(path.join(home, 'marker'), 'utf8'), 'kept');
+  assert.ok(await fs.stat(installed));
+});
+
 test('the SheetJS dependency resolves from the vendored tarball, not its CDN', async () => {
   const skill = path.join(root, 'skills', 'doktimoi');
   const pkg = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));

@@ -84,4 +84,13 @@ test('a skill without node_modules imports and requires its packages from the pa
   // A checkout that converted the lockfile's line endings shares the same home.
   await fs.writeFile(path.join(skill, 'package-lock.json'), '{\r\n  "lockfileVersion": 3\r\n}\r\n');
   assert.equal(packageHome(skill, env), home);
+
+  // A release bump changes the package's own version in the lockfile, not the packages.
+  const lock = version => JSON.stringify({ name: 'fake-skill', version, lockfileVersion: 3, packages: { '': { name: 'fake-skill', version, dependencies: { fakepkg: '1.0.0' } } } }, null, 2);
+  await fs.writeFile(path.join(skill, 'package-lock.json'), lock('1.0.0'));
+  const first = packageHome(skill, env);
+  await fs.writeFile(path.join(skill, 'package-lock.json'), lock('1.0.1'));
+  assert.equal(packageHome(skill, env), first);
+  await fs.writeFile(path.join(skill, 'package-lock.json'), lock('1.0.1').replace('1.0.0', '1.0.2'));
+  assert.notEqual(packageHome(skill, env), first, 'another dependency version is another home');
 });

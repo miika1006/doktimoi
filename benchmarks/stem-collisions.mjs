@@ -6,7 +6,7 @@
  *
  *   node benchmarks/stem-collisions.mjs [--base REV] [--lang fi] <folder>...
  *
- * Compares skills/doktimoi/scripts/stem.mjs in the working tree with the same file at REV
+ * Compares plugin/skills/doktimoi/scripts/stem.mjs in the working tree with the same file at REV
  * (default HEAD) on every word of the Markdown and text files under the folders. Prints each new
  * key with its words grouped by their old key, most frequent words first.
  */
@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const STEM = 'skills/doktimoi/scripts/stem.mjs';
+const STEM = 'plugin/skills/doktimoi/scripts/stem.mjs';
 const TEXT = /\.(md|mdx|txt|rst|adoc|org)$/i;
 
 /** Counts the words of every text file under `folder`. */

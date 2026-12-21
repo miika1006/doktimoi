@@ -36,13 +36,16 @@ function homeOrNull(packageDir, env) {
 /**
  * The folder that holds a package folder's installed packages outside the plugin: one per
  * package name, platform and lockfile content, so plugin copies with the same lockfile (Claude
- * Code and Codex, or two versions) share one install. Line endings do not count, because a
- * Windows checkout can convert them. DOKTIMOI_PACKAGES overrides the parent folder.
+ * Code and Codex, or two versions) share one install. Formatting and line endings do not count
+ * (a Windows checkout can convert them), nor does the package's own version, which npm copies
+ * into the lockfile and which every release changes. DOKTIMOI_PACKAGES overrides the parent folder.
  * @example packageHome('/plugins/doktimoi/skills/doktimoi') // '/home/me/.cache/doktimoi/packages/doktimoi-linux-x64-3f2a9c0d1e4b5a6f'
  */
 export function packageHome(packageDir, env = process.env) {
-  const lock = fs.readFileSync(path.join(packageDir, 'package-lock.json'), 'utf8').replace(/\r\n/g, '\n');
-  const key = createHash('sha256').update(lock).digest('hex').slice(0, 16);
+  const lock = JSON.parse(fs.readFileSync(path.join(packageDir, 'package-lock.json'), 'utf8').trim());
+  delete lock.version;
+  delete lock.packages?.['']?.version;
+  const key = createHash('sha256').update(JSON.stringify(lock)).digest('hex').slice(0, 16);
   return path.join(packagesRoot(env), `${readManifest(packageDir).name}-${process.platform}-${process.arch}-${key}`);
 }
 

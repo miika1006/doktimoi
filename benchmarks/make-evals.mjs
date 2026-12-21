@@ -7,7 +7,7 @@
 // The scaffold names this checkout's absolute path, so generate the suite on the machine that
 // runs it; evals/ is not committed.
 // Usage:
-//   npm ci --prefix skills/doktimoi
+//   npm ci --prefix plugin/skills/doktimoi
 //   node benchmarks/make-evals.mjs [--per-corpus 5] [--out evals]
 //   claude plugin eval . --scaffold --allow-tools Bash --no-publish --json evals-result.json
 import fs from 'node:fs/promises';

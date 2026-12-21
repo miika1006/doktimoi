@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const cli = path.join(repo, 'skills/doktimoi/scripts/doktimoi.mjs');
+const cli = path.join(repo, 'plugin/skills/doktimoi/scripts/doktimoi.mjs');
 const fixtureDir = path.join(repo, 'benchmarks/golden-parity');
 const COMMANDS = ['search', 'batch', 'read', 'files', 'status'];
 // Outputs up to this size are kept whole in the fixture, so a difference can be shown, not only detected.
@@ -342,7 +342,7 @@ async function prepareCorpus(corpus, root, scratch) {
   const { copyCorpus, verifyCorpus } = await import('./agent-benchmark.mjs');
   if (corpus === 'k8s') return copyCorpus(root);
   const extracted = path.join(scratch, 'dispatch-extracted');
-  const JSZip = createRequire(path.join(repo, 'skills/doktimoi/package.json'))('jszip');
+  const JSZip = createRequire(path.join(repo, 'plugin/skills/doktimoi/package.json'))('jszip');
   const zip = await JSZip.loadAsync(await fs.readFile(path.join(repo, 'benchmarks/finnish-dispatch/corpus.zip')));
   for (const entry of Object.values(zip.files)) {
     if (entry.dir) continue;

@@ -2830,7 +2830,7 @@ async function install(packageDir, { run = spawnSync } = {}) {
       process.exitCode = 1;
       return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, then run install again.`);
     }
-    await moveIntoPlace(staging, home);
+    await moveIntoPlace(staging, home, packageDir);
   } finally { await fs.rm(staging, { recursive: true, force: true }); }
   console.log('Doktimoi is ready: all npm packages are installed.');
 }
@@ -2853,13 +2853,18 @@ function runNpmCi(folder, run) {
 }
 
 /**
- * Renames the finished staging folder to the package home. Another install that finished first
- * wins; Windows can refuse a rename for a moment while a scanner holds a freshly written file.
+ * Renames the finished staging folder to the package home. An install that finished first wins,
+ * but a home that still lacks packages (damaged or partly deleted) is replaced; Windows can
+ * refuse a rename for a moment while a scanner holds a freshly written file.
  */
-async function moveIntoPlace(staging, home) {
+async function moveIntoPlace(staging, home, packageDir) {
   for (let attempt = 1; ; attempt++) {
     try { return await fs.rename(staging, home); } catch (error) {
-      if (existsSync(home)) return;
+      if (existsSync(home)) {
+        if (!missingPackages(packageDir).length) return;
+        await fs.rm(home, { recursive: true, force: true });
+        continue;
+      }
       if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt === 10) throw error;
       await new Promise(resolve => setTimeout(resolve, 200 * attempt));
     }
