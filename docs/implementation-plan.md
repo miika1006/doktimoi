@@ -58,7 +58,15 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    row unread), in 0 of 5 with the defining line printed as a one-line excerpt (`deb477f`). In that
    last arm every run asked with "anturi" and the excerpt fix brought the row, so the definition
    line is confirmed live only by node-api (no regression, −51.9% against −38.2% before) and
-   offline on the two recorded misses. A Linux rerun would replace the 2026-12-19 folders.
+   offline on the two recorded misses.
+   **Linux, 21 December (WSL 2 Ubuntu 26.04, `claude -p` on the claude.ai login, code `32de312`):**
+   an offline comparison against the measured versions showed fi-law and pdf-office output
+   unchanged (only the hint's name clause differs), so they stay; go-docs and open-records were
+   rerun, both arms. go-docs −71.9%, every graded item found in both, go-18 5/5; go-16's clause
+   "error when no proxy is left" in 5/5 file-tools and 0/5 plugin answers (0/5 also on 19
+   December), counted found but a repeated gap in completeness. open-records −53.7%, by hand
+   77/80 → 80/80. Every pair saved. Kubernetes, mixed-notes and node-api Linux rows stay at
+   their measured versions; their current code is measured on Windows.
    Kubernetes has no `questions.json`, so its plugin command below must not pass `--debrief`.
    **Section metadata line (`7c0e6e0`):** an answer's first excerpt prints the key-value comment
    under its heading (added, changes, deprecated versions). node-api plugin rerun: 100/100 by
@@ -971,7 +979,7 @@ the recorded phrasings and its failed or repeated calls, and asked why it
 missed and what would have helped (`*.debrief.txt`).
 
 ```sh
-O=benchmarks/claude/open-records-2026-12-19b-linux
+O=benchmarks/claude/open-records-2026-12-21-linux
 C="--agent claude --model claude-opus-5-5 --effort medium --pairs 5 --corpus benchmarks/corpora/open-records --task benchmarks/corpora/open-records/task.md"
 node benchmarks/agent-benchmark.mjs $C --arm baseline --output $O/files          # done
 node benchmarks/agent-benchmark.mjs $C --arm plugin --debrief --output $O/plugin # add --resume after a usage limit
@@ -999,7 +1007,7 @@ saves 24%. Debrief leads, in the order to try:
    took a `node` call or mental arithmetic). Larger change; only after 3 and 4.
 
 Rerun at 197b971, five pairs
-([results](../benchmarks/claude/open-records-2026-12-19b-linux/README.md)): **every pair
+([results, since rerun](../benchmarks/claude/open-records-2026-12-21-linux/README.md)): **every pair
 saved** (15–64%, sum 1,595,485 → 910,649, −42.9%); by hand 74/80 → 78/80, 20/20 absent in
 both. The release blocker is cleared for this task. The session started one folder above
 `docs/`, where the tabular hint was not yet given; the following commit adds it there, and a

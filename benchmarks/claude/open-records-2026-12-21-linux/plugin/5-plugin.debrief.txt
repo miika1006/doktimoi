@@ -1,0 +1,20 @@
+1. **Extra calls (rounds 4 and 5):**
+   - **Call 4:** I needed two things. First, my join for or-06 came back `partial` and pointed to `population.csv:csv-lines:16451-16477`. Those lines are the end of Uruguay and the United States for 1960–65. They don't include the 2025 row, so I needed call 5 anyway. Part of the cause is mine: I left `"where":{"Year":"2025"}` off the join, even though the `files` template showed it. The tool could have carried the compare's `year=2025` into the join, or pointed the read to the joined country's rows for that year. Second, or-09 used a `queries` request and came back `partial output_cap` showing only the Industrials row. Following its read hint was justified, but the whole table is 12 lines and could have been shown inline.
+   - **Call 5:** The United States 2025 lookup was needed because of the problem above. The Pittsburgh+Energy check was my own caution and was redundant: call 3 had already reported "1/503 (where GICS Sector=Energy from the ask)".
+
+2. **What would have saved rounds:**
+   - When a join follows a compare that has `where`, apply the same filter on shared fields (year) to the join, or say plainly: "join unfiltered: add where {Year:2025}".
+   - For a `partial` join, point the read to the matching row (`row 16537`), not to the first rows of the block.
+   - Don't cap small tables (under about 30 rows). Return them whole when the question asks for a ranking or a tie.
+   - In SKILL.md, say that "1/N complete" already counts every match, so a second narrower lookup is unnecessary.
+
+   With these, everything would have taken 3 rounds: Skill + files, one batch, answer.
+
+3. **What I didn't need:** the `editions`, `asOf` and `charge` parts of the template, the Excel extraction warning repeated on every deaths excerpt, the semantic and index setup notes, and the guidance on images and OCR.
+
+4. **Key and verdict problems:**
+   - **or-13:** The sheet lists two politicians, Fidel Castro and Jo Cox. The key's choice of Castro rests only on the word "he", which takes outside knowledge of gender. Listing both is the answer the documents actually support. The verdict is fine, but the key should mention both.
+   - **or-02, or-03, or-05:** The key says "current US dollars", but no document states the unit. It is assumed from the question.
+   - **Per-capita keys:** The key says to join on Country Code; I joined on Country Name, which gives the same rows. The values match.
+
+   The other verdicts look correct.

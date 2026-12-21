@@ -1,0 +1,17 @@
+1. **Extra calls and their causes:**
+   - **Call 4 (US population 2025):** I didn't add a `join` from the top-economies `compare` to population.csv in call 3, even though the `files` template showed one ("an identifier followed into another source… any label"). That was my habit, not the tool's fault. I wasn't sure "United States" in `country` would match `Country Name`, so I waited to see the winner first. The second sub-question in call 4 (latest US year, `compare max Year`) was redundant: the lookup already proved a 2025 row existed.
+   - **Call 5 (node arithmetic):** Four answers needed a division or subtraction, and Doktimoi had no way to compute one, so I did it outside the tool. It cost no extra round because it ran in parallel with call 4.
+   - **Questions not found:** none.
+
+2. **What would have saved a round:**
+   - **SKILL.md:** add one worked example right under the record template: `{"ask":"population of the largest economy 2025","compare":{"op":"max","in":{"paths":["top-economies.csv"]},"field":"gdp_trillion","where":{"year":"2025"}},"join":{"left":"country","in":{"paths":["population.csv"]},"right":"Country Name","where":{"Year":"2025"}}}`. Also state plainly that join values are matched as text even when the column labels differ. That would have removed call 4.
+   - **Request shape:** accept a derived value, e.g. `"derive":{"op":"divide","of":[<lookup>,<lookup>]}`, or `"op":"diff"` across two `where` years. The output would print the result next to both cited rows. That covers per-capita and growth questions without outside arithmetic.
+   - **Output:** when a `compare` winner names an entity that also appears in another listed source, add a hint like "follow with join into population.csv".
+
+3. **Not needed:**
+   - The `asOf`, `editions` and `charge` parts of the template, plus the unit/rate/cap guidance; this corpus has no dated rules or prices.
+   - Most of the SKILL.md prose on reading Markdown and PDFs, `--small`, and locks.
+   - In call 3, the prose question (Q20) returned unrelated S&P constituent rows (E30–E32). A bare `no_evidence` per missing term would have been clearer.
+   - The full year-by-year dump in call 4 (E3–E6, about 4 KB) for a `max Year` compare. The winning row alone would do.
+
+4. **Verdicts:** All the keys and verdicts look right to me. or-13: the list also has Jo Cox, a politician who died 16 June 2016. The question's "he" points to Castro, and I named both, so the verdict holds. or-03/04/05 are calculated values, and the keys accept them as such.

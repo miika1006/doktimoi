@@ -1,0 +1,539 @@
+{
+  "startedAt": "2026-12-21T12:55:33.401Z",
+  "corpus": {
+    "manifestSha256": "991506a64cc6e338a1540df981079650bb6eaaac35e041834f5658206088d87d",
+    "files": 6,
+    "bytes": 1227106
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "dd01c50703e87dd77a5bdc03119d2ef94432d179ddcd9138445d2863dc53e80d",
+  "taskPath": "/home/miikame/doktimoi-linux/benchmarks/corpora/open-records/task.md",
+  "taskSha256": "9917c3f438923a9240596eb88d80912f2f003346d7ba6a021f025a03ca58bdd7",
+  "skillSha256": "fcf3d833a46dad386abf843eed8f8b68bb5262c82e05224227037dd3968f0524",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 47439,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "2f5a526f-6f83-4649-ac22-6de3407f3fe1",
+      "usage": {
+        "input_tokens": 159339,
+        "cached_input_tokens": 144451,
+        "cache_write_input_tokens": 14870,
+        "output_tokens": 5101,
+        "cost_usd": 0.2499422,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 159339,
+            "cached_input_tokens": 144451,
+            "cache_write_input_tokens": 14870,
+            "output_tokens": 5101,
+            "cost_usd": 0.2499422
+          }
+        }
+      },
+      "totalTokens": 164440,
+      "uncachedInputTokens": 14888,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 159339,
+          "cached_input_tokens": 144451,
+          "cache_write_input_tokens": 14870,
+          "output_tokens": 5101,
+          "cost_usd": 0.2499422
+        }
+      },
+      "commands": 7,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 5824,
+      "modelRounds": 9,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01CC9WWWajvnpThZCeJG5fNb",
+            "command": "cd /tmp/doktimoi-bench-1-baseline-kbvfrY/docs; node -e \"console.log(298729432711.719/5619911, 500886328034.123/5572279, 604827393488.582/10569709, 404651706117.557/5946952)\"; head -1 sp500/constituents.csv; grep -n \"Energy\" sp500/constituents.csv; grep -nE \"Chevron|Kinder\" sp500/constituents.csv; grep -c \"\" sp500/constituents.csv; grep -c \",2030,\" world-bank/population.csv"
+          },
+          {
+            "id": "toolu_01VwDdfQsZXxbeuYcBVS6BPe",
+            "command": "node -e \"console.log(298729432711.719/5619911, 500886328034.123/5572279, 604827393488.582/10569709, 404651706117.557/5946952)\""
+          },
+          {
+            "id": "toolu_019MdmMgzBcBoLzScpMXJ7dL",
+            "command": "unzip -l /tmp/doktimoi-bench-1-baseline-kbvfrY/docs/people/deaths.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 46798,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "cf1a32b3-0492-4734-995d-73c6014d9053",
+      "usage": {
+        "input_tokens": 174678,
+        "cached_input_tokens": 163284,
+        "cache_write_input_tokens": 11374,
+        "output_tokens": 4957,
+        "cost_usd": 0.2228688,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 174678,
+            "cached_input_tokens": 163284,
+            "cache_write_input_tokens": 11374,
+            "output_tokens": 4957,
+            "cost_usd": 0.2228688
+          }
+        }
+      },
+      "totalTokens": 179635,
+      "uncachedInputTokens": 11394,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 174678,
+          "cached_input_tokens": 163284,
+          "cache_write_input_tokens": 11374,
+          "output_tokens": 4957,
+          "cost_usd": 0.2228688
+        }
+      },
+      "commands": 9,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 2943,
+      "modelRounds": 10,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01RD2P9X4wEb67wraYkxmN6t",
+            "command": "mkdir -p /tmp/xl_ex && unzip -o -q /tmp/doktimoi-bench-2-baseline-ROeHvN/docs/people/deaths.xlsx -d /tmp/xl_ex && ls -R /tmp/xl_ex/xl && cat /tmp/xl_ex/xl/sharedStrings.xml; cat /tmp/xl_ex/xl/worksheets/sheet1.xml | head -c 6000"
+          },
+          {
+            "id": "toolu_01JF4nxdypJbucjDA8uG3Ac3",
+            "command": "unzip -p /tmp/doktimoi-bench-2-baseline-ROeHvN/docs/people/deaths.xlsx xl/sharedStrings.xml xl/worksheets/sheet1.xml"
+          },
+          {
+            "id": "toolu_01SbGzDgPPz9P6PAqYZfYRNY",
+            "command": "node -e \"const z=require('zlib'),b=require('fs').readFileSync(process.argv[1]);let i=0;while((i=b.indexOf(Buffer.from([0x50,0x4b,3,4]),i))>=0){const m=b.readUInt16LE(i+8),cs=b.readUInt32LE(i+18),nl=b.readUInt16LE(i+26),el=b.readUInt16LE(i+28),n=b.toString('utf8',i+30,i+30+nl),d=b.subarray(i+30+nl+el,i+30+nl+el+cs);if(/sharedStrings|sheet\\d/.test(n))console.log(n,'\\n',(m==8?z.inflateRawSync(d):d).toString());i+=4}\" /tmp/doktimoi-bench-2-baseline-ROeHvN/docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_01ESvFJ9LdwQMCdQKrJVmh3r",
+            "command": "unzip -p /tmp/doktimoi-bench-2-baseline-ROeHvN/docs/people/deaths.xlsx xl/sharedStrings.xml"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01EDg9jrt55erZWvgDYjUpm6",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01VFLAmEHE8VXvYA7dW3p9dv",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 48405,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "cca68727-bda4-4f40-96d1-ce637aa97fae",
+      "usage": {
+        "input_tokens": 178295,
+        "cached_input_tokens": 154107,
+        "cache_write_input_tokens": 24172,
+        "output_tokens": 5206,
+        "cost_usd": 0.32838140000000005,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 178295,
+            "cached_input_tokens": 154107,
+            "cache_write_input_tokens": 24172,
+            "output_tokens": 5206,
+            "cost_usd": 0.32838140000000005
+          }
+        }
+      },
+      "totalTokens": 183501,
+      "uncachedInputTokens": 24188,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 178295,
+          "cached_input_tokens": 154107,
+          "cache_write_input_tokens": 24172,
+          "output_tokens": 5206,
+          "cost_usd": 0.32838140000000005
+        }
+      },
+      "commands": 9,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 13408,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_0183P3peenePn8CfbEdVxxGz",
+            "command": "grep -n -E \"^(Finland|Sweden|Norway|Denmark|United States),.*,(2022|2023|2024|2025|2030),\" world-bank/gdp.csv world-bank/population.csv; grep -n \"^Aruba\" world-bank/gdp.csv | head -3; grep -c \"^Aruba\" world-bank/gdp.csv; tail -3 world-bank/population.csv; cut -d, -f3 world-bank/population.csv | sort -u | tail -3; grep -i -E \"unemploy|inflation|projection\" -r . | head; awk -F'\",\"|,' 'NR>1{print $0}' sp500/constituents.csv | grep -c ',Energy,'; grep -c ',Information Technology,' sp500/constituents.csv; grep -c ',Financials,' sp500/constituents.csv"
+          },
+          {
+            "id": "toolu_01U2e7nQmgpDaExSWoidSRDK",
+            "command": "cd /tmp && python3 -I -c \"\nimport openpyxl\nwb=openpyxl.load_workbook('/tmp/doktimoi-bench-3-baseline-6xytzz/docs/people/deaths.xlsx')\nfor ws in wb:\n  print('SHEET',ws.title,ws.dimensions)\n  for r in ws.iter_rows(values_only=True): print(r)\n\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01KANj5MyJ4MURpMSkyH7ytv",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_019uGAcN6LL3Kzuyk5ATb6Nr",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 49229,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "29c6a646-2626-421c-84f7-b60318ca17bc",
+      "usage": {
+        "input_tokens": 216035,
+        "cached_input_tokens": 195218,
+        "cache_write_input_tokens": 20795,
+        "output_tokens": 5215,
+        "cost_usd": 0.3097916,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 216035,
+            "cached_input_tokens": 195218,
+            "cache_write_input_tokens": 20795,
+            "output_tokens": 5215,
+            "cost_usd": 0.3097916
+          }
+        }
+      },
+      "totalTokens": 221250,
+      "uncachedInputTokens": 20817,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 216035,
+          "cached_input_tokens": 195218,
+          "cache_write_input_tokens": 20795,
+          "output_tokens": 5215,
+          "cost_usd": 0.3097916
+        }
+      },
+      "commands": 6,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10890,
+      "modelRounds": 11,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01UoQMMmDPqgbUpyjHPh4Ghn",
+            "command": "cd /tmp/doktimoi-bench-4-baseline-NQsSQV/docs; mkdir -p /tmp/xl && cp people/deaths.xlsx /tmp/xl/ && cd /tmp/xl && unzip -o -q deaths.xlsx && ls -R; cat xl/workbook.xml | head -c 1500; echo; cat xl/sharedStrings.xml | head -c 6000; echo; head -c 6000 xl/worksheets/sheet1.xml"
+          },
+          {
+            "id": "toolu_018gC7RRmP4fbYP5zW33C4DN",
+            "command": "unzip -l /tmp/doktimoi-bench-4-baseline-NQsSQV/docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_013JnQpUGxUR6rMzsqmadn8e",
+            "command": "node -e '\nconst fs=require(\"fs\"),z=require(\"zlib\");const b=fs.readFileSync(\"/tmp/doktimoi-bench-4-baseline-NQsSQV/docs/people/deaths.xlsx\");\nlet i=0;while((i=b.indexOf(Buffer.from([0x50,0x4b,3,4]),i))>=0){const m=b.readUInt16LE(i+8),cs=b.readUInt32LE(i+18),nl=b.readUInt16LE(i+26),el=b.readUInt16LE(i+28);const n=b.toString(\"utf8\",i+30,i+30+nl);const d=b.subarray(i+30+nl+el,i+30+nl+el+cs);const t=m==8?z.inflateRawSync(d):d;if(/sheet|shared/.test(n))console.log(\"==\",n,\"\\n\",t.toString().slice(0,8000));i+=30+nl+el+cs;}\nconst ys=new Set();for(const l of fs.readFileSync(\"/tmp/doktimoi-bench-4-baseline-NQsSQV/docs/world-bank/population.csv\",\"utf8\").split(\"\\n\"))ys.add(l.split(\",\").at(-2));console.log([...ys].sort().slice(-3));\nconsole.log(298729432711.719/5619911, 500886328034.123/5572279, 604827393488.582/10569709, 404651706117.557/5946952, 5572279-5519601);'"
+          },
+          {
+            "id": "toolu_01PabyvfwbMU3zL389HV95CR",
+            "command": "node -e \"console.log(298729432711.719/5619911, 500886328034.123/5572279, 604827393488.582/10569709, 404651706117.557/5946952, 5572279-5519601)\""
+          },
+          {
+            "id": "toolu_01NfzYxfSwg8foKpABb7bYGK",
+            "command": "unzip -p /tmp/doktimoi-bench-4-baseline-NQsSQV/docs/people/deaths.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_018z5c48K79HHMmmr1PSJuZN",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_0124jK6Bim26Vr1q1rpdxEDX",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 53993,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "fc916caa-3dfe-41a2-a17f-9154e10f27bc",
+      "usage": {
+        "input_tokens": 260604,
+        "cached_input_tokens": 245005,
+        "cache_write_input_tokens": 15571,
+        "output_tokens": 6027,
+        "cost_usd": 0.294221,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 260604,
+            "cached_input_tokens": 245005,
+            "cache_write_input_tokens": 15571,
+            "output_tokens": 6027,
+            "cost_usd": 0.294221
+          }
+        }
+      },
+      "totalTokens": 266631,
+      "uncachedInputTokens": 15599,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 260604,
+          "cached_input_tokens": 245005,
+          "cache_write_input_tokens": 15571,
+          "output_tokens": 6027,
+          "cost_usd": 0.294221
+        }
+      },
+      "commands": 11,
+      "failedCommands": 3,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 5180,
+      "modelRounds": 14,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01YK7DheV2Ek3Me2DB74wcDg",
+            "command": "cd /tmp/doktimoi-bench-5-baseline-Zngsj5/docs; grep -c \"\" world-bank/gdp.csv; grep -n \"Aruba,ABW,198[0-6]\" world-bank/gdp.csv world-bank/population.csv; cut -d, -f3 world-bank/population.csv | sort -u | tail -3; cut -d, -f3 world-bank/gdp.csv | sort -u | tail -2; mkdir -p /tmp/xl && cd /tmp/xl && unzip -o -q /tmp/doktimoi-bench-5-baseline-Zngsj5/docs/people/deaths.xlsx && ls -R /tmp/xl | head -30"
+          },
+          {
+            "id": "toolu_01LJe37m85W9RRK63ChsFhQp",
+            "command": "node -e \"const d=[['FIN24',298729432711.719,5619911],['NOR24',500886328034.123,5572279],['SWE24',604827393488.582,10569709],['DNK23',404651706117.557,5946952]];for(const[a,g,p]of d)console.log(a,(g/p).toFixed(2))\""
+          },
+          {
+            "id": "toolu_01NQWGCnB5bADNrL3isjzQSw",
+            "command": "node -e \"const d=[['FIN24',298729432711.719,5619911],['NOR24',500886328034.123,5572279],['SWE24',604827393488.582,10569709],['DNK23',404651706117.557,5946952]];for(const[a,g,p]of d)console.log(a,(g/p).toFixed(2))\""
+          },
+          {
+            "id": "toolu_01YQqBVAVxf6Rv9CqcbDkJkK",
+            "command": "unzip -p /tmp/doktimoi-bench-5-baseline-Zngsj5/docs/people/deaths.xlsx xl/sharedStrings.xml"
+          },
+          {
+            "id": "toolu_013YJ9zJNJJ1JV4Vifv4zC5U",
+            "command": "unzip -l /tmp/doktimoi-bench-5-baseline-Zngsj5/docs/people/deaths.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01QGCREVjTGGmhBRGdu1N1GC",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01558pGTtuHUdQTQ6SWr8LEm",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_016umj2qLDWX1vPyDAuFaKSm",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "890e17dae410b2ad6a2bf0b5babae141cad93272b5f114caca6d8358b827000d"
+}

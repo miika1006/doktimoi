@@ -1,0 +1,148 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 4 model rounds and 4 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+or-01: What was Finland's population in 2024?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 5,619,911.
+  Evidence: world-bank/population.csv: 1="Finland" | 2="FIN" | 3="2024" | 4="5619911"
+  Phrasings that find it: "Finland population 2024", "Finland population"
+
+or-02: What was Sweden's GDP in 2024 in current US dollars?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: About 604.8 billion US dollars (604827393488.582).
+  Evidence: world-bank/gdp.csv: 1="Sweden" | 2="SWE" | 3="2024" | 4="604827393488.582"
+  Phrasings that find it: "Sweden GDP 2024", "Sweden GDP"
+
+or-03: What was Finland's GDP per capita in 2024?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 298729432711.719 / 5619911, about 53,156 current US dollars per person (join on Country Code FIN and Year 2024).
+  Evidence: world-bank/gdp.csv: 1="Finland" | 2="FIN" | 3="2024" | 4="298729432711.719"
+  Evidence: world-bank/population.csv: 1="Finland" | 2="FIN" | 3="2024" | 4="5619911"
+  Phrasings that find it: "Finland GDP 2024", "Finland population 2024"
+
+or-04: Which had the higher GDP per capita in 2024, Norway or Sweden?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Norway: about 89,889 versus Sweden about 57,223 current US dollars per person.
+  Evidence: world-bank/gdp.csv: 1="Norway" | 2="NOR" | 3="2024" | 4="500886328034.123"
+  Evidence: world-bank/population.csv: 1="Norway" | 2="NOR" | 3="2024" | 4="5572279"
+  Evidence: world-bank/gdp.csv: 1="Sweden" | 2="SWE" | 3="2024" | 4="604827393488.582"
+  Evidence: world-bank/population.csv: 1="Sweden" | 2="SWE" | 3="2024" | 4="10569709"
+  Phrasings that find it: "Norway GDP 2024", "Sweden GDP 2024", "Norway Sweden population 2024"
+
+or-05: Kuinka suuri oli Tanskan bruttokansantuote asukasta kohti vuonna 2023?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 404651706117.557 / 5946952, noin 68 044 käypää Yhdysvaltain dollaria asukasta kohti.
+  Evidence: world-bank/gdp.csv: 1="Denmark" | 2="DNK" | 3="2023" | 4="404651706117.557"
+  Evidence: world-bank/population.csv: 1="Denmark" | 2="DNK" | 3="2023" | 4="5946952"
+  Phrasings that find it: "Denmark GDP 2023", "Denmark population 2023"
+
+or-06: How many people lived in the largest economy of 2025?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: The United States (GDP 30.7697 trillion) had a population of 341,784,857 in 2025.
+  Evidence: world-bank/top-economies.csv: 1="United States" | 2="2025" | 3="30.7697"
+  Evidence: world-bank/population.csv: 1="United States" | 2="USA" | 3="2025" | 4="341784857"
+  Phrasings that find it: "largest economies 2025", "United States population 2025"
+
+or-07: Which S&P 500 energy company is headquartered in Pittsburgh, and how many energy companies are in the index?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: EQT Corporation; 21 energy companies.
+  Evidence: sp500/constituents.csv: 1="EQT" | 2="EQT Corporation" | 3="Energy"
+  Evidence: sp500/sector-counts.csv: 1="Energy" | 2="21"
+  Phrasings that find it: "S&P 500 energy Pittsburgh", "S&P 500 sector counts Energy"
+
+or-08: When was Chevron added to the S&P 500?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 1957-03-04.
+  Evidence: sp500/constituents.csv: 1="CVX" | 2="Chevron Corporation" | 3="Energy" | 4="Integrated Oil & Gas" | 5="Houston, Texas" | 6="1957-03-04"
+  Phrasings that find it: "Chevron S&P 500 date added", "Chevron Corporation"
+
+or-09: Which sectors tie for second place by number of S&P 500 companies?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Information Technology and Financials, 76 companies each (Industrials leads with 83).
+  Evidence: sp500/sector-counts.csv: 1="Information Technology" | 2="76"
+  Evidence: sp500/sector-counts.csv: 1="Financials" | 2="76"
+  Phrasings that find it: "S&P 500 sector counts", "number of companies per sector"
+
+or-10: In what year was Kinder Morgan founded?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 1997.
+  Evidence: sp500/constituents.csv: 5="Houston, Texas" | 6="2012-05-25" | 7="1506307" | 8="1997"
+  Phrasings that find it: "Kinder Morgan S&P 500", "Kinder Morgan founded"
+
+or-11: On what date did Chuck Berry die?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 18 March 2017 (born 18 October 1926).
+  Evidence: people/deaths.xlsx: E8=9788 [m/d/yy] display="10/18/26" | F8=42812 [m/d/yy] display="3/18/17"
+  Phrasings that find it: "Chuck Berry died", "Date of death musician"
+
+or-12: What was Vera Rubin's profession and how old was she when she died?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Scientist; 88 (born 23 July 1928, died 25 December 2016).
+  Evidence: people/deaths.xlsx: A6="Vera Rubin" | B6="scientist"
+  Evidence: people/deaths.xlsx: cached=88" | D6=true display="TRUE" | E6=10432
+  Phrasings that find it: "Vera Rubin", "Vera Rubin profession age"
+
+or-13: Which politician is in the list of people who died, and when did he die?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Fidel Castro, 25 November 2016.
+  Evidence: people/deaths.xlsx: A9="Fidel Castro" | B9="politician"
+  Evidence: people/deaths.xlsx: F9=42699 [m/d/yy] display="11/25/16"
+  Phrasings that find it: "politician date of death", "Profession politician"
+
+or-14: Kuinka monta yritystä S&P 500 -indeksin energiasektorilla on?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 21.
+  Evidence: sp500/sector-counts.csv: 1="Energy" | 2="21"
+  Phrasings that find it: "S&P 500 energy sector count", "sector-counts Energy"
+
+or-15: How much did Norway's population grow from 2023 to 2024?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 52,678 (5,519,601 to 5,572,279).
+  Evidence: world-bank/population.csv: 1="Norway" | 2="NOR" | 3="2023" | 4="5519601"
+  Evidence: world-bank/population.csv: 1="Norway" | 2="NOR" | 3="2024" | 4="5572279"
+  Phrasings that find it: "Norway population 2023", "Norway population 2024"
+
+or-16: From which year does the GDP data for Aruba start?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: 1986 (population data starts in 1960, but years without a GDP value are left out).
+  Evidence: world-bank/gdp.csv: 1="Aruba" | 2="ABW" | 3="1986" | 4="405586592.178771"
+  Phrasings that find it: "Aruba GDP", "Aruba GDP first year"
+
+or-17: What was Aruba's GDP in 1985?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+or-18: What is Finland's projected population in 2030?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+or-19: What is the unemployment rate in Finland?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+or-20: What was the inflation rate in Sweden in 2024?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Skill: {"skill":"doktimoi:doktimoi"}
+   34 characters returned
+2. Bash: doktimoi files "/tmp/doktimoi-bench-2-plugin-Cz6h9f/docs"
+   2259 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-Cz6h9f/docs" --requests '{"v":1,"questions":[{"ask":"Finland population 2024","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}},{"ask":"Finland GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Norway GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"f
+   9588 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-Cz6h9f/docs" --requests '{"v":1,"questions":[{"ask":"US population 2025","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"United States","where":{"Year":"2025"}}},{"ask":"latest population year","compare":{"op":"max","in":{"paths":["world-bank/population.csv"]},"field":"Year","where":{"Country Name":"United States"}}}]}'
+   5247 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

@@ -4,7 +4,7 @@
 
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
-| Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-19-linux`, `claude/open-records-2026-12-19b-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
+| Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-19-linux`, `claude/*-2026-12-21-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
 | Claude Code, Windows | development branch (three tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
@@ -27,7 +27,7 @@ strategy in each task prompt.
 ## Claude Code on Linux, development branch
 
 Claude Code 2.1.353, Opus 5.5 at medium effort, 19 December 2026, Doktimoi from the
-development branch; the receipt and poisoned-corpus tasks are 0.20.1 runs of 17 December with
+development branch (go-docs and open-records rerun on 21 December in WSL 2 Ubuntu at `32de312`); the receipt and poisoned-corpus tasks are 0.20.1 runs of 17 December with
 Claude Code 2.1.351. Doktimoi ran as a
 plugin with its hooks against the agent's own file tools. Mean provider tokens with
 cached input once; index setup separate. The token columns pass the pair-wise check on
@@ -40,8 +40,8 @@ every pair.
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 202,365 | −84.4% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out](claude/open-records-2026-12-19b-linux/README.md) | 5 | 319,097 | 152,156 | −52.3% | by hand 74/80 → 80/80, 20/20 absent; every pair saved |
-| [Go docs held-out](claude/go-docs-2026-12-19-linux/README.md) | 5 | 812,427 | 187,286 | −76.9% | by hand equal except go-18 (Doktimoi 2 of 5 missed, 6 of 20 over the day's runs); 25/25 absent |
+| [Tabular held-out](claude/open-records-2026-12-21-linux/README.md), 21 Dec, WSL | 5 | 203,091 | 93,991 | −53.7% | by hand 77/80 → 80/80, 20/20 absent; every pair saved |
+| [Go docs held-out](claude/go-docs-2026-12-21-linux/README.md), 21 Dec, WSL | 5 | 742,243 | 208,904 | −71.9% | by hand every graded item in both (go-18 5/5); go-16 "error when no proxy is left" in 5/5 → 0/5; 25/25 absent |
 | [Node API held-out](claude/node-api-2026-12-19-linux/README.md) | 5 | 368,490 | 118,805 | −67.8% | equal: 70 supported, 25/25 absent |
 | [Mixed notes held-out](claude/mixed-notes-2026-12-19-linux/README.md) | 5 | 715,037 | 170,903 | −76.1% | with hand review 90/100 → 89/100 (one mn-18 partial), 20/20 absent |
 

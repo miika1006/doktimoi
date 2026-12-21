@@ -1,0 +1,17 @@
+1. Extra calls and the misses:
+   - **Fuzz (call 2):** My combined ask, "Django Rails Terraform Ansible blockchain machine learning", used up the 20th slot, so go-19 was never searched. "fuzz test go test -fuzz command line" was dropped without any notice. That was my mistake: the first batch had 21 topics and the limit is 20. A visible "ask 21 ignored (max 20)" line would have caught it in round 1.
+   - **Fuzz (calls 4–5):** "go test -fuzz FuzzReverse" and "go test -fuzz fuzzing flag" both came back `no_evidence`, even though doc/security/fuzz/index.md contains exactly those words. My guess is that "-fuzz" or the leading "go test" breaks tokenization. Only the `--path`-scoped call 6 found it. That cost two rounds.
+   - **GOGC default (calls 5–8):** I expected an explicit "default is 100". The hint "read doc/gc-guide.html:extracted-lines:452-454" sent me to an unrelated passage. Three calls were spent proving a negative.
+   - **go-11:** I took the go1.21 release notes as enough and never asked about doc/pgo.md. Answering from release notes is my habit, and the batch output did not surface pgo.md.
+   - **go-16:** I answered from the comma/pipe description and missed the "tries the next entry… if no entries are left, an error is reported" passage.
+
+2. What would have saved rounds:
+   - Report dropped or over-limit asks explicitly.
+   - Make tokens with a leading hyphen (`-fuzz`) match literally, or warn "term '-fuzz' treated as an option/stripped".
+   - For `no_evidence`, list the rare-term hits, e.g. "fuzz: 5 sources incl. doc/security/fuzz/index.md". Q2 in call 4 printed "Rare: fuzzreverse (1 source)" but not which source.
+   - SKILL.md could say: "For a not-documented candidate, one scoped search is enough; don't chase it further." That would have saved calls 7–8.
+   - It could also say: "When release notes answer a 'default' question, also ask for the topic's dedicated guide (e.g. pgo.md)."
+
+3. Not needed: the `[Extraction: ...]` boilerplate repeated on every HTML excerpt; the long full-paragraph excerpts in the gc-guide results (E3/E4 duplicated E2's formulas); the record-question and `--small` guidance; most of the reading and correctness section.
+
+4. I don't think any verdict is wrong. My go-11 answer is substantively the same as the key, since the go1.21 notes say `-pgo=auto` and `default.pgo`. It fails only on citing pgo.md, and the go1.21 citation is valid evidence for the same fact. go-16 is arguably fine too: my answer described the fallback correctly, though I didn't state "error when the list is exhausted" explicitly; I only mentioned "until… a terminal error".

@@ -71,7 +71,8 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, development branch (19 December 2026, Linux, Claude Code 2.1.353; receipt
+**Claude Code, development branch (19 December 2026, Linux, Claude Code 2.1.353; go-docs and
+open-records rerun on 21 December in WSL 2 Ubuntu at `32de312`; receipt
 and poisoned-folder tasks from 0.20.1 on 17 December with Claude Code 2.1.351).** Opus 5.5 at
 medium effort; Doktimoi loaded as a
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
@@ -84,8 +85,8 @@ Doktimoi run used fewer tokens than its pair.
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out set](benchmarks/claude/open-records-2026-12-19b-linux/README.md), 20 questions | 5 | 319,097 | 152,156 | −52.3% | 12.2 → 5.6 | by hand 74/80 → 80/80, 20/20 absent in both |
-| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-19-linux/README.md), 24 questions | 5 | 812,427 | 187,286 | −76.9% | 25.6 → 5.4 | by hand every graded item in both, except go-18 (Doktimoi 2 of 5 missed, file tools 0); 25/25 absent |
+| [Tabular held-out set](benchmarks/claude/open-records-2026-12-21-linux/README.md), 20 questions | 5 | 203,091 | 93,991 | −53.7% | 10.4 → 4.0 | by hand 77/80 → 80/80, 20/20 absent in both |
+| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-21-linux/README.md), 24 questions | 5 | 742,243 | 208,904 | −71.9% | 23.6 → 6.0 | by hand every graded item in both; go-16 omits "error when no proxy is left" (file tools 5/5, Doktimoi 0/5); 25/25 absent |
 | [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 118,805 | −67.8% | 13.8 → 4.0 | equal: 70 supported, 25/25 absent |
 | [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-19-linux/README.md), 24 questions | 5 | 715,037 | 170,903 | −76.1% | 17.8 → 5.0 | with hand review 90/100 → 89/100, 20/20 absent in both |
 

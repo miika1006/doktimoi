@@ -1,0 +1,17 @@
+1. **Calls.** None of my calls failed or repeated. Calling the Skill and then `files` was the order the SessionStart hook prescribed, and the batch returned everything in one call. The only uncertain item was Q18, flagged `ambiguous multiple_records`, which was the politician lookup (two rows: Fidel Castro and Jo Cox). The excerpts already showed both rows, so I didn't run the suggested read. That ambiguity output worked well. For or-03 I didn't fail to find the data. I fetched both Finland rows and computed about 53,156.
+
+2. **Fewer rounds.** The work already took the minimum: the hook told me to load the skill and run `files` in the same turn, then batch. To save a round, the hook could print the `files` output itself, or `files` could be skipped when the hook already lists the field labels. Two possible additions:
+   - A `"derive":{"op":"divide","of":[Q3,Q7]}` field, or a join on Country Code + Year across `gdp.csv` and `population.csv`. Per-capita and growth answers would then come back computed, so the model wouldn't do mental arithmetic, which is risky.
+   - A clause in SKILL.md saying ratios across sources are valid answers, so "documented" should be judged on the inputs, not on whether the derived figure appears.
+
+   It would also help if `files` showed units, such as "GDP (current US$)". Without them I had to hedge on the unit in or-02.
+
+3. **Not needed.**
+   - SKILL.md: the semantic setup, index rebuilding, OCR/visual inspection, Office-formula caveats and editing/Grep guidance.
+   - The `files` template: the `editions`/`charge`/`asOf` parts.
+   - Q19 output: it listed 39 Aruba rows where only the minimum row was needed. Trimming compare output to the winning row plus a count would save tokens.
+   - The `[Extraction: ...]` notice, which was repeated on every xlsx excerpt.
+
+4. **Verdicts.** The or-03 verdict looks wrong. My answer gave "about 53,156 per person", calculated from the cited GDP and population rows, and only noted that the documents don't state a per-capita figure directly. The checker seems to have read "the documents don't give GDP per capita directly" as NOT DOCUMENTED, even though the key value is in the answer with correct sources. It should count as found.
+
+   There's a smaller point on or-02 and or-03: the key says "current US dollars", but as far as I saw, the indexed fields have no unit label. If that's right, the unit comes from outside the documents, which is why I said it wasn't stated. The other verdicts look correct.

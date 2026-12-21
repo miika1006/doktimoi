@@ -1,0 +1,13 @@
+1. **The extra call (call 4).** I already had what I needed after call 3: the `files` listing showed the field labels, and none of them covered projections, unemployment or inflation. I ran a fourth call anyway, out of habit, to back up the three NOT DOCUMENTED answers (or-18 to or-20) before writing them. It used a full round and returned about 10.6k characters, mostly Finland population rows and S&P rows that had nothing to do with the questions. A short line would have been enough, and the output already had one: "In no source as typed: unemployment". The ask-only questions then printed long excerpts anyway. Q2 of that call, the max Year lookup, was redundant too: the join in call 3 had already shown that 2025 population rows exist. Nothing failed, and every question was answered.
+
+2. **What would cut rounds:**
+   - **No-match output.** When a key term appears in no source, print `no_evidence` in one line and stop. Say: "terms X not in any source; fields available: …". Skip the excerpts.
+   - **SKILL.md, record questions.** Add: "Put the absence checks (a projection, an unrelated metric) in the same first batch as an ask-only question. A `no_evidence` result or an 'In no source as typed' result is enough to answer NOT DOCUMENTED; don't search again." Then call 3 alone would have covered all 20 questions.
+   - **Per-capita joins.** Accept `"derive":{"op":"divide","left":<lookup>,"right":<lookup>}`, or a join on Country Code plus Year that returns both values side by side. I made six separate lookups for or-03 to or-05. They fit in one call, but a ratio shape would make the request shorter.
+   - **Out-of-range years.** When a `where` value falls outside the data, report the range: "Year=1985 no match; Aruba years 1986–2024". The 1985 lookup was not in my batch, but or-16's min-Year compare shows the gap. The 2030 lookup only said `no_record_matches`.
+
+3. **What I didn't need:** the asOf/editions/charge parts of the template, the semantic-setup and lock-error guidance in SKILL.md, and the `[Extraction: …]` warning that repeated on every xlsx excerpt (once per file would do). For or-16, the min compare dumped about 40 Aruba rows when one row would have done.
+
+4. **Key and verdicts:** they look right. Two notes:
+   - **or-13:** the sheet lists two politicians, Fidel Castro and Jo Cox. The key accepts only Castro, which works only because the question says "he". A checker should tolerate an answer that names both.
+   - **or-02:** the file never states that the values are in current US dollars. The key asserts it, and I flagged that it isn't confirmed. Fair either way.
