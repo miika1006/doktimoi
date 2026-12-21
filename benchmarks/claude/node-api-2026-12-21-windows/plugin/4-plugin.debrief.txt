@@ -1,17 +1,20 @@
-1. **Extra calls.** Two of my six calls were avoidable:
-   - **Call 5 (header-size history):** the batch excerpts leave out the YAML `changes:` blocks, so "did it ever change" had no evidence. The `partial` hint for that question pointed to `http.md:3803-3861`, which is the `http.request` options list, not the version history. I followed the hint in call 4, found nothing useful, and needed a second search plus a read (call 6). My own habit added more waste: `http.md:3478-3500` (the createServer history) was a speculative read I didn't need.
-   - **na-01:** the excerpt left out the "maximum of `10`" line, and its hint pointed to `process.md:581-641`, which is unrelated. I ignored that hint and read the `events.md` range from the E1 header instead. That read was correct but cost a full round.
-   - The `maxConnections` and body-size searches in call 5 were me re-checking the not-documented answers. The first batch was already enough for those.
+1. **Extra calls and their causes**
+   - **Call 4 (follow-up batch).** I wanted two things the first batch hadn't settled. First, whether 10 listeners is a hard cap: E1 only said "print a warning", and the `events.defaultMaxListeners` section with "This is not a hard limit" was named only as a `read events.md:1150-1201` hint, which I skipped. Second, whether the header-size default ever changed. My own habit made me re-search instead of following the read hints. The SKILL.md line "A `partial output_cap` hint is optional when the excerpts suffice" let me decide too early that they sufficed. The maxConnections and WebSocket re-searches were only to confirm absence; the first batch already showed both were missing.
+   - **Call 5 (read).** The `<!-- YAML changes -->` history (8 KiB → 16 KiB) is only in raw lines; batch excerpts drop it. I expected the cli.md heading area to hold version history, which comes from knowing the Node docs format.
+   - **Separate batch for questions 21–25.** I split 25 questions over two batches because of the 20-per-batch limit. That was correct and cost no extra round, since both ran in parallel.
 
-2. **Ways to need fewer rounds:**
-   - When a question mentions history ("did it change", "since", "previously"), or always on the matched heading, include its YAML `changes:` descriptions in the excerpt, for example `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`.
-   - A `partial` hint's read range should come from the same file and heading as the best evidence. It should never point to an unrelated file such as `process.md` for an events question.
-   - When the first result lacks a query number or "default", add the heading's first prose paragraph. For na-01 that paragraph holds the answer.
-   - SKILL.md could say: "Questions about version changes: add `--ask '<flag> changes version'`, or read the heading's YAML lines in the first expand round." Then the history search could have run in round 2, alongside the reads, and saved a round.
+2. **What would have saved rounds**
+   - **Run read hints alongside the batch.** Change SKILL.md to: "If a `partial` line names a read whose range lies outside the shown excerpts and the question asks 'is it a hard limit / did it change / exceptions', run that read in the same round as any other follow-up." Better still, the tool could add the named read automatically when the cap allows.
+   - **Show version history in excerpts.** Add YAML `changes:` descriptions as a one-line `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]` note. "Did it ever change" questions are common, and this would have removed call 5.
+   - **Accept more than 20 asks per batch**, or say in the output that a second batch can run in parallel. I already did that, but it's worth saying explicitly.
+   - **Flag absence clearly.** For no-evidence asks, the line "In no source as typed: graphql, mongodb" was very useful. Extending it with "no default stated in section X" (e.g. maxConnections) would stop confirmation re-searches.
 
-3. **Not needed:** the semantic, OCR, Office, records/`files` and `--small` guidance, and most `output_cap` notes. The excerpts were usually enough. The `[Same text …]` lines were harmless but unused.
+3. **Parts I didn't need**
+   - The record-question / `files` guidance, the `--small` guidance, the Office/PDF/OCR notes, and the lock/busy retry advice.
+   - In the output, the long duplicated code examples (cjs and mjs, http.md upgrade twice) used a lot of characters. Dropping duplicate code blocks would cut output roughly 30%.
 
-4. **Verdicts:** I see no clear errors.
-   - na-12's key adds a Windows detail (only `S_IRUSR` and `S_IWUSR`) that I didn't retrieve. My value was still right.
-   - na-19's key cites test.md "top level tests are executed with a concurrency of one". I cited a different passage: the `run()` option `concurrency` with default `false`. Both are accurate but say different things, so a checker matching exact text might not credit test.md.
-   - na-09, 10, 11, 13, 17 and 18 were not graded automatically. My answers match their keys.
+4. **Is any key or verdict wrong?**
+   - Mostly fine.
+   - **na-12:** the key adds "on Windows only S_IRUSR and S_IWUSR are available"; the excerpts I saw instead said only write permission can be changed on Windows. That may be in an unread section, so I can't confirm it.
+   - **na-24:** "not documented" is defensible. The docs do show a manual upgrade handshake, but no WebSocket server API.
+   - **na-13:** the key cites "CA authorization records" from a resolve-rrtype table I didn't read; my `resolveCaa` answer agrees with it.

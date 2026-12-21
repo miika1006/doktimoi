@@ -1,18 +1,23 @@
 1. **Calls and misses:**
-   - **mn-13 (missed):** My ask "AFIR charging page size" only covered the first half of the question. Nothing in it targeted the "whole dataset" part, so `limit=ALL` and `/all` never came up. That was my own habit: one ask per question, even for a two-part question. I then read `pages/afir-en.md:46-90`. The output stopped at line 85 with "Continue: read 86-90", and I had already seen 87-90. The `limit=ALL` text is presumably after line 90, but I read the end of the page-size paragraph as the end of the topic. I wrongly reported it as not documented instead of searching for "whole dataset / all".
-   - **mn-04 (wrong source):** The Finnish ask "rajapintaversio vanha versio käytettävissä" returned weak hits. The English life-cycle passage (E41) came in through another ask, and I cited that instead of searching for the Finnish equivalent in `ohjeita.md`.
-   - **Call 4 (extra batch):** This was needed because "capital region travel time" found nothing in a Finnish-only post. The output did warn "In no source as typed: capital", but I only acted on it in the next round.
-   - **Call 5 (extra round):** It read the PKS endpoint list, which the batch had cut off at line 17, and the AFIR and English rate-limit ranges. All of these came from `partial output_cap` hints.
+   - Call 3 was a second batch only because of the 20-ask limit. It ran in the same round as call 2, so it cost no extra round.
+   - Call 5 was an extra round. My read of `afir-en.md:46-90` stopped just before the Snapshots section at 94-101. The output said "[Continue: read pages/afir-en.md:86-90]", which suggested the section ended at 90, so I searched again instead.
+   - The other asks in call 5 (rate limit with the header, 2027 removals, commercial licence) were me double-checking before writing NOT DOCUMENTED or a list answer. That was my own habit.
+   - mn-01, mn-19 and mn-24: I found the right facts but cited the Finnish `pages/ohjeita.md` for English questions. The batch showed `ohjeita-en.md` only in passing, and I read the Finnish file because my habit was one read per file. For MQTT, the Q1 hint pointed to `ohjeita.md:297-341`, an unrelated code sample, not to the rate-limit table.
+   - mn-24: I never found `tukikanavat-en.md`.
 
 2. **What would have saved rounds:**
-   - **SKILL.md:** Add a line such as: "Split a question with several parts ('X and how to Y') into one `--ask` per part" and "For a bilingual corpus, add the term in the other language when the question's language may differ from the source's."
-   - **Output:** When "In no source as typed" fires, suggest a translated or related term the index does contain (e.g. capital → pääkaupunkiseutu, PKS).
-   - **Output:** When a matching heading or list continues just past the excerpt (e.g. "Seuraavat endpointit…:"), include the list or flag it with "list continues".
-   - **Request shape:** A `read` call that can be issued together with `--ask` searches. Calls 3 and 4 were already in one round, but call 5 could then have been avoided.
+   - When a section is cut off, the Continue notice should cover the whole rest of the section, e.g. "Continue: read afir-en.md:86-101 (section Snapshots follows)". Or `read` could take `file.md#heading` and return whole sections.
+   - A `partial` hint should name the file whose wording best matches the question's language (`ohjeita-en.md` for English). Suggested SKILL.md line: "Cite the source in the question's language when parallel fi/en pages exist."
+   - When the first result lacks the question's key terms (e.g. "MQTT"), hints should point to table rows that contain them, not to code blocks.
+   - For a question like mn-24, allow `--ask` to return the top 2 distinct files.
 
-3. **Not needed:** The `--small` whole-index guidance, the record and `files` guidance, the Office/OCR/visual notes and the semantic-setup references. Several E-excerpts were noise: the Python example, release-post front matter and the counting-site endpoints.
+3. **Not needed:**
+   - Long repeated code blocks: the node-fetch example (`ohjeita.md:297-341`) came back three times.
+   - Release-note YAML front matter returned for the bearer/OAuth asks.
+   - The fixed `--budget 2400` advice; the default was fine.
+   - The Skill call itself returned almost nothing useful once the session hook had already given the command form.
 
-4. **Key and verdicts:**
-   - **mn-04:** The English source states the same rule, six months, at `pages/ohjeita-en.md:69-80`. Marking it "no expected source cited" is arguably too strict; the expected-source list could include the English page.
-   - **mn-24:** My answer named the status service, the headers and the API changes page, all from `ohjeita-en.md`. It is correct without `tukikanavat-en.md`.
-   - The other verdicts look right, including mn-13 as a genuine miss.
+4. **Checker verdicts:**
+   - mn-01 and mn-19: the "no expected source" verdicts are strict. `pages/ohjeita.md` holds the same facts verbatim in Finnish (MQTT | 5 | IP; "Älä lähetä mitään henkilötietoja"), so the answers were correct; only the citation language differs.
+   - mn-24: partly fair. My answer matched the key's content from `ohjeita.md:82-95`, but I missed `tukikanavat-en.md`.
+   - The keys themselves look correct.

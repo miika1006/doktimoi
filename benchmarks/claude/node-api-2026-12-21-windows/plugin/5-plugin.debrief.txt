@@ -1,23 +1,16 @@
-1. **Extra calls and why I made them:**
-   - **Call 4 (read):** I made it because of `partial output_cap` hints. The events.md read was needed: the first batch only returned the `setMaxListeners` excerpt, which lacks "This is not a hard limit". The http.md:3749 read was a guess that the version history would be there. It wasn't (only `added:`). The crypto.md:5155 read only confirmed the async `scrypt` heading, which the `[Same text ...]` note already told me. That was habit, not need. The http.md:4229 read for WebSocket added only the `added: v22.5.0` line.
-   - **Call 5 (batch):** I ran it because the YAML `changes:` history isn't in the evidence excerpts. My query "8 KiB 16 KiB" hit the cli.md heading, but the excerpt again stripped the YAML block.
-   - **Call 6 (read):** I needed it to see that YAML `changes:` entry. The http.md:1913 part just matched a partial hint. E5–E7 already gave me 5000.
-
-2. **What would have cut rounds:**
-   - Include YAML `changes:` description lines (or a compact "History: v13.13.0 8 KiB→16 KiB") in excerpts whenever a heading has them. Version questions ("did it ever change") would then be answered in round 1. Calls 5 and 6 existed only for that.
-   - When the same fact appears under a sibling heading with a stronger qualifier, show it. For example, `defaultMaxListeners` says "not a hard limit" and would complement the `setMaxListeners` excerpt.
-   - Make `partial output_cap` say *what* was cut ("cut: YAML history, 2 paragraphs after"). Then I could skip reads whose content I don't need. I followed 3 of them that I didn't need.
-   - A SKILL.md line such as "for 'did it change / since when' questions, add `--history`" (if the tool supported it), or "YAML history is omitted from excerpts; read the heading start".
-   - I could have folded all 25 asks into one parallel round (I did that), and the follow-ups into one call. Calls 5 and 6 could have been one if I'd read cli.md directly instead of searching first.
-
-3. **Not needed:**
-   - The Records/`files` guidance, the `--small` paragraph, the Office/PDF/visual notes, and the index.md failure path.
-   - The full http.request option list (E2 in call 5, about 3 KB) and the full http2 options blocks. They inflated output for the no-answer questions.
-   - The duplicate mjs/cjs code examples (the upgrade example appeared twice).
-
-4. **Possible issues with the key and verdicts:**
-   - **na-04:** The key's "counted after the last response has been written" is right. I included the same idea only through the `keepAliveTimeout` option wording, not in my answer text.
-   - **na-12:** The key adds "on Windows only S_IRUSR and S_IWUSR are available". I didn't retrieve that, so I can't verify it.
-   - **na-19:** The key cites test.md ("concurrency of one"). I cited only cli.md, which says the same thing.
-   - **na-24:** NOT DOCUMENTED is defensible. The upgrade example does a manual handshake, though, so a checker could argue for a partial answer.
-   - I see no clear errors.
+1. **Extra calls and the missed question:**
+   - **Call 3 (second batch)** was not extra. The session hint says to send batches over 20 asks in parallel, and I sent it in the same round as the first batch.
+   - **Call 5 (follow-up batch)** included "mongodb graphql postgres kubernetes" again. That repeat was my own habit of double-checking a `no_evidence` result. The first batch had already said "In no source as typed", which was conclusive.
+   - **Call 4 (read)** expanded `events.md:1150-1168` because E1 started at "This is not a hard limit" and left out the "10" in the paragraph just above. That was a small window cut just before the needed sentence. The `net.md` read was me looking for a stated default.
+   - **Call 6 (read)** was needed because the excerpts strip the YAML `changes:` block. I couldn't answer "did it ever change?" until I read the lines above the heading.
+   - **na-16 miss:** my ask "allocUnsafe poolSize pre-allocated internal Buffer" matched the `allocUnsafe` section, not the `Buffer.poolSize` property section, which holds `Default: 8192`. I saw the default was missing and wrote "not given" without searching for it. That was my error. SKILL.md does say "Before calling a fact missing…", but no hint flagged the gap ("First result lacks" did not fire).
+2. **What would save rounds:**
+   - When an evidence block is a heading section, show its YAML `changes:` descriptions as one compact line, e.g. `[changes: v13.13.0 Change maximum default size… 8 KiB to 16 KiB]`. That would have removed call 6.
+   - When an ask contains a property-like token (`poolSize`, `maxConnections`), also return the first `**Default:**` line from that property's own heading, or say "no Default line under ### Buffer.poolSize". Either would have fixed na-16 and settled na-23 in round 1.
+   - When an excerpt starts mid-section, widen it back to the paragraph start (the E1 "This is not a hard limit" case).
+   - In SKILL.md, add: "A `no_evidence` result with 'In no source as typed' is final; do not re-search those terms."
+3. **Not needed:** the `[ERR_… defined at …]` annotations, the duplicated mjs/cjs examples (E4 and E5 were the same upgrade example, about 3 KB), the http2 `checkContinue` blocks, and the console `countReset` hits for "label". In SKILL.md I didn't need the record-question guidance, the `--small` mode, the Office/OCR notes or the edit/Grep guidance.
+4. **Key check:**
+   - The verdicts look right. na-16 is a genuine miss.
+   - The na-04 evidence line ("Timeout in milliseconds… (5 seconds)") is from `server.keepAliveTimeout` in http.md, which I didn't cite. I cited the `createServer` option and https.md instead, which carry the same value. That is acceptable.
+   - na-12's key adds the Windows note (only `S_IRUSR` and `S_IWUSR` are available there), which my answer left out. It is not graded, though.

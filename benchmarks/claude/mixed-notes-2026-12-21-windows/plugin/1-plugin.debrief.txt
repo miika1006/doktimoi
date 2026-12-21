@@ -1,27 +1,23 @@
-1. **Where my calls went and why, and the one question that failed.**
-   - **mn-01 (wrong source cited):** I gave the right value, 5/min, but cited the Finnish page `ohjeita.md`. The English table in `ohjeita-en.md` never showed up in the results. That question's search returned a Python example and a WebSocket client snippet. Its `partial` hint pointed to `ohjeita.md:297-341`, which is a JS/PHP example, so I ignored it. Instead I read the Finnish table that question mn-02's search had surfaced. My own habit was to accept a Finnish twin page as the source.
-   - **Call 3** ran in the same round as call 2, so it cost no extra round.
-   - **Rounds 3–4** were needed because:
-     - The English query for mn-06 missed the Finnish post. The tool did say "In no source as typed: capital".
-     - The 2027 question was marked `evidence` with only the Port Call post. The road deprecation post turned up only through a later query.
-     - The first DATEX 2.2.3 hits gave 20.10.2026, a date a newer post had already moved. Without the extra round, that answer would have been wrong.
+1. **Calls and questions marked as not found**
+   - **mn-01, mn-11, mn-12:** the values were right but I cited the other language's file. mn-01 cited `ohjeita.md` instead of `ohjeita-en.md`; mn-11 and mn-12 cited `ais-kuvaus-en.md` instead of `ais-kuvaus.md`.
+     - For mn-11 and mn-12, the cause was my own habit: I merged two Finnish questions into one English ask ("tanker ship type AIS fishing vessel"). The ranking then followed that language.
+     - For mn-01, the batch's first hit for the rate table was the Finnish table, and I kept reading from there.
+   - **Call 3 (read):** it was needed because the batch excerpts stopped before the table rows, the endpoint list, the changelog body and the AIS table. The `partial output_cap` lines pointed me to those reads. One range, `ohjeita.md:62-95`, was redundant because E34 already held the English text.
+   - **Call 4:** it only confirmed the "not documented" answers. I had bundled commercial use, OAuth and bearer tokens into one ask in batch 1 instead of giving each its own ask in that batch.
 
-2. **What would have saved rounds.**
-   - **Same-language twin pages:** when a hit comes from a page that has a twin in the query's language (`ohjeita.md` / `ohjeita-en.md`), cite or show the twin's matching line. This would have fixed mn-01.
-   - **Cross-language hint:** when terms are "In no source as typed", suggest matching words from the corpus's other language. For example, "capital region travel time" → "pääkaupunkiseutu matka-aika".
-   - **Superseded dates:** when a date or deprecation fact has a newer post on the same subject, flag it, e.g. "Newer source mentions DATEX II 2.2.3: `_posts/2026-10-27-…`". This needs search by subject plus date.
-   - **Better `partial` read suggestions:** point the suggested read at the range around the best-scoring lines for the missing terms, not at the first result. Q1, Q5 and Q7 all pointed at unrelated ranges.
-   - **Advice for date questions:** SKILL.md could say: "For 'when / which in year X' questions, add the year and 'poistuvat/removed' as a separate `--ask`."
+2. **What would have saved rounds**
+   - **Language twins:** when a hit has a twin (`x.md` / `x-en.md`), the output could print `[Twin: pages/ohjeita-en.md:150-156]`. SKILL.md could also say: "Ask in the question's language. Cite the file whose language matches the question."
+   - **Tables:** when a query term matches a table row (e.g. "MQTT"), the excerpt should include that row and the header, not just the lead-in paragraph. That alone would have covered mn-01 and mn-02 without a read.
+   - **Lists after a lead-in:** a heading or sentence ending in ":" (for example "Seuraavat endpointit…:" or "Muutokset:") should pull in the list that follows. That would have covered mn-06, mn-07 and the AIS table.
+   - **Ask hygiene:** SKILL.md could say "one fact per `--ask`; never merge two questions". This plainly states what "pair a name with its condition" means.
+   - **Scope of the 2400 budget:** SKILL.md could say that the expansion budget also suits negative checks. Then negative checks could go in the first batch as separate asks.
 
-3. **Output I did not need.**
-   - YAML front matter repeated in many E blocks.
-   - Long code examples (the PHP/JS fetch loop).
-   - Hint lines like "First result lacks: …" when that result was irrelevant anyway.
-   - SKILL.md's sections on record questions, `--small` and OCR.
+3. **What I did not need**
+   - Most of the Reading and correctness section: Office/PDF/OCR, Excel, the macOS Node note, record questions and `files`.
+   - Rare-term diagnostics such as "Only inside longer words: trip" were noise for me.
+   - The `partial output_cap` label on answers that were already complete (e.g. mn-08 and mn-09) made me doubt them unnecessarily.
 
-4. **The checker verdicts.**
-   - **mn-01:** the verdict is technically right, since I didn't cite the expected file. But the Finnish page states the same fact (MQTT | 5 | IP) and my value matches the key, so this is a source-language miss, not a wrong answer.
-   - **mn-24:** I missed `tukikanavat-en.md`, but the channels I gave match the key.
-   - **mn-15:** the key leaves out the 3.11.2026 forecast APIs. That is consistent with the question, which asks only about 2027.
-
-   The other verdicts look correct.
+4. **Key and checker verdicts**
+   - The facts in the key are right.
+   - Marking mn-01, mn-11 and mn-12 as "no expected source" is strict. The twin files I cited contain identical facts, e.g. `ais-kuvaus-en.md:22-38` has both the fishing vessel filter and the tanker row (80–89 → 80). The checker could accept language twins, maybe with a smaller penalty.
+   - For mn-24, the key also lists `pages/tukikanavat-en.md`. My answer had the status page from `ohjeita-en.md`, so the content is covered.

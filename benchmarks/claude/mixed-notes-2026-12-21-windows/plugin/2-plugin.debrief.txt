@@ -1,20 +1,16 @@
-1. **Extra calls and misses:**
-   - **Call 5 (rate limits):** In the first batch, the MQTT rate-limit question returned unrelated code samples (Python headers, JS message counters). Its hint, `read pages/ohjeita.md:297-341`, pointed to a PHP/JS example, so I didn't follow it. The real table sits under "Restricting requests" / "Pyyntöjen rajoittaminen". None of my words matched it: "rate limit" isn't in the docs.
-   - **Call 4 (travel time):** The PKS post exists only in Finnish. My English query, "capital region travel time", found nothing and the tool said "In no source as typed: capital". I knew it was a language mismatch but had to spend a round re-asking in Finnish.
-   - **Call 7 was wasted.** Call 5 had already shown the full Finnish table. I re-read it only to get the English rows, which I could have added to call 6.
-   - **mn-04, mn-16, mn-17:** These were Finnish questions, but I asked in English and cited the English twins. That was my habit; nothing in SKILL.md said to search in the question's language.
-   - **mn-18:** I settled for the Datex II list in tieliikenne.md and never saw sensor ID 5122 in lam.md. The batch showed lam-en.md only as an unrelated line, so it gave no pointer to the sensor table.
+1. **Extra and repeated calls, and the missed question:**
+   - **Call 4 repeated earlier topics.** In call 2, rate limits, travel time and tanker conversion came back `partial`, and the excerpts were off target. For "MQTT…per minute", the top hit was a JavaScript code sample ("messages per minute") instead of the limits table. Its read hint pointed to `pages/ohjeita.md:297-341`, which is code. For travel time, the hint pointed to the LIIPI file. I didn't trust those read hints, so I re-searched with Finnish terms. That was my choice, prompted by bad hint targets.
+   - **Calls 5 and 6 both read `pages/afir-en.md`.** The suggested range `46-90` stopped just before the Snapshots section, so a `Continue` notice forced a second read in a later round.
+   - **Call 7 was a habit.** I wanted to check that 2027 removals were complete. It found nothing new.
+   - **mn-18 was missed through my own error.** The output said `[KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 defined at pages/lam-en.md:49, pages/lam.md:50]`. I cited `pages/lam.md:50` without reading it, so I missed sensor ID 5122. The SKILL.md rule against citing unread lines was enough; I skipped it. The hint also didn't signal that the definition held a value the question needed.
 
-2. **What would have saved rounds:**
-   - **SKILL.md:** "Write each `--ask` in the question's language; when fi/en twins exist, cite the one in the question's language."
-   - **Output:** when a hit has a language twin, add "Same section in other language: pages/ohjeita.md:138-155". That would have removed call 7 and fixed three citations.
-   - **Synonym or heading matching:** "rate limit" should map to "Restricting requests"/"429". Or, when a hit lands inside a table, return the whole table.
-   - **Better `partial` hints:** don't suggest a read range whose text lacks most of the query terms. Say "no good match; try other terms" instead.
-   - **Lookups by ID or name:** when a question names a sensor, also show the definition table hit (lam.md) next to the API page that mentions it.
+2. **What would cut rounds:**
+   - **Show the definition inline.** For a "defined at" hint, print that line (for example `5122 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`) instead of only its location.
+   - **Make read hints cover the whole section.** The hint should run to the end of the matched heading's section, or to the next relevant one (Pagination plus Snapshots). Hints should never point into code blocks when a table under a heading matches the query.
+   - **Rank tables above code.** A table row (`**MQTT** | 5 | IP`) should outrank a code-comment match when the query words include "per minute" or "requests".
+   - **Add a SKILL.md line:** "A `defined at` hint means the value is at that line; read it before answering."
+   - **Make the `partial` line more useful.** It could say "likely answer at X:N-M" rather than "First result lacks: …", which led me to re-search instead of reading.
 
-3. **Not needed:** the long code-sample excerpts (E9 with the full Python MQTT client, E44 with the whole JS ETag example), the front-matter blocks in post excerpts, and repeated "First result lacks" lists for terms that were clearly irrelevant. The `[Lines ...]` heading paths helped.
+3. **Not needed:** the record-question and `--small` guidance, OCR and visual notes, the Office/PDF reading details, and Excel caching. The long `First result lacks:` word lists mostly added noise.
 
-4. **Verdicts:**
-   - **mn-16 and mn-17:** Same post and facts, just the English twin, so my answer is correct but the citation is in the wrong language. "No expected source cited" is fair only if language matters; consider accepting the twin.
-   - **mn-04:** Same situation; pages/ohjeita-en.md gives the same rule.
-   - **mn-18:** The verdict is fair. I gave KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 but missed the ID 5122, which the key treats as the main answer.
+4. **Verdicts:** mn-18's verdict is right. I didn't give 5122, and my citation of `lam.md:50` was unverified. mn-24's key also cites `tukikanavat-en.md`, which I never found, but my answer had the core facts. The other verdicts look correct.

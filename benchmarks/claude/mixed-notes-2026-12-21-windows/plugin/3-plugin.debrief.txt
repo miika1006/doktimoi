@@ -1,19 +1,24 @@
-1. **Extra calls and the two misses:**
-   - **Calls 4–6 (rounds 3 and 4).** I had 24 questions, but the hook allows at most 20 asks per batch, so the first batch held only 20. The hook said to send every batch in parallel, but I didn't send the second one in round 1. That was my own habit of doing one batch first. Call 6 was extra checking for questions I was about to call not documented, and I could have combined it with calls 4 and 5.
-   - **mn-01 and mn-19.** The first hits for my English asks were a Python example (E1) and a curl example (E36), not the limits table or the PII note. I then read `pages/ohjeita.md:22-180`, the Finnish page that the hint for mn-02 led to. It had both facts, so I cited it and never looked for `pages/ohjeita-en.md`. Nothing in the output said an English version of the page existed.
+1. **Calls and misses.**
+   - **Call 5 (extra round):** The PKS post came back cut off at line 17 in call 4. The `partial` hint named `read …:1-32`, so I read the rest (lines 17-32).
+   - **Call 6 (wasted):** Its travel-time ask repeated call 5, and its 2027 ask repeated what call 3 had already read. This was my own habit of over-confirming.
+   - **Q6 in round 1:** It pointed to tie-liipi. "capital" was "In no source as typed", and the source is Finnish only ("pääkaupunkiseutu", "matka-aika"). I lost a round because I had not added Finnish terms to the first ask.
+   - **mn-06 checker miss:** Probably a date-format mismatch. I wrote "29 December 2017"; the source says 29.12.2017. The endpoints are listed correctly.
+   - **mn-01 and mn-19:** I cited Finnish `pages/ohjeita.md` for English questions.
+   - **mn-04:** I cited `ohjeita-en.md` for a Finnish question. In each case the batch returned only one language version, and I did not look for the matching-language sibling.
+   - **mn-13:** I stopped at afir-en.md:90 and wrote that a one-request download was not shown. That was an unverified negative. I should have asked "limit ALL snapshot" before writing it.
+   - **mn-24:** I missed tukikanavat-en.md (status page) because I didn't ask a second phrasing.
 
-2. **What would have saved rounds:**
-   - **Batch size.** Accept more than 20 asks in one batch, or have SKILL.md say: "If you have more than 20 questions, split them now into parallel batch calls in the same message." The hook says this, but SKILL.md's "Include up to 20 separate facts" made me stop at 20.
-   - **Language-matched evidence.** When the matching text sits in a parallel-language page, point to it, for example: "Same section in English: pages/ohjeita-en.md:L". Or rank pages in the question's language first for English asks.
-   - **Not-documented checks.** For "no_evidence" or rare-term results, return a single "nearest topical sections" line. That would make an extra verification round unnecessary.
+2. **Changes that would save rounds.**
+   - When an evidence file has a language sibling (`x.md` / `x-en.md`), print `[Also: pages/ohjeita-en.md:115-121]` with the matching line. This would have fixed three citations at no extra cost.
+   - When a term is "In no source as typed" and the corpus is mixed-language, the hint should say: "Retry with terms in the corpus language (fi)".
+   - When excerpts are cut by output_cap, show the whole short document (under about 40 lines) instead of 1-17.
+   - Add a SKILL.md line: "Before writing 'not shown' or 'not documented' for part of a question, ask for that part explicitly in the expansion round."
+   - Add a SKILL.md line: "Cite the source in the question's language when both exist."
 
-3. **What I didn't need:**
-   - The long JavaScript and Python code blocks (E1, E38).
-   - Unrelated release-note frontmatter (E5–E7, E9, E10 for the bearer-token ask).
-   - Hints like "First result lacks: should/per/minute", which flag stopwords.
-   - Most of the `partial output_cap` read hints. Only the ones for mn-02 and mn-04 were useful.
+3. **Not needed:** the semantic/setup and Office/OCR guidance, the record-question `files` advice, the `--small` advice, and the lock/busy notes. The long Python/JS code excerpts (E1, E40) were noise for the rate-limit asks.
 
-4. **Verdicts I'd question:**
-   - **mn-01 and mn-19.** The value is correct both times, and the source I cited (`pages/ohjeita.md`) has the same facts in Finnish. "No expected source cited" is strict, so a parallel-language source arguably should count.
-   - **mn-24.** The key also cites `pages/tukikanavat-en.md`. My answer covered the same channels (status page, `Deprecation`/`Sunset` headers, API changes page) from `pages/ohjeita-en.md`, so it should be fine.
-   - The other verdicts look right.
+4. **Key and checker verdicts:**
+   - **mn-06:** Likely a format mismatch, not a content miss.
+   - **mn-01, mn-04, mn-19:** The facts are correct but sit in the other language file. The verdicts are fair if matching the question's language is required.
+   - **mn-13:** I accept the key; my answer was incomplete.
+   - The other keys look right.

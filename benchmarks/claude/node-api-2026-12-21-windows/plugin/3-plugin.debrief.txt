@@ -1,18 +1,23 @@
-1. **Failed and extra calls**
-   - **Call 2 (failed approval):** I put `--timeout 120000` inside the doktimoi command by mistake. It was meant as a Bash tool parameter. The odd flag, or the 20-ask command length, probably failed approval matching. That was my habit, not the tool. Retrying as two batches of 10 cost one whole round. Calls 3–5 were otherwise planned well and ran in parallel.
-   - **Call 6 (extra batch):** I needed three things the first batches didn't give me:
-     - Header-size history ("did it ever change"): the excerpts strip the `<!-- YAML changes -->` blocks, so the 8 KiB → 16 KiB change was invisible.
-     - `Buffer.poolSize` default: the allocUnsafe excerpts only linked `[Buffer.poolSize][]` without its value.
-     - scrypt `maxmem`: optional, out of caution.
-   - **Call 7 (read):** I read the YAML lines under `--max-http-header-size` and the server-side `maxHeaderSize`. The partial hint for Q5 pointed at `http.md:3803-3861`, which is the client `http.request` options, not `createServer`. So I couldn't just follow it.
-   - No questions were missed.
-2. **What would have saved rounds**
-   - **Version history:** when an ask contains "changed", "history" or "version", or always as a single line, show the YAML `changes:` entry for the matched heading, e.g. `History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB`. That alone would have removed calls 6–7.
-   - **Inline link defaults:** when an excerpt contains a reference link to a property heading in the same file (`[Buffer.poolSize]`), add that heading's `**Default:**` line.
-   - **Partial hints:** rank the read range by the ask terms ("incoming", "server"), not by the top hit, so the hint points at `http.md:3553-3557`.
-   - **SKILL.md:** add "Do not add `--timeout` or other unlisted flags to the command; approval rejects unknown shapes. With more than 10 asks, send two parallel batches from the start." The SessionStart hint says 20 per batch is allowed, yet my 20-ask call is the one that failed, so the safe size is unclear.
-3. **Not needed:** the record-question and `files` guidance, OCR/Visual/Office notes, `--small`, the index.md setup references, and the semantic-model warnings. The `partial output_cap` hints on Q1, Q6 and Q8 were also unnecessary, because the excerpts already held the answers.
-4. **Verdicts:** I think the keys and verdicts are correct.
-   - na-12: the key adds a Windows caveat (only S_IRUSR/S_IWUSR available) that I didn't report. My excerpt had a different Windows caveat (only the write permission can be changed).
-   - na-19: the key cites test.md's "concurrency of one" line. My cli.md citation states the same rule.
-   - na-23: the docs really give no default, so NOT DOCUMENTED is right.
+1. Extra calls:
+   - Call 3 (second batch) was not a correction. The hook said to send every batch in parallel, so I split the 25 questions into 20 + 5 and ran both in round 1. That worked as intended.
+   - Call 4 (read) was my own gap-filling. E1 had "not a hard limit" but not the "10" value. I also wanted the YAML history for maxHeaderSize and maxConnections, and the test.md concurrency text. The partial line for Q1 named `events.md:1150-1201`. Had I trusted it, I would have read the right range, but I picked my own narrower ranges instead.
+   - Call 5: the history for the 8 KiB → 16 KiB change lives in cli.md YAML, not http.md. I guessed wrong in call 4, so I needed one more search.
+   - Call 6: the batch in call 5 returned cli.md:1606 without the `changes:` YAML block above it, so I had to read again.
+   - None of the questions was missed.
+
+2. What would have saved rounds:
+   - Excerpts should include the section's YAML `changes:` block, or a one-line summary of it, whenever the question contains words like "changed", "history" or "ever". That alone would have removed calls 5 and 6 for na-05.
+   - E1 should not lose the lead sentence of a section. The excerpt started at "This is not a hard limit" and dropped "By default, a maximum of `10`". Excerpts could always include the first paragraph under the heading, which usually states the default.
+   - SKILL.md could say: "Before a follow-up read, prefer the exact range the `partial … read` line names; it already covers the section." With that, call 4 would have been the only follow-up, and its ranges would have covered events.md.
+   - The tool could accept `read` mixed with `--ask` in one call. I could then have fetched cli.md history and the other ranges together, giving 2 rounds in total.
+
+3. Not needed:
+   - The Record-questions, `--small`, Office/PDF/OCR, visual inspection and lock-retry guidance.
+   - The long http.request option dump in call 5's E2 (about 3 KB that had nothing to do with the question).
+   - The duplicated upgrade examples (E5 and E7 were the same code in CJS and MJS).
+
+4. Key verdicts:
+   - na-12: the key says "on Windows only S_IRUSR and S_IWUSR are available". The text I read (fs.md:2294-2296) says only the write permission can be changed and owner, group and others are not distinguished. The key's wording may come from a different passage I did not see, but it is not supported by the lines I cited.
+   - na-13: the key cites "CA authorization records" in `dns.resolve()`'s rrtype table. I cited `resolveCaa` directly, which is equivalent.
+   - na-19: my test.md citation covered `run()` `concurrency`, which defaults to `false`. The key's test.md evidence ("top level tests … concurrency of one") is a different passage. The answers are still consistent.
+   - The others look correct.

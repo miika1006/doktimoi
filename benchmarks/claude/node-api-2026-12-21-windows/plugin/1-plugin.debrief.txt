@@ -1,23 +1,22 @@
-1. **Failed and extra calls:**
-   - **Calls 2–3 failed** because I put the folder in a shell variable (`D=...; "$D"`) and piped the output to `head`. That was my own habit. I loaded the skill in the same round, so I had not yet read its rule against variables, pipes and chaining. The session hook only warned about `$` inside the search terms, not about variables in general.
-   - **Calls 4–5** were simply the retries.
-   - **Call 6** was needed for three gaps:
-     - na-01: the excerpt began at events.md:1163, so it missed the first paragraph of the section, which holds the default of 10.
-     - na-12: the search for the octal value returned the fs.constants table, which has no octal column. The octal table is in the chmod section.
-     - na-16: the batch did not return the `Buffer.poolSize` default.
-   - **Calls 7–8** were for version history. na-05 asks whether the limit "ever changed", and na-23 needed proof that no default exists. Excerpts leave out the YAML `changes:` blocks, so I had to read the raw lines. The `partial` hint for na-05 pointed at http.md:3803, not at the cli.md history block. Reading events.md in call 7 was redundant, because call 6 already returned that section.
+1. **The extra calls and why I made them:**
+   - **Call 4 (read):** It filled three gaps. For na-01, the excerpt began at "This is not a hard limit" and cut off the sentence with the value `10` just above it. For na-16, I wanted the exact pool condition. For na-05, I wanted any version history. The crypto range was optional: E12 already gave the scrypt facts, with a "Same text" pointer to the `scrypt` heading. These reads came from my own judgement about what was missing, not from a hint.
+   - **Call 5 (batch):** It looked for the header-size change and a maxConnections default. The header change sat in a YAML `changes:` block that the first batch never showed. I found it by searching `max-http-header-size`, which pointed to `cli.md:1606`. The test-runner query repeated what E49 had already returned; I only wanted to confirm it in test.md.
+   - **Call 6 (read):** I needed the YAML just above `cli.md:1606`. Excerpts start at the prose, so a third round was needed for the history.
+   - I could have put calls 4 and 5 in one parallel round. I made them together, but call 6 depended on call 5.
 
 2. **What would have saved rounds:**
-   - **Show version history in excerpts.** When an excerpt's section has YAML `changes:`, add a compact line such as `[History: v13.13.0 Change maximum default size ... 8 KiB to 16 KiB]`. Do it at least when the question contains words like "changed", "history", "version" or "since". That would have removed call 8.
-   - **Start excerpts at the section's first paragraph.** When the best hit sits inside a short section, include the opening paragraph. Defaults usually live there, as in na-01.
-   - **Mark missing defaults.** When asked for a "default" and the section's property line has no `**Default:**`, say so, e.g. `[No Default in section net.md:601-621]`. That would have settled na-23 without a read.
-   - **SKILL.md, first lines:** add "Never use shell variables, `;` or pipes; write the folder path literally in every call." Putting it at the top matters because the skill text arrives in the same round as the first search.
-   - **Allow `--ask ... --read path:range` in one call,** so a follow-up search and a read can share a round.
+   - **Include the heading's YAML `changes:` descriptions in excerpts,** or add a line like "History: v13.13.0 changed 8 KiB→16 KiB" whenever a question asks "did it change", "since" or "version". That would have removed calls 5 and 6.
+   - **Extend an excerpt backwards to the paragraph start.** E1 began at "This is not a hard limit", so the value `10` sat just outside it.
+   - **Treat "default" as a soft cue in no-evidence questions.** For example, report "maxConnections: no Default: line under this heading". I would then have trusted the first result for na-23 instead of searching again.
+   - **SKILL.md:** add "If a question asks about history, include `changes` or `version` in the ask, or read the heading's start line; YAML history sits above the prose."
 
 3. **What I did not need:**
-   - The `partial output_cap` labels on almost every question. They are noise when the excerpt already answers the question.
-   - The "Rare:" and "First result lacks:" notes.
-   - The `[Visual]`, OCR, Excel, record-question and `--small` guidance in SKILL.md.
-   - The long code examples, such as the full upgrade sample shown twice (mjs and cjs). Those used most of the characters.
+   - The full code examples, such as the duplicated cjs/mjs `'upgrade'` sample (about 3 KB) and the `http.request` sample.
+   - The off-topic hits: the console.countReset excerpt for latin2, the v8 heap statistics, and `--max-semi-space-size`.
+   - The `partial output_cap ... read X` hints on questions whose excerpts already answered them, e.g. Q2 and Q7. I skipped those reads, so the hints were noise.
+   - The setup and record-question parts of SKILL.md.
 
-4. **Key and verdicts:** none look wrong. The na-12 key adds that only `S_IRUSR` and `S_IWUSR` are available on Windows. I did not see or check that, but it does not contradict my answer. For na-19, the key cites test.md for concurrency of one. I cited only cli.md, which says the same thing.
+4. **Key and verdicts:** I see nothing wrong. Two small points:
+   - **na-09:** The key says Windows "leaves it to the OS". The docs only say SCHED_RR is the default everywhere except Windows. That implies SCHED_NONE but does not state it outright, which is fair.
+   - **na-16:** buffer.md contradicts itself: "less than `poolSize >>> 1`" in one place and "less than or equal to half" in another. My answer said so. The key uses "below".
+   - **na-19:** The key cites a test.md line ("concurrency of one") that I never saw. My answer used `cli.md:2283-2286`, which says the same thing.

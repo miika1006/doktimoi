@@ -1,21 +1,23 @@
-1. **Extra calls and misses:**
-   - **Call 3 (read):** I wanted the Digitraffic-User header rules, the SOAP and 3.10.2017 posts, the AIS table and the 2027 deprecations together. This was my own habit of using `read` to expand context. It was useful, but some of it could have been asks in the first batch.
-   - **Call 4:** Batch 1 sent the rate-limit question to a Python code sample (`ohjeita.md:212-225`) and a JS WebSocket "messages per minute" line, not the "Restricting requests" table. I also had to add mn-21 to mn-24, which did not fit in the 20-ask batch. That was my mistake: the hook said to send every batch at once in parallel.
-   - **Call 5:** I searched the section heading names directly because the table still had not shown up. The travel-time question only matched the LIIPI post until I used the Finnish words "matka-aika pääkaupunkiseutu".
-   - **mn-04:** Batch 1 sent the Finnish life-cycle question to table-of-contents lines in `rautatieliikenne.md`. I then cited the English `ohjeita-en.md` (from another ask) instead of the Finnish page.
-   - **mn-18:** The batch reported `evidence` from a news post, so I stopped there. I never saw `pages/lam.md` or sensor ID 5122.
+1. **Extra calls and misses**
+   - **Calls 3 and 5 (reads):** The first batch marked most items `partial output_cap`, and the rate-limit table (`ohjeita.md`) was truncated. I wanted whole sections, so I read wide ranges. That was my own habit, plus the `read` hints in the output.
+   - **Call 4 (second batch):** Three topics in the first batch missed: travel time (its title is Finnish, "matka-aika"), the 3.10.2017 release (I searched "3 October", but the post says "3.10.2017") and the 2027 removals.
+   - **mn-01:** I had the right value but cited only the Finnish page. I read `ohjeita-en.md:24-70`, which ends before the English rate-limit table, so I didn't cite that table.
+   - **mn-13:** My answer is partly wrong. The output told me to read `pages/afir-en.md:46-90`, and I skipped it because excerpt E27 seemed enough. So I missed `limit=ALL` and the `/all` snapshot, and I wrongly said the documents give no way to get the whole dataset. I didn't follow the hint, which was my mistake.
 
-2. **Changes that would cut rounds:**
-   - Rank matches in a section heading (e.g. "Restricting requests", "Pyyntöjen rajoittaminen") and table rows above code blocks. The query "MQTT requests per minute" should land on `| **MQTT** | 5 | IP |`.
-   - When the query is Finnish, prefer the Finnish twin page and say "Finnish twin: pages/ohjeita.md:L-L".
-   - When the top hit is a news post and a reference page (`pages/`) has the same rare token (`KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`), add a hint such as "also defined in pages/lam.md:N".
-   - In SKILL.md, say first: "More than 20 facts: split into parallel batches in one round."
-   - Table-of-contents lines should never count as evidence.
+2. **What would have cut rounds**
+   - **A hint that names the missing part:** For a two-part question, a `partial` hint could say "the second part (e.g. 'whole dataset') is not in the excerpt; read X". Wording like "First result lacks: whole, dataset" would have made me run the AFIR read.
+   - **Date forms:** Matching "3 October 2017" to "3.10.2017" automatically, or a skill line such as "write dates as the documents do (d.m.yyyy)".
+   - **Language:** A skill line like "the corpus is mostly Finnish; add Finnish terms to English questions" would have caught travel time and SOAP in the first batch.
+   - **Paired pages:** When the best hit is on `ohjeita.md`, also list the matching line range in `ohjeita-en.md` (they share the same sections) so either language can be cited.
+   - **Small tables:** Rows of a small table should not be cut by the output cap. E3 stopped at the table header, which forced a read.
 
-3. **Not needed:** the `files` and record-question guidance, the Office/PDF/OCR notes, and the setup and Node instructions. Most `partial output_cap ... read X` hints pointed to irrelevant ranges (e.g. `_posts/2020-03-20-encoding-en.md`, `_posts/2018-12-06-ws-legacy-en.md`), so I ignored them.
+3. **What I didn't need**
+   - Code-sample excerpts (E41, the 40-line JS block; E39, E40) and front-matter tag lines (E12, E16, E17).
+   - The record-question, `--small`, OCR, Office and Excel guidance in SKILL.md.
+   - The tag lists in batch output; they waste budget.
 
-4. **Verdicts:**
-   - **mn-06:** Probably a format mismatch. My answer lists all of `fluency-current`, `fluency-current/{id}`, `fluency-history-previous-day` and its `{id}` variant, and says `free-flow-speeds` kept updating for LAM points. I wrote "29 December 2017" where the key has "29.12.2017".
-   - **mn-04:** The value (six months) is correct; only the cited source differs (English page instead of Finnish).
-   - **mn-18:** My sensor name is correct but I missed the ID 5122, so that verdict is fair.
-   - **mn-24:** I did not cite `tukikanavat-en.md`. The content I gave (status page, `Deprecation` and `Sunset` headers, API changes page) matches the key.
+4. **Verdicts**
+   - **mn-13 should not be "found":** My answer explicitly denies the full-dataset method the key describes.
+   - **mn-01 "no expected source cited" is too strict:** `pages/ohjeita.md:136-157` has the same table and value (MQTT, 5, IP). The question is in English, so preferring the English page is defensible, but the evidence is equivalent.
+   - **mn-24:** The key cites `tukikanavat-en.md`. My answer had the same content from `ohjeita-en.md`, so it should pass.
+   - **The other verdicts look right to me.**

@@ -1,24 +1,23 @@
-1. **Extra calls and why I made them**
-   - **Call 3 (second batch):** Splitting 25 questions into a 20-question batch and a 5-question batch was required by the 20-per-batch cap. I sent both in parallel, as the hook said, so it cost no extra round.
-   - **Call 4 (read):** Q1's excerpt started at "This is not a hard limit" and left out the "maximum of 10" sentence just above it, so I read the lines before it. I also read `net.md:601-612` and `http.md:4229-4240` to check the YAML change history for maxConnections and WebSocket. That was my own habit.
-   - **Call 5 (follow-up batch):** I wanted the version history for Q5 ("did it ever change"). Excerpts drop YAML `changes:` blocks, so the 8→16 KiB change never appeared.
-   - **Call 6:** It only reached the `cli.md` YAML block. I could have read it in call 4 if I had known excerpts skip YAML.
-   - Rounds 3 and 4 could have been one round. I ran them in sequence because I wasn't sure what the read would show.
+1. **Extra calls (rounds 3–5).**
+   - **Call 4:** I wanted the history of the HTTP header-size default. Round 1 only returned the client-side `maxHeaderSize` in `http.request`. Its `partial` hint said `read http.md:3803-3861`, which is the same client section again, so following it would not have helped. The change history sits in a YAML `changes:` block in cli.md, and excerpts leave those blocks out. So I ran a new search.
+   - **Call 5:** I read that YAML block, plus the WebSocket and maxConnections sections, to check versions and whether a default was given.
+   - **Call 6:** The events excerpt (E1) began at "This is not a hard limit", one paragraph below the line that says "maximum of `10`". The hint `read events.md:1150-1201` was correct, and I should have run it in round 2.
+   - **My mistake:** calls 4, 5 and 6 did not depend on each other, but I made them in three separate rounds. That habit cost two rounds.
 
-2. **What would cut rounds**
-   - **Version questions:** When a question asks "changed", "ever", "since" or "previously", show the section's YAML `changes:` descriptions in the excerpt, or add a hint such as "history: cli.md:1597-1604". Without that, Q5 took 2 extra rounds.
-   - **Clipped excerpts:** When an excerpt starts in the middle of a paragraph or a list of default values, extend it back to the sentence that holds the number. Q1's "10" sat 10 lines above the excerpt.
-   - **SKILL.md wording:** Add "Excerpts omit YAML history blocks. For version or change questions, read the section's opening lines in the same round as other reads."
-   - **Request shape:** Let one call mix `--ask` and `read` (e.g. `batch --ask … --read file:N-M`). Calls 5 and 6 would then have been one call.
+2. **Changes that would cut rounds.**
+   - **Excerpt start:** when a hit lands inside a section, start the excerpt at the section's first paragraph after the heading. "By default … 10" was 10 lines above the hit.
+   - **History:** when a question has words like "changed", "ever", "version" or "since", put the section's YAML `changes:` descriptions in the excerpt as one line, e.g. `[History v13.13.0: 8 KiB → 16 KiB]`.
+   - **Hint accuracy:** a `partial` hint should point to the section that best matches the missing words (here, cli.md for `--max-http-header-size`), not to the section the first result came from.
+   - **SKILL.md wording:** add "Run every pending `read` hint and follow-up `--ask` together in a single round; do not split them." Today the text says "one parallel round" only for expansion, not for reads plus asks.
+   - **Combined request:** accept `batch ... --read "events.md:1150-1168"` mixed with `--ask`, so one call can do both.
 
-3. **Unneeded output**
-   - Long full code examples: the duplicate mjs/cjs `'upgrade'` example in http.md, the `https.createServer` examples and the four `createServer` variants (~10k characters).
-   - Weak matches such as console.md countReset (Q15) and diagnostics_channel (Q3, second batch).
-   - The `partial output_cap … read X` hints when the evidence already answered the question. SKILL.md does say these are optional, but every question was marked partial.
+3. **What I did not need.**
+   - Long http2 option dumps and v8 heap statistics returned for the body-size question.
+   - console.md `countReset` hits for latin2.
+   - Repeated full mjs/cjs code pairs (the `'upgrade'` example appeared twice).
+   - The "Rare: …" and "First result lacks: …" notes were somewhat useful. The SKILL.md paragraphs on records, OCR, Excel and semantic setup were not relevant here.
 
-4. **Possible key issues**
-   - **na-09:** The key cites "`SCHED_RR` is the default on all operating systems except Windows", which I never saw. My excerpt (`cluster.md:98-115`) says the same in other words, so my answer matches the key.
-   - **na-12:** The key adds a Windows note (only `S_IRUSR`/`S_IWUSR` available). The question doesn't ask about Windows, so that note is extra.
-   - **na-19:** The key cites `test.md` "concurrency of one". I cited `cli.md`, which says the same.
-   - **na-24:** Marking it "not documented" seems right. Only a WebSocket client exists, plus a hand-written handshake example on the `'upgrade'` event.
-   - I see no wrong verdicts.
+4. **Key and verdicts.** All 25 verdicts look right to me. Three minor notes:
+   - **na-12:** the key says that on Windows only `S_IRUSR` and `S_IWUSR` are available. I never saw that sentence and gave a weaker caveat, so my answer is less complete than the key.
+   - **na-04:** the key's evidence comes from the `server.keepAliveTimeout` section; I cited the `createServer` option. The value is the same.
+   - **na-16:** buffer.md itself disagrees ("less than half" vs "less than or equal to half"). The key takes the strict version without noting the conflict.
