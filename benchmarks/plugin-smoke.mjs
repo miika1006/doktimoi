@@ -12,6 +12,7 @@ import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
 
 const plugin = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cli = path.join(plugin, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
@@ -82,6 +83,7 @@ function report(name, summary, checks) {
   return ok;
 }
 
+assertNoShadowingPlugin(plugin);
 const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-smoke-'));
 const repo = path.join(base, 'repo');
 const docs = path.join(repo, 'docs');

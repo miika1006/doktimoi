@@ -16,6 +16,7 @@ import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 import { decide } from '../hooks/pretooluse.mjs';
 import { debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
 import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
+import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 
@@ -779,6 +780,7 @@ async function main() {
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
   if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin', 'subagent', 'batch-subagent'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin, batch-plugin, subagent or batch-subagent');
   if (values.arm.endsWith('plugin') && values.agent !== 'claude') throw new Error('--arm plugin and batch-plugin load the Claude Code plugin; use --agent claude');
+  if (values.arm.endsWith('plugin')) assertNoShadowingPlugin(repo);
   if (values.arm.endsWith('subagent') && values.agent !== 'claude') throw new Error('--arm subagent and batch-subagent define a Claude Code sub-agent (--agents); use --agent claude');
   if (!/^[\w.:-]+$/.test(values['subagent-model'])) throw new Error('--subagent-model must be a model alias or id');
   if (!['include', 'exclude'].includes(values['offline-replay'])) throw new Error('--offline-replay must be include or exclude');

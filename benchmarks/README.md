@@ -56,6 +56,13 @@ Claude Code 2.1.353, Opus 5.5 at medium effort, Windows 11, Node 26.13.0, 21 Dec
 Doktimoi from the development branch at `a2086b8` as a plugin with its hooks against the agent's
 own file tools. Same measures as the Linux table; every pair saved tokens.
 
+**Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
+plugin (installed on this machine since 3 November) put its `bin/` ahead of the `--plugin-dir`
+checkout on the Bash PATH, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
+branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
+now refuses plugin arms while such a copy is installed; a rerun will replace this arm.
+Windows Claude plugin arms recorded since 3 November may have run an installed release the same way.
+
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 670,989 | 270,959 | −59.6% | qualifiers 21/30 → 24/30; phrases 92/100 → 74/100, by hand one point missed and one given in part twice |
