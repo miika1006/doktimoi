@@ -5,7 +5,7 @@ You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is
 ## Answer key and your result per question
 
 mn-01: How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: 5 requests per minute per IP address.
   Evidence: pages/ohjeita-en.md: **MQTT** | 5 | IP
   Phrasings that find it: "MQTT requests per minute limit", "Digitraffic-User header restrictions"
@@ -35,7 +35,7 @@ mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
   Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
 
 mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
@@ -153,16 +153,16 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-7Q7noF\docs" --ask "MQTT Digitraffic-User rate limit" --ask "kelikamera kuvat pyyntöraja Digitraffic-User" --ask "compression Accept-Encoding gzip error 406" --ask "rajapintaversio vanha versio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down endpoints" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT vehicle positions trip updates päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS ship type tanker converted" --as
-   16481 characters returned
-3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-7Q7noF\docs" "pages/ohjeita.md:62-95" "pages/ohjeita.md:136-175" "_posts/2017-08-31-old-api-eol.md:1-40" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-45" "pages/afir-en.md:46-95"
-   7009 characters returned
-4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-7Q7noF\docs" --budget 2400 --ask "matka-aika pääkaupunkiseutu järjestelmä lakkautettu" --ask "travel time fluency journey-times" --ask "2027 poistuu Rajapintojen muutokset" --ask "OAuth token bearer authentication" --ask "commercial use price license"
-   6901 characters returned
-5. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-7Q7noF\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:13-32" "_posts/2026-10-27-road-deprecated-apis.md:1-27" "pages/afir-en.md:93-100"
-   2966 characters returned
-6. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-7Q7noF\docs" --budget 2400 --ask "Rajapintojen muutokset poistuvat rajapinnat poistumispäivä" --ask "Digitraffic-User rajoitus otsikon kanssa minuutissa"
-   5992 characters returned
+2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-chXavo\docs" --ask "MQTT Digitraffic-User rate limit" --ask "kelikamera kuvat Digitraffic-User kyselyä minuutissa" --ask "compression Accept-Encoding gzip error 406" --ask "rajapintaversio vanha versio käytettävissä uusi julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsector stop sector" --ask "tankkeri alustyyppi AIS muunnetaan" --ask "kalastusalukset 
+   16482 characters returned
+3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-chXavo\docs" "pages/ohjeita.md:62-95" "pages/ohjeita.md:136-175" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-60" "pages/afir-en.md:46-90"
+   6427 characters returned
+4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-chXavo\docs" --budget 2400 --ask "matka-aika pääkaupunkiseutu lopetettu" --ask "travel time fluency endpoints shut down" --ask "poistuvat rajapinnat 2027 rajapintojen muutokset" --ask "price commercial use fee" --ask "OAuth token authentication" --ask "bearer token API key"
+   6707 characters returned
+5. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-chXavo\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:12-35" "pages/afir-en.md:86-110" "_posts/2026-10-27-road-deprecated-apis.md:1-27" "_posts/2021-03-30-digitraffic-user-header.md:1-30"
+   4280 characters returned
+6. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-4-plugin-chXavo\docs" --budget 2400 --ask "AFIR whole dataset single request all pages" --ask "rajapintojen muutokset poistuvat 2027" --ask "Digitraffic-User request limit with header per minute"
+   7815 characters returned
 
 ## Questions
 

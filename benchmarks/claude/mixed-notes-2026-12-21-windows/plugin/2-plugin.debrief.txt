@@ -1,22 +1,15 @@
-1. **Extra and failed calls:**
-   - **Call 3** (separate batch for the 4 questions with no answer): I sent it in parallel with call 2 to stay under the 20-ask cap, so it cost no extra round.
-   - **Call 4** read the files named in the `partial` hints. One of them, `tie-liipi…`, was a wrong lead from the hint for my "travel time" ask, and that read was wasted.
-   - **Call 5** retried the travel-time question in Finnish and looked for the 2027 deprecations. My English wording missed the Finnish-only post, so this extra round came from my own wording.
-   - **Calls 6 and 7:** call 6 read the pks/afir/lifecycle ranges from call 5's hints. Call 7 checked the "not documented" questions; that was my habit, and it could have gone in round 3.
-   - **mn-18:** the output said `[KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 defined at pages/lam-en.md:49, pages/lam.md:50]`. I treated the name as the answer and never read the definition line, which has the sensor id 5122. That was my error; the hint pointed to the right place.
-   - **mn-01 and mn-19:** I cited `pages/ohjeita.md` (Finnish) for English questions. The Finnish excerpts came first, and I didn't run `--path` for the English twin.
-   - **mn-06:** I wrote "29 December 2017" rather than "29.12.2017", which may be a format mismatch. I did list the endpoints.
+1. **Extra calls and misses.**
+   - **Call 4 (second batch):** this was my own mistake. There were 24 questions and the batch limit is 20, so I left four topics out of the first batch. The session hint said to "send every batch now as parallel calls", and I didn't. That cost a whole round.
+   - **Call 3 (read):** the `partial output_cap` hints pointed to these reads, and I also needed the full rate-limit table and the AFIR snapshot text. I widened the ranges on my own (for example `ohjeita.md:22-170`) so I could cover several questions in one read.
+   - **Call 5:** I wanted to confirm the "not documented" answers (the authentication FAQ and the user-management page) and the header of the 2027 deprecations post. Calls 4 and 5 could have been one round if the first batch had included all 24 topics.
+   - **mn-01 and mn-19:** the content was right, but I cited the Finnish `pages/ohjeita.md`. The batch's top excerpts (E2, E4, E37) came from the Finnish page. For English questions I didn't search or read `ohjeita-en.md`, even though the compression excerpt (E5) showed that the English twin exists.
 
-2. **Changes that would save rounds:**
-   - When a page has a translated twin (same `ref:`), show it in the evidence: "English version: pages/ohjeita-en.md:146-157". That would have fixed both citation misses.
-   - A "defined at" hint should include the defining line's text inline, e.g. `5122 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`, not just a location.
-   - When a hint points into a different topic, as with liipi for "capital region travel time", mark it low-confidence or offer the rare-term file instead. It did that for 3.10.2017.
-   - SKILL.md could say: "Put verification asks for likely-undocumented questions in the first batch; don't spend a later round on them."
+2. **What would have saved rounds.**
+   - When `batch` gets more than 20 `--ask` flags, it should split them internally rather than make me send several batches. Failing that, SKILL.md should state it more clearly: "Over 20 facts: send all batches in the same response."
+   - When a language twin exists (`x.md` / `x-en.md`), each excerpt could show the twin's matching line range, e.g. `[English: pages/ohjeita-en.md:140-150]`. I could then cite the version that matches the question's language without another search.
+   - SKILL.md could say: "Cite the document in the question's language when a twin exists."
+   - For results with no evidence, an explicit `no_evidence` verdict, rather than `partial` with unrelated excerpts, would have spared me the call-5 check.
 
-3. **What I didn't need:** the long code examples (PHP/JS snippets in E35 and E6), the YAML front-matter blocks returned as evidence, and most of the `First result lacks:` diagnostics.
+3. **What I didn't need.** The "Record questions" paragraph and the `--small` guidance, the Office/PDF/visual/Excel notes, and the long excerpts that had nothing to do with the question (the ruma.md tree diagram, the PHP/JS code sample, the release notes in the bearer-token results). Those excerpts used up output cap.
 
-4. **Verdicts:**
-   - mn-01: the key value is right. The verdict is fair only as a citation-language issue, since the Finnish table has the same row.
-   - mn-19: the answer is correct and the Finnish source says the same thing; the miss is only the language of the cited source.
-   - mn-06: probably a format mismatch on the date. The endpoint list matches the key.
-   - mn-18: the verdict is correct; I left out 5122.
+4. **Is the grading right?** I think "no expected source cited" for mn-01 and mn-19 is too strict on substance: the Finnish page has the same table and the same no-personal-data warning, so the answers are correct and properly sourced. On language matching, though, the verdict is reasonable. For mn-24, the key also cites `tukikanavat-en.md`, which I never found. My answer still names the status page, the `Deprecation`/`Sunset` headers and the API changes page, so the content matches the key. The other verdicts look correct.

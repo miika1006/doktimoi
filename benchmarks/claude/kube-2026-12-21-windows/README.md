@@ -10,7 +10,8 @@ then the file-tools arm. Totals count provider input and output, cached input on
 is separate (mean 8.3 s). Replaces the first runs in this folder (commit `20ef30c`), whose
 plugin arm had run an installed 0.20.4 CLI. The Linux run of 19 December is the same task on
 another OS; the earlier Windows Kubernetes studies (batched arms, model trial) used other arms or
-instructions and stay.
+instructions and stay. The definition lines added later (`e7c74cb` to `deb477f`) leave every
+Kubernetes output of `offline-metric.mjs` unchanged, so this plugin arm was not rerun.
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |

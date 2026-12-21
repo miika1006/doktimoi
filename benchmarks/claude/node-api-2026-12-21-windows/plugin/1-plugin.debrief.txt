@@ -1,25 +1,18 @@
-1. **The extra calls (rounds 3 and 4).** All 25 questions were found, so these rounds only filled gaps.
-   - **Call 4 (read):** the na-01 evidence came back without the sentence "By default, a maximum of `10`". The excerpt started at the "not a hard limit" paragraph. I had guessed the wrong terms ("setMaxListeners"), and the ranker picked the second paragraph of that section instead of the first.
-   - **Version history:** both "did it ever change" questions (na-05 and the highWaterMark change) needed it. The YAML `changes:` blocks are not shown in excerpts, so I had to read the heading range.
-   - **Call 5 (batch):** this round was waste. I should have read `cli.md:1594-1606` straight away, but I didn't know the CLI flag section's line range until the batch returned it.
-   - **What led me there:** SKILL.md's "expand only missing evidence in one parallel round". I split the expansion into two rounds because the second needed paths from the first.
+1. **Extra calls and what led to them:**
+   - **Call 3** was a second batch for the five off-topic questions. I could have put them in call 2; I split them only because call 2 already had 20 asks, the limit in SKILL.md. Since the two batches ran in parallel in the same round, the split cost no extra round.
+   - **Call 4** re-asked `server.keepAliveTimeout`, which E5–E7 had already answered. I wanted the `http.Server` property line itself. The `partial output_cap … read http.md:1913-1933` hint pointed there, and following that `read` alone would have been enough. I also re-asked the header-size history and test concurrency, because nothing in call 2 showed a version change.
+   - **Call 5** followed Q5's `read http.md:3803-3861` hint. That range is `http.request` options, not the `maxHeaderSize` section, so the hint sent me to the wrong place.
+   - **Call 6** was the extra round. The "did it ever change" answer is in YAML `changes:` comments (cli.md:1594-1606). Excerpts strip those, so no search excerpt showed them. I only noticed after call 5 showed the YAML block in net.md (the `maxConnections` history).
 
-2. **Changes that would save rounds:**
-   - **Attach version history to excerpts.** When an excerpt's section has a YAML `changes:` block, add a compact line under the heading, e.g. `[History: v13.13.0 Change maximum default size… 8 KiB to 16 KiB]`. That alone would have removed rounds 3 and 4.
-   - **Show a section's opening sentence.** When an excerpt starts mid-section, also show the first sentence after the heading. It often holds the default value. This would have caught na-01.
-   - **Let `read` take a section heading,** e.g. `read docs "cli.md#--max-http-header-size"`, so I don't need to know line numbers first.
-   - **SKILL.md wording:** "For 'did it change / since when' questions, include 'changes version' in the ask; history lines appear as [History: …]."
+2. **What would have saved rounds:**
+   - Show YAML `changes:` descriptions in evidence excerpts as one compact line, e.g. `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`, or at least when the ask contains "changed", "history" or "version". This alone would have removed call 6, and probably call 4.
+   - Make `partial` read hints point at the heading of the best-matching section, not just a later option list.
+   - SKILL.md could say: "Version history lives in YAML blocks directly under a heading; read heading-line to heading+15 to see it." Then I would have read both blocks in call 5.
+   - A `batch --read` option that accepts extra ranges in the same call would let one round mix new asks and expansions.
 
-3. **What I didn't need:**
-   - The full option lists (the 60-line `http.createServer` options dump returned for na-25, and the `http.request` options shown twice) and the duplicate mjs/cjs code examples. They were about 30% of the output.
-   - The corepack and v8 heap evidence returned for the negative questions.
-   - The `partial output_cap` hints, which were ignorable for most questions.
-   - The semantic/setup sections of SKILL.md.
+3. **What I didn't need:** the record-question / `files` guidance, the `--small` guidance, OCR/Visual/Excel notes, semantic setup, and Office/PDF reading notes. In the output, the repeated full code samples for `'upgrade'` (both the mjs and cjs versions, E5 and E7) and the long http2 `checkContinue` passages were noise for na-24 and na-25.
 
-4. **Disputes with the key or verdicts:**
-   - **na-12:** the key says "on Windows only S_IRUSR and S_IWUSR are available". I didn't see that text. My answer quoted the caveat that was returned ("only the write permission can be changed"). The key may draw on another passage, but the verdict is fine.
-   - **na-09:** the key says Windows "is left to the OS". The documents say only that `SCHED_RR` is the default everywhere except Windows. That implies `SCHED_NONE` but doesn't state it. That's acceptable.
-   - **na-19:** the key's evidence comes from test.md ("top level tests… concurrency of one"). I cited only cli.md, which states the same rule. Both are correct.
-   - **na-23:** the "not documented" verdict is right, since no default is stated.
-
-   Otherwise the verdicts look correct.
+4. **Key and verdict check:** The key and verdicts look right. Minor points:
+   - na-16: the documents themselves are inconsistent ("less than" at buffer.md:830 vs. "less than or equal to half" at buffer.md:836). The key states only "below half", and my answer noted the conflict.
+   - na-12: the key's Windows remark (only `S_IRUSR`/`S_IWUSR` available) came from a passage I didn't read. I cited a different caveat (fs.md:2294-2296), which is consistent with it but not the same statement.
+   - na-01: my answer says "warning", which matches the key's "not a hard limit", though I cited the `setMaxListeners` passage rather than the "This is not a hard limit" sentence.

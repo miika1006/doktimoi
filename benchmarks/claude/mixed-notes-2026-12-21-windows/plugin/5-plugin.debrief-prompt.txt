@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 5 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -153,16 +153,18 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-xpIcVJ\docs" --ask "MQTT rate limit Digitraffic-User requests per minute" --ask "kelikamera kuvat kyselyä minuutissa" --ask "compression error code Accept-Encoding gzip" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainnit päivittyvät" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS" --ask "kalastusalukset AIS"
-   16703 characters returned
-3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-xpIcVJ\docs" "pages/ohjeita-en.md:22-66" "pages/ohjeita.md:22-61" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-10-03-release.md:1-40" "pages/rautatieliikenne.md:596-611" "_posts/2026-10-27-road-deprecated-apis.md:1-40" "pages/afir-en.md:46-90"
-   8106 characters returned
-4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-xpIcVJ\docs" --budget 2400 --ask "matka-aika pääkaupunkiseutu lopetettu" --ask "travel time Helsinki region discontinued" --ask "commercial use price fee" --ask "OAuth token bearer authentication"
-   5163 characters returned
-5. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-xpIcVJ\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:12-40" "pages/ilmoita-oma-sovellus-en.md:14-35" "pages/ohjeita-en.md:99-118" "pages/ohjeita-en.md:126-160" "pages/ohjeita.md:96-160"
-   5969 characters returned
-6. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-xpIcVJ\docs" --budget 2400 --ask "rajapintojen muutokset poistuvat 2027" --ask "lisenssi kaupallinen käyttö maksuton" --ask "Authorization header token API key"
-   6599 characters returned
+2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" --ask "MQTT Digitraffic-User rate limit requests per minute" --ask "kelikamerakuvat kyselyä minuutissa Digitraffic-User" --ask "compression error code Accept-Encoding gzip" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down endpoints" --ask "production update 3 October 2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tanker ship type con
+   17514 characters returned
+3. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" --ask "price commercial use API call" --ask "OAuth token bearer authentication" --ask "pyyntöraja Digitraffic-User otsikko"
+   9174 characters returned
+4. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" "pages/ohjeita.md:62-170" "_posts/2017-08-31-old-api-eol.md:12-40" "pages/ais-kuvaus-en.md:20-45" "pages/afir-en.md:40-95" "pages/ohjeita-en.md:24-60"
+   8996 characters returned
+5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" --budget 2400 --ask "matka-aika pääkaupunkiseutu lakkautettu" --ask "travel time system shut down" --ask "production updated 3.10.2017" --ask "rajapintojen muutokset poistuvat 2027"
+   5988 characters returned
+6. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:13-32" "_posts/2017-10-03-release.md:1-31" "_posts/2026-10-27-road-deprecated-apis.md:1-27" "pages/afir-en.md:93-100"
+   3774 characters returned
+7. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-5-plugin-PIF1F7\docs" --budget 2400 --ask "Rajapintojen muutokset poistuvat rajapinnat poistumispäivä" --ask "deprecated APIs sunset 2027" --ask "Digitraffic-User header requests per minute limit"
+   7455 characters returned
 
 ## Questions
 

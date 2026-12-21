@@ -1,19 +1,21 @@
-1. **Extra calls, and why I made them:**
-   - **Call 4 (travel time, price, OAuth):** For travel time, the first batch's partial line already named `_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:1-32`, a file I could have read directly. I re-searched because "In no source as typed: capital" made me doubt the hit, and the English query didn't match the Finnish post well. The other two asks were not-documented questions I hadn't put in batch 1, which was my mistake.
-   - **Call 5 (read):** I needed the rate-limit table. The batch-1 hint pointed Q1 to `pages/ohjeita.md:297-341`, a PHP example, not the "Pyyntöjen rajoittaminen" section. A wrong read target cost a round.
-   - **Call 6:** I was double-checking 2027 and the price/auth questions to be sure they really weren't documented. Habit, not needed.
+1. **Extra and repeated calls.**
+   - **Call 3** was not extra. I had 23 topics and the cap is 20 per batch, so I split them and ran both batches in parallel, as the session hint says.
+   - **Call 5** was needed because round 1 pointed to the wrong documents for mn-06 and mn-07. For mn-06 the `partial` line said to read the LIIPI development note, and for mn-07 it said to read `2018-02-27-release-en.md`. In both cases an English query had to match a Finnish-only post. The tool's "In no source as typed: capital" hint told me the English wording missed, so I retried in Finnish ("matka-aika pääkaupunkiseutu", "3.10.2017"). That worked, but it cost a round.
+   - **Call 7** was partly my own habit. Its "deprecated APIs sunset 2027" and "Digitraffic-User header requests per minute limit" asks repeated facts I had already read in call 4. I was looking for the "Rajapintojen muutokset" page, and the skill text "A link is not an indexed path. Search its topic with `--ask`" sent me to search for it. It returned nothing new.
+   - **Calls 4 and 6** were reads of the ranges that `partial` lines named, plus neighbouring context. They were useful.
 
-2. **What would have saved rounds:**
-   - Put every question in the first batch. I left out price, OAuth and bearer. SKILL.md could say: "Include unanswerable-looking questions too; a no_evidence result is the evidence."
-   - When the best hit is a table row (e.g. `| **MQTT** | 5 | IP |`), return the row plus its header and section heading, not a code sample that only mentions "per minute".
-   - For a `partial` result, the suggested read should target the section whose heading matches the query ("Restricting requests"), not the top-scored chunk.
-   - Add a cross-language hint, e.g. "Finnish-only match: pks matka-aika". That would have avoided the travel-time re-search.
-   - The `[Continue: read "pages/afir-en.md:86-90"]` notice stopped short. The `limit=ALL` / `/all` text came after line 90, so I wrongly said the docs give no way to get the whole dataset. A notice like "section continues to line N" would have caught this.
+2. **What would have saved rounds.**
+   - **Cross-language fallback:** when a query term appears "in no source as typed", the tool could try matching date formats ("3 October 2017" → "3.10.2017") or show the top hit from the other language's posts. That alone would have removed round 3.
+   - **Inline short documents:** when a `partial` read target is a short post (under about 40 lines), the tool could include it in the output instead of naming a read. The pks and release posts were each about 30 lines.
+   - **A note in SKILL.md:** "If round-1 evidence names a document whose topic or date differs from the question, re-ask in the corpus language within the same expansion round, alongside the reads." I did this, but one round later than I could have.
+   - **Link targets:** the output could say whether a linked page (e.g. `/tuki/rajapintojen-muutokset/`) exists in the index, so I would not search for it.
 
-3. **Not needed:** the Office/PDF/OCR guidance, `--small`, the record-question `files` workflow, and long code examples in the evidence (the E8 JavaScript block, the PHP sample). I also didn't need the frontmatter-only evidence (E7, E8, E12 in batch 1), which used output budget for nothing.
+3. **What I did not need.**
+   - The long JavaScript/PHP code excerpt (E42), which showed up for several questions.
+   - Repeated TOC lines in the `[Lines ...]` headings.
+   - Most SKILL.md guidance on Office, PDF, OCR, records and `--small`.
+   - `partial output_cap` lines when the excerpt already held the fact (mn-03, mn-10, mn-12).
 
-4. **Checker verdicts:**
-   - **mn-13 is graded too leniently.** I gave the page size (500), but I answered that the documents give no way to get the whole dataset at once. The key says `limit=ALL` or the `/all` snapshot does that, so the second half of my answer was wrong and should count as partial.
-   - **mn-24 left out a source.** I cited the status page and the headers but not `pages/tukikanavat-en.md`, so that part is incomplete.
-   - **mn-11:** the key looks right, though the flattened table row made it hard to read.
-   - The not-documented verdicts (mn-20 to mn-23) look correct.
+4. **Key and verdicts.** All look correct.
+   - mn-16: I found that the date moved to 13.4.2027 only because I read the later post. The earlier posts still say 20.10.2026, so the key is right to require the later date.
+   - mn-24: the key also cites `pages/tukikanavat-en.md`, which I never saw. My answer still covers the content, but my sources were incomplete.

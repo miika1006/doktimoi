@@ -1,15 +1,19 @@
-1. **Extra calls and why I made them**
-   - **First batch (20 asks):** the hook caps a batch at 20 topics, and I had 24 questions. I left out mn-21, 22, 23 and 24. The hook said to send every batch in parallel in the same turn, but I didn't, so I needed call 4. That was my mistake, not the tool's.
-   - **Call 3 (read):** about half of call 3 wasn't needed. Several answers were already in the excerpts with `partial output_cap` (SOAP date, travel time endpoints, 3.10.2017 changes, tanker value). The skill says the hint is "optional when the excerpts suffice", but I read anyway, out of habit, to get exact line ranges for citations. The 178-line read of `ohjeita.md` was too broad; I only needed the rate limit table and the header note.
-   - **Call 4:** this one was legitimately needed for the four questions I had left out. The "MQTT rate limit connections" ask was redundant, because the table was already in call 3.
-   - **Call 5:** this read was for English-language citations (the `ohjeita-en.md` table and the PII note), the AFIR continuation and the terms of use. I could have merged it into call 3 if I had used the `ohjeita-en.md` E38 path then.
+1. Extra calls and the missed source:
+   - **Round 2 (batch with 20 asks):** I dropped the last four questions (commercial price, OAuth, bearer token, plus one ask overlapping deprecations) to stay within the 20-ask cap. The session hook says to send every batch in parallel in the same round when there are more than 20 topics. I didn't, which led to call 4.
+   - **Call 3 (read):** This one was needed. The excerpts were cut off right before the rate-limit table, the PKS endpoint list and the 2027 dates. The `partial … read` hints pointed to the wrong ranges, though (e.g. `pages/ohjeita.md:297-341` for MQTT and `tietosuojaseloste.md` for weather cameras). I picked my own ranges based on the E-headers.
+   - **Call 5:** Mostly redundant, out of habit. I re-searched authentication, licence, rate limits and personal data. Call 3 had already given me the rate limits and the Finnish personal-data rule. I mainly wanted English-language sources and stronger negative evidence before answering NOT DOCUMENTED.
+   - **Call 6:** Same motive: English citations for English questions and a check of the "authentication" hit. It could have gone into call 4.
+   - **mn-13:** I cited `pages/afir.md` because the batch only surfaced the Finnish page. I didn't check for an `afir-en.md` counterpart, even though the question was in English.
 
-2. **What would have saved rounds**
-   - The batch could accept more than 20 asks, or split them itself and run the parts in parallel. Then 24 questions would fit in one call.
-   - In the per-question status, mark when the key fact already appears in the excerpt, e.g. "answer-bearing excerpt shown; read optional". The current "First result lacks: …" line made complete hits look incomplete. For example, Q7's E12 lacked the date, but the hint pointed to the correct file.
-   - When a hint names a file other than the excerpt (Q7 said the term was "only in _posts/2017-10-03-release.md"), show that file's matching lines inline instead of a read suggestion.
-   - The rate limit table didn't surface for Q1 because the ask was phrased in English and E3 came from the Finnish page. Returning the matching table row (MQTT | 5 | IP) as evidence would have closed Q1 and Q2 in one step.
+2. Ways to cut rounds:
+   - **SKILL.md:** Add something like "If you have more than 20 questions, split them now into parallel batch calls in the same message." This is in the hook but not in the skill body, which is the text I followed.
+   - **Partial hints:** The `partial output_cap … read X` hint should point to the range around the term that was missing (e.g. the table under "Pyyntöjen rajoittaminen"), not to an unrelated code block.
+   - **Language variants:** When a source has a language variant (`afir.md` and `afir-en.md`), the output could list both, e.g. `[Also: pages/afir-en.md:NN]`. That would remove the extra rounds for same-language citations.
+   - **Negative evidence:** A per-ask `no_evidence` verdict that lists which rare terms appear in no source (the output already said "In no source as typed: oauth, bearer") would let me answer NOT DOCUMENTED without another round. SKILL.md could add: "A term reported as in no source is sufficient evidence for not documented."
 
-3. **What I didn't need:** the skill's sections on record questions, `--small`, Office/OCR handling and edit-time Grep. Unrelated code-sample excerpts, such as the Python/PHP examples in E1 and E37 and the JavaScript MQTT client lines, wasted output.
+3. Not needed: the Office/PDF/OCR guidance, the `--small` paragraph, record-question/`files` guidance, the semantic setup notes, and the long JavaScript code block returned as E38.
 
-4. **Key and verdicts:** they look right. mn-20 is correctly "not documented": the docs say only that you can make "huomattavasti enemmän" requests, with no number. mn-24's key also cites `pages/tukikanavat-en.md`, which I never saw, but my answer covers the same mechanisms.
+4. Verdicts:
+   - **mn-13:** The verdict "no expected source cited" is arguably too strict. `pages/afir.md:45-105` states the same facts in Finnish (fixed page size 500, `limit=ALL` with a 302 redirect, the `/all` snapshot). The answer is correct; only the language of the source differs.
+   - **mn-24:** The key also cites `tukikanavat-en.md` (the status page). My answer had the status service from `ohjeita-en.md`, so it's equivalent.
+   - The other verdicts look right.

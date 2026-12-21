@@ -1,21 +1,18 @@
-1. **Extra calls, misses and their causes:**
-   - **Call 4 (travel time):** my first ask was English ("capital region shut down"), but the source is a Finnish-only post. The hint "In no source as typed: capital" told me to switch to Finnish ("pääkaupunkiseutu matka-aika"), and that worked.
-   - **Call 5:** it followed the `partial` read hints (the PKS post and the AFIR snapshot section). These were needed.
-   - **Call 6 was mostly waste.** I wanted the "Rajapintojen muutokset" page to complete mn-15, and to confirm that mn-20 has no limit for requests with the header. It only returned text I already had. My own habit of double-checking a "not documented" answer led me there.
-   - **mn-01 miss:** my first batch returned the Finnish limits table via E2/E4, so I cited only `pages/ohjeita.md`. I never asked in English, so `pages/ohjeita-en.md` never appeared.
-   - **mn-24:** I missed `pages/tukikanavat-en.md` because the ohjeita page seemed complete.
-
+1. **The extra rounds and calls:**
+   - **Questions left out of the first batch.** I had 24 questions but the batch allows 20 asks, so I dropped mn-21 to mn-24. SKILL.md says to send every batch in parallel when there are more than 20; I didn't follow it, so those four topics took round 2.
+   - **mn-13 (AFIR).** The hint was `read pages/afir-en.md:46-90`. The answer (the Snapshots section, `limit=ALL`) starts at line 92, and the read stopped at line 85 with a "Continue" notice, so it cost another call.
+   - **mn-06 (travel time).** "capital" is not in the English documents, so the first hint pointed to an unrelated document (tie-liipi). The answer is in a Finnish-only post, and I found it in round 2 by searching in Finnish.
+   - **Call 6 was mostly redundant.** It ran in parallel with read 5, which already held the AFIR snapshot text. Its 2027 query found nothing new. Its header-limit query only confirmed mn-20 was not documented. That came from my habit of verifying before giving up, not from a hint.
 2. **What would have saved rounds:**
-   - **mn-06 verdict:** I think this is a format mismatch. My answer lists all the key endpoints, but it says "29 December 2017" instead of the source's "29.12.2017". SKILL.md could say: "Keep dates and numbers in the source's notation."
-   - **Language siblings:** when a hit is in `X.md` and `X-en.md` exists, the output could add "Same section in X-en.md:L" automatically. That would fix mn-01 and similar cases without another round.
-   - **Missing-language hint:** when a query term matches nothing ("In no source as typed: capital"), the hint could say "documents may be Finnish-only; retry with Finnish terms". I would then have put both language variants into the first batch.
-   - **Ask suffix:** the `partial output_cap … read X:a-b` hints were useful. If `--ask` accepted a "+read" suffix, those reads would happen in the same call and save a round.
-   - **SKILL.md rule:** "For bilingual corpora, phrase each --ask in both languages" would have prevented calls 4 and 6.
-
-3. **Parts I did not need:** the semantic/setup references, the `files`/record-question guidance, and the `--small` note. Some evidence excerpts were noise: E37 (a whole JS code sample), the counting-site endpoint lists, and the MQTT client snippets. A tighter rule against long code blocks in excerpts would cut output.
-
-4. **Key and checker verdicts:**
-   - **mn-06:** marked "key value not found", but the answer contains every endpoint and the LAM exception. I believe it is a date-format mismatch, not a content miss.
-   - **mn-01:** my answer gives the correct value (5 per minute per IP). Only the cited file differs (the Finnish page instead of the English one), so the verdict is about the source, not the answer.
-   - **mn-24:** the key is reasonable. My answer covers the status service, the headers and the API changes page, but it lacks the `tukikanavat-en.md` citation.
-   - The other verdicts look right.
+   - When a `partial` hint suggests a read, extend the range to the end of the next heading, or say when the matched words continue past it. Here: "The match continues in ## Snapshots (92-110)".
+   - When a word appears in no English document, add: "found in Finnish sources: try matka-aika, pääkaupunkiseutu". The output already says "In no source as typed", so it could name the other-language matches too.
+   - In SKILL.md, state the 20-ask limit as a rule at the start: "With more than 20 questions, split them now into parallel batch calls in the same message." The current note is in a parenthesis.
+   - Raise or drop the output cap on reads when there are only a few ranges. The cut-off afir read cost a round.
+   - Let a batch run both searches and reads, so the follow-ups fit in one round.
+3. **What I didn't need:**
+   - Whole code examples (the JS weathercam loop and the PHP sample, shown twice), the MQTT username and password block (shown three times), and unrelated release-post front matter.
+   - In SKILL.md: Office, OCR and visual notes, the records/`files` workflow, and the semantic-setup references.
+4. **Key and verdicts:** They look correct.
+   - mn-24's key also cites pages/tukikanavat-en.md (sunsets announced via the status page). I didn't read or cite it, but my answer has the same facts from ohjeita-en.md.
+   - mn-19's evidence quotes "Don't send any PII…", which I didn't see. The line I cited (ohjeita-en.md:56-57) says "Do not send any personal information…". The document may contain both wordings.
+   - mn-16: I mentioned that earlier posts still give 20.10.2026. The key accepts 13.4.2027, which is consistent with that.

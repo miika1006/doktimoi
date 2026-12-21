@@ -1,18 +1,20 @@
-1. **Extra calls and why I made them:**
-   - **Round 3 (reads plus small batch):** I made this round because the batch put an "Excerpt; expand before relying on omitted conditions" notice on the events.md chunk, and the na-01 question asks "is that a hard cap". The first batch had returned the `setMaxListeners` passage, not "This is not a hard limit". I also read buffer.md, because the "less than or equal to half" excerpt from line 832 contradicted what I half-remembered. I read crypto.md because E12 came from the `scryptSync` section, not `scrypt`. The small batch was for the "did it ever change" history. That fact sits in the YAML `changes:` block, and the batch excerpts strip it.
-   - **Call 6 (`read cli.md:1594-1607`):** This was a round I could have avoided. Call 5 found the right heading but again dropped the YAML history. I should have read cli.md together with http.md in call 4. I didn't do it because I didn't think of the CLI flag's page until then.
+1. **Failed calls 2–3.** Both were rejected with "This command requires approval." Nothing told me to add `--max-tokens`; I made it up, probably from a habit with other tools. When I dropped the flag, both calls ran. I can't be sure the flag caused the approval prompt, because the error didn't say why it was raised. That cost one extra round. The skill note that `$` and backticks block approval led me to suspect argument shape, but that guess wasn't confirmed.
 
-2. **What would have saved rounds:**
-   - **Keep YAML history in excerpts.** Either keep `changes:` description lines when the question contains words like "changed", "ever", "version" or "history", or add a marker such as `[History: 1 change, read cli.md:1597-1604]`. That alone would have saved round 4.
-   - **Rank "not/never/only/unless" sentences higher.** For sentences next to a default value, put them above the setter-method text. "This is not a hard limit" should have beaten the `setMaxListeners` paragraph for na-01.
-   - **Name the sibling section when text repeats.** When an excerpt comes from a near-duplicate section (`scryptSync` vs `scrypt`), say so, e.g. `[Same option list also under crypto.scrypt: crypto.md:5160-5166]`, so I don't need to read it to verify.
-   - **Say plainly when a default is absent.** A "no default value stated in section" note on `server.maxConnections` would make a not-documented call safe without a follow-up search.
-   - **SKILL.md wording:** add "History/version questions: include 'changes' or the version in the ask; YAML change notes are omitted from excerpts unless asked."
+2. **Read round (call 6).** Many questions came back `partial output_cap … read X`, and the rules say to follow hints. Two reads really added facts: the "not a hard limit" text (events.md) and the 8 KiB→16 KiB YAML history (cli.md). The others were checks to make sure nothing was left out (keepAliveTimeout, the net maxConnections YAML, WebSocket, the scrypt duplicate, test.md). Most excerpts already answered the question.
 
-3. **What I didn't need:** the semantic-setup and index.md references, the record-question/`files` guidance, the `--small` paragraph, and the OCR/visual notes. Many E-blocks repeated whole code examples (the WebSocket upgrade example appeared twice, as mjs and cjs, plus `console.count` output). They were noise and should be collapsed to one variant.
+3. **Ideas for fewer rounds:**
+   - Make an approval failure say why: "unknown option --max-tokens; supported: --budget, --small…". Or have the CLI reject unknown flags with a normal error that doesn't need approval. Either way I'd fix it in the same round.
+   - The SKILL.md list of allowed options could say: "Do not add other options (e.g. --max-tokens); use `--budget N`."
+   - When a section has a YAML `changes:` block, put it in the evidence by default, or add a `history:` line under the heading. Questions with "did it change" then need no read.
+   - In a `partial output_cap` result, show the next 2–3 lines when they contain words like "not", "except", "only" or "hard limit". The events.md answer was just below the cut.
+   - Mark which partial hints actually matter, e.g. "partial (answer complete in E5; more context optional)" vs "partial (condition truncated)". Then I could skip unneeded reads.
 
-4. **Checking the key and verdicts:**
-   - **na-19:** The key cites test.md: "top level tests are executed with a concurrency of one". I didn't see that line; I cited cli.md, which states the same rule. That's fine.
-   - **na-12:** The key's "on Windows only S_IRUSR and S_IWUSR are available" wasn't in what I read. What I read (E29) says only the write permission can be changed on Windows. The key may be drawing on a different passage, so I can't confirm it.
-   - **na-16:** The doc itself is inconsistent: "less than" at line ~829 vs "less than or equal to half" at line ~836. The key picks "below", which matches the primary statement, and I flagged the inconsistency in my answer.
-   - **Other verdicts:** these look right to me.
+4. **Instructions and output I didn't need:**
+   - Most of the large evidence for the not-documented questions. On Q5 of call 5, about 14 related HTTP excerpts (≈10k characters) only showed absence.
+   - After a `no_evidence` result with "In no source as typed", a one-line verdict is enough.
+   - The record-question/`files` guidance, OCR/visual notes, Office/PDF reading and semantic setup in SKILL.md were all irrelevant here.
+
+5. **Keys:** none look wrong.
+   - na-12: the key adds that on Windows only S_IRUSR and S_IWUSR are available. My answer left that out, but it doesn't change the value.
+   - na-16: the docs disagree with themselves. One passage says "less than `poolSize >>> 1`" (buffer.md:826-830), and another says "less than or equal to half" (buffer.md:832-838). The key picks the first. My answer gave both, which I think is fair.
+   - na-19: the key's test.md evidence is a different passage from my cli.md citation, but both say the same thing.

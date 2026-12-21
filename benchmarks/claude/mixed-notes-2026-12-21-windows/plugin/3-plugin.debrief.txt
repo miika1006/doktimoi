@@ -1,23 +1,25 @@
-1. **Extra calls and the two misses:**
-   - **Call 4 (price, OAuth, bearer, MQTT):** These topics should have gone out in round 1. There were 24 questions and I capped the first batch at 20. The session hint said to send every batch in parallel, and I didn't. That was my mistake, not the tool's.
-   - **Call 5 (AFIR read):** The `partial` hint in round 1 already named `pages/afir-en.md:46-90`. I left it out of the call 3 read, so it took another round.
-   - **Call 6:** Redundant. Round 1 had already covered the 2027 dates, and call 3 had already shown the header-limit wording. I was double-checking out of habit.
-   - **mn-01 and mn-19 (no expected source cited):** I cited `pages/ohjeita.md`, the Finnish page, for English questions. Round 1 returned Finnish excerpts (the Python sample, the Finnish limits table), and I read the Finnish file in call 3. The English twin `ohjeita-en.md` appeared only for other questions. Nothing told me to prefer the source in the question's language.
+1. **Extra calls and where they came from**
+   - **Calls 2 and 3** ran in parallel in round 1, because the hook said to send more than 20 questions as parallel batches. That worked.
+   - **Call 4 (read)** followed the `partial output_cap … read X` hints. Some excerpts were cut off at the decisive line. The rate-limit table showed only the header and one row, so the MQTT and weather-camera rows were missing. The SOAP date, the 3.10.2017 changelog and the AIS conversion table were also missing. I expected the batch excerpts to already contain those lines.
+   - **Call 5 (extra batch)**: my English query "travel time capital region shut down" found nothing, because the answer is only in a Finnish post. The hint said "In no source as typed: capital", but its read suggestion pointed to an unrelated LIIPI file. Out of my own habit, I re-asked in Finnish and also checked the limit with the header.
+   - **Call 6 (read)**: the Finnish batch returned only lines 1-17 of the PKS post. The endpoint list was at lines 17-32, so I needed one more round.
 
-2. **Getting it into fewer rounds:**
-   - **Batch cap:** When there are more than 20 asks, the tool could take them all and split them itself, or reject the call with "21+ asks: split into N parallel batch calls now".
-   - **Language matching:** If a hit has a language twin (`X.md` / `X-en.md`), show "Same text in pages/ohjeita-en.md:NNN". SKILL.md could add: "Cite the source in the question's language when a twin exists."
-   - **Read hints:** After a `partial` line, add "Combine all suggested `read` ranges into one read call", and list the suggested reads together at the end of the output. Then the reads I left out are hard to miss.
-   - **Unanswerable questions:** The "In no source as typed: oauth" signal was useful. Put it in round 1 for every ask, and SKILL.md could say "no_evidence plus no-source terms is enough to answer NOT DOCUMENTED; don't search again."
-   - **Result:** With all of that, 2 rounds would have been enough: two parallel batches, then one combined read.
+2. **What would have saved rounds**
+   - **Whole tables:** when a match falls in a Markdown table (header or any row), return the whole table if it is under about 30 lines. That alone would have removed most of call 4.
+   - **Language hint:** when an English term is "In no source as typed" and the corpus is mixed-language, say so. Example: "Corpus is mostly Finnish; retry with Finnish terms (e.g. pääkaupunkiseutu, matka-aika)". Better still, let `--ask` accept two languages at once, e.g. `--ask "travel time | matka-aika"`.
+   - **Better read hints:** a `partial` read suggestion should point to the best-scoring file for the missing terms, not to the top file overall. The Q6 hint pointed to LIIPI.
+   - **Continue past list intros:** when an excerpt ends at a heading or a line like "Seuraavat endpointit …:", extend it through the list that follows.
+   - **SKILL.md wording:** "For mixed-language corpora, phrase each `--ask` in the document language, or give both languages in the first batch."
 
-3. **Not needed:**
-   - The weak hits: long code samples (E37 JS weathercam, the MQTT client snippets) and front-matter-only hits (E9, E13).
-   - The `[Lines ...]` heading numbers when the heading path was already shown.
-   - The output_cap hints on questions whose first excerpt already answered them (Q8, Q9, Q14, Q16).
-   - In SKILL.md: the record-question, `--small`, Office/OCR and editing guidance didn't apply here.
+3. **What I did not need**
+   - The `references/index.md` setup guidance.
+   - The record-question / `files` guidance.
+   - The notes on Office, PDF, OCR and Visual content.
+   - The `--small` mode paragraph.
+   - The quoting/JSON references.
+   - Most of the E-blocks in call 3: about 17 KB, mostly irrelevant release-note front matter and deprecation lists for the OAuth/bearer queries. For questions with no real match, a short "no strong match" would be enough.
 
-4. **Key and checker:**
-   - **mn-01 and mn-19:** The checker is arguably too strict. `pages/ohjeita.md:145-155` and `:47-52` contain the same facts as the English page, and my answers were correct. Accepting language twins would be fair, though citing the English source would have been better.
-   - **mn-24:** The key also lists `tukikanavat-en.md`, which I never surfaced. My answer still matches the key's content.
-   - **Other questions:** The keys look right.
+4. **Answer key and verdicts**
+   - The verdicts look correct.
+   - mn-19: the key's evidence quote ("Don't send any PII … via the headers!") differs from the line I read and cited ("Do **not** send any personal information…", pages/ohjeita-en.md:56-57). Both are probably in the file, so it is not an error.
+   - mn-24: the key also cites pages/tukikanavat-en.md. My answer gave the status page, headers and API-changes page from ohjeita-en.md only. The content is still covered.

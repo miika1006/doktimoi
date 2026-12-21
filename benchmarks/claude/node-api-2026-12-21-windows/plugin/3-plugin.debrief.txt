@@ -1,23 +1,27 @@
-1. **The extra round (call 4) and the na-05 miss.**
-   - Call 4 covered four topics:
-     - Two were real gaps: whether the listener limit is a hard cap (na-01), and whether the header-size default ever changed (na-05).
-     - Two only double-checked facts I already had: keepAliveTimeout and test-runner isolation.
-   - **Why I searched instead of reading.** SKILL.md says "Prefer `--ask` for missing facts", so I ran a new search instead of the reads the `partial` lines named. For na-01, the hint `read events.md:1150-1201` would have answered it in the same round.
-   - **na-05 is effectively wrong.** I wrote that the documents do not say whether the default changed. The history ("Change maximum default size of HTTP headers from 8 KiB to 16 KiB") is in cli.md, apparently in a version-history block. My query included "changed 8 KiB 16 KiB", but the excerpt for cli.md:1606 showed only the description line. The suggested read pointed to http.md:3803-3861, which does not contain the history. I trusted the excerpt and did not read around cli.md:1594.
+1. **Extra calls and what led to them**
+   - **Call 3 (second batch):** I split 25 questions into a batch of 20 and a batch of 5 because the hook said at most 20 per batch. They went out in parallel, so they cost no extra round.
+   - **Round 3 (calls 4–5):** I followed the "partial output_cap … read X" hints, as the doktimoi rule requires. Several reads were wasted:
+     - `http.md:3803-3861` covered `http.request` options, not the header-size history.
+     - `test.md:1271` landed in the YAML changelog.
+     - `buffer.md:5459-5483` repeated what I already had.
+     
+     Call 5 was a search for things the first excerpts didn't show: the 8 KiB→16 KiB history, the maxConnections default, and whether a WebSocket server exists.
+   - **Round 4 (calls 6–7):** The `worker_threads.md` read stopped at 1174, just before `resourceLimits`, so I had to continue. The header-size history sat in a YAML block that the batch excerpts strip. Call 7 for the `Buffer.poolSize` default was needed because E39/E40 only linked to `poolSize`.
 
-2. **What would have saved a round.**
-   - **Show matching history lines.** When query terms such as "changed" or version numbers match YAML `changes:` or history blocks, show those lines in the excerpt, or say something like "history block at cli.md:1596-1604 matches: changed, 8 KiB".
-   - **Point the read hint at the best-matching source.** The `partial` hint should name the file whose unmatched terms are closest. It pointed at http.md:3803 when cli.md held the missing fact.
-   - **Change the SKILL.md wording** to: "If a `partial` line names a read range covering the missing fact, run that read in the same round as the remaining asks; for history or 'did it change' questions, include the word `changes` or a version." Together with a combined `batch --ask … --read file:range` request shape, I could have done one follow-up call, or none.
-   - **Mark sufficient excerpts.** A marker like "excerpt likely sufficient" on `partial output_cap` would have stopped me re-checking keepAliveTimeout and test isolation.
+2. **What would have saved rounds**
+   - **Keep YAML `changes:` in excerpts.** Show them when a query has words like "changed", "history" or "version", or always show a one-line digest under the heading. The na-05 history alone cost one round.
+   - **Make the partial hint point at the missing fact.** The "read" range should be centred on the evidence lines, not the whole section start. For `worker_threads` it should have pointed at the `resourceLimits` option (1175+), not 1135.
+   - **Resolve internal links in excerpts.** When an excerpt cites `[Buffer.poolSize][]` and the target is a short property section, add its first line, e.g. "→ buffer.md:1502 Default: 8192".
+   - **Change SKILL.md wording.** "A `partial output_cap` hint is optional when the excerpts suffice" should go further: "Skip partial reads when the excerpt already contains the asked value; reads never reveal YAML history unless the range starts at the heading." Better still, the hint itself could say "value found; read only for conditions."
+   - **Accept `read` ranges plus `--ask` in one call.** Mixed reads and searches are possible with v1 JSON, but I didn't reach for it. A plain CLI form `batch … --read file:range` would have merged rounds 3 and 4.
 
-3. **Instructions and output I did not need:**
-   - The guidance on record questions, `files`, `--small`, Visual/OCR, Excel and editing.
-   - Most of the long repeated code examples: the `'upgrade'` example appeared in both its mjs and cjs forms, and the http.request option lists were long.
-   - The `[Same text ...]` notices were harmless.
+3. **What I didn't need**
+   - The JSON/record-question guidance, the `--small` paragraph, the OCR/Visual/Excel notes, and the `refs` description.
+   - Most partial hints on questions that were already answered: Q2, Q4, Q6, Q7, Q8, Q11–Q14.
+   - The long http2/upgrade code samples returned for na-24.
 
-4. **Checker verdicts.**
-   - **na-05:** "found" is too lenient. My answer had 16 KiB but explicitly said the change history is not documented, which contradicts the key (raised from 8 KiB in v13.13.0).
-   - **na-09:** fine. My answer describes round-robin as the default everywhere except Windows, which matches, though I did not mention `SCHED_RR` or that Windows leaves scheduling to the OS.
-   - **na-19:** fine. My answer cited cli.md for "concurrency is one", not test.md, which is acceptable.
-   - The other verdicts look correct.
+4. **Is any key or verdict wrong?**
+   - **na-16 (wording):** The key says pooling happens "only below half". The docs contradict themselves: buffer.md:826-830 says "less than `>>> 1`", while 832-838 and 5479-5483 say "less than or equal to half". I flagged the conflict. The key should allow both.
+   - **na-19 (two interfaces):** The key's evidence quotes test.md ("top level tests are executed with a concurrency of one"), which I never saw. The `run()` default of `false` (one file at a time) is a separate fact I reported. Both are valid, so the key is incomplete, not wrong.
+   - **na-12 (minor):** I missed the Windows note that only S_IRUSR/S_IWUSR are available. That is a minor omission, not an error.
+   - **na-13:** Correct, though the key cites a resolve-table phrase where I cited `resolveCaa` sections. Either should be fine.

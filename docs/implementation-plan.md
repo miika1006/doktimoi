@@ -49,18 +49,19 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
-2. **Done on Windows, 21 December, at 96099af** (`benchmarks/claude/*-2026-12-21-windows`, both arms
-   rerun after the shadowing fix): every pair saved tokens (Kubernetes −70.5%, mixed-notes
-   −63.1%, node-api −38.2%). Kubernetes and node-api equal by hand. mixed-notes 100/100 →
-   97/100: **mn-18 is still a confirmed miss** (2 of 5; 1 of 5 on Linux; 0 of 10 with file tools),
-   which blocks release under the accuracy rule until it is fixed or the owner accepts it. The
-   snake_case excerpt fix (`dfc19b4`) helped where the table ranked (7 of 10 replayed batches,
-   0 before); the remaining misses are ranking: an English ask against the Finnish table, and an
-   ask without "anturi" where a news post naming the identifier outranked the defining table.
-   Debrief lead for the general case: when evidence comes from a source that only mentions a rare
-   identifier, point at the source that defines it. mn-13 was half-answered once (the agent's own
-   one-part ask). A Linux rerun would replace the 2026-12-19 folders. Kubernetes has no
-   `questions.json`, so its plugin command below must not pass `--debrief`.
+2. **Done on Windows, 21 December** (`benchmarks/claude/*-2026-12-21-windows`, both arms rerun
+   after the shadowing fix; Kubernetes plugin at 96099af, held-out corpora at deb477f): every pair
+   saved tokens (Kubernetes −70.5%, mixed-notes −61.8%, node-api −51.9%); accuracy equal by hand
+   in all three (mixed-notes and node-api 100/100 in both arms). **mn-18 is fixed for now:** half
+   answered in 2 of 5 with the snake_case excerpt fix (`dfc19b4`) alone, in 1 of 5 in each of two
+   arms with a status-line pointer to the defining row (`e7c74cb`, `60e6941`; the agent cited the
+   row unread), in 0 of 5 with the defining line printed as a one-line excerpt (`deb477f`). In that
+   last arm every run asked with "anturi" and the excerpt fix brought the row, so the definition
+   line is confirmed live only by node-api (no regression, −51.9% against −38.2% before) and
+   offline on the two recorded misses. A Linux rerun would replace the 2026-12-19 folders.
+   Kubernetes has no `questions.json`, so its plugin command below must not pass `--debrief`.
+   Debrief leads not acted on: YAML `changes:` history left out of excerpts (node-api, every run),
+   read hints pointing at unrelated ranges, language twin pages, more than 20 asks per batch.
    Original instructions: **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
    because later changes (batch hint, "(only in ...)", reserved read hint, name clause) were
    not measured there. This also settles mn-18: a repeat decides whether its one partial

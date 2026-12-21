@@ -1,22 +1,18 @@
-1. **Extra calls and why I made them:**
-   - **Call 5, the `defaultMaxListeners` search, was unnecessary.** For Q1, batch 1 returned only the `setMaxListeners` section and printed `partial output_cap … read events.md:1150-1201`. The skill tells me to run that read before calling a fact missing. I ran a new `--ask` instead, out of habit. It found the same range, so I should have added it to call 4.
-   - **Calls 4 and 5 also looked for version history.** Neither batch showed the YAML `changes:` blocks: the 8 KiB → 16 KiB change for header size and the history of `maxConnections`. Searching "changed 8 KiB history" returned only the body line at `cli.md:1606`, without the comment above it. I knew Node docs keep history in `<!-- YAML -->` comments, so I read the headings directly.
-   - The `http.md:4229` read, which checked whether a WebSocket server exists, was optional caution.
-   - No questions were missed.
+1. **Extra calls and why.** I ran the skill and two batches in parallel in round 1, which is what SKILL.md says to do. Round 2 held four kinds of extra work:
+   - **Bad hint for na-01.** The `partial output_cap` hint told me to read `events.md:2612-2656`. That range was unrelated text (NodeEventTarget and link definitions). The sentence "This is not a hard limit" sat just after E1, at `events.md:1163-1166`. Because the hint missed, I also ran a precautionary `--ask "possible EventEmitter memory leak"`.
+   - **Duplicate lookup for na-12.** I read `fs.md:2248-2265` and also searched for `S_IWUSR 0o200` in the same round. I hedged because I couldn't tell which one would land, so one of the two was wasted.
+   - **Linked value for na-16.** E42 named `Buffer.poolSize` only as a link, without its default, so it needed one more search.
+   - **Guessed reads.** I read `buffer.md:766-790`, which returned only YAML history, and `http.md:3749-3757`, which had no changes block. The version history I needed for na-05 was in `cli.md`. These reads were my own habit of confirming facts, not something a hint asked for.
 
-2. **What would have cut rounds:**
-   - **Show the YAML `added`/`changes` block in excerpts.** When a matched section has one and the query has words like "changed", "history", "version", "since" or "default", collapse it to one line in the excerpt, e.g. `[History: v13.13.0 Change maximum default … 8 KiB to 16 KiB]`. That would have answered Q5 in round 1.
-   - **Ask for unread hinted ranges in round 2.** In SKILL.md, under "Expand only missing evidence", add: "Put every `read` named by a `partial` line for an unanswered fact into the same single `read` call; do not re-search a topic that already has a hinted read."
-   - **List batch-level next reads.** After a batch, print one ready-to-run line: `Next: doktimoi read "<folder>" "events.md:1150-1201" …`, covering every partial line whose evidence is missing the queried terms.
-   With these, 2 rounds would have been enough.
+2. **What would cut rounds.**
+   - When a partial hint's top evidence sits inside a section, the read it suggests should be that section (for example `events.md:1150-1201`), not a distant range at the section's end.
+   - When the question has version words ("did it change", "since", "previously"), show the section's YAML `changes:` descriptions under the excerpt. Make it a short line such as `[History: v13.13.0 Change maximum default... 8 KiB to 16 KiB]`.
+   - When an excerpt links a property (`[Buffer.poolSize]`), add that property's `**Default:**` line.
+   - Let `batch` accept `--read path:range` alongside `--ask`, so a verification round mixes both in one call.
+   - Suggested SKILL.md wording: "A partial hint's read range is a suggestion; if E1 already starts inside the right section, read that section's lines instead."
 
-3. **What I did not need:**
-   - In SKILL.md: record questions, `files`, `--small`, the Office/PDF/OCR/visual notes, the Excel note, the editing/Grep rules, and the index-busy guidance.
-   - In the output: duplicated mjs and cjs code examples (the HTTP `'upgrade'` example came back twice, E5 and E7), the `closeAllConnections` example, irrelevant hits such as `console.countReset` for "latin2 labels", and the REPL history hits for "history".
-   - Repeated full option lists, such as all of `http.request`'s options in call 5.
+3. **What I didn't need.**
+   - Output: for no-evidence or weak questions (body size, WebSocket), the second batch returned about 18k characters of code examples. These included duplicated mjs/cjs samples, the full https createServer example and v8 heap statistics. For `no_evidence` or weak matches it should cap at 1-2 short excerpts.
+   - Instructions: the record-question, `files`, `--small`, OCR and visual, Excel and editing guidance played no part. The `[Same text ...]` note didn't help either.
 
-4. **Key and checker verdicts:** they look correct.
-   - **na-09:** the key names `SCHED_RR`. I gave the same meaning from the prose ("round-robin … default on all platforms except Windows") without that term.
-   - **na-04:** the key cites the `server.keepAliveTimeout` line. I cited the `createServer` option and the `https` entry, which give the same 5000 ms.
-   - **na-12:** the key's note that only `S_IRUSR`/`S_IWUSR` are available on Windows was not in my excerpt. I saw only the caveat that on Windows only the write permission can be changed.
-   - **na-23:** "not documented" seems right. The docs give only the type and the v21 change in how `0` is treated.
+4. **Key and verdicts.** All the verdicts look right. One point in the na-12 key: it says "on Windows only S_IRUSR and S_IWUSR are available". I did not see that text. What I read (`fs.md:2293-2296`) says that on Windows only the write permission can be changed. The key's claim may come from the fs constants section, which I didn't read, so I can't confirm or dispute it. For na-04, the key's evidence is the `server.keepAliveTimeout` section and I cited the `createServer` option instead; both give the same 5000 ms value. My answers to the ungraded questions (na-09, 10, 11, 13, 17, 18) match the key.

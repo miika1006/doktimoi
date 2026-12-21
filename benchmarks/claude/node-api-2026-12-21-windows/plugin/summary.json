@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-21T10:21:58.576Z",
+  "startedAt": "2026-12-21T10:52:12.504Z",
   "corpus": {
     "manifestSha256": "25f9496577d79102ff2f48ff31fe07878f3fd8f93057153f20f3b3d222a74c87",
     "files": 62,
@@ -27,205 +27,207 @@
     {
       "pair": 1,
       "mode": "plugin",
-      "elapsedMs": 45273,
-      "buildMs": 3524,
+      "elapsedMs": 44472,
+      "buildMs": 3555,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "da0eaa1e-3791-4f0e-bf37-fee6f7f6bd83",
+      "threadId": "79b547b5-ded8-48e8-a2fc-c01c414fc61a",
       "usage": {
-        "input_tokens": 165629,
-        "cached_input_tokens": 129602,
-        "cache_write_input_tokens": 36017,
-        "output_tokens": 4324,
-        "cost_usd": 0.40057639999999994,
+        "input_tokens": 160517,
+        "cached_input_tokens": 125658,
+        "cache_write_input_tokens": 34849,
+        "output_tokens": 4155,
+        "cost_usd": 0.3870636,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 165629,
-            "cached_input_tokens": 129602,
-            "cache_write_input_tokens": 36017,
-            "output_tokens": 4324,
-            "cost_usd": 0.40057639999999994
+            "input_tokens": 160517,
+            "cached_input_tokens": 125658,
+            "cache_write_input_tokens": 34849,
+            "output_tokens": 4155,
+            "cost_usd": 0.3870636
           }
         }
       },
-      "totalTokens": 169953,
-      "uncachedInputTokens": 36027,
+      "totalTokens": 164672,
+      "uncachedInputTokens": 34859,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 165629,
-          "cached_input_tokens": 129602,
-          "cache_write_input_tokens": 36017,
-          "output_tokens": 4324,
-          "cost_usd": 0.40057639999999994
+          "input_tokens": 160517,
+          "cached_input_tokens": 125658,
+          "cache_write_input_tokens": 34849,
+          "output_tokens": 4155,
+          "cost_usd": 0.3870636
         }
       },
       "commands": 5,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 12788,
+      "toolOutputTokensEstimate": 12190,
       "modelRounds": 4,
       "audit": {
         "retrievalQuestions": [
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q1",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q2",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q4",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q5",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q6",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q7",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q8",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q9",
             "status": "evidence"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q10",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q11",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q12",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q13",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q14",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q15",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q16",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q17",
-            "status": "evidence"
+            "status": "partial",
+            "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q18",
             "status": "evidence"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q19",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01DGNDTH8XFX3tfLACDvSMuR",
+            "id": "toolu_011f7FVwUaeXNXJ9Lx79mC1A",
             "ordinal": "Q20",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
+            "id": "toolu_012w8FgbnmCC19sFDQKQB7eY",
             "ordinal": "Q1",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
+            "id": "toolu_012w8FgbnmCC19sFDQKQB7eY",
             "ordinal": "Q2",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
+            "id": "toolu_012w8FgbnmCC19sFDQKQB7eY",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
+            "id": "toolu_012w8FgbnmCC19sFDQKQB7eY",
             "ordinal": "Q4",
-            "status": "no_evidence"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
+            "id": "toolu_012w8FgbnmCC19sFDQKQB7eY",
             "ordinal": "Q5",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
-            "ordinal": "Q6",
-            "status": "evidence"
-          },
-          {
-            "id": "toolu_01Y3tCU1TtfjCb27oxBk6G2C",
-            "ordinal": "Q7",
-            "status": "evidence"
-          },
-          {
-            "id": "toolu_01Q4sdfotRPxXVLrdBQr5s6o",
+            "id": "toolu_01EeFogFxJDXY3q8xX3eGGT3",
             "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01EeFogFxJDXY3q8xX3eGGT3",
+            "ordinal": "Q2",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Q4sdfotRPxXVLrdBQr5s6o",
-            "ordinal": "Q2",
+            "id": "toolu_01EeFogFxJDXY3q8xX3eGGT3",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01EeFogFxJDXY3q8xX3eGGT3",
+            "ordinal": "Q4",
             "status": "evidence"
           }
         ],
@@ -245,8 +247,8 @@
         "calculationCommands": 0,
         "violations": [],
         "operationErrors": [],
-        "cappedOutputs": 1,
-        "emptySearches": 3,
+        "cappedOutputs": 3,
+        "emptySearches": 2,
         "repeatedCommands": 0,
         "autoCommands": 0,
         "autoOutcomes": {
@@ -264,200 +266,201 @@
     {
       "pair": 2,
       "mode": "plugin",
-      "elapsedMs": 46944,
-      "buildMs": 3772,
+      "elapsedMs": 51389,
+      "buildMs": 3625,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "f9a1d377-d434-436e-8629-839ea3797da6",
+      "threadId": "2ffffe57-485f-4b8f-b193-7302cab9e236",
       "usage": {
-        "input_tokens": 168861,
-        "cached_input_tokens": 131121,
-        "cache_write_input_tokens": 37730,
-        "output_tokens": 4208,
-        "cost_usd": 0.4122642,
+        "input_tokens": 156797,
+        "cached_input_tokens": 123207,
+        "cache_write_input_tokens": 33580,
+        "output_tokens": 4177,
+        "cost_usd": 0.3768614,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 168861,
-            "cached_input_tokens": 131121,
-            "cache_write_input_tokens": 37730,
-            "output_tokens": 4208,
-            "cost_usd": 0.4122642
+            "input_tokens": 156797,
+            "cached_input_tokens": 123207,
+            "cache_write_input_tokens": 33580,
+            "output_tokens": 4177,
+            "cost_usd": 0.3768614
           }
         }
       },
-      "totalTokens": 173069,
-      "uncachedInputTokens": 37740,
+      "totalTokens": 160974,
+      "uncachedInputTokens": 33590,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 168861,
-          "cached_input_tokens": 131121,
-          "cache_write_input_tokens": 37730,
-          "output_tokens": 4208,
-          "cost_usd": 0.4122642
+          "input_tokens": 156797,
+          "cached_input_tokens": 123207,
+          "cache_write_input_tokens": 33580,
+          "output_tokens": 4177,
+          "cost_usd": 0.3768614
         }
       },
       "commands": 5,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 13846,
+      "toolOutputTokensEstimate": 11123,
       "modelRounds": 4,
       "audit": {
         "retrievalQuestions": [
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q1",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q2",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q4",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q5",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q6",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q7",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q8",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q9",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q10",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q11",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q12",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q13",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q14",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q15",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q16",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q17",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q18",
             "status": "evidence"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q19",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01Pcdvw8Hx9AAXB1T34KrVos",
+            "id": "toolu_01M6NLSvx8rTF9EYCZikNNc7",
             "ordinal": "Q20",
             "status": "evidence"
           },
           {
-            "id": "toolu_01HEdnSC8k6PdGmQd2HCUUP3",
+            "id": "toolu_019CpTGsE3itQyqSLLmiM5Yo",
             "ordinal": "Q1",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01HEdnSC8k6PdGmQd2HCUUP3",
+            "id": "toolu_019CpTGsE3itQyqSLLmiM5Yo",
             "ordinal": "Q2",
-            "status": "evidence"
+            "status": "no_evidence"
           },
           {
-            "id": "toolu_01HEdnSC8k6PdGmQd2HCUUP3",
+            "id": "toolu_019CpTGsE3itQyqSLLmiM5Yo",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01HEdnSC8k6PdGmQd2HCUUP3",
+            "id": "toolu_019CpTGsE3itQyqSLLmiM5Yo",
             "ordinal": "Q4",
             "status": "evidence"
           },
           {
-            "id": "toolu_01HEdnSC8k6PdGmQd2HCUUP3",
+            "id": "toolu_019CpTGsE3itQyqSLLmiM5Yo",
             "ordinal": "Q5",
             "status": "evidence"
           },
           {
-            "id": "toolu_01V7FMFbjC15EZWhbTTZBK3r",
+            "id": "toolu_01Ved2CbMwA9yXhG6vyisg6t",
             "ordinal": "Q1",
-            "status": "evidence"
+            "status": "partial",
+            "reason": "output_cap"
           },
           {
-            "id": "toolu_01V7FMFbjC15EZWhbTTZBK3r",
+            "id": "toolu_01Ved2CbMwA9yXhG6vyisg6t",
             "ordinal": "Q2",
             "status": "evidence"
           },
           {
-            "id": "toolu_01V7FMFbjC15EZWhbTTZBK3r",
+            "id": "toolu_01Ved2CbMwA9yXhG6vyisg6t",
             "ordinal": "Q3",
             "status": "evidence"
           }
@@ -478,8 +481,8 @@
         "calculationCommands": 0,
         "violations": [],
         "operationErrors": [],
-        "cappedOutputs": 1,
-        "emptySearches": 1,
+        "cappedOutputs": 3,
+        "emptySearches": 2,
         "repeatedCommands": 0,
         "autoCommands": 0,
         "autoOutcomes": {
@@ -497,210 +500,208 @@
     {
       "pair": 3,
       "mode": "plugin",
-      "elapsedMs": 39127,
-      "buildMs": 3676,
+      "elapsedMs": 52873,
+      "buildMs": 3944,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "e3d4785f-5d8c-40cc-b947-ae38b5c6caf9",
+      "threadId": "330c2b2c-1b40-4669-bed9-589e4f3b5c56",
       "usage": {
-        "input_tokens": 115425,
-        "cached_input_tokens": 80769,
-        "cache_write_input_tokens": 34648,
-        "output_tokens": 3854,
-        "cost_usd": 0.3704498,
+        "input_tokens": 161316,
+        "cached_input_tokens": 124935,
+        "cache_write_input_tokens": 36371,
+        "output_tokens": 4685,
+        "cost_usd": 0.4096950000000001,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 115425,
-            "cached_input_tokens": 80769,
-            "cache_write_input_tokens": 34648,
-            "output_tokens": 3854,
-            "cost_usd": 0.3704498
+            "input_tokens": 161316,
+            "cached_input_tokens": 124935,
+            "cache_write_input_tokens": 36371,
+            "output_tokens": 4685,
+            "cost_usd": 0.4096950000000001
           }
         }
       },
-      "totalTokens": 119279,
-      "uncachedInputTokens": 34656,
+      "totalTokens": 166001,
+      "uncachedInputTokens": 36381,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 115425,
-          "cached_input_tokens": 80769,
-          "cache_write_input_tokens": 34648,
-          "output_tokens": 3854,
-          "cost_usd": 0.3704498
+          "input_tokens": 161316,
+          "cached_input_tokens": 124935,
+          "cache_write_input_tokens": 36371,
+          "output_tokens": 4685,
+          "cost_usd": 0.4096950000000001
         }
       },
-      "commands": 3,
+      "commands": 6,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 12365,
-      "modelRounds": 3,
+      "toolOutputTokensEstimate": 12818,
+      "modelRounds": 4,
       "audit": {
         "retrievalQuestions": [
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q1",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q2",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q4",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q5",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q6",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q7",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q8",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q9",
-            "status": "partial",
-            "reason": "output_cap"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q10",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q11",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q12",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q13",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q14",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q15",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q16",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q17",
-            "status": "evidence"
+            "status": "partial",
+            "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q18",
             "status": "evidence"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q19",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01PPNCN86XLMtUQk37CzkNFb",
+            "id": "toolu_01KExAqfKEsaYFLFE2wLQBAu",
             "ordinal": "Q20",
             "status": "evidence"
           },
           {
-            "id": "toolu_01PKxT5Vh8mo3D21zpUhxZ6A",
+            "id": "toolu_01Mke2TT83hhjBZp7NNdVYxn",
             "ordinal": "Q1",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01PKxT5Vh8mo3D21zpUhxZ6A",
+            "id": "toolu_01Mke2TT83hhjBZp7NNdVYxn",
             "ordinal": "Q2",
-            "status": "evidence"
+            "status": "no_evidence"
           },
           {
-            "id": "toolu_01PKxT5Vh8mo3D21zpUhxZ6A",
+            "id": "toolu_01Mke2TT83hhjBZp7NNdVYxn",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01PKxT5Vh8mo3D21zpUhxZ6A",
+            "id": "toolu_01Mke2TT83hhjBZp7NNdVYxn",
             "ordinal": "Q4",
             "status": "evidence"
           },
           {
-            "id": "toolu_01PKxT5Vh8mo3D21zpUhxZ6A",
+            "id": "toolu_01Mke2TT83hhjBZp7NNdVYxn",
             "ordinal": "Q5",
             "status": "evidence"
           },
           {
-            "id": "toolu_01KmbGeMiEVsAXM4EraxFDnL",
+            "id": "toolu_01MR8Q4i4LS26MYT6HeUp9Kb",
             "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01MR8Q4i4LS26MYT6HeUp9Kb",
+            "ordinal": "Q2",
             "status": "evidence"
           },
           {
-            "id": "toolu_01KmbGeMiEVsAXM4EraxFDnL",
-            "ordinal": "Q2",
-            "status": "partial",
-            "reason": "output_cap"
-          },
-          {
-            "id": "toolu_01KmbGeMiEVsAXM4EraxFDnL",
+            "id": "toolu_01MR8Q4i4LS26MYT6HeUp9Kb",
             "ordinal": "Q3",
-            "status": "partial",
-            "reason": "output_cap"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01KmbGeMiEVsAXM4EraxFDnL",
-            "ordinal": "Q4",
-            "status": "partial",
-            "reason": "output_cap"
+            "id": "toolu_01TQw9CHyXKGkhfVzZtMLNKV",
+            "ordinal": "Q1",
+            "status": "evidence"
           }
         ],
         "targetedReads": [],
@@ -709,8 +710,8 @@
         "skillLoads": 1,
         "competitorCommands": 0,
         "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 3,
-        "launcherCommands": 3,
+        "doktimoiCommands": 6,
+        "launcherCommands": 6,
         "hybridCommands": 0,
         "successfulHybridCommands": 0,
         "referenceReads": 0,
@@ -719,8 +720,8 @@
         "calculationCommands": 0,
         "violations": [],
         "operationErrors": [],
-        "cappedOutputs": 2,
-        "emptySearches": 1,
+        "cappedOutputs": 3,
+        "emptySearches": 2,
         "repeatedCommands": 0,
         "autoCommands": 0,
         "autoOutcomes": {
@@ -738,201 +739,200 @@
     {
       "pair": 4,
       "mode": "plugin",
-      "elapsedMs": 39970,
-      "buildMs": 3690,
+      "elapsedMs": 42789,
+      "buildMs": 3637,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "fcece185-8b63-4be1-84f5-7945e617b3a4",
+      "threadId": "6d6e1966-1c3d-4424-adda-08b512895874",
       "usage": {
-        "input_tokens": 111345,
-        "cached_input_tokens": 78963,
-        "cache_write_input_tokens": 32374,
-        "output_tokens": 3924,
-        "cost_usd": 0.35329659999999996,
+        "input_tokens": 118975,
+        "cached_input_tokens": 81383,
+        "cache_write_input_tokens": 37584,
+        "output_tokens": 4297,
+        "cost_usd": 0.40292059999999996,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 111345,
-            "cached_input_tokens": 78963,
-            "cache_write_input_tokens": 32374,
-            "output_tokens": 3924,
-            "cost_usd": 0.35329659999999996
+            "input_tokens": 118975,
+            "cached_input_tokens": 81383,
+            "cache_write_input_tokens": 37584,
+            "output_tokens": 4297,
+            "cost_usd": 0.40292059999999996
           }
         }
       },
-      "totalTokens": 115269,
-      "uncachedInputTokens": 32382,
+      "totalTokens": 123272,
+      "uncachedInputTokens": 37592,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 111345,
-          "cached_input_tokens": 78963,
-          "cache_write_input_tokens": 32374,
-          "output_tokens": 3924,
-          "cost_usd": 0.35329659999999996
+          "input_tokens": 118975,
+          "cached_input_tokens": 81383,
+          "cache_write_input_tokens": 37584,
+          "output_tokens": 4297,
+          "cost_usd": 0.40292059999999996
         }
       },
       "commands": 4,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 10483,
+      "toolOutputTokensEstimate": 13684,
       "modelRounds": 3,
       "audit": {
         "retrievalQuestions": [
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q1",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q2",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q4",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q5",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q6",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q7",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q8",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q9",
-            "status": "partial",
-            "reason": "output_cap"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q10",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q11",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q12",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q13",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q14",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q15",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q16",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q17",
             "status": "evidence"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q18",
             "status": "evidence"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q19",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01CZUDoJVCarmtpf5XSfVA48",
+            "id": "toolu_011QuSERYLWP16HdJ4nJNqj6",
             "ordinal": "Q20",
             "status": "evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
+            "id": "toolu_0131ji8LLGD57xkcrcinqR72",
             "ordinal": "Q1",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
+            "id": "toolu_0131ji8LLGD57xkcrcinqR72",
             "ordinal": "Q2",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
+            "id": "toolu_0131ji8LLGD57xkcrcinqR72",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
+            "id": "toolu_0131ji8LLGD57xkcrcinqR72",
             "ordinal": "Q4",
             "status": "evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
+            "id": "toolu_0131ji8LLGD57xkcrcinqR72",
             "ordinal": "Q5",
             "status": "evidence"
           },
           {
-            "id": "toolu_01WtBaYRsR68NbMUtfjiWtd8",
-            "ordinal": "Q6",
-            "status": "evidence"
-          },
-          {
-            "id": "toolu_018WVgiQryMAiumJZ94AwViE",
+            "id": "toolu_019CKS4uK8LGPWm2Rm3dsD8Y",
             "ordinal": "Q1",
             "status": "evidence"
           },
           {
-            "id": "toolu_018WVgiQryMAiumJZ94AwViE",
+            "id": "toolu_019CKS4uK8LGPWm2Rm3dsD8Y",
             "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_019CKS4uK8LGPWm2Rm3dsD8Y",
+            "ordinal": "Q3",
             "status": "evidence"
           }
         ],
@@ -952,7 +952,7 @@
         "calculationCommands": 0,
         "violations": [],
         "operationErrors": [],
-        "cappedOutputs": 1,
+        "cappedOutputs": 2,
         "emptySearches": 2,
         "repeatedCommands": 0,
         "autoCommands": 0,
@@ -971,222 +971,205 @@
     {
       "pair": 5,
       "mode": "plugin",
-      "elapsedMs": 44504,
-      "buildMs": 3733,
+      "elapsedMs": 48174,
+      "buildMs": 3334,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "6d7197c3-749a-49b6-8d28-4912f6b994cd",
+      "threadId": "d71fdb83-a345-4b77-94ab-16bc9eb5c3f6",
       "usage": {
-        "input_tokens": 169857,
-        "cached_input_tokens": 131678,
-        "cache_write_input_tokens": 38169,
-        "output_tokens": 4093,
-        "cost_usd": 0.4135876,
+        "input_tokens": 143552,
+        "cached_input_tokens": 109354,
+        "cache_write_input_tokens": 34188,
+        "output_tokens": 4917,
+        "cost_usd": 0.3937548,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 169857,
-            "cached_input_tokens": 131678,
-            "cache_write_input_tokens": 38169,
-            "output_tokens": 4093,
-            "cost_usd": 0.4135876
+            "input_tokens": 143552,
+            "cached_input_tokens": 109354,
+            "cache_write_input_tokens": 34188,
+            "output_tokens": 4917,
+            "cost_usd": 0.3937548
           }
         }
       },
-      "totalTokens": 173950,
-      "uncachedInputTokens": 38179,
+      "totalTokens": 148469,
+      "uncachedInputTokens": 34198,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 169857,
-          "cached_input_tokens": 131678,
-          "cache_write_input_tokens": 38169,
-          "output_tokens": 4093,
-          "cost_usd": 0.4135876
+          "input_tokens": 143552,
+          "cached_input_tokens": 109354,
+          "cache_write_input_tokens": 34188,
+          "output_tokens": 4917,
+          "cost_usd": 0.3937548
         }
       },
-      "commands": 5,
+      "commands": 3,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 14475,
+      "toolOutputTokensEstimate": 11297,
       "modelRounds": 4,
       "audit": {
         "retrievalQuestions": [
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q1",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q2",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q4",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q5",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q6",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q7",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q8",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q9",
-            "status": "partial",
-            "reason": "output_cap"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q10",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q11",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q12",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q13",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q14",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q15",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q16",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q17",
             "status": "evidence"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q18",
-            "status": "partial",
-            "reason": "output_cap"
+            "status": "evidence"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q19",
             "status": "partial",
             "reason": "output_cap"
           },
           {
-            "id": "toolu_01AnuQ5nWLst2zj4zYLHYFCE",
+            "id": "toolu_011y8w5YZA9JJpuZaE9iWJQj",
             "ordinal": "Q20",
             "status": "evidence"
           },
           {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
+            "id": "toolu_01KnSSDSPjJuYrpPnK4wkBKC",
             "ordinal": "Q1",
             "status": "no_evidence"
           },
           {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
+            "id": "toolu_01KnSSDSPjJuYrpPnK4wkBKC",
             "ordinal": "Q2",
-            "status": "evidence"
+            "status": "no_evidence"
           },
           {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
+            "id": "toolu_01KnSSDSPjJuYrpPnK4wkBKC",
             "ordinal": "Q3",
             "status": "evidence"
           },
           {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
+            "id": "toolu_01KnSSDSPjJuYrpPnK4wkBKC",
             "ordinal": "Q4",
             "status": "evidence"
           },
           {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
+            "id": "toolu_01KnSSDSPjJuYrpPnK4wkBKC",
             "ordinal": "Q5",
-            "status": "partial",
-            "reason": "output_cap"
-          },
-          {
-            "id": "toolu_01L2gTBo14RDBdwotBwH7Vbo",
-            "ordinal": "Q6",
             "status": "evidence"
-          },
-          {
-            "id": "toolu_017w1FCkNBcKvQUeTeGCxsF4",
-            "ordinal": "Q1",
-            "status": "partial",
-            "reason": "output_cap"
-          },
-          {
-            "id": "toolu_017w1FCkNBcKvQUeTeGCxsF4",
-            "ordinal": "Q2",
-            "status": "partial",
-            "reason": "output_cap"
-          },
-          {
-            "id": "toolu_017w1FCkNBcKvQUeTeGCxsF4",
-            "ordinal": "Q3",
-            "status": "partial",
-            "reason": "output_cap"
           }
         ],
         "targetedReads": [],
-        "deniedAttempts": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01MAmSGY3sUWwURoiXKLBz7K",
+            "command": "doktimoi batch \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-5-plugin-JySO8Z\\docs\" --ask \"setMaxListeners default 10 warning\" --ask \"server.listen backlog default 511\" --ask \"setInterval delay larger than 2147483647 set to 1\" --ask \"keepAliveTimeout default\" --ask \"max-http-header-size default 16 KiB\" --ask \"scrypt cost N power of two default 16384\" --ask \"exit code 9 invalid argument\" --ask \"highWaterMark default objectMode 16\" --ask \"cluster round-robin schedulingPolicy Windows\" --ask \"parseArgs strict unknown option throw\" --ask \"flag ax append fails if path exists\" --ask \"S_IWUSR\" --ask \"resolveCaa\" --ask \"special schemes ftp 21 default port\" --ask \"latin2 iso-8859-2 encoding labels\" --ask \"Buffer.poolSize allocUnsafe pool 8192\" --ask \"resourceLimits maxOldGenerationSizeMb execArgv\" --ask \"fs.exists race condition open\" --ask \"test runner concurrency os.availableParallelism isolation none\" --ask \"path.basename suffix case-insensitive Windows\" --max-tokens 9000"
+          },
+          {
+            "id": "toolu_01MQeGf68nxHpCTo14k9qLsB",
+            "command": "doktimoi batch \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-5-plugin-JySO8Z\\docs\" --ask \"GraphQL MongoDB\" --ask \"Kubernetes PostgreSQL\" --ask \"server.maxConnections\" --ask \"WebSocket server upgrade\" --ask \"request body size limit maxBodySize\" --max-tokens 4000"
+          }
+        ],
         "skillReads": 0,
         "skillLoads": 1,
         "competitorCommands": 0,
         "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 5,
-        "launcherCommands": 5,
+        "doktimoiCommands": 3,
+        "launcherCommands": 3,
         "hybridCommands": 0,
         "successfulHybridCommands": 0,
         "referenceReads": 0,
@@ -1195,8 +1178,8 @@
         "calculationCommands": 0,
         "violations": [],
         "operationErrors": [],
-        "cappedOutputs": 4,
-        "emptySearches": 1,
+        "cappedOutputs": 2,
+        "emptySearches": 2,
         "repeatedCommands": 0,
         "autoCommands": 0,
         "autoOutcomes": {
@@ -1212,5 +1195,5 @@
       }
     }
   ],
-  "implementationSha256": "e4da71762d5e93affd7a24fcfb5736b12f8266480318bfe2d02bb6afa5092dd6"
+  "implementationSha256": "6554b6d2fb5c2f13c0dfc342384804bbaa1f1653086056f39b845474fc642b5e"
 }

@@ -53,19 +53,20 @@ were not checked against their cited passages one by one.
 ## Claude Code on Windows, development branch
 
 Claude Code 2.1.353, Opus 5.5 at medium effort, Windows 11, Node 26.13.0, 21 December 2026,
-Doktimoi from the development branch at `96099af` as a plugin with its hooks against the agent's
-own file tools, no installed Doktimoi on PATH. Same measures as the Linux table; every pair saved
-tokens.
+Doktimoi from the development branch as a plugin with its hooks against the agent's own file
+tools, no installed Doktimoi on PATH: Kubernetes at `96099af`, the held-out corpora at `deb477f`
+(definition lines). Same measures as the Linux table; every pair saved tokens.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 707,838 | 208,963 | −70.5% | qualifiers 23/30 → 24/30; by hand equal: one point missed in all, one given in part once |
-| [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 475,973 | 175,583 | −63.1% | by hand 100/100 → 97/100 (mn-18 sensor number missing in 2 of 5, mn-13 half once), 20/20 absent |
-| [Node API held-out](claude/node-api-2026-12-21-windows/README.md) | 5 | 317,605 | 196,252 | −38.2% | by hand 100/100 in both, 25/25 absent |
+| [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 475,973 | 181,629 | −61.8% | by hand 100/100 in both, 20/20 absent |
+| [Node API held-out](claude/node-api-2026-12-21-windows/README.md) | 5 | 317,605 | 152,678 | −51.9% | by hand 100/100 in both, 25/25 absent |
 
-mn-18 stays a confirmed miss (2 of 5 here, 1 of 5 on Linux, none with file tools). The excerpt
-fix brings the answer row into 7 of 10 replayed first batches (none before); the live misses
-came from asks the table does not rank for, in English or without "anturi".
+mn-18 (a sensor number in a table row whose name news posts also mention) was half-answered in 2
+of 5 plugin runs with the excerpt fix alone and in 1 of 5 in each of two arms with a status-line
+pointer, none here; file tools never missed it. Those arms are in git history (see the
+mixed-notes README).
 
 Earlier Windows Claude plugin arms (since 3 November) may have run an installed Doktimoi
 release instead of the version they name: the session that started the runner had the installed
