@@ -54,14 +54,14 @@ were not checked against their cited passages one by one.
 
 Claude Code 2.1.353, Opus 5.5 at medium effort, Windows 11, Node 26.13.0, 21 December 2026,
 Doktimoi from the development branch as a plugin with its hooks against the agent's own file
-tools, no installed Doktimoi on PATH: Kubernetes at `96099af`, the held-out corpora at `deb477f`
-(definition lines). Same measures as the Linux table; every pair saved tokens.
+tools, no installed Doktimoi on PATH: Kubernetes at `96099af`, mixed-notes at `deb477f` (definition lines),
+node-api at `7c0e6e0` (section metadata line). Same measures as the Linux table; every pair saved tokens.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 707,838 | 208,963 | −70.5% | qualifiers 23/30 → 24/30; by hand equal: one point missed in all, one given in part once |
 | [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 475,973 | 181,629 | −61.8% | by hand 100/100 in both, 20/20 absent |
-| [Node API held-out](claude/node-api-2026-12-21-windows/README.md) | 5 | 317,605 | 152,678 | −51.9% | by hand 100/100 in both, 25/25 absent |
+| [Node API held-out](claude/node-api-2026-12-21-windows/README.md) | 5 | 317,605 | 167,301 | −47.3% | by hand 100/100 in both, 25/25 absent |
 
 mn-18 (a sensor number in a table row whose name news posts also mention) was half-answered in 2
 of 5 plugin runs with the excerpt fix alone and in 1 of 5 in each of two arms with a status-line

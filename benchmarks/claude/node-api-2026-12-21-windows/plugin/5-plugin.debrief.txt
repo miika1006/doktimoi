@@ -1,20 +1,24 @@
-1. **Failed calls 2–3.** Both were rejected with "This command requires approval." Nothing told me to add `--max-tokens`; I made it up, probably from a habit with other tools. When I dropped the flag, both calls ran. I can't be sure the flag caused the approval prompt, because the error didn't say why it was raised. That cost one extra round. The skill note that `$` and backticks block approval led me to suspect argument shape, but that guess wasn't confirmed.
+1. **Extra calls and why I made them.**
+   - Call 3 was a separate batch of 5 questions, run in parallel with call 2 in the same round. It did not cost a round. The hook says to split batches only above 20 topics, and I had 25.
+   - Calls 4 and 5 made up round 3.
+     - The read of `events.md:1150-1201` was needed. The `partial output_cap` hint pointed at it, and the "not a hard limit" sentence was not in E1/E2.
+     - The `dns.md` and `crypto.md` reads were not needed. E30 and E12 already covered those questions; I re-read them out of habit, to be thorough with citations.
+     - The `test.md` read was a guess at where an isolation note lived. `cli.md` E45 already answered the question.
+   - In call 5:
+     - The "max-http-header-size changed" query was needed. The first batch returned `http.md` hits only, and the version-history line is in `cli.md` section metadata.
+     - The maxConnections and body-size queries were not needed. Call 3 had already shown the absence; I wanted stronger proof that the information was missing.
+   - No question was missed.
 
-2. **Read round (call 6).** Many questions came back `partial output_cap … read X`, and the rules say to follow hints. Two reads really added facts: the "not a hard limit" text (events.md) and the 8 KiB→16 KiB YAML history (cli.md). The others were checks to make sure nothing was left out (keepAliveTimeout, the net maxConnections YAML, WebSocket, the scrypt duplicate, test.md). Most excerpts already answered the question.
+2. **What would have saved a round.**
+   - **Rank for history questions.** When an ask contains "changed", "did it ever change" or "history", prefer hits whose section metadata has a `changes:` entry. The 8→16 KiB change would then have surfaced in round 1.
+   - **Use the round-1 slot better.** The E1 for na-01 was a metadata-poor `setMaxListeners` hit. The defaultMaxListeners passage with "not a hard limit" sat just under the output cap. Showing the sentence that contains the negation or qualifier ("not a hard", "except") would have answered it in round 1.
+   - **Label absence clearly.** An explicit verdict like `no_evidence: term absent from corpus` already appeared for GraphQL. Something like "Q3 evidence: topic found; requested default value not present in section" for maxConnections would have stopped me from re-querying.
+   - **Add a SKILL.md line:** "A `partial output_cap` hint is optional; skip the read when the evidence lines already contain the asked value." The skill says something close, but this wording is stronger and should sit next to the batch example.
 
-3. **Ideas for fewer rounds:**
-   - Make an approval failure say why: "unknown option --max-tokens; supported: --budget, --small…". Or have the CLI reject unknown flags with a normal error that doesn't need approval. Either way I'd fix it in the same round.
-   - The SKILL.md list of allowed options could say: "Do not add other options (e.g. --max-tokens); use `--budget N`."
-   - When a section has a YAML `changes:` block, put it in the evidence by default, or add a `history:` line under the heading. Questions with "did it change" then need no read.
-   - In a `partial output_cap` result, show the next 2–3 lines when they contain words like "not", "except", "only" or "hard limit". The events.md answer was just below the cut.
-   - Mark which partial hints actually matter, e.g. "partial (answer complete in E5; more context optional)" vs "partial (condition truncated)". Then I could skip unneeded reads.
+3. **Parts I did not need:** the Office/PDF/OCR, Excel, `--small`, record-question/`files`, semantic-setup and index-busy guidance. The duplicated http example blocks (E8 and E10, the same upgrade code in CJS and ESM) wasted output budget. Deduplicating parallel CJS/MJS code blocks would help.
 
-4. **Instructions and output I didn't need:**
-   - Most of the large evidence for the not-documented questions. On Q5 of call 5, about 14 related HTTP excerpts (≈10k characters) only showed absence.
-   - After a `no_evidence` result with "In no source as typed", a one-line verdict is enough.
-   - The record-question/`files` guidance, OCR/visual notes, Office/PDF reading and semantic setup in SKILL.md were all irrelevant here.
-
-5. **Keys:** none look wrong.
-   - na-12: the key adds that on Windows only S_IRUSR and S_IWUSR are available. My answer left that out, but it doesn't change the value.
-   - na-16: the docs disagree with themselves. One passage says "less than `poolSize >>> 1`" (buffer.md:826-830), and another says "less than or equal to half" (buffer.md:832-838). The key picks the first. My answer gave both, which I think is fair.
-   - na-19: the key's test.md evidence is a different passage from my cli.md citation, but both say the same thing.
+4. **Disputed key or verdict.**
+   - na-12: the key adds "on Windows only S_IRUSR and S_IWUSR are available". That is fine but extra; I did not see it in the excerpt.
+   - na-19: the key cites `test.md` "concurrency of one". I cited the `cli.md` equivalent instead, which is acceptable.
+   - na-04: the key's evidence line ("Timeout in milliseconds…") comes from a section I didn't cite. My `http.md:3548-3552` gives the same value.
+   - No verdict looks wrong.

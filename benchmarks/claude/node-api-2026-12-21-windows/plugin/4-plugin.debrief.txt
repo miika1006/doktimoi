@@ -1,18 +1,25 @@
-1. **Extra calls and why.** I ran the skill and two batches in parallel in round 1, which is what SKILL.md says to do. Round 2 held four kinds of extra work:
-   - **Bad hint for na-01.** The `partial output_cap` hint told me to read `events.md:2612-2656`. That range was unrelated text (NodeEventTarget and link definitions). The sentence "This is not a hard limit" sat just after E1, at `events.md:1163-1166`. Because the hint missed, I also ran a precautionary `--ask "possible EventEmitter memory leak"`.
-   - **Duplicate lookup for na-12.** I read `fs.md:2248-2265` and also searched for `S_IWUSR 0o200` in the same round. I hedged because I couldn't tell which one would land, so one of the two was wasted.
-   - **Linked value for na-16.** E42 named `Buffer.poolSize` only as a link, without its default, so it needed one more search.
-   - **Guessed reads.** I read `buffer.md:766-790`, which returned only YAML history, and `http.md:3749-3757`, which had no changes block. The version history I needed for na-05 was in `cli.md`. These reads were my own habit of confirming facts, not something a hint asked for.
+1. **Extra calls and why I made them.**
+   - **Call 4 (read):** I made this because of the `partial output_cap ... read X` hints and the skill's instruction to run the named read "before calling a fact missing." Only some of it added anything new:
+     - `events.md:1162-1193` gave "not a hard limit," which na-01 needed. It was worth it.
+     - `http.md:3803-3861` repeated what the batch already showed (the `maxHeaderSize` default). It was wasted; I followed the hint mechanically.
+     - `crypto.md:5140-5160` confirmed the `scrypt` options apply to the async variant, not only `scryptSync`. It was marginal.
+     - `net.md:601-611` was a habit check on the change history; it only confirmed there was no default value.
+   - **Call 5 (batch):** I ran it in the same round as call 4. It searched for the 8 KiB→16 KiB header-size history, the callback form of `resolveCaa`, and whether a WebSocket server exists. The header-size history was really missing: batch 1 surfaced only `http.md`, and the `cli.md` change note appeared only here. The other two were confirmations. That made 3 rounds where 2 would have done.
+   - **Call 3:** I split this off from call 2 out of habit. The 20-ask limit fits 20 questions, so the last 5 had to go in a second call. That was fine because both ran in parallel in the same round.
 
-2. **What would cut rounds.**
-   - When a partial hint's top evidence sits inside a section, the read it suggests should be that section (for example `events.md:1150-1201`), not a distant range at the section's end.
-   - When the question has version words ("did it change", "since", "previously"), show the section's YAML `changes:` descriptions under the excerpt. Make it a short line such as `[History: v13.13.0 Change maximum default... 8 KiB to 16 KiB]`.
-   - When an excerpt links a property (`[Buffer.poolSize]`), add that property's `**Default:**` line.
-   - Let `batch` accept `--read path:range` alongside `--ask`, so a verification round mixes both in one call.
-   - Suggested SKILL.md wording: "A partial hint's read range is a suggestion; if E1 already starts inside the right section, read that section's lines instead."
+2. **What would have saved a round.**
+   - **Section metadata on every hit:** Batch 1 already printed `[Section metadata: ... changes ...]` for some hits, but `maxHeaderSize` came from `http.md`, which carries no change note. If the tool searched the `changes:` metadata whenever an ask contains a word like "changed," "default," or "history," or if it ranked the `cli.md` `--max-http-header-size` section higher for "maxHeaderSize default 16 KiB," the history would have come back in round 1.
+   - **Wording in SKILL.md:** I suggest adding: "A `partial output_cap` hint whose excerpt already contains the asked value needs no read." The current "optional when the excerpts suffice" line was too easy to miss next to "Before calling a fact missing, run the read its `partial` line names."
+   - **Show what the read would add:** Use `read X (adds: <keywords not in excerpt>)` so I could tell whether the read is worth it.
+   - **For questions with no match:** Print the nearest section headings alongside "In no source as typed." That would let me state a NOT DOCUMENTED answer without further probing.
 
-3. **What I didn't need.**
-   - Output: for no-evidence or weak questions (body size, WebSocket), the second batch returned about 18k characters of code examples. These included duplicated mjs/cjs samples, the full https createServer example and v8 heap statistics. For `no_evidence` or weak matches it should cap at 1-2 short excerpts.
-   - Instructions: the record-question, `files`, `--small`, OCR and visual, Excel and editing guidance played no part. The `[Same text ...]` note didn't help either.
+3. **What I did not need.**
+   - The full code examples in the `upgrade` results (`cjs` and `mjs` duplicates), about 3 KB.
+   - The `v8.getHeapStatistics` and `--max-semi-space-size` excerpts returned for the body-size ask.
+   - The `index.md` and retrieve-reference pointers, and the record-question guidance in the skill.
 
-4. **Key and verdicts.** All the verdicts look right. One point in the na-12 key: it says "on Windows only S_IRUSR and S_IWUSR are available". I did not see that text. What I read (`fs.md:2293-2296`) says that on Windows only the write permission can be changed. The key's claim may come from the fs constants section, which I didn't read, so I can't confirm or dispute it. For na-04, the key's evidence is the `server.keepAliveTimeout` section and I cited the `createServer` option instead; both give the same 5000 ms value. My answers to the ungraded questions (na-09, 10, 11, 13, 17, 18) match the key.
+4. **Key and verdicts.**
+   - **na-04:** The key cites the `server.keepAliveTimeout` section; I cited the `createServer` option and `https.md`. Both say 5000 ms, so the verdict stands.
+   - **na-12:** The key's claim that "on Windows only `S_IRUSR` and `S_IWUSR` are available" was not in the text I read. My excerpt said only that write permission can be changed on Windows. The verdict is fine.
+   - **na-16:** The key adds "`Buffer.alloc` never uses the pool," which I didn't state. It isn't central to the question.
+   - **Overall:** The verdicts look correct.

@@ -1,20 +1,21 @@
-1. **Extra calls and what led to them:**
-   - **Call 3 (second batch, same round as call 2).** This one was my own choice, not an extra round. I split the five likely-undocumented topics into a separate batch even though the first batch had 20 slots in total. The 20-ask cap from SKILL.md pushed me to split; I could have run both batches as parallel calls, and I did.
-   - **Call 4 (read).** The `partial output_cap` hints in the output led me here. I needed two things the excerpts didn't show: the "not a hard limit" sentence for na-01, and the version history for na-05. Version history lives in YAML comments, and excerpts strip them.
-   - **Call 5 (batch).** This repeated searches I had already done. I re-asked "maxConnections default" and "WebSocket server" just to confirm a negative, which was my own habit. Only the header-history ask was new.
-   - **Call 6 (read).** Call 5 found `cli.md:1606`, but its excerpt left out the `changes:` block above it, so I had to read again.
+1. **Extra calls and why I made them.**
+   - **Call 4 (read):** This was the first follow-up after the batch. I followed the read hints from the `partial output_cap` lines for na-01, na-02 and na-05, and that was useful: the events default of 10, the 511 backlog and the 16 KiB header size were not in the excerpts. The `buffer.md:1100-1115` range was my own bad guess and was wasted. The `worker_threads.md:1382-1392` hint pointed to the getter, not the constructor option that holds the answer.
+   - **Calls 5 and 6:** These were needed because the na-17 hint pointed to the wrong place. Call 6 then had to read `1175-1192`, since E7 in call 5 cut the excerpt off just before `maxOldGenerationSizeMb`. The scrypt ask in call 5 was redundant, because E13 had already answered it. I added it because the excerpt came from `scryptSync` and I wanted an async source.
+   - **Call 7:** I added this because the na-05 question asks about change history. The `http.maxHeaderSize` metadata had no changes entry, while the `--max-http-header-size` CLI section did. That was my own decision to check.
+   - **Call 8:** I made this because the default-of-10 excerpt (call 4, read to line 1166) stopped one paragraph before "This is not a hard limit". I had chosen the end of the read range myself.
 
-2. **What would have saved rounds:**
-   - **Include YAML `changes:` in excerpts.** When a section's YAML has a `changes:` block, put a one-line summary under the heading in the excerpt, e.g. `[changes: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`. Calls 5 and 6 would then have been unnecessary.
-   - **Widen excerpts for yes/no questions.** For "is it a hard cap?" questions, the evidence picker should pull the sentence nearest a negation ("not a hard limit") into the excerpt. Without it, I needed call 4.
-   - **Allow `--negative-check`.** Let a batch ask be marked as a negative check, with the answer "term X appears only in: …". That would make re-confirming negatives unnecessary. SKILL.md could add: "`no_evidence` with 'In no source as typed' is conclusive; do not re-search."
-   - **Merge reads and asks in one call.** Allow `read` paths and `--ask` in the same call, so verifying two facts and searching for a third takes one round.
+2. **Changes that would save rounds.**
+   - **Better hint target:** a `partial` hint should point to the paragraph that best matches the query terms. For na-17 that is the constructor option, not the `worker.resourceLimits` getter. For na-01 it would have been `events.md:1156-1180`.
+   - **Longer excerpts:** with the default budget, an excerpt cut by `output_cap` should run through the next paragraph when that paragraph continues the same rule ("This is not a hard limit"). Add a SKILL.md line: "When a question has two parts (value + exception/history), include both terms in the ask, e.g. `defaultMaxListeners hard limit`."
+   - **Version history:** section metadata already appears in excerpts. A cross-reference such as "changes also in cli.md --max-http-header-size" would have saved call 7.
+   - **One follow-up round:** a request shape that mixes reads and asks in one call, such as `batch --read "x.md:1-20" --ask ...`, would have merged calls 4 and 5.
 
-3. **Instructions I didn't need:** the record-question, `files`, Office/OCR/visual, Excel and semantic-setup guidance. I also didn't need the `[Same text …]` notes on scrypt, and the long code samples (http upgrade example, closeAllConnections) used a lot of the output budget for na-24/25.
+3. **Unneeded output:**
+   - **Long code samples:** the `'upgrade'` example appeared twice (in its CJS and MJS versions), and the `http.request` example and the large options list were also long. Together they took most of the 16.7k characters in call 3.
+   - **Unrelated hits:** the `console.countReset` hit for latin2, and E10–E23 for the body-size question (V8 heap statistics, semi-space).
+   - **`Same text` hints:** I never needed them.
 
-4. **Possible problems with the key or checker:**
-   - **na-04:** The key's evidence quotes "Timeout in milliseconds. **Default:** `5000` (5 seconds)". I cited the `createServer` option and `https.md` instead, which say the same thing. Fine.
-   - **na-12:** The key says "on Windows only S_IRUSR and S_IWUSR are available". What I read in the chmod section says only the write permission can be changed. That may come from a different section (fs.constants on Windows), so it's plausible rather than wrong.
-   - **na-16:** The docs contradict themselves ("less than" vs "less than or equal to half"). The key takes "below", which is defensible.
-   - **na-19:** The key cites `test.md` ("concurrency of one"). I cited only `cli.md`, which says the same; the checker still marked it found.
-   - **na-23:** "Not documented" is correct as far as I saw.
+4. **The key and verdicts:** they look right. Small points:
+   - **na-12:** the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` available) that I didn't retrieve. It is extra, not a contradiction.
+   - **na-05:** the key cites http.md "request headers" for createServer, and I cited the `http.request` option instead. Same value.
+   - **na-23:** "not documented" is correct. The docs describe the behaviour at the limit, not a default.

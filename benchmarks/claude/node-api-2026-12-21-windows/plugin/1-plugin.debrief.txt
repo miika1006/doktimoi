@@ -1,18 +1,23 @@
-1. **Extra calls and what led to them:**
-   - **Call 3** was a second batch for the five off-topic questions. I could have put them in call 2; I split them only because call 2 already had 20 asks, the limit in SKILL.md. Since the two batches ran in parallel in the same round, the split cost no extra round.
-   - **Call 4** re-asked `server.keepAliveTimeout`, which E5–E7 had already answered. I wanted the `http.Server` property line itself. The `partial output_cap … read http.md:1913-1933` hint pointed there, and following that `read` alone would have been enough. I also re-asked the header-size history and test concurrency, because nothing in call 2 showed a version change.
-   - **Call 5** followed Q5's `read http.md:3803-3861` hint. That range is `http.request` options, not the `maxHeaderSize` section, so the hint sent me to the wrong place.
-   - **Call 6** was the extra round. The "did it ever change" answer is in YAML `changes:` comments (cli.md:1594-1606). Excerpts strip those, so no search excerpt showed them. I only noticed after call 5 showed the YAML block in net.md (the `maxConnections` history).
+1. **Extra calls.**
+   - **Call 4 (round 3)** filled three gaps: the "10" in na-01, the 8 KiB→16 KiB change in na-05, and the poolSize default in na-16. In the first batch, na-01 had excerpted only the "not hard limit" paragraph (E1 started at line 1168), not the opening sentence with `10`. The `partial output_cap ... read process.md:581-641` hint pointed to process.md, not events.md, so I didn't trust it and searched again. That hint looked wrong. For na-05, my ask had no "changed" term, which was my own choice of wording. For na-16, I didn't put "poolSize" in the ask.
+   - **Call 5 (round 4)** read the exact pool condition. E37 said "less than or equal to half", and I wanted the canonical sentence. That came from my own habit of verifying; the skill also says "Before calling a fact missing, run the read its partial line names".
+   - **Splitting into two batches in round 1** wasn't a mistake. It was 25 questions over the 20-per-batch cap, as the hook instructed.
 
-2. **What would have saved rounds:**
-   - Show YAML `changes:` descriptions in evidence excerpts as one compact line, e.g. `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`, or at least when the ask contains "changed", "history" or "version". This alone would have removed call 6, and probably call 4.
-   - Make `partial` read hints point at the heading of the best-matching section, not just a later option list.
-   - SKILL.md could say: "Version history lives in YAML blocks directly under a heading; read heading-line to heading+15 to see it." Then I would have read both blocks in call 5.
-   - A `batch --read` option that accepts extra ranges in the same call would let one round mix new asks and expansions.
+2. **What would cut rounds.**
+   - **Excerpts:** when an excerpt starts mid-section, always include the section's first paragraph. Defaults are usually stated there ("By default, a maximum of `10`…").
+   - **Read hints:** the `partial` hint should name a read range in the same file as the evidence (events.md:1156-1201), not an unrelated one.
+   - **Section metadata:** for "did it change" questions, pull the `changes:` metadata from sibling sections with the same option name (the cli.md `--max-http-header-size` section).
+   - **SKILL.md wording:** "Put every sub-part of the question in the ask: the value, its default, AND any history or exception words (changed, default, except)."
+   - **Rounds 3–4:** with these, they would have been unnecessary, so the task could have been done in 2 rounds.
 
-3. **What I didn't need:** the record-question / `files` guidance, the `--small` guidance, OCR/Visual/Excel notes, semantic setup, and Office/PDF reading notes. In the output, the repeated full code samples for `'upgrade'` (both the mjs and cjs versions, E5 and E7) and the long http2 `checkContinue` passages were noise for na-24 and na-25.
+3. **What I didn't need.**
+   - **Results for the not-documented questions:** the long http.request / v8 heap statistics / semi-space excerpts for na-25 (~17k characters) were noise. A tighter `no_evidence` cutoff would help. "In no source as typed: maxbodysize" was the useful line.
+   - **Skill text:** the record-question, `--small`, Office/OCR and JSON-reference guidance.
+   - **The console.md excerpts for na-15.**
 
-4. **Key and verdict check:** The key and verdicts look right. Minor points:
-   - na-16: the documents themselves are inconsistent ("less than" at buffer.md:830 vs. "less than or equal to half" at buffer.md:836). The key states only "below half", and my answer noted the conflict.
-   - na-12: the key's Windows remark (only `S_IRUSR`/`S_IWUSR` available) came from a passage I didn't read. I cited a different caveat (fs.md:2294-2296), which is consistent with it but not the same statement.
-   - na-01: my answer says "warning", which matches the key's "not a hard limit", though I cited the `setMaxListeners` passage rather than the "This is not a hard limit" sentence.
+4. **Key and verdicts.**
+   - **na-04:** the key quotes "Timeout in milliseconds. **Default:** `5000` (5 seconds)." The text I saw was in https.md, plus the http.md createServer option. That's fine, but I didn't read http.md's own `server.keepAliveTimeout` section, so my citation is a sibling source.
+   - **na-12:** the key's Windows note (only S_IRUSR/S_IWUSR are available) wasn't in my answer. I didn't see it; it's probably correct.
+   - **na-16:** the docs contradict themselves ("less than" vs "less than or equal to half"), and I reported both readings. The key's "below 4 KiB" matches the first.
+   - **na-19:** the key cites test.md for concurrency of one; I cited cli.md, which also says one. Both are valid.
+   - **na-23:** if net.md has no default value anywhere else, NOT DOCUMENTED is right.

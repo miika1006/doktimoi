@@ -50,8 +50,8 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
 2. **Done on Windows, 21 December** (`benchmarks/claude/*-2026-12-21-windows`, both arms rerun
-   after the shadowing fix; Kubernetes plugin at 96099af, held-out corpora at deb477f): every pair
-   saved tokens (Kubernetes −70.5%, mixed-notes −61.8%, node-api −51.9%); accuracy equal by hand
+   after the shadowing fix; Kubernetes plugin at 96099af, mixed-notes at deb477f, node-api at
+   7c0e6e0): every pair saved tokens (Kubernetes −70.5%, mixed-notes −61.8%, node-api −47.3%); accuracy equal by hand
    in all three (mixed-notes and node-api 100/100 in both arms). **mn-18 is fixed for now:** half
    answered in 2 of 5 with the snake_case excerpt fix (`dfc19b4`) alone, in 1 of 5 in each of two
    arms with a status-line pointer to the defining row (`e7c74cb`, `60e6941`; the agent cited the
@@ -60,8 +60,14 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    line is confirmed live only by node-api (no regression, −51.9% against −38.2% before) and
    offline on the two recorded misses. A Linux rerun would replace the 2026-12-19 folders.
    Kubernetes has no `questions.json`, so its plugin command below must not pass `--debrief`.
-   Debrief leads not acted on: YAML `changes:` history left out of excerpts (node-api, every run),
-   read hints pointing at unrelated ranges, language twin pages, more than 20 asks per batch.
+   **Section metadata line (`7c0e6e0`):** an answer's first excerpt prints the key-value comment
+   under its heading (added, changes, deprecated versions). node-api plugin rerun: 100/100 by
+   hand, na-05 5/5 as before, −47.3% (median run 156,102 against 160,974 before; pair 2 an
+   outlier from read hints). Not confirmed on a second corpus: none of the held-out corpora
+   other than node-api has such comments (go-docs has JSON title blocks only), so a new
+   corpus is needed before it counts as confirmed. Debriefs: the history sits in a sibling
+   section (`cli.md` flag) of the first hit (`http.md`), a lead for ranking, not acted on.
+   Debrief leads not acted on: read hints pointing at unrelated ranges, language twin pages, more than 20 asks per batch.
    Original instructions: **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
    because later changes (batch hint, "(only in ...)", reserved read hint, name clause) were
    not measured there. This also settles mn-18: a repeat decides whether its one partial
