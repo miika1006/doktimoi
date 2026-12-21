@@ -2,16 +2,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash, randomUUID } from 'node:crypto';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
+import { resolvePackage } from './dependencies.mjs';
 import { download } from './network.mjs';
 import { boldFont, documentText, pageLines } from './pdftext.mjs';
 
 const run = promisify(execFile);
-const require = createRequire(import.meta.url);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
 // An error that concerns one image's bytes, not the run: a document skips that image and keeps its text.
 export const UNREADABLE_IMAGE = 'DOKTIMOI_UNREADABLE_IMAGE';
@@ -169,7 +168,7 @@ export function createExtraction(assetDir, ocrCache) {
   }
   async function pdf(buffer) {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const base = path.dirname(require.resolve('pdfjs-dist/package.json'));
+    const base = path.dirname(resolvePackage(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'pdfjs-dist/package.json'));
     // Scans store pages as JPEG 2000, JBIG2 or CCITT fax images, which pdf.js decodes only with its
     // WebAssembly decoders; without them such pages render blank and OCR finds no text.
     // shortcut: pdf.js skips an image it cannot decode with only a console warning, so OCR misses it

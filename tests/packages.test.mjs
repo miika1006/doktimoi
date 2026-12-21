@@ -7,7 +7,44 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { missingPackages, packageHome, resolvePackage } from '../plugin/skills/doktimoi/scripts/dependencies.mjs';
 
-const dependencies = pathToFileURL(path.resolve('plugin/skills/doktimoi/scripts/dependencies.mjs')).href;
+const skillDir = path.resolve('plugin/skills/doktimoi');
+const dependencies = pathToFileURL(path.join(skillDir, 'scripts', 'dependencies.mjs')).href;
+
+test('a plugin copy without node_modules builds and searches every format with packages from its home', async t => {
+  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-home-build-')));
+  const copy = path.join(base, 'plugin', 'skills', 'doktimoi');
+  await fs.cp(skillDir, copy, { recursive: true, filter: source => path.basename(source) !== 'node_modules' });
+  const env = { ...process.env, DOKTIMOI_PACKAGES: path.join(base, 'packages'), DOKTIMOI_OCR: 'off' };
+  // The checkout's own install stands in for the home: same lockfile, so the same packages.
+  const home = packageHome(copy, env);
+  await fs.mkdir(home, { recursive: true });
+  await fs.symlink(path.join(skillDir, 'node_modules'), path.join(home, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
+  const docs = path.join(base, 'docs');
+  await fs.cp(path.resolve('examples', 'formats'), docs, { recursive: true });
+  await fs.writeFile(path.join(docs, 'settings.yaml'), 'limit: 7\n');
+  await fs.writeFile(path.join(docs, 'quota.csv'), 'name,value\nquota,42\n');
+  const cli = (...args) => spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), ...args], { encoding: 'utf8', env, timeout: 120000, windowsHide: true });
+  // The search server holds the index open, so it stops before the folder goes. Removing the
+  // home unlinks the link, not the checkout's packages.
+  t.after(() => { cli('stop', docs); return fs.rm(base, { recursive: true, force: true }); });
+
+  const build = cli('build', docs);
+  assert.equal(build.status, 0, build.stderr);
+  const { files, warnings } = JSON.parse(build.stdout);
+  assert.ok(files >= 6, build.stdout);
+  assert.ok(!warnings.some(({ warning }) => /Cannot find (module|package)/.test(warning)), build.stdout);
+  const found = cli('batch', docs, '--ask', 'Enterprise price', '--ask', 'quota');
+  assert.equal(found.status, 0, found.stderr);
+  assert.match(found.stdout, /legacy-pricing\.xls/);
+  assert.match(found.stdout, /quota\.csv/);
+});
+
+test('plugin scripts resolve package paths through resolvePackage, which Node 22 and 24 need', async () => {
+  // Node before 26 does not pass require.resolve through module.registerHooks.
+  const files = (await fs.readdir(path.join(skillDir, 'scripts'))).map(name => path.join(skillDir, 'scripts', name))
+    .concat(path.join(skillDir, 'semantic', 'index.mjs')).filter(file => file.endsWith('.mjs'));
+  for (const file of files) assert.doesNotMatch(await fs.readFile(file, 'utf8'), /\brequire\.resolve\(/, file);
+});
 
 test('a skill without node_modules imports and requires its packages from the package home', async t => {
   const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-packages-')));
