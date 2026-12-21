@@ -2860,12 +2860,12 @@ function runNpmCi(folder, run) {
 async function moveIntoPlace(staging, home, packageDir) {
   for (let attempt = 1; ; attempt++) {
     try { return await fs.rename(staging, home); } catch (error) {
-      if (existsSync(home)) {
+      const damaged = existsSync(home);
+      if (damaged) {
         if (!missingPackages(packageDir).length) return;
         await fs.rm(home, { recursive: true, force: true });
-        continue;
       }
-      if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt === 10) throw error;
+      if (!damaged && !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt === 10) throw error;
       await new Promise(resolve => setTimeout(resolve, 200 * attempt));
     }
   }

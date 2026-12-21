@@ -66,6 +66,25 @@ test('a skill without node_modules imports and requires its packages from the pa
   assert.deepEqual(missingPackages(skill, env), ['fakepkg']);
   assert.match(use().stderr, /ERR_MODULE_NOT_FOUND/, 'without a home the original error stays');
 
+  // A long-lived process (the search server, MCP) finds packages installed after its first miss.
+  const source = path.join(base, 'fakepkg-source');
+  await fs.mkdir(source);
+  await fs.writeFile(path.join(source, 'package.json'), JSON.stringify({ name: 'fakepkg', exports: { '.': { import: './index.mjs', require: './index.js' } } }));
+  await fs.writeFile(path.join(source, 'index.mjs'), 'export default "esm";\n');
+  await fs.writeFile(path.join(source, 'index.js'), 'module.exports = "cjs";\n');
+  await fs.writeFile(path.join(skill, 'scripts', 'late.mjs'), [
+    `import { cpSync } from 'node:fs';`,
+    `import { join } from 'node:path';`,
+    `import { packageHome, registerPackageResolution } from '${dependencies}';`,
+    `const skill = ${JSON.stringify(skill)};`,
+    'registerPackageResolution([skill]);',
+    `const first = await import('fakepkg').then(() => 'found', error => error.code);`,
+    `cpSync(${JSON.stringify(source)}, join(packageHome(skill), 'node_modules', 'fakepkg'), { recursive: true });`,
+    `console.log(first, (await import('fakepkg')).default);`,
+  ].join('\n'));
+  const late = spawnSync(process.execPath, [path.join(skill, 'scripts', 'late.mjs')], { encoding: 'utf8', env });
+  assert.equal(late.stdout.trim(), 'ERR_MODULE_NOT_FOUND esm', late.stderr);
+
   const home = packageHome(skill, env);
   assert.equal(path.dirname(home), env.DOKTIMOI_PACKAGES);
   assert.ok(path.relative(path.join(base, 'plugin'), home).startsWith('..'), 'the home is outside the plugin');

@@ -79,9 +79,11 @@ export function registerPackageResolution(packageDirs, env = process.env) {
     if (!homes.has(owner)) {
       let home = null;
       try { home = packageHome(owner, env); } catch { /* no lockfile: nothing to fall back to */ }
-      homes.set(owner, home && fs.existsSync(home) ? home : null);
+      homes.set(owner, home);
     }
-    return homes.get(owner);
+    // Checked on each miss, not cached: a long-lived server or MCP process sees an install made after it started.
+    const home = homes.get(owner);
+    return home && fs.existsSync(home) ? home : null;
   };
   module.registerHooks({
     resolve(specifier, context, nextResolve) {
