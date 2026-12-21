@@ -47,29 +47,35 @@ test('install runs npm ci for this skill copy and reports the result, or says np
   };
   // Windows keeps the variable as Path; one entry, whatever its case, so the fake npm is the only one.
   const env = PATH => ({ ...Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PATH')), PATH });
-  const run = PATH => spawnSync(process.execPath, [cli, 'install'], { encoding: 'utf8', env: env(PATH) });
-  const ok = run(await fake(0));
-  assert.equal(ok.status, 0, ok.stderr);
-  assert.match(ok.stdout, new RegExp(`fake npm ci --prefix "?${path.join(root, 'skills', 'doktimoi').replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`));
-  assert.match(ok.stdout, /Doktimoi is ready/);
+  // A checkout whose own node_modules is complete needs no install and runs no npm.
+  const ready = spawnSync(process.execPath, [cli, 'install'], { encoding: 'utf8', env: env(await fake(3)) });
+  assert.equal(ready.status, 0, ready.stderr);
+  assert.match(ready.stdout, /Doktimoi is ready/);
+  assert.doesNotMatch(ready.stdout, /fake npm/);
+  assert.match(spawnSync(process.execPath, [cli, 'install', dir], { encoding: 'utf8' }).stderr, /without a folder or options/);
+  // A plugin copy under a profile path with a space (C:\Users\First Last) and before its packages
+  // are installed, as after every update: the CLI must start and pass the whole staging folder,
+  // inside the package home's parent and outside the plugin, to npm.
+  await fs.mkdir(path.join(dir, 'First Last'));
+  // The CLI names its realpath: macOS's /var is /private/var.
+  const base = await fs.realpath(path.join(dir, 'First Last'));
+  const copy = path.join(base, 'skills', 'doktimoi');
+  await fs.cp(path.join(root, 'skills', 'doktimoi'), copy, { recursive: true, filter: source => path.basename(source) !== 'node_modules' });
+  const packages = path.join(base, 'packages');
+  const run = PATH => spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env: { ...env(PATH), DOKTIMOI_PACKAGES: packages } });
+  const spaced = run(await fake(0));
+  assert.equal(spaced.status, 1, spaced.stderr);
+  const quoted = packages.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  assert.match(spaced.stdout, new RegExp(`fake npm ci --prefix "?${quoted}[\\\\/]doktimoi-${process.platform}-${process.arch}-[0-9a-f]{16}\\.partial-\\d+"? --no-audit`));
+  // The fake npm installs nothing, so install names the packages still missing and leaves no staging folder.
+  assert.match(spaced.stderr, /still missing/);
+  assert.deepEqual(await fs.readdir(packages), []);
   const failed = run(await fake(3));
   assert.equal(failed.status, 1);
-  assert.match(failed.stderr, /Install failed\. See the npm output above, or run: npm ci --prefix/);
+  assert.match(failed.stderr, /Install failed.*\. See the npm output above, then run install again\./);
   const missing = run(path.join(dir, 'empty'));
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /npm was not found/);
-  assert.match(spawnSync(process.execPath, [cli, 'install', dir], { encoding: 'utf8' }).stderr, /without a folder or options/);
-  // A plugin copy under a profile path with a space (C:\Users\First Last) and before its packages
-  // are installed, as after every update: the CLI must start and pass the whole folder to npm.
-  await fs.mkdir(path.join(dir, 'First Last'));
-  // The CLI names its realpath: macOS's /var is /private/var.
-  const copy = path.join(await fs.realpath(path.join(dir, 'First Last')), 'skills', 'doktimoi');
-  await fs.cp(path.join(root, 'skills', 'doktimoi'), copy, { recursive: true, filter: source => path.basename(source) !== 'node_modules' });
-  const spaced = spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env: env(await fake(0)) });
-  assert.equal(spaced.status, 1, spaced.stderr);
-  assert.match(spaced.stdout, new RegExp(`fake npm ci --prefix "?${copy.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}"? --no-audit`));
-  // The fake npm installs nothing, so install names the packages still missing.
-  assert.match(spaced.stderr, /still missing/);
 });
 
 test('the SheetJS dependency resolves from the vendored tarball, not its CDN', async () => {

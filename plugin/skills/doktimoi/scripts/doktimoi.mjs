@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
-import { missingPackages } from './dependencies.mjs';
+import { missingPackages, packageHome, registerPackageResolution } from './dependencies.mjs';
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
@@ -23,7 +23,9 @@ import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positional
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
 // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
-// by the search server needs none of them, and importing them costs most of a second.
+// by the search server needs none of them, and importing them costs most of a second. Their
+// packages are installed outside the plugin, so lazy loads resolve them from there.
+registerPackageResolution([path.join(skillDirectory(), 'semantic'), skillDirectory()]);
 let encoder;
 const stamp = stat => [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs].join(':');
 const since = started => Math.round((performance.now() - started) * 100) / 100;
@@ -2003,8 +2005,9 @@ async function main() {
     return serveMcp();
   }
   if (command === 'install') {
-    if (process.argv.length !== 3) throw new Error('Use install without a folder or options');
-    return install();
+    const semantic = process.argv.length === 4 && root === 'semantic';
+    if (process.argv.length !== 3 && !semantic) throw new Error('Use install, or install semantic for the optional semantic search package, without a folder or options');
+    return install(semantic ? path.join(skillDirectory(), 'semantic') : skillDirectory());
   }
   if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
   if (command === 'serve' && root) return serveFolder(root);
@@ -2797,32 +2800,70 @@ function commandName() {
   return process.env.DOKTIMOI_LAUNCHER === '1' ? 'doktimoi' : `node "${fileURLToPath(import.meta.url)}"`;
 }
 
-/** The command that installs this copy's npm packages. */
-function installCommand() { return `npm ci --prefix "${skillDirectory()}"`; }
+/** What install does, for messages: where it puts the packages. */
+function installCommand() {
+  try { return `npm ci into "${packageHome(skillDirectory())}"`; } catch { return 'npm ci'; }
+}
 
 /**
- * Installs this skill copy's npm packages from its lockfile (`npm ci`), then checks them. Claude
- * Code and Codex keep separate plugin copies and an update installs no packages, so each copy
- * needs this once per version. Never run from a hook: it writes and uses the network.
+ * Installs a package folder's npm packages (the skill's, or with `semantic` the optional semantic
+ * package's) from its lockfile with `npm ci`, into its package home outside the plugin, then
+ * checks them. npm runs in a staging folder that is renamed into place only when complete, so an
+ * interrupted or concurrent install never leaves a partial home. Plugin copies with the same
+ * lockfile share the install, so an update needs this only when the lockfile changed. Never run
+ * from a hook: it writes and uses the network.
+ * @example await install(skillDirectory()) // prints 'Doktimoi is ready: ...'
  */
-function install({ run = spawnSync } = {}) {
-  const skill = skillDirectory();
-  console.log(`Installing doktimoi's npm packages in ${skill}`);
-  const args = ['ci', '--prefix', skill, '--no-audit', '--no-fund'];
-  // npm is npm.cmd on Windows, which only cmd runs; the prefix (this file's own folder, never user
-  // input) is quoted because a profile path can hold spaces.
-  const result = process.platform === 'win32'
-    ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === skill ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
-    : run('npm', args, { stdio: 'inherit' });
-  // cmd reports a missing npm.cmd as a failed command (exit 1 or 9009), not an ENOENT error.
-  if (process.platform === 'win32' && result.status !== 0 && !onPath('npm.cmd')) result.error = { code: 'ENOENT' };
-  if (result.error?.code === 'ENOENT') throw new Error(`npm was not found. Install Node.js with npm, then run: ${installCommand()}`);
-  const missing = missingPackages(skill);
-  if (result.status !== 0 || missing.length) {
-    process.exitCode = 1;
-    return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, or run: ${installCommand()}`);
-  }
+async function install(packageDir, { run = spawnSync } = {}) {
+  const home = packageHome(packageDir);
+  if (!missingPackages(packageDir).length) return console.log(`Doktimoi is ready: all npm packages are installed (${home}).`);
+  console.log(`Installing doktimoi's npm packages in ${home}`);
+  const staging = `${home}.partial-${process.pid}`;
+  try {
+    await stagePackageFiles(packageDir, staging);
+    const result = runNpmCi(staging, run);
+    // cmd reports a missing npm.cmd as a failed command (exit 1 or 9009), not an ENOENT error.
+    if (process.platform === 'win32' && result.status !== 0 && !onPath('npm.cmd')) result.error = { code: 'ENOENT' };
+    if (result.error?.code === 'ENOENT') throw new Error('npm was not found. Install Node.js with npm, then run install again');
+    const missing = missingPackages(staging);
+    if (result.status !== 0 || missing.length) {
+      process.exitCode = 1;
+      return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, then run install again.`);
+    }
+    await moveIntoPlace(staging, home);
+  } finally { await fs.rm(staging, { recursive: true, force: true }); }
   console.log('Doktimoi is ready: all npm packages are installed.');
+}
+
+/** Copies what `npm ci` reads into the staging folder: the manifest, the lockfile, .npmrc and vendored tarballs. */
+async function stagePackageFiles(packageDir, staging) {
+  await fs.rm(staging, { recursive: true, force: true });
+  await fs.mkdir(staging, { recursive: true });
+  for (const name of ['package.json', 'package-lock.json', '.npmrc', 'vendor']) {
+    if (existsSync(path.join(packageDir, name))) await fs.cp(path.join(packageDir, name), path.join(staging, name), { recursive: true });
+  }
+}
+
+/** Runs `npm ci` in a folder. npm is npm.cmd on Windows, which only cmd runs; the folder is quoted because a profile path can hold spaces. */
+function runNpmCi(folder, run) {
+  const args = ['ci', '--prefix', folder, '--no-audit', '--no-fund'];
+  return process.platform === 'win32'
+    ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === folder ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
+    : run('npm', args, { stdio: 'inherit' });
+}
+
+/**
+ * Renames the finished staging folder to the package home. Another install that finished first
+ * wins; Windows can refuse a rename for a moment while a scanner holds a freshly written file.
+ */
+async function moveIntoPlace(staging, home) {
+  for (let attempt = 1; ; attempt++) {
+    try { return await fs.rename(staging, home); } catch (error) {
+      if (existsSync(home)) return;
+      if (!['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || attempt === 10) throw error;
+      await new Promise(resolve => setTimeout(resolve, 200 * attempt));
+    }
+  }
 }
 
 /** Tells whether an executable file of this name is in a folder on PATH (Path on Windows). */

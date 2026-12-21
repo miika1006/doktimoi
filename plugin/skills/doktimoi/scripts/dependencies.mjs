@@ -1,22 +1,113 @@
 /**
- * Checks whether the skill's npm packages are installed. Uses only Node built-ins, because it
- * runs in hooks and in the CLI exactly when those packages may be missing.
+ * Finds the skill's npm packages. They are installed outside the plugin folder, in a per-user
+ * folder keyed by the lockfile, because Codex hashes every file of an installed plugin before
+ * each hook runs and a node_modules folder made that hash outlast the hook timeout. A
+ * node_modules folder next to package.json (a development checkout) still comes first. Uses only
+ * Node built-ins, because it runs in hooks and in the CLI exactly when those packages may be
+ * missing.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import module, { createRequire } from 'node:module';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /**
- * Names the direct dependencies without an installed package. A plugin update or an interrupted
- * install can leave `node_modules` absent, empty or partial. An unreadable manifest counts as
+ * Names the direct dependencies of a package folder (the skill, or its semantic/ package) that
+ * are installed neither in its own node_modules nor in its package home. A plugin update or an
+ * interrupted install can leave them absent or partial. An unreadable manifest counts as
  * missing, so callers still report a repair instead of failing.
  * @example missingPackages('/plugins/doktimoi/skills/doktimoi') // ['proper-lockfile', 'yaml'], or [] when complete
  */
-export function missingPackages(skill) {
-  try {
-    const { dependencies = {} } = JSON.parse(fs.readFileSync(path.join(skill, 'package.json'), 'utf8'));
-    return Object.keys(dependencies).filter(name => !isFile(path.join(skill, 'node_modules', name, 'package.json')));
-  } catch { return ['unreadable package.json']; }
+export function missingPackages(packageDir, env = process.env) {
+  let dependencies;
+  try { ({ dependencies = {} } = readManifest(packageDir)); } catch { return ['unreadable package.json']; }
+  let home;
+  const installed = (folder, name) => folder !== null && isFile(path.join(folder, 'node_modules', name, 'package.json'));
+  return Object.keys(dependencies).filter(name => !installed(packageDir, name) && !installed(home === undefined ? (home = homeOrNull(packageDir, env)) : home, name));
 }
+
+/** The package home, or null when it cannot be named (no lockfile). */
+function homeOrNull(packageDir, env) {
+  try { return packageHome(packageDir, env); } catch { return null; }
+}
+
+/**
+ * The folder that holds a package folder's installed packages outside the plugin: one per
+ * package name, platform and lockfile content, so plugin copies with the same lockfile (Claude
+ * Code and Codex, or two versions) share one install. Line endings do not count, because a
+ * Windows checkout can convert them. DOKTIMOI_PACKAGES overrides the parent folder.
+ * @example packageHome('/plugins/doktimoi/skills/doktimoi') // '/home/me/.cache/doktimoi/packages/doktimoi-linux-x64-3f2a9c0d1e4b5a6f'
+ */
+export function packageHome(packageDir, env = process.env) {
+  const lock = fs.readFileSync(path.join(packageDir, 'package-lock.json'), 'utf8').replace(/\r\n/g, '\n');
+  const key = createHash('sha256').update(lock).digest('hex').slice(0, 16);
+  return path.join(packagesRoot(env), `${readManifest(packageDir).name}-${process.platform}-${process.arch}-${key}`);
+}
+
+/**
+ * Resolves an installed package's entry file for a package folder, from its own node_modules or
+ * its package home, as require.resolve would. Throws MODULE_NOT_FOUND when neither has it.
+ * @example resolvePackage(semanticDir, 'node-llama-cpp') // '/home/me/.cache/doktimoi/packages/.../node_modules/node-llama-cpp/dist/index.js'
+ */
+export function resolvePackage(packageDir, name, env = process.env) {
+  try { return createRequire(path.join(packageDir, 'package.json')).resolve(name); } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    return createRequire(path.join(packageHome(packageDir, env), 'package.json')).resolve(name);
+  }
+}
+
+/**
+ * Lets the modules of the given package folders import and require their packages from the
+ * package home when their own node_modules lacks them. Call it before the first import of a
+ * module that uses a package. List an inner folder (semantic/) before the folder holding it.
+ * Repeated calls add nothing.
+ */
+export function registerPackageResolution(packageDirs, env = process.env) {
+  if (registered || !module.registerHooks) return;
+  registered = true;
+  const homes = new Map();
+  const homeOf = parentURL => {
+    if (!parentURL?.startsWith('file:')) return null;
+    const parent = fileURLToPath(parentURL);
+    const owner = packageDirs.find(dir => !path.relative(dir, parent).startsWith('..') && !path.isAbsolute(path.relative(dir, parent)));
+    if (!owner) return null;
+    if (!homes.has(owner)) {
+      let home = null;
+      try { home = packageHome(owner, env); } catch { /* no lockfile: nothing to fall back to */ }
+      homes.set(owner, home && fs.existsSync(home) ? home : null);
+    }
+    return homes.get(owner);
+  };
+  module.registerHooks({
+    resolve(specifier, context, nextResolve) {
+      try { return nextResolve(specifier, context); } catch (error) {
+        const home = BARE.test(specifier) && /MODULE_NOT_FOUND$/.test(error.code ?? '') ? homeOf(context.parentURL) : null;
+        if (!home) throw error;
+        try {
+          // CommonJS resolves from the requiring module's own path, not from a given parentURL.
+          if (context.conditions?.includes('require')) {
+            return { url: pathToFileURL(createRequire(path.join(home, 'package.json')).resolve(specifier)).href, shortCircuit: true };
+          }
+          return nextResolve(specifier, { ...context, parentURL: pathToFileURL(path.join(home, 'package.json')).href });
+        } catch { throw error; }
+      }
+    },
+  });
+}
+
+/** The parent folder of every package home. */
+function packagesRoot(env) {
+  return env.DOKTIMOI_PACKAGES || path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'doktimoi', 'packages');
+}
+
+/** Reads a package folder's package.json. */
+function readManifest(packageDir) { return JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')); }
 
 /** Tells whether the path is an existing file. */
 function isFile(file) { return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false; }
+
+let registered = false;
+// A package name, not a relative, absolute or URL specifier (node:, file:, data:, C:\).
+const BARE = /^(?![./\\]|[A-Za-z][A-Za-z0-9+.-]*:)/;

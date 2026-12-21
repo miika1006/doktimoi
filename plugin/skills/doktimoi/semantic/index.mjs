@@ -2,18 +2,18 @@
  * Optional semantic search: embeds chunk texts with a local GGUF model through node-llama-cpp,
  * stores the vectors in the folder's index database and ranks chunks by cosine similarity to
  * an embedded query. It is a separate package because its runtime is large: install it with
- * `npm ci --prefix <this folder>` only after the user agrees to semantic search.
+ * `doktimoi install semantic` only after the user agrees to semantic search.
  *
  * The pipeline reproduces QMD 2.9.0, which embedded the folders of Doktimoi 0.15.15 and earlier:
  * the same default model and model cache, prompt formats, fingerprint, token chunking
  * (900 tokens, 135 overlapping), context truncation, and nearest chunk per document.
  */
 import { createHash } from 'node:crypto';
-import { accessSync, closeSync, constants, existsSync, mkdirSync, openSync, readSync, statSync, unlinkSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { accessSync, closeSync, constants, mkdirSync, openSync, readSync, statSync, unlinkSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { missingPackages, resolvePackage } from '../scripts/dependencies.mjs';
 import { checkReachable } from '../scripts/network.mjs';
 import { extractTitle } from '../scripts/store.mjs';
 
@@ -32,12 +32,10 @@ export const DEFAULT_MAX_DURATION_MS = 30 * 60 * 1000;
 const DEFAULT_IDLE_MS = 5 * 60 * 1000;
 
 /** Tells whether this package's dependencies are installed, without loading them. */
-export function installed() {
-  return existsSync(path.join(here, 'node_modules', 'node-llama-cpp', 'package.json'));
-}
+export function installed() { return !missingPackages(here).length; }
 
 /** The command that installs this package; run it only with the user's consent. */
-export const installCommand = () => `npm ci --prefix "${here}"`;
+export const installCommand = () => `node "${path.join(here, '..', 'scripts', 'doktimoi.mjs')}" install semantic`;
 
 /** The embedding model URI or path: QMD_EMBED_MODEL, as QMD read it, or the default. */
 export const modelUri = (env = process.env) => env.QMD_EMBED_MODEL || DEFAULT_MODEL;
@@ -420,7 +418,6 @@ function parallelismOverride(env = process.env) {
  * share of GPU memory or of four CPU cores, used in parallel for batches.
  */
 function llamaEmbedder(uri, { idleMs }) {
-  const require = createRequire(import.meta.url);
   const contextSize = (() => { const value = parseInt(process.env.QMD_EMBED_CONTEXT_SIZE ?? '', 10); return Number.isFinite(value) && value > 0 ? value : 2048; })();
   let module, llama, model, modelPath, contexts = [], loading = null, idle = null, chain = Promise.resolve();
   const embedder = { model: uri, modelCacheDir: modelCacheDir() };
@@ -431,7 +428,7 @@ function llamaEmbedder(uri, { idleMs }) {
   async function runtime() {
     const { getLlama, getLlamaGpuTypes, LlamaLogLevel } = await nodeLlamaCpp();
     let canBuild = false;
-    try { accessSync(path.join(path.dirname(path.dirname(require.resolve('node-llama-cpp'))), 'llama'), constants.W_OK); canBuild = true; } catch { /* read-only install */ }
+    try { accessSync(path.join(path.dirname(path.dirname(resolvePackage(here, 'node-llama-cpp'))), 'llama'), constants.W_OK); canBuild = true; } catch { /* read-only install */ }
     const open = (gpu, build = canBuild, override) => quietStdout(() => getLlama({
       build: override ?? (build ? 'auto' : 'never'), logLevel: LlamaLogLevel.error, gpu, progressLogs: false, skipDownload: !build,
     }));

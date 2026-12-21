@@ -44,13 +44,14 @@ script path contains extra quotes, check the argument mode before retrying.
 - A missing package such as `proper-lockfile` needs the current installed
   skill's dependencies even when the folder already has an index. Ask the
   user once, and with their permission run `doktimoi install` (or `node "<skill>/scripts/doktimoi.mjs" install`);
-  it runs `npm ci` for that copy. If it cannot, run `npm ci --prefix "<skill>"`
-  (`npm.cmd` in PowerShell, or `& "<absolute path to npm.cmd>" ci --prefix "<skill>"`). Keep installs
-  sequential across agents. Retry the original request without rebuilding.
-- Every plugin update creates a new skill folder without npm packages, and Claude
-  Code and Codex keep separate copies: install in the copy that `status` or the error
-  names. Codex also skips updated hooks until the user reviews them, so a session
-  there may start without the missing-package notice.
+  it runs `npm ci` into a per-user package folder outside the plugin
+  (`~/.cache/doktimoi/packages`; `XDG_CACHE_HOME` or `DOKTIMOI_PACKAGES` moves it). If npm
+  is not found, name the missing npm instead of installing elsewhere. Retry the original
+  request without rebuilding.
+- The package folder is keyed by the skill's lockfile, so Claude Code and Codex copies and
+  plugin updates with the same lockfile share one install; an update that changes the
+  lockfile needs `install` once more. Codex skips updated hooks until the user reviews them,
+  so a session there may start without the missing-package notice.
 - If the skill, runtime, installation permission or local index is unavailable
   in a shared checkout, report the limitation and search the originals directly.
   Reserve new runtime installation and index creation for requested setup.
@@ -95,7 +96,7 @@ node "<skill>/scripts/doktimoi.mjs" install
 node "<skill>/scripts/doktimoi.mjs" build "<folder>"
 ```
 
-`install` runs `npm ci --prefix "<skill>"`; run that directly if `install` fails.
+`install` runs `npm ci` into the per-user package folder it names, outside the plugin.
 
 Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.adoc`,
 `.asciidoc`, `.tex`/`.latex`, `.org`, `.wiki`/`.mediawiki`, `.textile`, `.docx`, `.docm`,
@@ -169,7 +170,7 @@ the user wants to change it. After acceptance, install the package (skip this wh
 it is installed: `status` and `embed` say when it is missing), then embed:
 
 ```text
-npm ci --prefix "<skill>/semantic"
+node "<skill>/scripts/doktimoi.mjs" install semantic
 node "<skill>/scripts/doktimoi.mjs" embed "<folder>"
 ```
 
@@ -186,8 +187,8 @@ On Apple Silicon, the packaged backend includes Metal. With node-llama-cpp 3.20.
 (not rechecked with 3.22.3), CPU mode can still initialize Metal when no CPU binary is
 installed; a sandbox may reject this too. Do not keep retrying or call a lexical
 fallback semantic. To use CPU inside that sandbox, build the dependency's CPU
-backend from the semantic package directory (`<skill>/semantic`), then retry with
-`QMD_FORCE_CPU=1`:
+backend from the semantic package's install folder (the `doktimoi-semantic-*` folder
+under the per-user package folder), then retry with `QMD_FORCE_CPU=1`:
 
 ```sh
 node node_modules/node-llama-cpp/dist/cli/cli.js source download --gpu false --noUsageExample
@@ -212,8 +213,8 @@ node "<skill>/scripts/doktimoi.mjs" disable-semantic "<folder>"
 It stops the folder's background server, removes the embeddings and keeps the
 keyword index, so no rebuild is needed and no embedding model starts again for
 the folder. Then set the recorded choice in the doktimoi block to `keyword only`.
-The model files stay in the model cache, and the package in
-`<skill>/semantic/node_modules`, for other folders.
+The model files stay in the model cache, and the package in the per-user package
+folder, for other folders.
 
 To see what the index and its background work are doing, run:
 
@@ -328,7 +329,7 @@ rebuild the disposable index from verified original documents. Preserve
 
 A `partial` v1 answer identifies incomplete coverage. Correct the named scope,
 repair a failed document or install the missing converter and rebuild. For
-missing npm packages run `doktimoi install` (in Codex `node "<skill>/scripts/doktimoi.mjs" install`; it runs `npm ci` in the installed skill); the
+missing npm packages run `doktimoi install` (in Codex `node "<skill>/scripts/doktimoi.mjs" install`; it runs `npm ci` into the per-user package folder); the
 optional semantic package installs separately, only with consent (above).
 For a runtime error, invoke the verified absolute Node path. For skipped legacy
 Office files, install LibreOffice or set `DOKTIMOI_SOFFICE`, then run `build`.

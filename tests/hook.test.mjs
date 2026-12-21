@@ -239,7 +239,7 @@ test('a session in an indexed folder is told when this plugin version lacks its 
   await fs.mkdir(path.join(updated, 'skills', 'doktimoi'), { recursive: true });
   const context = decide({ hook_event_name: 'SessionStart', cwd: indexed }, updated).hookSpecificOutput.additionalContext;
   assert.ok(context.startsWith("Doktimoi's npm dependencies are not installed"));
-  assert.ok(context.includes(`npm ci --prefix "${path.join(updated, 'skills', 'doktimoi')}"`));
+  assert.ok(context.includes('install (it runs npm ci into a per-user package folder outside the plugin)'));
   assert.match(context, /Install command: (doktimoi|node ".+") install/);
   assert.match(context, /indexed by doktimoi/);
   assert.equal(decide({ hook_event_name: 'SessionStart', cwd: plain }, updated), null);

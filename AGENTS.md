@@ -10,7 +10,10 @@ Hooks auto-approve its read-only commands in Claude Code and keep indexes fresh.
 `plugin/` is what hosts install: Claude Code and Codex copy only this folder (the root
 `.claude-plugin/marketplace.json` points at it). Codex hashes every installed file before each
 hook runs, inside the hook's timeout, so tests, benchmarks and other development files stay
-outside it.
+outside it, and so do installed npm packages: `doktimoi install` puts them in a per-user
+package home keyed by the lockfile (`scripts/dependencies.mjs`), which the CLI resolves through
+a Node resolve hook. A `node_modules` next to `package.json`, as in a development checkout,
+still comes first.
 
 - `plugin/skills/doktimoi/SKILL.md` – the instructions agents load. Keep it short: every
   token is paid in every session that uses it. Setup and rare topics go in

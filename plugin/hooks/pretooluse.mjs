@@ -231,13 +231,15 @@ function firstSearch(root, pluginRoot, above = false) {
 }
 
 /**
- * Returns a setup notice when this plugin version has no npm dependencies, or ''. A plugin
- * update installs only the skill files, so searches fail and the sync hook skips silently.
+ * Returns a setup notice when this plugin version's npm dependencies are not installed, or ''.
+ * The host installs only the plugin files; the packages live in a per-user folder keyed by the
+ * lockfile, so a new install or an update that changes the lockfile leaves searches failing and
+ * the sync hook skipping silently.
  */
 function missingDependencies(pluginRoot) {
   const skill = path.join(pluginRoot, 'skills', 'doktimoi');
   if (hasDependencies(skill)) return '';
-  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Ask the user once whether to run the install command below (it downloads the locked packages), run it if they agree and then retry; if they decline or it fails, say so and read relevant originals directly (references/index.md covers a failed install). Install command: ${invocation(pluginRoot)} install (it runs npm ci --prefix "${skill}"). `;
+  return `Doktimoi's npm dependencies are not installed for this plugin version, so its searches fail until they are. Ask the user once whether to run the install command below (it downloads the locked packages), run it if they agree and then retry; if they decline or it fails, say so and read relevant originals directly (references/index.md covers a failed install). Install command: ${invocation(pluginRoot)} install (it runs npm ci into a per-user package folder outside the plugin). `;
 }
 
 /** Redirects a content lookup to a literal read-only search in the same index. */

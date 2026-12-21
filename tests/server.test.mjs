@@ -297,10 +297,12 @@ test('status names missing npm packages and the install command, and stays uncha
   const skill = path.join(await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-copy-'))), 'doktimoi');
   t.after(() => fs.rm(path.dirname(skill), { recursive: true, force: true }));
   await fs.cp(path.join(path.dirname(cli)), path.join(skill, 'scripts'), { recursive: true });
-  await fs.copyFile(path.join(path.dirname(cli), '..', 'package.json'), path.join(skill, 'package.json'));
+  for (const name of ['package.json', 'package-lock.json']) await fs.copyFile(path.join(path.dirname(cli), '..', name), path.join(skill, name));
   const { dependencies } = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));
+  // An empty package home, so packages a developer installed for their own plugin copy do not count.
+  const env = { ...process.env, DOKTIMOI_PACKAGES: path.join(path.dirname(skill), 'packages') };
   const status = () => {
-    const result = spawnSync(process.execPath, [path.join(skill, 'scripts', 'doktimoi.mjs'), 'status', root], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+    const result = spawnSync(process.execPath, [path.join(skill, 'scripts', 'doktimoi.mjs'), 'status', root], { encoding: 'utf8', timeout: 120000, windowsHide: true, env });
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   };
@@ -310,7 +312,7 @@ test('status names missing npm packages and the install command, and stays uncha
   };
 
   assert.ok(status().startsWith(`Not ready: npm packages missing (${Object.keys(dependencies).join(', ')})`));
-  assert.ok(status().includes(`npm ci --prefix "${skill}"`));
+  assert.ok(status().includes(`install (runs npm ci into "${path.join(env.DOKTIMOI_PACKAGES, "doktimoi-")}`));
 
   for (const name of Object.keys(dependencies)) if (name !== 'proper-lockfile') await install(name);
   assert.match(status(), /^Not ready: npm packages missing \(proper-lockfile\), /);
