@@ -43,7 +43,17 @@ const DEPTH = 0.7;
 const TOP = 3;
 
 const fold = text => String(text).normalize('NFC').toLowerCase();
-const wordsOf = text => fold(text).match(/[\p{L}\p{N}_]+/gu) ?? [];
+// Code keeps its names whole: their parts (`callback_api_version`) would match everyday query words.
+const wordsOf = (text, parts = true) => (fold(text).match(/[\p{L}\p{N}_]+/gu) ?? []).flatMap(word => parts ? withParts(word) : [word]);
+
+/**
+ * A word, followed by its letter and digit runs when it is a snake_case or SCREAMING_CASE name, so
+ * the query words `size limit 2` count for a row naming `SIZE_LIMIT2` as the index's tokens do.
+ * @example withParts('size_limit2') // ['size_limit2', 'size', 'limit', '2']
+ */
+function withParts(word) {
+  return word.includes('_') ? [word, ...word.match(/\p{L}+|\p{N}+/gu) ?? []] : [word];
+}
 
 /**
  * Tells whether a word of the text matches a query term: equal, or sharing a prefix of all but
@@ -185,7 +195,7 @@ export function analyse(chunks, queries, tokens) {
     const lines = chunk.text.split('\n');
     const list = units(chunk.text, tokens);
     for (const [k, unit] of list.entries()) {
-      unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'));
+      unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'), unit.kind !== 'code' && unit.kind !== 'code-line');
       unit.matched = terms.filter(term => holds(unit.words, term));
     }
     return { chunk, lines, units: list, tokens: tokens(chunk.text), count: tokens };

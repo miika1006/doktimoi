@@ -53,6 +53,22 @@ test('the plan shows the best row of a long table with its header, and the excep
   assert.match(display(permit[0], applyPlan(plan(permit, 300), small).get(0), name), /The QUOKKA permit lasts a year\.\n\nUnless revoked by the board\./);
 });
 
+test('query words inside a snake_case or SCREAMING_CASE name count for its table row', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => `| ${5000 + i} | QUEUE_DEPTH_${i} | items | Routine counter ${i}. |`);
+  rows[20] = '| 4101 | CACHE_SIZE_LIMIT_ZONE2 | MB | Upper bound of the shared store. |';
+  rows[40] = '| 4102 | CACHE_HITS_ZONE2_PCT | % | Share of the cache size limit reached in zone 2 over a fixed window. |';
+  const text = ['| Id | Name | Unit | Meaning |', '| --- | --- | --- | --- |', ...rows].join('\n');
+  const analysed = analyse([{ text }], ['cache size limit zone 2'], tokens);
+  const row = analysed[0].units.find(unit => unit.start === 22);
+  assert.deepEqual(row.matched, ['cache', 'size', 'limit', 'zone', '2']);
+  const small = selected => [...selected.values()].reduce((sum, lines) => sum + lines.size, 0) <= 3;
+  const shown = display(analysed[0], applyPlan(plan(analysed, 300), small).get(0), index => String(index + 1));
+  assert.match(shown, /\| 4101 \| CACHE_SIZE_LIMIT_ZONE2 \|/);
+  assert.ok(!termMatches('ipv4', '4') && !queryTerms(['ipv4']).includes('4'), 'words without an underscore keep their digits');
+  const code = analyse([{ text: '```python\nclient = Client(callback_api_version=2)\n```' }], ['api pricing'], tokens);
+  assert.deepEqual(code[0].units[0].matched, [], 'names in code stay whole');
+});
+
 test('display cleanup drops HTML comments but keeps links and every line', () => {
   const text = 'See [Pods](/docs/pods/) <!-- hidden -->now.\n<!-- a\nb -->\nend';
   const clean = cleanText(text);
