@@ -1,0 +1,23 @@
+1. **Extra calls and misses, and why:**
+   - **Call 3** was a second batch sent in parallel with call 2 because I had 24 questions and the limit is 20 per batch. That followed the hook's instruction and wasn't wasted.
+   - **Call 4** read the ranges named in the `partial output_cap` lines. Most of those reads were needed: the rate-limit table, versioning and the LAM table. Two were not:
+     - The LIIPI read was a dead end. Q6 had matched the wrong document, the 2026 LIIPI note instead of the 2017 PKS post.
+     - The afir.md:125-135 read missed the pagination section.
+   - **Call 5** re-asked about 3.10.2017 in English. The first batch had flagged "3.10.2017" as rare (1 source), but every excerpt came from other release posts. The source's title format, "Tuotannon sovellukset päivitetty 3.10.2017", didn't rank.
+   - **Call 6** happened because calls 5 still missed the release post and the AFIR page size.
+   - **Call 7** (`files`) was my own habit, to find `_posts/2017-10-03-release.md` by name. It worked, but it returned 9.7k characters.
+   - **Call 9** looked for the change page and for auth. It confirmed things only marginally.
+   - **mn-13 and mn-24:** both answers were correct, but I cited the Finnish pages (afir.md, ohjeita.md) and the key expects afir-en.md, ohjeita-en.md and tukikanavat-en.md. I never searched tukikanavat-en.md, so I missed the status-page sunset sentence there.
+2. **What would have saved rounds:**
+   - **Exact date tokens:** when a query has a rare exact token such as a date and the excerpts don't contain it, the tool could return the one source holding it ("Rare: 3.10.2017 (1 source)" → name that source and lines). That alone would have removed calls 5–8 for mn-07.
+   - **Language pairs:** for English questions, say "the English version of this page is afir-en.md" so the agent cites the language-matched source. A SKILL.md line would help: "Cite the source in the question's language when a language pair exists."
+   - **Multi-fact questions:** if Q13 ("page size" + "whole dataset") were split into sub-asks, the `Sivutus` section would have come up in the first round.
+   - **`partial` hints:** they should point at the best unread section, not the first result's neighbourhood. The LIIPI read was a wasted pointer.
+3. **What I didn't need:**
+   - The record-question template after `files`, and the fields list for `_posts`.
+   - Most RUMA/rautatieliikenne response-type excerpts for the OAuth query. For absent terms, a short "no source contains oauth/bearer" is enough.
+4. **Key and verdicts:**
+   - mn-06's key lists the endpoints, which matches my answer.
+   - mn-19's evidence quote ("Don't send any PII…") differs in wording from the line I read ("Do **not** send any personal information…"). It may be a different line or a different version of the document, but the meaning is the same.
+   - mn-24's verdict is fair on sourcing, though the content I gave from ohjeita.md is equivalent.
+   - Otherwise the verdicts look correct.

@@ -5,7 +5,7 @@
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
 | Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-19-linux`, `claude/open-records-2026-12-19b-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
-| Claude Code, Windows | 0.17.0, with later trials | [Claude Code, Windows](#claude-code-windows) | `claude/*-2026-12-09-windows` and later Windows folders |
+| Claude Code, Windows | development branch (two tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
 | Codex, macOS | 0.14.4–0.14.7 | [Codex, macOS](#codex-macos) | `codex/mac-2026-11-22` |
@@ -49,6 +49,20 @@ In the Kubernetes review the StatefulSet feature gate is in 2/5 file-tools and 5
 answers (0.20.1, ten pairs: 6/10 in both). Part of the phrase gap is the literal check, as
 in earlier runs (a 300-second default stated where the check looks for "5 minutes"). Claims
 were not checked against their cited passages one by one.
+
+## Claude Code on Windows, development branch
+
+Claude Code 2.1.353, Opus 5.5 at medium effort, Windows 11, Node 26.13.0, 21 December 2026,
+Doktimoi from the development branch at `a2086b8` as a plugin with its hooks against the agent's
+own file tools. Same measures as the Linux table; every pair saved tokens.
+
+| Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 670,989 | 270,959 | −59.6% | qualifiers 21/30 → 24/30; phrases 92/100 → 74/100, by hand one point missed and one given in part twice |
+| [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 538,549 | 241,422 | −55.2% | by hand 100/100 → 98/100 (mn-18 sensor number missing in 2 of 5), 20/20 absent |
+
+mn-18 was also missed once on Linux, so the repeat confirms it: under the output cap the
+excerpt of the sensor table keeps its header and another row, not the row that answers.
 
 ## Windows Codex on four small files
 
@@ -348,21 +362,10 @@ four small files. The check is a screen for the seven forms and one model, not a
 
 ### Plugin arm on mixed-notes
 
-Doktimoi 0.17.0 as a real plugin (hooks, the Skill tool and `bin/doktimoi` live) on the
-mixed-notes corpus, with a prompt that does not name Doktimoi, three runs against the same-day
-control in the table above ([run folder](claude/plugin-mixed-notes-2026-12-09-windows/README.md)).
-
-| Arm | Total tokens | Cost | Agent time | Model rounds | Positives supported | Negatives |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Ordinary file tools | 664,546 | $0.675 | 66.3 s | 10.3 | 52/60 (60/60 after the hand check) | 12/12 |
-| Plugin, prompt without Doktimoi | 332,560 (−50.0%) | $0.644 (−4.6%) | 54.2 s | 5.3 | 53/60 (6 review items and 1 value missing, not hand-graded) | 12/12 |
-
-The agent loaded the skill and ran Doktimoi in 3 of 3 runs, but the bare `doktimoi` launcher
-was never used on 0.17.0 (the agents ran it through `node` and the script path), so on Windows the
-launcher and its hook approval were not what delivered the result. The cost saving is small and uncertain
-(one run cost $0.79). The plugin arm on the four tasks of the first table is in the
-[next section](#plugin-arm-on-the-four-tasks). The plugin eval suite (`claude plugin eval`) was not measured: Claude Code 2.1.340
-refuses Bash without a sandbox backend, which Windows lacks.
+The 0.17.0 plugin arm on mixed-notes is replaced by the development-branch run in
+[Claude Code on Windows, development branch](#claude-code-on-windows-development-branch). The
+plugin arm on the four tasks of the first table is in the
+[next section](#plugin-arm-on-the-four-tasks).
 
 ### Plugin arm on the four tasks
 

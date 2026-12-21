@@ -1,0 +1,19 @@
+1. **Extra calls and missed sources**
+   - **Call 3 (second batch):** I split off three topics out of habit. They would have fit in the first batch, since that batch had 20 asks, the cap. It ran in the same round, though, so it cost no extra round.
+   - **Call 4 (read):** I followed every `partial … read X` hint, because the rules say to always follow hints. Several hints pointed at the wrong documents: ws-legacy for the SOAP question, tie-liipi for travel time, the 2019-03-26 release for 3.10.2017, and lam.md:158-205 for raw-data fields. The hints even said "first result lacks: soap/time/3.10.2017", but still proposed reading that result. About 40% of that read was wasted.
+   - **Call 5 (batch):** This re-searched mn-06 and mn-07 in Finnish after the English searches ranked the wrong posts first. For mn-07, "3.10.2017" was flagged "Rare: 1 source", yet that one source wasn't E14.
+   - **Call 6:** This followed a `Continue` notice for afir-en.md. I had requested only lines 46-90, copying the hint's range.
+   - **Call 7:** This followed the partial hint on the PKS post, whose excerpt stopped just before the endpoint list.
+   - **mn-01 and mn-19:** I cited `pages/ohjeita.md`, the Finnish twin, for English questions. The batch surfaced the Finnish passages (E9, E12, E16), and I never checked for the English equivalent.
+
+2. **What would have cut rounds**
+   - **Rank exact rare tokens first:** If a rare token like a date or "SOAP" occurs in only one source, return that source as E1. That alone would have saved round 3 for mn-07.
+   - **Better read hints:** When the first result lacks the core terms, don't suggest reading it. Suggest a rephrased ask, or name the source that has the rare term ("3.10.2017 occurs only in _posts/2017-10-03-release.md").
+   - **Cross-language hint:** For a term found in no source as typed (e.g. "capital"), say "corpus may use Finnish; try pääkaupunkiseutu".
+   - **Language-matched sources:** When the question is in English and an `-en` twin exists, show it alongside the Finnish one, e.g. `[Same text in English: pages/ohjeita-en.md:…]`.
+   - **Excerpt the list:** When an excerpt ends right before a list the heading introduces ("Seuraavat endpointit…:"), include the list.
+   - **SKILL.md:** Add "Follow a partial read hint only if its 'lacks' terms are not the question's core terms." Also add "Read Continue ranges in the same call by extending the range by ~40 lines."
+
+3. **Not needed:** the record-question, `--small`, Office/PDF/OCR and Excel guidance, the semantic-setup notes, and the `[Lines …]` explanation.
+
+4. **Verdicts:** For mn-01 and mn-19, my answers were correct, and the Finnish source says the same thing ("Älä lähetä mitään henkilötietoja…", "MQTT | 5 | IP"). "No expected source cited" is technically true, but arguably the checker should accept the equivalent Finnish twin. The other verdicts look right.

@@ -1,0 +1,26 @@
+1. **Calls that missed, repeated or added nothing:**
+   - **Call 3 (second batch):** This was planned, not a repeat. There were 24 questions and the limit is 20 per batch, so I split them. It ran in the same round as call 2.
+   - **Call 5:** "Production applications updated 3.10.2017" matched the generic English release-post wording, not the date. "travel-times" was a term I guessed; the only document is Finnish ("matka-aika", "PKS"). In call 2 the output said "Rare: 3.10.2017 (1 source)" but returned other posts, so I re-searched. If the tool had shown that one rare-term source, I would not have needed to.
+   - **Call 6:** It worked once I used the bare date and Finnish words. That was my own fix, not a hint from the tool.
+   - **Call 7:** I followed the `Continue: read` hint for the AFIR page size, which is correct use. The road deprecation read was only to confirm the post's heading.
+   - **Call 8:** Extra. I wanted to be sure no other 2027 removals existed. The API changes page is a layout stub, so nothing could confirm the list was complete.
+   - **mn-01:** I cited the Finnish table because the batch returned only `pages/ohjeita.md`. My query mixed terms, and I did not ask for the English page.
+   - **mn-18:** I accepted a news post that gave the sensor name. I did not search `pages/lam.md` for the sensor number (5122), so that part of the answer is missing.
+   - **mn-06:** I listed the correct endpoints but wrote the date as "29 December 2017", not 29.12.2017. That is probably a format mismatch.
+
+2. **What would have cut rounds:**
+   - When a term is reported "Rare: X (1 source)" and the top result lacks it, return that one source's matching line as evidence automatically. That alone would have removed rounds 3–4.
+   - Add a hint like "the query language differs from the matching source language; try Finnish terms" when results only cover the other language.
+   - Add to SKILL.md: "For date-specific posts, ask with the bare date in the source's format (3.10.2017)."
+   - Add to SKILL.md: "For a question with an identifier or table value, ask for the identifier itself (e.g. the sensor name) so the reference table is returned, not a news mention."
+
+3. **Output I did not need:**
+   - Front-matter blocks of posts, such as tags and traffictypes.
+   - Large unrelated code samples (PHP/Node examples, about 2 KB, returned twice).
+   - The privacy policy and ruma.md excerpts for not-documented questions.
+   - The repeated "First result lacks" notes when the excerpts already sufficed.
+
+4. **The key and verdicts:**
+   - **mn-06:** The verdict looks like a format mismatch; my answer contains the key endpoints.
+   - **mn-01:** My value was correct, but I cited the Finnish document instead of the English one, so "no expected source cited" is technically fair.
+   - **mn-18:** The verdict is fair, because I missed the sensor number 5122.

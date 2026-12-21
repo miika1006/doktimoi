@@ -48,7 +48,16 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
-2. **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
+2. **Done on Windows, 21 December** (`benchmarks/claude/*-2026-12-21-windows`): every pair saved
+   tokens (mixed-notes −55.2%, Kubernetes −59.6%). Kubernetes qualifiers 21/30 → 24/30. mixed-notes
+   by hand 100/100 → 98/100: **mn-18 is now a confirmed miss** (2 of 5 here, 1 of 5 on Linux,
+   0 of 10 with file tools), which blocks release under the accuracy rule until it is fixed or the
+   owner accepts it. Cause, reproduced offline: in a 24-ask batch the `lam.md` excerpt under the
+   output cap keeps the table header and row 53 (literal "5 min") instead of row 50, whose terms
+   sit inside `KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`; the read hint points at an unrelated range. A
+   Linux rerun would replace the 2026-12-19 folders. Kubernetes has no `questions.json`, so its
+   plugin command below must not pass `--debrief`.
+   Original instructions: **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
    because later changes (batch hint, "(only in ...)", reserved read hint, name clause) were
    not measured there. This also settles mn-18: a repeat decides whether its one partial
    answer was chance. Commands (run from the checkout; the plugin loads live from it, so do not

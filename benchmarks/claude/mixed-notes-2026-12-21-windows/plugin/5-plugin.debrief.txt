@@ -1,0 +1,11 @@
+1. **mn-18 (missed the sensor ID):** The batch returned lam.md:48-53, which showed the KIINTEA rows (5058/5061) and the explanation of LIUKUVA. tieliikenne.md:263-268 gave me the name KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1. I answered with the name and never read the LIUKUVA row in lam.md that holds the number 5122. That was my own shortcut: E33 even said "ks. yllä KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1", and one more `read pages/lam.md:48-56` would have found it. **mn-19 and mn-24 (wrong source cited):** These were English questions, but the batch surfaced the Finnish pages/ohjeita.md, and I answered from it to avoid extra reads. I never saw pages/tukikanavat-en.md (the status-page notice about sunsets). **Extra calls:** The second batch was partly needed: travel time, 3.10.2017 and the not-documented checks. But the first batch already pointed to the right travel-time read (`read _posts/2017-12-22...`), and I didn't follow it in round 2. That cost round 3. The last batch (price and Authorization) was a confirming check in the same round as call 5, so it added no round.
+
+2. **What would have saved rounds:**
+   - In SKILL.md, add: "Answer in the question's language from a same-language source; when evidence comes from a translated sibling (`-en.md`), read that sibling."
+   - In the output, when a hit is in `x.md` and `x-en.md` exists, show it, e.g. "English version: pages/ohjeita-en.md:47-52".
+   - When an excerpt cross-references another row ("ks. yllä X"), emit a hint like "X defined at lam.md:51".
+   - In SKILL.md: "Run every `partial … read` line you rely on in your next round, together with all other reads." I skipped the PKS read in round 2.
+
+3. **What I didn't need:** the long code examples that kept coming back (the 45-line node-fetch snippet appeared twice), frontmatter blocks, the semantic-setup and record-question guidance, and the `--small` paragraph.
+
+4. **Verdicts:** All correct. For mn-19 and mn-24, my Finnish citations hold the same content, so the answers were right in substance, but the checker fairly expects the English source for English questions. mn-24's key also includes the tukikanavat-en.md status-page notice, which I didn't cite (I did mention the status page via ohjeita.md). The mn-18 verdict is correct: my answer lacked 5122.
