@@ -26,6 +26,7 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings, 
       if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
       heading = line;
       lines.push(compactTables(guardMarkup(item.text)));
+      if (item.metadata) lines.push(`[Section metadata: ${item.metadata}]`);
       if (item.parallel) lines.push(parallelLine(item, localCopies));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
@@ -102,7 +103,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     // Record operations cite each operand separately, so only prose answers share copies.
     const prose = !(question.compare || question.lookup || question.editions || question.join);
     for (const raw of q.evidence ?? []) {
-      const { ref, text, context = [], warnings = [], visual, sourceHash, versions } = raw;
+      const { ref, text, context = [], warnings = [], visual, sourceHash, versions, metadata } = raw;
       const conversionHash = raw.conversionHash ?? digest(conversionSignature);
       const excerptHash = digest(JSON.stringify([ref, text, context, warnings, raw.visualHash ?? visual?.hash ?? (visual ? digest(JSON.stringify(visual)) : null)]));
       const key = [sourceHash, conversionHash, excerptHash].join('/');
@@ -121,7 +122,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         unique.set(key, id);
         const previous = known.filter(entry => entry.ref === ref);
         const same = previous.some(entry => entry.sourceHash === sourceHash && entry.conversionHash === conversionHash && entry.excerptHash === excerptHash);
-        const item = { id, ref, ...(same ? { known: true } : { text, context, warnings, visual, versions }) };
+        const item = { id, ref, ...(same ? { known: true } : { text, context, warnings, visual, versions, ...(metadata && { metadata }) }) };
         if (request.fingerprints) item.fingerprint = { ref, sourceHash, conversionHash, excerptHash };
         if (previous.length && !same) {
           const version = previous.filter(entry => entry.sourceHash === sourceHash);

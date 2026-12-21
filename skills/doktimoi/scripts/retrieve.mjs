@@ -10,6 +10,11 @@ import { codeNames } from './terms.mjs';
 const MAX_CHUNKS = 10;
 // A name defined in more lines than this is common vocabulary, not a lookup worth pointing at.
 const MAX_DEFINITIONS = 3;
+// A section metadata comment: longer ones are not metadata, longer digests are cut.
+const MAX_METADATA_LINES = 60;
+const MAX_METADATA_CHARS = 240;
+// A top-level or listed `key: value` line of YAML-like metadata.
+const METADATA_PAIR = /^(?:\s*-\s+)?[\w-]+:(?:\s|$)/;
 
 const under = (source, prefix) => {
   [source, prefix] = [source.normalize('NFC'), prefix.normalize('NFC')];
@@ -90,6 +95,7 @@ export async function retrieveQuestions(request, options, project) {
     }
   }
   attachDefinitions(result, project);
+  attachMetadata(result);
   return hoistCoverage(result);
 
   /** Keep the context-first plan if any question needs broad, nonliteral or structured evidence. */
@@ -274,9 +280,11 @@ export async function retrieveQuestions(request, options, project) {
         for (let offset = lines.length - 1; offset >= 0 && headings.length; offset--) {
           const depth = /^(#{1,6})\s/.exec(lines[offset])?.[1].length;
           if (!depth || fenced.has(offset) || first + offset > start || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          // The section's own heading may carry a metadata comment (versions, status) that excerpts drop.
+          const metadata = !context.length ? sectionMetadata(lines.slice(offset + 1)) : undefined;
           headings.pop();
           level = depth;
-          context.unshift({ ref: item.source + ':' + (first + offset), text: lines[offset] });
+          context.unshift({ ref: item.source + ':' + (first + offset), text: lines[offset], ...(metadata && { metadata }) });
         }
       }
       headingCache.set(key, context);
@@ -469,6 +477,51 @@ function attachDefinitions(answers, project) {
       .filter(definition => definition.lines.length && definition.lines.length <= MAX_DEFINITIONS);
     if (definitions.length) answer.definitions = definitions;
   });
+}
+
+/**
+ * Gives each answer's first excerpt the metadata comment of its section, such as the versions a
+ * setting was added or changed in, so "did it change" is answered with the evidence. One per
+ * answer keeps the cost bounded; it is printed and packed as part of that excerpt.
+ */
+function attachMetadata(answers) {
+  // shortcut: a file small enough to be one chunk has no heading context, so its metadata is not shown; derive it from the excerpt's own lines if such files matter.
+  for (const answer of answers) {
+    const first = answer.evidence?.[0];
+    const metadata = typeof first?.text === 'string' && first.context?.at(-1)?.metadata;
+    if (metadata) answer.evidence[0] = { ...first, metadata };
+  }
+}
+
+/**
+ * The metadata comment right under a heading as one line: a multi-line HTML comment whose lines
+ * are `key: value` pairs, list items or their indented continuations, as documentation generators
+ * keep added, changed and deprecated versions. URLs and commit hashes are left out. undefined when the section
+ * starts otherwise.
+ * @example sectionMetadata(['', '<!-- YAML', 'added: v1.2.0', 'changes:', '  - version: v2.0.0', '    pr-url: https://x/1', '    description: Raised the limit.', '-->'])
+ * // 'added: v1.2.0; changes: v2.0.0 Raised the limit.'
+ */
+export function sectionMetadata(lines) {
+  let start = 0;
+  while (start < lines.length && !lines[start].trim()) start++;
+  const open = /^\s*<!--\s*(\S*)\s*$/.exec(lines[start] ?? '');
+  if (!open || /-->/.test(open[1])) return undefined;
+  const end = lines.findIndex((line, k) => k > start && /-->/.test(line));
+  if (end < 0 || end - start > MAX_METADATA_LINES || lines[end].trim() !== '-->') return undefined;
+  const body = lines.slice(start + 1, end).filter(line => line.trim());
+  if (!body.length || !METADATA_PAIR.test(body[0]) || !body.every(line => METADATA_PAIR.test(line) || /^\s/.test(line))) return undefined;
+  const segments = [];
+  for (const line of body) {
+    const text = line.trim().replace(/^-\s*/, '');
+    const pair = /^([\w-]+):\s*(.*)$/.exec(text);
+    const value = (pair ? pair[2] : text).replace(/^(['"])(.*)\1$/, '$2');
+    // Links and commit hashes name where a change was made, not what changed.
+    if (/^https?:\/\//.test(value) || /^[0-9a-f]{12,40}$/i.test(value) || pair && /url$/i.test(pair[1])) continue;
+    if (!/^\s/.test(line)) segments.push(pair ? (pair[1] + ':' + (value ? ' ' + value : '')) : value);
+    else if (segments.length && value) segments[segments.length - 1] += (/^\s*-/.test(line) && !segments.at(-1).endsWith(':') ? ';' : '') + ' ' + value;
+  }
+  const digest = segments.join('; ').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
+  return digest.length > MAX_METADATA_CHARS ? digest.slice(0, MAX_METADATA_CHARS - 1) + '…' : digest || undefined;
 }
 
 /** Resolves a heading slug or one literal Markdown ID, ignoring inherited headings and fenced examples. */

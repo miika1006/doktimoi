@@ -6,6 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execute, openProject, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { sectionMetadata } from '../skills/doktimoi/scripts/retrieve.mjs';
 import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
 
 async function setup(t) {
@@ -634,4 +635,37 @@ test('a status line points at the table row defining a code name the evidence on
 
   const common = await project.retrieve({ v: 1, questions: [{ ask: 'publisher reads before it starts' }] });
   assert.equal(common.questions[0].defined, undefined, 'a name defined in more than three lines is not pointed at');
+});
+
+test('the first excerpt of an answer carries the version metadata comment under its heading', async t => {
+  const { project, write } = await setup(t);
+  const filler = word => Array.from({ length: 40 }, (_, k) => `${word} note ${k} covers framing, encodings and proxies in enough words to fill a chunk.\n`);
+  await write('limits.md', [
+    '# Gateway', '',
+    '## Request size limit', '',
+    '<!-- YAML', 'added: v2.1.0', 'changes:', '  - version: v3.0.0', '    pr-url: https://example.invalid/pull/9',
+    '    commit: 0123456789abcdef0123', '    description: Raised the request size limit from 8 KiB to 16 KiB.', '-->', '',
+    ...filler('Size'), 'The gateway rejects a request body larger than the request size limit.', '',
+    '## Retry window', '', '<!-- end of generated list -->', '',
+    ...filler('Retry'), 'A rejected request may be retried after the retry window passes.', '',
+  ].join('\n'));
+
+  const sized = await project.retrieve({ v: 1, questions: [{ ask: 'gateway rejects request body larger than limit' }] });
+  assert.equal(sized.evidence[0].ref.split(':')[0], 'limits.md');
+  assert.match(renderRetrieval(sized), /^\[Section metadata: added: v2\.1\.0; changes: v3\.0\.0 Raised the request size limit from 8 KiB to 16 KiB\.\]$/m);
+  assert.doesNotMatch(renderRetrieval(sized), /example\.invalid|0123456789abcdef/, 'links and commit hashes are left out');
+
+  const retry = await project.retrieve({ v: 1, questions: [{ ask: 'rejected request retried after window passes' }] });
+  assert.doesNotMatch(renderRetrieval(retry), /Section metadata/, 'a comment that is not key-value metadata is not shown');
+});
+
+test('section metadata reads key-value comments and rejects other comments', () => {
+  assert.equal(sectionMetadata(['<!-- YAML', 'added:', '  - v1.4.0', '  - v1.2.3', "deprecated: 'v2.0.0'", '-->', 'Body.']), 'added: v1.4.0; v1.2.3; deprecated: v2.0.0');
+  assert.equal(sectionMetadata(['', '<!--', 'status: stable', 'source_url: https://example.invalid/x', '-->']), 'status: stable');
+  assert.equal(sectionMetadata(['<!-- overview -->', 'Body.']), undefined);
+  assert.equal(sectionMetadata(['<!--', 'TODO: rewrite this part', 'after the release', '-->']), undefined, 'a prose line that is neither a pair nor indented');
+  assert.equal(sectionMetadata(['Body first.', '<!-- YAML', 'added: v1', '-->']), undefined);
+  assert.equal(sectionMetadata(['<!-- YAML', 'added: v1']), undefined, 'an unclosed comment');
+  const long = sectionMetadata(['<!-- YAML', 'changes:', ...Array.from({ length: 20 }, (_, k) => `  - description: Change number ${k} to the default value.`), '-->']);
+  assert.ok(long.length <= 240 && long.endsWith('…'));
 });
