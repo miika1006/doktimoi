@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const SEARCH_ANSWER = 'guide.md:1-3\n# Guide\n\nSERVER_TOKEN needs approval.\n';
 // The shortest limit of a Unix socket path among the supported systems (macOS; Linux allows 107).
 const SOCKET_PATH_LIMIT = 104;

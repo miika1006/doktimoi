@@ -5,9 +5,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { fold, keyFunction, normalizeText } from '../skills/doktimoi/scripts/stem.mjs';
-import { buildFTS5Query, buildNormalizedQuery, termMatch, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../skills/doktimoi/scripts/store.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { fold, keyFunction, normalizeText } from '../plugin/skills/doktimoi/scripts/stem.mjs';
+import { buildFTS5Query, buildNormalizedQuery, termMatch, hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 

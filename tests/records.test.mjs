@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { convert } from '../skills/doktimoi/scripts/sources.mjs';
-import { recordQuestion } from '../skills/doktimoi/scripts/records.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { convert } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { recordQuestion } from '../plugin/skills/doktimoi/scripts/records.mjs';
 
 test('OCR records keep the recognition confidence of their image', async () => {
   const result = await convert('slips/a.png', Buffer.from('png'), { ocr: async () => ({ text: 'Packages: 9\nSeal: 0011', confidence: 93.4 }) });
@@ -168,7 +168,7 @@ test('duplicate join keys, conflicting editions and unbound operands retain evid
 // Exercise the published synthetic archive with real OCR and the existing answer scorer.
 // These fixture-specific field bindings are deliberately confined to the integration test.
 test('frozen archive yields both sourced nine-field answers', { skip: process.env.DOKTIMOI_TEST_OCR !== '1' }, async t => {
-  const { default: Zip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: Zip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const { execFileSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-archive-replay-'));
@@ -404,7 +404,7 @@ test('a lookup prefers an exact value, falls back to one equal but for case, and
 });
 
 test('a guessed sheet range points to the passage holding its first row or names the last row', async t => {
-  const { default: xlsx } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: xlsx } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-range-'));
   const workbook = xlsx.utils.book_new();
   const rows = [['Item', 'Note'], ...Array.from({ length: 40 }, (_, i) => [`Item ${i + 1}`, 'x'.repeat(120)])];

@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { decide } from '../hooks/pretooluse.mjs';
-import { execute, openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
+import { decide } from '../plugin/hooks/pretooluse.mjs';
+import { execute, openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { createExtraction } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
-const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const pluginRoot = fileURLToPath(new URL('../plugin', import.meta.url));
 const NFC = 'Käyttöohje';
 const NFD = NFC.normalize('NFD');
 

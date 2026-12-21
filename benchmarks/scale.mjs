@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const projectModule = pathToFileURL(path.join(here, '../skills/doktimoi/scripts/doktimoi.mjs')).href;
+const projectModule = pathToFileURL(path.join(here, '../plugin/skills/doktimoi/scripts/doktimoi.mjs')).href;
 
 // Mixed Finnish and English filler, so both languages' stemming and tokenizing run at scale.
 const WORDS = ('deployment service policy request limit retry timeout cluster node volume secret config rollout '

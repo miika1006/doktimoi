@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { convert } from '../skills/doktimoi/scripts/sources.mjs';
-import { additionalOcrLines } from '../skills/doktimoi/scripts/extraction.mjs';
+import { convert } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { additionalOcrLines } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 
 /**
  * Builds a text-only PDF. Each page is a list of runs { x, y, text, size?, bold? } drawn in the
@@ -107,7 +107,7 @@ test('OCR lines repeating the text layer with other breaks and typography are dr
 });
 
 async function wordDocument(body, extra = {}) {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const zip = new JSZip();
   const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   zip.file('[Content_Types].xml', `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>${extra.comments ? '<Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>' : ''}</Types>`);
@@ -148,7 +148,7 @@ test('Word italics are plain text, bold stays, Title is a heading and comments a
 });
 
 test('spreadsheet cells padded with spaces show one space and keep their record value', async () => {
-  const XLSX = await import('../skills/doktimoi/node_modules/xlsx/xlsx.mjs');
+  const XLSX = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.mjs');
   const sheet = XLSX.utils.aoa_to_sheet([[`Purpose:${' '.repeat(300)}`], ['Risk  per   data action']]);
   const book = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book, sheet, 'Intro');

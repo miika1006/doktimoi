@@ -6,11 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { frontMatterFields, matchesWhere, parseWhere, whereListing } from '../skills/doktimoi/scripts/front-matter.mjs';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { frontMatterFields, matchesWhere, parseWhere, whereListing } from '../plugin/skills/doktimoi/scripts/front-matter.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
-const { parse } = createRequire(fileURLToPath(new URL('../skills/doktimoi/package.json', import.meta.url)))('yaml');
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const { parse } = createRequire(fileURLToPath(new URL('../plugin/skills/doktimoi/package.json', import.meta.url)))('yaml');
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 
 test('front-matter fields are flat strings: lists give several values, nested objects and invalid YAML give none', () => {
   assert.deepEqual(frontMatterFields('---\r\nStatus: Accepted\r\ntags: [a, b, a]\r\ndate: 2024-01-05\r\nn: 3\r\nowner: {name: x}\r\nempty:\r\n---\r\n# T\r\n', parse),

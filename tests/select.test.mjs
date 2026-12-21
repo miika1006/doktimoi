@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, focusedSteps, plan, queryTerms, termMatches, units } from '../skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);

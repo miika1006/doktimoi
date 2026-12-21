@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from '../skills/doktimoi/scripts/output.mjs';
+import { cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from '../plugin/skills/doktimoi/scripts/output.mjs';
 
 test('markup cleanup keeps every line and value, and leaves code, links and refs as written', () => {
   const text = [

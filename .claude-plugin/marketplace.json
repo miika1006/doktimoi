@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "doktimoi",
-      "source": "./",
+      "source": "./plugin",
       "description": "Local documentation retrieval for product questions, feature planning and gap analysis."
     }
   ]

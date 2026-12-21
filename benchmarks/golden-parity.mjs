@@ -426,7 +426,7 @@ async function main() {
  * parity test does: errors print as the CLI prints them.
  */
 export async function runSmall(root) {
-  const { execute, openProject } = await import('../skills/doktimoi/scripts/doktimoi.mjs');
+  const { execute, openProject } = await import('../plugin/skills/doktimoi/scripts/doktimoi.mjs');
   const project = await openProject(root);
   const roots = [root];
   try {

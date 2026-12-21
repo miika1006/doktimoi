@@ -663,7 +663,7 @@ The diagnostics do not change the score or the token gate.
 ## Reproduce
 
 ```sh
-npm ci --prefix skills/doktimoi
+npm ci --prefix plugin/skills/doktimoi
 node benchmarks/validate-retrieval.mjs
 node benchmarks/agent-benchmark.mjs --agent claude --output benchmarks/claude/NEW_DIR --pairs 3
 node benchmarks/check-answers.mjs benchmarks/claude/NEW_DIR

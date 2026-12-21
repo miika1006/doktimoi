@@ -114,10 +114,15 @@ async function mcpCost(root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { root: { type: 'string', default: repo }, output: { type: 'string' } } });
-  const report = await instructionCost(path.resolve(values.root));
+  const report = await instructionCost(pluginRoot(path.resolve(values.root)));
   const text = JSON.stringify(report, null, 2) + '\n';
   if (values.output) await fs.writeFile(values.output, text);
   for (const [group, entries] of [['fixed', report.fixed], ['on demand', report.onDemand], ['MCP host', report.mcpHost ?? {}]]) {
     for (const [name, { chars, tokens }] of Object.entries(entries)) console.log(`${group}\t${name}\t${chars} chars\t${tokens} tokens`);
   }
+}
+
+/** The plugin folder of a checkout: plugin/ since the plugin moved there, the checkout itself before. */
+function pluginRoot(checkout) {
+  return existsSync(path.join(checkout, 'plugin', 'hooks')) ? path.join(checkout, 'plugin') : checkout;
 }

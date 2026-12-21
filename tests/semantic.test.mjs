@@ -5,11 +5,11 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openProject, render } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
-import { cosineDistance, installCommand, installed } from '../skills/doktimoi/semantic/index.mjs';
+import { openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { cosineDistance, installCommand, installed } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' }, timeout: 120000, windowsHide: true });
 const AUTO_FALLBACK = /these match some terms or the meaning of the first query/;
 const MISSING = 'Semantic search needs its optional package, which is not installed';

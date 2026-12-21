@@ -49,7 +49,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!values.unit || !values.checkout) throw new Error('Use --unit NAME --checkout DIR (a separate git worktree), or --list');
     const checkout = path.resolve(values.checkout);
     if (checkout === path.resolve(fileURLToPath(new URL('..', import.meta.url)))) throw new Error('Write variants into a separate worktree, not this checkout');
-    const file = path.join(checkout, 'skills', 'doktimoi', 'SKILL.md');
+    const file = path.join(checkout, 'plugin', 'skills', 'doktimoi', 'SKILL.md');
     const before = await fs.readFile(file, 'utf8');
     const after = ablate(before, values.unit);
     await fs.writeFile(file, after);

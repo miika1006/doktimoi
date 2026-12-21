@@ -580,7 +580,7 @@ only). Extraction and chunking change, so the converter version is 33.
 ## Reproduce
 
 ```sh
-npm ci --prefix skills/doktimoi
+npm ci --prefix plugin/skills/doktimoi
 # finnish-dispatch and pdf-office need OCR language data (fin, eng). Where the default download
 # host is blocked, point DOKTIMOI_OCR_LANG_PATH at a folder with <lang>.traineddata.gz files.
 node benchmarks/offline-metric.mjs --output report.json

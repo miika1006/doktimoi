@@ -14,7 +14,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
 
-const plugin = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const plugin = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
 const cli = path.join(plugin, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 const { values } = parseArgs({ options: {
   model: { type: 'string', default: 'opus' }, effort: { type: 'string', default: 'medium' },

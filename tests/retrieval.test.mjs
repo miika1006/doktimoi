@@ -6,12 +6,12 @@ import path from 'node:path';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
 import childProcess, { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { chunkMarkdown, inventory, safePath } from '../skills/doktimoi/scripts/sources.mjs';
-import { hash } from '../skills/doktimoi/scripts/extraction.mjs';
-import { openDatabase, openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { chunkMarkdown, inventory, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { hash } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { openDatabase, openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
-const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
+const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const XLSX = require('xlsx');
 
 test('unsupported Node versions fail before loading native dependencies', () => {
@@ -142,7 +142,7 @@ test('a query completed only by a file name keeps the best passage of each part,
   // Norway and Sweden rows far apart, so no passage of population.csv holds both.
   await fs.writeFile(path.join(root, 'stats', 'population.csv'), 'country,year,value\nNorway,2024,5572279\n' + 'Denmark,2023,5900000\n'.repeat(400) + 'Sweden,2024,10569709\n');
   await fs.writeFile(path.join(root, 'stats', 'gdp.csv'), 'country,year,gdp\nNorway,2024,500886\nSweden,2024,604827\n');
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const run = queries => execFileSync(process.execPath, [cli, 'batch', root, '--requests', JSON.stringify({ v: 1, questions: [{ ask: 'x', queries }] })],
     { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' }, timeout: 30000, windowsHide: true });
   // gdp is in the text of gdp.csv, so query 1 matches fully and query 2 is the one relaxed.
@@ -162,7 +162,7 @@ test('inline batches keep question-specific scopes and work without stdin', asyn
   const { root } = await fixture(t);
   await fs.writeFile(path.join(root, 'a.md'), '# A\n\nALPHA matches the first question.');
   await fs.writeFile(path.join(root, 'b.md'), '# B\n\nBETA matches the second question.');
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const requests = JSON.stringify([{ queries: ['ALPHA'], paths: ['a.md'] }, { queries: ['BETA'], paths: ['b.md'] }]);
   const output = execFileSync(process.execPath, [cli, 'batch', root, '--requests', requests], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' }, timeout: 30000, windowsHide: true });
   assert.match(output, /^Q1\na\.md:[\s\S]*ALPHA[\s\S]*Q2\nb\.md:[\s\S]*BETA/);
@@ -587,7 +587,7 @@ test('the CLI runs through the symlink used by npm executables', {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-cli-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const link = path.join(root, 'doktimoi');
-  await fs.symlink(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url), link);
+  await fs.symlink(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url), link);
   await fs.writeFile(path.join(root, 'policy.md'), '# Policy\n\nSYMLINK_CLI requires approval.');
   // Only build creates an index; search then runs through the same symlink.
   assert.equal(JSON.parse(execFileSync(process.execPath, [link, 'build', root], { encoding: 'utf8', windowsHide: true })).files, 1);
@@ -748,7 +748,7 @@ test('the index lock is held per operation, so another process can sync while a 
   try {
     assert.equal((await first.search(['FIRST_TOKEN'])).payload.results.length, 1);
     await fs.writeFile(path.join(root, 'b.md'), '# B\n\nSECOND_TOKEN here.');
-    const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+    const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
     assert.equal(JSON.parse(execFileSync(process.execPath, [cli, 'sync', root], { encoding: 'utf8', timeout: 60000, windowsHide: true })).update.changed, 1);
     // The open project reloads the other process's manifest, and its store sees that process's index update.
     const result = await first.search(['SECOND_TOKEN']);

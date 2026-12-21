@@ -6,10 +6,10 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { convert, documentError, inventory } from '../skills/doktimoi/scripts/sources.mjs';
-import { openProject, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { UNREADABLE_IMAGE, createExtraction, officeCandidates, unreadableImage } from '../skills/doktimoi/scripts/extraction.mjs';
-import { decide } from '../hooks/pretooluse.mjs';
+import { convert, documentError, inventory } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { openProject, reference } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { UNREADABLE_IMAGE, createExtraction, officeCandidates, unreadableImage } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { decide } from '../plugin/hooks/pretooluse.mjs';
 
 /** Creates a temporary folder holding `files` (name → string or Buffer) and opens it as a project. */
 async function folder(t, files) {
@@ -211,7 +211,7 @@ test('notebook cells read back by reference and a corrupt notebook fails alone',
 
 /** Builds an EPUB 3 book; `extra` adds spine entries: a missing chapter and a DRM-encrypted one. */
 async function epubFixture({ extra = false, only = null } = {}) {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const zip = new JSZip();
   zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
   zip.file('META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
@@ -411,7 +411,7 @@ test('subtitle cues without valid timings are reported and files without cues fa
 });
 
 const zipFile = async (files, base) => {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const zip = base ? await JSZip.loadAsync(base) : new JSZip();
   for (const [name, content] of Object.entries(files)) {
     zip.file(name, typeof content === 'function' ? content(await zip.file(name).async('string')) : content, name === 'mimetype' ? { compression: 'STORE' } : {});
@@ -542,7 +542,7 @@ test('Office macro-enabled files, templates, slide shows and binary workbooks us
     assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:extracted-lines:') && c.text.includes('72 hours') && c.text.includes('24000')), name);
     assert.ok(result.chunks.some(c => c.location.startsWith('slide:2:notes-lines:') && c.text.includes('not yet shipped')), name);
   }
-  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: XLSX } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Role', 'Cap'], ['Manager', 8400]]), 'Caps');
   const binary = await convert('caps.xlsb', XLSX.write(workbook, { type: 'buffer', bookType: 'xlsb' }), ocrStub);
@@ -561,7 +561,7 @@ test('OpenDocument passages read back by reference; unreadable pictures and file
   const odt = await odfPackage('text', `<office:body><office:text><text:h text:outline-level="1">Retention</text:h><text:p>ODTREADMARKER: keep audit logs for 400 days.</text:p>
 <text:p><draw:frame><draw:image xlink:href="Pictures/logo.emf"/></draw:frame></text:p></office:text></office:body>`, { 'Pictures/logo.emf': emf });
   const cfb = Buffer.concat([Buffer.from('d0cf11e0a1b11ae1', 'hex'), Buffer.alloc(504)]);
-  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: XLSX } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Cap', 8400]]), 'Caps');
   // Only LibreOffice maps the drawings of a binary workbook to its sheets.
@@ -640,7 +640,7 @@ test('scanned TIFF pages render and cite page by page; BMP and GIF images decode
   t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
   // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
   Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
-  const { loadImage, createCanvas } = await import('../skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   /** Counts dark pixels in the left and right halves of a page image the conversion saved. */
   const dark = async visual => {
     const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(visual))));

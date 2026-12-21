@@ -18,7 +18,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../skills/doktimoi/scripts');
+const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../plugin/skills/doktimoi/scripts');
 const [corpusArg, ...flags] = process.argv.slice(2);
 if (!corpusArg) { console.error('Usage: verify-questions.mjs <corpus directory> [--keep]'); process.exit(2); }
 const corpus = path.resolve(corpusArg);

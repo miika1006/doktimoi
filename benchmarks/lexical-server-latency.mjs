@@ -12,7 +12,7 @@ import { copyCorpus, verifyCorpus } from './agent-benchmark.mjs';
 const output = process.argv[2];
 assert.ok(output, 'Provide a new output directory');
 await fs.mkdir(output);
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-lexical-latency-'));
 const report = { corpus: await verifyCorpus(), node: process.version, platform: `${process.platform}-${process.arch}`, runs: [] };
 let server;

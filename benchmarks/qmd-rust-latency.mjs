@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { copyCorpus, verifyCorpus } from './agent-benchmark.mjs';
-import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
 const [output, meme] = process.argv.slice(2);
 assert.ok(output && meme, 'Usage: qmd-rust-latency.mjs NEW_OUTPUT_DIR ABSOLUTE_MEME_EXE');

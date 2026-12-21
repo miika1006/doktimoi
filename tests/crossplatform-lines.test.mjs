@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { convert, inventory } from '../skills/doktimoi/scripts/sources.mjs';
-import { execute, openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { convert, inventory } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { execute, openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
 const BOM = '﻿';
 const LINES = ['# Title', '', 'First paragraph line.', 'Second ALPHA line.', '', '## Part two', '', 'Third BETA line.', 'Fourth line.', ''];

@@ -10,15 +10,16 @@ import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
-import { checkRuntime, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { safePath } from '../skills/doktimoi/scripts/sources.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
-import { decide } from '../hooks/pretooluse.mjs';
+import { checkRuntime, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { decide } from '../plugin/hooks/pretooluse.mjs';
 import { debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
 import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
 import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
+const pluginDir = path.join(repo, 'plugin');
 
 /** A run folder's opt-out of the offline metric's replay (benchmarks/offline-metric.mjs): {"replay": false, "reason": "..."}. */
 export const OFFLINE_REPLAY_FILE = 'offline-replay.json';
@@ -324,7 +325,7 @@ function windowsInfo(command, docs, sourcePath) {
     ?? /^Get-Content (?:-LiteralPath )?(['"])([^'"]+)\1 -TotalCount ([1-9]\d*)$/i.exec(body);
   if (!read || (read[3] && !Number.isSafeInteger(Number(read[3])))) return false;
   if (read[3] && !/^Get-Content -LiteralPath /i.test(body) && /[*?[\]]/.test(read[2])) return false;
-  const relative = path.relative(path.join(repo, 'skills/doktimoi'), read[2]).replaceAll('\\', '/');
+  const relative = path.relative(path.join(pluginDir, 'skills/doktimoi'), read[2]).replaceAll('\\', '/');
   return (relative === 'SKILL.md' || /^references\/[\w-]+\.md$/.test(relative)) && 'referenceReads';
 }
 
@@ -780,7 +781,7 @@ async function main() {
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
   if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin', 'subagent', 'batch-subagent'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin, batch-plugin, subagent or batch-subagent');
   if (values.arm.endsWith('plugin') && values.agent !== 'claude') throw new Error('--arm plugin and batch-plugin load the Claude Code plugin; use --agent claude');
-  if (values.arm.endsWith('plugin')) assertNoShadowingPlugin(repo);
+  if (values.arm.endsWith('plugin')) assertNoShadowingPlugin(pluginDir);
   if (values.arm.endsWith('subagent') && values.agent !== 'claude') throw new Error('--arm subagent and batch-subagent define a Claude Code sub-agent (--agents); use --agent claude');
   if (!/^[\w.:-]+$/.test(values['subagent-model'])) throw new Error('--subagent-model must be a model alias or id');
   if (!['include', 'exclude'].includes(values['offline-replay'])) throw new Error('--offline-replay must be include or exclude');
@@ -825,7 +826,7 @@ async function main() {
     } finally { index.close(); }
   }
   const task = await loadBenchmarkTask(values.task);
-  const skill = path.join(repo, 'skills/doktimoi');
+  const skill = path.join(pluginDir, 'skills/doktimoi');
   const cli = path.join(skill, 'scripts/doktimoi.mjs');
   const skillText = await fs.readFile(path.join(skill, 'SKILL.md'), 'utf8');
   const implementation = {};
@@ -837,8 +838,8 @@ async function main() {
   }
   // The plugin arm also runs the hooks, the launcher and the manifest, so their bytes identify the run too.
   if (values.arm.endsWith('plugin') || sessionContext) {
-    const pluginFiles = [...(await fs.readdir(path.join(repo, 'hooks'))).sort().map(file => `hooks/${file}`), 'bin/doktimoi', '.claude-plugin/plugin.json'];
-    for (const file of pluginFiles) implementation[`plugin/${file}`] = createHash('sha256').update(await fs.readFile(path.join(repo, file))).digest('hex');
+    const pluginFiles = [...(await fs.readdir(path.join(pluginDir, 'hooks'))).sort().map(file => `hooks/${file}`), 'bin/doktimoi', '.claude-plugin/plugin.json'];
+    for (const file of pluginFiles) implementation[`plugin/${file}`] = createHash('sha256').update(await fs.readFile(path.join(pluginDir, file))).digest('hex');
   }
   const version = spawnSync(values.agent, ['--version'], { encoding: 'utf8' });
   if (version.status !== 0) throw new Error(version.stderr || `${values.agent} CLI unavailable`);
@@ -957,7 +958,7 @@ async function main() {
           if (preflight.status !== 0) throw new Error(`${name}: hybrid sandbox preflight failed; see log before running any agent`);
         }
         const instructions = sessionContext && mode === 'doktimoi'
-          ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, repo).hookSpecificOutput.additionalContext
+          ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
           ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs'), subagentModel: values['subagent-model'] });
@@ -1125,7 +1126,7 @@ export function armInstructions(mode, { agent, retrieval, skill, docs }) {
  * The plugin arm adds this checkout as a plugin (hooks, the Skill tool, the bin/ launcher) and
  * otherwise keeps the Doktimoi arm's allow-list and denies; its hook approves bare `doktimoi` commands.
  */
-export function claudeArgs(values, mode, docs, { skill = path.join(repo, 'skills', 'doktimoi'), subagentModel = 'haiku' } = {}) {
+export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 'skills', 'doktimoi'), subagentModel = 'haiku' } = {}) {
   if (mode === 'batched') mode = 'baseline';
   const plugin = mode === 'plugin', subagent = mode === 'subagent';
   if (plugin || subagent) mode = 'doktimoi';
@@ -1138,7 +1139,7 @@ export function claudeArgs(values, mode, docs, { skill = path.join(repo, 'skills
   const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
   return ['-p', '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
     // --debrief resumes the session after the measured run, so it must be kept.
-    ...(plugin ? ['--plugin-dir', path.resolve(repo)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(values.debrief ? [] : ['--no-session-persistence']),
+    ...(plugin ? ['--plugin-dir', path.resolve(pluginDir)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(values.debrief ? [] : ['--no-session-persistence']),
     // Permission rules apply to the sub-agent too, so it keeps the Doktimoi arm's allow-list and denies; the audit holds the main agent to delegation.
     ...(subagent ? ['--agents', JSON.stringify(subagentDefinition({ skill, docs, model: subagentModel, retrieval: values.retrieval }))] : []),
     '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), 'Edit', 'Write', 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];

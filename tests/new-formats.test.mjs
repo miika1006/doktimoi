@@ -6,10 +6,10 @@ import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { convert, documentError } from '../skills/doktimoi/scripts/sources.mjs';
-import { UNREADABLE_IMAGE, createExtraction } from '../skills/doktimoi/scripts/extraction.mjs';
-import { execute, openProject, render, tokens, reference } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { convert, documentError } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { UNREADABLE_IMAGE, createExtraction } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { execute, openProject, render, tokens, reference } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const model = '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="request" value="Request" vertex="1" parent="1"/><object id="manager" label="&lt;b&gt;Manager&lt;/b&gt;" rule="Not the requester"><mxCell style="html=1" vertex="1" parent="1"/></object><mxCell id="edge" value="requires approval" edge="1" source="request" target="manager" parent="1"/></root></mxGraphModel>';
 
@@ -153,7 +153,7 @@ const mockOcr = { ocr: async () => ({ text: 'APPROVAL_CAP 8400 EUR. Do not appro
 
 /** Zips `parts` into an Office package, on top of the `base` package when given; a function rewrites a part's text. */
 async function officePackage(parts, base) {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const zip = base ? await JSZip.loadAsync(base) : new JSZip();
   for (const [name, content] of Object.entries(parts)) zip.file(name, typeof content === 'function' ? content(await zip.file(name).async('string')) : content);
   return zip.generateAsync({ type: 'nodebuffer' });
@@ -323,7 +323,7 @@ test('Word and Excel keep their text when a picture cannot be read; an unreadabl
   assert.ok(!word.warnings.some(w => /web browsers|OCR may misread/.test(w)));
   assert.equal(word.unextracted, true);
 
-  const { default: XLSX } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: XLSX } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Approval cap', 8400]]), 'Caps');
   const sheet = await convert('caps.xlsx', await officePackage({
@@ -352,7 +352,7 @@ test('Excel embedded image OCR is cited to its sheet and anchor cell', async () 
 });
 
 test('Office XML BOMs preserve cell, slide and image evidence and allow CLI builds', async t => {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-office-bom-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   for (const name of ['image-policy.xlsx', 'image-policy.pptx']) {
@@ -367,7 +367,7 @@ test('Office XML BOMs preserve cell, slide and image evidence and allow CLI buil
     assert.deepEqual(await convert(name, withBom, mockOcr), await convert(name, raw, mockOcr));
     await fs.writeFile(path.join(root, name), withBom);
   }
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const options = { encoding: 'utf8', env: { ...process.env, DOKTIMOI_OCR: 'off', DOKTIMOI_NO_SERVER: '1' }, windowsHide: true };
   const built = JSON.parse(execFileSync(process.execPath, [cli, 'build', root], options));
   assert.equal(built.files, 2);
@@ -378,13 +378,13 @@ test('CLI runs when Windows invokes it with differently cased directories', { sk
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-cli-case-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.writeFile(path.join(root, 'note.md'), '# Note\n\nCASE_MARKER\n');
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const recased = path.join(path.dirname(cli).toUpperCase(), path.basename(cli));
   assert.equal(JSON.parse(execFileSync(process.execPath, [recased, 'build', root], { encoding: 'utf8', windowsHide: true })).files, 1);
 });
 
 test('XML strips only the leading BOM and still rejects malformed or unsafe XML', async () => {
-  const { xml } = await import('../skills/doktimoi/scripts/office.mjs');
+  const { xml } = await import('../plugin/skills/doktimoi/scripts/office.mjs');
   assert.equal(xml('\uFEFF<?xml version="1.0"?><root>keep\uFEFFinside</root>').documentElement.textContent, 'keep\uFEFFinside');
   assert.throws(() => xml('\uFEFFjunk<root/>'));
   assert.throws(() => xml('\uFEFF<!DOCTYPE root><root/>'), /DTD/);
@@ -426,7 +426,7 @@ test('plain draw.io labels retain angle-bracket placeholders', async () => {
 });
 
 test('PowerPoint hidden state covers XML booleans and image evidence', async () => {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   for (const value of ['0', 'false']) {
     const zip = await JSZip.loadAsync(await fs.readFile(new URL('image-policy.pptx', extended)));
     const part = 'ppt/slides/slide2.xml';

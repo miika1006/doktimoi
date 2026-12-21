@@ -43,12 +43,12 @@ async function writePairReport(dir, totals) {
 }
 
 test('Codex PowerShell traces allow one skill read and reject corpus or chained reads', () => {
-  const skill = fileURLToPath(new URL('../skills/doktimoi/SKILL.md', import.meta.url));
+  const skill = fileURLToPath(new URL('../plugin/skills/doktimoi/SKILL.md', import.meta.url));
   const command = `"C:\\Tools\\pwsh.exe" -Command "Get-Content -LiteralPath '${skill}'"`;
   const audit = (command, workspace) => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command, exit_code: 0 } }), 'doktimoi', null, workspace);
   assert.equal(audit(command).referenceReads, 1);
   assert.equal(audit(command.replaceAll('\\', '\\\\')).referenceReads, 1);
-  const reference = fileURLToPath(new URL('../skills/doktimoi/references/retrieve.md', import.meta.url));
+  const reference = fileURLToPath(new URL('../plugin/skills/doktimoi/references/retrieve.md', import.meta.url));
   const limited = command.replace(skill, reference).slice(0, -1) + ' -TotalCount 180"';
   const positional = limited.replace('-LiteralPath ', '');
   for (const read of [limited, limited.replaceAll('\\', '\\\\'), limited.replace(reference, skill),
@@ -616,7 +616,7 @@ test('plugin arm adds this checkout as a Claude Code plugin and otherwise keeps 
   await fs.writeFile(path.join(docs, 'readme.md'), 'Readme');
   const values = { model: 'test-model', effort: 'medium' };
   const plugin = claudeArgs(values, 'plugin', docs), doktimoi = claudeArgs(values, 'doktimoi', docs);
-  const repo = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+  const repo = path.resolve(fileURLToPath(new URL('../plugin', import.meta.url)));
   const at = plugin.indexOf('--plugin-dir');
   assert.deepEqual(plugin.slice(at, at + 4), ['--plugin-dir', repo, '--setting-sources', 'project']);
   assert.ok(!doktimoi.includes('--plugin-dir'));
@@ -679,7 +679,7 @@ test('plugin arms refuse Codex before creating the output folder', async t => {
 
 test('every SKILL.md ablation unit removes exactly one block and keeps the rest', async () => {
   const { UNITS, ablate } = await import('../benchmarks/skill-ablation.mjs');
-  const skill = (await (await import('node:fs/promises')).readFile(new URL('../skills/doktimoi/SKILL.md', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // Windows checkouts get CRLF; the CRLF case is checked below
+  const skill = (await (await import('node:fs/promises')).readFile(new URL('../plugin/skills/doktimoi/SKILL.md', import.meta.url), 'utf8')).replace(/\r\n/g, '\n'); // Windows checkouts get CRLF; the CRLF case is checked below
   for (const { name, start } of UNITS) {
     const variant = ablate(skill, name);
     assert.ok(!variant.includes(start) && variant.length < skill.length, name);
@@ -759,7 +759,7 @@ test('a lexical-only index reports no semantic state, so an auto run fails befor
   t.after(() => fs.rm(docs, { recursive: true, force: true }));
   assert.deepEqual(semanticIndexState(docs), { semantic: false, unembedded: null, models: [] });
   await fs.writeFile(path.join(docs, 'a.md'), '# Pods\n\nPods run containers.\n');
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const build = spawnSync(process.execPath, [cli, 'build', docs], { encoding: 'utf8' });
   t.after(() => spawnSync(process.execPath, [cli, 'stop', docs], { stdio: 'ignore' }));
   assert.equal(build.status, 0, build.stderr);

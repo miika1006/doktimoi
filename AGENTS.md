@@ -3,29 +3,35 @@
 Doktimoi is a Claude Code and Codex plugin: a skill plus a Node CLI that indexes a
 local documentation folder (SQLite FTS5 with BM25 through Node's built-in `node:sqlite`,
 optional local embeddings) and returns source-cited passages within a token budget.
-Hooks auto-approve its read-only commands and keep indexes fresh.
+Hooks auto-approve its read-only commands in Claude Code and keep indexes fresh.
 
 ## Layout
 
-- `skills/doktimoi/SKILL.md` – the instructions agents load. Keep it short: every
+`plugin/` is what hosts install: Claude Code and Codex copy only this folder (the root
+`.claude-plugin/marketplace.json` points at it). Codex hashes every installed file before each
+hook runs, inside the hook's timeout, so tests, benchmarks and other development files stay
+outside it.
+
+- `plugin/skills/doktimoi/SKILL.md` – the instructions agents load. Keep it short: every
   token is paid in every session that uses it. Setup and rare topics go in
-  `skills/doktimoi/references/`.
-- `skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
+  `plugin/skills/doktimoi/references/`.
+- `plugin/skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
   read, batch). `store.mjs` is the index database (chunk text, full-text search,
   records, manifest, OCR cache, vectors), `output.mjs` is the after-selection output pass
   (markup cleanup, tabular display, within-call pointers), `server.mjs` runs the per-folder background
   search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
-- `skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
+- `plugin/skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
   (node-llama-cpp), installed only with the user's consent, like the model download.
-- `hooks/` – `pretooluse.mjs` (approvals, reminders, SessionStart and SubagentStart
-  context), `sync.mjs` (async refresh and server warm-up), `common.mjs` (paths).
-  `hooks/hooks.json` serves both hosts.
-- `bin/doktimoi` – launcher Claude Code puts on the Bash tool's PATH, so agents run
+- `plugin/hooks/` – `pretooluse.mjs` (approvals in Claude Code, reminders, SessionStart and
+  SubagentStart context), `sync.mjs` (async refresh and server warm-up), `common.mjs` (paths).
+  `hooks.json` serves both hosts. Codex accepts no bare `allow`, so under Codex (`PLUGIN_ROOT`
+  set) the hook gives reminders only.
+- `plugin/bin/doktimoi` – launcher Claude Code puts on the Bash tool's PATH, so agents run
   `doktimoi search ...`; keep it CommonJS and executable (`git update-index --chmod=+x`).
-- `commands/` – Claude Code slash commands (`/doktimoi:search` etc.), user-only
+- `plugin/commands/` – Claude Code slash commands (`/doktimoi:search` etc.), user-only
   (`disable-model-invocation`) so they cost no context; Codex ignores them.
-- `.claude-plugin/` holds the Claude Code manifests; the root `plugin.json` is the Codex manifest.
-  Bump the version in both manifests and `skills/doktimoi/package.json` together.
+- `plugin/.claude-plugin/plugin.json` is the Claude Code manifest and `plugin/plugin.json` the
+  Codex manifest. Bump the version in both and `plugin/skills/doktimoi/package.json` together.
 - `tests/` – `node:test` suites. `benchmarks/` – agent benchmark runner, the
   retrieval validator and recorded evidence.
 - `examples/kubernetes/` – a pinned corpus with SHA-256 hashes. Never edit it.
@@ -33,7 +39,7 @@ Hooks auto-approve its read-only commands and keep indexes fresh.
 ## Commands
 
 ```sh
-npm ci --prefix skills/doktimoi        # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
+npm ci --prefix plugin/skills/doktimoi # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
 node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1
 node benchmarks/validate-retrieval.mjs # 20 expected passages against the pinned corpus
 node benchmarks/plugin-smoke.mjs       # real Claude Code with the plugin: hooks, skill, bin/, approval, a slash command

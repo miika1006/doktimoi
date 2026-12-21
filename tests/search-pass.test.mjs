@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const run = (...args) => execFileSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' }, timeout: 60000, windowsHide: true }).replace(/\n$/, '');
 
 /** Writes `files` (path -> text) into a new folder and indexes it. */

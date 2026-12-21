@@ -22,14 +22,14 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { verifyCorpus, OFFLINE_REPLAY_FILE } from './agent-benchmark.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
-import { cleanMarkup } from '../skills/doktimoi/scripts/output.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { cleanMarkup } from '../plugin/skills/doktimoi/scripts/output.mjs';
 import { joinInlineRanges, normalize } from './citation-text.mjs';
 
 export { normalize };
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
-const require = createRequire(path.join(repo, 'skills', 'doktimoi', 'package.json'));
+const require = createRequire(path.join(repo, 'plugin', 'skills', 'doktimoi', 'package.json'));
 export const PATHS = ['search', 'batch-legacy', 'batch-v1', 'exact'];
 const RETRIEVAL_COMMANDS = ['search', 'batch', 'read'];
 const CLI_TIMEOUT_MS = 10 * 60 * 1000;
@@ -814,7 +814,7 @@ function implementation(cli) {
  */
 export async function runMetric(options = {}) {
   const started = performance.now();
-  const cli = path.resolve(options.cli ?? path.join(repo, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs'));
+  const cli = path.resolve(options.cli ?? path.join(repo, 'plugin', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs'));
   const paths = options.paths ?? PATHS;
   for (const name of paths) if (!PATHS.includes(name)) throw new Error(`--paths takes ${PATHS.join(', ')}`);
   const files = options.questions?.length ? options.questions.map(file => path.resolve(file)) : await discoverQuestionSets();

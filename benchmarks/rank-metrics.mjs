@@ -19,8 +19,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { countTokens, discoverQuestionSets, phraseVisible, prepareCorpus, validateQuestionSet } from './offline-metric.mjs';
 
 export const KS = [1, 5, 10];

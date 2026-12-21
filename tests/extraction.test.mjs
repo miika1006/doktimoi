@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { convert, safePath } from '../skills/doktimoi/scripts/sources.mjs';
-import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../skills/doktimoi/scripts/extraction.mjs';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { convert, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
+import { officeCandidates, additionalOcrLines, createExtraction, tableCell } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const fixtures = new URL('../examples/formats/', import.meta.url);
 
 test('Word superscripts and subscripts retain numerical and chemical meaning', async () => {
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const zip = new JSZip();
   zip.file('[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   zip.file('_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
@@ -32,7 +32,7 @@ test('OCR reads rotated UI labels and refreshes results from before automatic la
   skip: process.env.DOKTIMOI_TEST_OCR !== '1' && 'Set DOKTIMOI_TEST_OCR=1 with OCR models',
   timeout: 60000,
 }, async t => {
-  const { createCanvas } = await import('../skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const { createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-rotated-ocr-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const canvas = createCanvas(400, 800), ctx = canvas.getContext('2d');
@@ -101,7 +101,7 @@ test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', 
   let result;
   try { result = await extraction.pdf(Buffer.concat(parts)); } finally { await extraction.close(); }
   const page = result.segments.find(segment => segment.visual);
-  const { loadImage, createCanvas } = await import('../skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(page.visual))));
   const canvas = createCanvas(image.width, image.height), context = canvas.getContext('2d');
   context.drawImage(image, 0, 0);
@@ -161,7 +161,7 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
 });
 
 test('OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms', async () => {
-  const { ocrRegions } = await import('../skills/doktimoi/scripts/extraction.mjs');
+  const { ocrRegions } = await import('../plugin/skills/doktimoi/scripts/extraction.mjs');
   const data = { rotateRadians: 0, blocks: [{ paragraphs: [{ lines: [
     { text: 'Count: 3', bbox: { x0: 1, y0: 2, x1: 70, y1: 16 } },
     { text: 'ID: 09', bbox: { x0: 1, y0: 20, x1: 101, y1: 30 } },
@@ -181,8 +181,8 @@ test('OCR records cite only bounded, aligned line boxes and retain uncertainty o
 });
 
 test('spreadsheet records bind display strings, uncached formulas, sparse cells and repeated headers to their coordinates', async () => {
-  const { default: xlsx } = await import('../skills/doktimoi/node_modules/xlsx/xlsx.js');
-  const { default: JSZip } = await import('../skills/doktimoi/node_modules/jszip/lib/index.js');
+  const { default: xlsx } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
   const workbook = xlsx.utils.book_new();
   const rows = xlsx.utils.aoa_to_sheet([['ID',, 'Amount'], [7,, 12], ['ID',, 'Amount'], [8,, 0]]);
   rows.A2.z = '0000';
@@ -210,7 +210,7 @@ test('a table cell escapes pipes and a backslash before a pipe, and leaves other
 });
 
 test('table tags of raw HTML lines are left out of the search text, other tags and prose stay', async () => {
-  const { withoutTableTags } = await import('../skills/doktimoi/scripts/store.mjs');
+  const { withoutTableTags } = await import('../plugin/skills/doktimoi/scripts/store.mjs');
   assert.equal(withoutTableTags('<tr>\n<td><b>Olut</b></td>\n<td colspan="2">36,71 senttiä</td>\n</tr>'), ' \n  Olut  \n 36,71 senttiä \n ');
   const prose = 'Use the `<td>` element.\n<div>kept</div>\nA <b>bold</b> word.';
   assert.equal(withoutTableTags(prose), prose);

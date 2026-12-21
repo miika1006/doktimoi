@@ -2,5 +2,5 @@
 examples/kubernetes/docs/** -text
 benchmarks/** -text
 tests/fixtures/** -text
-skills/doktimoi/vendor/** -text
+plugin/skills/doktimoi/vendor/** -text
 data/kotus/** -text

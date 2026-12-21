@@ -8,8 +8,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openProject, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { renderRetrieval, retrievalBudget } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { renderRetrieval, retrievalBudget } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 import { parsePassages, prepareCorpus, phraseVisible, validateQuestionSet } from './offline-metric.mjs';
 
 /** Prints one JSON report with per-corpus results and the IDs of incomplete positive answers. */

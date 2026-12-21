@@ -5,10 +5,10 @@ import fsSync, { writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire, syncBuiltinESMExports } from 'node:module';
-import { openProject, render } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
-const require = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
+const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const lockfile = require('proper-lockfile');
 const QUERIES = [['ALPHA_TERM'], ['BETA_TERM'], ['shared words'], ['GAMMA_TERM'], ['DELTA_TERM']];
 const UPDATING = /Index update in progress; very recent changes may be missing\./;

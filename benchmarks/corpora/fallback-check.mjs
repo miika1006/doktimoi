@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { openProject } from '../../skills/doktimoi/scripts/doktimoi.mjs';
+import { openProject } from '../../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
 /**
  * Compares lexical and auto search on every question of a held-out corpus: whether the

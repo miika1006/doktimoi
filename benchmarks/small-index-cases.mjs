@@ -7,7 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { taskText } from './corpora/make-task.mjs';
 
 /** Reuses the same source questions and content for each single and multi-question pair. */

@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { toolArgs } from '../skills/doktimoi/scripts/mcp.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { toolArgs } from '../plugin/skills/doktimoi/scripts/mcp.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const env = { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' };
 
 /** Sends JSON-RPC lines to `doktimoi mcp` and resolves with the parsed answers once stdin closes. */

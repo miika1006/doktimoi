@@ -5,12 +5,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { hasDependencies } from '../hooks/common.mjs';
-import { decide, splitCommand } from '../hooks/pretooluse.mjs';
-import { targetRoot, targetRoots } from '../hooks/sync.mjs';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { hasDependencies } from '../plugin/hooks/common.mjs';
+import { decide, splitCommand } from '../plugin/hooks/pretooluse.mjs';
+import { targetRoot, targetRoots } from '../plugin/hooks/sync.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
-const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
 const script = path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 // Claude Code sets CLAUDECODE=1 for its tools; tests that want the short command set it themselves.
 delete process.env.CLAUDECODE;

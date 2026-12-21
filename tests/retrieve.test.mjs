@@ -4,10 +4,10 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { execute, openProject, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
-import { sectionMetadata } from '../skills/doktimoi/scripts/retrieve.mjs';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { execute, openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { packRetrieval, renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
+import { sectionMetadata } from '../plugin/skills/doktimoi/scripts/retrieve.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 async function setup(t) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-questions-'));

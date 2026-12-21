@@ -7,11 +7,11 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { openIndex } from '../skills/doktimoi/scripts/store.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
-const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
-const skillRequire = createRequire(new URL('../skills/doktimoi/package.json', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const pluginRoot = fileURLToPath(new URL('../plugin', import.meta.url));
+const skillRequire = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const lockfile = skillRequire('proper-lockfile');
 
 /** Runs the CLI and returns its stdout, stderr and exit code. */
@@ -151,7 +151,7 @@ test('a lexical search falls back promptly when its server child exits before li
   const root = await folder(t, false);
   const script = path.join(root, 'cannot-serve.mjs');
   await fs.writeFile(script, 'process.exit(1);');
-  const { viaServer } = await import('../skills/doktimoi/scripts/server.mjs');
+  const { viaServer } = await import('../plugin/skills/doktimoi/scripts/server.mjs');
   // Time only the fallback: index setup and the CLI run below are slow on Windows runners.
   const started = Date.now();
   assert.equal(await viaServer(root, script, { command: 'search', values: { query: ['SERVER_TOKEN'] } }), null);
@@ -271,7 +271,7 @@ test('stop and build shut the folder server down so the cache can be rebuilt or 
 });
 
 test('stopServer waits for the server process to exit, not only for server.json to go', async t => {
-  const { stopServer: stopFolderServer } = await import('../skills/doktimoi/scripts/server.mjs');
+  const { stopServer: stopFolderServer } = await import('../plugin/skills/doktimoi/scripts/server.mjs');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-stop-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.mkdir(path.join(root, '.doktimoi'));
@@ -516,7 +516,7 @@ test('several references, several questions and exact listing give the same outp
 });
 
 test('child processes started by the server default to hidden windows', async () => {
-  const { withHiddenWindow } = await import('../skills/doktimoi/scripts/server.mjs');
+  const { withHiddenWindow } = await import('../plugin/skills/doktimoi/scripts/server.mjs');
   assert.deepEqual(withHiddenWindow('fork', ['m.js', [], { silent: true }]), ['m.js', [], { windowsHide: true, silent: true }]);
   assert.deepEqual(withHiddenWindow('fork', ['m.js']), ['m.js', { windowsHide: true }]);
   assert.deepEqual(withHiddenWindow('spawn', ['git', ['status']]), ['git', ['status'], { windowsHide: true }]);
@@ -534,7 +534,7 @@ test('promisified exec and execFile keep their result shape and hide windows', {
   const script = `
     import { ChildProcess, exec, execFile } from 'node:child_process';
     import { promisify } from 'node:util';
-    import { hideChildWindows } from ${JSON.stringify(new URL('../skills/doktimoi/scripts/server.mjs', import.meta.url).href)};
+    import { hideChildWindows } from ${JSON.stringify(new URL('../plugin/skills/doktimoi/scripts/server.mjs', import.meta.url).href)};
     const start = ChildProcess.prototype.spawn, hidden = [];
     ChildProcess.prototype.spawn = function (options) { hidden.push(options.windowsHide); return start.call(this, options); };
     hideChildWindows();

@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, proseRequest, proseRequests, validateV1 } from '../skills/doktimoi/scripts/requests.mjs';
-import { createTokenCounter, execute, tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { compactTables, packRetrieval, renderRetrieval } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { parseBatch, proseRequest, proseRequests, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
+import { createTokenCounter, execute, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { compactTables, packRetrieval, renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
 const batch = (...questions) => ({ v: 1, questions });
 const select = { formats: ['xlsx'] };
@@ -125,7 +125,7 @@ test('repeated --ask maps one fact to each v1 question and enforces the same lim
 test('invalid --ask commands fail before starting a server or creating an index', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'request-ask-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   for (const [command, ...extra] of [['build'], ['read', 'a.md'], ['batch', 'extra'], ['batch', '--small'],
     ['batch', '--requests', '{}'], ['batch', '--query', 'x'], ['batch', '--next'], ['batch', '--ask', ' ']]) {
     const result = spawnSync(process.execPath, [cli, command, root, '--ask', 'terms', ...extra], { encoding: 'utf8' });
@@ -138,7 +138,7 @@ test('invalid --ask commands fail before starting a server or creating an index'
 test('invalid inline and stdin v1 fail before starting a server or creating an index', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'request-validation-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
   const stripped = '{v:1,questions:[{ask:fact,queries:[two terms]}]}';
   for (const [input, inline, expected] of [
     ['{"v":2}', false, /Unsupported batch request version/],
@@ -194,7 +194,7 @@ test('deduplicate exact excerpts, re-emit changed qualifiers, keep fingerprints 
 });
 
 test('planning evidence distinguishes released behavior, conflicting requirements, roadmap and an unverified prerequisite', async t => {
-  const { openProject } = await import('../skills/doktimoi/scripts/doktimoi.mjs');
+  const { openProject } = await import('../plugin/skills/doktimoi/scripts/doktimoi.mjs');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-product-fit-'));
   const facts = [
     ['released.md', 'Quorum export is available in release 4 only to warehouse administrators.'],
@@ -223,7 +223,7 @@ test('planning evidence distinguishes released behavior, conflicting requirement
 });
 
 test('strict legacy array scopes intersect question and CLI paths and unite exclusions', async t => {
-  const { openProject } = await import('../skills/doktimoi/scripts/doktimoi.mjs');
+  const { openProject } = await import('../plugin/skills/doktimoi/scripts/doktimoi.mjs');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-strict-paths-'));
   const project = await openProject(root);
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
@@ -275,7 +275,7 @@ test('a clipped later tariff retains a fully cited earlier comparison and names 
 });
 
 test('the hook grammar accepts every source converter format', async () => {
-  const { supported } = await import('../skills/doktimoi/scripts/sources.mjs');
+  const { supported } = await import('../plugin/skills/doktimoi/scripts/sources.mjs');
   for (const format of [...supported].map(ext => ext.slice(1)).concat('drawio.xml')) {
     assert.doesNotThrow(() => validateV1(batch({ ask: 'Find record', lookup: { ...lookup, in: { formats: [format] } } })), format);
   }
@@ -297,7 +297,7 @@ test('prose answers print a passage copied into several files once, headings as 
 });
 
 test('Markdown table rows take the header cells as field labels and skip the rule row', async () => {
-  const { textRecords } = await import('../skills/doktimoi/scripts/source-records.mjs');
+  const { textRecords } = await import('../plugin/skills/doktimoi/scripts/source-records.mjs');
   const text = '| Step | Owner | Due |\n| --- | --- | --- |\n| Count stock | Warehouse team | 2026-01-15 |\n| Approve | Manager |  |';
   const records = textRecords({ location: 'lines:1-4', text });
   assert.equal(records[0].kind, 'header');
@@ -316,7 +316,7 @@ test('a cut prose answer counts omitted passages without assuming rank order in 
 });
 
 test('a Markdown table rule without spaces still labels rows, and a bare --- line is not a rule', async () => {
-  const { textRecords } = await import('../skills/doktimoi/scripts/source-records.mjs');
+  const { textRecords } = await import('../plugin/skills/doktimoi/scripts/source-records.mjs');
   const table = textRecords({ location: 'lines:1-3', text: '| Step | Owner |\n|---|:--:|\n| Count | Team |' });
   assert.deepEqual(table.at(-1).fields.map(f => f.label), ['Step', 'Owner']);
   const plain = textRecords({ location: 'lines:1-3', text: 'Step | Owner\n---\nCount | Team' });
@@ -366,11 +366,11 @@ test('a passage larger than the whole budget prints as a cut excerpt instead of 
 });
 
 test('one byte limit serves the CLI, packing and estimates', async () => {
-  const { MAX_OUTPUT_BYTES } = await import('../skills/doktimoi/scripts/pack-retrieval.mjs');
+  const { MAX_OUTPUT_BYTES } = await import('../plugin/skills/doktimoi/scripts/pack-retrieval.mjs');
   assert.equal(MAX_OUTPUT_BYTES, 20000);
   const fs = await import('node:fs/promises');
   for (const name of ['doktimoi.mjs', 'pack-retrieval.mjs', 'retrieve.mjs']) {
-    const text = await fs.readFile(new URL(`../skills/doktimoi/scripts/${name}`, import.meta.url), 'utf8');
+    const text = await fs.readFile(new URL(`../plugin/skills/doktimoi/scripts/${name}`, import.meta.url), 'utf8');
     assert.equal(text.match(/\b20000\b/g)?.length ?? 0, name === 'pack-retrieval.mjs' ? 1 : 0, name);
   }
 });

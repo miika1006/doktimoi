@@ -6,11 +6,11 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { contextLines, contextListing, parseContext, readContext } from '../skills/doktimoi/scripts/context.mjs';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { contextLines, contextListing, parseContext, readContext } from '../plugin/skills/doktimoi/scripts/context.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
-const { parse } = createRequire(fileURLToPath(new URL('../skills/doktimoi/package.json', import.meta.url)))('yaml');
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const { parse } = createRequire(fileURLToPath(new URL('../plugin/skills/doktimoi/package.json', import.meta.url)))('yaml');
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 
 test('parseContext keeps one-line descriptions of relative prefixes and skips the rest', () => {
   const entries = parseContext([

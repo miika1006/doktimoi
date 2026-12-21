@@ -5,10 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { openProject } from '../skills/doktimoi/scripts/doktimoi.mjs';
-import { logUsage, readUsage, summarizeUsage, usageEntry } from '../skills/doktimoi/scripts/usage.mjs';
+import { openProject } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { logUsage, readUsage, summarizeUsage, usageEntry } from '../plugin/skills/doktimoi/scripts/usage.mjs';
 
-const cli = fileURLToPath(new URL('../skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 
 async function folder(t) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-usage-'));

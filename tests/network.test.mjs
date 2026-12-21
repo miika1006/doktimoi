@@ -6,11 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { checkReachable, download } from '../skills/doktimoi/scripts/network.mjs';
-import { createExtraction, TESSDATA_URL } from '../skills/doktimoi/scripts/extraction.mjs';
-import { guardModelDownload } from '../skills/doktimoi/semantic/index.mjs';
+import { checkReachable, download } from '../plugin/skills/doktimoi/scripts/network.mjs';
+import { createExtraction, TESSDATA_URL } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { guardModelDownload } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
 const cli = path.join(root, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 
 /** Starts a local HTTP server; `handle` answers each request. */
@@ -64,7 +64,7 @@ test('unreachable OCR language data leaves images unOCRed with a warning instead
   const { url, requests } = await server(t, (request, response) => { response.writeHead(503); response.end(); });
   withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: url });
   const extraction = createExtraction(path.join(dir, 'visuals'));
-  const image = await fs.readFile(path.join(root, 'examples', 'formats', 'approval.png'));
+  const image = await fs.readFile(path.join(root, '..', 'examples', 'formats', 'approval.png'));
   const first = await extraction.ocr(image);
   assert.match(first.unavailable, /^could not reach 127\.0\.0\.1:\d+ \(HTTP 503\); set DOKTIMOI_OCR_LANG_PATH/);
   assert.match(first.text, /OCR was unavailable/);
@@ -82,7 +82,7 @@ test('a local language folder is read without the network and invalid data is re
   await fs.writeFile(path.join(data, 'eng.traineddata'), '<html>captive portal</html>');
   withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: data });
   const extraction = createExtraction(path.join(dir, 'visuals'));
-  const result = await extraction.ocr(await fs.readFile(path.join(root, 'examples', 'formats', 'approval.png')));
+  const result = await extraction.ocr(await fs.readFile(path.join(root, '..', 'examples', 'formats', 'approval.png')));
   assert.match(result.unavailable, /^OCR language data for eng from .+ is not a traineddata file/);
   await assert.rejects(fs.stat(path.join(dir, 'cache', 'eng.traineddata')), { code: 'ENOENT' });
   await extraction.close();
@@ -92,7 +92,7 @@ test('build reports unavailable OCR in status and retries those files, while sea
   const dir = await tempDir(t);
   const docs = path.join(dir, 'docs');
   await fs.mkdir(docs);
-  await fs.copyFile(path.join(root, 'examples', 'formats', 'approval.png'), path.join(docs, 'approval.png'));
+  await fs.copyFile(path.join(root, '..', 'examples', 'formats', 'approval.png'), path.join(docs, 'approval.png'));
   await fs.writeFile(path.join(docs, 'guide.md'), '# Guide\n\nThe approval limit is described here.\n');
   const { url, requests } = await server(t, (request, response) => { response.writeHead(503); response.end(); });
   const env = { ...process.env, DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: url, DOKTIMOI_NO_SERVER: '1' };

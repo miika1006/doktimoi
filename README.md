@@ -1,7 +1,7 @@
 # Doktimoi
 
 [![Test](https://github.com/miika1006/doktimoi/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/miika1006/doktimoi/actions/workflows/test.yml)
-[![Version](https://img.shields.io/github/package-json/v/miika1006/doktimoi?filename=skills%2Fdoktimoi%2Fpackage.json&label=version)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/github/package-json/v/miika1006/doktimoi?filename=plugin%2Fskills%2Fdoktimoi%2Fpackage.json&label=version)](plugin/.claude-plugin/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22.16%2B%20%7C%2024%2B%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
 
@@ -194,7 +194,7 @@ for now, see step 2 of [first use](#first-use-in-a-folder)).
 
 ```text
 Install this skill for me, including its npm dependencies:
-https://github.com/miika1006/doktimoi/tree/main/skills/doktimoi
+https://github.com/miika1006/doktimoi/tree/main/plugin/skills/doktimoi
 ```
 
 **Claude Code plugin**, then run `/doktimoi:build` in your documentation folder
@@ -221,7 +221,9 @@ The commands are only for you to type and add nothing to the model's context; th
 still loads the skill on its own in indexed folders. Codex has no plugin commands: use `$doktimoi`.
 
 **Codex plugin**, then invoke `$doktimoi`. Review and trust its hooks in Codex
-(`/hooks`, or Settings → Hooks) before expecting them to run:
+(`/hooks`, or Settings → Hooks) before expecting them to run. In Codex the hooks add the
+reminders and keep indexes fresh but cannot approve commands: Codex asks for doktimoi commands
+under its own approval policy.
 
 ```sh
 codex plugin marketplace add miika1006/doktimoi
@@ -248,7 +250,7 @@ run, so the session note about missing packages does not appear either.
 
 On macOS a desktop app or login shell can keep an older Node than your terminal. Check
 `node --version` in the assistant's terminal, or use the absolute path from
-`nvm which --lts`. The [setup guide](skills/doktimoi/references/index.md) covers nvm,
+`nvm which --lts`. The [setup guide](plugin/skills/doktimoi/references/index.md) covers nvm,
 Windows and the macOS CPU backend for semantic search.
 
 ### First use in a folder
@@ -322,7 +324,7 @@ Indexing and search run locally and send no telemetry. Network access is limited
 OCR) and the optional semantic model (`huggingface.co`, `embed` only, after you agree).
 OCR and model downloads fail within 30 seconds with the host named instead of waiting:
 without OCR data the text is still indexed and images are marked for the next `build`. The
-[setup guide](skills/doktimoi/references/index.md) covers mirrors and offline folders.
+[setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
 status counts, output size, time); it holds no question text. `DOKTIMOI_USAGE=0` turns it off.
 
@@ -353,7 +355,7 @@ text** is included; extraction warnings still apply.
 ### Scoped requests and references
 
 Use one `--ask` per independent prose question in a v1 `batch`. The questions
-share the response budget. Use [v1 JSON](skills/doktimoi/references/retrieve.md#v1-retrieval)
+share the response budget. Use [v1 JSON](plugin/skills/doktimoi/references/retrieve.md#v1-retrieval)
 for alternate phrasings, different scopes or reference reads in the same call.
 
 ```sh
@@ -376,7 +378,7 @@ description is shown next to results from that path.
 
 V1 also supports record comparisons, joins and date-effective rules.
 The example uses Bash quoting. For PowerShell, see
-[JSON arguments](skills/doktimoi/references/index.md#json-arguments).
+[JSON arguments](plugin/skills/doktimoi/references/index.md#json-arguments).
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questions":[{"ask":"Which order is largest?","compare":{"op":"max","in":{"paths":["orders"]},"field":"Amount"}}]}'
@@ -386,10 +388,10 @@ Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
 `no_evidence` and lists its supporting excerpts. A partial result names the
 next read or missing input. Repair skipped/failed sources and rebuild before
 relying on a finite comparison.
-[Contract and worked comparison](skills/doktimoi/references/retrieve.md)
+[Contract and worked comparison](plugin/skills/doktimoi/references/retrieve.md)
 
-[Setup and CLI](skills/doktimoi/references/index.md) ·
-[Search workflow](skills/doktimoi/SKILL.md) ·
+[Setup and CLI](plugin/skills/doktimoi/references/index.md) ·
+[Search workflow](plugin/skills/doktimoi/SKILL.md) ·
 [Benchmarks](benchmarks/README.md) ·
 [Test fixtures](examples/README.md)
 
@@ -398,7 +400,7 @@ relying on a finite comparison.
 `doktimoi mcp` serves the same `batch` and `read` as an MCP server over stdio, for hosts that
 load neither skills nor hooks. Its output equals the CLI's. Without the skill and hooks the
 host gets no session guidance or automatic refresh, and its approvals are the host's own. See
-the [setup guide](skills/doktimoi/references/index.md) for a host configuration example.
+the [setup guide](plugin/skills/doktimoi/references/index.md) for a host configuration example.
 
 ## Comparison
 
@@ -436,7 +438,7 @@ One pair of the Kubernetes review, the agent's file tools against the plugin (Cl
 CLI signed in; about $0.8 and $0.5 per run in the recorded runs):
 
 ```sh
-npm ci --prefix skills/doktimoi
+npm ci --prefix plugin/skills/doktimoi
 node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm baseline --pairs 1 --output benchmarks/claude/try-files
 node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm plugin --pairs 1 --output benchmarks/claude/try-plugin
 node benchmarks/claude/summarize-runs.mjs benchmarks/claude/try-files benchmarks/claude/try-plugin

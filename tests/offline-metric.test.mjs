@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { tokens } from '../skills/doktimoi/scripts/doktimoi.mjs';
+import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { measureGroups, questionGroups } from '../benchmarks/grouped-retrieval.mjs';
 import { PATHS, prepareCorpus, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
   shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';

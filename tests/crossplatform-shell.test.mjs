@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { decide, splitCommand } from '../hooks/pretooluse.mjs';
+import { decide, splitCommand } from '../plugin/hooks/pretooluse.mjs';
 
-const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
+const pluginRoot = fileURLToPath(new URL('../plugin', import.meta.url));
 const cli = path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 delete process.env.CLAUDECODE;
 

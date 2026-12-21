@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGUAGES, addLanguage, detect, languageShares } from '../skills/doktimoi/scripts/language.mjs';
+import { LANGUAGES, addLanguage, detect, languageShares } from '../plugin/skills/doktimoi/scripts/language.mjs';
 
 const samples = {
   fi: ['Laki tulee voimaan 1 päivänä tammikuuta 2026.', 'Lähetys saapui varastoon ja kuitti tarkistettiin.',

@@ -1,7 +1,7 @@
 // Fixed paraphrases. Score the visible passage, including the applicable document edition.
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { openProject, reference } from '../../skills/doktimoi/scripts/doktimoi.mjs';
+import { openProject, reference } from '../../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 
 const [root, mode] = process.argv.slice(2);
 assert.ok(root && ['lexical', 'auto', 'hybrid'].includes(mode), 'Pass an indexed corpus root and lexical, auto or hybrid');

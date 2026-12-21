@@ -67,11 +67,11 @@ same command with `--resume` (it continues only when every hash matches).
    git worktree add ../dk-after $AFTER
    npm ci --prefix ../dk-before/skills/doktimoi # 0.15.15 still installs QMD (about 1.1 GB, no model download)
    npm ci --prefix ../dk-after/skills/doktimoi
-   npm ci --prefix skills/doktimoi              # for the checkers in this checkout
+   npm ci --prefix plugin/skills/doktimoi              # for the checkers in this checkout
    ```
 
    Before and after both report version 0.15.15. For runs that go into the README (R2, R4),
-   bump the version first (both manifests and `skills/doktimoi/package.json`, one commit) and
+   bump the version first (both manifests and `plugin/skills/doktimoi/package.json`, one commit) and
    use that commit as `AFTER`, so tables name a real version. R1 can use the branch tip.
 3. **Finnish dispatch corpus** (receipts task, Codex Finnish task):
 
@@ -767,7 +767,7 @@ row and keep its version label.
 | Finnish tasks (receipts, meeting, Codex finnish) lose accuracy or gain tokens | T7 stem keys; T7b weighing | `acd0301`; `6e6d494` |
 | Builds fail, an index error, or tokens up on every task with equal rounds | store layer (`node:sqlite` index, text off disk) | `5372061` |
 | R3: a unit's removal shows no loss | delete that block from SKILL.md (ablation result) | new commit |
-| R5: auto not at least as accurate at equal tokens | remove semantic search entirely (plan 6.2) | new commit; `skills/doktimoi/semantic/` |
+| R5: auto not at least as accurate at equal tokens | remove semantic search entirely (plan 6.2) | new commit; `plugin/skills/doktimoi/semantic/` |
 | R6: Doktimoi below the control on a held-out corpus | classify the follow-ups first; then the retrieval part they name (T3, T4, T6, T7) | per the classification |
 | R7: sub-agent arm loses a qualifier or costs more | no change (orchestration stays undocumented) | — |
 

@@ -7,7 +7,7 @@
 //   node data/kotus/si-nouns.mjs [--check] [word-list]
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SI_NOUN_STEMS, fold, stemWord } from '../../skills/doktimoi/scripts/stem.mjs';
+import { SI_NOUN_STEMS, fold, stemWord } from '../../plugin/skills/doktimoi/scripts/stem.mjs';
 
 // prefix (the noun without -si) → why it is in or out. 'include' means SI_NOUN_STEMS has it.
 export const DECISIONS = {

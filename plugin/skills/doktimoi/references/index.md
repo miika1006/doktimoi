@@ -67,7 +67,9 @@ before loading native modules.
 Codex plugin installations use root `plugin.json` and the shared
 `hooks/hooks.json`; Codex supplies `CLAUDE_PLUGIN_ROOT` for compatibility and
 `PLUGIN_ROOT` natively. Hook trust is reviewed in the host, never self-approved
-by setup. A standalone SKILL.md installation does not install these hooks.
+by setup. Under Codex the hooks add reminders and refresh indexes but approve
+nothing: Codex applies its own approval policy to doktimoi commands. A standalone
+SKILL.md installation does not install these hooks.
 
 On Windows, check `Get-Command nvm -ErrorAction SilentlyContinue`, `nvm version` and
 `nvm list`. With [nvm-windows](https://github.com/nvm-windows/nvm), reuse a

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { identifierParts, isIdentifier, queryTokens, codeNames } from '../skills/doktimoi/scripts/terms.mjs';
-import { analyse, queryTerms } from '../skills/doktimoi/scripts/select.mjs';
+import { identifierParts, isIdentifier, queryTokens, codeNames } from '../plugin/skills/doktimoi/scripts/terms.mjs';
+import { analyse, queryTerms } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 test('identifiers with digits or code separators stay one term; hyphenated words split', () => {
   for (const term of ['S-10', 'ABC-123', '152512-080', 'v1.28', '1.2.3', '3.10.2017', 'fs.exists', 'server.listen', 'limit=ALL', 'TCP/IP', 'a.b.c']) assert.ok(isIdentifier(term), term);

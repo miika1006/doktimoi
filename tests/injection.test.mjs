@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { guardMarkup } from '../skills/doktimoi/scripts/pack-retrieval.mjs';
+import { guardMarkup } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
-const cli = path.resolve('skills/doktimoi/scripts/doktimoi.mjs');
+const cli = path.resolve('plugin/skills/doktimoi/scripts/doktimoi.mjs');
 const run = (...args) => execFileSync(process.execPath, [cli, ...args], { encoding: 'utf8' });
 
 test('guardMarkup escapes only lines that mimic Doktimoi output', () => {
