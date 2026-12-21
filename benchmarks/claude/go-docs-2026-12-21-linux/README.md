@@ -34,7 +34,9 @@ uncited 1 → 5, false absence 0 in both, negatives 25/25 stated absent in both,
   (2 of 5 missed in the replaced run). go-16: every answer says the go command tries the next
   `GOPROXY` entry; the key's second clause, an error once no entries are left, is in 5 of 5
   file-tools answers and 0 of 5 plugin answers (also 0 of 5 in the replaced run). Counted as
-  found in both, the same grading as before, but it is a repeated difference in completeness.
+  found in both, the same grading as before, but it is a repeated difference in completeness. The owner accepted it as an exception for this
+  release on 21 December: the paragraph with the clause has none of the agents' fallback terms
+  (404, 410), and a fix would mean tuning for this corpus.
 
 So every graded item is found in both arms; the one gap is the go-16 second clause above.
 

@@ -64,7 +64,8 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    unchanged (only the hint's name clause differs), so they stay; go-docs and open-records were
    rerun, both arms. go-docs −71.9%, every graded item found in both, go-18 5/5; go-16's clause
    "error when no proxy is left" in 5/5 file-tools and 0/5 plugin answers (0/5 also on 19
-   December), counted found but a repeated gap in completeness. open-records −53.7%, by hand
+   December), counted found but a repeated gap in completeness; accepted by the owner as an exception for
+   this release (21 December), like go-18 before. open-records −53.7%, by hand
    77/80 → 80/80. Every pair saved. Kubernetes, mixed-notes and node-api Linux rows stay at
    their measured versions; their current code is measured on Windows.
    Kubernetes has no `questions.json`, so its plugin command below must not pass `--debrief`.
