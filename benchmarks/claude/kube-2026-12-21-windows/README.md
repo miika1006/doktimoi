@@ -1,64 +1,55 @@
 # Claude Kubernetes review on Windows (development branch)
 
-**Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
-plugin (installed on this machine since 3 November) had its `bin/` on the PATH of the Claude Code
-session that started the runner, and the measured sessions inherited it ahead of the
-`--plugin-dir` checkout, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
-branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
-now refuses plugin arms while such a copy is installed or on PATH; a rerun will replace this arm.
-
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Windows 11 Pro (10.0.26200), Node
-26.13.0, 21 December 2026. Doktimoi from the development branch at `a2086b8` (0.20.4 plus the
+26.13.0, 21 December 2026. Doktimoi from the development branch at `96099af` (0.20.4 plus the
 unreleased changes in [the implementation plan](../../../docs/implementation-plan.md)). The
 [standard task](../../task.md) on the 409 pinned files. `files` ran the agent's own file tools on
 an unindexed copy; `plugin` loaded Doktimoi as a Claude Code plugin with its hooks and a fresh
-lexical index. The arms ran one after the other. Totals count provider input and output, cached
-input once. Index setup is separate (mean 8.7 s). A new benchmark next to the Linux run of
-19 December; the earlier Windows Kubernetes studies (batched arms, model trial) used other arms
-or instructions and stay.
+lexical index, with no installed Doktimoi on PATH (the runner checks). The plugin arm ran first,
+then the file-tools arm. Totals count provider input and output, cached input once. Index setup
+is separate (mean 8.3 s). Replaces the first runs in this folder (commit `20ef30c`), whose
+plugin arm had run an installed 0.20.4 CLI. The Linux run of 19 December is the same task on
+another OS; the earlier Windows Kubernetes studies (batched arms, model trial) used other arms or
+instructions and stay.
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |
-| 1 | 545,723 | 315,553 | −42.2% |
-| 2 | 727,234 | 267,387 | −63.2% |
-| 3 | 711,849 | 299,402 | −57.9% |
-| 4 | 855,221 | 238,152 | −72.2% |
-| 5 | 514,920 | 234,303 | −54.5% |
-| Mean | 670,989 | 270,959 | −59.6% |
+| 1 | 377,067 | 223,952 | −40.6% |
+| 2 | 507,275 | 151,155 | −70.2% |
+| 3 | 847,739 | 231,140 | −72.7% |
+| 4 | 1,132,369 | 222,455 | −80.4% |
+| 5 | 674,740 | 216,115 | −68.0% |
+| Mean | 707,838 | 208,963 | −70.5% |
 
-Every plugin run used fewer tokens than its pair. Model rounds: 15.4 with file tools, 5.6 with
-the plugin; list-price cost estimate $0.77 against $0.62 per run; agent time 112 s against
-103 s.
+Every plugin run used fewer tokens than its pair. Model rounds: 16.6 with file tools, 4.8 with
+the plugin; list-price cost estimate $0.74 against $0.52 per run; agent time 110 s against
+81 s.
 
 **Accuracy.** Qualifier screen (`qualifier-check.mjs`, six conditions a sound review states):
-file tools 21/30, plugin 24/30. The StatefulSet feature gate is in 1 of 5 file-tools answers and
+file tools 23/30, plugin 24/30. The StatefulSet feature gate is in 3 of 5 file-tools answers and
 4 of 5 plugin answers; the line-1008 countdown in no answer of either arm.
 
 Cited phrases (`check-answers.mjs`, a literal reference phrase inside a cited range): file
-tools 92/100, plugin 74/100; every cited range exists. Each missing phrase was read by hand:
+tools 71/80 in runs 1–4 (run 5 cites bare `[130-131]` ranges the checker cannot parse), plugin
+79/100. Each missing phrase, and all of file-tools run 5, was read by hand:
 
 - `termination-clock` is missing in all ten answers; both arms describe `preStop` running inside
   the grace period with the 2-second extension, but none states that the countdown begins before
   the hook.
-- Stated with a citation of another supporting range (most plugin misses): the 300-second
-  downscale window (`hpa-downscale`, 5 answers), Retain for StatefulSet PVCs (`pvc-retain`, 4),
-  additive network policies (`network-additive`, 3 of 4), `terminating-endpoints`, `rollout-limit`,
-  `pdb-failure`, `secret-encoding`, `network-plugin`, and in the file-tools arm `oom`,
-  `hpa-requests` and `secret-pod-access`.
-- Partly stated: `zone-loss` in plugin runs 1 and 4 says replacement Pods stay Pending when a
-  zone is lost, without the global minimum of 0.
-- Not stated: plugin run 4 does not say that network policies combine additively.
+- Stated with a citation of another supporting range (all other plugin misses): the 300-second
+  downscale window (`hpa-downscale`), additive network policies (`network-additive`),
+  `secret-encoding`, `pvc-retain`, `hpa-missing`, `startup`; in the file-tools arm
+  `hpa-missing`, `network-plugin`, `pvc-retain` and `startup`.
+- Partly stated: `zone-loss` in file-tools run 4 and plugin run 1 says replacement Pods may stay
+  Pending when a zone is lost, without the global minimum of 0.
+- File-tools run 5 states every point except `termination-clock`.
 
-By hand both arms cover the reference points except these: file tools miss `termination-clock`
-in 5 answers; the plugin misses it in 5, gives `zone-loss` in part twice and misses
-`network-additive` once. Not checked: whether every claim is supported by the passage it cites.
+By hand both arms cover the reference points except these, equally: `termination-clock` missed
+in 5 answers and `zone-loss` given in part once. Not checked: whether every claim is supported
+by the passage it cites.
 
-One plugin call (run 2) was not auto-approved: the agent appended `--timeout 120000` to a
-`batch` command, which is not a Doktimoi option, so the hook correctly left it to the
-permission prompt; the agent reran it without the option.
-
-`followups.mjs`: 31 batch and 11 read calls, 11 of them of a suggested file, 162 of 195 status
-lines `partial output_cap`.
+`followups.mjs`: 20 batch and 8 read calls, 8 of them of a suggested file, 15 later batches,
+165 of 191 status lines `partial output_cap`.
 
 ```sh
 node benchmarks/check-token-pairs.mjs 5 benchmarks/claude/kube-2026-12-21-windows/files benchmarks/claude/kube-2026-12-21-windows/plugin

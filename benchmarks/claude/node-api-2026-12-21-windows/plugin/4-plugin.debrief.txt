@@ -1,0 +1,17 @@
+1. **Extra calls.** Two of my six calls were avoidable:
+   - **Call 5 (header-size history):** the batch excerpts leave out the YAML `changes:` blocks, so "did it ever change" had no evidence. The `partial` hint for that question pointed to `http.md:3803-3861`, which is the `http.request` options list, not the version history. I followed the hint in call 4, found nothing useful, and needed a second search plus a read (call 6). My own habit added more waste: `http.md:3478-3500` (the createServer history) was a speculative read I didn't need.
+   - **na-01:** the excerpt left out the "maximum of `10`" line, and its hint pointed to `process.md:581-641`, which is unrelated. I ignored that hint and read the `events.md` range from the E1 header instead. That read was correct but cost a full round.
+   - The `maxConnections` and body-size searches in call 5 were me re-checking the not-documented answers. The first batch was already enough for those.
+
+2. **Ways to need fewer rounds:**
+   - When a question mentions history ("did it change", "since", "previously"), or always on the matched heading, include its YAML `changes:` descriptions in the excerpt, for example `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]`.
+   - A `partial` hint's read range should come from the same file and heading as the best evidence. It should never point to an unrelated file such as `process.md` for an events question.
+   - When the first result lacks a query number or "default", add the heading's first prose paragraph. For na-01 that paragraph holds the answer.
+   - SKILL.md could say: "Questions about version changes: add `--ask '<flag> changes version'`, or read the heading's YAML lines in the first expand round." Then the history search could have run in round 2, alongside the reads, and saved a round.
+
+3. **Not needed:** the semantic, OCR, Office, records/`files` and `--small` guidance, and most `output_cap` notes. The excerpts were usually enough. The `[Same text …]` lines were harmless but unused.
+
+4. **Verdicts:** I see no clear errors.
+   - na-12's key adds a Windows detail (only `S_IRUSR` and `S_IWUSR`) that I didn't retrieve. My value was still right.
+   - na-19's key cites test.md "top level tests are executed with a concurrency of one". I cited a different passage: the `run()` option `concurrency` with default `false`. Both are accurate but say different things, so a checker matching exact text might not credit test.md.
+   - na-09, 10, 11, 13, 17 and 18 were not graded automatically. My answers match their keys.

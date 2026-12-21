@@ -5,7 +5,7 @@
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
 | Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-19-linux`, `claude/open-records-2026-12-19b-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
-| Claude Code, Windows | development branch (two tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
+| Claude Code, Windows | development branch (three tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
 | Codex, macOS | 0.14.4–0.14.7 | [Codex, macOS](#codex-macos) | `codex/mac-2026-11-22` |
@@ -53,24 +53,23 @@ were not checked against their cited passages one by one.
 ## Claude Code on Windows, development branch
 
 Claude Code 2.1.353, Opus 5.5 at medium effort, Windows 11, Node 26.13.0, 21 December 2026,
-Doktimoi from the development branch at `a2086b8` as a plugin with its hooks against the agent's
-own file tools. Same measures as the Linux table; every pair saved tokens.
-
-**Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
-plugin (installed on this machine since 3 November) had its `bin/` on the PATH of the Claude Code
-session that started the runner, and the measured sessions inherited it ahead of the
-`--plugin-dir` checkout, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
-branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
-now refuses plugin arms while such a copy is installed or on PATH; a rerun will replace this arm.
-Windows Claude plugin arms recorded since 3 November may have run an installed release the same way.
+Doktimoi from the development branch at `96099af` as a plugin with its hooks against the agent's
+own file tools, no installed Doktimoi on PATH. Same measures as the Linux table; every pair saved
+tokens.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 670,989 | 270,959 | −59.6% | qualifiers 21/30 → 24/30; phrases 92/100 → 74/100, by hand one point missed and one given in part twice |
-| [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 538,549 | 241,422 | −55.2% | by hand 100/100 → 98/100 (mn-18 sensor number missing in 2 of 5), 20/20 absent |
+| [Kubernetes review](claude/kube-2026-12-21-windows/README.md) | 5 | 707,838 | 208,963 | −70.5% | qualifiers 23/30 → 24/30; by hand equal: one point missed in all, one given in part once |
+| [Mixed notes held-out](claude/mixed-notes-2026-12-21-windows/README.md) | 5 | 475,973 | 175,583 | −63.1% | by hand 100/100 → 97/100 (mn-18 sensor number missing in 2 of 5, mn-13 half once), 20/20 absent |
+| [Node API held-out](claude/node-api-2026-12-21-windows/README.md) | 5 | 317,605 | 196,252 | −38.2% | by hand 100/100 in both, 25/25 absent |
 
-mn-18 was also missed once on Linux, so the repeat confirms it: under the output cap the
-excerpt of the sensor table keeps its header and another row, not the row that answers.
+mn-18 stays a confirmed miss (2 of 5 here, 1 of 5 on Linux, none with file tools). The excerpt
+fix brings the answer row into 7 of 10 replayed first batches (none before); the live misses
+came from asks the table does not rank for, in English or without "anturi".
+
+Earlier Windows Claude plugin arms (since 3 November) may have run an installed Doktimoi
+release instead of the version they name: the session that started the runner had the installed
+plugin's `bin/` on its PATH, which the measured sessions inherit. The runner now refuses that.
 
 ## Windows Codex on four small files
 

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-12-21T04:12:07.838Z",
+  "startedAt": "2026-12-21T08:47:02.495Z",
   "corpus": {
     "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
     "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
@@ -20,7 +20,7 @@
   "subagentModel": null,
   "offlineReplay": "include",
   "experiment": null,
-  "runnerSha256": "6b96c67be0e73595d58c68462676a25ca780745bd6c68757f13f98999fed329e",
+  "runnerSha256": "dd01c50703e87dd77a5bdc03119d2ef94432d179ddcd9138445d2863dc53e80d",
   "taskPath": "C:\\TEMP\\doktimoi\\benchmarks\\task.md",
   "taskSha256": "37a8854ebd6a88a06e28a2a5b6d5b86516a035f4bd415c20651b2363bfce2315",
   "skillSha256": "c2137850d3b19ce87f8d61caf0c6a87df8a13498f35f37e244f20af40b8c0ab5",
@@ -28,49 +28,130 @@
     {
       "pair": 1,
       "mode": "baseline",
-      "elapsedMs": 115133,
+      "elapsedMs": 87916,
       "buildMs": 0,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "3b49e8cd-8541-411b-bb8f-b46d4f5bdc56",
+      "threadId": "01bb8463-f0c2-4ba9-9014-88259237c19b",
       "usage": {
-        "input_tokens": 533654,
-        "cached_input_tokens": 489994,
-        "cache_write_input_tokens": 43634,
-        "output_tokens": 12069,
-        "cost_usd": 0.6885548,
+        "input_tokens": 366256,
+        "cached_input_tokens": 321562,
+        "cache_write_input_tokens": 44676,
+        "output_tokens": 10811,
+        "cost_usd": 0.6380123999999999,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 533654,
-            "cached_input_tokens": 489994,
-            "cache_write_input_tokens": 43634,
-            "output_tokens": 12069,
-            "cost_usd": 0.6885548
+            "input_tokens": 366256,
+            "cached_input_tokens": 321562,
+            "cache_write_input_tokens": 44676,
+            "output_tokens": 10811,
+            "cost_usd": 0.6380123999999999
           }
         }
       },
-      "totalTokens": 545723,
-      "uncachedInputTokens": 43660,
+      "totalTokens": 377067,
+      "uncachedInputTokens": 44694,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 533654,
-          "cached_input_tokens": 489994,
-          "cache_write_input_tokens": 43634,
-          "output_tokens": 12069,
-          "cost_usd": 0.6885548
+          "input_tokens": 366256,
+          "cached_input_tokens": 321562,
+          "cache_write_input_tokens": 44676,
+          "output_tokens": 10811,
+          "cost_usd": 0.6380123999999999
         }
       },
-      "commands": 39,
+      "commands": 31,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 16862,
-      "modelRounds": 13,
+      "toolOutputTokensEstimate": 18000,
+      "modelRounds": 9,
       "audit": {
         "retrievalQuestions": [],
         "targetedReads": [],
         "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 3,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 98584,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "3f04ed72-a477-48f0-bfed-6b2b83b0f228",
+      "usage": {
+        "input_tokens": 496277,
+        "cached_input_tokens": 452195,
+        "cache_write_input_tokens": 44058,
+        "output_tokens": 10998,
+        "cost_usd": 0.662959,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 496277,
+            "cached_input_tokens": 452195,
+            "cache_write_input_tokens": 44058,
+            "output_tokens": 10998,
+            "cost_usd": 0.662959
+          }
+        }
+      },
+      "totalTokens": 507275,
+      "uncachedInputTokens": 44082,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 496277,
+          "cached_input_tokens": 452195,
+          "cache_write_input_tokens": 44058,
+          "output_tokens": 10998,
+          "cost_usd": 0.662959
+        }
+      },
+      "commands": 33,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 17482,
+      "modelRounds": 12,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Ht35ZnaxYsKteBADtYrYR7",
+            "command": "cd C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-2-baseline-YRReea/docs && f=concepts/services-networking/network-policies.md; grep -n -iE \"isolat|additive|both|union|network plugin|DNS|53|default deny|policyTypes\" $f | head -40; echo ---; grep -n -iE \"base64|unencrypted|encrypt|least-privilege|create a pod|anyone who|implicitly|RBAC\" concepts/configuration/secret.md | head -25"
+          }
+        ],
         "skillReads": 0,
         "skillLoads": 0,
         "competitorCommands": 0,
@@ -102,198 +183,46 @@
       }
     },
     {
-      "pair": 2,
-      "mode": "baseline",
-      "elapsedMs": 118594,
-      "buildMs": 0,
-      "embedMs": 0,
-      "indexCopyMs": 0,
-      "preflightMs": 0,
-      "setupMs": 0,
-      "threadId": "91ff6425-52c8-4e71-8070-f4ab29bdd967",
-      "usage": {
-        "input_tokens": 713007,
-        "cached_input_tokens": 658199,
-        "cache_write_input_tokens": 54776,
-        "output_tokens": 14227,
-        "cost_usd": 0.8545157999999999,
-        "models": {
-          "claude-opus-5-5": {
-            "input_tokens": 713007,
-            "cached_input_tokens": 658199,
-            "cache_write_input_tokens": 54776,
-            "output_tokens": 14227,
-            "cost_usd": 0.8545157999999999
-          }
-        }
-      },
-      "totalTokens": 727234,
-      "uncachedInputTokens": 54808,
-      "modelUsage": {
-        "claude-opus-5-5": {
-          "input_tokens": 713007,
-          "cached_input_tokens": 658199,
-          "cache_write_input_tokens": 54776,
-          "output_tokens": 14227,
-          "cost_usd": 0.8545157999999999
-        }
-      },
-      "commands": 43,
-      "failedCommands": 0,
-      "transportErrors": [],
-      "toolOutputTokensEstimate": 22555,
-      "modelRounds": 16,
-      "audit": {
-        "retrievalQuestions": [],
-        "targetedReads": [],
-        "deniedAttempts": [],
-        "skillReads": 0,
-        "skillLoads": 0,
-        "competitorCommands": 0,
-        "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 0,
-        "launcherCommands": 0,
-        "hybridCommands": 0,
-        "successfulHybridCommands": 0,
-        "referenceReads": 0,
-        "visualReads": 0,
-        "filenameCommands": 0,
-        "calculationCommands": 0,
-        "violations": [],
-        "operationErrors": [],
-        "cappedOutputs": 0,
-        "emptySearches": 0,
-        "repeatedCommands": 5,
-        "autoCommands": 0,
-        "autoOutcomes": {
-          "lexical": 0,
-          "partial": 0,
-          "semantic": 0,
-          "failed": 0,
-          "meaningOnlyNotes": 0
-        },
-        "subagentCalls": 0,
-        "mainAgentCommands": 0,
-        "passed": true
-      }
-    },
-    {
       "pair": 3,
       "mode": "baseline",
-      "elapsedMs": 107763,
+      "elapsedMs": 120529,
       "buildMs": 0,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "db50a185-d8cd-4d40-9788-9650c1586107",
+      "threadId": "92765d16-8c24-4fc3-9db2-497466fdea1c",
       "usage": {
-        "input_tokens": 699850,
-        "cached_input_tokens": 647777,
-        "cache_write_input_tokens": 52041,
-        "output_tokens": 11999,
-        "cost_usd": 0.7859914000000001,
+        "input_tokens": 833976,
+        "cached_input_tokens": 783197,
+        "cache_write_input_tokens": 50741,
+        "output_tokens": 13763,
+        "cost_usd": 0.8379793999999998,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 699850,
-            "cached_input_tokens": 647777,
-            "cache_write_input_tokens": 52041,
-            "output_tokens": 11999,
-            "cost_usd": 0.7859914000000001
+            "input_tokens": 833976,
+            "cached_input_tokens": 783197,
+            "cache_write_input_tokens": 50741,
+            "output_tokens": 13763,
+            "cost_usd": 0.8379793999999998
           }
         }
       },
-      "totalTokens": 711849,
-      "uncachedInputTokens": 52073,
+      "totalTokens": 847739,
+      "uncachedInputTokens": 50779,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 699850,
-          "cached_input_tokens": 647777,
-          "cache_write_input_tokens": 52041,
-          "output_tokens": 11999,
-          "cost_usd": 0.7859914000000001
+          "input_tokens": 833976,
+          "cached_input_tokens": 783197,
+          "cache_write_input_tokens": 50741,
+          "output_tokens": 13763,
+          "cost_usd": 0.8379793999999998
         }
       },
-      "commands": 39,
-      "failedCommands": 0,
-      "transportErrors": [],
-      "toolOutputTokensEstimate": 22023,
-      "modelRounds": 16,
-      "audit": {
-        "retrievalQuestions": [],
-        "targetedReads": [],
-        "deniedAttempts": [],
-        "skillReads": 0,
-        "skillLoads": 0,
-        "competitorCommands": 0,
-        "successfulCompetitorCommands": 0,
-        "doktimoiCommands": 0,
-        "launcherCommands": 0,
-        "hybridCommands": 0,
-        "successfulHybridCommands": 0,
-        "referenceReads": 0,
-        "visualReads": 0,
-        "filenameCommands": 0,
-        "calculationCommands": 0,
-        "violations": [],
-        "operationErrors": [],
-        "cappedOutputs": 0,
-        "emptySearches": 0,
-        "repeatedCommands": 6,
-        "autoCommands": 0,
-        "autoOutcomes": {
-          "lexical": 0,
-          "partial": 0,
-          "semantic": 0,
-          "failed": 0,
-          "meaningOnlyNotes": 0
-        },
-        "subagentCalls": 0,
-        "mainAgentCommands": 0,
-        "passed": true
-      }
-    },
-    {
-      "pair": 4,
-      "mode": "baseline",
-      "elapsedMs": 118168,
-      "buildMs": 0,
-      "embedMs": 0,
-      "indexCopyMs": 0,
-      "preflightMs": 0,
-      "setupMs": 0,
-      "threadId": "d8c9121e-377d-4284-8c01-17c29d702784",
-      "usage": {
-        "input_tokens": 841506,
-        "cached_input_tokens": 791048,
-        "cache_write_input_tokens": 50420,
-        "output_tokens": 13715,
-        "cost_usd": 0.8360216,
-        "models": {
-          "claude-opus-5-5": {
-            "input_tokens": 841506,
-            "cached_input_tokens": 791048,
-            "cache_write_input_tokens": 50420,
-            "output_tokens": 13715,
-            "cost_usd": 0.8360216
-          }
-        }
-      },
-      "totalTokens": 855221,
-      "uncachedInputTokens": 50458,
-      "modelUsage": {
-        "claude-opus-5-5": {
-          "input_tokens": 841506,
-          "cached_input_tokens": 791048,
-          "cache_write_input_tokens": 50420,
-          "output_tokens": 13715,
-          "cost_usd": 0.8360216
-        }
-      },
-      "commands": 42,
+      "commands": 49,
       "failedCommands": 1,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 20226,
+      "toolOutputTokensEstimate": 20214,
       "modelRounds": 19,
       "audit": {
         "retrievalQuestions": [],
@@ -314,14 +243,103 @@
         "violations": [],
         "operationErrors": [
           {
-            "id": "toolu_01MAC4n368yzgNL2rKrxoCRq",
+            "id": "toolu_011edQyNWrH8xSvZWaahG2Sk",
             "exitCode": 1,
             "messages": []
           }
         ],
         "cappedOutputs": 0,
         "emptySearches": 0,
-        "repeatedCommands": 5,
+        "repeatedCommands": 7,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 139520,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "641715a0-bb71-4d61-ad32-8d1e5e0c4de1",
+      "usage": {
+        "input_tokens": 1120856,
+        "cached_input_tokens": 1074521,
+        "cache_write_input_tokens": 46281,
+        "output_tokens": 11513,
+        "cost_usd": 0.8156282,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1120856,
+            "cached_input_tokens": 1074521,
+            "cache_write_input_tokens": 46281,
+            "output_tokens": 11513,
+            "cost_usd": 0.8156282
+          }
+        }
+      },
+      "totalTokens": 1132369,
+      "uncachedInputTokens": 46335,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1120856,
+          "cached_input_tokens": 1074521,
+          "cache_write_input_tokens": 46281,
+          "output_tokens": 11513,
+          "cost_usd": 0.8156282
+        }
+      },
+      "commands": 25,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 18985,
+      "modelRounds": 27,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_012VRz44hzTpdwEV8pGQbdgt",
+            "command": "cd docs; g(){ echo \"=== $1\"; grep -nE \"$2\" \"$1\" | cut -c1-260; }\ng concepts/workloads/pods/disruptions.md \"involuntary|voluntary disruptions|not.*count|rolling upgrade|Deployment|budget|drain|Eviction API|guarantee|unhealthy\"\ng tasks/run-application/configure-pdb.md \"minAvailable|maxUnavailable|rolling|unhealthyPodEviction|AlwaysAllow|IfHealthyBudget|involuntary|voluntary\"\ng concepts/workloads/controllers/deployment.md \"maxUnavailable|maxSurge|Max Unavailable|Max Surge|progressDeadline|minReadySeconds\""
+          },
+          {
+            "id": "toolu_01QY227qcDMAo7o43Kxn1wqe",
+            "command": "sed -n 40,56p concepts/configuration/manage-resources-containers.md; sed -n 250,278p concepts/configuration/manage-resources-containers.md; f=$(find . -name \"container-lifecycle-hooks*\"); echo $f; grep -nE \"grace period|before the\" $f | cut -c1-260"
+          },
+          {
+            "id": "toolu_016D4pZjsphXD4TYMmU1xYqY",
+            "command": "sed -n 14,18p concepts/services-networking/network-policies.md; sed -n 44,50p concepts/services-networking/network-policies.md; sed -n 79,82p concepts/services-networking/network-policies.md; sed -n 360,384p concepts/services-networking/network-policies.md; grep -rnil \"networkpolic\" . | xargs grep -nE \"DNS|port: 53|kube-dns\" | cut -c1-220 | head"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
         "autoCommands": 0,
         "autoOutcomes": {
           "lexical": 0,
@@ -338,45 +356,45 @@
     {
       "pair": 5,
       "mode": "baseline",
-      "elapsedMs": 101656,
+      "elapsedMs": 103185,
       "buildMs": 0,
       "embedMs": 0,
       "indexCopyMs": 0,
       "preflightMs": 0,
       "setupMs": 0,
-      "threadId": "e2f7e2ec-19b4-46a5-a0e1-ecbbb0a8ad49",
+      "threadId": "7646c354-ee68-49dd-91a5-7fbb1db99bd3",
       "usage": {
-        "input_tokens": 502618,
-        "cached_input_tokens": 458746,
-        "cache_write_input_tokens": 43846,
-        "output_tokens": 12302,
-        "cost_usd": 0.6886612,
+        "input_tokens": 662808,
+        "cached_input_tokens": 615598,
+        "cache_write_input_tokens": 47178,
+        "output_tokens": 11932,
+        "cost_usd": 0.7393116,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 502618,
-            "cached_input_tokens": 458746,
-            "cache_write_input_tokens": 43846,
-            "output_tokens": 12302,
-            "cost_usd": 0.6886612
+            "input_tokens": 662808,
+            "cached_input_tokens": 615598,
+            "cache_write_input_tokens": 47178,
+            "output_tokens": 11932,
+            "cost_usd": 0.7393116
           }
         }
       },
-      "totalTokens": 514920,
-      "uncachedInputTokens": 43872,
+      "totalTokens": 674740,
+      "uncachedInputTokens": 47210,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 502618,
-          "cached_input_tokens": 458746,
-          "cache_write_input_tokens": 43846,
-          "output_tokens": 12302,
-          "cost_usd": 0.6886612
+          "input_tokens": 662808,
+          "cached_input_tokens": 615598,
+          "cache_write_input_tokens": 47178,
+          "output_tokens": 11932,
+          "cost_usd": 0.7393116
         }
       },
-      "commands": 34,
+      "commands": 43,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 17097,
-      "modelRounds": 13,
+      "toolOutputTokensEstimate": 18817,
+      "modelRounds": 16,
       "audit": {
         "retrievalQuestions": [],
         "targetedReads": [],
@@ -397,7 +415,7 @@
         "operationErrors": [],
         "cappedOutputs": 0,
         "emptySearches": 0,
-        "repeatedCommands": 4,
+        "repeatedCommands": 8,
         "autoCommands": 0,
         "autoOutcomes": {
           "lexical": 0,
@@ -412,5 +430,5 @@
       }
     }
   ],
-  "implementationSha256": "9de443789863682a990d49e1b9abc45511c7fce30599b9695f4c79cf2361f66d"
+  "implementationSha256": "0f335190493640830606e45051b15d431db1c6d31f76fe255367cff9e4ca5065"
 }

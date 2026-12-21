@@ -1,0 +1,24 @@
+1. **Extra calls and why I made them**
+   - **Call 3 (second batch):** Splitting 25 questions into a 20-question batch and a 5-question batch was required by the 20-per-batch cap. I sent both in parallel, as the hook said, so it cost no extra round.
+   - **Call 4 (read):** Q1's excerpt started at "This is not a hard limit" and left out the "maximum of 10" sentence just above it, so I read the lines before it. I also read `net.md:601-612` and `http.md:4229-4240` to check the YAML change history for maxConnections and WebSocket. That was my own habit.
+   - **Call 5 (follow-up batch):** I wanted the version history for Q5 ("did it ever change"). Excerpts drop YAML `changes:` blocks, so the 8→16 KiB change never appeared.
+   - **Call 6:** It only reached the `cli.md` YAML block. I could have read it in call 4 if I had known excerpts skip YAML.
+   - Rounds 3 and 4 could have been one round. I ran them in sequence because I wasn't sure what the read would show.
+
+2. **What would cut rounds**
+   - **Version questions:** When a question asks "changed", "ever", "since" or "previously", show the section's YAML `changes:` descriptions in the excerpt, or add a hint such as "history: cli.md:1597-1604". Without that, Q5 took 2 extra rounds.
+   - **Clipped excerpts:** When an excerpt starts in the middle of a paragraph or a list of default values, extend it back to the sentence that holds the number. Q1's "10" sat 10 lines above the excerpt.
+   - **SKILL.md wording:** Add "Excerpts omit YAML history blocks. For version or change questions, read the section's opening lines in the same round as other reads."
+   - **Request shape:** Let one call mix `--ask` and `read` (e.g. `batch --ask … --read file:N-M`). Calls 5 and 6 would then have been one call.
+
+3. **Unneeded output**
+   - Long full code examples: the duplicate mjs/cjs `'upgrade'` example in http.md, the `https.createServer` examples and the four `createServer` variants (~10k characters).
+   - Weak matches such as console.md countReset (Q15) and diagnostics_channel (Q3, second batch).
+   - The `partial output_cap … read X` hints when the evidence already answered the question. SKILL.md does say these are optional, but every question was marked partial.
+
+4. **Possible key issues**
+   - **na-09:** The key cites "`SCHED_RR` is the default on all operating systems except Windows", which I never saw. My excerpt (`cluster.md:98-115`) says the same in other words, so my answer matches the key.
+   - **na-12:** The key adds a Windows note (only `S_IRUSR`/`S_IWUSR` available). The question doesn't ask about Windows, so that note is extra.
+   - **na-19:** The key cites `test.md` "concurrency of one". I cited `cli.md`, which says the same.
+   - **na-24:** Marking it "not documented" seems right. Only a WebSocket client exists, plus a hand-written handshake example on the `'upgrade'` event.
+   - I see no wrong verdicts.

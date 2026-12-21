@@ -22,7 +22,7 @@
   "scripts/records.mjs": "530f752df8ccd494febc2f0b2ec9d4eda364d418a64f86a9b58461c3b3cbee01",
   "scripts/requests.mjs": "b98cd7d59a2c3a7b1a1689cbb0ab6490d09a08848bc2fc3d7794949be359958f",
   "scripts/retrieve.mjs": "e0d036cddc7ac6bf94d08be7a2e6f3d83009e1fcfc4c90a2a4c31e71e20435c6",
-  "scripts/select.mjs": "24e8664ebd4bbd7d39d91007c63e36bef9e88ff705101c3671b0132fbfa90e95",
+  "scripts/select.mjs": "e6c847cf958f17be57c2e5566e1917fdebdf254bc79359819e61071cb7fc05a5",
   "scripts/server.mjs": "e7774c79125b7e2ba07a0a12c72da4f075ffb6d053b777cc49f6591ac6cea5cb",
   "scripts/source-records.mjs": "cadf723053467ebc67d603b0b96700b2b21fdc7417022f35eeb471e0c9463ac0",
   "scripts/sources.mjs": "26f29ad766ff5457bf86220cd2998f178d8a03675fa47e785ed45eb8b3d9a7c4",

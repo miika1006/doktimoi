@@ -1,19 +1,20 @@
-1. **Extra calls and missed sources**
-   - **Call 3 (second batch):** I split off three topics out of habit. They would have fit in the first batch, since that batch had 20 asks, the cap. It ran in the same round, though, so it cost no extra round.
-   - **Call 4 (read):** I followed every `partial … read X` hint, because the rules say to always follow hints. Several hints pointed at the wrong documents: ws-legacy for the SOAP question, tie-liipi for travel time, the 2019-03-26 release for 3.10.2017, and lam.md:158-205 for raw-data fields. The hints even said "first result lacks: soap/time/3.10.2017", but still proposed reading that result. About 40% of that read was wasted.
-   - **Call 5 (batch):** This re-searched mn-06 and mn-07 in Finnish after the English searches ranked the wrong posts first. For mn-07, "3.10.2017" was flagged "Rare: 1 source", yet that one source wasn't E14.
-   - **Call 6:** This followed a `Continue` notice for afir-en.md. I had requested only lines 46-90, copying the hint's range.
-   - **Call 7:** This followed the partial hint on the PKS post, whose excerpt stopped just before the endpoint list.
-   - **mn-01 and mn-19:** I cited `pages/ohjeita.md`, the Finnish twin, for English questions. The batch surfaced the Finnish passages (E9, E12, E16), and I never checked for the English equivalent.
+1. **Extra calls and misses:**
+   - **Call 5 (rate limits):** In the first batch, the MQTT rate-limit question returned unrelated code samples (Python headers, JS message counters). Its hint, `read pages/ohjeita.md:297-341`, pointed to a PHP/JS example, so I didn't follow it. The real table sits under "Restricting requests" / "Pyyntöjen rajoittaminen". None of my words matched it: "rate limit" isn't in the docs.
+   - **Call 4 (travel time):** The PKS post exists only in Finnish. My English query, "capital region travel time", found nothing and the tool said "In no source as typed: capital". I knew it was a language mismatch but had to spend a round re-asking in Finnish.
+   - **Call 7 was wasted.** Call 5 had already shown the full Finnish table. I re-read it only to get the English rows, which I could have added to call 6.
+   - **mn-04, mn-16, mn-17:** These were Finnish questions, but I asked in English and cited the English twins. That was my habit; nothing in SKILL.md said to search in the question's language.
+   - **mn-18:** I settled for the Datex II list in tieliikenne.md and never saw sensor ID 5122 in lam.md. The batch showed lam-en.md only as an unrelated line, so it gave no pointer to the sensor table.
 
-2. **What would have cut rounds**
-   - **Rank exact rare tokens first:** If a rare token like a date or "SOAP" occurs in only one source, return that source as E1. That alone would have saved round 3 for mn-07.
-   - **Better read hints:** When the first result lacks the core terms, don't suggest reading it. Suggest a rephrased ask, or name the source that has the rare term ("3.10.2017 occurs only in _posts/2017-10-03-release.md").
-   - **Cross-language hint:** For a term found in no source as typed (e.g. "capital"), say "corpus may use Finnish; try pääkaupunkiseutu".
-   - **Language-matched sources:** When the question is in English and an `-en` twin exists, show it alongside the Finnish one, e.g. `[Same text in English: pages/ohjeita-en.md:…]`.
-   - **Excerpt the list:** When an excerpt ends right before a list the heading introduces ("Seuraavat endpointit…:"), include the list.
-   - **SKILL.md:** Add "Follow a partial read hint only if its 'lacks' terms are not the question's core terms." Also add "Read Continue ranges in the same call by extending the range by ~40 lines."
+2. **What would have saved rounds:**
+   - **SKILL.md:** "Write each `--ask` in the question's language; when fi/en twins exist, cite the one in the question's language."
+   - **Output:** when a hit has a language twin, add "Same section in other language: pages/ohjeita.md:138-155". That would have removed call 7 and fixed three citations.
+   - **Synonym or heading matching:** "rate limit" should map to "Restricting requests"/"429". Or, when a hit lands inside a table, return the whole table.
+   - **Better `partial` hints:** don't suggest a read range whose text lacks most of the query terms. Say "no good match; try other terms" instead.
+   - **Lookups by ID or name:** when a question names a sensor, also show the definition table hit (lam.md) next to the API page that mentions it.
 
-3. **Not needed:** the record-question, `--small`, Office/PDF/OCR and Excel guidance, the semantic-setup notes, and the `[Lines …]` explanation.
+3. **Not needed:** the long code-sample excerpts (E9 with the full Python MQTT client, E44 with the whole JS ETag example), the front-matter blocks in post excerpts, and repeated "First result lacks" lists for terms that were clearly irrelevant. The `[Lines ...]` heading paths helped.
 
-4. **Verdicts:** For mn-01 and mn-19, my answers were correct, and the Finnish source says the same thing ("Älä lähetä mitään henkilötietoja…", "MQTT | 5 | IP"). "No expected source cited" is technically true, but arguably the checker should accept the equivalent Finnish twin. The other verdicts look right.
+4. **Verdicts:**
+   - **mn-16 and mn-17:** Same post and facts, just the English twin, so my answer is correct but the citation is in the wrong language. "No expected source cited" is fair only if language matters; consider accepting the twin.
+   - **mn-04:** Same situation; pages/ohjeita-en.md gives the same rule.
+   - **mn-18:** The verdict is fair. I gave KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 but missed the ID 5122, which the key treats as the main answer.

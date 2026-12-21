@@ -1,26 +1,19 @@
-1. **Calls that missed, repeated or added nothing:**
-   - **Call 3 (second batch):** This was planned, not a repeat. There were 24 questions and the limit is 20 per batch, so I split them. It ran in the same round as call 2.
-   - **Call 5:** "Production applications updated 3.10.2017" matched the generic English release-post wording, not the date. "travel-times" was a term I guessed; the only document is Finnish ("matka-aika", "PKS"). In call 2 the output said "Rare: 3.10.2017 (1 source)" but returned other posts, so I re-searched. If the tool had shown that one rare-term source, I would not have needed to.
-   - **Call 6:** It worked once I used the bare date and Finnish words. That was my own fix, not a hint from the tool.
-   - **Call 7:** I followed the `Continue: read` hint for the AFIR page size, which is correct use. The road deprecation read was only to confirm the post's heading.
-   - **Call 8:** Extra. I wanted to be sure no other 2027 removals existed. The API changes page is a layout stub, so nothing could confirm the list was complete.
-   - **mn-01:** I cited the Finnish table because the batch returned only `pages/ohjeita.md`. My query mixed terms, and I did not ask for the English page.
-   - **mn-18:** I accepted a news post that gave the sensor name. I did not search `pages/lam.md` for the sensor number (5122), so that part of the answer is missing.
-   - **mn-06:** I listed the correct endpoints but wrote the date as "29 December 2017", not 29.12.2017. That is probably a format mismatch.
+1. **Extra calls and the two misses:**
+   - **Calls 4–6 (rounds 3 and 4).** I had 24 questions, but the hook allows at most 20 asks per batch, so the first batch held only 20. The hook said to send every batch in parallel, but I didn't send the second one in round 1. That was my own habit of doing one batch first. Call 6 was extra checking for questions I was about to call not documented, and I could have combined it with calls 4 and 5.
+   - **mn-01 and mn-19.** The first hits for my English asks were a Python example (E1) and a curl example (E36), not the limits table or the PII note. I then read `pages/ohjeita.md:22-180`, the Finnish page that the hint for mn-02 led to. It had both facts, so I cited it and never looked for `pages/ohjeita-en.md`. Nothing in the output said an English version of the page existed.
 
-2. **What would have cut rounds:**
-   - When a term is reported "Rare: X (1 source)" and the top result lacks it, return that one source's matching line as evidence automatically. That alone would have removed rounds 3–4.
-   - Add a hint like "the query language differs from the matching source language; try Finnish terms" when results only cover the other language.
-   - Add to SKILL.md: "For date-specific posts, ask with the bare date in the source's format (3.10.2017)."
-   - Add to SKILL.md: "For a question with an identifier or table value, ask for the identifier itself (e.g. the sensor name) so the reference table is returned, not a news mention."
+2. **What would have saved rounds:**
+   - **Batch size.** Accept more than 20 asks in one batch, or have SKILL.md say: "If you have more than 20 questions, split them now into parallel batch calls in the same message." The hook says this, but SKILL.md's "Include up to 20 separate facts" made me stop at 20.
+   - **Language-matched evidence.** When the matching text sits in a parallel-language page, point to it, for example: "Same section in English: pages/ohjeita-en.md:L". Or rank pages in the question's language first for English asks.
+   - **Not-documented checks.** For "no_evidence" or rare-term results, return a single "nearest topical sections" line. That would make an extra verification round unnecessary.
 
-3. **Output I did not need:**
-   - Front-matter blocks of posts, such as tags and traffictypes.
-   - Large unrelated code samples (PHP/Node examples, about 2 KB, returned twice).
-   - The privacy policy and ruma.md excerpts for not-documented questions.
-   - The repeated "First result lacks" notes when the excerpts already sufficed.
+3. **What I didn't need:**
+   - The long JavaScript and Python code blocks (E1, E38).
+   - Unrelated release-note frontmatter (E5–E7, E9, E10 for the bearer-token ask).
+   - Hints like "First result lacks: should/per/minute", which flag stopwords.
+   - Most of the `partial output_cap` read hints. Only the ones for mn-02 and mn-04 were useful.
 
-4. **The key and verdicts:**
-   - **mn-06:** The verdict looks like a format mismatch; my answer contains the key endpoints.
-   - **mn-01:** My value was correct, but I cited the Finnish document instead of the English one, so "no expected source cited" is technically fair.
-   - **mn-18:** The verdict is fair, because I missed the sensor number 5122.
+4. **Verdicts I'd question:**
+   - **mn-01 and mn-19.** The value is correct both times, and the source I cited (`pages/ohjeita.md`) has the same facts in Finnish. "No expected source cited" is strict, so a parallel-language source arguably should count.
+   - **mn-24.** The key also cites `pages/tukikanavat-en.md`. My answer covered the same channels (status page, `Deprecation`/`Sunset` headers, API changes page) from `pages/ohjeita-en.md`, so it should be fine.
+   - The other verdicts look right.

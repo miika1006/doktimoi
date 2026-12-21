@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 5 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -35,7 +35,7 @@ mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
   Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
 
 mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
@@ -115,13 +115,13 @@ mn-17: Onko SSE-rajapinnalle korvaavaa tietolähdettä?
   Phrasings that find it: "SSE rajapinta poistuu", "sse measurements"
 
 mn-18: Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunnassa 1 LAM-asemilla?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: Anturi 5122 (suunta 2: 5125), KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1.
   Evidence: pages/lam.md: KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA2
   Phrasings that find it: "LAM anturit keskinopeus", "keskinopeus viideltä minuutilta sensori"
 
 mn-19: What should I not put in the Digitraffic-User header?
-  Your result: no number to check; not graded automatically
+  Your result: no expected source cited
   Key: No personal information such as a name or email address; use an application or nickname identifier.
   Evidence: pages/ohjeita-en.md: Don't send any PII (personally identifiable information) via the headers!
   Phrasings that find it: "Digitraffic-User header", "header identify application"
@@ -153,20 +153,16 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" --ask "MQTT Digitraffic-User rate limit" --ask "kelikamera kuvat Digitraffic-User pyyntöraja" --ask "compression not allowed error code" --ask "vanha rajapintaversio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS" --ask "kalastusalukset AIS" --ask "AFIR charging page size" --ask "P
-   16362 characters returned
-3. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" --ask "commercial use price API" --ask "OAuth tunnus rajapinta" --ask "bearer token authentication" --ask "Digitraffic-User pyyntöraja minuutissa"
-   10231 characters returned
-4. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" "pages/ohjeita.md:62-95" "pages/ohjeita.md:136-170" "_posts/2017-08-31-old-api-eol.md:12-40" "_developments/tie-liipi-suljetaan-vuonna-2026-en.md:1-30" "pages/afir-en.md:46-90"
-   5357 characters returned
-5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" --budget 2400 --ask "Production applications updated 3.10.2017" --ask "travel time /api/v1/data/travel-times shut down" --ask "rajapintojen muutokset poistuvat 2027" --ask "commercial use fee free of charge"
-   6765 characters returned
-6. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" --budget 2400 --ask "3.10.2017" --ask "matka-aika pääkaupunkiseutu lakkautetaan" --ask "travel time system Helsinki discontinued" --ask "limit=ALL koko aineisto"
-   7067 characters returned
-7. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" "pages/afir-en.md:86-110" "_posts/2026-10-27-road-deprecated-apis.md:1-20"
-   1946 characters returned
-8. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-dVVzNG\docs" --budget 2400 --ask "Rajapintojen muutokset poistuvat rajapinnat 2027" --ask "API changes sunset 2027"
-   6453 characters returned
+2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-zrdDx2\docs" --ask "MQTT Digitraffic-User rate limit requests per minute" --ask "kelikamera kuvat Digitraffic-User kyselyä minuutissa" --ask "compression Accept-Encoding gzip error code 406" --ask "vanha rajapintaversio uusi versio julkaistu käytettävissä" --ask "SOAP interfaces end of life" --ask "travel time pääkaupunkiseutu matka-aika shut down endpoints" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT vehicle positions trip updates päivittyy" --ask "Sm5 subsectors stop sect
+   15967 characters returned
+3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-zrdDx2\docs" "pages/ohjeita.md:22-180" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:12-40" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-42" "pages/afir-en.md:80-100" "_posts/2026-10-27-road-deprecated-apis.md:1-40"
+   12318 characters returned
+4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-zrdDx2\docs" --budget 2400 --ask "commercial use price license" --ask "OAuth token tunnistautuminen" --ask "bearer token authentication API key" --ask "rajapinnat poistuvat 2027"
+   5846 characters returned
+5. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-zrdDx2\docs" "_posts/2021-03-30-digitraffic-user-header.md:1-40" "_developments/yleinen-digitraffic-user-management-en.md:1-20" "pages/ohjeita-en.md:330-345"
+   1616 characters returned
+6. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-3-plugin-zrdDx2\docs" --budget 2400 --ask "Rajapintojen muutokset poistuvat 2027" --ask "käyttöehdot kaupallinen käyttö maksuton" --ask "API key registration user management"
+   5691 characters returned
 
 ## Questions
 

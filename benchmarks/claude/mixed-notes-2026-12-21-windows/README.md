@@ -1,65 +1,60 @@
 # Claude mixed-notes on Windows (development branch)
 
-**Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
-plugin (installed on this machine since 3 November) had its `bin/` on the PATH of the Claude Code
-session that started the runner, and the measured sessions inherited it ahead of the
-`--plugin-dir` checkout, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
-branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
-now refuses plugin arms while such a copy is installed or on PATH; a rerun will replace this arm.
-
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Windows 11 Pro (10.0.26200), Node
-26.13.0, 21 December 2026. Doktimoi from the development branch at `a2086b8` (0.20.4 plus the
-unreleased changes in [the implementation plan](../../../docs/implementation-plan.md)) as a
-plugin, against the agent's own file tools, five pairs on the pinned
-[mixed-notes corpus](../../corpora/mixed-notes/) (24 questions, 4 with no documented answer).
-The arms ran one after the other; the plugin arm with `--debrief`, which runs after each
-measurement and does not count in it. Replaces the Windows plugin arm of 9 December
-(`plugin-mixed-notes-2026-12-09-windows`, 0.17.0, three runs, in git history before this
-commit).
+26.13.0, 21 December 2026. Doktimoi from the development branch at `96099af` (0.20.4 plus the
+unreleased changes in [the implementation plan](../../../docs/implementation-plan.md), including
+the snake_case excerpt fix `dfc19b4`) as a plugin, against the agent's own file tools, five pairs
+on the pinned [mixed-notes corpus](../../corpora/mixed-notes/) (24 questions, 4 with no
+documented answer). The plugin arm ran first, with `--debrief` (after each measurement, not
+counted), then the file-tools arm; no installed Doktimoi was on PATH (the runner checks). Replaces
+the Windows plugin arm of 9 December (`plugin-mixed-notes-2026-12-09-windows`, 0.17.0) and the
+first runs in this folder (commit `20ef30c`), whose plugin arm had run an installed 0.20.4 CLI.
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |
-| 1 | 572,757 | 321,454 | −43.9% |
-| 2 | 537,836 | 236,560 | −56.0% |
-| 3 | 439,505 | 230,965 | −47.4% |
-| 4 | 515,194 | 253,766 | −50.7% |
-| 5 | 627,451 | 164,367 | −73.8% |
-| Mean | 538,549 | 241,422 | −55.2% |
+| 1 | 401,799 | 178,965 | −55.5% |
+| 2 | 529,692 | 215,169 | −59.4% |
+| 3 | 452,209 | 164,917 | −63.5% |
+| 4 | 430,202 | 161,488 | −62.5% |
+| 5 | 565,962 | 157,376 | −72.2% |
+| Mean | 475,973 | 175,583 | −63.1% |
 
-Every plugin run used fewer tokens than its pair. Model rounds: 11.8 with file tools, 5.2 with
-the plugin; list-price cost estimate $0.63 against $0.53 per run; agent time 76 s against 61 s.
+Every plugin run used fewer tokens than its pair. Model rounds: 10.6 with file tools, 4.2 with
+the plugin; list-price cost estimate $0.64 against $0.45 per run; agent time 70 s against 55 s.
 
 **Accuracy** (`benchmarks/corpora/check-answers.mjs`, then every flagged and review item read by
-hand). The checker gives file tools 90 supported and 10 review, the plugin 83 supported, 6
-review, 9 uncited and 2 value missing. By hand:
+hand). The checker gives file tools 87 supported, 10 review, 2 value missing and 1 uncited; the
+plugin 79 supported, 9 review, 10 uncited, 1 value missing and 1 false absence. By hand:
 
-- Uncited, all checker false negatives: mn-01, mn-13, mn-19 and mn-24 cite the Finnish twin page
-  (`ohjeita.md`, `afir.md`), which holds the same content; mn-18 in run 3 is the partial below.
-- mn-06 in plugin run 3 writes "29 December 2017" for 29.12.2017: found.
-- mn-21, "answered" in file-tools run 4, says there is no per-call price because use is free, a
-  correct absence.
+- Uncited, checker false negatives: the answer cites the twin page in the other language with
+  the same content (mn-01, mn-04, mn-16, mn-17, mn-19; file-tools mn-04 once).
+- mn-06 "value missing" (file runs 1 and 4, plugin run 4) writes "29 December 2017" for
+  29.12.2017: found.
 - The review items (mn-19 and mn-24 in every answer) are correct in both arms.
-- **One confirmed partial miss: mn-18.** Plugin runs 3 and 5 name the sensor
-  `KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1` without its number 5122; every file-tools answer has both.
-  The Linux run of 19 December missed it once in five, so the repeat confirms it.
+- **mn-18, partial in plugin runs 2 and 4:** both name the sensor
+  `KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1` without its number 5122, which no tool result in those runs
+  contained. Run 2 asked in English (`LAM sensor average speed 5 minutes direction 1`) and the
+  Finnish table did not rank; run 4 asked `LAM keskinopeus 5 min suunta 1` without "anturi", and
+  a news post naming the sensor took the evidence. Runs 1, 3 and 5 asked with "anturi" and got
+  the row through the excerpt fix. Every file-tools answer has both.
+- **mn-13, plugin run 5:** the agent asked only about the page size and reported the full
+  download as not documented; its debrief calls this its own one-part ask.
 
-Counting checker false negatives as found: file tools 100, plugin 98 of 100 positives (mn-18
-half-answered twice); absent facts 20/20 in both arms.
+Counting checker false negatives as found: file tools 100, plugin 97 of 100 positives (mn-18
+half-answered twice, mn-13 half-answered once); absent facts 20/20 in both arms.
 
-**Why mn-18 is missed.** The run 5 batch is reproduced offline. Alone, the ask
-`LAM keskinopeus 5 min suunta 1 anturi` returns the `lam.md` table with the 5122 row first.
-Among the 24 asks of the first batch it ends `partial output_cap`: the excerpt keeps the table
-header (`lam.md:48-49`) and row 53 (sensor 5058, which has the words "5 min"), not row 50, whose
-"5" and "min" are only inside the identifier `KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`. The read hint
-then points at `tieliikenne.md:246-259`, not at the cut table. Both debriefs say the agent
-answered from the name it had and did not read the row.
+**The excerpt fix.** Every recorded first batch that asks about the sensor table was replayed
+offline through three CLIs: released 0.20.4, the branch before the fix (`20ef30c`) and the fixed
+branch. The answer row reached the agent in 0, 0 and 7 of 10 batches; the three it still misses
+ask without "anturi" or in English. The branch before the fix had the same miss as the release.
 
-**Debriefs** (`plugin/*.debrief.txt`) name the same leads as the Linux run: read hints that
-point at unrelated ranges (code samples returned twice), tables cut after their heading,
-evidence from a translated twin page when the question's language has its own page.
+**Debriefs** (`plugin/*.debrief.txt`): a page that only mentions an identifier outranks the table
+that defines it (runs 2 and 4 suggest pointing at the other source); questions asked in the
+other language than the page; read hints that point at unrelated ranges; table-of-contents lines
+counted as evidence; more than 20 facts should go in parallel batches in the first round.
 
-`followups.mjs`: 19 batch and 14 read calls, 12 reads of a suggested file, 11 later batches,
-98 of 149 status lines `partial output_cap`.
+`followups.mjs`: 14 batch and 10 read calls, 10 reads of a suggested file, 8 later batches,
+94 of 136 status lines `partial output_cap`.
 
 ```sh
 node benchmarks/check-token-pairs.mjs 5 benchmarks/claude/mixed-notes-2026-12-21-windows/files benchmarks/claude/mixed-notes-2026-12-21-windows/plugin

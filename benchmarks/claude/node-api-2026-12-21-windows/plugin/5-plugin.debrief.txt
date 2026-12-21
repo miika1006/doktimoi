@@ -1,0 +1,23 @@
+1. **Extra calls and why I made them:**
+   - **Call 4 (read):** I made it because of `partial output_cap` hints. The events.md read was needed: the first batch only returned the `setMaxListeners` excerpt, which lacks "This is not a hard limit". The http.md:3749 read was a guess that the version history would be there. It wasn't (only `added:`). The crypto.md:5155 read only confirmed the async `scrypt` heading, which the `[Same text ...]` note already told me. That was habit, not need. The http.md:4229 read for WebSocket added only the `added: v22.5.0` line.
+   - **Call 5 (batch):** I ran it because the YAML `changes:` history isn't in the evidence excerpts. My query "8 KiB 16 KiB" hit the cli.md heading, but the excerpt again stripped the YAML block.
+   - **Call 6 (read):** I needed it to see that YAML `changes:` entry. The http.md:1913 part just matched a partial hint. E5–E7 already gave me 5000.
+
+2. **What would have cut rounds:**
+   - Include YAML `changes:` description lines (or a compact "History: v13.13.0 8 KiB→16 KiB") in excerpts whenever a heading has them. Version questions ("did it ever change") would then be answered in round 1. Calls 5 and 6 existed only for that.
+   - When the same fact appears under a sibling heading with a stronger qualifier, show it. For example, `defaultMaxListeners` says "not a hard limit" and would complement the `setMaxListeners` excerpt.
+   - Make `partial output_cap` say *what* was cut ("cut: YAML history, 2 paragraphs after"). Then I could skip reads whose content I don't need. I followed 3 of them that I didn't need.
+   - A SKILL.md line such as "for 'did it change / since when' questions, add `--history`" (if the tool supported it), or "YAML history is omitted from excerpts; read the heading start".
+   - I could have folded all 25 asks into one parallel round (I did that), and the follow-ups into one call. Calls 5 and 6 could have been one if I'd read cli.md directly instead of searching first.
+
+3. **Not needed:**
+   - The Records/`files` guidance, the `--small` paragraph, the Office/PDF/visual notes, and the index.md failure path.
+   - The full http.request option list (E2 in call 5, about 3 KB) and the full http2 options blocks. They inflated output for the no-answer questions.
+   - The duplicate mjs/cjs code examples (the upgrade example appeared twice).
+
+4. **Possible issues with the key and verdicts:**
+   - **na-04:** The key's "counted after the last response has been written" is right. I included the same idea only through the `keepAliveTimeout` option wording, not in my answer text.
+   - **na-12:** The key adds "on Windows only S_IRUSR and S_IWUSR are available". I didn't retrieve that, so I can't verify it.
+   - **na-19:** The key cites test.md ("concurrency of one"). I cited only cli.md, which says the same thing.
+   - **na-24:** NOT DOCUMENTED is defensible. The upgrade example does a manual handshake, though, so a checker could argue for a partial answer.
+   - I see no clear errors.

@@ -1,0 +1,23 @@
+1. **Failed and extra calls:**
+   - **Calls 2–3 failed** because I put the folder in a shell variable (`D=...; "$D"`) and piped the output to `head`. That was my own habit. I loaded the skill in the same round, so I had not yet read its rule against variables, pipes and chaining. The session hook only warned about `$` inside the search terms, not about variables in general.
+   - **Calls 4–5** were simply the retries.
+   - **Call 6** was needed for three gaps:
+     - na-01: the excerpt began at events.md:1163, so it missed the first paragraph of the section, which holds the default of 10.
+     - na-12: the search for the octal value returned the fs.constants table, which has no octal column. The octal table is in the chmod section.
+     - na-16: the batch did not return the `Buffer.poolSize` default.
+   - **Calls 7–8** were for version history. na-05 asks whether the limit "ever changed", and na-23 needed proof that no default exists. Excerpts leave out the YAML `changes:` blocks, so I had to read the raw lines. The `partial` hint for na-05 pointed at http.md:3803, not at the cli.md history block. Reading events.md in call 7 was redundant, because call 6 already returned that section.
+
+2. **What would have saved rounds:**
+   - **Show version history in excerpts.** When an excerpt's section has YAML `changes:`, add a compact line such as `[History: v13.13.0 Change maximum default size ... 8 KiB to 16 KiB]`. Do it at least when the question contains words like "changed", "history", "version" or "since". That would have removed call 8.
+   - **Start excerpts at the section's first paragraph.** When the best hit sits inside a short section, include the opening paragraph. Defaults usually live there, as in na-01.
+   - **Mark missing defaults.** When asked for a "default" and the section's property line has no `**Default:**`, say so, e.g. `[No Default in section net.md:601-621]`. That would have settled na-23 without a read.
+   - **SKILL.md, first lines:** add "Never use shell variables, `;` or pipes; write the folder path literally in every call." Putting it at the top matters because the skill text arrives in the same round as the first search.
+   - **Allow `--ask ... --read path:range` in one call,** so a follow-up search and a read can share a round.
+
+3. **What I did not need:**
+   - The `partial output_cap` labels on almost every question. They are noise when the excerpt already answers the question.
+   - The "Rare:" and "First result lacks:" notes.
+   - The `[Visual]`, OCR, Excel, record-question and `--small` guidance in SKILL.md.
+   - The long code examples, such as the full upgrade sample shown twice (mjs and cjs). Those used most of the characters.
+
+4. **Key and verdicts:** none look wrong. The na-12 key adds that only `S_IRUSR` and `S_IWUSR` are available on Windows. I did not see or check that, but it does not contradict my answer. For na-19, the key cites test.md for concurrency of one. I cited only cli.md, which says the same thing.

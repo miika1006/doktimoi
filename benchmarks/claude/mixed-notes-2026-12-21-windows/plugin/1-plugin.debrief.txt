@@ -1,24 +1,27 @@
-1. **Extra or repeated calls, and why:**
-   - **Call 3:** I ran the reads that the `partial` lines suggested, as SKILL.md says to. The Q1 read hint pointed to `pages/ohjeita.md:297-341`, which is a JavaScript camera example. That was useless for the MQTT rate limit. The table I needed sits at `ohjeita-en.md:137-157`, just past the range I read.
-   - **Call 4:** I added "3.10.2017" to the retry because the first batch returned 2018 and 2019 English release posts. The output itself flagged the term as "Rare: 3.10.2017 (1 source)", yet the first result did not contain it. The retry did no better.
-   - **Call 5:** I asked a third time for the rate-limit section and the 3.10.2017 post. Only then did the exact Finnish post and the limit table appear.
-   - **Calls 6–9:** These reads were one round each. Calls 7–9 could have been a single `read`. That was my habit: I checked each gap as I noticed it. Two of them were caused by the output:
-     - For the LAM table, E32 showed the KIINTEA row instead of the LIUKUVA row.
-     - The AIS type table was extracted flattened, so the tanker value was ambiguous.
-   - **mn-13:** I cited the Finnish `afir.md` instead of `afir-en.md`. I followed the evidence header I was given and did not look for the English twin.
+1. **Where my calls went and why, and the one question that failed.**
+   - **mn-01 (wrong source cited):** I gave the right value, 5/min, but cited the Finnish page `ohjeita.md`. The English table in `ohjeita-en.md` never showed up in the results. That question's search returned a Python example and a WebSocket client snippet. Its `partial` hint pointed to `ohjeita.md:297-341`, which is a JS/PHP example, so I ignored it. Instead I read the Finnish table that question mn-02's search had surfaced. My own habit was to accept a Finnish twin page as the source.
+   - **Call 3** ran in the same round as call 2, so it cost no extra round.
+   - **Rounds 3–4** were needed because:
+     - The English query for mn-06 missed the Finnish post. The tool did say "In no source as typed: capital".
+     - The 2027 question was marked `evidence` with only the Port Call post. The road deprecation post turned up only through a later query.
+     - The first DATEX 2.2.3 hits gave 20.10.2026, a date a newer post had already moved. Without the extra round, that answer would have been wrong.
 
-2. **Changes that would cut rounds:**
-   - When a term is flagged "Rare (1 source)" and the first result lacks it, include that one source in the evidence. This alone would have saved calls 4 and 5.
-   - Point read hints at the section whose heading or table matches the query, not at code blocks.
-   - For table hits, return the header row plus the rows that best match the query terms.
-   - Keep table structure intact in the extraction.
-   - Accept `--read` items in the same `batch` call as `--ask` items, so searches and reads can share one round.
-   - When an English twin of a page exists (`-en.md`), name it next to the Finnish hit.
-   - Add to SKILL.md: "After the first batch, put every remaining read and every re-ask into ONE parallel round; do not verify gaps one by one."
+2. **What would have saved rounds.**
+   - **Same-language twin pages:** when a hit comes from a page that has a twin in the query's language (`ohjeita.md` / `ohjeita-en.md`), cite or show the twin's matching line. This would have fixed mn-01.
+   - **Cross-language hint:** when terms are "In no source as typed", suggest matching words from the corpus's other language. For example, "capital region travel time" → "pääkaupunkiseutu matka-aika".
+   - **Superseded dates:** when a date or deprecation fact has a newer post on the same subject, flag it, e.g. "Newer source mentions DATEX II 2.2.3: `_posts/2026-10-27-…`". This needs search by subject plus date.
+   - **Better `partial` read suggestions:** point the suggested read at the range around the best-scoring lines for the missing terms, not at the first result. Q1, Q5 and Q7 all pointed at unrelated ranges.
+   - **Advice for date questions:** SKILL.md could say: "For 'when / which in year X' questions, add the year and 'poistuvat/removed' as a separate `--ask`."
 
-3. **Not needed:** semantic setup, records/`files`, the Office/PDF/OCR notes, `--small`, and the guidance on editing and locks.
+3. **Output I did not need.**
+   - YAML front matter repeated in many E blocks.
+   - Long code examples (the PHP/JS fetch loop).
+   - Hint lines like "First result lacks: …" when that result was irrelevant anyway.
+   - SKILL.md's sections on record questions, `--small` and OCR.
 
-4. **Verdicts:**
-   - mn-13 should count as found. `afir.md:88-107` says exactly the same thing (page size 500, `limit=ALL` with a 302 redirect, `/all`). The checker should accept language twins.
-   - mn-24's key adds `tukikanavat-en.md`. My answer was still complete from `ohjeita-en.md`.
-   - The other verdicts look right.
+4. **The checker verdicts.**
+   - **mn-01:** the verdict is technically right, since I didn't cite the expected file. But the Finnish page states the same fact (MQTT | 5 | IP) and my value matches the key, so this is a source-language miss, not a wrong answer.
+   - **mn-24:** I missed `tukikanavat-en.md`, but the channels I gave match the key.
+   - **mn-15:** the key leaves out the 3.11.2026 forecast APIs. That is consistent with the question, which asks only about 2027.
+
+   The other verdicts look correct.

@@ -42,27 +42,25 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
 **Open items, in order (everything that still blocks main):**
 
 1. **Pre-merge host gate** (section below, needs the owner's machines):
-   - Claude Code on Windows: **rerun needed.** The 21 December pass ran the user-installed 0.20.4
-     `bin/`, inherited on PATH from the session that launched it, ahead of the `--plugin-dir`
-     checkout. Uninstall it (`claude plugin uninstall doktimoi@doktimoi`), rerun
-     `plugin-smoke.mjs` from a PATH without it, reinstall.
+   - Claude Code on Windows: passed on 96099af after uninstalling the user's 0.20.4 plugin and
+     removing its `bin/` from PATH (the earlier pass had run that release).
    - Codex on Windows: steps passed in `codex exec` with the unelevated sandbox after the
      Git sandbox fix; one interactive session with the elevated sandbox and `/hooks` is left.
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
-2. **Plugin arms must be rerun on Windows.** The 21 December plugin arms below ran the released
-   0.20.4 CLI (installed plugin shadowing the checkout, see item 1); the file arms are valid.
-   The mn-18 fix (`dfc19b4`, snake_case parts in excerpt selection) awaits these reruns, with
-   `--debrief` on mixed-notes and node-api. Recorded so far (`benchmarks/claude/*-2026-12-21-windows`): every pair saved
-   tokens (mixed-notes −55.2%, Kubernetes −59.6%). Kubernetes qualifiers 21/30 → 24/30. mixed-notes
-   by hand 100/100 → 98/100: **mn-18 is now a confirmed miss** (2 of 5 here, 1 of 5 on Linux,
-   0 of 10 with file tools), which blocks release under the accuracy rule until it is fixed or the
-   owner accepts it. Cause, reproduced offline: in a 24-ask batch the `lam.md` excerpt under the
-   output cap keeps the table header and row 53 (literal "5 min") instead of row 50, whose terms
-   sit inside `KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1`; the read hint points at an unrelated range. A
-   Linux rerun would replace the 2026-12-19 folders. Kubernetes has no `questions.json`, so its
-   plugin command below must not pass `--debrief`.
+2. **Done on Windows, 21 December, at 96099af** (`benchmarks/claude/*-2026-12-21-windows`, both arms
+   rerun after the shadowing fix): every pair saved tokens (Kubernetes −70.5%, mixed-notes
+   −63.1%, node-api −38.2%). Kubernetes and node-api equal by hand. mixed-notes 100/100 →
+   97/100: **mn-18 is still a confirmed miss** (2 of 5; 1 of 5 on Linux; 0 of 10 with file tools),
+   which blocks release under the accuracy rule until it is fixed or the owner accepts it. The
+   snake_case excerpt fix (`dfc19b4`) helped where the table ranked (7 of 10 replayed batches,
+   0 before); the remaining misses are ranking: an English ask against the Finnish table, and an
+   ask without "anturi" where a news post naming the identifier outranked the defining table.
+   Debrief lead for the general case: when evidence comes from a source that only mentions a rare
+   identifier, point at the source that defines it. mn-13 was half-answered once (the agent's own
+   one-part ask). A Linux rerun would replace the 2026-12-19 folders. Kubernetes has no
+   `questions.json`, so its plugin command below must not pass `--debrief`.
    Original instructions: **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
    because later changes (batch hint, "(only in ...)", reserved read hint, name clause) were
    not measured there. This also settles mn-18: a repeat decides whether its one partial
@@ -1109,7 +1107,7 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 | --- | --- | --- |
 | CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green through 6d45e7f |
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
-| Claude Code, Windows | the same, in Git Bash from the branch checkout | not valid: the 3e71cfd pass ran the installed 0.20.4 `bin/`; rerun after uninstalling it |
+| Claude Code, Windows | the same, in Git Bash from the branch checkout | passed on 96099af (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
 | Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); elevated sandbox not run |
 | Codex, macOS or Linux | manual session below | not run |
 

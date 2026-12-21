@@ -1,0 +1,18 @@
+1. **Failed and extra calls**
+   - **Call 2 (failed approval):** I put `--timeout 120000` inside the doktimoi command by mistake. It was meant as a Bash tool parameter. The odd flag, or the 20-ask command length, probably failed approval matching. That was my habit, not the tool. Retrying as two batches of 10 cost one whole round. Calls 3–5 were otherwise planned well and ran in parallel.
+   - **Call 6 (extra batch):** I needed three things the first batches didn't give me:
+     - Header-size history ("did it ever change"): the excerpts strip the `<!-- YAML changes -->` blocks, so the 8 KiB → 16 KiB change was invisible.
+     - `Buffer.poolSize` default: the allocUnsafe excerpts only linked `[Buffer.poolSize][]` without its value.
+     - scrypt `maxmem`: optional, out of caution.
+   - **Call 7 (read):** I read the YAML lines under `--max-http-header-size` and the server-side `maxHeaderSize`. The partial hint for Q5 pointed at `http.md:3803-3861`, which is the client `http.request` options, not `createServer`. So I couldn't just follow it.
+   - No questions were missed.
+2. **What would have saved rounds**
+   - **Version history:** when an ask contains "changed", "history" or "version", or always as a single line, show the YAML `changes:` entry for the matched heading, e.g. `History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB`. That alone would have removed calls 6–7.
+   - **Inline link defaults:** when an excerpt contains a reference link to a property heading in the same file (`[Buffer.poolSize]`), add that heading's `**Default:**` line.
+   - **Partial hints:** rank the read range by the ask terms ("incoming", "server"), not by the top hit, so the hint points at `http.md:3553-3557`.
+   - **SKILL.md:** add "Do not add `--timeout` or other unlisted flags to the command; approval rejects unknown shapes. With more than 10 asks, send two parallel batches from the start." The SessionStart hint says 20 per batch is allowed, yet my 20-ask call is the one that failed, so the safe size is unclear.
+3. **Not needed:** the record-question and `files` guidance, OCR/Visual/Office notes, `--small`, the index.md setup references, and the semantic-model warnings. The `partial output_cap` hints on Q1, Q6 and Q8 were also unnecessary, because the excerpts already held the answers.
+4. **Verdicts:** I think the keys and verdicts are correct.
+   - na-12: the key adds a Windows caveat (only S_IRUSR/S_IWUSR available) that I didn't report. My excerpt had a different Windows caveat (only the write permission can be changed).
+   - na-19: the key cites test.md's "concurrency of one" line. My cli.md citation states the same rule.
+   - na-23: the docs really give no default, so NOT DOCUMENTED is right.

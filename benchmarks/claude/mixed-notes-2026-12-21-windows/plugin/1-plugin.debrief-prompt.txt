@@ -1,11 +1,11 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 7 model rounds and 9 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
 mn-01: How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: 5 requests per minute per IP address.
   Evidence: pages/ohjeita-en.md: **MQTT** | 5 | IP
   Phrasings that find it: "MQTT requests per minute limit", "Digitraffic-User header restrictions"
@@ -81,7 +81,7 @@ mn-12: Näkyvätkö kalastusalukset Digitrafficin AIS-viesteissä?
   Phrasings that find it: "AIS kalastusalukset", "kalastusalus suodatus"
 
 mn-13: What is the page size of the AFIR charging network API and how do I get the whole dataset at once?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: Page size is fixed at 500 (may change); the full dataset via limit=ALL (HTTP 302 redirect) or the /all snapshot endpoint.
   Evidence: pages/afir-en.md: the page size is fixed at 500
   Evidence: pages/afir-en.md: setting the `limit` parameter to `ALL`
@@ -153,22 +153,16 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" --ask "MQTT rate limit requests per minute Digitraffic-User" --ask "kelikamera kuvat pyyntöraja minuutissa" --ask "compression error code Accept-Encoding gzip" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time pääkaupunkiseutu matka-aika shut down" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsector stop sector" --ask "tankkeri alustyyppi AIS shipType" --ask 
-   16728 characters returned
-3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" "pages/ohjeita.md:22-95" "pages/ohjeita-en.md:22-125" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-45" "pages/afir.md:88-135"
-   11345 characters returned
-4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" --budget 2400 --ask "Production applications updated 3.10.2017" --ask "rajapinnat poistuvat 2027" --ask "commercial use price free license" --ask "OAuth bearer token authentication"
-   5300 characters returned
-5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" --budget 2400 --ask "Pyyntöjen rajoittaminen pyyntöä minuutissa" --ask "Restricting requests per minute MQTT weathercam" --ask "3.10.2017 tuotantopäivitys"
-   6219 characters returned
-6. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" "_posts/2026-10-27-road-deprecated-apis.md:1-27"
-   1193 characters returned
-7. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" "pages/ohjeita-en.md:137-165" "pages/ohjeita.md:155-170"
-   1855 characters returned
-8. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" "pages/lam.md:41-60"
-   2331 characters returned
-9. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-UPw1Kl\docs" "pages/ais-kuvaus.md:20-42"
-   1060 characters returned
+2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-HziSmy\docs" --ask "MQTT Digitraffic-User requests per minute limit" --ask "kelikamera kuvat kyselyt minuutissa Digitraffic-User" --ask "compression error code Accept-Encoding gzip" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "capital region travel time system shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT sijainnit päivittyvät" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS" --ask "kalastusa
+   16681 characters returned
+3. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-HziSmy\docs" --ask "commercial use price API call" --ask "OAuth token authentication" --ask "bearer token authenticate API key" --ask "pyyntöraja Digitraffic-User otsikko"
+   13383 characters returned
+4. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-HziSmy\docs" "pages/ohjeita.md:136-170" "pages/ohjeita.md:62-87" "_posts/2017-08-31-old-api-eol.md:12-30" "_posts/2017-10-03-release.md:1-40" "pages/rautatieliikenne.md:597-606" "pages/ais-kuvaus.md:26-40" "pages/ohjeita-en.md:36-60"
+   6667 characters returned
+5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-HziSmy\docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika" --ask "2027 deprecated APIs removed" --ask "kaupallinen käyttö hinta maksullinen" --ask "AFIR whole dataset all at once"
+   6486 characters returned
+6. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-1-plugin-HziSmy\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-32" "_posts/2026-10-27-road-deprecated-apis.md:12-30" "pages/afir-en.md:80-108"
+   3195 characters returned
 
 ## Questions
 

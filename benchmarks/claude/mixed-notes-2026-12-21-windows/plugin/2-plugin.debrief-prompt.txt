@@ -5,7 +5,7 @@ You used 5 model rounds and 7 tool calls. Fewer rounds with the same accuracy is
 ## Answer key and your result per question
 
 mn-01: How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: 5 requests per minute per IP address.
   Evidence: pages/ohjeita-en.md: **MQTT** | 5 | IP
   Phrasings that find it: "MQTT requests per minute limit", "Digitraffic-User header restrictions"
@@ -23,7 +23,7 @@ mn-03: What error code do I get if my request does not allow compression?
   Phrasings that find it: "compression error code", "Accept-Encoding gzip"
 
 mn-04: Kuinka kauan vanha rajapintaversio on käytettävissä, kun uusi versio on julkaistu?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Kuusi kuukautta, minkä jälkeen se poistetaan palvelusta.
   Evidence: pages/ohjeita.md: Vanha rajapintaversio on saatavilla vielä kuusi kuukautta
   Phrasings that find it: "rajapinnan elinkaari vanhentunut", "vanha rajapintaversio poistetaan"
@@ -102,26 +102,26 @@ mn-15: Mitkä Digitrafficin rajapinnat poistuvat käytöstä vuonna 2027 ja mill
   Phrasings that find it: "rajapinnat poistuvat 2027", "v1-rajapinnat poistumispäivät"
 
 mn-16: Milloin DATEX II 2.2.3 -rajapinnat poistuvat?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: 13.4.2027; aiemmin ilmoitettu päivä 20.10.2026 siirtyi.
   Evidence: _posts/2026-10-27-road-deprecated-apis.md: Poisto siirtyy samaan päivään liikennetiedotteiden v1-rajapintojen kanssa
   Evidence: _posts/2026-10-27-road-deprecated-apis.md: että ne poistuvat 20.10.2026
   Phrasings that find it: "DATEX II 2.2.3 poistuu", "DATEX II 2.2.3 end of life"
 
 mn-17: Onko SSE-rajapinnalle korvaavaa tietolähdettä?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Ei ole; /api/sse/v1/measurements merkitään poistuvaksi 27.10.2026 eikä se vastaanota uutta dataa.
   Evidence: _posts/2026-10-21-marine-sse-data-end-of-life.md: eikä sille ole korvaavaa tietolähdettä
   Phrasings that find it: "SSE rajapinta poistuu", "sse measurements"
 
 mn-18: Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunnassa 1 LAM-asemilla?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Anturi 5122 (suunta 2: 5125), KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1.
   Evidence: pages/lam.md: KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA2
   Phrasings that find it: "LAM anturit keskinopeus", "keskinopeus viideltä minuutilta sensori"
 
 mn-19: What should I not put in the Digitraffic-User header?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: No personal information such as a name or email address; use an application or nickname identifier.
   Evidence: pages/ohjeita-en.md: Don't send any PII (personally identifiable information) via the headers!
   Phrasings that find it: "Digitraffic-User header", "header identify application"
@@ -153,18 +153,18 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" --ask "MQTT Digitraffic-User requests per minute" --ask "kelikamera kuvat kyselyä minuutissa" --ask "compression error code Accept-Encoding" --ask "rajapintaversio vanha versio käytettävissä" --ask "SOAP end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS" --ask "kalastusalukset AIS" --ask "AFIR charging page size" --ask "Port Call v1 
-   16869 characters returned
-3. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" --ask "commercial use price API call" --ask "OAuth token bearer authentication" --ask "Digitraffic-User pyyntöraja minuutissa"
-   9367 characters returned
-4. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" "pages/ohjeita.md:62-175" "pages/tieliikenne.md:115-124" "_posts/2018-12-06-ws-legacy.md:1-35" "_posts/2017-08-31-old-api-eol.md:12-40" "_developments/tie-liipi-suljetaan-vuonna-2026-en.md:1-14" "_posts/2019-03-26-release-en.md:1-25" "pages/meriliikenne.md:82-93" "pages/ais-kuvaus.md:28-40" "pages/afir-en.md:46-90" "_posts/2022-11-09-new-apis-and-deprecations.md:1-39" "_posts/2026-10-27-road-deprecated-apis.md:1-40" "pages/lam.md:48-60" "pages/lam.md:158-205"
-   16553 characters returned
-5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" --budget 2400 --ask "matka-aikajärjestelmä pääkaupunkiseutu lakkautetaan" --ask "travel times journey time endpoints no longer" --ask "Tuotantosovellukset päivitetty 3.10.2017" --ask "rajapintojen muutokset poistuvat 2027"
-   5651 characters returned
-6. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" "pages/afir-en.md:86-135"
-   2462 characters returned
-7. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-gRTmQN\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-32"
-   1145 characters returned
+2. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" --ask "MQTT Digitraffic-User rate limit requests per minute" --ask "kelikamera weathercam Digitraffic-User limit" --ask "compression gzip Accept-Encoding error 406" --ask "old API version available new version released deprecation" --ask "SOAP interfaces end of life" --ask "capital region travel time shut down" --ask "production update 3.10.2017" --ask "GTFS package generated trains" --ask "GTFS-RT vehicle positions trip updates update interval" --ask "Sm5 subsectors stop sector" --ask "AIS tanker ship typ
+   17894 characters returned
+3. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" "pages/ohjeita-en.md:22-125" "_posts/2017-08-31-old-api-eol.md:12-30" "_posts/2017-10-03-release.md:1-40" "pages/rautatieliikenne.md:578-606" "pages/afir.md:92-123" "_developments/tie-liipi-suljetaan-vuonna-2026-en.md:1-30"
+   9523 characters returned
+4. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" --budget 2400 --ask "travel time matka-aika pääkaupunkiseutu" --ask "commercial use price free license" --ask "OAuth token bearer authentication" --ask "kaupallinen käyttö maksu lisenssi"
+   5565 characters returned
+5. Bash: doktimoi batch "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" --budget 2400 --ask "Restricting requests per minute limit" --ask "pyyntöjen rajoittaminen minuutissa" --ask "MQTT connections limit"
+   7777 characters returned
+6. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-40" "pages/ais-kuvaus.md:24-45" "pages/tieliikenne.md:261-275" "pages/afir-en.md:60-100"
+   4006 characters returned
+7. Bash: doktimoi read "C:\Users\miikame\AppData\Local\Temp\doktimoi-bench-2-plugin-91faBh\docs" "pages/ohjeita.md:150-165" "pages/ohjeita-en.md:150-160"
+   1106 characters returned
 
 ## Questions
 
