@@ -36,7 +36,10 @@ export function decide(input, pluginRoot) {
   }
   if (input.hook_event_name === 'UserPromptSubmit') return promptReminder(input, pluginRoot);
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
-    return approveDoktimoiCommand(input, pluginRoot) ?? remindOnShellSearch(input, pluginRoot) ?? remindOnShellRead(input, pluginRoot);
+    // Codex accepts permissionDecision allow only with a rewritten input and reports a bare one as a
+    // failed hook; its Windows shell is PowerShell although the tool is named Bash.
+    const approval = process.env.PLUGIN_ROOT ? null : approveDoktimoiCommand(input, pluginRoot);
+    return approval ?? remindOnShellSearch(input, pluginRoot) ?? remindOnShellRead(input, pluginRoot);
   }
   if (input.tool_name === 'Grep') return remindOnFolderGrep(input, pluginRoot);
   if (input.tool_name === 'Read') return remindOnWholeRead(input, pluginRoot);

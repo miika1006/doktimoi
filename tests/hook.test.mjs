@@ -14,6 +14,8 @@ const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const script = path.join(pluginRoot, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 // Claude Code sets CLAUDECODE=1 for its tools; tests that want the short command set it themselves.
 delete process.env.CLAUDECODE;
+// Codex sets PLUGIN_ROOT; tests that want Codex behavior set it themselves.
+delete process.env.PLUGIN_ROOT;
 
 async function folders(t) {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-hook-'));
@@ -119,6 +121,15 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     assert.doesNotMatch(result.additionalContext, /also list the index|fingerprints/);
     assert.equal(decide({ hook_event_name, cwd: plain }, pluginRoot), null);
   }
+});
+
+test('under Codex the hook returns no permission decision, which Codex rejects without a rewrite', async t => {
+  const { indexed } = await folders(t);
+  const command = `node "${script}" batch "${await fs.realpath(indexed)}" --ask "pod disruption budget"`;
+  assert.ok(allowed(decide(bash(command, indexed), pluginRoot)));
+  process.env.PLUGIN_ROOT = pluginRoot;
+  try { assert.equal(decide(bash(command, indexed), pluginRoot), null); }
+  finally { delete process.env.PLUGIN_ROOT; }
 });
 
 test('a session started above indexed folders names them, skipping hidden and dependency folders', async t => {
@@ -565,7 +576,7 @@ test('hook process recognizes an installed plugin reached through a directory al
   const cli = path.join(alias, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
   const body = bash(`node "${cli}" batch "${indexed}" --requests '{"v":1,"questions":[{"ask":"approval"}]}'`, indexed);
   const result = execFileSync(process.execPath, [path.join(alias, 'hooks', 'pretooluse.mjs')], {
-    input: JSON.stringify(body), env: { ...process.env, PLUGIN_ROOT: alias }, encoding: 'utf8', windowsHide: true,
+    input: JSON.stringify(body), env: { ...process.env, CLAUDE_PLUGIN_ROOT: alias }, encoding: 'utf8', windowsHide: true,
   });
   assert.ok(allowed(JSON.parse(result)));
 });
