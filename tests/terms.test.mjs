@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { identifierParts, isIdentifier, queryTokens } from '../skills/doktimoi/scripts/terms.mjs';
+import { identifierParts, isIdentifier, queryTokens, codeNames } from '../skills/doktimoi/scripts/terms.mjs';
 import { analyse, queryTerms } from '../skills/doktimoi/scripts/select.mjs';
 
 test('identifiers with digits or code separators stay one term; hyphenated words split', () => {
@@ -17,4 +17,9 @@ test('the selection matches an identifier by its parts in sequence, not by one p
   const [entry] = analyse([{ text: 'Rivi 10: muuta.\n\nLiite S-10 hinnasto.\n\nSinetti 152511 081.' }], ['S-10'], tokens);
   const matched = entry.units.map(unit => unit.matched);
   assert.deepEqual(matched, [[], ['s-10'], []]);
+});
+
+test('code names are snake_case or SCREAMING_CASE mentions, not markup or short words', () => {
+  assert.deepEqual(codeNames('<a id="ANCHOR_ONLY_NAME"></a>\nSet `MAX_RETRY_COUNT` or max\\_retry\\_count; a_b and plain words stay out.'),
+    ['MAX_RETRY_COUNT', 'max_retry_count']);
 });

@@ -41,11 +41,12 @@ export const identifierParts = term => (term.toLowerCase().match(PART) ?? []);
 
 /**
  * The snake_case and SCREAMING_CASE names of at least six characters in a text, once each in order
- * of appearance; Markdown-escaped underscores count as underscores.
- * @example codeNames('Use `MAX_RETRY` (or max\\_retry), not retry') // ['MAX_RETRY', 'max_retry']
+ * of appearance; Markdown-escaped underscores count as underscores. Names inside HTML tags, such as
+ * an anchor's `id`, are markup rather than mentions and are left out.
+ * @example codeNames('<a id="OLD_NAME"></a>Use `MAX_RETRY` (or max\\_retry), not retry') // ['MAX_RETRY', 'max_retry']
  */
 export function codeNames(text) {
-  const names = text.replace(/\\_/g, '_').match(CODE_NAME) ?? [];
+  const names = text.replace(/<[^<>\n]*>/g, ' ').replace(/\\_/g, '_').match(CODE_NAME) ?? [];
   return [...new Set(names)].filter(name => name.length >= 6);
 }
 
