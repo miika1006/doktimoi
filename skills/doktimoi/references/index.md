@@ -42,9 +42,9 @@ script path contains extra quotes, check the argument mode before retrying.
   When allowed, request normal host approval to retry the scoped command with
   the user's existing environment. Respect denials. Avoid global PATH changes.
 - A missing package such as `proper-lockfile` needs the current installed
-  skill's dependencies even when the folder already has an index. With
-  permission, run `doktimoi install` (or `node "<skill>/scripts/doktimoi.mjs" install`)
-  once; it runs `npm ci` for that copy. If it cannot, run `npm ci --prefix "<skill>"`
+  skill's dependencies even when the folder already has an index. Ask the
+  user once, and with their permission run `doktimoi install` (or `node "<skill>/scripts/doktimoi.mjs" install`);
+  it runs `npm ci` for that copy. If it cannot, run `npm ci --prefix "<skill>"`
   (`npm.cmd` in PowerShell, or `& "<absolute path to npm.cmd>" ci --prefix "<skill>"`). Keep installs
   sequential across agents. Retry the original request without rebuilding.
 - Every plugin update creates a new skill folder without npm packages, and Claude

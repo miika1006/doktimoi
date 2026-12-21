@@ -2032,16 +2032,18 @@ async function main() {
   if (command === 'stop') return index && stopServer(index.root);
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
+  const started = performance.now();
   if (values.small) {
     if (index.scope) throw new Error('--small requires the index root. Use scoped v1 requests here.');
     const project = await openProject(index.root);
+    let output;
     try {
-      const text = await project.readSmall();
-      console.log(text ?? '[Use normal v1 batch --requests for this folder. No evidence returned.]');
+      output = await project.readSmall() ?? '[Use normal v1 batch --requests for this folder. No evidence returned.]';
+      console.log(output);
     } finally { await project.close(); }
+    await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions: 1 }));
     return;
   }
-  const started = performance.now();
   const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
   const served = ['search', 'read', 'batch'].includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
@@ -2786,7 +2788,7 @@ function cliHint(error) {
     return '. Remove both limit and --limit. Use --budget N outside the JSON to cap total output tokens.';
   }
   if (!/MODULE_NOT_FOUND$/.test(error.code ?? '')) return '';
-  return `\nInstall the dependencies, then retry: ${commandName()} install (runs ${installCommand()})`;
+  return `\nInstall the dependencies with the user's consent, then retry: ${commandName()} install (runs ${installCommand()})`;
 }
 
 /** How to name this CLI in a message: the launcher's short name when it ran, else the script path. */

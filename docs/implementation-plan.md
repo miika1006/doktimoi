@@ -1115,7 +1115,7 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 | CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green through 6d45e7f |
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
 | Claude Code, Windows | the same, in Git Bash from the branch checkout | passed on 96099af (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
-| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); elevated sandbox not run |
+| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), approval prompts in step 3 not yet reported |
 | Codex, macOS or Linux | manual session below | not run |
 
 **Codex on Windows, 21 December 2026.** Run with `codex exec --dangerously-bypass-hook-trust`
@@ -1132,7 +1132,17 @@ code. Fixed by treating EPERM and EACCES like ENOENT (walk the folder with its o
 `batch` in the sandbox without an approval request and cited `policies/purchasing.md`;
 step 4 ran `status --usage` and `files --fields` without a prompt; step 5 found the text added
 by `apply_patch` at `notes/travel.md:4`; step 6 rebuilt an index built by 0.20.4 and answered.
-Still open on Windows: one interactive session with the elevated sandbox and `/hooks` trust.
+Interactive session, 21 December 2026 (owner's Codex CLI 0.177.4, default elevated sandbox, the
+branch at 32de312 installed from GitHub). Step 1: the agent's first `node` call failed in the
+sandbox (`node` not on its PATH; Node comes through an NVM for Windows link), it found the runtime
+and then hit the missing `proper-lockfile`, said so and searched nothing, but neither ran nor
+offered the install command. The hook note and the CLI hint now tell the agent to ask the user
+once and to install on consent. Step 2 ended with "Doktimoi is ready" when the owner asked.
+Step 3 cited `docs/purchasing.md:3`. Step 4: both commands ran; `status --usage` missed the
+earlier `batch --small` call, which now logs like any batch. Step 5 found the appended line at
+`docs/travel.md:4` without a rebuild. Step 6 rebuilt the 0.20.4 index (converter 35 to 40) and
+answered 140 euros. Still open: whether Codex asked for approval in steps 3-5, and whether the
+session-start note appeared (hooks trusted in `/hooks`); then rerun step 1 with the new wording.
 
 **Claude Code on Windows.** `npm ci --prefix skills/doktimoi`, then
 `node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,

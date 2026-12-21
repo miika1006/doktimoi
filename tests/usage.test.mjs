@@ -68,11 +68,12 @@ test('CLI calls log one line each without query text or paths, and status --usag
   const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' } });
   assert.equal(run('batch', dir, '--ask', 'return window', '--ask', 'zzqx nothing').status, 0);
   assert.equal(run('read', dir, 'policy.md:1-3').status, 0);
+  assert.equal(run('batch', dir, '--small').status, 0);
   const log = await fs.readFile(path.join(dir, '.doktimoi', 'usage.jsonl'), 'utf8');
-  assert.equal(log.trim().split('\n').length, 2);
+  assert.equal(log.trim().split('\n').length, 3, 'batch --small is logged like any batch');
   for (const secret of ['return', 'window', 'zzqx', 'policy', dir]) assert.ok(!log.includes(secret), secret);
   assert.deepEqual(JSON.parse(log.split('\n')[0]).statuses, { evidence: 1, no_evidence: 1 });
   const status = run('status', dir, '--usage', '--days', '7');
-  assert.match(status.stdout, /Usage, last 7 days: 2 calls/);
+  assert.match(status.stdout, /Usage, last 7 days: 3 calls/);
   assert.match(run('search', dir, '--query', 'x', '--usage').stderr, /--usage and --days require status/);
 });
