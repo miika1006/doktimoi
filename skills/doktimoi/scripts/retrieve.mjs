@@ -94,9 +94,20 @@ export async function retrieveQuestions(request, options, project) {
       }
     }
   }
-  attachDefinitions(result, project);
+  attachDefinitions(result, project, request.questions.map(sourcesInScope));
   attachMetadata(result);
   return hoistCoverage(result);
+
+  /** The sources a question may cite: the CLI scope, --path and --exclude of both levels, and its where. */
+  function sourcesInScope(q) {
+    const normalize = list => (list ?? []).map(project.prefixOf);
+    const cli = normalize(options.paths), question = normalize(q.paths);
+    const excluded = normalize([...(options.exclude ?? []), ...(q.exclude ?? [])]);
+    const scope = options.scope && project.prefixOf(options.scope);
+    const where = q.where ? parseWhere(q.where) : null;
+    return source => (!scope || under(source, scope)) && [cli, question].every(list => !list.length || list.some(p => under(source, p)))
+      && !excluded.some(p => under(source, p)) && (!where || matchesWhere(project.manifest.files[source]?.meta, where));
+  }
 
   /** Keep the context-first plan if any question needs broad, nonliteral or structured evidence. */
   async function prepareTightBatch() {
@@ -232,11 +243,9 @@ export async function retrieveQuestions(request, options, project) {
     const names = project.available;
     const normalize = list => (list ?? []).map(project.prefixOf);
     const cli = normalize(options.paths), question = normalize(q.paths);
-    const excluded = normalize([...(options.exclude ?? []), ...(q.exclude ?? [])]);
     const scope = options.scope && project.prefixOf(options.scope);
     const where = q.where ? parseWhere(q.where) : null;
-    const allow = source => (!scope || under(source, scope)) && [cli, question].every(list => !list.length || list.some(p => under(source, p)))
-      && !excluded.some(p => under(source, p)) && (!where || matchesWhere(project.manifest.files[source]?.meta, where));
+    const allow = sourcesInScope(q);
     const selectors = [q.lookup?.in, q.compare?.in, q.join?.in, ...(q.editions ?? []).map(e => e.in)].filter(Boolean);
     const missing = [...(scope ? [scope] : []), ...cli, ...question, ...selectors.flatMap(s => normalize(s.paths))].find(p => !names.some(source => under(source, p)));
     if (missing) return { status: 'partial', reason: 'unknown_path ' + missing, continuation: 'use an indexed path: ' + nearestPaths(missing, names), evidence: [] };
@@ -464,16 +473,17 @@ export async function retrieveQuestions(request, options, project) {
 /**
  * Gives each answer the code-like names its evidence mentions together with the lines that define
  * them (a heading or table row), so the packer can point at a definition the evidence only names.
- * Names defined nowhere, or in more than MAX_DEFINITIONS lines, carry no pointer.
+ * Only lines in the answer's own scope (`inScope[i]`) count. Names defined nowhere in scope, or in
+ * more than MAX_DEFINITIONS lines, carry no pointer.
  */
-function attachDefinitions(answers, project) {
+function attachDefinitions(answers, project, inScope) {
   if (!project.definingLines) return;
   const named = answers.map(answer => codeNames((answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n')));
   const all = [...new Set(named.flat().map(name => name.toLowerCase()))];
   if (!all.length) return;
-  const lines = project.definingLines(all);
+  const lines = project.definingLines(all, source => inScope.some(allow => allow(source)));
   answers.forEach((answer, i) => {
-    const definitions = named[i].map(name => ({ name, lines: lines.get(name.toLowerCase()) ?? [] }))
+    const definitions = named[i].map(name => ({ name, lines: (lines.get(name.toLowerCase()) ?? []).filter(({ source }) => inScope[i](source)) }))
       .filter(definition => definition.lines.length && definition.lines.length <= MAX_DEFINITIONS);
     if (definitions.length) answer.definitions = definitions;
   });

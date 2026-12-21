@@ -1801,13 +1801,14 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /**
      * Finds the lines that define each code-like name: a heading or table row holding it as a whole
-     * name, in one scan of the indexed text. Returns a map from each lowercased name to its lines.
+     * name, in one scan of the indexed text of the sources `wanted` allows (all without it). Returns
+     * a map from each lowercased name to its lines.
      * shortcut: only sources with line-numbered chunks (Markdown, text) are scanned; extend when converted formats need it.
      * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => [{ source: 'docs/limits.md', line: 14, text: '| MAX_RETRY_COUNT | 5 |' }] }
      */
-    function definingLines(names) {
+    function definingLines(names, wanted) {
       const found = new Map(names.map(name => [name.toLowerCase(), new Map()]));
-      for (const { source, chunk, body } of scopedBodies()) {
+      for (const { source, chunk, body } of scopedBodies(wanted)) {
         const span = body && LINE_SPAN.exec(chunk.location ?? '');
         if (!span) continue;
         let fenced = false;

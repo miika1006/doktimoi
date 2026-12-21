@@ -620,6 +620,14 @@ test('a status line points at the table row defining a code name the evidence on
   assert.deepEqual(mention.evidence.map(item => item.ref), ['release-notes.md:3-3', 'reference.md:5-5']);
   assert.match(renderRetrieval(mention), /^Q1 evidence E1 E2$/m);
   assert.match(renderRetrieval(mention), /^E2 reference\.md:5-5\n\| 7741 \| QUEUE_DEPTH_LIMIT_EAST \| messages \|$/m);
+  // A definition outside the question's scope is neither shown nor named.
+  for (const scope of [{ paths: ['release-notes.md'] }, { exclude: ['reference.md'] }]) {
+    const scoped = await project.retrieve({ v: 1, questions: [{ ask: 'broker publishes east queue depth limit clients', ...scope }] });
+    assert.deepEqual(scoped.evidence.map(item => item.ref), ['release-notes.md:3-3'], JSON.stringify(scope));
+    assert.equal(scoped.questions[0].defined, undefined, JSON.stringify(scope));
+  }
+  const cliScoped = await project.retrieve({ v: 1, questions: [{ ask: 'broker publishes east queue depth limit clients' }] }, { paths: ['release-notes.md'] });
+  assert.deepEqual(cliScoped.evidence.map(item => item.ref), ['release-notes.md:3-3'], 'the --path option scopes definitions too');
 
   const raw = [{ status: 'evidence', evidence: [{ ref: 'release-notes.md:3-3', text: mention.evidence[0].text, sourceHash: 'a' }],
     definitions: [{ name: 'QUEUE_DEPTH_LIMIT_EAST', lines: [{ source: 'reference.md', line: 5, text: '| 7741 | QUEUE_DEPTH_LIMIT_EAST | messages |' }] }] }];
@@ -635,6 +643,11 @@ test('a status line points at the table row defining a code name the evidence on
 
   const common = await project.retrieve({ v: 1, questions: [{ ask: 'publisher reads before it starts' }] });
   assert.equal(common.questions[0].defined, undefined, 'a name defined in more than three lines is not pointed at');
+
+  await write('east-notes.md', '---\nteam: east\n---\n# East notes\n\nThe east broker raises QUEUE_DEPTH_LIMIT_EAST during drills.\n');
+  const where = await project.retrieve({ v: 1, questions: [{ ask: 'east broker raises during drills', where: ['team=east'] }] });
+  assert.ok(where.evidence.every(item => item.ref.startsWith('east-notes.md:')), where.evidence.map(item => item.ref).join());
+  assert.equal(where.questions[0].defined, undefined, 'a where filter scopes definitions too');
 });
 
 test('the first excerpt of an answer carries the version metadata comment under its heading', async t => {
