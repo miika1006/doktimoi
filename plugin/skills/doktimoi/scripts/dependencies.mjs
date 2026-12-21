@@ -62,10 +62,20 @@ export function resolvePackage(packageDir, name, env = process.env) {
 }
 
 /**
- * Lets the modules of the given package folders import and require their packages from the
- * package home when their own node_modules lacks them. Call it before the first import of a
- * module that uses a package. List an inner folder (semantic/) before the folder holding it.
- * Repeated calls add nothing.
+ * Loads a CommonJS package for a package folder, from its own node_modules or its package home.
+ * Use it instead of require(): Node before 22.24 does not pass require() through the resolve hook.
+ * @example requirePackage(skillDir, 'tiktoken').get_encoding('o200k_base')
+ */
+export function requirePackage(packageDir, name, env = process.env) {
+  return createRequire(import.meta.url)(resolvePackage(packageDir, name, env));
+}
+
+/**
+ * Lets the modules of the given package folders import their packages from the package home
+ * when their own node_modules lacks them. Call it before the first import of a module that uses
+ * a package. List an inner folder (semantic/) before the folder holding it. Repeated calls add
+ * nothing. require() and require.resolve do not pass through this hook on every supported Node
+ * version: use requirePackage and resolvePackage for them.
  */
 export function registerPackageResolution(packageDirs, env = process.env) {
   if (registered || !module.registerHooks) return;
@@ -90,13 +100,7 @@ export function registerPackageResolution(packageDirs, env = process.env) {
       try { return nextResolve(specifier, context); } catch (error) {
         const home = BARE.test(specifier) && /MODULE_NOT_FOUND$/.test(error.code ?? '') ? homeOf(context.parentURL) : null;
         if (!home) throw error;
-        try {
-          // CommonJS resolves from the requiring module's own path, not from a given parentURL.
-          if (context.conditions?.includes('require')) {
-            return { url: pathToFileURL(createRequire(path.join(home, 'package.json')).resolve(specifier)).href, shortCircuit: true };
-          }
-          return nextResolve(specifier, { ...context, parentURL: pathToFileURL(path.join(home, 'package.json')).href });
-        } catch { throw error; }
+        try { return nextResolve(specifier, { ...context, parentURL: pathToFileURL(path.join(home, 'package.json')).href }); } catch { throw error; }
       }
     },
   });

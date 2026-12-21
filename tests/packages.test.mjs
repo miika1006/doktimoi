@@ -39,11 +39,11 @@ test('a plugin copy without node_modules builds and searches every format with p
   assert.match(found.stdout, /quota\.csv/);
 });
 
-test('plugin scripts resolve package paths through resolvePackage, which Node 22 and 24 need', async () => {
-  // Node before 26 does not pass require.resolve through module.registerHooks.
+test('plugin scripts load CommonJS packages through requirePackage and resolvePackage, which Node 22 and 24 need', async () => {
+  // Node 22.16 does not pass require() through module.registerHooks, and Node before 26 not require.resolve.
   const files = (await fs.readdir(path.join(skillDir, 'scripts'))).map(name => path.join(skillDir, 'scripts', name))
     .concat(path.join(skillDir, 'semantic', 'index.mjs')).filter(file => file.endsWith('.mjs'));
-  for (const file of files) assert.doesNotMatch(await fs.readFile(file, 'utf8'), /\brequire\.resolve\(/, file);
+  for (const file of files) assert.doesNotMatch(await fs.readFile(file, 'utf8'), /\brequire\.resolve\(|\brequire\(\s*['"](?!node:)|createRequire\([^)]*\)\(\s*['"](?!node:)/, file);
 });
 
 test('a skill without node_modules imports and requires its packages from the package home', async t => {
@@ -55,11 +55,10 @@ test('a skill without node_modules imports and requires its packages from the pa
   await fs.writeFile(path.join(skill, 'package.json'), JSON.stringify({ name: 'fake-skill', dependencies: { fakepkg: '1.0.0' } }));
   await fs.writeFile(path.join(skill, 'package-lock.json'), '{\n  "lockfileVersion": 3\n}\n');
   await fs.writeFile(path.join(skill, 'scripts', 'use.mjs'), [
-    `import { createRequire } from 'node:module';`,
-    `import { registerPackageResolution, resolvePackage } from '${dependencies}';`,
+    `import { registerPackageResolution, requirePackage, resolvePackage } from '${dependencies}';`,
     `const skill = ${JSON.stringify(skill)};`,
     'registerPackageResolution([skill]);',
-    `console.log((await import('fakepkg')).default, createRequire(import.meta.url)('fakepkg'), resolvePackage(skill, 'fakepkg'));`,
+    `console.log((await import('fakepkg')).default, requirePackage(skill, 'fakepkg'), resolvePackage(skill, 'fakepkg'));`,
   ].join('\n'));
   const use = () => spawnSync(process.execPath, [path.join(skill, 'scripts', 'use.mjs')], { encoding: 'utf8', env });
 

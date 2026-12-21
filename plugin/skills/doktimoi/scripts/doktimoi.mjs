@@ -2,12 +2,11 @@
 import fs from 'node:fs/promises';
 import { existsSync, realpathSync, watch } from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { performance } from 'node:perf_hooks';
 import { spawnSync } from 'node:child_process';
-import { missingPackages, packageHome, registerPackageResolution } from './dependencies.mjs';
+import { missingPackages, packageHome, registerPackageResolution, requirePackage } from './dependencies.mjs';
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
@@ -39,7 +38,7 @@ export function checkRuntime(version = process.versions.node) {
   throw new Error(`Node ${version} is unsupported; use Node 22.16+, 24+ or 26+ (the latest patch release is recommended). This shell uses ${process.execPath}. Use the quoted absolute path of a supported Node executable; desktop apps and login shells may have a different PATH.`);
 }
 export function tokens(text) {
-  encoder ??= createRequire(import.meta.url)('tiktoken').get_encoding('o200k_base');
+  encoder ??= requirePackage(skillDirectory(), 'tiktoken').get_encoding('o200k_base');
   return encoder.encode(text, [], []).length;
 }
 
@@ -651,7 +650,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (hash(index.record(recordsHash)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
           } else newRecords.set(recordsHash, Buffer.from(bytes));
         }
-        const meta = FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(raw.toString('utf8'), createRequire(import.meta.url)('yaml').parse) : undefined;
+        const meta = FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(raw.toString('utf8'), requirePackage(skillDirectory(), 'yaml').parse) : undefined;
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
