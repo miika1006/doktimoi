@@ -42,8 +42,10 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
 **Open items, in order (everything that still blocks main):**
 
 1. **Pre-merge host gate** (section below, needs the owner's machines):
-   - Claude Code on Windows: `node benchmarks/plugin-smoke.mjs` in Git Bash, every line PASS.
-   - Codex on Windows and on macOS or Linux: the manual steps in that section.
+   - Claude Code on Windows: passed on 21 December.
+   - Codex on Windows: steps passed in `codex exec` with the unelevated sandbox after the
+     Git sandbox fix; one interactive session with the elevated sandbox and `/hooks` is left.
+   - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
 2. **Rerun mixed-notes and Kubernetes on the current code** (five pairs each, both arms),
@@ -1092,9 +1094,25 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 | --- | --- | --- |
 | CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green through 6d45e7f |
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
-| Claude Code, Windows | the same, in Git Bash from the branch checkout | not run |
-| Codex, Windows | manual session below | not run |
+| Claude Code, Windows | the same, in Git Bash from the branch checkout | passed on 3e71cfd (Windows 11, Claude Code 2.1.353, Node 26.13.0) |
+| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); elevated sandbox not run |
 | Codex, macOS or Linux | manual session below | not run |
+
+**Codex on Windows, 21 December 2026.** Run with `codex exec --dangerously-bypass-hook-trust`
+(in place of `/hooks`) from a separate `CODEX_HOME` with a space in its path, the branch
+installed from GitHub. Remove `CLAUDECODE` from the environment when Codex is started from a
+Claude Code session; otherwise the hook prints bare `doktimoi` commands meant for Claude Code.
+The elevated sandbox failed to start from that non-interactive process ("setup helper exited
+with status 1") even for `Get-Content`, so the runs used `windows.sandbox="unelevated"`.
+There every search in a Git repository failed with `spawn EPERM`: the sandbox refuses to start
+`git`, and `gitInventory` treated only ENOENT as a missing Git. Released 0.20.4 has the same
+code. Fixed by treating EPERM and EACCES like ENOENT (walk the folder with its own
+`.gitignore` files), with a test. With the fix: step 1 named the missing packages and the full
+`node "...doktimoi.mjs" install` command; step 2 ended with "Doktimoi is ready"; step 3 ran
+`batch` in the sandbox without an approval request and cited `policies/purchasing.md`;
+step 4 ran `status --usage` and `files --fields` without a prompt; step 5 found the text added
+by `apply_patch` at `notes/travel.md:4`; step 6 rebuilt an index built by 0.20.4 and answered.
+Still open on Windows: one interactive session with the elevated sandbox and `/hooks` trust.
 
 **Claude Code on Windows.** `npm ci --prefix skills/doktimoi`, then
 `node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,

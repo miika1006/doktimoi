@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
+import childProcess, { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, inventory, safePath } from '../skills/doktimoi/scripts/sources.mjs';
@@ -294,6 +294,25 @@ test('inventory skips absent ignore files but rechecks new rules, permissions an
     await fs.symlink(root, file, process.platform === 'win32' ? 'junction' : 'dir');
     await assert.rejects(inventory(root), /Symlink refused/);
     await fs.unlink(file);
+  }
+});
+
+test('inventory walks the folder when a sandbox refuses to start Git', async t => {
+  const { root } = await fixture(t);
+  const docs = path.join(root, 'repo', 'docs');
+  await fs.mkdir(docs, { recursive: true });
+  await fs.writeFile(path.join(docs, '.gitignore'), 'hidden.md\n');
+  await fs.writeFile(path.join(docs, 'visible.md'), 'Untracked but visible');
+  await fs.writeFile(path.join(docs, 'hidden.md'), 'Ignored');
+  execFileSync('git', ['init', '-q', path.join(root, 'repo')], { windowsHide: true });
+  const original = childProcess.execFile;
+  try {
+    childProcess.execFile = () => { throw Object.assign(new Error('spawn EPERM'), { code: 'EPERM' }); };
+    syncBuiltinESMExports();
+    assert.deepEqual(await inventory(docs), { files: ['visible.md'], unsupported: [] });
+  } finally {
+    childProcess.execFile = original;
+    syncBuiltinESMExports();
   }
 });
 

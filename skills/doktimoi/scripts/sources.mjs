@@ -86,7 +86,9 @@ async function gitInventory(root) {
       { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
     return new Set(stdout.split('\0'));
   } catch (error) {
-    if (error.code !== 'ENOENT' && error.code !== 128) throw error;
+    // A sandbox may refuse to start Git (Codex's unelevated Windows sandbox throws EPERM): treat it as absent.
+    // shortcut: the fallback walk applies only .gitignore files inside the folder, not parent or global excludes; upgrade if sandboxed indexes diverge.
+    if (!['ENOENT', 'EPERM', 'EACCES'].includes(error.code) && error.code !== 128) throw error;
     return null;
   }
 }
