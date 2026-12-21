@@ -1,10 +1,11 @@
 # Claude mixed-notes on Windows (development branch)
 
 **Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
-plugin (installed on this machine since 3 November) put its `bin/` ahead of the `--plugin-dir`
-checkout on the Bash PATH, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
+plugin (installed on this machine since 3 November) had its `bin/` on the PATH of the Claude Code
+session that started the runner, and the measured sessions inherited it ahead of the
+`--plugin-dir` checkout, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
 branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
-now refuses plugin arms while such a copy is installed; a rerun will replace this arm.
+now refuses plugin arms while such a copy is installed or on PATH; a rerun will replace this arm.
 
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Windows 11 Pro (10.0.26200), Node
 26.13.0, 21 December 2026. Doktimoi from the development branch at `a2086b8` (0.20.4 plus the

@@ -57,10 +57,11 @@ Doktimoi from the development branch at `a2086b8` as a plugin with its hooks aga
 own file tools. Same measures as the Linux table; every pair saved tokens.
 
 **Correction:** the plugin arm did not run the branch's CLI. The user-installed Doktimoi 0.20.4
-plugin (installed on this machine since 3 November) put its `bin/` ahead of the `--plugin-dir`
-checkout on the Bash PATH, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
+plugin (installed on this machine since 3 November) had its `bin/` on the PATH of the Claude Code
+session that started the runner, and the measured sessions inherited it ahead of the
+`--plugin-dir` checkout, so every bare `doktimoi` command ran the released 0.20.4 CLI with the
 branch's skill and hooks. The numbers below measure that combination, not `a2086b8`. The runner
-now refuses plugin arms while such a copy is installed; a rerun will replace this arm.
+now refuses plugin arms while such a copy is installed or on PATH; a rerun will replace this arm.
 Windows Claude plugin arms recorded since 3 November may have run an installed release the same way.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |

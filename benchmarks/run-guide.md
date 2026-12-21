@@ -136,11 +136,13 @@ node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const e=fs
 Expect `auth none` (subscription login, no key), `mcp 0`, and `plugins none` (Doktimoi and
 control arms) or only doktimoi (plugin arms). Anything else: stop and fix the settings.
 
-**Installed copies shadow the checkout.** Claude Code still puts the `bin/` of every installed
-plugin on the Bash PATH ahead of `--plugin-dir`, despite `--setting-sources project`, so an
-installed Doktimoi answers every bare `doktimoi` command with its own release. The runner and
-`plugin-smoke` refuse to start while one is installed; uninstall it
-(`claude plugin uninstall doktimoi@doktimoi`) for the runs and reinstall afterwards.
+**Installed copies shadow the checkout.** A Claude Code session puts the `bin/` of the user's
+installed plugins on its PATH, and a runner started from that session passes the PATH on to the
+measured sessions ahead of `--plugin-dir`, so an installed Doktimoi answers every bare `doktimoi`
+command with its own release. The runner and `plugin-smoke` refuse to start while one is
+installed or another `doktimoi` launcher is on PATH: uninstall it
+(`claude plugin uninstall doktimoi@doktimoi`), start the runs from a fresh shell or session, and
+reinstall afterwards.
 
 ## Accuracy checks per task
 

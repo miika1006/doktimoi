@@ -43,8 +43,9 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
 
 1. **Pre-merge host gate** (section below, needs the owner's machines):
    - Claude Code on Windows: **rerun needed.** The 21 December pass ran the user-installed 0.20.4
-     `bin/`, which Claude Code puts ahead of the `--plugin-dir` checkout on PATH. Uninstall it
-     (`claude plugin uninstall doktimoi@doktimoi`), rerun `plugin-smoke.mjs`, reinstall.
+     `bin/`, inherited on PATH from the session that launched it, ahead of the `--plugin-dir`
+     checkout. Uninstall it (`claude plugin uninstall doktimoi@doktimoi`), rerun
+     `plugin-smoke.mjs` from a PATH without it, reinstall.
    - Codex on Windows: steps passed in `codex exec` with the unelevated sandbox after the
      Git sandbox fix; one interactive session with the elevated sandbox and `/hooks` is left.
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
