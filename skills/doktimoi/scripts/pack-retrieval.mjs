@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { codeNames } from './terms.mjs';
 
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
@@ -13,7 +14,7 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
-    ...q.evidence, q.continuation].filter(Boolean).join(' ')));
+    ...q.evidence, q.continuation, q.defined && `[${q.defined}]`].filter(Boolean).join(' ')));
   const warned = new Set();
   let heading;
   for (const item of evidence) {
@@ -320,9 +321,40 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
     }
   }
+  addDefinitionPointers();
+
+  /**
+   * Names, on a question's status line, the lines that define a code-like name its printed evidence
+   * only mentions, so a lookup reaches the defining table or heading without another search. Uses
+   * only space left after the evidence, one name per question.
+   */
+  function addDefinitionPointers() {
+    for (const [i, answer] of rawQuestions.entries()) {
+      const shown = questions[i].evidence.map(id => result.evidence.find(item => item.id === id)).filter(item => typeof item?.text === 'string');
+      const definition = (answer.definitions ?? []).find(({ name, refs }) =>
+        shown.some(item => namesIn(item.text).has(name)) && !refs.some(ref => shown.some(item => showsLine(item, ref))));
+      if (!definition) continue;
+      questions[i].defined = `${definition.name} defined at ${definition.refs.join(', ')}`;
+      if (!fits()) delete questions[i].defined;
+    }
+  }
+
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
     ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
   return inQuestionOrder(result);
+}
+
+/** The code-like names of a printed excerpt. */
+const namesIn = text => new Set(codeNames(text));
+
+/**
+ * Tells whether a printed excerpt covers a source line, so a definition already in view needs no pointer.
+ * @example showsLine({ ref: 'a.md:10-20' }, 'a.md:14') // true
+ */
+function showsLine(item, ref) {
+  const range = /^(.*):(\d+)-(\d+)$/.exec(item.ref);
+  const line = /^(.*):(\d+)$/.exec(ref);
+  return !!range && !!line && range[1] === line[1] && Number(range[2]) <= Number(line[2]) && Number(line[2]) <= Number(range[3]);
 }
 
 /**

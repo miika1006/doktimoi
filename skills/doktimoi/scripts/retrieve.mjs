@@ -4,9 +4,12 @@ import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
 import { MAX_OUTPUT_BYTES, renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
+import { codeNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
+// A name defined in more lines than this is common vocabulary, not a lookup worth pointing at.
+const MAX_DEFINITIONS = 3;
 
 const under = (source, prefix) => {
   [source, prefix] = [source.normalize('NFC'), prefix.normalize('NFC')];
@@ -86,6 +89,7 @@ export async function retrieveQuestions(request, options, project) {
       }
     }
   }
+  attachDefinitions(result, project);
   return hoistCoverage(result);
 
   /** Keep the context-first plan if any question needs broad, nonliteral or structured evidence. */
@@ -447,6 +451,24 @@ export async function retrieveQuestions(request, options, project) {
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
+}
+
+/**
+ * Gives each answer the code-like names its evidence mentions together with the lines that define
+ * them (a heading or table row), so the packer can point at a definition the evidence only names.
+ * Names defined nowhere, or in more than MAX_DEFINITIONS lines, carry no pointer.
+ */
+function attachDefinitions(answers, project) {
+  if (!project.definingLines) return;
+  const named = answers.map(answer => codeNames((answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n')));
+  const all = [...new Set(named.flat().map(name => name.toLowerCase()))];
+  if (!all.length) return;
+  const lines = project.definingLines(all);
+  answers.forEach((answer, i) => {
+    const definitions = named[i].map(name => ({ name, refs: lines.get(name.toLowerCase()) ?? [] }))
+      .filter(definition => definition.refs.length && definition.refs.length <= MAX_DEFINITIONS);
+    if (definitions.length) answer.definitions = definitions;
+  });
 }
 
 /** Resolves a heading slug or one literal Markdown ID, ignoring inherited headings and fenced examples. */

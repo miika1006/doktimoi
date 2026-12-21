@@ -14,7 +14,7 @@ import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, where
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
-import { queryTokens } from './terms.mjs';
+import { codeNames, queryTokens } from './terms.mjs';
 import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -163,6 +163,9 @@ function atWordStart(text, needle) {
   }
   return false;
 }
+
+// A heading or a table row: where documentation defines a name rather than mentions it.
+const DEFINING_LINE = /^\s*(?:#{1,6}\s|\|)/;
 
 const sourcesCount = count => `${count} source${count === 1 ? '' : 's'}`;
 
@@ -1033,7 +1036,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               }
               return candidates;
             },
-            readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative, versionsLine,
+            readChunk: id => evidence(id, verified), chunksForReference, metadata, rootRelative, versionsLine, definingLines,
             /** Distinguishes trailing blank lines from references beyond the source. */
             async hasLine(source, line) {
               const bytes = await fs.readFile(await safePath(root, source)).catch(vanished(source));
@@ -1794,6 +1797,28 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }
       }
       if (page.length) yield* readPage();
+    }
+
+    /**
+     * Finds the lines that define each code-like name: a heading or table row holding it as a whole
+     * name, in one scan of the indexed text. Returns a map from each lowercased name to `source:line` refs.
+     * shortcut: only sources with line-numbered chunks (Markdown, text) are scanned; extend when converted formats need it.
+     * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => ['docs/limits.md:14'] }
+     */
+    function definingLines(names) {
+      const found = new Map(names.map(name => [name.toLowerCase(), new Set()]));
+      for (const { source, chunk, body } of scopedBodies()) {
+        const span = body && LINE_SPAN.exec(chunk.location ?? '');
+        if (!span) continue;
+        let fenced = false;
+        body.slice(body.indexOf('\n\n') + 2).split('\n').forEach((line, k) => {
+          // A `# comment` inside a code sample is not a heading.
+          if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
+          if (fenced || !DEFINING_LINE.test(line)) return;
+          for (const name of codeNames(line)) found.get(name.toLowerCase())?.add(`${source}:${Number(span[2]) + k}`);
+        });
+      }
+      return new Map([...found].map(([name, refs]) => [name, [...refs]]));
     }
 
     /**

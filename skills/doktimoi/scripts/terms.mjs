@@ -38,3 +38,15 @@ export function queryTokens(query) {
 
 /** The word parts of an identifier term, lowercased: what a passage must hold in sequence. */
 export const identifierParts = term => (term.toLowerCase().match(PART) ?? []);
+
+/**
+ * The snake_case and SCREAMING_CASE names of at least six characters in a text, once each in order
+ * of appearance; Markdown-escaped underscores count as underscores.
+ * @example codeNames('Use `MAX_RETRY` (or max\\_retry), not retry') // ['MAX_RETRY', 'max_retry']
+ */
+export function codeNames(text) {
+  const names = text.replace(/\\_/g, '_').match(CODE_NAME) ?? [];
+  return [...new Set(names)].filter(name => name.length >= 6);
+}
+
+const CODE_NAME = /(?<![\p{L}\p{N}_])\p{L}[\p{L}\p{N}]*(?:_[\p{L}\p{N}]+)+(?![\p{L}\p{N}_])/gu;

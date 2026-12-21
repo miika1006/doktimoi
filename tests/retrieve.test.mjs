@@ -601,3 +601,29 @@ test('a v1 question reads refs and searches together, tolerates blank-line range
   assert.match(text, /\[Other versions in this file: lines \d+-\d+ "Annex \(2025\)"\]/);
   assert.equal(text.match(/Other versions in this file: lines \d+-\d+ "Annex \(2025\)"/g).length, 1, 'printed once per output');
 });
+
+test('a status line points at the table row defining a code name the evidence only mentions', async t => {
+  const { project, write } = await setup(t);
+  await write('release-notes.md', '# Release notes\n\nThe broker now publishes the east queue depth limit (QUEUE_DEPTH_LIMIT_EAST) to clients.\n');
+  await write('reference.md', [
+    '# Broker settings', '',
+    '| Code | Name | Unit |', '| --- | --- | --- |',
+    '| 7741 | QUEUE_DEPTH_LIMIT_EAST | messages |',
+    '| 7745 | QUEUE_DEPTH_LIMIT_EAST_PCT | percent |', '',
+    '```sh', '# QUEUE_DEPTH_LIMIT_EAST can be overridden here', 'export QUEUE_DEPTH_LIMIT_EAST=10', '```', '',
+  ].join('\n'));
+  await write('common.md', ['# Shared names', '', ...[1, 2, 3, 4].map(n => `## SHARED_NAME_X section ${n}\n\nText ${n}.\n`)].join('\n'));
+  await write('mentions.md', '# Mentions\n\nEvery publisher reads SHARED_NAME_X before it starts.\n');
+
+  const mention = await project.retrieve({ v: 1, questions: [{ ask: 'broker publishes east queue depth limit clients' }] });
+  assert.deepEqual(mention.evidence.map(item => item.ref), ['release-notes.md:3-3']);
+  assert.equal(mention.questions[0].defined, 'QUEUE_DEPTH_LIMIT_EAST defined at reference.md:5');
+  assert.match(renderRetrieval(mention), /^Q1 evidence E1 \[QUEUE_DEPTH_LIMIT_EAST defined at reference\.md:5\]$/m);
+
+  const definition = await project.retrieve({ v: 1, questions: [{ ask: 'QUEUE_DEPTH_LIMIT_EAST messages unit' }] });
+  assert.ok(definition.evidence.some(item => /^reference\.md:\d+-\d+$/.test(item.ref) && item.text.includes('7741')));
+  assert.equal(definition.questions[0].defined, undefined, 'a definition already shown needs no pointer');
+
+  const common = await project.retrieve({ v: 1, questions: [{ ask: 'publisher reads before it starts' }] });
+  assert.equal(common.questions[0].defined, undefined, 'a name defined in more than three lines is not pointed at');
+});
