@@ -1,22 +1,25 @@
-1. **The extra calls and why I made them:**
-   - **Call 4 (read):** It filled three gaps. For na-01, the excerpt began at "This is not a hard limit" and cut off the sentence with the value `10` just above it. For na-16, I wanted the exact pool condition. For na-05, I wanted any version history. The crypto range was optional: E12 already gave the scrypt facts, with a "Same text" pointer to the `scrypt` heading. These reads came from my own judgement about what was missing, not from a hint.
-   - **Call 5 (batch):** It looked for the header-size change and a maxConnections default. The header change sat in a YAML `changes:` block that the first batch never showed. I found it by searching `max-http-header-size`, which pointed to `cli.md:1606`. The test-runner query repeated what E49 had already returned; I only wanted to confirm it in test.md.
-   - **Call 6 (read):** I needed the YAML just above `cli.md:1606`. Excerpts start at the prose, so a third round was needed for the history.
-   - I could have put calls 4 and 5 in one parallel round. I made them together, but call 6 depended on call 5.
+1. **The extra calls (rounds 3 and 4).** All 25 questions were found, so these rounds only filled gaps.
+   - **Call 4 (read):** the na-01 evidence came back without the sentence "By default, a maximum of `10`". The excerpt started at the "not a hard limit" paragraph. I had guessed the wrong terms ("setMaxListeners"), and the ranker picked the second paragraph of that section instead of the first.
+   - **Version history:** both "did it ever change" questions (na-05 and the highWaterMark change) needed it. The YAML `changes:` blocks are not shown in excerpts, so I had to read the heading range.
+   - **Call 5 (batch):** this round was waste. I should have read `cli.md:1594-1606` straight away, but I didn't know the CLI flag section's line range until the batch returned it.
+   - **What led me there:** SKILL.md's "expand only missing evidence in one parallel round". I split the expansion into two rounds because the second needed paths from the first.
 
-2. **What would have saved rounds:**
-   - **Include the heading's YAML `changes:` descriptions in excerpts,** or add a line like "History: v13.13.0 changed 8 KiB→16 KiB" whenever a question asks "did it change", "since" or "version". That would have removed calls 5 and 6.
-   - **Extend an excerpt backwards to the paragraph start.** E1 began at "This is not a hard limit", so the value `10` sat just outside it.
-   - **Treat "default" as a soft cue in no-evidence questions.** For example, report "maxConnections: no Default: line under this heading". I would then have trusted the first result for na-23 instead of searching again.
-   - **SKILL.md:** add "If a question asks about history, include `changes` or `version` in the ask, or read the heading's start line; YAML history sits above the prose."
+2. **Changes that would save rounds:**
+   - **Attach version history to excerpts.** When an excerpt's section has a YAML `changes:` block, add a compact line under the heading, e.g. `[History: v13.13.0 Change maximum default size… 8 KiB to 16 KiB]`. That alone would have removed rounds 3 and 4.
+   - **Show a section's opening sentence.** When an excerpt starts mid-section, also show the first sentence after the heading. It often holds the default value. This would have caught na-01.
+   - **Let `read` take a section heading,** e.g. `read docs "cli.md#--max-http-header-size"`, so I don't need to know line numbers first.
+   - **SKILL.md wording:** "For 'did it change / since when' questions, include 'changes version' in the ask; history lines appear as [History: …]."
 
-3. **What I did not need:**
-   - The full code examples, such as the duplicated cjs/mjs `'upgrade'` sample (about 3 KB) and the `http.request` sample.
-   - The off-topic hits: the console.countReset excerpt for latin2, the v8 heap statistics, and `--max-semi-space-size`.
-   - The `partial output_cap ... read X` hints on questions whose excerpts already answered them, e.g. Q2 and Q7. I skipped those reads, so the hints were noise.
-   - The setup and record-question parts of SKILL.md.
+3. **What I didn't need:**
+   - The full option lists (the 60-line `http.createServer` options dump returned for na-25, and the `http.request` options shown twice) and the duplicate mjs/cjs code examples. They were about 30% of the output.
+   - The corepack and v8 heap evidence returned for the negative questions.
+   - The `partial output_cap` hints, which were ignorable for most questions.
+   - The semantic/setup sections of SKILL.md.
 
-4. **Key and verdicts:** I see nothing wrong. Two small points:
-   - **na-09:** The key says Windows "leaves it to the OS". The docs only say SCHED_RR is the default everywhere except Windows. That implies SCHED_NONE but does not state it outright, which is fair.
-   - **na-16:** buffer.md contradicts itself: "less than `poolSize >>> 1`" in one place and "less than or equal to half" in another. My answer said so. The key uses "below".
-   - **na-19:** The key cites a test.md line ("concurrency of one") that I never saw. My answer used `cli.md:2283-2286`, which says the same thing.
+4. **Disputes with the key or verdicts:**
+   - **na-12:** the key says "on Windows only S_IRUSR and S_IWUSR are available". I didn't see that text. My answer quoted the caveat that was returned ("only the write permission can be changed"). The key may draw on another passage, but the verdict is fine.
+   - **na-09:** the key says Windows "is left to the OS". The documents say only that `SCHED_RR` is the default everywhere except Windows. That implies `SCHED_NONE` but doesn't state it. That's acceptable.
+   - **na-19:** the key's evidence comes from test.md ("top level tests… concurrency of one"). I cited only cli.md, which states the same rule. Both are correct.
+   - **na-23:** the "not documented" verdict is right, since no default is stated.
+
+   Otherwise the verdicts look correct.

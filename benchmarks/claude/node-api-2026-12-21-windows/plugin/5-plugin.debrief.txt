@@ -1,16 +1,18 @@
-1. **Extra calls and the missed question:**
-   - **Call 3 (second batch)** was not extra. The session hint says to send batches over 20 asks in parallel, and I sent it in the same round as the first batch.
-   - **Call 5 (follow-up batch)** included "mongodb graphql postgres kubernetes" again. That repeat was my own habit of double-checking a `no_evidence` result. The first batch had already said "In no source as typed", which was conclusive.
-   - **Call 4 (read)** expanded `events.md:1150-1168` because E1 started at "This is not a hard limit" and left out the "10" in the paragraph just above. That was a small window cut just before the needed sentence. The `net.md` read was me looking for a stated default.
-   - **Call 6 (read)** was needed because the excerpts strip the YAML `changes:` block. I couldn't answer "did it ever change?" until I read the lines above the heading.
-   - **na-16 miss:** my ask "allocUnsafe poolSize pre-allocated internal Buffer" matched the `allocUnsafe` section, not the `Buffer.poolSize` property section, which holds `Default: 8192`. I saw the default was missing and wrote "not given" without searching for it. That was my error. SKILL.md does say "Before calling a fact missing…", but no hint flagged the gap ("First result lacks" did not fire).
-2. **What would save rounds:**
-   - When an evidence block is a heading section, show its YAML `changes:` descriptions as one compact line, e.g. `[changes: v13.13.0 Change maximum default size… 8 KiB to 16 KiB]`. That would have removed call 6.
-   - When an ask contains a property-like token (`poolSize`, `maxConnections`), also return the first `**Default:**` line from that property's own heading, or say "no Default line under ### Buffer.poolSize". Either would have fixed na-16 and settled na-23 in round 1.
-   - When an excerpt starts mid-section, widen it back to the paragraph start (the E1 "This is not a hard limit" case).
-   - In SKILL.md, add: "A `no_evidence` result with 'In no source as typed' is final; do not re-search those terms."
-3. **Not needed:** the `[ERR_… defined at …]` annotations, the duplicated mjs/cjs examples (E4 and E5 were the same upgrade example, about 3 KB), the http2 `checkContinue` blocks, and the console `countReset` hits for "label". In SKILL.md I didn't need the record-question guidance, the `--small` mode, the Office/OCR notes or the edit/Grep guidance.
-4. **Key check:**
-   - The verdicts look right. na-16 is a genuine miss.
-   - The na-04 evidence line ("Timeout in milliseconds… (5 seconds)") is from `server.keepAliveTimeout` in http.md, which I didn't cite. I cited the `createServer` option and https.md instead, which carry the same value. That is acceptable.
-   - na-12's key adds the Windows note (only `S_IRUSR` and `S_IWUSR` are available there), which my answer left out. It is not graded, though.
+1. **Extra calls and why I made them:**
+   - **Round 3 (reads plus small batch):** I made this round because the batch put an "Excerpt; expand before relying on omitted conditions" notice on the events.md chunk, and the na-01 question asks "is that a hard cap". The first batch had returned the `setMaxListeners` passage, not "This is not a hard limit". I also read buffer.md, because the "less than or equal to half" excerpt from line 832 contradicted what I half-remembered. I read crypto.md because E12 came from the `scryptSync` section, not `scrypt`. The small batch was for the "did it ever change" history. That fact sits in the YAML `changes:` block, and the batch excerpts strip it.
+   - **Call 6 (`read cli.md:1594-1607`):** This was a round I could have avoided. Call 5 found the right heading but again dropped the YAML history. I should have read cli.md together with http.md in call 4. I didn't do it because I didn't think of the CLI flag's page until then.
+
+2. **What would have saved rounds:**
+   - **Keep YAML history in excerpts.** Either keep `changes:` description lines when the question contains words like "changed", "ever", "version" or "history", or add a marker such as `[History: 1 change, read cli.md:1597-1604]`. That alone would have saved round 4.
+   - **Rank "not/never/only/unless" sentences higher.** For sentences next to a default value, put them above the setter-method text. "This is not a hard limit" should have beaten the `setMaxListeners` paragraph for na-01.
+   - **Name the sibling section when text repeats.** When an excerpt comes from a near-duplicate section (`scryptSync` vs `scrypt`), say so, e.g. `[Same option list also under crypto.scrypt: crypto.md:5160-5166]`, so I don't need to read it to verify.
+   - **Say plainly when a default is absent.** A "no default value stated in section" note on `server.maxConnections` would make a not-documented call safe without a follow-up search.
+   - **SKILL.md wording:** add "History/version questions: include 'changes' or the version in the ask; YAML change notes are omitted from excerpts unless asked."
+
+3. **What I didn't need:** the semantic-setup and index.md references, the record-question/`files` guidance, the `--small` paragraph, and the OCR/visual notes. Many E-blocks repeated whole code examples (the WebSocket upgrade example appeared twice, as mjs and cjs, plus `console.count` output). They were noise and should be collapsed to one variant.
+
+4. **Checking the key and verdicts:**
+   - **na-19:** The key cites test.md: "top level tests are executed with a concurrency of one". I didn't see that line; I cited cli.md, which states the same rule. That's fine.
+   - **na-12:** The key's "on Windows only S_IRUSR and S_IWUSR are available" wasn't in what I read. What I read (E29) says only the write permission can be changed on Windows. The key may be drawing on a different passage, so I can't confirm it.
+   - **na-16:** The doc itself is inconsistent: "less than" at line ~829 vs "less than or equal to half" at line ~836. The key picks "below", which matches the primary statement, and I flagged the inconsistency in my answer.
+   - **Other verdicts:** these look right to me.

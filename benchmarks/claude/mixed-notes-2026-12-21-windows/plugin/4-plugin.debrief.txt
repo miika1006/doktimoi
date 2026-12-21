@@ -1,23 +1,21 @@
-1. **Extra calls and misses**
-   - **Calls 3 and 5 (reads):** The first batch marked most items `partial output_cap`, and the rate-limit table (`ohjeita.md`) was truncated. I wanted whole sections, so I read wide ranges. That was my own habit, plus the `read` hints in the output.
-   - **Call 4 (second batch):** Three topics in the first batch missed: travel time (its title is Finnish, "matka-aika"), the 3.10.2017 release (I searched "3 October", but the post says "3.10.2017") and the 2027 removals.
-   - **mn-01:** I had the right value but cited only the Finnish page. I read `ohjeita-en.md:24-70`, which ends before the English rate-limit table, so I didn't cite that table.
-   - **mn-13:** My answer is partly wrong. The output told me to read `pages/afir-en.md:46-90`, and I skipped it because excerpt E27 seemed enough. So I missed `limit=ALL` and the `/all` snapshot, and I wrongly said the documents give no way to get the whole dataset. I didn't follow the hint, which was my mistake.
+1. **Extra calls, misses and their causes:**
+   - **Call 4 (travel time):** my first ask was English ("capital region shut down"), but the source is a Finnish-only post. The hint "In no source as typed: capital" told me to switch to Finnish ("pääkaupunkiseutu matka-aika"), and that worked.
+   - **Call 5:** it followed the `partial` read hints (the PKS post and the AFIR snapshot section). These were needed.
+   - **Call 6 was mostly waste.** I wanted the "Rajapintojen muutokset" page to complete mn-15, and to confirm that mn-20 has no limit for requests with the header. It only returned text I already had. My own habit of double-checking a "not documented" answer led me there.
+   - **mn-01 miss:** my first batch returned the Finnish limits table via E2/E4, so I cited only `pages/ohjeita.md`. I never asked in English, so `pages/ohjeita-en.md` never appeared.
+   - **mn-24:** I missed `pages/tukikanavat-en.md` because the ohjeita page seemed complete.
 
-2. **What would have cut rounds**
-   - **A hint that names the missing part:** For a two-part question, a `partial` hint could say "the second part (e.g. 'whole dataset') is not in the excerpt; read X". Wording like "First result lacks: whole, dataset" would have made me run the AFIR read.
-   - **Date forms:** Matching "3 October 2017" to "3.10.2017" automatically, or a skill line such as "write dates as the documents do (d.m.yyyy)".
-   - **Language:** A skill line like "the corpus is mostly Finnish; add Finnish terms to English questions" would have caught travel time and SOAP in the first batch.
-   - **Paired pages:** When the best hit is on `ohjeita.md`, also list the matching line range in `ohjeita-en.md` (they share the same sections) so either language can be cited.
-   - **Small tables:** Rows of a small table should not be cut by the output cap. E3 stopped at the table header, which forced a read.
+2. **What would have saved rounds:**
+   - **mn-06 verdict:** I think this is a format mismatch. My answer lists all the key endpoints, but it says "29 December 2017" instead of the source's "29.12.2017". SKILL.md could say: "Keep dates and numbers in the source's notation."
+   - **Language siblings:** when a hit is in `X.md` and `X-en.md` exists, the output could add "Same section in X-en.md:L" automatically. That would fix mn-01 and similar cases without another round.
+   - **Missing-language hint:** when a query term matches nothing ("In no source as typed: capital"), the hint could say "documents may be Finnish-only; retry with Finnish terms". I would then have put both language variants into the first batch.
+   - **Ask suffix:** the `partial output_cap … read X:a-b` hints were useful. If `--ask` accepted a "+read" suffix, those reads would happen in the same call and save a round.
+   - **SKILL.md rule:** "For bilingual corpora, phrase each --ask in both languages" would have prevented calls 4 and 6.
 
-3. **What I didn't need**
-   - Code-sample excerpts (E41, the 40-line JS block; E39, E40) and front-matter tag lines (E12, E16, E17).
-   - The record-question, `--small`, OCR, Office and Excel guidance in SKILL.md.
-   - The tag lists in batch output; they waste budget.
+3. **Parts I did not need:** the semantic/setup references, the `files`/record-question guidance, and the `--small` note. Some evidence excerpts were noise: E37 (a whole JS code sample), the counting-site endpoint lists, and the MQTT client snippets. A tighter rule against long code blocks in excerpts would cut output.
 
-4. **Verdicts**
-   - **mn-13 should not be "found":** My answer explicitly denies the full-dataset method the key describes.
-   - **mn-01 "no expected source cited" is too strict:** `pages/ohjeita.md:136-157` has the same table and value (MQTT, 5, IP). The question is in English, so preferring the English page is defensible, but the evidence is equivalent.
-   - **mn-24:** The key cites `tukikanavat-en.md`. My answer had the same content from `ohjeita-en.md`, so it should pass.
-   - **The other verdicts look right to me.**
+4. **Key and checker verdicts:**
+   - **mn-06:** marked "key value not found", but the answer contains every endpoint and the LAM exception. I believe it is a date-format mismatch, not a content miss.
+   - **mn-01:** my answer gives the correct value (5 per minute per IP). Only the cited file differs (the Finnish page instead of the English one), so the verdict is about the source, not the answer.
+   - **mn-24:** the key is reasonable. My answer covers the status service, the headers and the API changes page, but it lacks the `tukikanavat-en.md` citation.
+   - The other verdicts look right.

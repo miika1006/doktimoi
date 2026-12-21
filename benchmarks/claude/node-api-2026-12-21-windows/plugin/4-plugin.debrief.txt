@@ -1,20 +1,22 @@
-1. **Extra calls and their causes**
-   - **Call 4 (follow-up batch).** I wanted two things the first batch hadn't settled. First, whether 10 listeners is a hard cap: E1 only said "print a warning", and the `events.defaultMaxListeners` section with "This is not a hard limit" was named only as a `read events.md:1150-1201` hint, which I skipped. Second, whether the header-size default ever changed. My own habit made me re-search instead of following the read hints. The SKILL.md line "A `partial output_cap` hint is optional when the excerpts suffice" let me decide too early that they sufficed. The maxConnections and WebSocket re-searches were only to confirm absence; the first batch already showed both were missing.
-   - **Call 5 (read).** The `<!-- YAML changes -->` history (8 KiB → 16 KiB) is only in raw lines; batch excerpts drop it. I expected the cli.md heading area to hold version history, which comes from knowing the Node docs format.
-   - **Separate batch for questions 21–25.** I split 25 questions over two batches because of the 20-per-batch limit. That was correct and cost no extra round, since both ran in parallel.
+1. **Extra calls and why I made them:**
+   - **Call 5, the `defaultMaxListeners` search, was unnecessary.** For Q1, batch 1 returned only the `setMaxListeners` section and printed `partial output_cap … read events.md:1150-1201`. The skill tells me to run that read before calling a fact missing. I ran a new `--ask` instead, out of habit. It found the same range, so I should have added it to call 4.
+   - **Calls 4 and 5 also looked for version history.** Neither batch showed the YAML `changes:` blocks: the 8 KiB → 16 KiB change for header size and the history of `maxConnections`. Searching "changed 8 KiB history" returned only the body line at `cli.md:1606`, without the comment above it. I knew Node docs keep history in `<!-- YAML -->` comments, so I read the headings directly.
+   - The `http.md:4229` read, which checked whether a WebSocket server exists, was optional caution.
+   - No questions were missed.
 
-2. **What would have saved rounds**
-   - **Run read hints alongside the batch.** Change SKILL.md to: "If a `partial` line names a read whose range lies outside the shown excerpts and the question asks 'is it a hard limit / did it change / exceptions', run that read in the same round as any other follow-up." Better still, the tool could add the named read automatically when the cap allows.
-   - **Show version history in excerpts.** Add YAML `changes:` descriptions as a one-line `[History: v13.13.0 Change maximum default size … 8 KiB to 16 KiB]` note. "Did it ever change" questions are common, and this would have removed call 5.
-   - **Accept more than 20 asks per batch**, or say in the output that a second batch can run in parallel. I already did that, but it's worth saying explicitly.
-   - **Flag absence clearly.** For no-evidence asks, the line "In no source as typed: graphql, mongodb" was very useful. Extending it with "no default stated in section X" (e.g. maxConnections) would stop confirmation re-searches.
+2. **What would have cut rounds:**
+   - **Show the YAML `added`/`changes` block in excerpts.** When a matched section has one and the query has words like "changed", "history", "version", "since" or "default", collapse it to one line in the excerpt, e.g. `[History: v13.13.0 Change maximum default … 8 KiB to 16 KiB]`. That would have answered Q5 in round 1.
+   - **Ask for unread hinted ranges in round 2.** In SKILL.md, under "Expand only missing evidence", add: "Put every `read` named by a `partial` line for an unanswered fact into the same single `read` call; do not re-search a topic that already has a hinted read."
+   - **List batch-level next reads.** After a batch, print one ready-to-run line: `Next: doktimoi read "<folder>" "events.md:1150-1201" …`, covering every partial line whose evidence is missing the queried terms.
+   With these, 2 rounds would have been enough.
 
-3. **Parts I didn't need**
-   - The record-question / `files` guidance, the `--small` guidance, the Office/PDF/OCR notes, and the lock/busy retry advice.
-   - In the output, the long duplicated code examples (cjs and mjs, http.md upgrade twice) used a lot of characters. Dropping duplicate code blocks would cut output roughly 30%.
+3. **What I did not need:**
+   - In SKILL.md: record questions, `files`, `--small`, the Office/PDF/OCR/visual notes, the Excel note, the editing/Grep rules, and the index-busy guidance.
+   - In the output: duplicated mjs and cjs code examples (the HTTP `'upgrade'` example came back twice, E5 and E7), the `closeAllConnections` example, irrelevant hits such as `console.countReset` for "latin2 labels", and the REPL history hits for "history".
+   - Repeated full option lists, such as all of `http.request`'s options in call 5.
 
-4. **Is any key or verdict wrong?**
-   - Mostly fine.
-   - **na-12:** the key adds "on Windows only S_IRUSR and S_IWUSR are available"; the excerpts I saw instead said only write permission can be changed on Windows. That may be in an unread section, so I can't confirm it.
-   - **na-24:** "not documented" is defensible. The docs do show a manual upgrade handshake, but no WebSocket server API.
-   - **na-13:** the key cites "CA authorization records" from a resolve-rrtype table I didn't read; my `resolveCaa` answer agrees with it.
+4. **Key and checker verdicts:** they look correct.
+   - **na-09:** the key names `SCHED_RR`. I gave the same meaning from the prose ("round-robin … default on all platforms except Windows") without that term.
+   - **na-04:** the key cites the `server.keepAliveTimeout` line. I cited the `createServer` option and the `https` entry, which give the same 5000 ms.
+   - **na-12:** the key's note that only `S_IRUSR`/`S_IWUSR` are available on Windows was not in my excerpt. I saw only the caveat that on Windows only the write permission can be changed.
+   - **na-23:** "not documented" seems right. The docs give only the type and the v21 change in how `0` is treated.

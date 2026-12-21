@@ -1,23 +1,19 @@
-1. **Calls and misses:**
-   - Call 3 was a second batch only because of the 20-ask limit. It ran in the same round as call 2, so it cost no extra round.
-   - Call 5 was an extra round. My read of `afir-en.md:46-90` stopped just before the Snapshots section at 94-101. The output said "[Continue: read pages/afir-en.md:86-90]", which suggested the section ended at 90, so I searched again instead.
-   - The other asks in call 5 (rate limit with the header, 2027 removals, commercial licence) were me double-checking before writing NOT DOCUMENTED or a list answer. That was my own habit.
-   - mn-01, mn-19 and mn-24: I found the right facts but cited the Finnish `pages/ohjeita.md` for English questions. The batch showed `ohjeita-en.md` only in passing, and I read the Finnish file because my habit was one read per file. For MQTT, the Q1 hint pointed to `ohjeita.md:297-341`, an unrelated code sample, not to the rate-limit table.
-   - mn-24: I never found `tukikanavat-en.md`.
+1. **Extra calls, and why I made them:**
+   - **Call 4 (travel time, price, OAuth):** For travel time, the first batch's partial line already named `_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:1-32`, a file I could have read directly. I re-searched because "In no source as typed: capital" made me doubt the hit, and the English query didn't match the Finnish post well. The other two asks were not-documented questions I hadn't put in batch 1, which was my mistake.
+   - **Call 5 (read):** I needed the rate-limit table. The batch-1 hint pointed Q1 to `pages/ohjeita.md:297-341`, a PHP example, not the "Pyyntöjen rajoittaminen" section. A wrong read target cost a round.
+   - **Call 6:** I was double-checking 2027 and the price/auth questions to be sure they really weren't documented. Habit, not needed.
 
 2. **What would have saved rounds:**
-   - When a section is cut off, the Continue notice should cover the whole rest of the section, e.g. "Continue: read afir-en.md:86-101 (section Snapshots follows)". Or `read` could take `file.md#heading` and return whole sections.
-   - A `partial` hint should name the file whose wording best matches the question's language (`ohjeita-en.md` for English). Suggested SKILL.md line: "Cite the source in the question's language when parallel fi/en pages exist."
-   - When the first result lacks the question's key terms (e.g. "MQTT"), hints should point to table rows that contain them, not to code blocks.
-   - For a question like mn-24, allow `--ask` to return the top 2 distinct files.
+   - Put every question in the first batch. I left out price, OAuth and bearer. SKILL.md could say: "Include unanswerable-looking questions too; a no_evidence result is the evidence."
+   - When the best hit is a table row (e.g. `| **MQTT** | 5 | IP |`), return the row plus its header and section heading, not a code sample that only mentions "per minute".
+   - For a `partial` result, the suggested read should target the section whose heading matches the query ("Restricting requests"), not the top-scored chunk.
+   - Add a cross-language hint, e.g. "Finnish-only match: pks matka-aika". That would have avoided the travel-time re-search.
+   - The `[Continue: read "pages/afir-en.md:86-90"]` notice stopped short. The `limit=ALL` / `/all` text came after line 90, so I wrongly said the docs give no way to get the whole dataset. A notice like "section continues to line N" would have caught this.
 
-3. **Not needed:**
-   - Long repeated code blocks: the node-fetch example (`ohjeita.md:297-341`) came back three times.
-   - Release-note YAML front matter returned for the bearer/OAuth asks.
-   - The fixed `--budget 2400` advice; the default was fine.
-   - The Skill call itself returned almost nothing useful once the session hook had already given the command form.
+3. **Not needed:** the Office/PDF/OCR guidance, `--small`, the record-question `files` workflow, and long code examples in the evidence (the E8 JavaScript block, the PHP sample). I also didn't need the frontmatter-only evidence (E7, E8, E12 in batch 1), which used output budget for nothing.
 
 4. **Checker verdicts:**
-   - mn-01 and mn-19: the "no expected source" verdicts are strict. `pages/ohjeita.md` holds the same facts verbatim in Finnish (MQTT | 5 | IP; "Älä lähetä mitään henkilötietoja"), so the answers were correct; only the citation language differs.
-   - mn-24: partly fair. My answer matched the key's content from `ohjeita.md:82-95`, but I missed `tukikanavat-en.md`.
-   - The keys themselves look correct.
+   - **mn-13 is graded too leniently.** I gave the page size (500), but I answered that the documents give no way to get the whole dataset at once. The key says `limit=ALL` or the `/all` snapshot does that, so the second half of my answer was wrong and should count as partial.
+   - **mn-24 left out a source.** I cited the status page and the headers but not `pages/tukikanavat-en.md`, so that part is incomplete.
+   - **mn-11:** the key looks right, though the flattened table row made it hard to read.
+   - The not-documented verdicts (mn-20 to mn-23) look correct.

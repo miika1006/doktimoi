@@ -31,7 +31,7 @@
   "scripts/structured.mjs": "948dc11469d6b0421c8f29fc05644ab2bab820ee0ab08c96ccdf0149f548ab31",
   "scripts/subtitles.mjs": "98874c6825f2cb6744775a415ca61b37b6b15baf3c6cc9b5d2f766d46410a0c8",
   "scripts/svg.mjs": "1b90855e901f3ed6b6662a8422ba15d7c9cde5fd6b11d84c2c0f97bf21d6fd5d",
-  "scripts/terms.mjs": "bb4406df006f34ff3d153178546129570fb95d161ba752cc1d5897a050cef2b5",
+  "scripts/terms.mjs": "0162a821780b2721c24dd888ac7358f6b4d3f5ecb78bbcba0c3a8e56aa05fece",
   "scripts/tiff.mjs": "9fd393096d54ee8491c63bf4a7f109ebe38f951f93e5f26f89b13c375b0b7229",
   "scripts/usage.mjs": "ca1aa5625876ed47000773b2c661a6ccbbfa49d9dbb18f0e23018ce69f403592",
   "scripts/xmldoc.mjs": "f17c17300f9ee69bd79f46b1d5b7926277d969f20879b55dbfe9b748cabb25dc",

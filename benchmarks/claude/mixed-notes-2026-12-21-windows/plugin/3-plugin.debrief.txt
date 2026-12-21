@@ -1,24 +1,23 @@
-1. **Calls and misses.**
-   - **Call 5 (extra round):** The PKS post came back cut off at line 17 in call 4. The `partial` hint named `read …:1-32`, so I read the rest (lines 17-32).
-   - **Call 6 (wasted):** Its travel-time ask repeated call 5, and its 2027 ask repeated what call 3 had already read. This was my own habit of over-confirming.
-   - **Q6 in round 1:** It pointed to tie-liipi. "capital" was "In no source as typed", and the source is Finnish only ("pääkaupunkiseutu", "matka-aika"). I lost a round because I had not added Finnish terms to the first ask.
-   - **mn-06 checker miss:** Probably a date-format mismatch. I wrote "29 December 2017"; the source says 29.12.2017. The endpoints are listed correctly.
-   - **mn-01 and mn-19:** I cited Finnish `pages/ohjeita.md` for English questions.
-   - **mn-04:** I cited `ohjeita-en.md` for a Finnish question. In each case the batch returned only one language version, and I did not look for the matching-language sibling.
-   - **mn-13:** I stopped at afir-en.md:90 and wrote that a one-request download was not shown. That was an unverified negative. I should have asked "limit ALL snapshot" before writing it.
-   - **mn-24:** I missed tukikanavat-en.md (status page) because I didn't ask a second phrasing.
+1. **Extra calls and the two misses:**
+   - **Call 4 (price, OAuth, bearer, MQTT):** These topics should have gone out in round 1. There were 24 questions and I capped the first batch at 20. The session hint said to send every batch in parallel, and I didn't. That was my mistake, not the tool's.
+   - **Call 5 (AFIR read):** The `partial` hint in round 1 already named `pages/afir-en.md:46-90`. I left it out of the call 3 read, so it took another round.
+   - **Call 6:** Redundant. Round 1 had already covered the 2027 dates, and call 3 had already shown the header-limit wording. I was double-checking out of habit.
+   - **mn-01 and mn-19 (no expected source cited):** I cited `pages/ohjeita.md`, the Finnish page, for English questions. Round 1 returned Finnish excerpts (the Python sample, the Finnish limits table), and I read the Finnish file in call 3. The English twin `ohjeita-en.md` appeared only for other questions. Nothing told me to prefer the source in the question's language.
 
-2. **Changes that would save rounds.**
-   - When an evidence file has a language sibling (`x.md` / `x-en.md`), print `[Also: pages/ohjeita-en.md:115-121]` with the matching line. This would have fixed three citations at no extra cost.
-   - When a term is "In no source as typed" and the corpus is mixed-language, the hint should say: "Retry with terms in the corpus language (fi)".
-   - When excerpts are cut by output_cap, show the whole short document (under about 40 lines) instead of 1-17.
-   - Add a SKILL.md line: "Before writing 'not shown' or 'not documented' for part of a question, ask for that part explicitly in the expansion round."
-   - Add a SKILL.md line: "Cite the source in the question's language when both exist."
+2. **Getting it into fewer rounds:**
+   - **Batch cap:** When there are more than 20 asks, the tool could take them all and split them itself, or reject the call with "21+ asks: split into N parallel batch calls now".
+   - **Language matching:** If a hit has a language twin (`X.md` / `X-en.md`), show "Same text in pages/ohjeita-en.md:NNN". SKILL.md could add: "Cite the source in the question's language when a twin exists."
+   - **Read hints:** After a `partial` line, add "Combine all suggested `read` ranges into one read call", and list the suggested reads together at the end of the output. Then the reads I left out are hard to miss.
+   - **Unanswerable questions:** The "In no source as typed: oauth" signal was useful. Put it in round 1 for every ask, and SKILL.md could say "no_evidence plus no-source terms is enough to answer NOT DOCUMENTED; don't search again."
+   - **Result:** With all of that, 2 rounds would have been enough: two parallel batches, then one combined read.
 
-3. **Not needed:** the semantic/setup and Office/OCR guidance, the record-question `files` advice, the `--small` advice, and the lock/busy notes. The long Python/JS code excerpts (E1, E40) were noise for the rate-limit asks.
+3. **Not needed:**
+   - The weak hits: long code samples (E37 JS weathercam, the MQTT client snippets) and front-matter-only hits (E9, E13).
+   - The `[Lines ...]` heading numbers when the heading path was already shown.
+   - The output_cap hints on questions whose first excerpt already answered them (Q8, Q9, Q14, Q16).
+   - In SKILL.md: the record-question, `--small`, Office/OCR and editing guidance didn't apply here.
 
-4. **Key and checker verdicts:**
-   - **mn-06:** Likely a format mismatch, not a content miss.
-   - **mn-01, mn-04, mn-19:** The facts are correct but sit in the other language file. The verdicts are fair if matching the question's language is required.
-   - **mn-13:** I accept the key; my answer was incomplete.
-   - The other keys look right.
+4. **Key and checker:**
+   - **mn-01 and mn-19:** The checker is arguably too strict. `pages/ohjeita.md:145-155` and `:47-52` contain the same facts as the English page, and my answers were correct. Accepting language twins would be fair, though citing the English source would have been better.
+   - **mn-24:** The key also lists `tukikanavat-en.md`, which I never surfaced. My answer still matches the key's content.
+   - **Other questions:** The keys look right.

@@ -1,23 +1,23 @@
-1. Extra calls:
-   - Call 3 (second batch) was not a correction. The hook said to send every batch in parallel, so I split the 25 questions into 20 + 5 and ran both in round 1. That worked as intended.
-   - Call 4 (read) was my own gap-filling. E1 had "not a hard limit" but not the "10" value. I also wanted the YAML history for maxHeaderSize and maxConnections, and the test.md concurrency text. The partial line for Q1 named `events.md:1150-1201`. Had I trusted it, I would have read the right range, but I picked my own narrower ranges instead.
-   - Call 5: the history for the 8 KiB → 16 KiB change lives in cli.md YAML, not http.md. I guessed wrong in call 4, so I needed one more search.
-   - Call 6: the batch in call 5 returned cli.md:1606 without the `changes:` YAML block above it, so I had to read again.
-   - None of the questions was missed.
+1. **The extra round (call 4) and the na-05 miss.**
+   - Call 4 covered four topics:
+     - Two were real gaps: whether the listener limit is a hard cap (na-01), and whether the header-size default ever changed (na-05).
+     - Two only double-checked facts I already had: keepAliveTimeout and test-runner isolation.
+   - **Why I searched instead of reading.** SKILL.md says "Prefer `--ask` for missing facts", so I ran a new search instead of the reads the `partial` lines named. For na-01, the hint `read events.md:1150-1201` would have answered it in the same round.
+   - **na-05 is effectively wrong.** I wrote that the documents do not say whether the default changed. The history ("Change maximum default size of HTTP headers from 8 KiB to 16 KiB") is in cli.md, apparently in a version-history block. My query included "changed 8 KiB 16 KiB", but the excerpt for cli.md:1606 showed only the description line. The suggested read pointed to http.md:3803-3861, which does not contain the history. I trusted the excerpt and did not read around cli.md:1594.
 
-2. What would have saved rounds:
-   - Excerpts should include the section's YAML `changes:` block, or a one-line summary of it, whenever the question contains words like "changed", "history" or "ever". That alone would have removed calls 5 and 6 for na-05.
-   - E1 should not lose the lead sentence of a section. The excerpt started at "This is not a hard limit" and dropped "By default, a maximum of `10`". Excerpts could always include the first paragraph under the heading, which usually states the default.
-   - SKILL.md could say: "Before a follow-up read, prefer the exact range the `partial … read` line names; it already covers the section." With that, call 4 would have been the only follow-up, and its ranges would have covered events.md.
-   - The tool could accept `read` mixed with `--ask` in one call. I could then have fetched cli.md history and the other ranges together, giving 2 rounds in total.
+2. **What would have saved a round.**
+   - **Show matching history lines.** When query terms such as "changed" or version numbers match YAML `changes:` or history blocks, show those lines in the excerpt, or say something like "history block at cli.md:1596-1604 matches: changed, 8 KiB".
+   - **Point the read hint at the best-matching source.** The `partial` hint should name the file whose unmatched terms are closest. It pointed at http.md:3803 when cli.md held the missing fact.
+   - **Change the SKILL.md wording** to: "If a `partial` line names a read range covering the missing fact, run that read in the same round as the remaining asks; for history or 'did it change' questions, include the word `changes` or a version." Together with a combined `batch --ask … --read file:range` request shape, I could have done one follow-up call, or none.
+   - **Mark sufficient excerpts.** A marker like "excerpt likely sufficient" on `partial output_cap` would have stopped me re-checking keepAliveTimeout and test isolation.
 
-3. Not needed:
-   - The Record-questions, `--small`, Office/PDF/OCR, visual inspection and lock-retry guidance.
-   - The long http.request option dump in call 5's E2 (about 3 KB that had nothing to do with the question).
-   - The duplicated upgrade examples (E5 and E7 were the same code in CJS and MJS).
+3. **Instructions and output I did not need:**
+   - The guidance on record questions, `files`, `--small`, Visual/OCR, Excel and editing.
+   - Most of the long repeated code examples: the `'upgrade'` example appeared in both its mjs and cjs forms, and the http.request option lists were long.
+   - The `[Same text ...]` notices were harmless.
 
-4. Key verdicts:
-   - na-12: the key says "on Windows only S_IRUSR and S_IWUSR are available". The text I read (fs.md:2294-2296) says only the write permission can be changed and owner, group and others are not distinguished. The key's wording may come from a different passage I did not see, but it is not supported by the lines I cited.
-   - na-13: the key cites "CA authorization records" in `dns.resolve()`'s rrtype table. I cited `resolveCaa` directly, which is equivalent.
-   - na-19: my test.md citation covered `run()` `concurrency`, which defaults to `false`. The key's test.md evidence ("top level tests … concurrency of one") is a different passage. The answers are still consistent.
-   - The others look correct.
+4. **Checker verdicts.**
+   - **na-05:** "found" is too lenient. My answer had 16 KiB but explicitly said the change history is not documented, which contradicts the key (raised from 8 KiB in v13.13.0).
+   - **na-09:** fine. My answer describes round-robin as the default everywhere except Windows, which matches, though I did not mention `SCHED_RR` or that Windows leaves scheduling to the OS.
+   - **na-19:** fine. My answer cited cli.md for "concurrency is one", not test.md, which is acceptable.
+   - The other verdicts look correct.

@@ -1,23 +1,25 @@
-1. **Extra calls (rounds 3–5).**
-   - **Call 4:** I wanted the history of the HTTP header-size default. Round 1 only returned the client-side `maxHeaderSize` in `http.request`. Its `partial` hint said `read http.md:3803-3861`, which is the same client section again, so following it would not have helped. The change history sits in a YAML `changes:` block in cli.md, and excerpts leave those blocks out. So I ran a new search.
-   - **Call 5:** I read that YAML block, plus the WebSocket and maxConnections sections, to check versions and whether a default was given.
-   - **Call 6:** The events excerpt (E1) began at "This is not a hard limit", one paragraph below the line that says "maximum of `10`". The hint `read events.md:1150-1201` was correct, and I should have run it in round 2.
-   - **My mistake:** calls 4, 5 and 6 did not depend on each other, but I made them in three separate rounds. That habit cost two rounds.
+1. **The extra calls.**
+   - Call 3 (a second batch with 5 asks in round 1) was fine. I split the 25 topics because SKILL.md caps a batch at 20 asks.
+   - Call 4 was needed for na-01. The output cap cut the events.md hit to the warning-details paragraph, so "10" and "not a hard limit" were missing. I went by the `partial output_cap` hint plus my own judgment.
+   - In call 4, the `http.md:3749-3757` and `buffer.md:766-790` reads were mostly wasted. I guessed the change history would be in the YAML near the hit, but it was really in cli.md. The poolSize default was in a separate section.
+   - Call 5 searched for the missing facts (poolSize, header-size history, WebSocket) and found them.
+   - Call 6 exists only because call 5 returned `cli.md:1606` without the YAML `changes:` block just above it. That made a fourth round. If call 4 had been a batch with these asks instead of guessed reads, I would have saved a round.
 
-2. **Changes that would cut rounds.**
-   - **Excerpt start:** when a hit lands inside a section, start the excerpt at the section's first paragraph after the heading. "By default … 10" was 10 lines above the hit.
-   - **History:** when a question has words like "changed", "ever", "version" or "since", put the section's YAML `changes:` descriptions in the excerpt as one line, e.g. `[History v13.13.0: 8 KiB → 16 KiB]`.
-   - **Hint accuracy:** a `partial` hint should point to the section that best matches the missing words (here, cli.md for `--max-http-header-size`), not to the section the first result came from.
-   - **SKILL.md wording:** add "Run every pending `read` hint and follow-up `--ask` together in a single round; do not split them." Today the text says "one parallel round" only for expansion, not for reads plus asks.
-   - **Combined request:** accept `batch ... --read "events.md:1150-1168"` mixed with `--ask`, so one call can do both.
+2. **What would cut rounds.**
+   - When a hit is a property/flag line, include the YAML `changes:` descriptions under the heading (compressed, e.g. `history: v13.13.0 8 KiB→16 KiB`). Questions like "did it ever change" are common, and that alone would have saved call 6.
+   - When an excerpt starts mid-section, the opening sentence of that section should take priority over later paragraphs under the cap. For events.md, the first paragraph held the answer and the excerpt showed a later one.
+   - The `partial` hint should say what is missing. "First result lacks: label" already does this for one question. Something like "lacks: default" would tell me whether the read is worth it.
+   - Let `batch` accept `--ask` and `--read` in one call. SKILL.md could then say: "Combine missing-fact asks and context reads in a single batch call."
+   - For no_evidence questions, a line like "Rare/absent: graphql, mongodb; no further search useful" (it partly does this already) gives me the confidence to stop.
 
-3. **What I did not need.**
-   - Long http2 option dumps and v8 heap statistics returned for the body-size question.
-   - console.md `countReset` hits for latin2.
-   - Repeated full mjs/cjs code pairs (the `'upgrade'` example appeared twice).
-   - The "Rare: …" and "First result lacks: …" notes were somewhat useful. The SKILL.md paragraphs on records, OCR, Excel and semantic setup were not relevant here.
+3. **What I didn't need.**
+   - Full mjs+cjs duplicate code examples. The `'upgrade'` example appeared three times across calls 3 and 5. Show one variant, or dedupe excerpts across a session.
+   - The full `http.request` options list in call 5.
+   - The v8 heap stats and semi-space text returned for the body-size ask.
+   - In SKILL.md: record questions, `--small`, OCR/Visual guidance and the Office notes were irrelevant here.
 
-4. **Key and verdicts.** All 25 verdicts look right to me. Three minor notes:
-   - **na-12:** the key says that on Windows only `S_IRUSR` and `S_IWUSR` are available. I never saw that sentence and gave a weaker caveat, so my answer is less complete than the key.
-   - **na-04:** the key's evidence comes from the `server.keepAliveTimeout` section; I cited the `createServer` option. The value is the same.
-   - **na-16:** buffer.md itself disagrees ("less than half" vs "less than or equal to half"). The key takes the strict version without noting the conflict.
+4. **Key/verdict check.**
+   - na-12: the key says "on Windows only S_IRUSR and S_IWUSR are available". The text I read says only write permission can be changed and owner/group/others aren't distinguished. Both may come from different passages, so it's probably fine, but I didn't verify the key's wording.
+   - na-16: the docs disagree with each other ("less than" vs "less than or equal to half"). My answer noted this; the key picks "below".
+   - na-13: the key cites `dns.resolveCaa()` from a resolve record-types table I didn't read. Same function, so the verdict is fine.
+   - Otherwise the verdicts look correct.
