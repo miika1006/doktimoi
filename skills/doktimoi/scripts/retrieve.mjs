@@ -465,8 +465,8 @@ function attachDefinitions(answers, project) {
   if (!all.length) return;
   const lines = project.definingLines(all);
   answers.forEach((answer, i) => {
-    const definitions = named[i].map(name => ({ name, refs: lines.get(name.toLowerCase()) ?? [] }))
-      .filter(definition => definition.refs.length && definition.refs.length <= MAX_DEFINITIONS);
+    const definitions = named[i].map(name => ({ name, lines: lines.get(name.toLowerCase()) ?? [] }))
+      .filter(definition => definition.lines.length && definition.lines.length <= MAX_DEFINITIONS);
     if (definitions.length) answer.definitions = definitions;
   });
 }

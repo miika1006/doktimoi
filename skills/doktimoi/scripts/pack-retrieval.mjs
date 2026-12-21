@@ -321,26 +321,40 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
     }
   }
+  const definitionIds = new Set();
   addDefinitionPointers();
 
   /**
-   * Names, on a question's status line, the lines that define a code-like name its printed evidence
-   * only mentions, so a lookup reaches the defining table or heading without another search. Uses
-   * only space left after the evidence, one name per question.
+   * Shows the lines that define a code-like name a question's printed evidence only mentions, as
+   * one-line excerpts of that question, so a lookup reaches the defining table row or heading
+   * without another call. When they do not fit, the status line names them instead. Uses only space
+   * left after the evidence, one name per question.
    */
   function addDefinitionPointers() {
     for (const [i, answer] of rawQuestions.entries()) {
       const shown = questions[i].evidence.map(id => result.evidence.find(item => item.id === id)).filter(item => typeof item?.text === 'string');
-      const definition = (answer.definitions ?? []).find(({ name, refs }) =>
-        shown.some(item => namesIn(item.text).has(name)) && !refs.some(ref => shown.some(item => showsLine(item, ref))));
+      const definition = (answer.definitions ?? []).find(({ name, lines }) =>
+        shown.some(item => namesIn(item.text).has(name)) && !lines.some(line => shown.some(item => showsLine(item, line))));
       if (!definition) continue;
-      questions[i].defined = `${definition.name} defined at ${definition.refs.join(', ')}`;
-      if (!fits()) delete questions[i].defined;
+      // A line another question already printed is cited by its excerpt, not printed twice.
+      const reused = [], added = [];
+      for (const { source, line, text } of definition.lines) {
+        const printedBefore = result.evidence.find(item => typeof item.text === 'string' && showsLine(item, { source, line }));
+        if (printedBefore) reused.push(printedBefore.id);
+        else added.push({ id: `D${definitionIds.size + added.length + 1}`, ref: `${source}:${line}-${line}`, text, context: [], warnings: [] });
+      }
+      const previous = questions[i];
+      questions[i] = { ...previous, evidence: [...new Set([...previous.evidence, ...reused, ...added.map(item => item.id)])] };
+      result.evidence.push(...added);
+      if (fits()) { for (const id of [...reused, ...added.map(item => item.id)]) definitionIds.add(id); continue; }
+      if (added.length) result.evidence.splice(-added.length);
+      questions[i] = { ...previous, defined: `${definition.name} defined at ${definition.lines.map(({ source, line }) => `${source}:${line}`).join(', ')}` };
+      if (!fits()) questions[i] = previous;
     }
   }
 
   result.metrics = { ...metrics, questions: rawQuestions.map((q, i) => ({ ...q.metrics, ordinal: questions[i].ordinal, status: questions[i].status,
-    ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.length })) };
+    ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.filter(id => !definitionIds.has(id)).length })) };
   return inQuestionOrder(result);
 }
 
@@ -349,12 +363,11 @@ const namesIn = text => new Set(codeNames(text));
 
 /**
  * Tells whether a printed excerpt covers a source line, so a definition already in view needs no pointer.
- * @example showsLine({ ref: 'a.md:10-20' }, 'a.md:14') // true
+ * @example showsLine({ ref: 'a.md:10-20' }, { source: 'a.md', line: 14 }) // true
  */
-function showsLine(item, ref) {
+function showsLine(item, { source, line }) {
   const range = /^(.*):(\d+)-(\d+)$/.exec(item.ref);
-  const line = /^(.*):(\d+)$/.exec(ref);
-  return !!range && !!line && range[1] === line[1] && Number(range[2]) <= Number(line[2]) && Number(line[2]) <= Number(range[3]);
+  return !!range && range[1] === source && Number(range[2]) <= line && line <= Number(range[3]);
 }
 
 /**

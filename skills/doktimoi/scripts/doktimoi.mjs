@@ -1801,12 +1801,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /**
      * Finds the lines that define each code-like name: a heading or table row holding it as a whole
-     * name, in one scan of the indexed text. Returns a map from each lowercased name to `source:line` refs.
+     * name, in one scan of the indexed text. Returns a map from each lowercased name to its lines.
      * shortcut: only sources with line-numbered chunks (Markdown, text) are scanned; extend when converted formats need it.
-     * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => ['docs/limits.md:14'] }
+     * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => [{ source: 'docs/limits.md', line: 14, text: '| MAX_RETRY_COUNT | 5 |' }] }
      */
     function definingLines(names) {
-      const found = new Map(names.map(name => [name.toLowerCase(), new Set()]));
+      const found = new Map(names.map(name => [name.toLowerCase(), new Map()]));
       for (const { source, chunk, body } of scopedBodies()) {
         const span = body && LINE_SPAN.exec(chunk.location ?? '');
         if (!span) continue;
@@ -1815,10 +1815,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           // A `# comment` inside a code sample is not a heading.
           if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
           if (fenced || !DEFINING_LINE.test(line)) return;
-          for (const name of codeNames(line)) found.get(name.toLowerCase())?.add(`${source}:${Number(span[2]) + k}`);
+          const at = Number(span[2]) + k;
+          for (const name of codeNames(line)) found.get(name.toLowerCase())?.set(`${source}:${at}`, { source, line: at, text: line });
         });
       }
-      return new Map([...found].map(([name, refs]) => [name, [...refs]]));
+      return new Map([...found].map(([name, lines]) => [name, [...lines.values()]]));
     }
 
     /**

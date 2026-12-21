@@ -616,9 +616,17 @@ test('a status line points at the table row defining a code name the evidence on
   await write('mentions.md', '# Mentions\n\nEvery publisher reads SHARED_NAME_X before it starts.\n');
 
   const mention = await project.retrieve({ v: 1, questions: [{ ask: 'broker publishes east queue depth limit clients' }] });
-  assert.deepEqual(mention.evidence.map(item => item.ref), ['release-notes.md:3-3']);
-  assert.equal(mention.questions[0].defined, 'QUEUE_DEPTH_LIMIT_EAST defined at reference.md:5');
-  assert.match(renderRetrieval(mention), /^Q1 evidence E1 \[QUEUE_DEPTH_LIMIT_EAST defined at reference\.md:5\]$/m);
+  assert.deepEqual(mention.evidence.map(item => item.ref), ['release-notes.md:3-3', 'reference.md:5-5']);
+  assert.match(renderRetrieval(mention), /^Q1 evidence E1 E2$/m);
+  assert.match(renderRetrieval(mention), /^E2 reference\.md:5-5\n\| 7741 \| QUEUE_DEPTH_LIMIT_EAST \| messages \|$/m);
+
+  const raw = [{ status: 'evidence', evidence: [{ ref: 'release-notes.md:3-3', text: mention.evidence[0].text, sourceHash: 'a' }],
+    definitions: [{ name: 'QUEUE_DEPTH_LIMIT_EAST', lines: [{ source: 'reference.md', line: 5, text: '| 7741 | QUEUE_DEPTH_LIMIT_EAST | messages |' }] }] }];
+  const pack = budget => packRetrieval({ v: 1, questions: [{ ask: 'x' }] }, raw, { budget, tokens: text => text.length, conversionSignature: 'c' });
+  const full = renderRetrieval(pack(6000)).length;
+  const tight = pack(full - 8);
+  assert.deepEqual(tight.evidence.map(item => item.ref), ['release-notes.md:3-3']);
+  assert.equal(tight.questions[0].defined, 'QUEUE_DEPTH_LIMIT_EAST defined at reference.md:5', 'without room for the row, the status line names it');
 
   const definition = await project.retrieve({ v: 1, questions: [{ ask: 'QUEUE_DEPTH_LIMIT_EAST messages unit' }] });
   assert.ok(definition.evidence.some(item => /^reference\.md:\d+-\d+$/.test(item.ref) && item.text.includes('7741')));
