@@ -72,10 +72,29 @@ export function hasDependencies(skill) { return !missingPackages(skill).length; 
 export async function runHook(url, name, handler) {
   if (!process.argv[1] || resolvePath(process.argv[1]) !== resolvePath(fileURLToPath(url))) return;
   try {
-    let raw = '';
-    for await (const part of process.stdin) raw += part;
+    const raw = await readInput(process.stdin);
     await handler(JSON.parse(raw), process.env.PLUGIN_ROOT ?? process.env.CLAUDE_PLUGIN_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
-  } catch (error) { console.error(`${name}: ${error.message}`); process.exitCode = 1; }
+  } catch (error) { console.error(`${name}: ${error.message}`); process.exitCode = 1; } finally { process.stdin.destroy(); }
+}
+
+/**
+ * Returns the hook's JSON as soon as it is complete. Some hosts (Codex 0.179 on Windows) write it
+ * and keep stdin open, so waiting for the end of input ran every hook into the host's timeout.
+ */
+function readInput(stream) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    const timer = setTimeout(() => reject(new Error(`no complete JSON input within ${INPUT_WAIT_MS} ms`)), INPUT_WAIT_MS);
+    const finish = (settle, value) => { clearTimeout(timer); settle(value); };
+    stream.setEncoding('utf8');
+    stream.on('data', part => {
+      raw += part;
+      if (!/\}\s*$/.test(raw)) return;
+      try { JSON.parse(raw); finish(resolve, raw); } catch { /* the object continues in a later chunk */ }
+    });
+    stream.on('end', () => finish(resolve, raw));
+    stream.on('error', error => finish(reject, error));
+  });
 }
 
 function samePlace(a, b) { return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b; }
@@ -83,6 +102,8 @@ function samePlace(a, b) { return process.platform === 'win32' ? a.toLowerCase()
 export function isDirectory(p) { try { return fs.statSync(p).isDirectory(); } catch { return false; } }
 export function isFile(p) { try { return fs.statSync(p).isFile(); } catch { return false; } }
 
+// Well under the hosts' hook timeout (10 s), so a missing input still lets the tool proceed.
+const INPUT_WAIT_MS = 3000;
 const INDEX_DIR = '.doktimoi';
 const SKIPPED_FOLDERS = new Set(['node_modules', 'vendor', 'dist', 'build', 'target', 'bin', 'obj', '__pycache__', 'venv']);
 const MAX_SCANNED = 400;

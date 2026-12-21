@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hasDependencies } from '../hooks/common.mjs';
 import { decide, splitCommand } from '../hooks/pretooluse.mjs';
@@ -568,4 +568,18 @@ test('hook process recognizes an installed plugin reached through a directory al
     input: JSON.stringify(body), env: { ...process.env, PLUGIN_ROOT: alias }, encoding: 'utf8', windowsHide: true,
   });
   assert.ok(allowed(JSON.parse(result)));
+});
+
+test('a hook answers when the host writes its JSON but leaves stdin open', async () => {
+  const child = spawn(process.execPath, [path.join(pluginRoot, 'hooks', 'pretooluse.mjs')], { env: { ...process.env, CLAUDE_PLUGIN_ROOT: pluginRoot, CLAUDECODE: '' } });
+  let out = '';
+  child.stdout.on('data', part => { out += part; });
+  const input = JSON.stringify({ hook_event_name: 'SessionStart', source: 'startup', cwd: os.tmpdir(), session_id: 'open-stdin' });
+  child.stdin.write(input.slice(0, 20));
+  setTimeout(() => child.stdin.write(input.slice(20)), 50);
+  const timer = setTimeout(() => child.kill(), 5000);
+  const code = await new Promise(resolve => child.on('exit', resolve));
+  clearTimeout(timer);
+  assert.equal(code, 0, 'exited on its own, not killed at the timeout');
+  assert.doesNotMatch(out, /Error/);
 });

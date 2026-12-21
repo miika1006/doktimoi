@@ -1154,6 +1154,11 @@ answered 140 euros. Codex asked for no approval in any step. The hooks were not 
 none of them: no session-start note in step 1, and no approval came from Doktimoi's hook. Still
 open: one session with the hooks trusted, from a fresh install without packages, to check that
 the session-start note appears and that the agent now asks before installing.
+Second interactive session (Codex CLI 0.179.0, hooks trusted in the startup review): every
+Doktimoi hook failed with "hook timed out after 10s" and the agent answered from the files.
+Codex 0.179 writes the hook JSON and keeps stdin open; the hooks read stdin to its end. Fixed:
+the hooks now stop reading once the JSON is complete (at most 3 s), with a test that leaves
+stdin open; plugin-smoke passes on Claude Code. Still open: rerun this session on the fix.
 
 **Claude Code on Windows.** `npm ci --prefix skills/doktimoi`, then
 `node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,
