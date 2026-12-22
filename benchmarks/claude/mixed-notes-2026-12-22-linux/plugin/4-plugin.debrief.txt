@@ -1,0 +1,27 @@
+1. **Extra calls and what led to them.**
+   - **Call 3 (read):** I needed it because the first batch's excerpts were missing the key facts:
+     - mn-01 and mn-02: the excerpts showed the sentence introducing the rate-limit table but not the table rows (MQTT 5, weather camera images 60).
+     - mn-05: only the SOAP post's frontmatter came back, not the 31.8.2017 date.
+     - mn-07: the tool said "3.10.2017 only in _posts/2017-10-03-release.md" but still showed the 2018 and 2019 releases as E12 and E13.
+     - mn-11: the AIS table was cut off.
+     - mn-13: the /all snapshot text was missing.
+     - mn-15: I wanted the full 2027 list.
+     
+     I followed the `partial output_cap` read hints.
+   - **Call 4 (second batch):** This was my own mistake. There were 24 questions but I only sent 20 asks. The skill and hook both say to send extra batches in parallel, and I didn't. Separately, my English travel-time ask failed because that post is only in Finnish ("In no source as typed: capital"), so I retried it in Finnish.
+   - **Call 5 (read):** The travel-time excerpt (E1) stopped at line 17, right before the endpoint list.
+
+2. **What would have saved rounds.**
+   - Accept more than 20 `--ask` options and split them into batches automatically, or warn "N asks given, max 20 shown". Even better, SKILL.md could say: "If the user lists more than 20 questions, write all batches in one message before reading any output."
+   - When a rare exact token appears in only one file (like 3.10.2017), rank that file first, not just mention it in the hint.
+   - When the excerpt is a sentence introducing a table, include the table rows that match the ask (`MQTT | 5 | IP`).
+   - When an excerpt ends with a sentence ending in a colon ("Seuraavat endpointit…:"), extend it to the end of the list that follows.
+   - When English words get no hits but the matching file is in Finnish, show the Finnish title or terms (e.g. "pääkaupunkiseudun matka-aika") in the hint.
+   - With those changes, 2 rounds would likely have been enough (one batch, one read).
+
+3. **Not needed:** the setup and index.md references, Office/PDF/OCR guidance, record questions and `files`, the `--small` mode, JSON quoting, and the editing/Grep notes.
+
+4. **Key and verdicts:** They look correct to me.
+   - mn-24: the key also cites the status-page sentence in pages/tukikanavat-en.md. I cited ohjeita-en.md, which also names the status service, so my answer is equivalent but has a different source.
+   - mn-06: I also included the fluency-history/{id} and free-flow-speeds details, which match the key's free-flow-speeds note.
+   - Not-documented verdicts: I agree with all four (mn-20 to mn-23).

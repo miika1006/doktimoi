@@ -1,0 +1,26 @@
+1. **The extra round (call 3).** It was avoidable, and it was my own fault. The hook said that with more than 20 topics I should send every batch in parallel at once. I put na-01 to na-20 in batch 1 and left na-21 to na-25 for later. Call 3 then mixed those five with three follow-ups:
+   - **na-01:** E1 for "setMaxListeners defaultMaxListeners warning" gave the "take caution" paragraph, not the "maximum of 10 … not a hard limit" lines. Those sat a few lines away (1156-1182), inside the suggested `read events.md:1150-1201`.
+   - **na-05:** I wanted the version history, which is in cli.md. My ask ("maxHeaderSize default 16 KiB") ranked http.md first.
+   - **na-13:** I wanted the callback form of `dns.resolveCaa`, not just the promise form.
+
+   I chose a re-ask over the suggested reads because I didn't trust the read ranges to contain the facts.
+
+   The second round was still needed for the follow-ups. But if na-21 to na-25 had gone out in parallel in round 1, those would have been the only gaps.
+
+2. **What would cut rounds:**
+   - **SKILL.md** says "Include up to 20 separate facts" but doesn't make the overflow rule explicit. The hook has the rule; the skill should repeat it, e.g.: "If you have more than 20 questions, split them now into parallel batch calls in the same message; never defer the remainder."
+   - **Batch auto-split:** the tool could accept more than 20 asks and split them internally.
+   - **Partial hints:** a `partial` line could say why it is partial, e.g. "nearby lines 1156-1182 mention 'maximum of 10'". Then I'd trust the read.
+   - **Section-wide matching:** for an ask that contains "default", ranking should favour lines with `**Default:**` or "By default" in the same section.
+   - **Metadata matches:** for version-history asks, the matching `changes:` metadata line could show up as evidence. cli.md:1606 did show up in round 2.
+
+3. **What I didn't need:**
+   - Most of the skill text: the record/`files` workflow, Office/PDF/OCR notes, `--small` mode, the semantic setup references and the editing/Grep guidance.
+   - Duplicate long code examples in the output, such as both the cjs and mjs upgrade examples (E14 and E15), plus long unrelated excerpts (E21 ClientRequest, the v8 heap entries). The budget went to those.
+
+4. **Key and verdicts:** they look right to me. Small points:
+   - The na-04 key cites "Timeout in milliseconds. **Default:** `5000`" in http.md. I cited the createServer option and https.md instead, which say the same thing.
+   - The na-12 key adds a Windows caveat (only S_IRUSR/S_IWUSR are available) that I didn't retrieve.
+   - The na-16 key adds that Buffer.alloc never uses the pool, which I didn't include.
+
+   Neither omission changes the core answer. na-24 is arguably borderline: the 'upgrade' example shows hand-rolled handshaking. Still, "not documented" for a real WebSocket server is fair.

@@ -1,0 +1,21 @@
+1. **Extra calls and misses.**
+   - **Call 3:** this was my own choice. The batch was capped at 20 asks, and my 24 questions included the 5 not-documented ones. Several answers came back `partial output_cap`, so I read the ranges they pointed to. Only three of those reads were needed: go1.22 (the loop-variable language change), go1.17 (the "5%" figure and platforms) and go1.19 (GOMEMLIMIT). The toolchain and fuzz reads only confirmed things I already had. The gc-guide read was a wasted guess (lines 80-92).
+   - **Call 4:** I should have sent it in parallel with call 2. SKILL.md says "with more, send every batch now as parallel calls". I put only 20 asks in the first batch and held the other topics back.
+   - **Calls 5–7:** these were checks of go.mod directive keywords, the GOGC default and the toolchain directive. Call 6 repeated the toolchain search, which call 2 had already answered (E17/E18 plus the go1.21 line 133-176 hit). I re-asked out of caution.
+   - **go-11:** I cited go1.21.md, but the key expected doc/pgo.md. The batch ranked the release notes first and never showed pgo.md. I took the first hit as enough.
+   - **go-16:** the line "If no modules are found… tries the next entry" never surfaced. I answered from the 404/410 comma/pipe passage, which is related but not the key sentence.
+
+2. **What would have cut rounds.**
+   - **Allow more asks per batch,** or split asks beyond 20 into batches automatically.
+   - **Say what's missing more precisely.** When a hint says "First result lacks: faster", also print the matching line from the suggested read range (e.g. "about 5%"). That would have saved call 3.
+   - **Show a second source when one document type dominates.** When the top hit is a release note and a dedicated guide exists (pgo.md), show the guide's best line as well.
+   - **Mark coverage clearly.** Tag each ask as "covered" vs "needs read", so I don't re-ask topics that are already answered.
+   - **Reword SKILL.md:** change "Include up to 20 separate facts" to "Split all questions into batches of ≤20 and issue them all in the first round."
+
+3. **What I didn't need:** the record/`files` guidance, the Office/OCR/visual notes, the semantic setup text, and the `[Extraction: …]` notice repeated on every HTML excerpt. Once per file would be enough.
+
+4. **Verdicts I'd question.**
+   - **go-11 ("no expected source cited"):** my answer is correct. The go1.21.md excerpts say the same thing (`-pgo=auto`, default.pgo in the main package directory). The checker is fair only if pgo.md was strictly required.
+   - **go-15:** the key adds "toolchain, godebug". The grammar I read listed `tool` and `ignore` but not `godebug`, so the key may be imprecise.
+   - **go-19:** the key's `-fuzz=FuzzTestName` and my `-fuzz FuzzFoo` are equivalent.
+   - **go-16:** the key also covers the case where no entries are left and an error is reported. My answer left that out.

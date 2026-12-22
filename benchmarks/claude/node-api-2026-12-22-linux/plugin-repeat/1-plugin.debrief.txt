@@ -1,0 +1,18 @@
+1. **Extra calls and why.**
+   - **Call 3 (second batch):** This was needed for na-21 to na-25, because one batch holds at most 20 asks. But the session hint said to send all batches at once as parallel calls, and I sent it in a later round. That was my own sequencing mistake and cost one round. I also added three follow-ups to it: the header-size change history, the `resolveCaa` callback form, and whether the listener limit is a hard cap. Each was flagged `partial output_cap` in batch 1, and each "read X" hint would have covered it.
+   - **Call 4:** I guessed `crypto.md:5140-5150` from the header line of E13, expecting the async `scrypt` options list. I landed in the YAML changelog instead. The `http.md` keepAlive read was redundant, since E6 and E8 already gave 5000.
+   - **Call 5:** A repeat read to fix that bad offset. The scryptSync evidence (E12) already answered na-06; I only wanted a citation for the async variant.
+
+2. **What would have saved rounds.**
+   - **Over 20 questions:** have the tool say so outright, e.g. "21+ asks: split into parallel batch calls in the same message". Or let `batch` accept more than 20 asks and chunk them internally.
+   - **Partial hints:** when a hint is `partial output_cap`, name the missing term in it, as the "Rare:" notes already do. Then I could tell whether the read was needed without opening it.
+   - **Section reads:** show the line range of a section's parameter list, or accept `read file.md#heading` so I don't guess offsets. A SKILL.md line like "to read a section, use the heading path from the evidence header" would have prevented calls 4 and 5.
+   - **Fewer rounds:** I could have put the follow-up reads for batch 1 into the same round as batch 2.
+
+3. **What I didn't need.** The Office/PDF/OCR guidance, the record-question `files` workflow, `--small`, and the index-busy guidance. In the output, the repeated multi-line code samples (the duplicate `mjs`/`cjs` examples in E20/E22 and E37) used up budget.
+
+4. **Checking the key and verdicts.**
+   - The verdicts look right.
+   - Two details in the key are missing from my answers. For na-12, I didn't mention that only `S_IRUSR` and `S_IWUSR` are available on Windows; I only quoted a broader caveat. For na-16, I didn't say that `Buffer.alloc` never uses the pool. Neither was in the evidence I retrieved, so I can't confirm them.
+   - For na-19, the key cites a `test.md` line about concurrency of one. I cited the `cli.md` flag text instead, which states the same rule.
+   - na-23 is fairly judged NOT DOCUMENTED: `net.md` gives no default for `maxConnections`.

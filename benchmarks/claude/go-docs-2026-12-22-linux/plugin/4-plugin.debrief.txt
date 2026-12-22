@@ -1,0 +1,20 @@
+1. **Calls and misses, one by one:**
+   - **Call 3 (read):** I wanted the go1.22 language change, the go1.17 percentages and GOMEMLIMIT. The partial hints named reads, but some pointed at the wrong range. For Q4 the hint gave go1.22.md:129-143, the vet section, not the language change at lines 25-31, so I needed call 5 as well. That was the hint's fault more than mine.
+   - **Call 4:** These were checks for the not-documented questions plus `clear`. Batch 1 had flagged "lacks: clear, slice", so I re-asked. I could have put the five negative questions in batch 1; leaving them out was my own habit.
+   - **Calls 6–7:** I was looking for a stated GOGC default. I kept going because my own knowledge says the default is 100 and I distrusted "not found". Two extra rounds bought nothing.
+   - **go-10 miss:** In batch 1 the evidence for "toolchain directive" came only from toolchain.md. go1.21.md's "suggested minimum toolchain" line never surfaced, so I cited the `toolchain` line from toolchain.md instead.
+   - **go-11 miss:** The excerpts came from go1.21.md. doc/pgo.md never appeared, and I didn't look for a dedicated guide.
+   - **go-16:** I used the comma/pipe fallback text instead of "tries the next entry… error if none left". The answer is still essentially right.
+
+2. **What would have saved rounds:**
+   - Batch 1 should list every question, including probable negatives. SKILL.md could say: "Include questions you expect to be undocumented in the first batch; a `no_evidence` / 'In no source as typed' result is sufficient grounds for NOT DOCUMENTED — do not re-search."
+   - A partial read hint should point at the passage that holds the matched terms, not the section's first chunk.
+   - When a topic has a dedicated guide (doc/pgo.md, doc/toolchain.md), the output could add a line such as "Also: doc/pgo.md (dedicated guide)" to steer away from release notes.
+   - A per-ask budget flag, so 20 asks don't each hit output_cap and come back "partial".
+
+3. **Not needed:** the setup/failure guidance, the record-questions/`files` section, the `--small` mode text, the Office/OCR notes, and the `[Extraction: ...]` boilerplate repeated on every HTML excerpt. One mention per file would do.
+
+4. **Key and checker verdicts:**
+   - go-10 is graded "not found", but my answer did say `auto` and the `toolchain` line. I only missed the "suggested minimum" wording and the go1.21.md citation, so this looks like a partial format or source mismatch rather than a wrong answer.
+   - go-19: the key gives `-fuzz=FuzzTestName`; I gave `go test -fuzz FuzzFoo`, which the docs also show. They're equivalent.
+   - go-11: my content is right (default.pgo, -pgo=auto since 1.21). Only the expected source is missing.

@@ -1,0 +1,21 @@
+1. Extra calls and where they came from:
+   - **Call 3** (second batch) came from SKILL.md's limit of at most 20 asks per batch. I had 25 questions, so I split them and sent both batches in the same round, as the hook told me to. It didn't cost a round, but one batch that accepted 25 asks would have saved a call.
+   - **Call 4** (read): I expected to confirm that the listener limit is "not a hard limit", plus the pool condition, the async scrypt default and the header history. The `partial output_cap` hints on Q1 and Q5 sent me there. The read for na-01 was needed, because the batch excerpt E1 started just after the "10 listeners" sentence. The crypto and http ranges were mostly redundant, since the scryptSync excerpt already gave the same default.
+   - **Call 5** (focused batch): it was for things I suspected but hadn't seen yet: the 8→16 KiB change history, the `poolSize` default and the highWaterMark history. I could have sent it in the same round as call 4, which would have saved a round. I made them sequential out of habit, even though SKILL.md says to "expand only missing evidence in one parallel round".
+
+2. What would have cut rounds:
+   - Keep the section's opening sentences in excerpts. The E1 cut that skipped "By default, a maximum of `10`" forced the read.
+   - Show history metadata (the "changes:" lines) in every excerpt from a section. For `maxHeaderSize`, the 8→16 KiB note was only in cli.md.
+   - SKILL.md wording: "When a question asks 'did it change' or 'default of X', add the version/changes words to the same ask." Also: "Issue follow-up reads and focused batches together in one message."
+   - Accept more than 20 asks per batch, or say explicitly that a second parallel batch is fine.
+
+3. Parts I didn't need: the semantic setup and index-repair guidance, the record-question/`files` workflow, the Office/PDF/OCR notes and the `--small` mode. The long code examples in the output (the http upgrade echo server in both mjs and cjs, the `fs.exists` NOT RECOMMENDED example) cost tokens without adding facts; one language variant would be enough.
+
+4. Key and verdicts:
+   - **na-04:** the key's evidence quotes "Timeout in milliseconds. **Default:** `5000` (5 seconds)", which is probably the http.md `server.keepAliveTimeout` section. I cited the createServer option and https.md instead, so a strict source check could reject my citation even though the value is right.
+   - **na-12:** the key adds a Windows note (only `S_IRUSR` and `S_IWUSR` are available) that I didn't report. It's peripheral to the question.
+   - **na-19:** the key cites test.md ("concurrency of one") while I cited cli.md, and both support the answer.
+   - **na-13:** the key cites "CA authorization records" in a table of record types, which I didn't read. My answer is still correct.
+   - **na-16:** the documents contradict each other ("less than" vs "less than or equal to half"). The key takes the strict "less than" reading; I reported both.
+
+   Otherwise the verdicts look right.

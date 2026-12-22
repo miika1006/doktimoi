@@ -1,0 +1,22 @@
+1. **Extra calls and missed sources.**
+   - **Call 3 (re-ask batch):** I repeated many topics (clear, loopvar, calling convention, GOMEMLIMIT) even though call 2 had already given usable excerpts for some of them. I did this out of my own habit: the "partial output_cap" labels made me feel the evidence was incomplete. SKILL.md does say that hint is optional, but I still treated "partial" as "missing". Several questions only needed a single read.
+   - **Call 4 (read ref/mod.md:551-580):** This was wasted. I used the read range from the `partial` line for the go.mod-directives ask, but it covered the `go` directive section, not the keyword list.
+   - **Call 5 (two asks):** These were needed for the keyword list. The GOGC-default ask found nothing new.
+   - **Call 6 (gc-guide read):** I was checking for a default GOGC value and found none. That was a reasonable check, but it cost a whole round.
+   - **go-11:** I cited go1.21.md. I never saw doc/pgo.md because the batch ranked the release notes first. It never showed a "+N lower-ranked" hint pointing to a dedicated guide.
+   - **go-16:** I answered with the comma/pipe fallback text. I didn't find the "tries the next entry … if no entries are left, an error is reported" sentence, which is presumably in the GOPROXY protocol section of ref/mod.md. The env-var table matched my words better.
+
+2. **Changes that would save rounds.**
+   - **Partial status:** When the top excerpt already contains every ask term, report it as `evidence` rather than `partial output_cap`. Alternatively, add a line like "partial: excerpt likely sufficient; read only if a needed fact is absent."
+   - **Read hints:** When a dedicated guide exists for the topic (doc/pgo.md), mention it beside release-note hits, e.g. "Also: doc/pgo.md (topic guide)."
+   - **Default-value asks:** When an ask contains "default" and no excerpt contains "default" near the term, say so explicitly: "no 'default' near GOGC in any source". That would let me declare NOT DOCUMENTED without an extra read.
+   - **Per-question read target:** The `partial` read range should point at the passage that best matches the ask. For go-15 it pointed at the `go` directive section instead of the lexical-keywords passage.
+   - **SKILL.md wording:** Add a sentence such as "Do not re-ask topics whose excerpt already answers the question; expand only questions you cannot answer."
+
+3. **Unneeded material:** The `[Extraction: HTML …]` notices repeated on every gc-guide excerpt, the front-matter and style excerpts (go1.17.md:1-4, 13-15), and the SKILL.md sections on record questions, `--small`, Office/OCR and editing.
+
+4. **Key and verdicts:**
+   - **go-19:** The key says `-fuzz=FuzzTestName`. I gave `go test -fuzz FuzzFoo`, which is equivalent.
+   - **go-15:** The key's "toolchain, godebug and others" goes beyond the keyword sentence. I did mention toolchain.
+   - **go-11:** Graded "no expected source cited", which is fair given the key's source. My go1.21.md citation does support the substance, though I omitted the "before 1.21 default -pgo=off" detail.
+   - **go-23:** The verdict looks right.

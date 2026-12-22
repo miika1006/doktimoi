@@ -1,0 +1,19 @@
+1. **Extra calls.**
+   - Call 3 was needed for one reason: the hook said "at most 20 per batch", and there were 25 questions, so I put 20 in the first batch. Questions 21–25 were left for a second batch. The hook also said to send every batch "now as parallel calls", and I didn't. That was my mistake. I could have sent both batches in round 1.
+   - Call 3 also repeated three topics that were already covered: the header-size history, crypto.scrypt as opposed to scryptSync, and test-runner isolation. I repeated them out of habit. The first batch showed the `partial output_cap` notes and section headings, and I wanted the exact section for each.
+   - Call 4 read `events.md:1150-1168` because E1 began after the "default 10" sentence. The excerpt started at "This is not a hard limit" even though my ask included "10 listeners". The partial line named that same read, so the hint was right. I also re-read keepAliveTimeout, which wasn't needed, because E5 and E7 already gave 5000.
+
+2. **What would have saved rounds.**
+   - **Split long question lists.** SKILL.md could say: "With more than 20 facts, split them into several batch calls in the same response." The hook said something similar, but SKILL.md's "Include up to 20 separate facts" made me treat one batch as the unit.
+   - **Start excerpts at the sentence with the number.** When a matched section has a default value such as "a maximum of `10`" that is cut off just before the excerpt, the excerpt should start from that sentence. Equivalently, rank lines containing the ask's numeric tokens first. That would have removed call 4.
+   - **Show change history in context.** For "did it ever change" questions, the `Section metadata: changes` line was very useful. Showing it more often, for example for the http.md maxHeaderSize hit, would have answered na-05 in the first batch.
+   - **Check whether the second hit is the same section.** For scrypt, the first hit was scryptSync. A note like "+1 lower-ranked: crypto.scrypt" was there, but it was too quiet to act on.
+
+3. **Not needed.** The skill text on records, `files`, OCR, Office files, semantic setup, `--small`, and index-lock handling. Long code-example excerpts (E8 TLS, E9 and E11 duplicating the upgrade example in CJS and MJS) used output budget without adding evidence.
+
+4. **Possible problems with the key and verdicts.**
+   - **na-09:** The key says Windows leaves scheduling "to the OS" and cites a `SCHED_RR` line. I cited cluster.md:98-115, which says round-robin is "the default on all platforms except Windows". The substance matches, but I never saw the SCHED_RR wording, so my citation may not match the evidence the key expects.
+   - **na-13:** I answered with `resolveCaa`, citing dnsPromises plus dns.md:606-615. That should be accepted.
+   - **na-19:** The key's test.md evidence ("top level tests are executed with a concurrency of one") is different from what I cited (cli.md), but the answers agree.
+
+   I don't see any wrong verdicts.

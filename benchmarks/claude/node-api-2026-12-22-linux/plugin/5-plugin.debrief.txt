@@ -1,0 +1,20 @@
+1. **Extra calls.**
+   - **Call 3:** The first batch had only 20 asks, which is the cap in the hook text, and I had 25 questions. I picked the 20 that seemed most answerable and left out the five "probably not documented" topics plus a few follow-ups. Call 3 handled those, plus two facts the first batch didn't cover: the event-listener default of 10 (E1 started after that sentence) and the 8→16 KiB header change. The hook said "with more, send every batch now as parallel calls". I ignored that and ran the batches one after another. That was my habit, not the tool's fault.
+   - **Call 4:** This was my own caution. I wanted to know whether any built-in WebSocket existed before calling na-24 not documented. The `'WebSocket server upgrade'` ask had only returned the upgrade-event example. Putting a broader "WebSocket" ask in call 3 would have avoided it.
+
+2. **Fewer rounds.**
+   - **Enforce the parallel split in the output.** When there are more than 20 asks, the tool could reject the call with "split into N parallel batch calls", or simply accept more than 20 asks and page them internally. One call carrying all 25 questions would have saved a round.
+   - **Widen excerpts that start mid-section.** When an excerpt begins partway into a section and a nearby line holds a "Default:" or "By default" value, show that line too. E1 in call 2 missed "maximum of `10`" by six lines.
+   - **Return version notes with option sections.** Section metadata that records a change (for example "changes: … from 8 KiB to 16 KiB") is useful. The CLI-option metadata could be surfaced when the http option section matches.
+   - **Give better no_evidence hints.** The current message is "In no source as typed: kubernetes". It could also list the nearest matching heading, so I can confidently call a topic not documented without a probe.
+
+3. **Not needed.**
+   - The skill text on records, `--small`, Office/PDF/OCR, visuals, Excel and editing.
+   - The `partial output_cap … read X` hints on questions whose excerpts were already enough. That covered most of them, and I correctly skipped the reads.
+   - The long lower-ranked excerpts for na-25, such as the v8 heap stats.
+
+4. **Verdicts.**
+   - The na-04 evidence quote ("Timeout in milliseconds. **Default:** `5000` (5 seconds)") comes from http.md's `server.keepAliveTimeout` section, which I didn't cite. I cited the createServer option and https.md instead, which give the same value. The checker still accepted it.
+   - na-12's key says only S_IRUSR and S_IWUSR are available on Windows. The excerpt I read said "only the write permission can be changed". That may be a different passage, so it isn't necessarily a conflict.
+   - na-19's key cites test.md for "concurrency of one". I used the cli.md line, which says the same thing.
+   - Otherwise the verdicts look right.

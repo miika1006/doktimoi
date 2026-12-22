@@ -45,7 +45,7 @@ range in one call.
 `followups.mjs`: 18 batch and 6 read calls, 6 reads of a suggested file, 9 later batches, 92 of
 148 status lines `partial output_cap`.
 
-The Linux run of 19 December (`node-api-2026-12-19-linux`) is the same task on another OS.
+The Linux run of 22 December (`node-api-2026-12-22-linux`) is the same task on another OS.
 
 ```sh
 node benchmarks/check-token-pairs.mjs 5 benchmarks/claude/node-api-2026-12-21-windows/files benchmarks/claude/node-api-2026-12-21-windows/plugin

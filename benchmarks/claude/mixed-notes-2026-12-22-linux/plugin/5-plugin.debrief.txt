@@ -1,0 +1,16 @@
+1. **Extra and repeated calls, and what led to them:**
+   - **Call 4 (second batch):** I had 24 questions but the first batch held only 20. I dropped OAuth/bearer, commercial price and the with-header rate limit instead of sending a second batch in parallel. The session hint said to do that, so this was my own mistake, and it cost one round.
+   - **Call 5:** For the rate table, the first batch's Q1 and Q2 returned the "Rate limiting" FAQ (429 text). Their suggested read, `pages/ohjeita.md:297-341`, turned out to be a Node.js weathercam code sample, not the table. I then guessed `ohjeita.md:96-140` from the section order and stopped exactly at the heading "Pyyntöjen rajoittaminen".
+   - **Call 6:** This re-read lines 136-185 to get the table I had just missed. It was a wasted round caused by my too-narrow guessed range.
+   - **Call 7:** I wanted to check that no other 2027 removals existed and that pricing really was absent. That was a habit of double-checking negatives, not something the tool asked for.
+
+2. **What would have saved rounds:**
+   - **Section matching:** a table row like `**MQTT** | 5 | IP` under "Restricting requests" should outrank a FAQ heading. Alternatively, when a hit falls in a section that has a sibling section with the same topic (rate limiting / restricting requests), name that sibling in the hint.
+   - **Suggested reads:** these should point to the section that holds the query terms, not to a code example. "read pages/ohjeita.md:297-341" was wrong for both the MQTT and weathercam questions.
+   - **Cross-language hints:** when a term is "In no source as typed" (e.g. *capital*), suggest the corpus-language equivalent ("pääkaupunkiseutu / PKS"). The travel-time post is Finnish-only.
+   - **Read by heading:** `read` could accept a heading, e.g. `read file.md#Pyyntöjen rajoittaminen`, which would have avoided the line-range guess.
+   - **SKILL.md wording:** "With more than 20 questions, put the rest in a second batch in the same message" should sit in SKILL.md itself, not only in the session hint.
+
+3. **Not needed:** the guidance on Office/PDF/OCR/Excel, the semantic-model setup, the `--small` whole-index mode, records/`files`, and the editing and Grep notes. The `partial output_cap` lines were mostly noise when the excerpts already answered the question (GTFS, Port Call, DATEX).
+
+4. **Verdicts:** The keys and verdicts look right to me. For mn-24 the key also cites `pages/tukikanavat-en.md` (sunsets announced via the status page), which I never retrieved. My answer still covered the status page and the headers from `ohjeita-en.md`, so the content was complete without that source. For mn-20, the key of "not documented" matches the docs, which say only "considerably more".

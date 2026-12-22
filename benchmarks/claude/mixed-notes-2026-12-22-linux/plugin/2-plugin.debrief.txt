@@ -1,0 +1,19 @@
+1. **Extra calls and what led to them:**
+   - **Call 3 (read):** I went to the original files to get the full restriction table, the 3.10.2017 changelog, the SOAP date, the AIS table and the AFIR snapshot text. The batch excerpts were cut off at `output_cap`: Q1 gave only the sentence before the table, and Q7 returned the wrong release post (it said 3.10.2017 was "only in _posts/2017-10-03-release.md" but showed a different file). The `partial … read X` hints pointed to the wrong ranges, e.g. the PHP example in ohjeita.md:297-341 for MQTT, so I picked my own.
+   - **Call 4:** My first search used the English word "capital", which matched nothing. The hint "In no source as typed: capital" made me retry in Finnish (pääkaupunkiseutu). I also used this call for the 2027 deprecations, pricing and OAuth.
+   - **Call 5:** The batch found the PKS post but cut it at line 17, before the endpoint list. I needed one more read for it.
+   - **Calls 6–7:** These only checked the NOT DOCUMENTED cases (licence, authentication, "maksuton"). Habit, not a hint. They could have gone into call 4.
+
+2. **What would have saved rounds:**
+   - **Show the rest of a short matched file.** When a file is short (a post under about 40 lines), print the whole thing instead of only the front matter or title lines. That would have covered mn-06, mn-07 and mn-05 in round 1.
+   - **Keep tables whole.** When a match sits next to a table, include the table rows. The restriction table is the main example.
+   - **Point the `read` hint at the match.** It should name the range around the best-matching lines, not the first chunk of the file.
+   - **Say early that searches don't translate.** A note near the top of SKILL.md would help: "Queries are lexical; for a bilingual corpus write each ask in the language of the documents or add both forms (capital/pääkaupunkiseutu)."
+   - **Offer a short probe for NOT DOCUMENTED checks.** For example `--absent "oauth bearer token"`, which would just report how many sources contain each term.
+
+3. **Not needed:** semantic setup, Office/PDF/OCR notes, the record-question guidance, the `--small` advice, and the Excel caching note. The E-numbered front-matter blocks (YAML headers) took up a lot of output without adding facts.
+
+4. **Verdicts:**
+   - **mn-06 is likely a checker format mismatch.** My answer lists exactly the key endpoints (fluency-current, its {id} form, fluency-history-previous-day and its {id} form) and says free-flow-speeds keeps updating for LAM points. It cites the expected file, but I wrote the date as "29 December 2017" instead of "29.12.2017". If the checker compares numbers as written, that explains the miss. The content matches the key.
+   - **mn-19:** the evidence line in the key ("Don't send any PII…") is different from the text I read in ohjeita-en.md ("Do **not** send any personal information, such as a person's name or email address"). The meaning is the same.
+   - **mn-21:** "not documented" is fair, but the documents do say that using the data is free of charge (palvelun-esittely.md). I included that.

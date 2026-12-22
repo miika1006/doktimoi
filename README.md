@@ -79,29 +79,28 @@ Every comparison pairs the same agent with and without Doktimoi (its own file to
 on the same task. Totals count provider input and output tokens, cached input once.
 Accuracy is checked for both arms and reported next to the tokens.
 
-**Claude Code, development branch (19 December 2026, Linux, Claude Code 2.1.353; go-docs and
-open-records rerun on 21 December in WSL 2 Ubuntu at `32de312`; receipt
-and poisoned-folder tasks from 0.20.1 on 17 December with Claude Code 2.1.351).** Opus 5.5 at
-medium effort; Doktimoi loaded as a
+**Claude Code on Linux, 0.21.0 development branch (Claude Code 2.1.353).** Kubernetes, Go, Node
+and notes tasks ran on 22 December 2026 with the release's search code (`b43bb3b`), the tabular
+set on 21 December, statutes and PDF/Office on 19 December, and the receipt and poisoned-folder
+tasks on 17 December with 0.20.1. Opus 5.5 at medium effort; Doktimoi loaded as a
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
 Doktimoi run used fewer tokens than its pair.
 
 | Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-19-linux/README.md), 409 files | 5 | 879,987 | 188,559 | −78.6% | 24.4 → 5.2 | qualifier screen 23/30 → 25/30 |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 182,911 | −79.9% | 25.6 → 5.2 | qualifier screen 23/30 → 24/30 |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-21-linux/README.md), 20 questions | 5 | 203,091 | 93,991 | −53.7% | 10.4 → 4.0 | by hand 77/80 → 80/80, 20/20 absent in both |
-| [Go documentation held-out set](benchmarks/claude/go-docs-2026-12-21-linux/README.md), 24 questions | 5 | 742,243 | 208,904 | −71.9% | 23.6 → 6.0 | by hand every graded item in both; go-16 omits "error when no proxy is left" (file tools 5/5, Doktimoi 0/5); 25/25 absent |
-| [Node API held-out set](benchmarks/claude/node-api-2026-12-19-linux/README.md), 25 questions | 5 | 368,490 | 118,805 | −67.8% | 13.8 → 4.0 | equal: 70 supported, 25/25 absent |
-| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-19-linux/README.md), 24 questions | 5 | 715,037 | 170,903 | −76.1% | 17.8 → 5.0 | with hand review 90/100 → 89/100, 20/20 absent in both |
+| [Go documentation set](benchmarks/claude/go-docs-2026-12-22-linux/README.md), 24 questions | 5 | 947,938 | 183,289 | −80.7% | 28.4 → 5.4 | by hand every item in both; go-16 omits "error when no proxy is left" (file tools 5/5, Doktimoi 0/5); 25/25 absent |
+| [Node API set](benchmarks/claude/node-api-2026-12-22-linux/README.md), 25 questions | 5 | 315,687 | 99,657 | −68.4% | 13.0 → 3.6 | equal: by hand 100/100, 25/25 absent |
+| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-22-linux/README.md), 24 questions | 5 | 526,376 | 159,181 | −69.8% | 14.4 → 4.8 | equal: by hand 100/100, 20/20 absent |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
-values were all right but whose fee cited only the price list, not the receipt. In the
-Kubernetes review the StatefulSet feature gate, which earlier runs missed in some Doktimoi
-answers, is in 5 of 5 against 2 of 5. When an agent asks 15–25 questions in
+values were all right but whose fee cited only the price list, not the receipt, and the
+details named below. When an agent asks 15–25 questions in
 one call, each question gets a small share of the output and a nearby condition can fall
 outside it; the output names the read that holds it. Check critical prerequisites in the
 cited source.
@@ -118,9 +117,9 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.4 M (−77%). Per task,
-Doktimoi's accuracy is equal to or above the file tools' except one receipt citation, one
-notes-set answer (1 of 5 runs) and one detail of a Go answer: what happens when no module proxy
+**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.1 M (−78%). Per task,
+Doktimoi's accuracy is equal to or above the file tools' except one receipt citation
+and one detail of a Go answer: what happens when no module proxy
 is left (go-16), in 5 of 5 file-tools answers and none of Doktimoi's. Items left for review were
 not graded.
 
@@ -160,10 +159,11 @@ four other tools more than the agent's own file tools
   answer more accurate in its benchmarks; its keyword search is what saves the tokens.
 
 Claude Code on Windows (three tasks, 21 December, development branch) saved 47–71% of the
-tokens with equal accuracy ([benchmarks](benchmarks/README.md)). The development-branch runs
-were measured at commits `4bc95d1`–`32de312` and on Windows at `96099af`, `deb477f` and `7c0e6e0`. Later changes were
-not re-benchmarked: the scope fix for definition pointers (`33f0d78`, which only removes pointers
-outside a question's scope), the move to `plugin/` and the Codex hook changes.
+tokens with equal accuracy ([benchmarks](benchmarks/README.md)). The Windows runs, at
+`96099af`, `deb477f` and `7c0e6e0`, and the Linux statutes, PDF/Office (`3dfe534`) and tabular
+(`32de312`) runs predate the last search changes: ranking a file first when the question holds
+its whole name, searching a word with a leading dash, showing
+the best piece of a passage that does not fit its question's share, and the hint to keep a named guide in the ask.
 
 **Not yet measured on 0.20.x or 0.21.0:** Codex on the larger tasks, Claude on macOS, and
 semantic search. Their results from 0.14–0.19 remain in the

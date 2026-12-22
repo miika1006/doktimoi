@@ -25,12 +25,12 @@ Code in the checkout and prompt:
 | Task | Tokens vs file tools | Accuracy by hand | Plugin code measured |
 | --- | ---: | --- | --- |
 | fi-law, Linux | −81.6% | equal | 3dfe534 |
-| node-api, Linux | −67.8% | equal (70 = 70) | 3dfe534 |
+| node-api, Linux | −68.4% | equal (100/100, repeated) | b43bb3b |
 | pdf-office, Linux | −84.4% | equal | 3dfe534 |
-| go-docs, Linux | −71.9% | equal except a go-16 detail (accepted, below) | 32de312 |
+| go-docs, Linux | −80.7% | equal except a go-16 detail (accepted, below) | b43bb3b |
 | open-records, Linux | −53.7% | 77 → 80/80 | 32de312 |
-| mixed-notes, Linux | −76.1% | 90 → 89/100 (mn-18 partial in 1 of 5) | 4bc95d1 |
-| Kubernetes, Linux | −78.6% | qualifiers 23 → 25/30 | 4bc95d1 |
+| mixed-notes, Linux | −69.8% | equal (100/100) | b43bb3b |
+| Kubernetes, Linux | −79.9% | qualifiers 23 → 24/30 | b43bb3b |
 | Kubernetes, Windows | −70.5% | equal | 96099af |
 | mixed-notes, Windows | −61.8% | equal (100/100) | deb477f |
 | node-api, Windows | −47.3% | equal (100/100) | 7c0e6e0 |
@@ -38,7 +38,11 @@ Code in the checkout and prompt:
 **go-18 is accepted** as a known limit (owner, 20 December): the released 0.20.3 run on main
 missed it too (1 of 3 plugin answers took another tutorial's `example.com/hello`). The agent
 leaves the tutorial's name out of its ask; Doktimoi's answer still shows the right file further
-down. The 21 December rerun answered it in 5 of 5. Tried and rejected: naming the files a cut answer left out (no help in either case).
+down. The 21 December rerun answered it in 5 of 5. **Improved 22 December:** a file whose whole
+name the question holds ranks first (`f343b07`), and the hint keeps a named guide in the ask
+(`b9163f7`); 20 of 20 runs with both are right (3 of 5 with the ranking alone). The same day's runs
+also led to searching a word with a leading dash (`f97d4b3`) and showing the best piece of a passage
+that does not fit its share (`b43bb3b`); all four Linux tasks were measured again after that. Tried and rejected: naming the files a cut answer left out (no help in either case).
 
 **Open items, in order (everything that still blocks main):**
 

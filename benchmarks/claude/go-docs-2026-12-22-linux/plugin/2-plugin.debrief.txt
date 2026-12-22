@@ -1,0 +1,26 @@
+1. **Extra calls and missed sources**
+   - **Call 3** was a second batch sent after the first. The hook said to send every batch in parallel, and I had 25 questions against a 20-ask limit. I sent the first five asks as their own call, but in a later round. That was my mistake, not the tool's.
+   - **Call 4** expanded `partial output_cap` reads. Most of them added little: go-03 and go-06 were already answerable from the excerpts, apart from the 5% number in go-06. I did it out of habit, because the hint lines look like required follow-ups.
+   - **Calls 5–7** chased go-23 (the GOGC default) and the full go.mod keyword list. Those were rounds spent proving a negative, and they cost three extra rounds.
+   - **go-11:** I cited the go1.21 release notes instead of doc/pgo.md. The batch ranked release notes first and I never searched pgo.md, so I missed the pre-1.21 `-pgo=off` default.
+   - **go-19:** the tutorial ranked above doc/security/fuzz/index.md, which has the literal `go test -fuzz=FuzzTestName`. I inferred the command instead of finding it.
+   - **go-16:** I answered from the go1.15 notes and managing-dependencies.md, not the ref/mod.md passage on "tries the next entry… error is reported".
+
+2. **What would have cut rounds**
+   - **Larger batches:** accept more than 20 asks per batch, or let the tool split them automatically, so 25 questions take one call.
+   - **Clearer partial hints:** label `partial output_cap` as optional when the excerpt contains every query term, e.g. "partial (excerpt likely sufficient)". Show the `read` hint only when the first result "lacks" terms.
+   - **Negatives:** when terms such as "default" are missing from all results, state "no passage pairs GOGC with default". I could then have stopped after one round for go-23.
+   - **Source diversity:** for each ask, show one hit from a different document family, such as a guide versus release notes. That would have surfaced pgo.md and fuzz/index.md.
+   - **SKILL.md:** add the line "If the excerpt states the fact, do not run the suggested read."
+
+3. **Not needed:**
+   - The repeated `[Extraction: …]` boilerplate on every HTML excerpt.
+   - Low-value filler hits for the absent topics, such as the virus-scanner FAQ or gdb listings.
+   - The guidance on records, JSON, quoting and OCR in SKILL.md.
+   - The long reads from managing-dependencies and ref/mod.md:2358, which were irrelevant: the hint pointed to the wrong passage for go-15.
+
+4. **Verdicts:**
+   - **go-15:** the key is fair.
+   - **go-16:** I answered with comma/pipe semantics, and the 404/410 condition comes from the same documents. Arguably correct, but I didn't state "error if no entries left".
+   - **go-11 and go-19:** the "no expected source cited" verdicts are fair under strict source-matching, but my answers were substantively correct apart from the missing pre-1.21 detail.
+   - **go-23:** I found nothing on a default, so NOT DOCUMENTED seems right.

@@ -1,0 +1,24 @@
+1. **Extra round (call 3):** Call 2 held 20 asks, which is the cap, so na-21 to na-25 were left out. The session hook said to send every batch in parallel when there are more than 20 topics. I sent only one batch, out of habit, and had to make a follow-up call. In that same follow-up I re-asked gaps that the first output had already pointed to:
+   - **na-01 (hard limit):** the Q1 `partial` line named `read events.md:1150-1201`, which contained "not a hard limit". I could have run that read instead.
+   - **na-05 (did it change):** the cli.md changelog was not among the excerpts, so a new ask was justified.
+   - **na-16 (pool condition):** the Q16 `partial` named `buffer.md:832-838`, which contained the answer.
+   - **na-06 and na-19:** I re-asked to get async `scrypt` rather than `scryptSync`, and `run()` rather than the CLI flag. These were mild over-checks.
+
+   No question was unanswered.
+
+2. **What would have saved a round:**
+   - **Batch size:** SKILL.md says "Include up to 20 separate facts" but does not say what to do with more. Add: "More than 20 facts: send several batch calls in the same message, never one after another." Even better, let `batch` accept more than 20 asks and split them internally.
+   - **`partial` lines:** when the pointed-to read is short, inline it, or mark it more strongly, e.g. "answer likely in unread lines X-Y". I treated `partial output_cap` as optional, as SKILL.md says it is.
+   - **Rank by the ask's distinctive words:** "is it a hard cap" scored the setMaxListeners excerpt above the defaultMaxListeners section, which contains the word "limit".
+   - **Report misses when the ask is answered:** when an excerpt is cut and a distinctive ask term ("changed", "hard") is absent, say "First result lacks: changed" (it already does this for some asks) so I know to run the read.
+
+3. **Not needed:**
+   - The large repeated code samples (the duplicate mjs/cjs upgrade examples, ~80 lines) and the long full option lists.
+   - The section-metadata changelog lines, except for na-05.
+   - The Office/PDF/OCR, record-question and semantic-setup guidance in SKILL.md.
+
+4. **Key/verdict check:**
+   - **na-16:** the key says "less than `Buffer.poolSize >>> 1`", but the passage I read (buffer.md:832-838) says "less than or equal to half". The docs differ slightly between the two passages, so the key could note both.
+   - **na-12:** the key's Windows caveat ("only S_IRUSR and S_IWUSR available") comes from a passage I did not read. Mine said "only the write permission can be changed" (fs.md:2294-2296). Both seem to be in the docs.
+   - **na-19:** my second sentence follows `run()`, where `concurrency` defaults to `false`. That is accurate but may read as conflicting with the key.
+   - Otherwise the verdicts look right.
