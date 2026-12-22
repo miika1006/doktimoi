@@ -3,12 +3,9 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
-## Unreleased
+## 0.21.0
 
-Implemented on the development branch; not released until the paired agent runs in
-`docs/implementation-plan.md` pass.
-
-- File and folder names are search terms (W11): a name such as `population.csv` completes a
+- File and folder names are search terms: a name such as `population.csv` completes a
   query the text cannot match alone, labelled as a partial match; a passage holding every term
   in its text still ranks alone. Indexes rebuild (converter 39).
 - The plugin lives in `plugin/`, and the marketplace installs only that folder: about 3 MB instead
@@ -23,7 +20,8 @@ Implemented on the development branch; not released until the paired agent runs 
 - Codex: hooks no longer time out. Codex hashes every plugin file before each hook, which the
   smaller plugin makes fast, and Codex 0.179 on Windows keeps the hook's input open, which the
   hooks no longer wait for. The hooks return no permission decision there, because Codex rejects
-  it; its own approval policy applies.
+  it; its own approval policy applies. The README explains why Codex on Windows asks for every
+  command when Node comes from nvm-windows, and the one `icacls` grant that lets its sandbox run it.
 - Folders in a Git repository index and search when a sandbox refuses to start Git (Codex on
   Windows).
 - An answer shows the heading or table row that defines a code name (`MAX_RETRY_COUNT`) its

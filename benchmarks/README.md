@@ -10,7 +10,8 @@
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
 | Codex, macOS | 0.14.4–0.14.7 | [Codex, macOS](#codex-macos) | `codex/mac-2026-11-22` |
 
-Only the Linux Claude results describe the current retrieval (v1 default). Secondary,
+Only the Linux Claude results and the Windows development-branch results describe the current
+retrieval (v1 default). Secondary,
 agent-free checks: `validate-retrieval.mjs` (20 expected passages), `offline-metric.mjs`
 (phrase coverage at the default budget) and `rank-metrics.mjs` (recall@k, MRR and the
 whole-file baseline); none replaces a paired agent run. `--debrief` asks each plugin run, after

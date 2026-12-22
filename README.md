@@ -39,7 +39,8 @@ as usual.
   requirements and unknowns.
 
 Against six other document search tools, Doktimoi used the fewest tokens on every task
-compared, with answers equally accurate within one item ([other search tools](#other-search-tools)).
+compared; no tool answered more than one item better, and several answered up to three fewer
+([other search tools](#other-search-tools)).
 
 ## What affects token use
 
@@ -50,18 +51,25 @@ of the total. Doktimoi cuts rounds in three ways:
   whole files.
 - **Several questions per call.** One v1 `batch` takes up to 20 `--ask` questions.
   With more, the CLI asks for a second batch, which agents send in the same round.
-- **Command approvals.** Trusted hooks approve eligible read-only calls in indexed
-  folders, so no round waits for permission. Windows PowerShell calls using `--%`
-  can still prompt.
+- **Command approvals (Claude Code).** Trusted hooks approve eligible read-only calls in
+  indexed folders, so no round waits for permission. Windows PowerShell calls using `--%`
+  can still prompt. In Codex the hooks give reminders only; Codex's sandbox decides.
 
-## What's new in 0.20.4
+## What's new in 0.21.0
 
-- `status` says when an updated plugin still needs its npm packages and gives the install
-  command, instead of describing a healthy index while searches fail.
-- Questions with `&`, `;`, `|`, `<` or `>` inside quotes, such as `"S&P 500"`, are
-  approved like any other retrieval call instead of stopping for permission (0.20.3).
-- On Windows, `search`, `read` and `batch` work again in folders inside a Git
-  repository (0.20.2). The background server failed there since 0.19.1.
+- **Smaller install, packages outside the plugin.** The marketplace installs only `plugin/`
+  (about 3 MB). `doktimoi install` puts the npm packages in `~/.cache/doktimoi/packages`, shared
+  by Claude Code, Codex and later versions until the lockfile changes. The agent asks first.
+- **Codex hooks work:** they no longer time out, and they leave approvals to Codex. On Windows
+  with nvm-windows, one `icacls` grant ends the approval prompts ([details](#install)).
+- **File and folder names are search terms,** and an answer shows the line that defines a code
+  name its evidence only mentions.
+- **Filters and descriptions:** `--where key=value` on Markdown front matter (`files --fields`
+  lists the fields), `.doktimoicontext` descriptions next to results, and `where` on record
+  lookups and joins.
+- **New commands:** `status --usage` (a local call summary without question text) and
+  `doktimoi mcp` for other MCP hosts.
+- Node 22.16+, 24+ or 26+. Indexes rebuild once on the first search.
 
 [Full changelog](CHANGELOG.md)
 
@@ -136,23 +144,29 @@ against Doktimoi's.
 | Agent's file tools only | 3.81 | 1.88 | 2.94 | statutes +1; notes one absent fact fewer; PDF equal |
 
 A single run per arm cannot show variation between runs, and these are older versions of
-Doktimoi than the tables above. An earlier comparison on the Kubernetes review (0.16.0,
-three runs per arm) found the same order: QMD 1.44 and Meme 1.34 times Doktimoi's tokens,
+Doktimoi than the tables above. An earlier comparison on the Kubernetes review (0.14.7,
+up to three runs per arm) found the same order: QMD 1.44 and Meme 1.34 times Doktimoi's tokens,
 four other tools more than the agent's own file tools
 ([details](benchmarks/claude/competitors-2026-11-16/README.md)).
 
 ### When not to use it
 
-- **A few small files.** On the four-file folder Doktimoi used fewer tokens but cost 50%
-  more ($0.09 against $0.06 per run, list-price estimates): loading the skill and its excerpts writes more to the prompt cache than the file
+- **A few small files.** On the four-file folder Doktimoi (Claude Code, 0.20.1) used fewer
+  tokens but cost 50% more ($0.09 against $0.06 per run, list-price estimates): loading the skill and its excerpts writes more to the prompt cache than the file
   tools' short reads. Reading a few small files directly is cheaper.
 - **Questions about code.** Doktimoi indexes documents, not program structure; a code search
   tool or the agent's own Grep fits source code better. None of the benchmarks is a code task.
 - **Semantic ranking as the reason to install.** Doktimoi's optional semantic search made no
   answer more accurate in its benchmarks; its keyword search is what saves the tokens.
 
-**Not yet measured on 0.20.x:** Codex on the larger tasks, Claude on Windows and
-macOS, and semantic search. Their results from 0.14–0.19 remain in the
+Claude Code on Windows (three tasks, 21 December, development branch) saved 47–71% of the
+tokens with equal accuracy ([benchmarks](benchmarks/README.md)). The development-branch runs
+were measured at commits `4bc95d1`–`32de312` and on Windows at `96099af`, `deb477f` and `7c0e6e0`. Later changes were
+not re-benchmarked: the scope fix for definition pointers (`33f0d78`, which only removes pointers
+outside a question's scope), the move to `plugin/` and the Codex hook changes.
+
+**Not yet measured on 0.20.x or 0.21.0:** Codex on the larger tasks, Claude on macOS, and
+semantic search. Their results from 0.14–0.19 remain in the
 [benchmarks](benchmarks/README.md); they predate the v1 default and are not comparable.
 
 ## Example uses
@@ -179,8 +193,8 @@ there is no native database package to compile; Node 22.13–22.15 bundle SQLite
 full-text module it needs. npm 12.2.1+ is recommended: it runs only the install script that
 the skill allows (tesseract.js). The bundled npm of older Node releases (10.9 or 11) installs
 the same packages, since that is the only install script in the lockfile. On first use the
-skill installs its npm dependencies and builds the index; plugin installation alone does not
-install them.
+agent asks before it runs `doktimoi install` (the npm packages), and `/doktimoi:build` creates
+the index; plugin installation alone does neither.
 
 Supported formats: Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and
 PowerPoint (including macro-enabled, template, binary and legacy files), OpenDocument, RTF,
@@ -230,11 +244,10 @@ workspace and keeps the network off. Codex asks before it runs a command outside
 A doktimoi command needs no approval while the sandbox can start Node. In the
 elevated Windows sandbox (`[windows] sandbox = "elevated"`), commands run as separate accounts
 in the `CodexSandboxUsers` group. nvm-windows turns off permission inheritance on
-`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. A Node from
-the official installer, in `C:\Program Files\nodejs`, needs no change: the sandbox runs programs
-from `C:\Program Files`. The sandbox fails
+`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. The sandbox fails
 with `CreateProcessAsUserW failed: 5 (Access is denied.)`, and every doktimoi command then asks
-to run outside it. Choosing "don't ask again" does not help: Codex saves the whole PowerShell
+to run outside it. A Node from the official installer, in `C:\Program Files\nodejs`, should need
+no change: the sandbox ran `C:\Program Files\Git\bin\git.exe` as is (a Node there was not tested). Choosing "don't ask again" does not help: Codex saves the whole PowerShell
 command, questions included, as the rule, so the next question asks again. Instead, let the
 sandbox accounts read and run that Node (one command, as yourself, no administrator):
 
@@ -286,8 +299,8 @@ Hooks do nothing in a folder until it has an index (a `.doktimoi/` folder), exce
 an indexed folder up to two levels below it.
 
 1. Open Claude Code in the documentation folder and run `/doktimoi:build` (or
-   `/doktimoi:build <folder>`). Claude installs the npm dependencies if they are missing,
-   checks OCR and builds the index. You approve `npm ci` and `build` as usual; only
+   `/doktimoi:build <folder>`). Claude runs `doktimoi install` (it runs `npm ci`) if the npm
+   packages are missing, checks OCR and builds the index. You approve `install` and `build` as usual; only
    read-only commands on an existing index are approved automatically.
 2. Skip semantic search for now. `/doktimoi:embed` installs an optional package and a
    local model of several hundred MB each, but in the benchmarks it made no answer more
@@ -373,7 +386,8 @@ security problems as [SECURITY.md](SECURITY.md) describes.
 ### Automatic selection for small indexes
 
 When all indexed text fits in 4,800 tokens and 20,000 bytes (Markdown, text, HTML,
-CSV, TSV, RST, JSON and YAML only, with no failed or empty source), hooks at the index root suggest
+CSV, TSV, RST, JSON and YAML only, at most 40 chunks, no unsupported files, with no failed
+or empty source), hooks at the index root suggest
 `batch ROOT --small` for questions about the whole folder. The CLI rechecks the
 inventory and source hashes first and prints nothing partial; if the folder no longer
 fits, the agent uses ordinary v1 requests. A final marker confirms that all **indexed

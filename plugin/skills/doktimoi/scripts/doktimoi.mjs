@@ -2011,7 +2011,7 @@ async function main() {
   if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
-    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT, or install [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact]; run with --help for details');
+    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
   if (values.where && !['search', 'batch'].includes(command)) throw new Error('--where requires search or batch');
