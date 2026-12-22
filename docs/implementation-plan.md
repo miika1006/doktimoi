@@ -45,7 +45,6 @@ down. The 21 December rerun answered it in 5 of 5. Tried and rejected: naming th
 1. **Pre-merge host gate** (section below, needs the owner's machines):
    - Claude Code on Windows: rerun `plugin-smoke.mjs`. It passed on 96099af, before the plugin
      moved to `plugin/` and its packages out of it. Uninstall any installed Doktimoi first.
-   - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
 2. **Done on Windows, 21 December** (`benchmarks/claude/*-2026-12-21-windows`, both arms rerun
@@ -1124,7 +1123,8 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 22 December on the commit that keeps package lookup out of parent folders (cloud session, Claude Code 2.1.354), packages only in the per-user folder |
 | Claude Code, Windows | the same, in Git Bash from the branch checkout | rerun needed: passed on 96099af, before the move to `plugin/` (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
 | Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), no approval prompts, hooks not trusted; passed 22 December with the hooks trusted (0.179.0, elevated sandbox, fresh install from the branch, below) |
-| Codex, macOS or Linux | manual session below | not run |
+| Codex, Linux | manual session below | passed 22 December (WSL 2 Ubuntu, Codex CLI 0.179.0, Node 22.24 through nvm, `codex exec --dangerously-bypass-hook-trust -s workspace-write`, branch installed from GitHub, below) |
+| Codex, macOS | manual session below | not run; left out of this release by the owner (22 December) |
 
 **Codex on Windows, 21 December 2026.** Run with `codex exec --dangerously-bypass-hook-trust`
 (in place of `/hooks`) from a separate `CODEX_HOME` with a space in its path, the branch
@@ -1166,6 +1166,15 @@ Doktimoi hook failed with "hook timed out after 10s" and the agent answered from
 Codex 0.179 writes the hook JSON and keeps stdin open; the hooks read stdin to its end. Fixed:
 the hooks now stop reading once the JSON is complete (at most 3 s), with a test that leaves
 stdin open; plugin-smoke passes on Claude Code. Still open: rerun this session on the fix.
+
+**Codex on Linux, 22 December 2026.** A scratch Git repository with an `old` folder indexed by
+0.20.4 (main) and an unindexed `fresh` folder, no package folder. Step 1: the session-start note
+said the packages were missing and gave `node ".../doktimoi.mjs" install`, not bare `doktimoi`.
+Step 2: 88 packages in 5 s into `~/.cache/doktimoi/packages/doktimoi-linux-x64-...`, "Doktimoi is
+ready", the plugin still 64 files. Step 3: `batch` indexed `fresh` and cited `onboarding.md:6`.
+Step 4: `status --usage` and `files --fields` ran. Step 5: after `apply_patch`, `batch` found the
+new line at `security.md:4`. Step 6: the 0.20.4 index was rebuilt and the answer cited
+`travel.md:3`. Every command ran in the sandbox; no hook failed or timed out in any session.
 
 **Claude Code on Windows.** `npm ci --prefix plugin/skills/doktimoi`, then
 `node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,
