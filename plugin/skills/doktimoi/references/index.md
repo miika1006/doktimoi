@@ -69,7 +69,11 @@ Codex plugin installations use root `plugin.json` and the shared
 `hooks/hooks.json`; Codex supplies `CLAUDE_PLUGIN_ROOT` for compatibility and
 `PLUGIN_ROOT` natively. Hook trust is reviewed in the host, never self-approved
 by setup. Under Codex the hooks add reminders and refresh indexes but approve
-nothing: Codex applies its own approval policy to doktimoi commands. A standalone
+nothing: Codex applies its own approval policy to doktimoi commands. If Codex on
+Windows asks for every command because its sandbox cannot start Node
+(`CreateProcessAsUserW failed: 5`, typical with nvm-windows), tell the user that
+`icacls "$env:LOCALAPPDATA\nvm" /grant "CodexSandboxUsers:(OI)(CI)RX"` lets the
+sandbox run it; never run it yourself. A standalone
 SKILL.md installation does not install these hooks.
 
 On Windows, check `Get-Command nvm -ErrorAction SilentlyContinue`, `nvm version` and

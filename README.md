@@ -225,6 +225,28 @@ still loads the skill on its own in indexed folders. Codex has no plugin command
 reminders and keep indexes fresh but cannot approve commands: Codex asks for doktimoi commands
 under its own approval policy.
 
+**Approval prompts on Windows.** Codex runs commands in its sandbox. That limits writes to the
+workspace and keeps the network off. Codex asks before it runs a command outside the sandbox.
+A doktimoi command needs no approval while the sandbox can start Node. In the
+elevated Windows sandbox (`[windows] sandbox = "elevated"`), commands run as separate accounts
+in the `CodexSandboxUsers` group. nvm-windows turns off permission inheritance on
+`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. The sandbox fails
+with `CreateProcessAsUserW failed: 5 (Access is denied.)`, and every doktimoi command then asks
+to run outside it. Choosing "don't ask again" does not help: Codex saves the whole PowerShell
+command, questions included, as the rule, so the next question asks again. Instead, let the
+sandbox accounts read and run that Node (one command, as yourself, no administrator):
+
+```powershell
+icacls "$env:LOCALAPPDATA\nvm" /grant "CodexSandboxUsers:(OI)(CI)RX"
+codex sandbox -- (Get-Command node).Source --version   # prints the version instead of the error
+```
+
+Checked with Codex CLI 0.179.0 on Windows 11: after the grant, `batch` runs in the sandbox,
+reading the plugin and the package folder. The sandbox can write the index only inside the
+workspace. A documentation folder outside it still asks the first time the index is built or
+refreshed. Running Codex without the sandbox (`--sandbox danger-full-access`) also ends the
+prompts, but for every command, so Codex can change or delete any file you can.
+
 ```sh
 codex plugin marketplace add miika1006/doktimoi
 codex plugin add doktimoi@doktimoi
