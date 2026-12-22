@@ -2,7 +2,7 @@ import path from 'node:path';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, openingUnit, plan, queryTerms, runs } from './select.mjs';
-import { renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
+import { byMostAdded, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
 import { codeNames } from './terms.mjs';
 
@@ -13,6 +13,8 @@ const MAX_DEFINITIONS = 3;
 // A section metadata comment: longer ones are not metadata, longer digests are cut.
 const MAX_METADATA_LINES = 60;
 const MAX_METADATA_CHARS = 240;
+// A read hint names a passage up to this size whole, of a longer one only the lines left out.
+const WHOLE_READ_TOKENS = 600;
 // A top-level or listed `key: value` line of YAML-like metadata.
 const METADATA_PAIR = /^(?:\s*-\s+)?[\w-]+:(?:\s|$)/;
 
@@ -32,6 +34,15 @@ function piece(item, text, { lineOffset, offset }) {
   if (!line || !/^lines:/.test(item.location)) return { ...item, text };
   const first = Number(line[2]) + (lineOffset ?? item.text.slice(0, offset).split('\n').length - 1);
   return { ...item, ref: line[1] + ':' + first + '-' + (first + text.split('\n').length - 1), text };
+}
+
+/**
+ * The reference of lines from..to (indexes) of a passage; the whole passage when it has no source line numbers.
+ * @example rangeOf({ ref: 'a.md:10-40' , location: 'lines:10-40' }, 2, 5) // 'a.md:12-15'
+ */
+function rangeOf(item, from, to) {
+  const first = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
+  return first ? `${item.source}:${first + from}-${first + to}` : item.ref;
 }
 
 /** Keeps each non-heading paragraph tied to its source lines. */
@@ -210,9 +221,24 @@ export async function retrieveQuestions(request, options, project) {
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
     const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
-    const cut = steps.find(missing);
+    /**
+     * The matching passages a selection leaves out, one entry per chunk, the one adding most to
+     * the shown pieces first, so the read hint names what the answer lacks.
+     */
+    const leftOut = shown => {
+      const byChunk = new Map();
+      for (const { chunk, lines } of steps.filter(missing)) {
+        const left = byChunk.get(chunk) ?? byChunk.set(chunk, new Set()).get(chunk);
+        for (const line of lines) if (!selection.get(chunk)?.has(line)) left.add(line);
+      }
+      return byMostAdded([...byChunk].map(([index, left]) => {
+        const at = [...left].sort((a, b) => a - b), item = items[index];
+        return { ref: analysed[index].tokens <= WHOLE_READ_TOKENS ? item.ref : rangeOf(item, at[0], at.at(-1)), text: [item.heading ?? '', ...at.map(line => analysed[index].lines[line])].join('\n') };
+      }), analysed[0]?.weight, shown);
+    };
+    const omitted = leftOut(pieces);
     const first = compact ? selection.keys().next().value : Math.min(...selection.keys());
-    return { pieces, compact, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0,
+    return { pieces, compact, omitted, weight: analysed[0]?.weight, tokens: pieces.length ? estimate(pieces, terms) : 0,
       first: selection.size ? first : undefined, fillContext };
 
     /** Offers another matching paragraph once the status, links and term hints have a known cost. */
@@ -226,9 +252,9 @@ export async function retrieveQuestions(request, options, project) {
             lines.includes(unit.start) && !selection.get(chunk).has(unit.start));
       });
       applyPlan(remaining, candidate => {
-        const omitted = steps.find(missing);
-        const status = omitted
-          ? { status: 'partial', reason: 'output_cap', continuation: 'read ' + items[omitted.chunk].ref }
+        const [first] = leftOut(piecesOf(candidate));
+        const status = first
+          ? { status: 'partial', reason: 'output_cap', continuation: 'read ' + first.ref }
           : { status: 'evidence', reason: undefined, continuation: answer.linked && 'read ' + answer.linked[0] };
         const expanded = piecesOf(candidate);
         if (pieces.some(item => !expanded.some(next => next.ref === item.ref))) return false;
@@ -420,7 +446,8 @@ export async function retrieveQuestions(request, options, project) {
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
       // Matching passages left out for the budget: say so, and where to read on.
-      if (chosen.cut) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.cut; }
+      if (chosen.omitted.length) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.omitted[0].ref; }
+      Object.assign(answer, { omitted: chosen.omitted, weight: chosen.weight });
       for (const seed of [...answer.evidence]) {
         seed.context = await headingContext(seed);
         // Follow explicit dependencies only, and at most one reference for each hit.
@@ -569,7 +596,11 @@ function markLead(pieces, item, entry) {
     return start + unit.start >= first && start + unit.start <= last;
   });
   const best = entry.units.reduce((a, b) => (b.score > a.score ? b : a));
-  const lead = pieceWith(best), opening = pieceWith(openingUnit(entry, best));
+  let lead = pieceWith(best), opening = pieceWith(openingUnit(entry, best));
+  // A table header says nothing without a row: when the match's piece ends there, a row leads instead.
+  const header = lead && entry.units.find(unit => unit.kind === 'header' && lead.ref.endsWith('-' + (start + unit.end)));
+  const rows = header ? entry.units.filter(unit => unit.table === header.start && unit !== header && pieceWith(unit)) : [];
+  if (rows.length) [lead, opening] = [pieceWith(rows.reduce((a, b) => (b.score > a.score ? b : a))), lead];
   if (lead) lead.lead = true;
   if (lead && opening && opening !== lead) opening.opening = true;
 }

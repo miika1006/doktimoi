@@ -5,9 +5,7 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## Excerpts and read hints
 
-- Some `partial ... read` hints point at a range unrelated to the question, or at the start of a
-  series instead of the year asked for.
-- A table can be cut off after its heading or introduction.
+- An excerpt can end at a line that introduces a list or a code example it does not show.
 - When a newer page changes a date that two shown excerpts agree on, only the read hint names it.
 - The `X defined at` pointer names one of several matching names, so agents take it for a side note.
 

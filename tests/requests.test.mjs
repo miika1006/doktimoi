@@ -278,6 +278,17 @@ test('the best piece of a passage group brings the piece that introduces it when
   for (const refs of pack('introduction '.repeat(150))) assert.ok(refs.includes('20-25'), 'a long introduction does not push out the match');
 });
 
+test('the read hint of a cut question names the passage that adds most to what is shown', () => {
+  const questions = Array.from({ length: 4 }, (_, i) => ({ ask: String(i) }));
+  const weight = new Map([['ferry', 1], ['refund', 2]]);
+  const pack = omitted => packRetrieval(batch(...questions), questions.map((_, i) => ({ status: 'evidence', weight, omitted, evidence: [
+    item(`a${i}.md:1-2`, `Ferry times ${i}.`), item(`a${i}.md:5-9`, 'ferry timetable '.repeat(500) + i), item(`b${i}.md:3-8`, 'refund rules '.repeat(500) + i)] })),
+  { ...options, budget: 1000 });
+  for (const [i, question] of pack([]).questions.entries()) assert.equal(question.continuation, `read b${i}.md:3-8`);
+  // A passage the selection left out before packing competes with the ones the packer cut.
+  for (const question of pack([{ ref: 'c.md:1-4', text: 'A ferry refund takes a week.' }]).questions) assert.equal(question.continuation, 'read c.md:1-4');
+});
+
 test('references to the same clipped excerpt share the output budget', () => {
   for (const count of [2, 20]) {
     const questions = Array.from({ length: count }, () => ({ ask: 'heavy' }));

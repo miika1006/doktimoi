@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, focusedSteps, openingUnit, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, gain, openingUnit, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);
@@ -51,6 +51,28 @@ test('the plan shows the best row of a long table with its header, and the excep
   assert.match(shown, /^\| Region \| Fee \| Note \|\n\| --- \| --- \| --- \|\n\[… lines 3-52\]\n\| Lapland \| 999 \| ZEBRA surcharge \|\n(?:\| Region 51 [^\n]*\n)?\[… lines 5[45]-/);
   const permit = analyse([{ text }], ['quokka permit'], tokens);
   assert.match(display(permit[0], applyPlan(plan(permit, 300), small).get(0), name), /The QUOKKA permit lasts a year\.\n\nUnless revoked by the board\./);
+});
+
+test('a small table is offered whole, and no step holds a table header without a row', () => {
+  const planOf = (count, query) => {
+    const rows = Array.from({ length: count }, (_, i) => `| Berth ${i} | ${i * 7} | standard terms apply here |`);
+    const text = ['Harbour fees follow the berth list.', '', '| Berth | Fee | Note |', '| --- | --- | --- |', ...rows, '',
+      ...Array.from({ length: 30 }, (_, i) => `Filler paragraph ${i} about routine matters.\n`)].join('\n');
+    return plan(analyse([{ text }], [query], tokens), 300).map(step => new Set(step.lines));
+  };
+  const small = planOf(4, 'berth 2 fee');
+  const touching = small.findIndex(lines => lines.has(2));
+  assert.deepEqual([4, 5, 6, 7].filter(line => small[touching].has(line)), [4, 5, 6, 7]);
+  for (const steps of [small, planOf(4, 'harbour fees'), planOf(80, 'harbour fees'), planOf(80, 'note')]) {
+    assert.ok(steps.some(lines => lines.has(2)));
+    for (const lines of steps.filter(lines => lines.has(2))) assert.ok([...lines].some(line => line >= 4 && line < 84));
+  }
+});
+
+test('gain counts the terms a text adds before the terms it repeats', () => {
+  const weight = new Map([['fee', 2], ['ferry', 1]]);
+  assert.deepEqual(gain(weight, 'Ferry fee 5', 'The ferry'), [2, 3]);
+  assert.deepEqual(gain(weight, 'Ferry times', 'The ferry'), [0, 1]);
 });
 
 test('query words inside a snake_case or SCREAMING_CASE name count for its table row', () => {

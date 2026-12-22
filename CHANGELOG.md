@@ -12,6 +12,10 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   with the text that opens the section, where a default is usually stated, and a match in YAML front
   matter with the first text of the body. This applies to the two best passages of a question and
   stays within its share. It mostly changes batches of many questions.
+- The `read` hint of a cut answer names the passage that adds most query words to what is shown,
+  instead of the first one left out. Of a long passage it names only the lines left out.
+- A small table is shown whole when it fits, and an excerpt no longer ends at a table header
+  without a row.
 
 ## 0.21.0
 

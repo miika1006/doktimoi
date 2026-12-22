@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { gain } from './select.mjs';
 import { codeNames } from './terms.mjs';
 
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
@@ -108,6 +109,17 @@ function spanOf(refs) {
   const parts = refs.map(ref => /^(.+):(\d+)-(\d+)$/.exec(ref));
   if (!parts.every(part => part && part[1] === parts[0][1])) return refs[0];
   return `${parts[0][1]}:${Math.min(...parts.map(part => part[2]))}-${Math.max(...parts.map(part => part[3]))}`;
+}
+
+/**
+ * Sorts passages left out of an answer so that the one adding most query terms to the shown
+ * pieces comes first; equal ones keep their rank order.
+ */
+export function byMostAdded(passages, weight, pieces) {
+  if (!weight || passages.length < 2) return passages;
+  const shown = pieces.map(item => [...(item.context ?? []).map(heading => heading.text), item.text].join('\n')).join('\n');
+  const scored = passages.map(passage => ({ passage, score: gain(weight, passage.text, shown) }));
+  return scored.sort((a, b) => b.score[0] - a.score[0] || b.score[1] - a.score[1]).map(({ passage }) => passage);
 }
 
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
@@ -305,8 +317,11 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
     const fallback = request.questions[i].refs ? 'read input refs' : 'narrow scope';
     // The reserved placeholder names no real read: replace it, falling back to shorter text.
-    const missing = queues[i].find(group => group.includes(first))?.filter(id => !questions[i].evidence.includes(id)).map(id => items.get(id).ref);
-    for (const text of [first && `read ${spanOf(missing)}`, first && `read ${items.get(first).ref}`, fallback, 'retry']) {
+    const cutGroups = queues[i].map(group => group.filter(id => !questions[i].evidence.includes(id)).map(id => items.get(id))).filter(group => group.length)
+      .map(group => ({ ref: spanOf(group.map(item => item.ref)), text: group.flatMap(item => [...(item.context ?? []).map(heading => heading.text), item.text]).join('\n') }));
+    const shownItems = questions[i].evidence.map(id => items.get(id));
+    const [best] = byMostAdded([...cutGroups, ...rawQuestions[i].omitted ?? []], rawQuestions[i].weight, shownItems);
+    for (const text of [first && `read ${best.ref}`, first && `read ${items.get(first).ref}`, fallback, 'retry']) {
       if (!text) continue;
       questions[i].continuation = text;
       if (fits()) break;

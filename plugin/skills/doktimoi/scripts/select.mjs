@@ -152,6 +152,7 @@ export function units(text, tokens) {
     let header = null;
     if (table && first + 1 <= end && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[first + 1])) {
       header = push(first, first + 1, 'header', lead ? [lead.start, lead.end].filter((v, k, a) => a.indexOf(v) === k) : []);
+      header.table = header.start;
       first += 2;
     }
     const shared = header ? [header.start, header.start + 1] : lead && lead.end - lead.start < 2 ? range(lead.start, lead.end) : [];
@@ -161,7 +162,8 @@ export function units(text, tokens) {
       while (stop + 1 <= end && !isItem(lines[stop + 1])) stop++;
       const indent = /^\s*/.exec(lines[line])[0].length;
       while (parents.length && parents.at(-1).indent >= indent) parents.pop();
-      push(line, stop, 'item', [...shared, ...parents.map(parent => parent.line)]);
+      const item = push(line, stop, 'item', [...shared, ...parents.map(parent => parent.line)]);
+      if (header) item.table = header.start;
       parents.push({ indent, line });
       line = stop + 1;
     }
@@ -229,6 +231,7 @@ export function analyse(chunks, queries, tokens) {
       unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.copy ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
     }
     entry.best = Math.max(0, ...entry.units.map(unit => unit.score));
+    entry.weight = weight;
   }
   return analysed;
 }
@@ -303,6 +306,41 @@ export function openingUnit(entry, best) {
   // A line ending in a colon introduces the list or code after it, not the section.
   const introduces = /:\s*$/.test(entry.lines[unit.end]);
   return ['text', 'note'].includes(unit.kind) && !introduces && unit.tokens <= OPENING_TOKENS ? unit : undefined;
+}
+
+// A table up to this size is shown whole: its rows are read against each other, and cutting them saves little.
+const TABLE_TOKENS = 250;
+
+/**
+ * A step with the tables it touches completed: first an optional form with its small tables whole,
+ * then the step itself for a budget that cannot take them, where a bare table header brings its best row.
+ */
+function withTables(entry, step) {
+  const shown = new Set(step.lines), whole = [], needed = [];
+  for (const header of entry.units.filter(unit => unit.kind === 'header')) {
+    const table = entry.units.filter(unit => unit.table === header.table), rows = table.slice(1);
+    if (!rows.length || !table.some(unit => shown.has(unit.start))) continue;
+    if (table.reduce((sum, unit) => sum + unit.tokens, 0) <= TABLE_TOKENS) whole.push(...table.flatMap(linesOf));
+    if (!rows.some(row => shown.has(row.start))) needed.push(...linesOf(rows.reduce((a, b) => (b.score > a.score ? b : a))));
+  }
+  const base = needed.length ? { ...step, lines: [...step.lines, ...needed] } : step;
+  return whole.some(line => !shown.has(line)) ? [{ ...step, lines: [...step.lines, ...whole], optional: true }, base] : [base];
+}
+
+/**
+ * How much a text adds to what is already shown: the weight of the query terms only it holds,
+ * then of all query terms it holds.
+ * @example gain(new Map([['fee', 2], ['ferry', 1]]), 'Ferry fee 5', 'The ferry') // [2, 3]
+ */
+export function gain(weight, text, shown) {
+  const words = wordsOf(text), known = wordsOf(shown);
+  let added = 0, held = 0;
+  for (const [term, value] of weight) {
+    if (!holds(words, term)) continue;
+    held += value;
+    if (!holds(known, term)) added += value;
+  }
+  return [added, held];
 }
 
 /** Finds the narrowest window containing all literal query words, in any order. */
@@ -440,7 +478,7 @@ export function plan(analysed, budget = 1600) {
   }
   // Then the other top chunks whole.
   for (const index of tops.slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
-  return steps;
+  return steps.flatMap(step => withTables(analysed[step.chunk], step));
 }
 
 /**
