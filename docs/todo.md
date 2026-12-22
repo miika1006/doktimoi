@@ -8,7 +8,6 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 - Some `partial ... read` hints point at a range unrelated to the question, or at the start of a
   series instead of the year asked for.
 - A table can be cut off after its heading or introduction.
-- An excerpt can start just after the sentence that holds the default value.
 
 ## Ranking
 

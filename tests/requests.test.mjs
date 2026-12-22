@@ -264,6 +264,20 @@ test('a passage group too large for its question\'s share still shows its best p
   }
 });
 
+test('the best piece of a passage group brings the piece that introduces it when both fit the share', () => {
+  const questions = Array.from({ length: 10 }, (_, i) => ({ ask: String(i) }));
+  const pack = opening => {
+    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: ['4-5', '9-15', '20-25', '40-45'].map((range, k) => ({
+      ...item(`options${i}.md:${range}`, [opening + i, 'filler '.repeat(600) + i, `Strict mode warns ${i}.`, 'filler '.repeat(601) + i][k]),
+      proofGroup: 'chunk options', ...(k === 0 && { opening: true }), ...(k === 2 && { lead: true }) })) }));
+    const result = packRetrieval(batch(...questions), raw, { ...options, budget: 1000 });
+    assert.ok(tokens(renderRetrieval(result)) <= 1000);
+    return result.questions.map(question => question.evidence.map(id => result.evidence.find(each => each.id === id).ref.split(':')[1]));
+  };
+  for (const refs of pack('Strict mode is off by default ')) assert.deepEqual(refs, ['4-5', '20-25']);
+  for (const refs of pack('introduction '.repeat(150))) assert.ok(refs.includes('20-25'), 'a long introduction does not push out the match');
+});
+
 test('references to the same clipped excerpt share the output budget', () => {
   for (const count of [2, 20]) {
     const questions = Array.from({ length: count }, () => ({ ask: 'heavy' }));

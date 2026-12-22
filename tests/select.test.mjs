@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, focusedSteps, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, openingUnit, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);
@@ -99,6 +99,34 @@ test('only the first three chunks are shown whole; lower chunks show their match
   const selection = applyPlan(plan(analysed, 1600), () => true);
   for (const k of [0, 1, 2]) assert.equal(selection.get(k).size, 13, `chunk ${k} whole`);
   for (const k of [3, 4]) assert.deepEqual([...selection.get(k)], [0], `chunk ${k} by its match`);
+});
+
+test('a match deep in a section brings the text that opens the section, and front matter the first text of the body', () => {
+  const filler = Array.from({ length: 12 }, (_, i) => `Routine paragraph ${i} about the staff rota and the weekly lunch menu of the office.`);
+  const planOf = (lines, query) => {
+    const [entry] = analyse([{ location: `lines:1-${lines.length}`, text: lines.join('\n') }], [query], tokens);
+    const best = entry.units.reduce((a, b) => (b.score > a.score ? b : a));
+    return { entry, best, opening: openingUnit(entry, best), steps: plan([entry], 300) };
+  };
+  const intro = 'A valve accepts 12 couplings unless configured otherwise.';
+  const match = 'The coupling warning names the valve that leaked:';
+  const section = planOf(['# Pumps', '', '## Valve', '', intro, '', ...filler.flatMap(line => [line, '']), match, '', '```sh', 'valve --trace', '```'], 'valve coupling warning');
+  assert.equal(section.entry.lines[section.best.start], match);
+  assert.equal(section.entry.lines[section.opening.start], intro);
+  // The opening text comes with its match, before the code example the match introduces.
+  const code = section.entry.lines.indexOf('```sh');
+  const at = section.steps.findIndex(step => step.lines.includes(section.opening.start));
+  assert.ok(section.steps[at].lines.includes(section.best.start) && !section.steps[at].lines.includes(code));
+  assert.ok(section.steps.findIndex(step => step.lines.includes(code)) > at);
+
+  const post = planOf(['---', 'title: Harbour gate retired', 'tags: gate', '---', '', 'Service ended on 4 May.', '', ...filler.flatMap(line => [line, ''])], 'harbour gate retired');
+  assert.equal(post.entry.lines[post.opening.start], 'Service ended on 4 May.');
+  assert.ok(post.steps[0].lines.includes(0) && post.steps[0].lines.includes(post.opening.start));
+
+  // An opening without a query term, one that only leads into a list, or one of another section is not shown.
+  assert.equal(planOf(['## Valve', '', 'To begin, sit down.', '', ...filler.flatMap(line => [line, '']), match], 'valve coupling warning').opening, undefined);
+  assert.equal(planOf(['## Valve', '', 'Follow these steps to check a valve:', '', ...filler.flatMap(line => [line, '']), match], 'valve coupling warning').opening, undefined);
+  assert.equal(planOf(['## Valve', '', intro, '', '## Alarms', '', match], 'coupling warning names').opening, undefined);
 });
 
 test('a condition stated elsewhere in the section of the best match follows it as its own step', () => {

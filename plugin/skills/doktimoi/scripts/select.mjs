@@ -3,6 +3,7 @@
 // block); the plan spends the budget first on the best unit of several chunks, then on more of the
 // top chunks. Every unit keeps whole source lines, so shown text still reads back with `read`.
 
+import { FRONT_MATTER } from './source-records.mjs';
 import { identifierParts, isIdentifier, queryTokens } from './terms.mjs';
 
 const FENCE = /^\s*(`{3,}|~{3,})/;
@@ -279,6 +280,31 @@ function condition(entry, best) {
   return null;
 }
 
+// The text a section or a document starts with is shown beside a match below it up to this size.
+const OPENING_TOKENS = 160;
+// Only the first OPENED chunks show it: lower ones are cut first and need their room for the match.
+const OPENED = 2;
+
+/**
+ * The unit that introduces the match `best`: the first text under the nearest heading above it,
+ * which usually states what the section is about and its default, or for a match in YAML front
+ * matter the first text of the document. Undefined when the match is that text itself, no heading
+ * precedes it in the chunk, the section's text holds no query term, or it starts with a list or
+ * its lead-in, a table, code or a long passage.
+ */
+export function openingUnit(entry, best) {
+  const front = /^lines:1-/.test(entry.chunk.location) ? FRONT_MATTER.exec(entry.chunk.text)?.[0] : undefined;
+  const close = front ? front.trimEnd().split('\n').length - 1 : -1;
+  const inFront = best.start <= close;
+  const from = inFront ? close : entry.units.findLast(unit => unit.kind === 'heading' && unit.start < best.start)?.end;
+  if (from === undefined) return undefined;
+  const unit = entry.units.find(unit => unit.start > from && !silent(unit));
+  if (!unit || !inFront && (unit.start >= best.start || !unit.score)) return undefined;
+  // A line ending in a colon introduces the list or code after it, not the section.
+  const introduces = /:\s*$/.test(entry.lines[unit.end]);
+  return ['text', 'note'].includes(unit.kind) && !introduces && unit.tokens <= OPENING_TOKENS ? unit : undefined;
+}
+
 /** Finds the narrowest window containing all literal query words, in any order. */
 function matchWidth(words, terms) {
   const last = new Map();
@@ -364,7 +390,7 @@ export function plan(analysed, budget = 1600) {
     used += entry.tokens;
     steps.push({ ...whole(entry, index), optional: true });
   }
-  const cores = new Set();
+  const cores = new Set(), openings = [];
   analysed.forEach((entry, index) => {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
     // ranked by meaning (semantic search) and keeps its place.
@@ -374,6 +400,14 @@ export function plan(analysed, budget = 1600) {
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
+    const opening = cores.size <= OPENED && openingUnit(entry, best);
+    if (opening) {
+      const introduced = { chunk: index, lines: [...linesOf(best), ...linesOf(opening)], optional: true };
+      // Front matter says little without the body, and a code example less than the opening text.
+      // Any other opening waits until the chunks have offered their strong matches.
+      const early = opening.start > best.start || entry.units[entry.units.indexOf(best) + 1]?.kind === 'code';
+      (early ? steps : openings).push(introduced);
+    }
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
     const stated = cores.size <= CONDITION_CHUNKS && condition(entry, best);
     if (stated) steps.push({ chunk: index, lines: stated });
@@ -390,6 +424,7 @@ export function plan(analysed, budget = 1600) {
     const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= MORE * entry.best).sort((a, b) => b.score - a.score);
     for (const unit of ordered) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
+  steps.push(...openings);
   // The unit after the best one often carries its condition. The qualifier words above know only
   // a few languages; this adds the next unit in any language.
   for (const index of [...cores].slice(0, ADJACENT)) {

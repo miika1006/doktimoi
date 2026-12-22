@@ -8,6 +8,10 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - One `batch` takes up to 40 questions instead of 20, so a longer list needs no second call. With
   more than 20 the output cap is 8,400 tokens and 28,000 bytes instead of 6,000 and 20,000, which
   Claude Code still shows inline. An explicit `--budget` still ends at 6,000 tokens.
+- When space is tight, an excerpt also shows where its subject starts. A match deep in a section comes
+  with the text that opens the section, where a default is usually stated, and a match in YAML front
+  matter with the first text of the body. This applies to the two best passages of a question and
+  stays within its share. It mostly changes batches of many questions.
 
 ## 0.21.0
 

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
-import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
+import { analyse, applyPlan, focusedSteps, openingUnit, plan, queryTerms, runs } from './select.mjs';
 import { renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
 import { codeNames } from './terms.mjs';
@@ -206,7 +206,7 @@ export async function retrieveQuestions(request, options, project) {
       applyPlan(remaining, candidate => estimate(piecesOf(candidate), terms) <= share, selection);
     }
     const pieces = piecesOf(selection, csvRows);
-    for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index].units);
+    for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index]);
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
     const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
@@ -558,18 +558,20 @@ async function linkedChunk(chunks, fragment, evidence) {
 }
 
 /**
- * Marks the piece holding a chunk's best match, so a question whose share cannot take all of the
- * chunk's pieces still shows that one.
+ * Marks the piece holding a chunk's best match and the one holding the text that introduces it, so
+ * a question whose share cannot take all of the chunk's pieces still shows those.
  */
-function markLead(pieces, item, units) {
+function markLead(pieces, item, entry) {
   const start = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
   if (pieces.length < 2 || !start) return;
-  const line = start + units.reduce((a, b) => (b.score > a.score ? b : a)).start;
-  const lead = pieces.find(each => {
+  const pieceWith = unit => unit && pieces.find(each => {
     const [, first, last] = /:(\d+)-(\d+)$/.exec(each.ref) ?? [];
-    return line >= first && line <= last;
+    return start + unit.start >= first && start + unit.start <= last;
   });
+  const best = entry.units.reduce((a, b) => (b.score > a.score ? b : a));
+  const lead = pieceWith(best), opening = pieceWith(openingUnit(entry, best));
   if (lead) lead.lead = true;
+  if (lead && opening && opening !== lead) opening.opening = true;
 }
 
 /** Points to an identical matching passage omitted under another heading in the same source. */

@@ -119,7 +119,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const items = new Map();
   const byText = new Map();
   const checkpoints = [];
-  const leads = new Set();
+  const leads = new Set(), openings = new Set();
   const queues = rawQuestions.map((q, i) => {
     const ids = [];
     const groups = new Map();
@@ -159,6 +159,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (!ids.includes(id)) ids.push(id);
       idsByItem.set(raw, id);
       if (raw.lead) leads.add(id);
+      if (raw.opening) openings.add(id);
       const group = raw.proofGroup ?? id;
       if (!groups.has(group)) groups.set(group, []);
       if (!groups.get(group).includes(id)) groups.get(group).push(id);
@@ -227,22 +228,32 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     questions[i] = { ...questions[i], evidence: [id] };
     result.evidence.push(items.get(id));
   }
-  /** Shows the best piece of a passage group that is too large for the question's own share, when it fits there alone. */
+  /**
+   * Shows the best piece of a passage group that is too large for the question's own share, with
+   * the piece that introduces it when both fit there.
+   */
   function addLead(i, group) {
-    const id = group.find(each => leads.has(each));
-    if (!id || questions[i].evidence.includes(id)) return;
+    const lead = group.find(id => leads.has(id));
+    if (!lead) return;
+    const introduced = group.filter(id => id === lead || openings.has(id));
+    if (!addPart(i, introduced) && introduced.length > 1) addPart(i, [lead]);
+  }
+  /** Adds part of a passage group within the question's own share; tells whether it fitted. */
+  function addPart(i, ids) {
     const previous = questions[i];
-    const next = { ...previous, evidence: [...previous.evidence, id] };
-    const own = renderRetrieval({ questions: [next], evidence: next.evidence.map(each => items.get(each)) });
-    if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) return;
-    const added = !printed.has(id);
+    const next = { ...previous, evidence: [...new Set([...previous.evidence, ...ids])] };
+    const own = renderRetrieval({ questions: [next], evidence: next.evidence.map(id => items.get(id)) });
+    if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) return false;
+    const added = ids.filter(id => !printed.has(id));
     questions[i] = next;
-    if (added) result.evidence.push(items.get(id));
-    if (fits()) printed.add(id);
-    else {
-      questions[i] = previous;
-      if (added) result.evidence.pop();
+    result.evidence.push(...added.map(id => items.get(id)));
+    if (fits()) {
+      for (const id of added) printed.add(id);
+      return true;
     }
+    questions[i] = previous;
+    if (added.length) result.evidence.splice(-added.length);
+    return false;
   }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
@@ -260,7 +271,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         const previous = questions[i];
         const newIds = group.filter(id => !printed.has(id));
         // A lead printed ahead of its group returns to its place in source order.
-        const ids = [...new Set([...previous.evidence.filter(id => !leads.has(id) || !group.includes(id)), ...group])];
+        const ids = [...new Set([...previous.evidence.filter(id => !(leads.has(id) || openings.has(id)) || !group.includes(id)), ...group])];
         const next = pending[i].size > 1 ? { ...previous, evidence: ids } : completed(i, ids);
         if (pending[i].size > 1) {
           const stage = checkpoints[i].findLast(stage => stage.ids.every(id => ids.includes(id)));
