@@ -1,0 +1,23 @@
+1. **Extra calls and gaps:**
+   - **Call 3** repeated searches that call 2 already mostly answered: register convention (E12 lacked "5%"), PGO and module count. I also searched GOGC's default again. My own habit drove this: call 2 marked most questions `partial output_cap`, and I wanted the exact lines.
+   - **Call 4** guessed the reference `doc/gc-guide.html:85-120`. The tool errored and listed the valid extracted-line references. I had broken the SKILL rule to use only returned paths. HTML needs `extracted-lines:` and I forgot.
+   - **Call 5** looked for the GOGC default and the toolchain "suggested minimum" wording. That wording was already in call 2's hinted read (`doc/go1.21.md:131-176`), which I never ran.
+   - **Call 6** fixed call 4's reference.
+   - **go-09 miss (GOMEMLIMIT):** call 2's Q9 line said `read doc/go1.19.md:147-193`, and E16–E18 skipped the lines naming GOMEMLIMIT. I didn't run that read because the excerpts looked complete. My answer then wrongly said the variable wasn't confirmed. That's a real loss: SKILL.md says to run the named read before calling a fact missing, and I didn't.
+
+2. **What would cut rounds:**
+   - When an ask's distinctive term (here GOMEMLIMIT) is in the indexed source but absent from the excerpts, the output should say so explicitly, e.g. "GOMEMLIMIT occurs at doc/go1.19.md:155, not shown." The current output says "First result lacks:" only for some questions.
+   - Change SKILL.md "A `partial output_cap` hint is optional when the excerpts suffice" to: "…optional only when every asked term appears in the excerpts; otherwise run the named read in your next round."
+   - Let me batch all hinted reads with one flag, e.g. `batch ... --read-hints`, so they come back in the same round.
+   - Accept `doc/gc-guide.html:85-120` for HTML and map it to the nearest extracted lines automatically, instead of failing.
+
+3. **What I didn't need:**
+   - The repeated `[Extraction: HTML ...]` disclaimer on every HTML excerpt; once per file is enough.
+   - The record-question, `--small`, Office/OCR and editing guidance in SKILL.md.
+   - Lower-ranked noise excerpts (E4 fuzz architecture, E43 jsonsplit, E45 gccgo, E47 workspaces) used budget without helping.
+
+4. **Key and verdicts:**
+   - **go-09:** the "found" verdict is too generous. I didn't name GOMEMLIMIT and explicitly said I couldn't confirm it.
+   - **go-15:** the key's keyword list is narrower than the ref/mod.md grammar I cited, which also includes `tool` and `ignore`. Both are valid for newer versions, so the key should accept them.
+   - **go-16:** my answer covered the comma/pipe fallback but not "error if no entries are left." It's partly correct.
+   - **go-23:** the "not documented" verdict looks right for the passages I read.

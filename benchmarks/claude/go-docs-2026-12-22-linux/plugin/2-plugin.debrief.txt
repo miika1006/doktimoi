@@ -1,26 +1,20 @@
-1. **Extra calls and missed sources**
-   - **Call 3** was a second batch sent after the first. The hook said to send every batch in parallel, and I had 25 questions against a 20-ask limit. I sent the first five asks as their own call, but in a later round. That was my mistake, not the tool's.
-   - **Call 4** expanded `partial output_cap` reads. Most of them added little: go-03 and go-06 were already answerable from the excerpts, apart from the 5% number in go-06. I did it out of habit, because the hint lines look like required follow-ups.
-   - **Calls 5–7** chased go-23 (the GOGC default) and the full go.mod keyword list. Those were rounds spent proving a negative, and they cost three extra rounds.
-   - **go-11:** I cited the go1.21 release notes instead of doc/pgo.md. The batch ranked release notes first and I never searched pgo.md, so I missed the pre-1.21 `-pgo=off` default.
-   - **go-19:** the tutorial ranked above doc/security/fuzz/index.md, which has the literal `go test -fuzz=FuzzTestName`. I inferred the command instead of finding it.
-   - **go-16:** I answered from the go1.15 notes and managing-dependencies.md, not the ref/mod.md passage on "tries the next entry… error is reported".
+1. **Extra calls and why I made them:**
+   - **Call 3** re-asked 8 topics that call 2 had marked `partial output_cap` with "First result lacks: …" (clear/slice, faster, default, toolchain/godebug/tool, machine). I expected stronger excerpts. Most of the gaps were already covered by excerpts call 2 printed (go1.21 clear sat in E7). I didn't run the `read` lines it suggested because SKILL.md says to "prefer `--ask` for missing facts".
+   - **Call 4** read go1.17:371-383 for the 5% figure. Call 2's suggested read (go1.17.md:371-416) already pointed there, so running the suggested reads in call 3 would have made call 4 unnecessary.
+   - **Calls 5 and 6** were me checking that GOGC's default and the proxy module count were really absent. Two rounds for negative answers was habit, from not trusting "First result lacks: default". A clear statement like "term 'default' never appears near 'GOGC' in any source" would have let me stop after call 3.
 
-2. **What would have cut rounds**
-   - **Larger batches:** accept more than 20 asks per batch, or let the tool split them automatically, so 25 questions take one call.
-   - **Clearer partial hints:** label `partial output_cap` as optional when the excerpt contains every query term, e.g. "partial (excerpt likely sufficient)". Show the `read` hint only when the first result "lacks" terms.
-   - **Negatives:** when terms such as "default" are missing from all results, state "no passage pairs GOGC with default". I could then have stopped after one round for go-23.
-   - **Source diversity:** for each ask, show one hit from a different document family, such as a guide versus release notes. That would have surfaced pgo.md and fuzz/index.md.
-   - **SKILL.md:** add the line "If the excerpt states the fact, do not run the suggested read."
+2. **Changes that would cut rounds:**
+   - The batch could run the reads it already suggests itself. Something like `batch --expand-partial`, or showing the read lines inline when there's room in the budget, would remove a whole round.
+   - SKILL.md could say: "When a `partial` line names a `read`, run all those reads in your second call together with any new `--ask`s, and don't re-ask the same topic."
+   - Negative evidence needs a clear wording. The tool printed "In no source as typed: terraform, ansible", which was decisive. For pairs like GOGC+default it would help to have "No passage contains both 'GOGC' and 'default'; treat as likely not documented."
+   - The batch could accept a combined request with both `--ask` and `--read` arguments. The skill text hints at mixing them, but only through the JSON reference file.
 
-3. **Not needed:**
-   - The repeated `[Extraction: …]` boilerplate on every HTML excerpt.
-   - Low-value filler hits for the absent topics, such as the virus-scanner FAQ or gdb listings.
-   - The guidance on records, JSON, quoting and OCR in SKILL.md.
-   - The long reads from managing-dependencies and ref/mod.md:2358, which were irrelevant: the hint pointed to the wrong passage for go-15.
+3. **What I didn't need:** the record-question/`files` guidance, the semantic setup, Office/PDF/OCR notes, the `--small` paragraph and the editing/Grep notes. Also, the `[Extraction: …]` boilerplate repeated after every HTML excerpt took up a lot of the output.
 
-4. **Verdicts:**
-   - **go-15:** the key is fair.
-   - **go-16:** I answered with comma/pipe semantics, and the 404/410 condition comes from the same documents. Arguably correct, but I didn't state "error if no entries left".
-   - **go-11 and go-19:** the "no expected source cited" verdicts are fair under strict source-matching, but my answers were substantively correct apart from the missing pre-1.21 detail.
-   - **go-23:** I found nothing on a default, so NOT DOCUMENTED seems right.
+4. **Key and verdicts:**
+   - go-11: the key adds that PGO was off by default before 1.21, per pgo.md. I didn't cite that line but I did give the 1.21 change, so this is fine.
+   - go-15: the key's "plus toolchain, godebug and others" goes beyond the passage that says "Allowed keywords are …". I mentioned only toolchain. The key looks reasonable.
+   - go-03: the key says Go 1.21 added min and max too, which my answer left out. That's a small incompleteness on my side, not a key error.
+   - go-04: the key's condition "for modules that require Go 1.22 or newer" wasn't in my answer. The go1.22 notes probably state it near lines 30-32, and I missed that condition.
+   
+   I see no wrong verdicts.

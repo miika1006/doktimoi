@@ -1,26 +1,20 @@
-1. **The extra round (call 3).** It was avoidable, and it was my own fault. The hook said that with more than 20 topics I should send every batch in parallel at once. I put na-01 to na-20 in batch 1 and left na-21 to na-25 for later. Call 3 then mixed those five with three follow-ups:
-   - **na-01:** E1 for "setMaxListeners defaultMaxListeners warning" gave the "take caution" paragraph, not the "maximum of 10 … not a hard limit" lines. Those sat a few lines away (1156-1182), inside the suggested `read events.md:1150-1201`.
-   - **na-05:** I wanted the version history, which is in cli.md. My ask ("maxHeaderSize default 16 KiB") ranked http.md first.
-   - **na-13:** I wanted the callback form of `dns.resolveCaa`, not just the promise form.
+1. Extra calls:
+   - **Call 3, defaultMaxListeners:** Q1 came back `partial output_cap`. E1 opened with "This is not a hard limit" and did not include the line stating the default of 10, which was just above it. I could have run the suggested `read events.md:1150-1201` instead, which costs about the same. Habit made me re-ask rather than read.
+   - **Call 3, header-size history:** Q5's hint pointed to `http.md:3803-3861`, which is the `http.request` options and not relevant. The change history was in the cli.md section metadata. That misleading hint is why I searched again.
+   - **Call 3, WebSocket:** I was checking for a negative, to make sure no server API existed.
+   - **Call 4:** I read the `## WebSocket` section to confirm it only covers a client. That could have gone in the same round as call 3 (SKILL.md allows parallel reads), but I ran it in sequence out of caution.
 
-   I chose a re-ask over the suggested reads because I didn't trust the read ranges to contain the facts.
+2. What would have saved rounds:
+   - **Put the default line first.** For a section like `defaultMaxListeners`, the excerpt should include its first sentence ("By default, a maximum of `10`…"). The ranker returned a later paragraph that matched "memory leak warning" better.
+   - **Make the `partial` read hint point at the matched section.** It should name the section the excerpt came from, or the metadata that matched, not a different heading. For Q5 the history was in `cli.md` metadata ("Change maximum default size … from 8 KiB to 16 KiB"). Showing that metadata line whenever the ask contains "changed"/"history" would have answered Q5 in the first batch.
+   - **Add a negative-check mode.** For example, `--ask` with `"no_evidence"` reporting, plus a "nearest headings" list, so a heading like `## WebSocket` gets flagged as "client only?" without a separate read.
+   - **SKILL.md wording:** "For a `partial output_cap`, run the named read in the same round as any new asks" would help. So would: "If the hint names a section other than the evidence's own, read the evidence's own section."
 
-   The second round was still needed for the follow-ups. But if na-21 to na-25 had gone out in parallel in round 1, those would have been the only gaps.
+3. Not needed: the record-question/`files` guidance, the `--small` paragraph, the Office/PDF/OCR notes, and the editing/Grep notes. The E40/E41 console excerpts (matched on "labels") and E60 diagnostics_channel were noise.
 
-2. **What would cut rounds:**
-   - **SKILL.md** says "Include up to 20 separate facts" but doesn't make the overflow rule explicit. The hook has the rule; the skill should repeat it, e.g.: "If you have more than 20 questions, split them now into parallel batch calls in the same message; never defer the remainder."
-   - **Batch auto-split:** the tool could accept more than 20 asks and split them internally.
-   - **Partial hints:** a `partial` line could say why it is partial, e.g. "nearby lines 1156-1182 mention 'maximum of 10'". Then I'd trust the read.
-   - **Section-wide matching:** for an ask that contains "default", ranking should favour lines with `**Default:**` or "By default" in the same section.
-   - **Metadata matches:** for version-history asks, the matching `changes:` metadata line could show up as evidence. cli.md:1606 did show up in round 2.
-
-3. **What I didn't need:**
-   - Most of the skill text: the record/`files` workflow, Office/PDF/OCR notes, `--small` mode, the semantic setup references and the editing/Grep guidance.
-   - Duplicate long code examples in the output, such as both the cjs and mjs upgrade examples (E14 and E15), plus long unrelated excerpts (E21 ClientRequest, the v8 heap entries). The budget went to those.
-
-4. **Key and verdicts:** they look right to me. Small points:
-   - The na-04 key cites "Timeout in milliseconds. **Default:** `5000`" in http.md. I cited the createServer option and https.md instead, which say the same thing.
-   - The na-12 key adds a Windows caveat (only S_IRUSR/S_IWUSR are available) that I didn't retrieve.
-   - The na-16 key adds that Buffer.alloc never uses the pool, which I didn't include.
-
-   Neither omission changes the core answer. na-24 is arguably borderline: the 'upgrade' example shows hand-rolled handshaking. Still, "not documented" for a real WebSocket server is fair.
+4. Verdicts:
+   - **na-16:** the key says "only when `size` is less than `Buffer.poolSize >>> 1`", but the excerpt I got said "less than or equal to half". The docs may word it differently in different sections; my answer used the "less than or equal to" wording. It was graded as found anyway.
+   - **na-18:** the key mentions that `fs.access()` is preferred, while I cited the deprecation note (use `fs.stat()`/`fs.access()`). That is close enough.
+   - **na-19:** the key cites test.md ("top level tests are executed with a concurrency of one"), and I cited cli.md for the same fact. Both are valid.
+   - **na-12:** the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I didn't give. That's a minor omission, not a wrong verdict.
+   - I see no wrong verdicts. The five NOT DOCUMENTED answers look correct.

@@ -1,26 +1,23 @@
-1. **Extra calls and why.**
-   - **Calls 4 and 6.** The skill caps a batch at 20 asks and says to send further batches in parallel, but I put 20 asks in call 2 and held mn-21, 22 and 23 back. That was my own habit, not the skill's instructions, and it cost about one round.
-   - **Call 4, re-asks of mn-06 and mn-07.** Call 2 returned the wrong documents for these:
-     - mn-06: an English question about a Finnish-only post. The hint "In no source as typed: capital" told me the wording missed, so I re-asked in Finnish.
-     - mn-07: "3 October 2017" did not match "3.10.2017", and the hint pointed me to a different release post.
-   - **Call 5.** I needed full lists that the evidence excerpts cut off: the PKS endpoints, the 3.10.2017 changelog, the 2027 removal dates, and the Finnish rate-limit table. The `read` suggestions in the partial lines were right for mn-01, 04 and 16, but I bundled those reads with the new searches instead of doing them in round 2.
-   - **Call 6.** I used it to confirm that mn-21, 22 and 23 are not documented. That was reasonable, but it could have gone in round 1.
+1. **Extra calls and what led to them**
+   - **Call 3 (read):** For MQTT (Q1) the first batch showed only code examples. The `partial output_cap` hint pointed at `pages/ohjeita.md:297-341`, a JavaScript sample. So I read a wide 180-line range of ohjeita-en.md myself to reach the rate-limit table. I also read the GTFS, AIS and AFIR ranges to fill in details that had been cut off.
+   - **Call 4 (batch):** I re-asked about travel time and the 3.10.2017 release. My English wording ("capital region", "3 October 2017") missed the Finnish-only posts. The hint "Rare: 3.10.2017 (1 source) … only in _posts/2017-10-03-release.md" came only after I rephrased with the Finnish date format. That was my own wording mistake; the skill already says to use the documents' language.
+   - **Call 5 (read):** I wanted the full endpoint list and the full changelog, because the batch excerpts stopped at the headers.
+   - **Call 6 (batch):** This one was largely unnecessary. I wanted a 2027 overview and the "with header" limit. Its only new evidence was the confirmation that the API changes page has no body text.
+   - **Call 7 (read):** The Finnish rate table, only so I could cite it. The English table from call 3 already had the number.
 
-2. **What would save rounds.**
-   - **Normalize dates.** Map "3 October 2017", "October 3, 2017" and "3.10.2017" to the same terms.
-   - **Bridge languages.** When an English ask has no match, retry with Finnish terms or say that a Finnish document matches, e.g. "capital region" → "pääkaupunkiseutu" / "PKS".
-   - **Show whole tables and lists.** For `partial output_cap` on a table or list, include the full table or list, e.g. the rate-limit table, instead of only the intro sentence. Most of my reads were for content just past the excerpt.
-   - **Change the SKILL.md wording.** Replace "at most 20 per batch (with more, send every batch now…)" with: "Count the questions first. If there are more than 20, split them into batches of ≤20 and send all batches in the same message."
-   - **Let `batch` take reads.** Accept `--read path:lines` in `batch` so expanding context and new asks fit in one call.
+2. **What would have cut rounds**
+   - **Better hints:** When the first result lacks the key terms, the `read` hint should point to the section that contains them. For Q1 that was "## Restricting requests", the table with "MQTT | 5". It should not point to a code sample that only mentions the header.
+   - **Table cells:** Rank a table row whose cell matches a query term (e.g. MQTT) above examples where the term only appears in passing.
+   - **Language and dates:** Normalize dates ("3 October 2017" ↔ "3.10.2017"). Suggest Finnish-only matches when an English query finds nothing ("In no source as typed: capital", then propose "pääkaupunkiseutu").
+   - **Truncated lists:** When an excerpt ends on a lead-in like "Seuraavat endpointit…:", extend it to the end of the list.
+   - **SKILL.md wording:** Change "Expand only missing evidence in one parallel round" to "Put all reads and re-asks in a single call where possible". I spent rounds 3–5 doing them sequentially.
 
-3. **What I didn't need.**
-   - The Office, PDF, OCR, Excel and semantic-setup paragraphs.
-   - The "Record questions" guidance.
-   - The `--small` mode.
-   - Many padding excerpts, such as front-matter-only hits like `_posts/2018-12-06-ws-legacy.md:9-9 "- Tieliikenne"`, the code samples, and the rautatieliikenne schema fragments.
+3. **What I didn't need:** The guidance on record questions and `files`, the `--small` mode, the Office/PDF/OCR notes, the lock-retry advice, the setup/index.md fallback, and the long hook text repeated in two places. The many "Lines …" heading breadcrumbs on short evidence blocks were mostly noise.
 
-4. **Is any key or verdict wrong?**
-   - None look wrong.
-   - mn-24's key also cites pages/tukikanavat-en.md, which I never saw. My ohjeita-en.md citation covers the same facts.
-   - mn-20 is right as "not documented": the docs say "huomattavasti enemmän" but give no number.
-   - On mn-15, my answer also listed DATEX II 2.2.3 for 13.4.2027, which matches the key.
+4. **Key and verdict corrections**
+   - **mn-24:** The key cites `pages/tukikanavat-en.md`, which I never saw. My answer was otherwise correct from ohjeita-en.md.
+   - **mn-06:** The key says "stopped providing current travel time data". The fluency-history/{id} endpoint (history ends 29.12) is arguably also included. That's fine either way.
+   - **mn-15:** The forecast v1 APIs leave on 3.11.2026, which is not in 2027, so the key is right to leave them out.
+   - **mn-16:** The key is consistent with the newer post overriding the earlier date.
+
+   Otherwise the verdicts look correct.

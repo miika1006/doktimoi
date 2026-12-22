@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 6 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 5 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -153,18 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" --ask "MQTT Digitraffic-User header rate limit" --ask "weathercam images requests per minute" --ask "compression error code Accept-Encoding" --ask "uusi rajapintaversio vanha versio käytettävissä" --ask "SOAP interfaces end of life" --ask "capital region travel time shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan" --ask "GTFS-RT sijainnit päivittyvät" --ask "Sm5 subsectors stop sector" --ask "AIS tanker ship type converted" --ask "AIS fishing vessels kalastusalukset" --ask "AFIR charging network page size" -
-   17267 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" "pages/ohjeita-en.md:22-66" "pages/ohjeita-en.md:290-330" "_posts/2017-08-31-old-api-eol.md:12-30" "_posts/2017-10-03-release.md:1-40" "pages/rautatieliikenne.md:596-610" "pages/ais-kuvaus.md:26-42" "pages/afir-en.md:60-100" "_posts/2026-10-27-road-deprecated-apis.md:1-30"
-   8714 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika lakkautettu" --ask "commercial use price license" --ask "OAuth token bearer authentication" --ask "kelikamera pyyntöraja minuutissa"
-   4529 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "pages/ohjeita.md:96-140" "pages/ohjeita-en.md:98-140"
-   4252 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" "pages/ohjeita.md:136-185" "pages/ohjeita-en.md:136-175" "pages/ohjeita.md:62-96"
-   4833 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-riPRh5/docs" --budget 2400 --ask "rajapintojen muutokset poistuvat rajapinnat 2027" --ask "kaupallinen käyttö hinta maksu"
-   2783 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-pTyjst/docs" --ask "MQTT Digitraffic-User requests per minute" --ask "kelikamera kuvat kyselyä minuutissa" --ask "compression Accept-Encoding error code 406" --ask "vanha rajapintaversio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "pääkaupunkiseudun matka-aika järjestelmä lakkautettu" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi" --ask "AIS kalastusalukset" --ask "AFIR charging page size" --ask "
+   21296 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-pTyjst/docs" "pages/ohjeita-en.md:24-60" "pages/ohjeita-en.md:137-170" "pages/ohjeita.md:76-115" "_posts/2017-08-31-old-api-eol.md:13-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-32" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-42" "_posts/2026-10-27-road-deprecated-apis.md:1-30"
+   8944 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-pTyjst/docs" --budget 2400 --ask "rajapintojen muutokset poistuvat 2027" --ask "avoin data lisenssi kaupallinen käyttö maksuton" --ask "Authorization header API key" --ask "Digitraffic-User otsikko rajoitus enemmän pyyntöjä"
+   5781 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-pTyjst/docs" "pages/afir-en.md:1-47" "_posts/2025-12-03-afir-apis-en.md:1-18"
+   1955 characters returned
 
 ## Questions
 

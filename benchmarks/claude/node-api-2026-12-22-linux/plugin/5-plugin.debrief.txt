@@ -1,20 +1,22 @@
-1. **Extra calls.**
-   - **Call 3:** The first batch had only 20 asks, which is the cap in the hook text, and I had 25 questions. I picked the 20 that seemed most answerable and left out the five "probably not documented" topics plus a few follow-ups. Call 3 handled those, plus two facts the first batch didn't cover: the event-listener default of 10 (E1 started after that sentence) and the 8→16 KiB header change. The hook said "with more, send every batch now as parallel calls". I ignored that and ran the batches one after another. That was my habit, not the tool's fault.
-   - **Call 4:** This was my own caution. I wanted to know whether any built-in WebSocket existed before calling na-24 not documented. The `'WebSocket server upgrade'` ask had only returned the upgrade-event example. Putting a broader "WebSocket" ask in call 3 would have avoided it.
+1. **Calls 3 and 4 (follow-ups).**
+   - **Header size change (na-05):** the first batch returned the http.md `maxHeaderSize` sections but not the `cli.md` changelog line ("8 KiB to 16 KiB"). My ask had "default 16 KiB" in it but nothing like "changed", so I re-asked.
+   - **S_IWUSR octal (na-12):** the first batch showed only S_IRUSR `0o400` from the chmod table. The S_IWUSR row was the very next line but was cut off. The rest of the excerpts were the HTML constants table, which gives no octal values. Its `partial output_cap … read fs.md:7900-7960` hint pointed at that table rather than the chmod table.
+   - **maxConnections (na-23) and WebSocket (na-24):** I re-searched only to be sure before saying NOT DOCUMENTED. That was habit, because SKILL.md says to run the read a `partial` line names before calling a fact missing.
+   - **Call 4:** I read events.md because E1 (setMaxListeners) didn't contain "not a hard limit". E2 cut the defaultMaxListeners section off just before that paragraph.
 
-2. **Fewer rounds.**
-   - **Enforce the parallel split in the output.** When there are more than 20 asks, the tool could reject the call with "split into N parallel batch calls", or simply accept more than 20 asks and page them internally. One call carrying all 25 questions would have saved a round.
-   - **Widen excerpts that start mid-section.** When an excerpt begins partway into a section and a nearby line holds a "Default:" or "By default" value, show that line too. E1 in call 2 missed "maximum of `10`" by six lines.
-   - **Return version notes with option sections.** Section metadata that records a change (for example "changes: … from 8 KiB to 16 KiB") is useful. The CLI-option metadata could be surfaced when the http option section matches.
-   - **Give better no_evidence hints.** The current message is "In no source as typed: kubernetes". It could also list the nearest matching heading, so I can confidently call a topic not documented without a probe.
+2. **What would have saved rounds.**
+   - **Excerpt trimming:** when an excerpt is cut, extend it to the end of the paragraph or table row group, or at least through the next row. A one-line widening would have caught S_IWUSR, and a paragraph-level window would have caught "This is not a hard limit".
+   - **Second question parts:** for asks with two parts (e.g. "and did it ever change"), surface section metadata `changes:` lines from every file that matches the term. The CLI flag section held the history.
+   - **Better read hints:** the `partial` read hint should point to the excerpt where the ask's rarest term matched (fs.md:2254-2263), not the first-ranked section.
+   - **Request shape:** a `--ask "... | expand"` option, or a per-ask `--lines 8` setting, would let me request wider context up front instead of a second round.
+   - **SKILL.md wording:** add "If evidence answers the main fact and a no_evidence or partial hint concerns only peripheral context, do not re-query to confirm absence." That would have dropped the maxConnections and WebSocket re-check.
 
-3. **Not needed.**
-   - The skill text on records, `--small`, Office/PDF/OCR, visuals, Excel and editing.
-   - The `partial output_cap … read X` hints on questions whose excerpts were already enough. That covered most of them, and I correctly skipped the reads.
-   - The long lower-ranked excerpts for na-25, such as the v8 heap stats.
+3. **What I didn't need.**
+   - The Office/PDF/OCR, records/`files`, `--small` and semantic-setup paragraphs in SKILL.md.
+   - Most low-ranked extra excerpts in the first batch: console.countReset for latin2, http.request options for maxHeaderSize, and the ClientRequest prose for the body-size question. Together they used a large part of the 28k characters.
+   - The `[Same text …]` notes were mildly useful. The "Rare:" notices were not needed.
 
-4. **Verdicts.**
-   - The na-04 evidence quote ("Timeout in milliseconds. **Default:** `5000` (5 seconds)") comes from http.md's `server.keepAliveTimeout` section, which I didn't cite. I cited the createServer option and https.md instead, which give the same value. The checker still accepted it.
-   - na-12's key says only S_IRUSR and S_IWUSR are available on Windows. The excerpt I read said "only the write permission can be changed". That may be a different passage, so it isn't necessarily a conflict.
-   - na-19's key cites test.md for "concurrency of one". I used the cli.md line, which says the same thing.
-   - Otherwise the verdicts look right.
+4. **Key and verdicts.**
+   - **na-16:** the key says "below half"; the text I quoted (buffer.md:832-838) says "less than or equal to half". The key's `>>> 1` phrasing comes from a passage I didn't read, so it may be exact. The difference is minor.
+   - **na-18 and na-12:** the keys mention `fs.access()` as recommended and the Windows-only S_IRUSR/S_IWUSR note. I only half-covered the first (I cited fs.exists's "use fs.stat() or fs.access()" deprecation note, not the "reason fs.access() is recommended" passage) and missed the second, but neither is the core value.
+   - Otherwise the verdicts look correct.

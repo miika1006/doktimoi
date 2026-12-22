@@ -1,21 +1,22 @@
-1. **Extra calls and the missed citation**
-   - **mn-02:** My ask used "kyselyraja", which is not in any source. The tool said so, and its read hint pointed to an unrelated camera post. I then answered from the English table I had already found (pages/ohjeita-en.md) and assumed the Finnish page said the same. Citing the Finnish page I never read was my own shortcut, not something the tool suggested.
-   - **Calls 4 and 6 were split follow-up batches.** SKILL.md says to expand missing evidence "in one parallel round". Instead I ran call 3 (reads) and call 4 (asks) one after the other, then repeated topics in call 6 (auth, commercial use, 2027) because call 4's hits were weak. Habit, plus weak first wording.
-   - **Call 5 → call 7:** I read afir-en.md:37-90 because the partial hint ended at line 90. The "whole dataset" half of mn-13 sits at 92-101, under the next heading. I never asked for "whole dataset / all" in call 2, which was my mistake. The `limit=ALL` excerpt only turned up by chance in call 6.
-   - **pages/rajapintojen-muutokset.md:** Reading it was wasted. The page is only a layout stub.
-   - **mn-24:** I missed pages/tukikanavat-en.md. My ask only covered the headers.
+1. **Extra calls and the two misses:**
+   - **Call 3 (read):** I needed this. The first batch marked many questions `partial output_cap`, and the 3.10.2017 post, the AIS vessel-type table, the 2027 removal list and the English deprecation text were cut off.
+   - **Call 4 (batch):** My first-batch query for mn-06 was English ("capital region travel time"), but the post is only in Finnish ("pääkaupunkiseutu", "matka-aika"). Nothing relevant came back, so I re-asked in Finnish. My own habit caused this: SKILL.md does say "in their language", but I didn't apply it to the English questions.
+   - **Call 5 (read):** For the travel-time post, E1 showed only the YAML frontmatter (lines 1-12), so I needed another round to get the endpoint list.
+   - **Call 6 (batch):** This was a habit-driven completeness check that 2027 had no other removals. It added nothing; I already had the Port Call and road posts.
+   - **mn-06:** I listed the right endpoints but wrote "29 December 2017" instead of 29.12.2017. I think that's a format mismatch, not a retrieval miss.
+   - **mn-11:** I cited `ais-kuvaus-en.md`, which call 3 had read, instead of the Finnish `ais-kuvaus.md` for a Finnish question. I didn't request the Finnish table.
 
-2. **What would cut rounds**
-   - **Suggest real terms when a word is missing.** When a term is "in no source as typed", list the closest terms that do exist, for example "did you mean: rajoitus, pyyntöjen rajoittaminen → pages/ohjeita.md:N".
-   - **Point to language twins.** When an English page matches and a twin page in the question's language exists, add "Same table in pages/ohjeita.md:X-Y".
-   - **Make read hints cover the whole section.** Extend each suggested range to the end of its heading, or list the sibling headings (for example "next: ## Snapshots 92-101").
-   - **Change SKILL.md wording.** Add: "Split multi-part questions into one ask per part" and "Run all follow-up asks and reads in the same message".
-   - **Accept a combined request.** A single `batch` call that takes both `--ask` and `--read` would turn calls 3 and 4 into one round.
+2. **What would have saved rounds:**
+   - Batch excerpts should skip YAML frontmatter and start at the first body line. That alone would have saved call 5.
+   - When a query term exists in no source, the hint could suggest same-language alternatives, e.g. "In no source as typed: capital. Finnish sources match: pääkaupunkiseudun (1 source)". It could also return the best hit from other-language documents.
+   - For `partial output_cap`, the tool could add the suggested `read` ranges automatically for small sets (≤3 ranges, under ~1500 chars). Or SKILL.md could say: "Run all suggested `read` lines from partial results in one `read` call before any new batch."
+   - SKILL.md could say: "For a question in another language than the docs, give two asks: one in the question's language and one in the corpus language."
+   - SKILL.md could also say: "Cite the source in the question's language when both language versions exist."
 
-3. **What I did not need**
-   - Most of the long code examples in the output: the Node/PHP fetch snippets (E42, E18), YAML front matter, and table-of-contents fragments.
-   - The SKILL.md sections on records, `files`, OCR and Office files. This corpus is all Markdown.
+3. **What I didn't need:** the Office/PDF/OCR/Excel notes, the record-question and `files` workflow, semantic setup, the `--small` guidance, and the Index busy/lock text. Results like E10–E12 (generic "Road" tag lines) and E20 (an MQTT train topic for the tanker query) were noise.
 
-4. **Is any key or verdict wrong?**
-   - No. The mn-02 verdict is fair because I cited only the English file.
-   - The mn-24 key is right. Citing tukikanavat-en.md would have been better, but my answer already covered the status page.
+4. **Key and verdicts:**
+   - **mn-06:** The verdict looks wrong. I listed all four fluency endpoints, said they stopped updating, gave the date in words and noted that free-flow-speeds keeps updating its LAM points.
+   - **mn-11:** The value 80 is correct; only the citation was the English page instead of the Finnish one.
+   - **mn-24:** I didn't cite `tukikanavat-en.md`; my answer was otherwise complete from `ohjeita-en.md`.
+   - The other keys look correct.

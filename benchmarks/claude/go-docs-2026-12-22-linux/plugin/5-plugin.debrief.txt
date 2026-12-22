@@ -1,21 +1,20 @@
-1. **Extra calls and misses.**
-   - **Call 3:** this was my own choice. The batch was capped at 20 asks, and my 24 questions included the 5 not-documented ones. Several answers came back `partial output_cap`, so I read the ranges they pointed to. Only three of those reads were needed: go1.22 (the loop-variable language change), go1.17 (the "5%" figure and platforms) and go1.19 (GOMEMLIMIT). The toolchain and fuzz reads only confirmed things I already had. The gc-guide read was a wasted guess (lines 80-92).
-   - **Call 4:** I should have sent it in parallel with call 2. SKILL.md says "with more, send every batch now as parallel calls". I put only 20 asks in the first batch and held the other topics back.
-   - **Calls 5–7:** these were checks of go.mod directive keywords, the GOGC default and the toolchain directive. Call 6 repeated the toolchain search, which call 2 had already answered (E17/E18 plus the go1.21 line 133-176 hit). I re-asked out of caution.
-   - **go-11:** I cited go1.21.md, but the key expected doc/pgo.md. The batch ranked the release notes first and never showed pgo.md. I took the first hit as enough.
-   - **go-16:** the line "If no modules are found… tries the next entry" never surfaced. I answered from the 404/410 comma/pipe passage, which is related but not the key sentence.
+1. **Extra and repeated calls:**
+   - **Call 3 (read):** I expected the 5%/amd64 figures (go-06), GOMEMLIMIT (go-09) and the fuzz command (go-19). I followed the `partial … read` hints, as SKILL.md tells me to ("Before calling a fact missing, run the read its partial line names"). For go-06 and go-09 the excerpts stopped just before the key line, so the read was needed. Two of the reads (toolchain.md:20-46 and gc-guide 109-119) added nothing.
+   - **Calls 4–6:** These were repeated searches for "GOGC default", which is truly not in the documents. I kept rephrasing because of my own habit: I assumed a well-known default must be there somewhere. The `First result lacks: default` hint was correct the first time. Call 5 also searched for the toolchain directive again, even though the first batch's E17 had only the GOTOOLCHAIN part, and E3 in call 6 finally gave the go1.21 wording.
+   - **Call 7:** I read the lexical keyword list for go-15. The grammar excerpt (E31) suggested a different set, so I checked.
+   - **go-16:** My answer covered the comma/pipe fallback but missed the plain sentence "tries the next entry… if no entries are left, an error is reported." My ask used "404 410", which ranked the environment-variable text first.
 
-2. **What would have cut rounds.**
-   - **Allow more asks per batch,** or split asks beyond 20 into batches automatically.
-   - **Say what's missing more precisely.** When a hint says "First result lacks: faster", also print the matching line from the suggested read range (e.g. "about 5%"). That would have saved call 3.
-   - **Show a second source when one document type dominates.** When the top hit is a release note and a dedicated guide exists (pgo.md), show the guide's best line as well.
-   - **Mark coverage clearly.** Tag each ask as "covered" vs "needs read", so I don't re-ask topics that are already answered.
-   - **Reword SKILL.md:** change "Include up to 20 separate facts" to "Split all questions into batches of ≤20 and issue them all in the first round."
+2. **What would have saved rounds:**
+   - **Fewer partial excerpts:** When an excerpt is cut at `output_cap`, include the next 3–5 lines if they contain a number, or a term from the question. This would have removed call 3.
+   - **A clear stopping signal:** If a term like "default" appears near the subject nowhere in the corpus, say so. For example: `No source states "GOGC" near "default"; likely not documented.` This is stronger than "First result lacks", which I read as a ranking gap rather than absence. It would have removed calls 4–6 for go-23.
+   - **SKILL.md:** Add "If `First result lacks: X` and a rephrased ask still lacks it, treat X as not documented; do not search a third time."
+   - **Per-question budget:** Accept `--ask` with a per-ask budget, so a 24-question batch doesn't hit `output_cap` on nearly every item.
 
-3. **What I didn't need:** the record/`files` guidance, the Office/OCR/visual notes, the semantic setup text, and the `[Extraction: …]` notice repeated on every HTML excerpt. Once per file would be enough.
+3. **Not needed:** The record-question and `files` guidance, the Office/PDF/OCR notes, the `--small` paragraph, the semantic-setup text, and the repeated `[Extraction: HTML…]` banner (it appeared on every gc-guide excerpt).
 
-4. **Verdicts I'd question.**
-   - **go-11 ("no expected source cited"):** my answer is correct. The go1.21.md excerpts say the same thing (`-pgo=auto`, default.pgo in the main package directory). The checker is fair only if pgo.md was strictly required.
-   - **go-15:** the key adds "toolchain, godebug". The grammar I read listed `tool` and `ignore` but not `godebug`, so the key may be imprecise.
-   - **go-19:** the key's `-fuzz=FuzzTestName` and my `-fuzz FuzzFoo` are equivalent.
-   - **go-16:** the key also covers the case where no entries are left and an error is reported. My answer left that out.
+4. **Verdicts:**
+   - **go-11:** The key says "before 1.21 PGO had to be enabled explicitly." I said PGO was a preview in 1.20 but didn't state that `-pgo=off` was the earlier default, so my answer was partial on that point.
+   - **go-16:** The key's "error if none left" is valid. My answer gives the fallback conditions but not that final error, so it should probably count as partial.
+   - **go-15:** The key is fair. The grammar in the same file also lists tool and ignore, which I noted.
+   - **go-22:** This is reasonably not documented. I cited index.html, but nothing in it was actually relevant.
+   - The other verdicts look right.

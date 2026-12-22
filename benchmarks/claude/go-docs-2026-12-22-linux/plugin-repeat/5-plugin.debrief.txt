@@ -1,0 +1,22 @@
+1. **Extra and repeated calls.** Six model rounds were more than needed.
+   - **Call 3** asked again about the `clear` slice behaviour, the Go 1.17 speed-up and the PGO default. These came back as "partial output_cap" with "First result lacks: clear, slice" or "lacks: faster". I took those hints to mean the fact was missing. In fact the 1.21 and 1.17 lines were already there in E6 and E11, or in the suggested `read` ranges. Following SKILL.md's "before calling a fact missing, run the read its partial line names" with one `read` would have been enough.
+   - **Call 4** re-read `go1.17.md`, which call 3 had already returned. This was my own redundancy.
+   - **Calls 6 and 7** came from my habit of checking things one at a time. Call 6 re-asked about `GOMEMLIMIT` and the `toolchain` directive, which were already answered. Calls 6 and 7 searched the GOGC default in two separate rounds when one round would have done.
+
+2. **Facts I missed.**
+   - **go-15:** I read `ref/mod.md:337-360` and used the grammar at lines 469-495. The sentence "Allowed keywords are …" was probably just past my range.
+   - **go-16:** I never retrieved the "tries the next entry … if none are left, an error is reported" sentence.
+   - **go-14:** I cited the table row but did not read its continuation, "carries no stability guarantees".
+
+3. **What would have saved rounds.**
+   - **Clearer "lacks" hint:** the hint should say whether the term is missing from *all* returned evidence or only from E1, for example "Not in any excerpt: X" versus "E1 lacks X; see E6". The current wording made me re-search facts I already had.
+   - **One command for search and read:** `batch` could accept `--read path:range` alongside the `--ask` options, so verification fits in the same round.
+   - **Bigger first batch:** `--budget` could go above the default in the first batch for about 24 questions, so fewer questions come back as "partial output_cap".
+   - **Stop rule in SKILL.md:** add "Do not re-ask a fact already shown in any E-excerpt; an output_cap partial with matching text counts as covered."
+
+4. **Parts I didn't need:** the explanations of record questions and `files`, the `--small` coverage mode, the OCR/visual guidance, the lockfile and setup troubleshooting, and the repeated `[Extraction: …]` notes on every HTML excerpt. One note per file would be enough.
+
+5. **Answer key and verdicts.** I see no wrong verdicts.
+   - **go-15:** my grammar-based list is broader than the key's "allowed keywords" list, but the two are consistent.
+   - **go-04:** the key adds the condition "for modules that require Go 1.22", which I left out of my answer.
+   - **Call 2 listing:** the debrief shows only 13 `--ask` options for call 2, but I sent 24. The display seems truncated; this is not a key problem.

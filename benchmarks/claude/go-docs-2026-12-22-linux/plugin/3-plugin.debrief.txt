@@ -1,22 +1,21 @@
-1. **Extra calls and missed sources.**
-   - **Call 3 (re-ask batch):** I repeated many topics (clear, loopvar, calling convention, GOMEMLIMIT) even though call 2 had already given usable excerpts for some of them. I did this out of my own habit: the "partial output_cap" labels made me feel the evidence was incomplete. SKILL.md does say that hint is optional, but I still treated "partial" as "missing". Several questions only needed a single read.
-   - **Call 4 (read ref/mod.md:551-580):** This was wasted. I used the read range from the `partial` line for the go.mod-directives ask, but it covered the `go` directive section, not the keyword list.
-   - **Call 5 (two asks):** These were needed for the keyword list. The GOGC-default ask found nothing new.
-   - **Call 6 (gc-guide read):** I was checking for a default GOGC value and found none. That was a reasonable check, but it cost a whole round.
-   - **go-11:** I cited go1.21.md. I never saw doc/pgo.md because the batch ranked the release notes first. It never showed a "+N lower-ranked" hint pointing to a dedicated guide.
-   - **go-16:** I answered with the comma/pipe fallback text. I didn't find the "tries the next entry … if no entries are left, an error is reported" sentence, which is presumably in the GOPROXY protocol section of ref/mod.md. The env-var table matched my words better.
+1. **Calls I didn't need, and the ones I got wrong:**
+   - **Call 3 (second batch):** I was chasing facts the first batch had only half covered: `clear`'s slice behaviour, the 5% number and the PGO default. Some of these I could have reached through the exact `read` lines that the `partial` hints named, such as `doc/go1.21.md:36-83` and `doc/go1.20.md:141-169`. I combined asks and reads out of habit instead of trusting those hints. Taking the hint reads in one round would have saved a call.
+   - **Calls 4 and 5 (two reads):** Call 4 could have been merged with call 5. I split them because I wanted the go.mod keyword list before deciding what else to read. They had no real dependency.
+   - **Calls 6 and 7 (GOGC default):** I expected an explicit "default 100" somewhere. The hint "Rare: gogc=100 (1 source)" sent me to `go1.10.md`, which turned out to be about GOROOT. That was misleading.
+   - **go-23:** I should have marked it NOT DOCUMENTED. Calling 100 the "baseline example" leaned on outside knowledge.
+   - **go-11:** I cited the release notes, not `doc/pgo.md`. No batch ever surfaced `pgo.md`, and I didn't think to search for a PGO user guide even though go1.21 linked one.
+   - **go-16:** I answered from the 404/410 comma-versus-pipe passage. I never found the "tries the next entry in the GOPROXY list" sentence.
 
-2. **Changes that would save rounds.**
-   - **Partial status:** When the top excerpt already contains every ask term, report it as `evidence` rather than `partial output_cap`. Alternatively, add a line like "partial: excerpt likely sufficient; read only if a needed fact is absent."
-   - **Read hints:** When a dedicated guide exists for the topic (doc/pgo.md), mention it beside release-note hits, e.g. "Also: doc/pgo.md (topic guide)."
-   - **Default-value asks:** When an ask contains "default" and no excerpt contains "default" near the term, say so explicitly: "no 'default' near GOGC in any source". That would let me declare NOT DOCUMENTED without an extra read.
-   - **Per-question read target:** The `partial` read range should point at the passage that best matches the ask. For go-15 it pointed at the `go` directive section instead of the lexical-keywords passage.
-   - **SKILL.md wording:** Add a sentence such as "Do not re-ask topics whose excerpt already answers the question; expand only questions you cannot answer."
+2. **What would have cut rounds:**
+   - **One combined call:** if `batch` accepted `--read` references alongside `--ask`, round 2 would have been a single call.
+   - **Run the hinted read automatically:** when output is capped and the hint read is short (say under 40 lines), the tool could include it inline instead of only naming it.
+   - **Fix the "Rare:" hint:** it should give the path and line where the rare token occurs. Pointing to a whole-file read range invites wrong reads.
+   - **Show linked guides:** when evidence contains a link like `/doc/pgo` and the index has a matching file such as `doc/pgo.md`, the output could say "indexed: doc/pgo.md". Right now SKILL.md says "a link is not an indexed path", which stopped me from following it.
+   - **SKILL.md wording:** add "If the hint reads cover the missing facts, run them all in one `read` call before any new batch."
 
-3. **Unneeded material:** The `[Extraction: HTML …]` notices repeated on every gc-guide excerpt, the front-matter and style excerpts (go1.17.md:1-4, 13-15), and the SKILL.md sections on record questions, `--small`, Office/OCR and editing.
+3. **What I didn't need:** the record-question guidance, the Office/PDF/OCR notes, the setup and failure handling, the semantic model text, the `[Extraction: ...]` banner repeated on every HTML passage, and the `files` instructions.
 
-4. **Key and verdicts:**
-   - **go-19:** The key says `-fuzz=FuzzTestName`. I gave `go test -fuzz FuzzFoo`, which is equivalent.
-   - **go-15:** The key's "toolchain, godebug and others" goes beyond the keyword sentence. I did mention toolchain.
-   - **go-11:** Graded "no expected source cited", which is fair given the key's source. My go1.21.md citation does support the substance, though I omitted the "before 1.21 default -pgo=off" detail.
-   - **go-23:** The verdict looks right.
+4. **Verdicts I'd dispute:**
+   - **go-23:** fair; I over-answered.
+   - **go-11:** "no expected source cited" is a little strict. `go1.21.md:180-186` states the same rule: `-pgo` now defaults to `-pgo=auto`, and `default.pgo` is used from the main package directory. That release note is a valid source.
+   - **go-15:** the key says "godebug". I didn't see a godebug directive in what I read, though it may exist in the corpus. My answer added `tool` and `ignore` from the grammar, which ref/mod.md does show.

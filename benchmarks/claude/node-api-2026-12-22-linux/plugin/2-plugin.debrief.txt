@@ -1,24 +1,21 @@
-1. **Extra round (call 3):** Call 2 held 20 asks, which is the cap, so na-21 to na-25 were left out. The session hook said to send every batch in parallel when there are more than 20 topics. I sent only one batch, out of habit, and had to make a follow-up call. In that same follow-up I re-asked gaps that the first output had already pointed to:
-   - **na-01 (hard limit):** the Q1 `partial` line named `read events.md:1150-1201`, which contained "not a hard limit". I could have run that read instead.
-   - **na-05 (did it change):** the cli.md changelog was not among the excerpts, so a new ask was justified.
-   - **na-16 (pool condition):** the Q16 `partial` named `buffer.md:832-838`, which contained the answer.
-   - **na-06 and na-19:** I re-asked to get async `scrypt` rather than `scryptSync`, and `run()` rather than the CLI flag. These were mild over-checks.
+1. Extra calls: I made one follow-up round with two calls, a `read` and a small `batch`. No call failed and nothing was repeated.
+   - **The `read`:** E1 for na-01 opened at "This is not a hard limit." The line with the value `10` came just before it and was cut off. My own reasoning told me the number had to be nearby, so I read upward. For scrypt, E12 cited `scryptSync`, while the question named `scrypt`, so I read the async variant's options. I re-read `http.maxHeaderSize` to look for a version history and found nothing there. All three were my own judgement, not a tool hint.
+   - **The follow-up `batch`:** "max-http-header-size changed 8 KiB" found the change history in cli.md. My first ask, "maxHeaderSize default 16 KiB", ranked http.md first and missed the CLI changelog entry. The WebSocket and maxConnections asks only confirmed that the answers were absent. I could have skipped those two asks and trusted the first batch's results.
 
-   No question was unanswered.
+2. What would have saved the round:
+   - **Start evidence at the section start.** When a section is short (E1 was about 30 lines), start the excerpt at the heading. Otherwise, when the excerpt starts mid-section, flag it with something like "[starts mid-section; read events.md:1150-1167 for the lead]". The lead sentence often holds the default.
+   - **Show sibling variants.** When the top hit is `fooSync` and the asked symbol is `foo`, say "[Same option list under crypto.scrypt at 5159-5161]".
+   - **Fold in a cross-file history entry.** Questions with "did it ever change" need the metadata. The `cli.md` changes line for `--max-http-header-size` could appear as "[Related: cli.md:1594 changes v13.13.0 8 KiB→16 KiB]" when the http.md hit has the same option name.
+   - **Wording in SKILL.md:** add "If a question asks about history or changes, include 'changed' or 'changes' plus the version terms in the ask" and "Questions that look absent: a no_evidence or plain evidence verdict is final; do not re-search."
 
-2. **What would have saved a round:**
-   - **Batch size:** SKILL.md says "Include up to 20 separate facts" but does not say what to do with more. Add: "More than 20 facts: send several batch calls in the same message, never one after another." Even better, let `batch` accept more than 20 asks and split them internally.
-   - **`partial` lines:** when the pointed-to read is short, inline it, or mark it more strongly, e.g. "answer likely in unread lines X-Y". I treated `partial output_cap` as optional, as SKILL.md says it is.
-   - **Rank by the ask's distinctive words:** "is it a hard cap" scored the setMaxListeners excerpt above the defaultMaxListeners section, which contains the word "limit".
-   - **Report misses when the ask is answered:** when an excerpt is cut and a distinctive ask term ("changed", "hard") is absent, say "First result lacks: changed" (it already does this for some asks) so I know to run the read.
+3. Not needed:
+   - The record-question, `files`, `--small` and OCR/Visual guidance, since this corpus is prose Markdown.
+   - The JSON quoting reference.
+   - Several low-value excerpts in batch 1: the console `countReset` hits for latin2 (E42–E43), diagnostics_channel for WebSocket (E62), and the `writeContinue` and `writeProcessing` hits for body size (E65–E67). These padded the 28K output.
 
-3. **Not needed:**
-   - The large repeated code samples (the duplicate mjs/cjs upgrade examples, ~80 lines) and the long full option lists.
-   - The section-metadata changelog lines, except for na-05.
-   - The Office/PDF/OCR, record-question and semantic-setup guidance in SKILL.md.
-
-4. **Key/verdict check:**
-   - **na-16:** the key says "less than `Buffer.poolSize >>> 1`", but the passage I read (buffer.md:832-838) says "less than or equal to half". The docs differ slightly between the two passages, so the key could note both.
-   - **na-12:** the key's Windows caveat ("only S_IRUSR and S_IWUSR available") comes from a passage I did not read. Mine said "only the write permission can be changed" (fs.md:2294-2296). Both seem to be in the docs.
-   - **na-19:** my second sentence follows `run()`, where `concurrency` defaults to `false`. That is accurate but may read as conflicting with the key.
-   - Otherwise the verdicts look right.
+4. Possible key issues:
+   - **na-12:** The key says "on Windows only S_IRUSR and S_IWUSR are available". I didn't see that sentence; I saw that only write permission can be changed on Windows. It is likely elsewhere in fs.md, which I didn't verify.
+   - **na-16:** The key says "only when size < poolSize >>> 1". The excerpt I read (buffer.md:832-838) says "less than or equal to half". The two wordings in the docs conflict slightly, so either answer should pass.
+   - **na-18:** The key's `fs.access()` recommendation is in a passage I didn't cite. I mentioned the deprecation notice ("Use fs.stat() or fs.access()"), which is close.
+   - **na-19:** The key cites test.md's "concurrency of one" for top-level tests. I cited cli.md instead, and it gives the same fact.
+   - The other verdicts look right.

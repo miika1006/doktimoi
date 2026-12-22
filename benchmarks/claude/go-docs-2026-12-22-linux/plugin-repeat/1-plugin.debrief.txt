@@ -1,0 +1,26 @@
+1. **Extra calls and why I made them**
+   - **Call 3** was needed. The first batch hit `output_cap`, so several answers were missing: the 5%/2% figures, the go.mod directives, the getting-started tutorial and the fuzz command. The skill tells you to expand missing facts in one round, which I did.
+   - **Call 4** read `go1.17.md:371-382` because the first batch showed the adapter paragraph rather than the benchmark sentence. The `gc-guide 80-92` and `gomod-ref 1-40` reads were my guesses and added nothing new.
+   - **Call 5** repeated the `clear` search, although E3 in call 3 already had the answer; I hadn't noticed it. I also added a GOGC-default search to prove a negative.
+   - **Call 6** was needed because the grammar block lists no toolchain or godebug directives, and I wanted them confirmed.
+   - **Call 7** re-read gc-guide text I already had. It was my habit of checking context before citing.
+   - **Call 8** was a third search for the GOGC default, again to be sure it was absent.
+   - **go-15:** I never found "Allowed keywords are `module`, `go`, ...". My asks used "directives" and grammar names. The question itself says "keywords", and I dropped that word.
+
+2. **What would have saved rounds**
+   - When a result is truncated by `output_cap`, show the passage with the best term overlap. For example, show the sentence containing "5%" instead of the first chunk in the section.
+   - When the output says "First result lacks: X", also say where X does occur, e.g. "zeros, slice: see go1.21.md:46-50". That would have prevented call 5.
+   - In SKILL.md, add: "Keep the question's own nouns (e.g. *keywords*, *default*) in each ask."
+   - Also add: "For an absence claim, one targeted search is enough; do not repeat it."
+   - Allow a `--near` or `--context N` option on batch, so evidence comes back with surrounding lines and no separate `read` is needed.
+
+3. **What I didn't need**
+   - The `[Extraction: HTML ...]` notice repeated on every HTML hit; a single notice would do.
+   - The large go get usage block (E2 in call 6), and tutorials returned for go-18 other than getting-started.
+   - The record/`files` and OCR guidance in SKILL.md.
+
+4. **Disputed verdicts**
+   - **go-10 (checker verdict):** my answer says `auto` and names the `toolchain` directive, which is the substance of the key. The only thing missing is "added in Go 1.21", and I cited `ref/mod.md` rather than `go1.21.md`. I think this is a source or format mismatch, not a wrong answer.
+   - **go-16 (key):** my answer covers the 404/410 fallback to later entries but leaves out "if no entries are left, an error is reported". The key is right; my answer was incomplete there.
+   - **go-11 (key):** the key's "before 1.21 must be enabled explicitly" is something I only implied.
+   - The other keys look correct.

@@ -1,19 +1,20 @@
-1. **Extra calls.**
-   - Call 3 was needed for one reason: the hook said "at most 20 per batch", and there were 25 questions, so I put 20 in the first batch. Questions 21–25 were left for a second batch. The hook also said to send every batch "now as parallel calls", and I didn't. That was my mistake. I could have sent both batches in round 1.
-   - Call 3 also repeated three topics that were already covered: the header-size history, crypto.scrypt as opposed to scryptSync, and test-runner isolation. I repeated them out of habit. The first batch showed the `partial output_cap` notes and section headings, and I wanted the exact section for each.
-   - Call 4 read `events.md:1150-1168` because E1 began after the "default 10" sentence. The excerpt started at "This is not a hard limit" even though my ask included "10 listeners". The partial line named that same read, so the hint was right. I also re-read keepAliveTimeout, which wasn't needed, because E5 and E7 already gave 5000.
+1. **Extra calls and why I made them.**
+   - **Call 3 (read).** E1 began partway into the `defaultMaxListeners` section, so I didn't have the "10 by default" line yet. E11 showed the options for `scryptSync`, not the async `scrypt`. I expected the read to fill both gaps, and it did. The `cli.md:1-1` range was useless filler that I added out of habit. The `http.md:3749-3766` range repeated E8.
+   - **Call 4 (batch).** It ran in the same round as call 3. I wanted three things: the history of the header-size change, a check on whether a built-in WebSocket server exists, and a default for `maxConnections`. The first batch's Q5 hit didn't include E1's `cli.md` section-metadata line ("8 KiB to 16 KiB"). I had asked for "maxHeaderSize", not "max-http-header-size", so the CLI section ranked lower. The SKILL.md advice "Expand only missing evidence in one parallel round" led me to combine the read and the batch. That worked.
+   - Nothing was missed.
 
-2. **What would have saved rounds.**
-   - **Split long question lists.** SKILL.md could say: "With more than 20 facts, split them into several batch calls in the same response." The hook said something similar, but SKILL.md's "Include up to 20 separate facts" made me treat one batch as the unit.
-   - **Start excerpts at the sentence with the number.** When a matched section has a default value such as "a maximum of `10`" that is cut off just before the excerpt, the excerpt should start from that sentence. Equivalently, rank lines containing the ask's numeric tokens first. That would have removed call 4.
-   - **Show change history in context.** For "did it ever change" questions, the `Section metadata: changes` line was very useful. Showing it more often, for example for the http.md maxHeaderSize hit, would have answered na-05 in the first batch.
-   - **Check whether the second hit is the same section.** For scrypt, the first hit was scryptSync. A note like "+1 lower-ranked: crypto.scrypt" was there, but it was too quiet to act on.
+2. **What would have saved a round.**
+   - **Start excerpts at the section's opening line.** When an excerpt starts inside a section (E1 started at line 1168 while the section starts at 1150), it should include the section's first sentence or two. That's where defaults usually are ("By default, a maximum of `10`").
+   - **Rank sibling API sections higher.** When a query names `scrypt` and both `scrypt` and `scryptSync` match, the exact-name section should rank first, or both should be shown.
+   - **Surface version metadata.** For questions with "did it change / ever change", the history is in `[Section metadata: changes: ...]`. If the batch printed metadata from every section with the same heading name (both `--max-http-header-size` and `maxHeaderSize`), I'd have needed no second search. A short SKILL.md tip would also help: "for history questions add 'changes' or the version-change words to the ask."
+   - **Add a missing-key hint.** When the asked word "default" appears nowhere in the matched section, the tool could say so (e.g. "maxConnections: no Default in section"). That would let me mark it NOT DOCUMENTED without re-searching.
 
-3. **Not needed.** The skill text on records, `files`, OCR, Office files, semantic setup, `--small`, and index-lock handling. Long code-example excerpts (E8 TLS, E9 and E11 duplicating the upgrade example in CJS and MJS) used output budget without adding evidence.
+3. **What I didn't need.**
+   - SKILL.md: the record/files workflow, Office/PDF/OCR notes, `--small` mode, the lock and busy notes, and the index.md setup text.
+   - Output: the `partial output_cap … read X` hints, which were mostly noise because the excerpts already answered the question. Also E40/E41 (`console.countReset`, matched on "labels") and E60 (diagnostics channels).
 
-4. **Possible problems with the key and verdicts.**
-   - **na-09:** The key says Windows leaves scheduling "to the OS" and cites a `SCHED_RR` line. I cited cluster.md:98-115, which says round-robin is "the default on all platforms except Windows". The substance matches, but I never saw the SCHED_RR wording, so my citation may not match the evidence the key expects.
-   - **na-13:** I answered with `resolveCaa`, citing dnsPromises plus dns.md:606-615. That should be accepted.
-   - **na-19:** The key's test.md evidence ("top level tests are executed with a concurrency of one") is different from what I cited (cli.md), but the answers agree.
-
-   I don't see any wrong verdicts.
+4. **Key and verdicts.**
+   - **na-16.** The key says pool use is "only when size is less than `Buffer.poolSize >>> 1`". My excerpt (buffer.md:832-838) says "less than or equal to half". The docs seem to contain both phrasings, so the key holds, but my "≤ half" wording comes from the other passage.
+   - **na-19.** The key cites test.md "concurrency of one". I cited cli.md, which gives the same rule, so that's fine.
+   - **na-12.** The key adds the Windows S_IRUSR/S_IWUSR note, which I left out (a minor omission).
+   - Otherwise the verdicts look right.

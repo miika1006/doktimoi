@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 5 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 4 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -153,18 +153,12 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" --ask "MQTT Digitraffic-User header requests per minute" --ask "kelikamera kuvat pyyntöraja Digitraffic-User" --ask "compression gzip Accept-Encoding error code 406" --ask "rajapintaversio vanha versio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down endpoints" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy muutostiedot" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi muunnetaan" --ask "kalastusalukse
-   17140 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" "pages/ohjeita-en.md:40-160" "_posts/2017-10-03-release.md:1-40" "_posts/2017-08-31-old-api-eol.md:12-40" "pages/ais-kuvaus.md:20-60" "pages/afir-en.md:60-120"
-   8991 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" --budget 3000 --ask "matka-aikajärjestelmä pääkaupunkiseutu lakkautettu" --ask "travel time capital area system shut down" --ask "rajapintojen muutokset 2027 poistuvat" --ask "commercial use price free" --ask "OAuth bearer token authentication API key"
-   8564 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-32" "pages/ohjeita.md:136-160" "_posts/2026-10-27-road-deprecated-apis.md:1-27"
-   3133 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" --budget 2400 --ask "lisenssi CC 4.0 maksuton kaupallinen" --ask "rajapintojen muutokset poistuvat rajapinnat 2027" --ask "tunnistautuminen rekisteröityminen avain rajapinta"
-   5946 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ejcJpO/docs" --budget 1500 --path pages/palvelun-esittely.md --ask "maksuton avoin data"
-   2069 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" --ask "MQTT Digitraffic-User request limit" --ask "kelikamera kuvat pyyntöraja Digitraffic-User" --ask "compression error code Accept-Encoding" --ask "vanha rajapintaversio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "pääkaupunkiseudun matka-aika järjestelmä lakkautus" --ask "tuotantopäivitys 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi muunnetaan" --ask "AIS kalastusalukset" --ask "AFIR charging page size" 
+   20965 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "_posts/2017-10-03-release.md:12-40" "pages/ais-kuvaus.md:26-60" "pages/afir-en.md:37-100" "_posts/2026-10-27-road-deprecated-apis.md:1-40" "pages/ohjeita-en.md:22-118" "pages/ohjeita.md:22-66"
+   12182 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" --budget 2400 --ask "lisenssi kaupallinen käyttö maksuton" --ask "license commercial use free of charge" --ask "Digitraffic-User header limit requests with header"
+   6802 characters returned
 
 ## Questions
 

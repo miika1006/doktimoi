@@ -1,24 +1,19 @@
-1. **Extra calls and missed sources:**
-   - **Call 3** was my own split. I had 24 questions and the 20-ask cap, so I sent the overflow as a second batch, but in a later round instead of in parallel with call 2. The SKILL.md and the hook both say to send every batch at once; I didn't follow that.
-   - **Call 4** wasn't needed for the answers. The `partial output_cap` hints pointed to the reads, and I followed them to get exact wording for go-04, go-06, go-09 and go-15. The excerpts already had enough for go-06 and go-09.
-   - **Calls 5–8** mostly chased go-23 (the GOGC default). I expected the default "100" to appear somewhere and kept rephrasing. Call 8's "Rare: gogc=100 (1 source)" told me only the gc-guide has that string, which settled it.
-   - **go-11:** call 2 returned go1.21.md, so I never saw doc/pgo.md. I didn't search "default.pgo" on its own because the excerpt already answered the question.
-   - **go-13:** I cited prepared-statements.md. The hint named sql-injection.md:23-28, but I skipped that read because E24 had the same fact.
-   - **go-16:** I answered from the GOPROXY environment-variable table, not the "tries the next entry… error reported" passage. The 4331-4600 read range looked too large to open.
-2. **What would have cut rounds:**
-   - Let one `batch` take more than 20 asks, or print "send the remaining asks now as parallel calls" when a batch is over the cap.
-   - When a term like "default" is missing from every source, say so outright: "no source states a GOGC default". Q1's line already said "First result lacks: default", but that reads as a ranking hint, not as absence. A line like "Term absent from index: default near GOGC" would have stopped calls 6–8.
-   - When a `partial` read target is a different file that holds the canonical statement (sql-injection.md, pgo.md), flag it, e.g. "a different file states this more directly". I'd have read it then.
-   - Keep huge read hints like ref/mod.md:4331-4600 narrow; they discourage opening the file.
-3. **What I didn't need:**
-   - The Skill tool's launch output (34 characters, no content).
-   - The repeated `[Extraction: HTML…]` notices.
-   - Long unrelated excerpts: weekly.html, the jsonv2 migration, the threat model and the go1.18 generics caution in call 3.
-   - The record/`files` guidance.
-   - The output-cap hints on questions the excerpts already answered.
-4. **Key/checker verdicts:**
-   - **go-11:** my answer has the right facts (`default.pgo`, `-pgo=auto` since 1.21), cited from go1.21.md. It is substantively correct; only the source differs from the expected one.
-   - **go-13:** prepared-statements.md states the same rule, so citing it is valid, though I missed the Sprintf warning.
-   - **go-19:** the key gives `-fuzz=FuzzTestName`, while the tutorial I cited uses `-fuzz=Fuzz`. Both are valid.
-   - **go-16:** the key's "error if none are left" is implied by my answer but I didn't state it.
-   - The rest look right.
+1. **Extra calls and the one miss.**
+   - **Call 3** asked again for facts the first batch had only partly covered: the `clear` language note, the 5% figure, the go.mod keyword list and the PGO lookup location. I made it because those lines were marked `partial output_cap`, and SKILL.md says to expand missing evidence in one round. In hindsight, running the `read` commands suggested for those lines (e.g. `doc/go1.17.md:371-416`) inside the same batch would have been enough.
+   - **Call 4** read the lines the batch had suggested. I wanted the 5% figure and the opening of the GOMAXPROCS section. I could have folded it into call 3.
+   - **Call 5** was me making sure "GOGC default" and "proxy count" really were missing before saying so. That is my own habit plus the skill's rule to verify before calling a fact missing. It cost a whole round and only confirmed two negatives.
+   - **go-10 miss:** I found the `toolchain` directive in ref/mod.md but did not search for the release note that introduced it (go1.21.md, "suggested minimum toolchain"). My first ask combined "GOTOOLCHAIN default toolchain directive", and the results were dominated by toolchain.md.
+
+2. **What would have saved rounds.**
+   - **Self-expanding batches:** let `batch` take `--expand-partial`, so the suggested read ranges are included in the same output when they are small, say 40 lines or fewer. That would have removed calls 3 and 4.
+   - **Split two-part questions:** SKILL.md could say: "When a question has two parts (X and Y), give each part its own `--ask`." go-10 would then have had a separate "toolchain directive suggested minimum" ask, and it would probably have hit go1.21.md.
+   - **Clearer negative evidence:** for questions with no evidence, say so in one line, for example "no source contains: default AND GOGC within one passage". I would then have trusted that without a confirmation round. The "In no source as typed: django…" line already worked well; extend it to word combinations.
+   - **"First result lacks" hint:** it should name which other evidence item, if any, does contain the missing word.
+
+3. **What I didn't need.** The `[Extraction: HTML …]` disclaimer repeated on every gc-guide excerpt, the unrelated top hits (telemetry, the weekly log, workspaces) for questions the docs don't answer, the sections on record questions and `--small`, and the Office/PDF/OCR guidance.
+
+4. **Key and verdicts.**
+   - **go-10:** the verdict is fair as to content: I named `toolchain` but not "added in Go 1.21", and I didn't cite go1.21.md. Since the checker compares numbers, the missing "1.21" is what failed.
+   - **go-16:** the key's text ("tries the next entry; error if none left") comes from a passage I didn't cite. My answer (fall back on 404/410 with comma separators, on any error with pipes) is consistent with it but more detailed.
+   - **go-15:** the key adds "godebug and others". The cited keyword list doesn't include those, and I only mentioned `toolchain`. That's acceptable.
+   - **go-23 and go-24:** the NOT DOCUMENTED verdicts look correct.

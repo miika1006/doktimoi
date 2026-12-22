@@ -1,17 +1,20 @@
-1. **Extra or repeated calls.** No call failed. The rounds I could have saved:
-   - **Call 4 (read).** It targeted events.md:1150-1167, http.md:1913-1933 and crypto.md:5150-5180. All three paths came from call 2's `partial output_cap … read X` hints. I could have sent this read in the same round as call 3. SKILL.md says "Expand only missing evidence in one parallel round", but I split it out of habit.
-   - **Call 3 (batch).** Some of its asks re-searched topics already partly covered: header-size history, the callback form of resolveCaa, and the allocUnsafe pool condition. Running `read cli.md…` and `read buffer.md:784-830` from the hints would have done the same job.
-   - **Call 5.** This only confirmed that the docs give no maxConnections default and no WebSocket server API. It was a defensive check on the "not documented" answers. Call 3's excerpts were already enough to answer.
+1. **Extra calls.** None failed. Calls 3 and 4 were the one expansion round, run in parallel. Call 3 (read) had two jobs. First, to confirm the "10" for defaultMaxListeners: E1 started at line 1168 and missed the sentence just above it with the actual value. Second, to look for a maxConnections default and check what the WebSocket section says. Call 4 had two jobs. First, to find the header-size change history: E8/E9 only covered the client `http.request` option, and its first excerpt was the irrelevant `agent` option. Second, to check whether highWaterMark had changed, because my ask said "16384" and the stream excerpt said 65536. The SKILL.md rule "before calling a fact missing, run the read its partial line names" pushed me toward checking. In both cases the excerpt cut off right before the key sentence or showed the wrong section.
 
-2. **What would cut rounds:**
-   - Let `batch` accept `--read "path:range"` alongside `--ask`. Then a single follow-up call could expand hinted ranges and search new topics together. Alternatively, SKILL.md could say: "Run the reads named by `partial` hints in the same parallel round as any follow-up batch."
-   - When a hinted read is short, say under 20 lines, include it automatically instead of returning `partial output_cap`. For na-01, the "10" sat just above the returned excerpt (events.md:1157), so I needed a whole round to get it.
-   - For `no_evidence` results, state outright that the absence is final: "No source contains these terms; safe to report as not documented." That would have removed the urge to make call 5.
-   - For a not-found question whose ask names a specific property, print the property's full section (e.g. net.md:601-621). That would have settled na-23 in one pass.
+2. **What would have saved a round:**
+   - (a) When an excerpt starts in the middle of a section, also include the section's first paragraph after the YAML block. For events.md that paragraph holds the "10".
+   - (b) When a query names an option that appears under several APIs (maxHeaderSize under http.request, http.createServer and the CLI), rank the CLI or module-level definition and its `changes:` metadata first, not the first parameter in an options list. E8 spent its space on `agent`.
+   - (c) For defaults, flag it when the query's number doesn't match the doc's number. A hint like "query value 16384 not found; doc says 65536" would have let me trust the result without call 4.
+   - (d) Add a SKILL.md line: "For 'no default stated' questions, a returned section without a Default: line is enough evidence; do not re-read." That would have removed the net.md read.
+   - (e) In the batch summary, give the reason for `partial output_cap`. Today it's ambiguous whether the excerpts are enough.
 
-3. **Not needed:** The record-question/`files` guidance, OCR/Visual/Excel notes, `--small` advice, index-lock handling, and the semantic-setup pointers. The long section-metadata lines in excerpts (truncated change lists) were mostly noise. The exception was cli.md's v13.13.0 change note, which answered na-05.
+3. **Not needed:**
+   - Long code-example excerpts (E8, E41, E48, and E60's full ClientRequest prose) and the console.md countReset hits for "label".
+   - The SKILL.md sections on records/`files`, `--small`, Office/OCR/visuals, and edit/Grep rules didn't apply.
+   - The SessionStart hook's guidance was useful; the skill text partly repeats it.
 
-4. **Key and verdict issues:**
-   - **na-16:** The key says "only for sizes below half (`poolSize >>> 1`)". The passages I read (buffer.md:832-838 and 5479-5483) say "less than or equal to half". The docs contradict each other, so my "≤ half" is backed by the docs and shouldn't count as wrong. The key's other claim, "Buffer.alloc never uses the pool", matches my answer.
-   - **na-09:** The key cites the SCHED_RR wording. I cited the round-robin text in "How it works". Both say the same thing: round-robin everywhere except Windows. The key adds that Windows leaves scheduling to the OS, which I didn't state explicitly.
-   - **na-12:** The key's Windows note (only S_IRUSR and S_IWUSR are available) is missing from my answer. It's a minor omission, not an error.
+4. **Key and verdicts:**
+   - na-16: The key says "only when size is less than poolSize >>> 1". My excerpt (buffer.md:832-838) says "less than or equal to half". The doc may phrase it both ways in different places, so the key may be too strict on the boundary; my answer quotes the text I read.
+   - na-05: The key cites http.createServer's maxHeaderSize ("request headers"), which I didn't cite. My answer is still correct.
+   - na-18: The key mentions fs.access() being recommended. I noted it only through the deprecation notice.
+   - na-12: The key adds a Windows note about S_IRUSR/S_IWUSR that I didn't include.
+   - The other verdicts look right.

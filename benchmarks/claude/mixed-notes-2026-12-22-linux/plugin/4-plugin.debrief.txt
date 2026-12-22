@@ -1,27 +1,20 @@
-1. **Extra calls and what led to them.**
-   - **Call 3 (read):** I needed it because the first batch's excerpts were missing the key facts:
-     - mn-01 and mn-02: the excerpts showed the sentence introducing the rate-limit table but not the table rows (MQTT 5, weather camera images 60).
-     - mn-05: only the SOAP post's frontmatter came back, not the 31.8.2017 date.
-     - mn-07: the tool said "3.10.2017 only in _posts/2017-10-03-release.md" but still showed the 2018 and 2019 releases as E12 and E13.
-     - mn-11: the AIS table was cut off.
-     - mn-13: the /all snapshot text was missing.
-     - mn-15: I wanted the full 2027 list.
-     
-     I followed the `partial output_cap` read hints.
-   - **Call 4 (second batch):** This was my own mistake. There were 24 questions but I only sent 20 asks. The skill and hook both say to send extra batches in parallel, and I didn't. Separately, my English travel-time ask failed because that post is only in Finnish ("In no source as typed: capital"), so I retried it in Finnish.
-   - **Call 5 (read):** The travel-time excerpt (E1) stopped at line 17, right before the endpoint list.
+1. **Extra calls and why I made them.**
+   - **Call 3 (read):** I needed the full versioning/deprecation section and the 3.10.2017 post. The first batch only returned fragments, and the read hint pointed at the wrong file (2019-03-26). That came from my own judgement, prompted by the "partial output_cap" notes.
+   - **Call 4 (batch):** Q6 failed because I searched with the English word "capital" while the source is Finnish ("pääkaupunkiseudun"). That was my own wording mistake; the output did say "In no source as typed: capital". Q11 (tanker) was asked again even though E25 had already shown the table header; I wanted the actual row. I also needed the AFIR page size.
+   - **Call 5 (batch):** The MQTT and weathercam rate limit table never appeared in the first batch. Q1 returned code samples instead of the "Pyyntöjen rajoittaminen" section. The terms "rate limit" and "pyyntöraja" are not in the docs; the source says "Restricting requests" / "Max kpl / min".
+   - **Call 6 (read):** I checked for a with-header number after the table. Strictly speaking this was redundant, since E1 already said "huomattavasti enemmän".
+   - **Call 7 (batch):** I was looking for a fuller 2027 list on the API-changes page. It turned out to be a layout stub with no content, so this call was wasted. Habit drove it: I wanted to confirm the list was complete.
 
-2. **What would have saved rounds.**
-   - Accept more than 20 `--ask` options and split them into batches automatically, or warn "N asks given, max 20 shown". Even better, SKILL.md could say: "If the user lists more than 20 questions, write all batches in one message before reading any output."
-   - When a rare exact token appears in only one file (like 3.10.2017), rank that file first, not just mention it in the hint.
-   - When the excerpt is a sentence introducing a table, include the table rows that match the ask (`MQTT | 5 | IP`).
-   - When an excerpt ends with a sentence ending in a colon ("Seuraavat endpointit…:"), extend it to the end of the list that follows.
-   - When English words get no hits but the matching file is in Finnish, show the Finnish title or terms (e.g. "pääkaupunkiseudun matka-aika") in the hint.
-   - With those changes, 2 rounds would likely have been enough (one batch, one read).
+2. **What would have cut rounds.**
+   - **Section-heading matching:** If a heading like "Restricting requests" / "Pyyntöjen rajoittaminen" had ranked for "rate limit requests per minute", calls 5 and 6 would not have been needed. Synonym or heading-boosted matching across Finnish and English would help.
+   - **Cross-language hints:** When a term like "capital" matches nothing, the output could suggest the counterpart in the other language's file (pages/*-en.md vs *.md), e.g. "try Finnish terms; sources are bilingual".
+   - **Better read hints:** A partial's suggested read should point at the file with the best match. Q7 pointed to 2019-03-26 even though it noted that 3.10.2017 appears only in _posts/2017-10-03-release.md.
+   - **Layout-only pages:** Flag pages that are just frontmatter, like rajapintojen-muutokset.md, with "layout-only page, no body". Then I wouldn't have chased it.
+   - **SKILL.md wording:** Add "Write asks in the documents' language; for bilingual corpora include both language terms in one ask."
 
-3. **Not needed:** the setup and index.md references, Office/PDF/OCR guidance, record questions and `files`, the `--small` mode, JSON quoting, and the editing/Grep notes.
+3. **What I didn't need.**
+   - Record-question, Office/PDF/OCR, semantic setup, `--small` and editing guidance.
+   - The long code-sample excerpts (E1, E45) used up output budget for nothing.
+   - The repeated YAML frontmatter in the evidence excerpts.
 
-4. **Key and verdicts:** They look correct to me.
-   - mn-24: the key also cites the status-page sentence in pages/tukikanavat-en.md. I cited ohjeita-en.md, which also names the status service, so my answer is equivalent but has a different source.
-   - mn-06: I also included the fluency-history/{id} and free-flow-speeds details, which match the key's free-flow-speeds note.
-   - Not-documented verdicts: I agree with all four (mn-20 to mn-23).
+4. **Key and verdict check.** All the verdicts look right. For mn-24, the key also cites pages/tukikanavat-en.md (status page sunset notices). I never retrieved that file, but my answer covers the same channels from ohjeita-en.md, so it is fine. For mn-05, the key's "Finnish-only announcement" is consistent with what I found.
