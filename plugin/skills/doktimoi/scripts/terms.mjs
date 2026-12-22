@@ -50,4 +50,29 @@ export function codeNames(text) {
   return [...new Set(names)].filter(name => name.length >= 6);
 }
 
+/**
+ * The camelCase names of at least six characters in a text, with the object they belong to, once
+ * each in order of appearance: how settings and properties are written. A name followed by `(` is
+ * a call and is left out.
+ * shortcut: PascalCase settings and `--flags` are not recognised, extend when a folder documents its settings that way.
+ * @example settingNames('Below `Cache.maxEntries` use `cache.readAll()`') // ['Cache.maxEntries']
+ */
+export function settingNames(text) {
+  return [...new Set(text.match(SETTING_NAME) ?? [])].filter(name => name.length >= 6);
+}
+
+/**
+ * Tells whether a question's words include every word of a setting's own name, written together or apart.
+ * @example asksForSetting('how many entries at max', 'Cache.maxEntries') // true
+ */
+export function asksForSetting(question, name) {
+  const asked = new Set((question.match(PART) ?? []).flatMap(word => [word.toLowerCase(), ...camelWords(word)]));
+  const own = name.slice(name.lastIndexOf('.') + 1);
+  return asked.has(own.toLowerCase()) || camelWords(own).every(word => asked.has(word));
+}
+
+/** The lowercased words of a camelCase name. */
+const camelWords = name => name.split(/(?=\p{Lu})/u).map(word => word.toLowerCase());
+
+const SETTING_NAME = /(?<![\p{L}\p{N}_.$])(?:[\p{L}_][\p{L}\p{N}_]*\.)*\p{Ll}[\p{Ll}\p{N}]*(?:\p{Lu}[\p{Ll}\p{N}]*)+(?![\p{L}\p{N}_(]|\.\p{L})/gu;
 const CODE_NAME = /(?<![\p{L}\p{N}_])\p{L}[\p{L}\p{N}]*(?:_[\p{L}\p{N}]+)+(?![\p{L}\p{N}_])/gu;

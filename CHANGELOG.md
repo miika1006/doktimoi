@@ -22,6 +22,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   price, and search once for a missing fact alone before calling it missing.
 - An HTML table or other HTML block of a Markdown file longer than 4,800 characters is indexed in parts,
   so a search finds the rows it is about instead of the whole table. Existing indexes rebuild once.
+- When a question asks for a camelCase setting such as `Cache.maxEntries` and the excerpts only mention it,
+  the answer also shows the text that opens the setting's own section, where its default value usually stands.
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
 

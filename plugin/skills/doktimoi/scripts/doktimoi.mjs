@@ -13,7 +13,7 @@ import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, where
 import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
-import { codeNames, queryTokens } from './terms.mjs';
+import { codeNames, queryTokens, settingNames } from './terms.mjs';
 import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
@@ -163,6 +163,26 @@ function atWordStart(text, needle) {
   return false;
 }
 
+/**
+ * The first paragraph or list of a section, at most MAX_OPENING_LINES lines, skipping blank lines
+ * and an HTML comment. undefined when another heading, a table or a code block comes first.
+ * @example sectionOpening(['### `maxRetries`', '', '* Default: `3`', '', 'More.'], 1) // { start: 2, end: 2, text: '* Default: `3`' }
+ */
+function sectionOpening(lines, from) {
+  let start = from;
+  while (start < lines.length && !lines[start].trim()) start++;
+  if (/^\s*<!--/.test(lines[start] ?? '')) {
+    while (start < lines.length && !lines[start].includes('-->')) start++;
+    start++;
+    while (start < lines.length && !lines[start].trim()) start++;
+  }
+  if (start >= lines.length || /^\s*(?:#{1,6}\s|\||```|~~~|<!--)/.test(lines[start])) return undefined;
+  let end = start;
+  while (end + 1 < lines.length && end + 1 < start + MAX_OPENING_LINES && lines[end + 1].trim()) end++;
+  return { start, end, text: lines.slice(start, end + 1).join('\n') };
+}
+
+const MAX_OPENING_LINES = 4;
 // A heading or a table row: where documentation defines a name rather than mentions it.
 const DEFINING_LINE = /^\s*(?:#{1,6}\s|\|)/;
 
@@ -1807,8 +1827,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /**
      * Finds the lines that define each code-like name: a heading or table row holding it as a whole
-     * name, in one scan of the indexed text of the sources `wanted` allows (all without it). Returns
-     * a map from each lowercased name to its lines.
+     * name, in one scan of the indexed text of the sources `wanted` allows (all without it). A
+     * heading gives the text that opens its section, where the type and default value stand, with
+     * itself as the context. Returns a map from each lowercased name to its lines.
      * shortcut: only sources with line-numbered chunks (Markdown, text) are scanned; extend when converted formats need it.
      * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => [{ source: 'docs/limits.md', line: 14, text: '| MAX_RETRY_COUNT | 5 |' }] }
      */
@@ -1818,12 +1839,17 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const span = body && LINE_SPAN.exec(chunk.location ?? '');
         if (!span) continue;
         let fenced = false;
-        body.slice(body.indexOf('\n\n') + 2).split('\n').forEach((line, k) => {
+        body.slice(body.indexOf('\n\n') + 2).split('\n').forEach((line, k, lines) => {
           // A `# comment` inside a code sample is not a heading.
           if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
           if (fenced || !DEFINING_LINE.test(line)) return;
           const at = Number(span[2]) + k;
-          for (const name of codeNames(line)) found.get(name.toLowerCase())?.set(`${source}:${at}`, { source, line: at, text: line });
+          for (const name of [...codeNames(line), ...settingNames(line)]) {
+            const opening = found.has(name.toLowerCase()) && /^\s*#/.test(line) && sectionOpening(lines, k + 1);
+            found.get(name.toLowerCase())?.set(`${source}:${at}`, opening
+              ? { source, line: at + opening.start - k, end: at + opening.end - k, text: opening.text, context: [{ ref: `${source}:${at}`, text: line }] }
+              : { source, line: at, text: line });
+          }
         });
       }
       return new Map([...found].map(([name, lines]) => [name, [...lines.values()]]));

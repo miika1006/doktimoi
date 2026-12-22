@@ -670,6 +670,28 @@ test('a status line points at the table row defining a code name the evidence on
   assert.equal(where.questions[0].defined, undefined, 'a where filter scopes definitions too');
 });
 
+test('a setting the question asks for brings the text that opens its section, also in a full batch', async t => {
+  const { project, write } = await setup(t);
+  const filler = word => Array.from({ length: 60 }, (_, k) => `${word} note ${k} covers lanes, labels and carts in enough words to fill the page.\n`).join('\n');
+  await write('depot.md', [
+    '# Depot', '', '## Sorting', '', 'The sorter reserves a lane only when a load is smaller than half of `Depot.shelfCount`.', '',
+    filler('Sorting'), '## Property: `Depot.shelfCount`', '', '<!-- YAML', 'added: v1.2.0', '-->', '', '* {integer} **Default:** `4096`', '', 'It may be modified.', '',
+    '## Property: `Depot.laneWidth`', '', '```js', 'depot.laneWidth = 7;', '```', '',
+  ].join('\n'));
+  await write('long.md', ['# Long pages', '', ...Array.from({ length: 5 }, (_, n) => `## Topic ${n}\n\n${filler('Topic' + n)}`)].join('\n'));
+  const sorter = { ask: 'sorter reserves lane load smaller shelfCount' };
+
+  const alone = await project.retrieve({ v: 1, questions: [sorter] });
+  assert.match(renderRetrieval(alone), /^E\d+ depot\.md:(\d+)-\1\ndepot\.md:\d+ ## Property: `Depot\.shelfCount`\n\* \{integer\} \*\*Default:\*\* `4096`$/m);
+
+  const others = Array.from({ length: 19 }, (_, n) => ({ ask: `Topic${n % 5} note ${n} lanes labels carts` }));
+  const batch = await project.retrieve({ v: 1, questions: [sorter, ...others] });
+  assert.ok(batch.evidence.some(item => batch.questions[0].evidence.includes(item.id) && item.text.includes('4096')), renderRetrieval(batch).slice(0, 2000));
+
+  const unasked = await project.retrieve({ v: 1, questions: [{ ask: 'sorter reserves lane when load is smaller' }] });
+  assert.ok(!renderRetrieval(unasked).includes('4096'), 'a setting the question does not ask for adds nothing');
+});
+
 test('the first excerpt of an answer carries the version metadata comment under its heading', async t => {
   const { project, write } = await setup(t);
   const filler = word => Array.from({ length: 40 }, (_, k) => `${word} note ${k} covers framing, encodings and proxies in enough words to fill a chunk.\n`);

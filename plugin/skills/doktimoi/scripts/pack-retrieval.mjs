@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { gain } from './select.mjs';
-import { codeNames } from './terms.mjs';
+import { codeNames, settingNames } from './terms.mjs';
 
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
@@ -270,8 +270,11 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
   const byteShare = Math.floor(maxBytes / questions.length);
+  const definitionIds = new Set(), defined = new Set();
   // Give every question its own share before lending unused space to longer answers.
   for (const shared of [false, true]) {
+    // The value of a setting the question asks for answers it, longer excerpts may only add to it.
+    if (shared) addDefinitionPointers(({ asked }) => asked);
     // Keep alternate citations for an already printed passage before lending space to extra groups.
     if (shared) addParallelReferences(rawQuestions.filter(answer => answer.compact));
     const rounds = Math.max(1, ...queues.map(q => q.length));
@@ -308,7 +311,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   for (const [i, left] of pending.entries()) {
     if (!left.size) continue;
     const question = request.questions[i];
-    const omitted = new Set(queues[i].flat()).size - questions[i].evidence.length;
+    const omitted = new Set(queues[i].flat()).size - questions[i].evidence.filter(id => !definitionIds.has(id)).length;
     if (questions[i].evidence.length && omitted > 0 && !(question.compare || question.lookup || question.editions || question.join || question.refs)) {
       const description = rawQuestions[i].compact ? 'omitted' : 'lower-ranked';
       questions[i].reason = `output_cap +${omitted} ${description}`;
@@ -393,33 +396,55 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
     }
   }
-  const definitionIds = new Set();
-  addDefinitionPointers();
+  dropCoveredDefinitions();
+  addDefinitionPointers(() => true, true);
+
+  /** Removes a definition that a longer excerpt printed after it also shows, and cites that excerpt. */
+  function dropCoveredDefinitions() {
+    for (const item of result.evidence.filter(({ id }) => id.startsWith('D'))) {
+      const range = /^(.*):(\d+)-\d+$/.exec(item.ref);
+      const cover = result.evidence.find(other => other !== item && typeof other.text === 'string' && showsLine(other, { source: range[1], line: Number(range[2]) }));
+      if (!cover) continue;
+      result.evidence.splice(result.evidence.indexOf(item), 1);
+      for (const [i, question] of questions.entries()) {
+        if (question.evidence.includes(item.id)) questions[i] = { ...question, evidence: [...new Set(question.evidence.map(id => id === item.id ? cover.id : id))] };
+      }
+    }
+  }
 
   /**
-   * Shows the lines that define a code-like name a question's printed evidence only mentions, as
+   * Shows the lines that define a code-like name a question's printed evidence only mentions, or a
+   * setting it asks for, as
    * one-line excerpts of that question, so a lookup reaches the defining table row or heading
-   * without another call. When they do not fit, the status line names them instead. Uses only space
-   * left after the evidence, one name per question.
+   * without another call. When they do not fit, the status line names them instead if `last`. Uses
+   * only space left by the evidence printed so far, one name per question, among the definitions
+   * `eligible` accepts.
    */
-  function addDefinitionPointers() {
+  function addDefinitionPointers(eligible, last = false) {
     for (const [i, answer] of rawQuestions.entries()) {
+      if (defined.has(i)) continue;
       const shown = questions[i].evidence.map(id => result.evidence.find(item => item.id === id)).filter(item => typeof item?.text === 'string');
-      const definition = (answer.definitions ?? []).find(({ name, lines }) =>
-        shown.some(item => namesIn(item.text).has(name)) && !lines.some(line => shown.some(item => showsLine(item, line))));
+      const definition = (answer.definitions ?? []).filter(eligible).find(({ name, asked, lines }) =>
+        (asked || shown.some(item => namesIn(item.text).has(name))) && !lines.some(line => shown.some(item => showsLine(item, line))));
       if (!definition) continue;
       // A line another question already printed is cited by its excerpt, not printed twice.
       const reused = [], added = [];
-      for (const { source, line, text } of definition.lines) {
+      for (const { source, line, end = line, text, context = [] } of definition.lines) {
         const printedBefore = result.evidence.find(item => typeof item.text === 'string' && showsLine(item, { source, line }));
         if (printedBefore) reused.push(printedBefore.id);
-        else added.push({ id: `D${definitionIds.size + added.length + 1}`, ref: `${source}:${line}-${line}`, text, context: [], warnings: [] });
+        else added.push({ id: `D${definitionIds.size + added.length + 1}`, ref: `${source}:${line}-${end}`, text, context, warnings: [] });
       }
       const previous = questions[i];
       questions[i] = { ...previous, evidence: [...new Set([...previous.evidence, ...reused, ...added.map(item => item.id)])] };
       result.evidence.push(...added);
-      if (fits()) { for (const id of [...reused, ...added.map(item => item.id)]) definitionIds.add(id); continue; }
+      if (fits()) {
+        defined.add(i);
+        for (const item of added) items.set(item.id, item);
+        for (const id of [...reused, ...added.map(item => item.id)]) definitionIds.add(id);
+        continue;
+      }
       if (added.length) result.evidence.splice(-added.length);
+      if (!last) { questions[i] = previous; continue; }
       questions[i] = { ...previous, defined: `${definition.name} defined at ${definition.lines.map(({ source, line }) => `${source}:${line}`).join(', ')}` };
       if (!fits()) questions[i] = previous;
     }
@@ -431,7 +456,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
 }
 
 /** The code-like names of a printed excerpt. */
-const namesIn = text => new Set(codeNames(text));
+const namesIn = text => new Set([...codeNames(text), ...settingNames(text)]);
 
 /**
  * Tells whether a printed excerpt covers a source line, so a definition already in view needs no pointer.

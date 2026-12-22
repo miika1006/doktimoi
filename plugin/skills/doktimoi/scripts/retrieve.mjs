@@ -4,7 +4,7 @@ import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, openingUnit, plan, queryTerms, runs } from './select.mjs';
 import { byMostAdded, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
-import { codeNames } from './terms.mjs';
+import { asksForSetting, codeNames, settingNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
@@ -108,7 +108,7 @@ export async function retrieveQuestions(request, options, project) {
       }
     }
   }
-  attachDefinitions(result, project, request.questions.map(sourcesInScope));
+  attachDefinitions(result, project, request.questions, request.questions.map(sourcesInScope));
   attachMetadata(result);
   return hoistCoverage(result);
 
@@ -504,17 +504,23 @@ export async function retrieveQuestions(request, options, project) {
 /**
  * Gives each answer the code-like names its evidence mentions together with the lines that define
  * them (a heading or table row), so the packer can point at a definition the evidence only names.
+ * camelCase settings count only when the question asks for them, because API text is full of them;
+ * they are marked `asked`, so the packer shows their value before it lends space to longer answers.
  * Only lines in the answer's own scope (`inScope[i]`) count. Names defined nowhere in scope, or in
  * more than MAX_DEFINITIONS lines, carry no pointer.
  */
-function attachDefinitions(answers, project, inScope) {
+function attachDefinitions(answers, project, questions, inScope) {
   if (!project.definingLines) return;
-  const named = answers.map(answer => codeNames((answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n')));
-  const all = [...new Set(named.flat().map(name => name.toLowerCase()))];
+  const named = answers.map((answer, i) => {
+    const text = (answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n');
+    const asked = [questions[i].ask, ...(questions[i].queries ?? [])].join(' ');
+    return [...settingNames(text).filter(name => asksForSetting(asked, name)).map(name => ({ name, asked: true })), ...codeNames(text).map(name => ({ name }))];
+  });
+  const all = [...new Set(named.flat().map(({ name }) => name.toLowerCase()))];
   if (!all.length) return;
   const lines = project.definingLines(all, source => inScope.some(allow => allow(source)));
   answers.forEach((answer, i) => {
-    const definitions = named[i].map(name => ({ name, lines: (lines.get(name.toLowerCase()) ?? []).filter(({ source }) => inScope[i](source)) }))
+    const definitions = named[i].map(({ name, asked }) => ({ name, asked, lines: (lines.get(name.toLowerCase()) ?? []).filter(({ source }) => inScope[i](source)) }))
       .filter(definition => definition.lines.length && definition.lines.length <= MAX_DEFINITIONS);
     if (definitions.length) answer.definitions = definitions;
   });
