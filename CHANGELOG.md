@@ -10,6 +10,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   in its text still ranks alone. Indexes rebuild (converter 39).
 - A question that holds a file's whole name of two or more words (`getting started` for
   `getting-started.html`) ranks that file's matching passages first.
+- A word with a leading dash is a search term: `go test -fuzz` or `--dry-run` finds the flag. It used
+  to exclude every passage with that word, an undocumented syntax that is gone.
 - The plugin lives in `plugin/`, and the marketplace installs only that folder: about 3 MB instead
   of the whole repository with its benchmarks.
 - `doktimoi install` runs `npm ci` into a per-user folder outside the plugin

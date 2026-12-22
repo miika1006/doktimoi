@@ -28,6 +28,7 @@ const COMMANDS = ['search', 'batch', 'read', 'files', 'status'];
 const KEEP_TEXT_BYTES = 2500;
 // Case id -> why its output changed on purpose; such a case is reported but does not fail the check.
 const TOP_WHOLE = 'T11: only the first three ranked chunks are filled up whole; lower chunks show their matching units, so the budget left goes to other passages or stays unused';
+const DASH_IS_TEXT = 'A leading dash is punctuation: the word is searched, as a command-line flag needs, instead of excluding the passages that hold it';
 export const INTENTIONAL = {
   'edge-limit-20': 'Source paths are indexed: the concepts/containers/ folder name now holds the term container, which changes its document frequency, so two equally sized passages swap places (secret.md before pod-lifecycle.md); the same passages and bytes print',
   'edge-hyphen-tool': 'Injection guard: a Kubernetes page has the line "[ ... lines removed for clarity ...]", which looks like a Doktimoi note, so it now prints with a leading backslash',
@@ -57,7 +58,8 @@ export const INTENTIONAL = {
   'edge-parens': TOP_WHOLE,
   'edge-path': TOP_WHOLE,
   'edge-plus': TOP_WHOLE,
-  'edge-quote-negation': TOP_WHOLE,
+  'edge-only-negative': DASH_IS_TEXT,
+  'edge-quote-negation': `${DASH_IS_TEXT}. ${TOP_WHOLE}`,
   'edge-quoted-term': TOP_WHOLE,
   'edge-scope': TOP_WHOLE,
   'edge-star': TOP_WHOLE,

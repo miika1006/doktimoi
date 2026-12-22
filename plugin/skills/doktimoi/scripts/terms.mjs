@@ -8,7 +8,7 @@
 
 // A run of word parts joined by separators FTS5 splits on, without spaces. `_` stays inside a
 // part, as in the callers' word patterns.
-const COMPOUND = /(?<![\p{L}\p{N}_])(?<!(?:^|\s)-)[\p{L}\p{N}_]+(?:[-.:/=]+[\p{L}\p{N}_]+)*/gu;
+const COMPOUND = /(?<![\p{L}\p{N}_])[\p{L}\p{N}_]+(?:[-.:/=]+[\p{L}\p{N}_]+)*/gu;
 const PART = /[\p{L}\p{N}_]+/gu;
 
 /**
@@ -29,7 +29,7 @@ export function isIdentifier(compound) {
 
 /**
  * The terms of a query in order: identifiers whole, lowercased in callers, every other word as
- * it is. Negated items (`-term`) are left out.
+ * it is.
  * @example queryTokens('seal 152511-080 keep-alive') // ['seal', '152511-080', 'keep', 'alive']
  */
 export function queryTokens(query) {

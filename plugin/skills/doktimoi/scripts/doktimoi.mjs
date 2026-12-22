@@ -131,17 +131,15 @@ function assignKeyLanguages(writes, files) {
  * @example fallbackTerms(['sinetti 152511-080']) // ['sinetti', '152511-080']
  */
 function fallbackTerms(queries) {
-  // Relaxing a negative query to OR would return evidence the caller explicitly excluded.
-  if (queries.some(query => /(?:^|\s)-\S/.test(query))) return [];
   const terms = queries.flatMap(queryTokens).filter(term => term.length > 1);
   const unique = [...new Map(terms.map(term => [term.toLowerCase(), term])).values()];
   return unique.length > 1 ? unique.slice(0, 8) : [];
 }
 
 /**
- * The words of queries that absence signals report on: those not excluded with `-`, longer than
- * one character, lowercased and unique, in query order.
- * @example signalTerms(['Koiravero summa', 'koiran -vero']) // ['koiravero', 'summa', 'koiran']
+ * The words of queries that absence signals report on: longer than one
+ * character, lowercased and unique, in query order.
+ * @example signalTerms(['Koiravero summa', 'koiran vero']) // ['koiravero', 'summa', 'koiran', 'vero']
  */
 function signalTerms(queries) {
   const terms = queries.flatMap(query => queryTokens(query.normalize('NFC')));

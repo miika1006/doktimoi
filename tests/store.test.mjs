@@ -104,7 +104,7 @@ test('an index that an earlier version wrote its own tables into after a downgra
   assert.equal((await fs.readFile(file)).includes('PodDisruptionBudget'), false);
 });
 
-test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, exclusions, and operators as plain words', async t => {
+test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, flags, and operators as plain words', async t => {
   const cases = {
     'pod disruption': '"pod"* AND "disruption"*',
     '"update strategy" rollout': '"update strategy" AND "rollout"*',
@@ -112,8 +112,9 @@ test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, e
     '"Pod Disruption-Budget"': '"pod disruption budget"',
     'multi-agent DEC-0054': '"multi agent" AND "dec 0054"',
     'über-cool': '"über cool"',
-    'rolling -StatefulSet': '"rolling"* NOT "statefulset"*',
-    '-"update strategy" pods': '"pods"* NOT "update strategy"',
+    'tool sync -watch': '"tool"* AND "sync"* AND "watch"*',
+    '--dry-run=client pods': '"dry run client" AND "pods"*',
+    '-"update strategy" pods': '"update strategy" AND "pods"*',
     'x - y': '"x"* AND "y"*',
     'Käyttöönotto ÄÖÅ': '"käyttöönotto"* AND "äöå"*',
     '日本語 test': '"日 本 語" AND "test"*',
@@ -128,8 +129,7 @@ test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, e
     '"" pods': '"pods"*',
   };
   for (const [query, expected] of Object.entries(cases)) assert.equal(buildFTS5Query(query), expected, query);
-  // Without a positive term there is nothing to search: FTS5's NOT needs a left side.
-  for (const query of ['', '   ', '-StatefulSet', '*', '---', '"-"']) assert.equal(buildFTS5Query(query), null, JSON.stringify(query));
+  for (const query of ['', '   ', '-', '*', '---', '"-"']) assert.equal(buildFTS5Query(query), null, JSON.stringify(query));
 
   const index = await newIndex(t);
   const chunks = {
@@ -150,7 +150,7 @@ test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, e
   assert.deepEqual(ids(index.lexical('cats AND dogs', 10)), []);
   assert.deepEqual(ids(index.lexical('"update strategy"', 10)), ['phrase']);
   assert.deepEqual(ids(index.lexical('update strategy', 10)).sort(), ['phrase', 'reversed']);
-  assert.deepEqual(ids(index.lexical('rolling -StatefulSet', 10)), ['phrase']);
+  assert.deepEqual(ids(index.lexical('rolling -StatefulSet', 10)), ['reversed']);
   assert.deepEqual(ids(index.lexical('multi-agent DEC-0054', 10)), ['compound']);
   assert.deepEqual(ids(index.lexical('col:value', 10)), ['compound']);
   assert.deepEqual(ids(index.lexical('käyttöönotto äöå', 10)), ['finnish']);
@@ -212,8 +212,8 @@ test('stem keys join inflected and graded forms of Finnish words and leave other
   assert.equal(keyFunction('de')('Häuser'), keyFunction('de')('Haus'.replace('a', 'ä') + 'er'));
   assert.equal(keyFunction('en'), undefined, 'porter already stems English in the main index');
   assert.equal(normalizeText('Kaupan 12 tarjoukset', 'fi'), 'kaup 12 tarjous');
-  assert.equal(buildNormalizedQuery('kaupan -"uudet tarjoukset" märälle-erälle 日本', fi), '"kaup"* AND "mär erä" NOT "ude tarjous"');
-  assert.equal(buildNormalizedQuery('-kaupan', fi), null);
+  assert.equal(buildNormalizedQuery('kaupan "uudet tarjoukset" märälle-erälle 日本', fi), '"kaup"* AND "ude tarjous" AND "mär erä"');
+  assert.equal(buildNormalizedQuery('日本', fi), null);
 });
 
 test('normalized search finds inflected words in chunks of a stemmed language, and absence lookups see them', async t => {
@@ -226,7 +226,7 @@ test('normalized search finds inflected words in chunks of a stemmed language, a
   assert.deepEqual(index.normLanguages(), ['fi']);
   assert.deepEqual(ids(index.lexical('tarjous kauppa', 10)), ['b'], 'prefixes miss consonant gradation in a');
   assert.deepEqual(ids(index.normalized('tarjous kauppa', 10)).sort(), ['a', 'b']);
-  assert.deepEqual(ids(index.normalized('tarjous -voimassaolo', 10)), ['b']);
+  assert.deepEqual(ids(index.normalized('tarjous -voimassaolo', 10)), ['a']);
   assert.deepEqual(ids(index.normalized('offer shop', 10)), [], 'chunks without a key language are not in the normalized index');
   assert.deepEqual(ids(index.normalizedAnyTerm(['kaupan', 'voimassaoloaika'], 10)).sort(), ['a', 'b']);
   // A word that occurs only inflected is never reported absent.

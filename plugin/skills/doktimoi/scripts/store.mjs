@@ -371,8 +371,8 @@ class Index {
 
   /**
    * Ranks active chunks by BM25 for a query in QMD's lexical syntax (see buildFTS5Query): terms
-   * ANDed as prefixes, quoted phrases, `-term` exclusions. Equal scores go to the smaller chunk
-   * name, as QMD ordered them by file path.
+   * ANDed as prefixes, quoted phrases. Equal scores go to the smaller chunk name, as QMD ordered
+   * them by file path.
    * @returns {{ id: string }[]}
    */
   lexical(query, limit) {
@@ -670,82 +670,45 @@ export function termMatch(term) {
 }
 
 /**
- * Translates a lexical query to FTS5, exactly as QMD 2.9.0 did: plain terms become prefix terms,
- * terms holding a separator and quoted text become phrases, CJK becomes a character phrase,
- * `-` before a term or phrase excludes it; positives are ANDed. Returns null without a positive
- * term, since FTS5 NOT needs a left side.
- * @example buildFTS5Query('rolling "update strategy" -StatefulSet') // '"rolling"* AND "update strategy" NOT "statefulset"*'
- * @example buildFTS5Query('multi-agent DEC-0054') // '"multi agent" AND "dec 0054"'
+ * Translates a lexical query to FTS5: plain terms become prefix terms, terms holding a separator
+ * and quoted text become phrases, CJK becomes a character phrase, and all are ANDed. A leading
+ * `-` is punctuation, so a command-line flag is searched as its name. Returns null without a term.
+ * @example buildFTS5Query('rolling "update strategy"') // '"rolling"* AND "update strategy"'
+ * @example buildFTS5Query('multi-agent --dry-run -v') // '"multi agent" AND "dry run" AND "v"*'
  */
 export function buildFTS5Query(query) {
-  const positive = [], negative = [];
-  for (const { negated, quoted, text } of parseQuery(query)) {
-    let term;
-    if (quoted) {
-      const sanitized = text && sanitizePhrase(text);
-      if (sanitized) term = `"${sanitized}"`;
-    } else if (CJK_CHAR.test(text)) {
-      const sanitized = sanitizePhrase(text);
-      if (sanitized) term = `"${sanitized}"`;
-    } else {
-      const parts = splitCompoundTerm(text);
-      // A term with no separator keeps its prefix match, so a word still finds longer words starting with it.
-      if (parts.length) term = parts.length > 1 ? `"${parts.join(' ')}"` : `"${parts[0]}"*`;
-    }
-    if (term) (negated ? negative : positive).push(term);
-  }
-  return joinTerms(positive, negative);
-}
-
-/** Positives ANDed, then each negative as NOT; null without a positive term, since FTS5 NOT needs a left side. */
-function joinTerms(positive, negative) {
-  if (!positive.length) return null;
-  return negative.reduce((result, term) => `${result} NOT ${term}`, positive.join(' AND '));
+  const terms = parseQuery(query).map(({ quoted, text }) => {
+    if (!quoted) return termMatch(text);
+    const phrase = sanitizePhrase(text);
+    return phrase && `"${phrase}"`;
+  });
+  return terms.filter(Boolean).join(' AND ') || null;
 }
 
 /**
- * Splits a lexical query into its items as QMD 2.9.0 read them: quoted phrases (trimmed) and
- * whitespace-separated words, each with a leading `-` marking exclusion.
- * @example parseQuery('a -"b c"') // [{ negated: false, quoted: false, text: 'a' }, { negated: true, quoted: true, text: 'b c' }]
+ * Splits a lexical query into quoted phrases (trimmed) and whitespace-separated words.
+ * @example parseQuery('a "b c"') // [{ quoted: false, text: 'a' }, { quoted: true, text: 'b c' }]
  */
 function parseQuery(query) {
-  const items = [];
-  const s = query.trim();
-  let i = 0;
-  while (i < s.length) {
-    while (i < s.length && /\s/.test(s[i])) i++;
-    if (i >= s.length) break;
-    const negated = s[i] === '-';
-    if (negated) i++;
-    if (s[i] === '"') {
-      const start = ++i;
-      while (i < s.length && s[i] !== '"') i++;
-      items.push({ negated, quoted: true, text: s.slice(start, i).trim() });
-      i++;
-    } else {
-      const start = i;
-      while (i < s.length && !/[\s"]/.test(s[i])) i++;
-      items.push({ negated, quoted: false, text: s.slice(start, i) });
-    }
-  }
-  return items;
+  return [...query.matchAll(/"([^"]*)"?|[^\s"]+/g)].map(([text, phrase]) => (
+    phrase === undefined ? { quoted: false, text } : { quoted: true, text: phrase.trim() }));
 }
 
 /**
  * Translates a lexical query to FTS5 on the normalized index: every word becomes its key from
  * `key` (see stem.mjs), a single word a prefix term and several words (quoted or joined by a
- * separator) a phrase, `-` excluding as in buildFTS5Query. CJK text has no key and is left out.
- * @example buildNormalizedQuery('kaupan -"uudet tarjoukset"', keyFunction('fi')) // '"kaup"* NOT "uut tarjous"'
+ * separator) a phrase. CJK text has no key and is left out.
+ * @example buildNormalizedQuery('kaupan "uudet tarjoukset"', keyFunction('fi')) // '"kaup"* AND "uut tarjous"'
  */
 export function buildNormalizedQuery(query, key) {
-  const positive = [], negative = [];
-  for (const { negated, quoted, text } of parseQuery(query)) {
+  const terms = [];
+  for (const { quoted, text } of parseQuery(query)) {
     if (CJK_CHAR.test(text)) continue;
     const keys = (text.normalize('NFC').match(WORD) ?? []).map(key);
     if (!keys.length) continue;
-    (negated ? negative : positive).push(quoted || keys.length > 1 ? `"${keys.join(' ')}"` : `"${keys[0]}"*`);
+    terms.push(quoted || keys.length > 1 ? `"${keys.join(' ')}"` : `"${keys[0]}"*`);
   }
-  return joinTerms(positive, negative);
+  return terms.join(' AND ') || null;
 }
 
 /**

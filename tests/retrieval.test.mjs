@@ -788,13 +788,13 @@ test('--path and --exclude restrict search to source prefixes and reject unknown
   await assert.rejects(project.search(['FILTER_TERM'], { exclude: ['../x'] }), /inside/);
 });
 
-test('OR fallback never relaxes a caller\'s negative query constraints', async t => {
+test('a command-line flag in a query is searched as its name, with every term and with some', async t => {
   const { root, project } = await fixture(t);
-  await fs.writeFile(path.join(root, 'private.md'), '# Private\n\nALPHA secret restricted.');
-  for (const query of ['ALPHA missing -secret', 'ALPHA missing -"secret restricted"']) {
-    assert.equal((await project.search([query])).payload.results.length, 0);
+  await fs.writeFile(path.join(root, 'sync.md'), '# Syncing\n\nRun `tool sync -watch` to keep syncing. Add `--dry-run` to only list the changes.');
+  for (const query of ['tool sync -watch', '-watch', 'tool --dry-run', 'tool absentword -watch', 'absentword --dry-run']) {
+    assert.deepEqual((await project.search([query])).payload.results.map(result => result.source), ['sync.md'], query);
   }
-  assert.equal((await project.search(['ALPHA missing'])).payload.results.length, 1);
+  assert.match((await project.search(['tool --absentflag'])).payload.signal, /In no source as typed: absentflag\./);
 });
 
 test('an absolute --path or --exclude in Windows 8.3 short form matches the canonical index root', {

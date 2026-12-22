@@ -69,12 +69,12 @@ export function termMatches(word, term) {
 }
 
 /**
- * Query terms: distinct words of all queries, without one-letter words and negated terms. An
+ * Query terms: distinct words of all queries, without one-letter words. An
  * identifier (`S-10`, `fs.exists`, terms.mjs) is one term, so its parts alone (`10`) do not make
  * any line with that number look like a match.
  */
 export function queryTerms(queries) {
-  const terms = queries.flatMap(query => query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(word => queryTokens(fold(word))));
+  const terms = queries.flatMap(query => query.split(/\s+/).flatMap(word => queryTokens(fold(word))));
   return [...new Set(terms.filter(term => term.length > 1 || /\d/.test(term)))];
 }
 
@@ -188,7 +188,7 @@ const range = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from
 export function analyse(chunks, queries, tokens) {
   const terms = queryTerms(queries);
   const pairs = queries.flatMap(query => {
-    const words = query.split(/\s+/).filter(word => !word.startsWith('-')).flatMap(wordsOf);
+    const words = query.split(/\s+/).flatMap(wordsOf);
     return words.slice(1).map((word, k) => [words[k], word]);
   });
   const analysed = chunks.map(chunk => {
