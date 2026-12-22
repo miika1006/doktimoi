@@ -11,8 +11,25 @@ Implemented on the development branch; not released until the paired agent runs 
 - File and folder names are search terms (W11): a name such as `population.csv` completes a
   query the text cannot match alone, labelled as a partial match; a passage holding every term
   in its text still ranks alone. Indexes rebuild (converter 39).
-- `doktimoi install` runs `npm ci` for the plugin copy in use. SheetJS ships in the plugin
-  (`skills/doktimoi/vendor/`), so installing needs only the npm registry.
+- The plugin lives in `plugin/`, and the marketplace installs only that folder: about 3 MB instead
+  of the whole repository with its benchmarks.
+- `doktimoi install` runs `npm ci` into a per-user folder outside the plugin
+  (`~/.cache/doktimoi/packages`; `XDG_CACHE_HOME` or `DOKTIMOI_PACKAGES` moves it). Claude Code,
+  Codex and later versions share it until the lockfile changes, and a damaged install is
+  replaced. `doktimoi install semantic` does the same for optional semantic search. Packages load
+  only from there or from the skill's own `node_modules`, never from a parent folder such as
+  `~/node_modules`. The agent asks before installing. SheetJS ships in the plugin
+  (`plugin/skills/doktimoi/vendor/`), so installing needs only the npm registry.
+- Codex: hooks no longer time out. Codex hashes every plugin file before each hook, which the
+  smaller plugin makes fast, and Codex 0.179 on Windows keeps the hook's input open, which the
+  hooks no longer wait for. The hooks return no permission decision there, because Codex rejects
+  it; its own approval policy applies.
+- Folders in a Git repository index and search when a sandbox refuses to start Git (Codex on
+  Windows).
+- An answer shows the heading or table row that defines a code name (`MAX_RETRY_COUNT`) its
+  evidence only mentions, from the sources the question may cite, and the version metadata comment
+  under the first excerpt's heading. Query words count inside snake_case names when excerpt lines
+  are picked.
 - `status --usage [--days N]` summarizes a local call log without question text
   (`DOKTIMOI_USAGE=0` turns it off).
 - `.doktimoicontext` describes folders and files; descriptions appear next to their results.

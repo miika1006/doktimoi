@@ -112,3 +112,41 @@ test('a skill without node_modules imports and requires its packages from the pa
   await fs.writeFile(path.join(skill, 'package-lock.json'), lock('1.0.1').replace('1.0.0', '1.0.2'));
   assert.notEqual(packageHome(skill, env), first, 'another dependency version is another home');
 });
+
+test('a same-named package in a parent folder of the plugin never replaces or stands in for the installed one', async t => {
+  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-stray-')));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const skill = path.join(base, 'plugin', 'skills', 'fake');
+  const env = { ...process.env, DOKTIMOI_PACKAGES: path.join(base, 'packages') };
+  const addPackage = async (folder, label) => {
+    const target = path.join(folder, 'node_modules', '@scope', 'fakepkg');
+    await fs.mkdir(target, { recursive: true });
+    await fs.writeFile(path.join(target, 'package.json'), JSON.stringify({ name: '@scope/fakepkg', exports: { './sub': { import: './index.mjs', require: './index.js' } } }));
+    await fs.writeFile(path.join(target, 'index.mjs'), `export default "${label} esm";\n`);
+    await fs.writeFile(path.join(target, 'index.js'), `module.exports = "${label} cjs";\n`);
+  };
+  await fs.mkdir(path.join(skill, 'scripts'), { recursive: true });
+  await fs.writeFile(path.join(skill, 'package.json'), JSON.stringify({ name: 'fake-skill', dependencies: { '@scope/fakepkg': '1.0.0' } }));
+  await fs.writeFile(path.join(skill, 'package-lock.json'), '{ "lockfileVersion": 3 }\n');
+  await fs.writeFile(path.join(skill, 'scripts', 'use.mjs'), [
+    "import 'fs';",
+    `import { registerPackageResolution, requirePackage } from '${dependencies}';`,
+    `const skill = ${JSON.stringify(skill)};`,
+    'registerPackageResolution([skill]);',
+    "const attempt = async load => { try { return await load(); } catch (error) { return error.code; } };",
+    "console.log(await attempt(async () => (await import('@scope/fakepkg/sub')).default) + ', ' + await attempt(() => requirePackage(skill, '@scope/fakepkg/sub')));",
+  ].join('\n'));
+  const use = () => {
+    const run = spawnSync(process.execPath, [path.join(skill, 'scripts', 'use.mjs')], { encoding: 'utf8', env });
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout.trim();
+  };
+
+  await addPackage(base, 'stray');
+  assert.deepEqual(missingPackages(skill, env), ['@scope/fakepkg']);
+  assert.equal(use(), 'ERR_MODULE_NOT_FOUND, MODULE_NOT_FOUND', 'a stray package does not hide a missing install');
+  await addPackage(packageHome(skill, env), 'home');
+  assert.equal(use(), 'home esm, home cjs');
+  await addPackage(skill, 'own');
+  assert.equal(use(), 'own esm, own cjs', 'a development checkout comes first');
+});

@@ -2,8 +2,9 @@
  * Finds the skill's npm packages. They are installed outside the plugin folder, in a per-user
  * folder keyed by the lockfile, because Codex hashes every file of an installed plugin before
  * each hook runs and a node_modules folder made that hash outlast the hook timeout. A
- * node_modules folder next to package.json (a development checkout) still comes first. Uses only
- * Node built-ins, because it runs in hooks and in the CLI exactly when those packages may be
+ * node_modules folder next to package.json (a development checkout) still comes first. No other
+ * folder counts: Node's own lookup goes on through the parent folders, where an unrelated
+ * ~/node_modules would replace a locked package with another version. Uses only Node built-ins, because it runs in hooks and in the CLI exactly when those packages may be
  * missing.
  */
 import { createHash } from 'node:crypto';
@@ -23,14 +24,29 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export function missingPackages(packageDir, env = process.env) {
   let dependencies;
   try { ({ dependencies = {} } = readManifest(packageDir)); } catch { return ['unreadable package.json']; }
-  let home;
-  const installed = (folder, name) => folder !== null && isFile(path.join(folder, 'node_modules', name, 'package.json'));
-  return Object.keys(dependencies).filter(name => !installed(packageDir, name) && !installed(home === undefined ? (home = homeOrNull(packageDir, env)) : home, name));
+  return Object.keys(dependencies).filter(name => !packageBase(packageDir, name, env));
 }
 
-/** The package home, or null when it cannot be named (no lockfile). */
+/** The folder whose node_modules holds a package for a package folder: itself or its package home; null when neither does. */
+function packageBase(packageDir, name, env) {
+  const holds = folder => folder !== null && isFile(path.join(folder, 'node_modules', name, 'package.json'));
+  if (holds(packageDir)) return packageDir;
+  const home = homeOrNull(packageDir, env);
+  return holds(home) ? home : null;
+}
+
+/**
+ * The package home, or null when it cannot be named (no lockfile). Kept for the process: naming it
+ * parses and hashes the lockfile, and every package lookup, also in hooks, asks for it.
+ */
 function homeOrNull(packageDir, env) {
-  try { return packageHome(packageDir, env); } catch { return null; }
+  const key = JSON.stringify([packageDir, packagesRoot(env)]);
+  if (!homes.has(key)) {
+    let home = null;
+    try { home = packageHome(packageDir, env); } catch { /* no lockfile: nothing to fall back to */ }
+    homes.set(key, home);
+  }
+  return homes.get(key);
 }
 
 /**
@@ -55,10 +71,9 @@ export function packageHome(packageDir, env = process.env) {
  * @example resolvePackage(semanticDir, 'node-llama-cpp') // '/home/me/.cache/doktimoi/packages/.../node_modules/node-llama-cpp/dist/index.js'
  */
 export function resolvePackage(packageDir, name, env = process.env) {
-  try { return createRequire(path.join(packageDir, 'package.json')).resolve(name); } catch (error) {
-    if (error.code !== 'MODULE_NOT_FOUND') throw error;
-    return createRequire(path.join(packageHome(packageDir, env), 'package.json')).resolve(name);
-  }
+  const base = packageBase(packageDir, packageName(name), env);
+  if (!base) throw Object.assign(new Error(`Cannot find module '${name}' for ${packageDir}`), { code: 'MODULE_NOT_FOUND' });
+  return createRequire(path.join(base, 'package.json')).resolve(name);
 }
 
 /**
@@ -71,8 +86,8 @@ export function requirePackage(packageDir, name, env = process.env) {
 }
 
 /**
- * Lets the modules of the given package folders import their packages from the package home
- * when their own node_modules lacks them. Call it before the first import of a module that uses
+ * Lets the modules of the given package folders import their packages from their own node_modules
+ * or their package home, and from nowhere else. Call it before the first import of a module that uses
  * a package. List an inner folder (semantic/) before the folder holding it. Repeated calls add
  * nothing. require() and require.resolve do not pass through this hook on every supported Node
  * version: use requirePackage and resolvePackage for them.
@@ -80,31 +95,33 @@ export function requirePackage(packageDir, name, env = process.env) {
 export function registerPackageResolution(packageDirs, env = process.env) {
   if (registered || !module.registerHooks) return;
   registered = true;
-  const homes = new Map();
-  const homeOf = parentURL => {
-    if (!parentURL?.startsWith('file:')) return null;
+  // The package folder that holds an importing module; a module inside node_modules resolves its own way.
+  const ownerOf = parentURL => {
+    if (!parentURL?.startsWith('file:')) return undefined;
     const parent = fileURLToPath(parentURL);
-    const owner = packageDirs.find(dir => !path.relative(dir, parent).startsWith('..') && !path.isAbsolute(path.relative(dir, parent)));
-    if (!owner) return null;
-    if (!homes.has(owner)) {
-      let home = null;
-      try { home = packageHome(owner, env); } catch { /* no lockfile: nothing to fall back to */ }
-      homes.set(owner, home);
-    }
-    // Checked on each miss, not cached: a long-lived server or MCP process sees an install made after it started.
-    const home = homes.get(owner);
-    return home && fs.existsSync(home) ? home : null;
+    return packageDirs.find(dir => {
+      const inside = path.relative(dir, parent);
+      return !inside.startsWith('..') && !path.isAbsolute(inside) && !inside.split(path.sep).includes('node_modules');
+    });
   };
   module.registerHooks({
     resolve(specifier, context, nextResolve) {
-      try { return nextResolve(specifier, context); } catch (error) {
-        const home = BARE.test(specifier) && /MODULE_NOT_FOUND$/.test(error.code ?? '') ? homeOf(context.parentURL) : null;
-        if (!home) throw error;
-        try { return nextResolve(specifier, { ...context, parentURL: pathToFileURL(path.join(home, 'package.json')).href }); } catch { throw error; }
-      }
+      const owner = BARE.test(specifier) && !module.isBuiltin(specifier) ? ownerOf(context.parentURL) : undefined;
+      if (!owner) return nextResolve(specifier, context);
+      // Looked up on each import, not cached: a long-lived server or MCP process sees an install made after it started.
+      const base = packageBase(owner, packageName(specifier), env);
+      if (!base) throw Object.assign(new Error(`Cannot find package '${packageName(specifier)}' imported from ${fileURLToPath(context.parentURL)}`), { code: 'ERR_MODULE_NOT_FOUND' });
+      return nextResolve(specifier, { ...context, parentURL: pathToFileURL(path.join(base, 'package.json')).href });
     },
   });
 }
+
+/**
+ * The package a bare specifier names, without its subpath.
+ * @example packageName('pdfjs-dist/legacy/build/pdf.mjs') // 'pdfjs-dist'
+ * @example packageName('@napi-rs/canvas') // '@napi-rs/canvas'
+ */
+function packageName(specifier) { return specifier.split('/', specifier.startsWith('@') ? 2 : 1).join('/'); }
 
 /** The parent folder of every package home. */
 function packagesRoot(env) {
@@ -118,5 +135,6 @@ function readManifest(packageDir) { return JSON.parse(fs.readFileSync(path.join(
 function isFile(file) { return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ?? false; }
 
 let registered = false;
-// A package name, not a relative, absolute or URL specifier (node:, file:, data:, C:\).
-const BARE = /^(?![./\\]|[A-Za-z][A-Za-z0-9+.-]*:)/;
+const homes = new Map();
+// A package name, not a relative, absolute, internal (#name) or URL specifier (node:, file:, data:, C:\).
+const BARE = /^(?![./\\#]|[A-Za-z][A-Za-z0-9+.-]*:)/;

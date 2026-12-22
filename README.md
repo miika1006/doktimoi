@@ -110,11 +110,11 @@ stated every absent fact
 | GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
 | GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 28.8 M → 6.6 M (−77%). Per task,
+**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.4 M (−77%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation, one
-notes-set answer (1 of 5 runs) and one Go question (go-18, 6 of 20 Doktimoi runs
-against 0 of 5), where the question names a tutorial that the file tools find by its file name (the released 0.20.3 run missed it in 1 of 3 as well). Items left for review were not
-graded.
+notes-set answer (1 of 5 runs) and one detail of a Go answer: what happens when no module proxy
+is left (go-16), in 5 of 5 file-tools answers and none of Doktimoi's. Items left for review were
+not graded.
 
 ### Other search tools
 

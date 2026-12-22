@@ -11,41 +11,42 @@ benchmark that decides whether it ships, and its expected benefit and possible
 regressions, as AGENTS.md requires. Accuracy comes first. An item that lowers a
 recorded accuracy result does not ship, even if it saves tokens.
 
-## Resuming work (handoff, 20 December 2026)
+## Resuming work (handoff, 22 December 2026)
 
 State of branch `claude/nifty-knuth-l0fz2b` at the handoff. Nothing is released and nothing is
-merged to main. The owner continues on their own computer. Check out the branch, run
-`npm ci --prefix skills/doktimoi`, start Claude Code in the checkout and prompt:
+merged to main. Check out the branch, run `npm ci --prefix plugin/skills/doktimoi`, start Claude
+Code in the checkout and prompt:
 
 > Read "Resuming work" in docs/implementation-plan.md and continue from the first open item.
 > Work in English; give only the final summary in Finnish.
 
-**Done and recorded** (Claude Code, Linux, five pairs each, every Doktimoi run below its pair):
+**Done and recorded** (Claude Code, five pairs each, every Doktimoi run below its pair):
 
 | Task | Tokens vs file tools | Accuracy by hand | Plugin code measured |
 | --- | ---: | --- | --- |
-| fi-law | −81.6% | equal | 3dfe534 |
-| node-api | −67.8% | equal (70 = 70) | 3dfe534 |
-| pdf-office | −84.4% | equal | 3dfe534 |
-| go-docs | −76.9% | equal except go-18 (accepted, below) | 0fc1a2a + name clause |
-| open-records | −52.3% | 74 → 75/80 | before 3dfe534 |
-| mixed-notes | −76.1% | 90 → 89/100 (mn-18 partial in 1 of 5) | 4bc95d1 |
-| Kubernetes | −78.6% | qualifiers 23 → 25/30 | 4bc95d1 |
-
-Tests: 494 pass, 0 fail. CI green on every commit through 6d45e7f.
+| fi-law, Linux | −81.6% | equal | 3dfe534 |
+| node-api, Linux | −67.8% | equal (70 = 70) | 3dfe534 |
+| pdf-office, Linux | −84.4% | equal | 3dfe534 |
+| go-docs, Linux | −71.9% | equal except a go-16 detail (accepted, below) | 32de312 |
+| open-records, Linux | −53.7% | 77 → 80/80 | 32de312 |
+| mixed-notes, Linux | −76.1% | 90 → 89/100 (mn-18 partial in 1 of 5) | 4bc95d1 |
+| Kubernetes, Linux | −78.6% | qualifiers 23 → 25/30 | 4bc95d1 |
+| Kubernetes, Windows | −70.5% | equal | 96099af |
+| mixed-notes, Windows | −61.8% | equal (100/100) | deb477f |
+| node-api, Windows | −47.3% | equal (100/100) | 7c0e6e0 |
 
 **go-18 is accepted** as a known limit (owner, 20 December): the released 0.20.3 run on main
 missed it too (1 of 3 plugin answers took another tutorial's `example.com/hello`). The agent
 leaves the tutorial's name out of its ask; Doktimoi's answer still shows the right file further
-down. Tried and rejected: naming the files a cut answer left out (no help in either case).
+down. The 21 December rerun answered it in 5 of 5. Tried and rejected: naming the files a cut answer left out (no help in either case).
 
 **Open items, in order (everything that still blocks main):**
 
 1. **Pre-merge host gate** (section below, needs the owner's machines):
-   - Claude Code on Windows: passed on 96099af after uninstalling the user's 0.20.4 plugin and
-     removing its `bin/` from PATH (the earlier pass had run that release).
-   - Codex on Windows: steps passed in `codex exec` with the unelevated sandbox after the
-     Git sandbox fix; one interactive session with the elevated sandbox and `/hooks` is left.
+   - Claude Code on Windows: rerun `plugin-smoke.mjs`. It passed on 96099af, before the plugin
+     moved to `plugin/` and its packages out of it. Uninstall any installed Doktimoi first.
+   - Codex on Windows: one interactive session with the hooks trusted, from a fresh install
+     without packages. Not run since the hook timeouts were fixed (c55dce7, 05aa5fc, 5f7ea46).
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
@@ -99,7 +100,7 @@ down. Tried and rejected: naming the files a cut answer left out (no help in eit
    another OS they are a new benchmark next to them. If a run is cut by the usage limit, move
    its files out of the folder and continue with `--resume`.
 3. **Release**, only when the owner asks: version bump in both manifests and
-   `skills/doktimoi/package.json`, What's new, a full README review against the code,
+   `plugin/skills/doktimoi/package.json`, What's new, a full README review against the code,
    `check-token-pairs.mjs` for every task, then merge to main.
 
 **Optional leads from the debriefs** (general cases only; offline checks first, then paired
@@ -840,8 +841,8 @@ cloud session. To run them on your own computer, check out this branch and give 
 
 ### Prerequisites
 
-- Node 22.16+, 24+ or 26+; `npm ci --prefix skills/doktimoi` (or `node
-  skills/doktimoi/scripts/doktimoi.mjs install`).
+- Node 22.16+, 24+ or 26+; `npm ci --prefix plugin/skills/doktimoi` (or `node
+  plugin/skills/doktimoi/scripts/doktimoi.mjs install`).
 - Claude Code CLI signed in (`claude --version`; the recorded runs used 2.1.351). Runs
   load only project settings, so user plugins and hooks do not leak into either arm.
 - Cost: a run costs about $0.5-0.8 (fi-law: $0.78 with files, $0.54 with the plugin), so five
@@ -1121,10 +1122,10 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 
 | Host | Check | State |
 | --- | --- | --- |
-| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green through 6d45e7f |
-| Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 9d4b422 (cloud session) |
-| Claude Code, Windows | the same, in Git Bash from the branch checkout | passed on 96099af (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
-| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), no approval prompts, hooks not trusted, so the hook steps are still open |
+| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on 4a9b50d |
+| Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 22 December on the commit that keeps package lookup out of parent folders (cloud session, Claude Code 2.1.354), packages only in the per-user folder |
+| Claude Code, Windows | the same, in Git Bash from the branch checkout | rerun needed: passed on 96099af, before the move to `plugin/` (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
+| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), no approval prompts, hooks not trusted, so the hook steps are still open; a later session with trusted hooks (0.179.0) timed out, since fixed and not rerun |
 | Codex, macOS or Linux | manual session below | not run |
 
 **Codex on Windows, 21 December 2026.** Run with `codex exec --dangerously-bypass-hook-trust`
@@ -1160,10 +1161,13 @@ Codex 0.179 writes the hook JSON and keeps stdin open; the hooks read stdin to i
 the hooks now stop reading once the JSON is complete (at most 3 s), with a test that leaves
 stdin open; plugin-smoke passes on Claude Code. Still open: rerun this session on the fix.
 
-**Claude Code on Windows.** `npm ci --prefix skills/doktimoi`, then
+**Claude Code on Windows.** `npm ci --prefix plugin/skills/doktimoi`, then
 `node benchmarks/plugin-smoke.mjs`. Every line must read PASS; it covers the skill, hooks,
 bare `doktimoi` from bin/, auto-approval, a session in a Git repository (the 0.20.2 case)
 and a slash command.
+
+Since 05aa5fc the installed plugin is only `plugin/`, and since b7625ca the hooks approve nothing
+in Codex, so an approval prompt from Codex's own policy is not a failure.
 
 **Codex (each OS).** Install the branch as the plugin (`codex plugin marketplace add` with
 the local checkout or the branch, then `codex plugin add doktimoi@doktimoi`), trust the hooks
@@ -1172,9 +1176,9 @@ in `/hooks`, and in a scratch folder with a few Markdown files inside a Git repo
    and the `node "...doktimoi.mjs" install` command (not bare `doktimoi`).
 2. Run that install command; it must end with "Doktimoi is ready". On Windows use a profile
    path with a space if one is available.
-3. `$doktimoi` build the folder, then ask one question: the search runs without an approval
-   prompt and the answer cites a file.
-4. Ask for `status --usage` and `files --fields`: both run without a prompt.
+3. `$doktimoi` build the folder, then ask one question: no hook fails or times out and the
+   answer cites a file.
+4. Ask for `status --usage` and `files --fields`: both run.
 5. Edit a file with `apply_patch` and search for the new text: the index refreshed.
 6. On an index built by the released version, the first search rebuilds it (converter 40)
    and still answers.
