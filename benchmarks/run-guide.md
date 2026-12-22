@@ -212,7 +212,7 @@ The first use (open-records, four plugin runs) gave four leads:
 4. A per-capita reference starts with the GDP input, so the checker missed answers that gave
    only the result.
 
-Leads 1 and 4 were fixed; 2 and 3 are open in `docs/implementation-plan.md`.
+Leads 1 and 4 were fixed; 2 and 3 are open in `docs/todo.md`.
 
 ## R1. Plugin arm, before vs after the branch
 
@@ -430,6 +430,28 @@ receipts with `check.mjs --receipts`.
 and their entries in that study's `means.json`, `quality.md` and README tables (minimum: only
 their `N-doktimoi.*` runs and `runs` entries, with `removedRuns`). The hybrid and competitor
 folders stay (other retrieval mode or arm).
+
+## Host checks before a release
+
+CI runs no real Claude Code or Codex session, and earlier releases broke there. Before a release
+that changes hooks, the launcher, installation or the index format, run
+`node benchmarks/plugin-smoke.mjs` for Claude Code (every line must read PASS) and this session in
+Codex on each supported OS. Install the branch as the plugin, trust its hooks in `/hooks`, and use
+a scratch Git repository with a few Markdown files.
+
+1. Start a session before installing the packages: the session note names what is missing and
+   gives the `node "...doktimoi.mjs" install` command, not bare `doktimoi`.
+2. Run that command: it ends with "Doktimoi is ready". On Windows use a profile path with a space
+   if there is one.
+3. Build the folder with `$doktimoi` and ask a question: no hook fails or times out, and the
+   answer cites a file.
+4. Ask for `status --usage` and `files --fields`: both run.
+5. Edit a file with `apply_patch` and search for the new text: it is found.
+6. Search a folder indexed by the released version: the index is rebuilt and the search answers.
+
+The hooks approve nothing in Codex, so an approval prompt from Codex itself is not a failure.
+Remove `CLAUDECODE` from the environment when Codex is started from a Claude Code session;
+otherwise the hook prints commands meant for Claude Code.
 
 ## R5. Auto mode (opt-in, needs consent)
 

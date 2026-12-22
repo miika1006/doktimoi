@@ -2,7 +2,7 @@
 
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Windows 11 Pro (10.0.26200), Node
 26.13.0, 21 December 2026. Doktimoi from the development branch at `96099af` (0.20.4 plus the
-unreleased changes in [the implementation plan](../../../docs/implementation-plan.md)). The
+unreleased changes of 0.21.0 at that point). The
 [standard task](../../task.md) on the 409 pinned files. `files` ran the agent's own file tools on
 an unindexed copy; `plugin` loaded Doktimoi as a Claude Code plugin with its hooks and a fresh
 lexical index, with no installed Doktimoi on PATH (the runner checks). The plugin arm ran first,

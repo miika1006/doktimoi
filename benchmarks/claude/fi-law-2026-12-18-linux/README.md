@@ -4,8 +4,8 @@ Superseded as the fi-law result by [fi-law-2026-12-19-linux](../fi-law-2026-12-1
 Kept only as the default arm of the [W2 variants](../w2-fi-law-2026-12-18-linux/README.md).
 
 Claude Code 2.1.352, `claude-opus-5-5` at medium effort, Linux, Node 22.23.5, 18 December
-2026. Doktimoi from the development branch at `886b650` (0.20.4 plus the unreleased changes in
-[the implementation plan](../../../docs/implementation-plan.md), including W1, the Finnish
+2026. Doktimoi from the development branch at `886b650` (0.20.4 plus the unreleased changes
+of 0.21.0 at that point, including W1, the Finnish
 `-si` noun keys) as a plugin, against the agent's own file tools, five pairs on the pinned
 [fi-law corpus](../../corpora/fi-law/) (26 questions, 5 with no documented answer). The two
 arms ran at the same time. Replaces the 0.20.1 run of 17 December (`fi-law-2026-12-17-linux`,

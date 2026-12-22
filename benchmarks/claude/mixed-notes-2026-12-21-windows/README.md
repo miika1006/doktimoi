@@ -4,8 +4,8 @@ Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Windows 11 Pro (10.0.26
 26.13.0, 21 December 2026, five pairs on the pinned
 [mixed-notes corpus](../../corpora/mixed-notes/) (24 questions, 4 with no documented answer).
 `files` ran the agent's own file tools at `ddec57d`; `plugin` loaded Doktimoi from the development
-branch at `deb477f` (0.20.4 plus the unreleased changes in
-[the implementation plan](../../../docs/implementation-plan.md), including the snake_case excerpt
+branch at `deb477f` (0.20.4 plus the unreleased changes of
+0.21.0 at that point, including the snake_case excerpt
 fix and the definition lines) as a plugin, with `--debrief` (after each measurement, not counted).
 The runner was the same for both arms, and no installed Doktimoi was on PATH (the runner checks).
 Replaces the Windows plugin arm of 9 December (`plugin-mixed-notes-2026-12-09-windows`, 0.17.0)

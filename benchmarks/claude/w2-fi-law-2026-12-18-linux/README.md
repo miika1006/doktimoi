@@ -16,7 +16,7 @@ The three variants ran at the same time.
 fl-01 cites vuosilomalaki §5 in all 15 variant answers. The 35 review items per arm were not
 hand-graded. One corpus and five pairs: the differences are within the spread seen between
 runs of the same arm (plugin pairs here range 172,826–318,240 tokens), so no variant is decided
-until the other corpora of Step 2 in the implementation plan are run.
+on this corpus alone. The other corpora are in the `w2-*` folders next to this one.
 
 ```sh
 D=benchmarks/claude/fi-law-2026-12-18-linux/plugin; O=benchmarks/claude/w2-fi-law-2026-12-18-linux
