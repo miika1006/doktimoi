@@ -1,19 +1,17 @@
-1. Extra calls and misses:
-   - **Call 3** looked again for facts already present in call 2 as `partial output_cap` (go1.21 clear, go1.17's 5%, PGO). I chose a re-search instead of a `read`, out of habit. The read hints in call 2 (`doc/go1.21.md:36-83`, `doc/go1.17.md:371-416`) were correct, and reading them right away would have been enough.
-   - **Call 4** was the reads I should have done in round 2.
-   - **Call 5** searched for the go.mod grammar. The Q15 hint said `missing_link #glos-module-graph`, which pointed at the wrong thing, so I kept searching. I settled on the EBNF list and never reached the "Allowed keywords are…" sentence the key uses.
-   - **Calls 6–7** chased the GOGC default and the pre-release wording. Call 6 read `version-numbers.md:28-30`, which the call-2 hint gave, but those lines are an image tag, so the hint was useless. I also re-read `install/source.html` hoping to find GOGC there.
-   - **go-18:** I cited call-module-code and database-access instead of `getting-started.html`. My ask left out "getting started", even though the question names that tutorial; the hook text tells you to keep such names.
-2. What would have cut rounds:
-   - When a `partial` hint covers a missing term, print the hinted lines inline under a small budget instead of making a separate read necessary.
-   - SKILL.md could say outright: "After the first batch, issue ONE `read` with every hinted range plus at most one focused batch, in the same round." I ran batch and read serially when they could have gone in parallel.
-   - Hint ranges must not land on image or HTML table markup; `version-numbers.md:28-30` was an `<img>`.
-   - For list questions ("which keywords"), rank a sentence like "Allowed keywords are" above grammar blocks.
-   - Show a "question names a section/tutorial: keep it in ask" reminder whenever an ask drops a qualifier the question contains.
-3. I didn't need the `[Extraction: …]` boilerplate repeated on every HTML excerpt. I also skipped the record-question, `--small`, OCR/visual and Excel guidance; none of it applied here.
-4. Verdicts:
-   - **go-15:** the key cites "Allowed keywords are module, go, require, replace, exclude, retract". My answer is defensible but differs, and the grader marked it ungraded.
-   - **go-11:** the key's pre-1.21 `-pgo=off` detail is valid. I left it out, but the verdict ("found") is fine.
-   - **go-18:** "no expected source cited" is a correct penalty, because the key wants `getting-started.html`.
-   - **go-23:** "not documented" may be debatable. The gc-guide may state the default elsewhere (outside the lines I read), but I accept the key.
-   - The other verdicts look right.
+1. **Extra calls, and why I made them:**
+   - **Call 3** re-searched six topics because the first batch marked them `partial output_cap`. I searched again instead of running the reads it suggested. That was my habit, plus distrust of the hints: the Q6 hint pointed to `go1.16.md:332-343`, but the fact is in go1.17.
+   - **Call 4** repeated the register-convention ask. Two batches had returned the go1.17 "adapters" paragraph (383-403) rather than the paragraph before it, which holds "5%" and the platforms. Better phrasing ("performance improvement Linux macOS Windows 64-bit") finally found 373-382.
+   - **Calls 4–5 (GOGC default)** were checks to confirm the fact was absent. I didn't want to declare it NOT DOCUMENTED after only one miss.
+   - **Call 6 failed** because I guessed raw line numbers for an HTML file. The error listed the valid `extracted-lines` references, so the retry in call 7 worked at once. Call 7 only confirmed the absence.
+   - No question was missed. I did leave out details the key holds: "before 1.21 the default is -pgo=off" (go-11), "error if no entries left" (go-16), and `godebug` (go-15).
+
+2. **What would cut rounds:**
+   - When a chunk wins and an adjacent chunk under the same heading has the asked terms, return that neighbour too. Here, the adapters chunk should have brought along the "5%" paragraph above it.
+   - Make `partial output_cap` read hints point at the file of the top evidence. The go1.16 hint was wrong and made me ignore the useful ones.
+   - Let `read` accept `file.html:N-M` and map it to the overlapping extracted chunks instead of failing.
+   - Add an absence signal per ask, like "First result lacks: default", but searched across the whole index: "term 'default' never co-occurs with GOGC in any source". That would let me stop after one batch on not-documented questions.
+   - Possible SKILL.md wording: "A `partial output_cap` question whose excerpts state the key fact is answered; do not re-search it. Run the named read only for the specific missing term."
+
+3. **Not needed:** the `[Extraction: HTML ...]` banner repeated on every gc-guide chunk, the long low-ranked excerpts (go1.24 tool and JSON paragraphs, jsonsplit, workspaces), and the SKILL.md sections on records, `--small`, Office/OCR and editing.
+
+4. **Key and verdicts:** None look wrong. On go-15, citing godebug as a directive keyword goes beyond what I read. The ref/mod.md lexical section lists only the six keywords, while toolchain and tool come from the release notes. go-23's NOT DOCUMENTED is correct even though the examples use 100. go-11 was credited, but my answer left out the pre-1.21 `-pgo=off` condition.

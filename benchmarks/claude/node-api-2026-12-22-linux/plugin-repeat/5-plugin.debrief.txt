@@ -1,30 +1,17 @@
-1. **Extra calls.** None of my calls failed. Two of them added a round each.
-   - Call 3 (follow-up batch). I needed three things the first batch did not show:
-     - the history of the header-size default (the cli.md changes metadata),
-     - the allocUnsafe pool threshold,
-     - the test-runner `run()` concurrency default.
+1. **Extra calls.**
+   - **Call 3 (second batch):** the first batch's na-05 evidence only showed the client-side `maxHeaderSize` from `http.request`. I wanted the server-side default and the "did it ever change" part. That was my own habit of filling gaps, prompted by the `partial output_cap` hint plus a weak top hit. The 8 KiB→16 KiB change was in cli.md's section metadata, which the first query ("maxHeaderSize default 16 KiB changed") didn't rank first. The scrypt ask in that batch was a waste: the first batch had already returned the scryptSync options, which repeat the same cost rule.
+   - **Call 4 (read):** I wanted the async `crypto.scrypt` options lines so I could cite the right heading (SKILL.md says to cite the line under the applicable heading). I also wanted the full WebSocket section to confirm it is client-only. Both are cautious checks; neither changed an answer.
 
-     I also wanted to double-check that maxConnections really has no default. The first batch had flagged Q5, Q16 and Q19 as `partial output_cap`, so SKILL.md's "expand only missing evidence in one parallel round" sent me there.
-   - Call 4 (events.md read). E1 gave the default of 10, but the line saying "not a hard limit" was not in the shown excerpt. Q1 was `partial`, and its read hint pointed at events.md:1150-1201. I could have run that read in the same round as call 3. Instead I made it a separate round, out of habit and sequencing, not because of any instruction. That cost one round.
+2. **What would have saved rounds.**
+   - When a section's metadata matches a query term (e.g. "changed", a version, "from 8 KiB to 16 KiB"), surface that section above option-list hits. A query naming a change history should rank the `changes:` entry first.
+   - For questions with several possible sources (the server vs client `maxHeaderSize` default), give a "same option also documented at: http.md:3553" pointer, like the existing `[Same text ...]` note. Then I'd have had the server-side line without a second batch.
+   - SKILL.md could say: "A `partial output_cap` line is not a reason for a second round if the value and condition are already in an excerpt; cite the matching parallel section (e.g. scryptSync for scrypt) only if it's under the right heading." The current wording calls the hint optional, but it still nudged me.
 
-2. **Ways to save rounds.**
-   - **Docs:** SKILL.md should say plainly: "Issue all follow-up reads and batches as parallel tool calls in one message." The current wording, "one parallel round", is easy to apply only to the batches.
-   - **Output:**
-     - When a question's words include a negation or qualifier (like "hard cap"), the batch could rank the excerpt containing the matching qualifier ("not a hard limit") above the plain definition.
-     - Section metadata about changes (e.g. "changed from 8 KiB to 16 KiB") could be shown whenever the question asks "did it ever change", or simply always for the top hit. In this run it was there for cli.md but only reached me through the second search.
-     - When an answer's facts are split across neighbouring sections (events.md 1015 vs 1157-1171), batch could return both by default instead of capping.
-   - **Request shape:** let `batch` take `--read path:range` alongside `--ask`, so mixed searches and reads fit in one command. retrieve.md may already cover mixed JSON requests, but SKILL.md doesn't make that prominent.
+3. **Not needed:** the record-question guidance (`files`, field labels), the `--small` whole-index note, the Office/PDF/OCR/Excel notes, semantic setup, and the lock-retry advice. In the output, the long irrelevant excerpts (the https certificate dump, ClientRequest prose, the semi-space benchmark loop) used budget without helping.
 
-3. **Not needed.**
-   - Guidance on records/`files`, Office/OCR/`[Visual]`, `--small`, semantic setup, and the index lock.
-   - The Q25 output: one excerpt carried the whole 60-line createServer options block, which was more than I needed.
-   - Q15 included unrelated console.md excerpts (E40-E41).
-   - Q24 matched diagnostics_channel "built-in" noise (E56).
-
-4. **Doubts about the key and verdicts.**
-   - **na-16:** the docs contradict themselves. buffer.md:832-838 says "less than or equal to half", while :826-830 says "less than `>>> 1`". I reported both; the key covers only the strict reading.
-   - **na-19:** for the `run()` API, the documented concurrency default is `false` (one file at a time). The CLI default is `availableParallelism() - 1`. The key's single answer fits the CLI only.
-   - **na-09:** the key's SCHED_RR evidence line came from a passage I didn't read, but my answer matches it.
-   - **na-12:** the key adds that on Windows only S_IRUSR and S_IWUSR are available. I didn't verify that and left it out, which is a minor gap.
-
-   Otherwise the verdicts look right.
+4. **Key and verdict check.**
+   - **na-09:** the key cites `SCHED_RR` wording that I didn't see. I answered from "the default one on all platforms except Windows", which says the same thing, so the "not graded" verdict is fine.
+   - **na-16:** the key says "less than `Buffer.poolSize >>> 1`" (strictly less than). I cited buffer.md:832-838, which says "less than or equal to half". The docs themselves appear inconsistent, so the key should accept either.
+   - **na-19:** the key's test.md "concurrency of one" line is a different passage from the one I cited, but cli.md backs my answer.
+   - **na-12:** the key's Windows note (only `S_IRUSR`/`S_IWUSR` available there) was missing from my answer, which is minor.
+   - No verdict looks wrong.

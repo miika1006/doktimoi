@@ -69,13 +69,13 @@ mn-10: How many subsectors does an Sm5 train unit take up in the stop sector cal
   Phrasings that find it: "stop sectors carriage size", "Sm5 subsectors"
 
 mn-11: Mille arvolle tankkeri-alustyyppi muunnetaan Digitrafficin AIS-viesteissä?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Arvoon 80 (alkuperäiset 80 - 89).
   Evidence: pages/ais-kuvaus.md: 80 - 89 | 80 | Tankkeri
   Phrasings that find it: "AIS alustyyppi muunnos", "tankkeri alustyyppi"
 
 mn-12: Näkyvätkö kalastusalukset Digitrafficin AIS-viesteissä?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Eivät: kaikki kalastusalukset (alustyyppi 30) on suodatettu pois.
   Evidence: pages/ais-kuvaus.md: Kaikki kalastusalukset (alustyyppi 30) ovat suodatettu pois aineistosta
   Phrasings that find it: "AIS kalastusalukset", "kalastusalus suodatus"
@@ -121,7 +121,7 @@ mn-18: Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunna
   Phrasings that find it: "LAM anturit keskinopeus", "keskinopeus viideltä minuutilta sensori"
 
 mn-19: What should I not put in the Digitraffic-User header?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: No personal information such as a name or email address; use an application or nickname identifier.
   Evidence: pages/ohjeita-en.md: Don't send any PII (personally identifiable information) via the headers!
   Phrasings that find it: "Digitraffic-User header", "header identify application"
@@ -153,14 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" --ask "MQTT Digitraffic-User requests per minute" --ask "kelikamera kuvat pyyntöraja minuutissa" --ask "compression Accept-Encoding error code 406" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan päivää" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi" --ask "AIS kalastusalukset" --ask "AFIR charging page size" --ask "Por
-   21595 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" "pages/ohjeita-en.md:135-175" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-42" "pages/afir-en.md:30-48"
-   3696 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika" --ask "poistuvat 2027 rajapinnat" --ask "AFIR koko aineisto kerralla" --ask "rajoitukset Digitraffic-User otsikolla pyyntöä minuutissa"
-   6460 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "_posts/2026-10-27-road-deprecated-apis.md:1-27" "pages/afir-en.md:88-110" "_posts/2024-12-03-api-throttles-turned-on.md:1-25" "pages/ohjeita.md:62-80"
-   5226 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-wpXnVR/docs" --ask "MQTT Digitraffic-User rate limit" --ask "weathercam images request limit" --ask "compression Accept-Encoding error 406" --ask "rajapintaversio vanha versio käytettävissä" --ask "SOAP interfaces end of life" --ask "capital region travel time shut down" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsector stop sector" --ask "tanker ship type AIS" --ask "fishing vessels AIS" --ask "AFIR charging page size" --ask "Port Call v1 poistuu" --ask "2027 poistuvat
+   24388 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-wpXnVR/docs" "pages/ohjeita-en.md:28-60" "pages/ohjeita-en.md:130-160" "pages/ohjeita.md:136-165" "_posts/2017-10-03-release.md:1-31" "pages/ais-kuvaus-en.md:20-40" "_posts/2026-10-27-road-deprecated-apis.md:1-40"
+   7180 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-wpXnVR/docs" --budget 2400 --ask "pääkaupunkiseudun matka-aikajärjestelmä" --ask "travel time capital area discontinued" --ask "matka-aika rajapinta lopetettu" --ask "commercial use free of charge license"
+   6229 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-wpXnVR/docs" --budget 2400 --ask "charging network all data without pagination" --ask "AFIR limit parameter page"
+   4262 characters returned
 
 ## Questions
 

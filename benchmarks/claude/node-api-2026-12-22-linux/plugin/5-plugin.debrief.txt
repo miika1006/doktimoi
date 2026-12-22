@@ -1,27 +1,21 @@
-1. **Extra calls and what led to them**
-   - **Call 3 (second batch):**
-     - na-05: the first batch returned only the `http.request` `maxHeaderSize` option. I wanted the version history ("changed") and the server-side default. The hint `partial output_cap … read http.md:3803-3861` pointed at the wrong section, the client request options. So I re-asked with the CLI flag wording, which surfaced `cli.md` with the v13.13.0 change.
-     - na-24 (WebSocket server): I re-asked out of caution. The first batch already showed the `WebSocket` client section, so this part was arguably redundant.
-     - na-06 (scrypt): E11 showed `scryptSync` and E12 the `scrypt` signature, but the `cost` line under `scrypt` itself was cut off. My own habit of citing the exact section made me want that line, so I re-asked.
-   - **Call 4 (read):**
-     - na-01: E2 ended just before "This is not a hard limit." The "not a hard cap" half of the question needed the next 10 lines. The `partial` hint did name `events.md:1150-1201`, but I only acted on it after round 3. I could have run that read in round 2, alongside the second batch.
-     - na-06: I read the `crypto.md` lines that the batch had cut off.
-   - **Self-inflicted delay:** these two calls were independent. I could have sent them in parallel in one round, which SKILL.md does recommend: "Expand only missing evidence in one parallel round."
+1. **Extra calls.** The Skill load was required. The second batch was partly needed and partly not:
+   - **Needed:** "max-http-header-size 16 KiB changed from 8 KiB". In the first batch, my na-05 ask ("maxHeaderSize default 16 KiB changed") returned the client-side `http.request` option, which has no version history. The 8→16 KiB change is only in cli.md's section metadata. An ask using the flag name would have found it in round one. That was my wording choice, not the tool's fault.
+   - **Not needed:** the scrypt ask. E11 was under `scryptSync`, and I wanted the cost text under `crypto.scrypt` itself. The `[Same text as lines 5243-5244: crypto.md:5159-5160 …]` marker already answers that, but it only appears when the full section prints, so I asked again.
+   - **Not needed:** the WebSocket ask. The first batch said "First result lacks: built", which made me unsure whether a server API existed. A second look confirmed it was only a client.
+   - **Not needed:** `http.maxHeaderSize`. It was cautious extra checking.
 
-2. **What would have saved rounds**
-   - When an excerpt is cut off and the next sentence directly qualifies a default (for example "not a hard limit", "Changes: …"), include 3–5 more lines. Alternatively, offer an `--ask` flag such as `--context 6`.
-   - For the `partial` hint, point at the section that best matches the ask (here `cli.md` for header size), not the section with the most hits.
-   - **SKILL.md wording to add:** "Issue the second batch and any `read` from partial hints in the same turn."
-   - When a hit is a `*Sync` variant, show the async sibling's matching option lines too.
+2. **What would have saved a round.**
+   - **Version history at the top.** When an ask has words like "changed", "ever" or "history", show the matching section's `changes:` metadata first, or add a hint such as "history: cli.md:1594 changes v13.13.0". SKILL.md could also say: "For 'did X change' questions, include the CLI flag or option name; version history sits in section metadata."
+   - **Equivalent text in the first hit.** Print the `[Same text …]` note on the first evidence hit, not only when the full section prints. Then a reader knows at once that `scrypt` and `scryptSync` share the text.
+   - **A clearer "lacks" hint.** For no-evidence or partial asks, say which words are missing everywhere ("server" with "WebSocket" appears in no heading), not just which words the first result lacks. That would have let me answer na-24 and na-25 confidently from round one.
 
-3. **Parts I didn't need**
-   - The v1 JSON, records/`files` and `--small` guidance.
-   - The Office/OCR notes.
-   - Most of the low-value evidence, such as E41/E42 (`console.countReset`, which matched the "label" in na-15), E62 (diagnostics_channel) and E64/E65 (`writeProcessing`/`writeContinue`). That noise cost tokens.
+3. **What I didn't need.**
+   - **Unneeded output:** the full code examples in E57 (upgrade) and E58 (diagnostics_channel); the console.countReset hits in na-15, which were noise from the word "label"; and most of the `read …` suggestions on partial lines.
+   - **Unused SKILL.md parts:** record questions, Office/OCR, `--small`, and the index-busy notes.
 
-4. **Possible issues with the key**
-   - **na-09:** the key says `SCHED_RR`; I said round-robin except on Windows, with the source `cluster.md:98-115`. That matches the key, but I didn't cite the `SCHED_RR` line.
-   - **na-19:** the key's evidence for "isolation off means concurrency one" is in `test.md`, which I didn't cite. I cited `cli.md:2283-2286`, which states the same rule.
-   - **na-16:** the key leaves out that `buffer.md:832-838` says "less than or equal to half". My answer flagged that inconsistency, which seems legitimate.
-   - **na-12:** the key adds that only `S_IRUSR`/`S_IWUSR` are available on Windows. My answer omitted that caveat. Not wrong, but incomplete.
+4. **Possible problems in the key and verdicts.**
+   - **na-16:** The key says "only when `size` is less than `Buffer.poolSize >>> 1`" (strictly less than). The passage I cited (buffer.md:832-838) says "less than or equal to half". The documents seem to word it both ways, so the key's "below 4 KiB" may not match all of the doc text. My answer used "≤ half".
+   - **na-05:** The key cites the request-header (server) wording. My answer cited the client `maxHeaderSize` option plus cli.md. The value is still right.
+   - **na-12:** The key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I left out, though that note isn't part of what the question asked.
+   - **na-19:** The key cites test.md, but I cited cli.md for the same fact.
    - Otherwise the verdicts look right.

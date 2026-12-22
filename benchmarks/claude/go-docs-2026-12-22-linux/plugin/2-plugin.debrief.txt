@@ -1,21 +1,15 @@
-1. **Extra calls and why I made them:**
-   - **Call 3 (read):** I wanted context that the excerpts had cut off. For go1.17 the cut was the 5% figure, and for go.mod it was the directive list. The `partial … read X` hints pointed me there, and that was useful. But I also read `doc/go1.21.md:178-200`, which E22 already mostly covered.
-   - **Call 4:** I searched for "GOGC default", which turned out to be undocumented. I also re-searched pgo out of habit, even though E22 already answered it.
-   - **Calls 5–6:** I was hunting for a complete list of go.mod directives. The EBNF grammar left out `toolchain` and `godebug`, so I chased `gomod-ref`. I never found the ref/mod sentence "Allowed keywords are module, go, require, replace, exclude, and retract", which was the key evidence. The first batch had shown `replace` sections instead.
-   - **Call 7:** I made a second scoped check for the GOGC default because I didn't want to call something "not documented" too quickly. It added nothing.
-   - **Call 8:** E17 ended mid-sentence, just before `GOMEMLIMIT`. Its read hint (`go1.19.md:147-193`) would have covered that, but I didn't include it in call 3.
-   - **go-16:** I missed the key sentences "tries the next entry… if no entries are left, an error is reported". I answered from the comma/pipe fallback passage instead, which is close but not the cited text.
+1. **Extra calls and misses**
+   - **Call 3** was the one that paid off. In the first batch, go-03 returned only the reflect.Value.Clear note, go-06 showed the adapter paragraph but not the "about 5%" figure, and go-09 did not show GOMEMLIMIT. I re-asked with words I expected the source to use. This followed SKILL.md's "expand missing evidence in one parallel round". The same call also re-asked go-10 and go-15. For go-10 the first batch had arguably been enough (it already showed the `auto` default), so that ask was a habit of over-confirming.
+   - **Calls 4–6** chased the GOGC default (go-23) and the proxy module count (go-24). Both were truly absent. I spent three rounds proving a negative because the output never says "this term appears in no source near GOGC". The hint "First result lacks: default (only in doc/gc-guide.html)" made me think a sentence about the default existed somewhere in that file. In the end I read a random range, which was habit.
+   - **go-11 miss:** I cited go1.21.md and never saw doc/pgo.md. My ask "profile-guided optimization default.pgo" ranked the release notes first. I didn't widen it, because the release-note line already looked like an answer.
+   - **go-16:** I found the comma/pipe fallback text but not the "tries the next entry… if none left, an error is reported" line.
 
-2. **What would have saved rounds:**
-   - **Run all the hinted reads at once:** SKILL.md could say: "After the first batch, run every `partial … read` hint whose question isn't answered in E-excerpts in ONE read call." Better still, the tool could accept `--read-hints Q3,Q9,Q15` to run those reads itself.
-   - **Don't cut evidence mid-sentence:** E17 stopped right before the asked-for term. The output cap should extend the excerpt to the end of the sentence when it contains an asked term.
-   - **Flag likely negatives up front:** For "list of keywords" questions, ranking should favour sentences like "Allowed keywords are…". For absence questions, a clear `no_evidence for term "default" near GOGC` note would have saved calls 4, 5 and 7. The hint "Rare: gogc=100 (1 source)" was helpful. A line like "default: not near GOGC in any source" would have been better.
+2. **Changes that would save rounds**
+   - When a term co-occurs with the topic nowhere, say so plainly, e.g. "No passage contains both GOGC and default." That would have cut calls 4–6.
+   - When several sources match, prefer the dedicated guide (doc/pgo.md) over release notes, or list it as "also: doc/pgo.md (topic page)".
+   - A `--per-ask` option to show the 2–3 best files per question would surface pgo.md and the GOPROXY "next entry" passage without another round.
+   - SKILL.md could add: "If the first batch shows no direct statement for a numeric or default question, run one confirming ask, then declare it not documented."
 
-3. **What I didn't need:**
-   - The repeated `[Extraction: HTML…]` notices.
-   - The E-excerpts that had nothing to do with the question (jsonsplit, workspaces, virus scanner).
-   - The record-question and `--small` guidance in SKILL.md.
+3. **What I didn't need:** the repeated `[Extraction: HTML …]` notes, the `<style>` and front-matter hits (go1.17 E8/E9), and the Office, PDF, OCR, record-question and semantic-setup parts of SKILL.md.
 
-4. **Key and checker verdicts:** They look right. Two points:
-   - **go-15:** The key's six keywords match ref/mod. My longer list is supported by `gomod-ref` and still holds.
-   - **go-16:** My answer is consistent with the documents but cites a different passage than the key, so it is partially matched.
+4. **Key and verdicts:** go-15 seems fine; my answer gave the lexical list and also mentioned tool and ignore from the grammar. go-14's key cites version-numbers.md "no stability guarantees", and my ref/mod.md citation says the same thing. go-11's "no expected source cited" is fair: my answer is correct in substance but didn't cite pgo.md, and it left out the pre-1.21 `-pgo=off` default. go-16's key stresses "tries the next entry, else error"; my answer covers the fallback but doesn't say explicitly that an error is reported when no entries are left. I don't see a wrong key.

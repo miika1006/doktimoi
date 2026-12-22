@@ -1,19 +1,21 @@
-1. **Extra calls and why I made them:**
-   - **Call 3** asked again about `clear` and the register calling convention. I did it because the first batch said "First result lacks: clear, slice" and "lacks: faster", and its suggested reads (faq.md:959-969, go1.16.md:332-343) pointed at the wrong files. One `read` of go1.21.md's language section and go1.17's Compiler section would have done the job, but I couldn't know those line ranges.
-   - **Call 5** read go1.21.md:20-40, which I guessed from the heading at line 40. It stopped just before the `clear` bullet, so I needed **call 7**. That was my mistake: I guessed a range instead of reading past the heading.
-   - **Calls 6 and 8** went looking for a default GOGC value. My habit is to search twice before saying something isn't documented. The second search found nothing new.
-   - **Call 4** went after the go.mod keyword list. The first batch returned only the `require` and `replace` passages, not ref/mod.md:397-398.
+1. **Extra calls and missed questions.**
+   - **Call 3 (read):** this was needed. The first batch's go1.17 excerpt had no performance figures, and I wanted the exact go.mod keyword list.
+   - **Calls 4–7:** these went mostly on go-23, the default GOGC value. The first batch only showed the GOGC formula, and I was sure from habit that "default 100" must be written somewhere.
+   - **Call 5:** wasted. It re-read the GOGC section that E41/E42 had already shown.
+   - **Call 7:** wasted. Call 6 said "Rare: gogc=100 (1 source)" and suggested reading `doc/go1.10.md:80-96`. That range was about GOROOT and GOTMPDIR, not GOGC. The hint led me to a passage with no match in it.
+   - **go-10:** I stopped at the toolchain.md excerpt, which only mentions "`toolchain` lines". I never searched for "toolchain directive suggested minimum" in go1.21.md. That was my mistake: I treated a single `--ask` that combined two facts as covering both.
+   - **go-11:** go1.21.md said "enabled by default", so I didn't look for doc/pgo.md. The batch never surfaced pgo.md either.
 
 2. **What would have saved rounds:**
-   - **Heading-only matches:** when the best hit is just a heading (go1.21 "Changes to the language"), the tool could return the first N lines under it, not only the line range of the hit.
-   - **"First result lacks: X":** this hint should come with a read suggestion for where X actually occurs, or say "X not found in the index" outright. Then I'd know right away whether to search again or call it not documented. go-23 cost two calls for that reason.
-   - **SKILL.md:** add "To read a section, request from the heading line to at least 20 lines past it."
-   - **Short facts:** allow `--ask` with `--lines-after N` so a terse fact comes back with enough surrounding context to answer from.
+   - Wherever a rare-term hint appears, show the matching line itself, for example `Rare: gogc=100 at doc/x.md:N "…"`, not a suggested range that may not contain the term.
+   - For `no_evidence` or "lacks: default", add a line such as "No source states 'default' near GOGC." That would let me stop searching sooner.
+   - In SKILL.md, add: "Split questions with two facts into two `--ask`s (e.g. 'GOTOOLCHAIN default auto' and 'toolchain directive minimum')."
+   - When a topic has a dedicated guide (pgo.md), the batch should rank it in the results next to the release notes.
 
-3. **What I didn't need:** the `[Extraction: HTML ...]` note repeated on every HTML snippet, the long gc-guide formula blocks repeated across several evidence IDs (E38–E41 are all the same passage), and the guidance on record questions, `files` and `--small`.
+3. **What I didn't need:** the `[Extraction: …]` notes repeated on every HTML excerpt, the record-question and `--small` guidance, the Office/PDF/visual notes, and the semantic-setup and lock-error advice.
 
-4. **Checker verdicts:**
-   - **go-15 is graded wrong.** My answer did not say "NOT DOCUMENTED". It listed module, go, require, replace, exclude and retract, citing ref/mod.md:397-398, and added tool, ignore, toolchain and godebug. That matches the key.
-   - **go-16 is arguably incomplete.** I described moving on after a comma (on 404/410) versus a pipe (on any error), but I didn't explicitly say the go command reports an error when no entries are left.
-   - **go-23** is judged "not documented". That's defensible, though the gc-guide's examples clearly treat 100 as the baseline.
-   - The other verdicts look right.
+4. **Possible problems with the key or verdicts:**
+   - **go-11:** my answer is substantively correct, and go1.21.md does state the default-on behaviour. Counting only pdo.md as the expected source is narrow. I did miss the "before Go 1.21, `-pgo=off`" detail.
+   - **go-10:** the verdict is fair in substance, since I never named the "toolchain directive" or its minimum-toolchain role. It may also be a wording mismatch: I wrote "`toolchain` line".
+   - **go-15:** the key's "toolchain, godebug" aren't in the passage I read. The grammar I cited lists `tool` and `ignore`, so my answer is accurate for these documents.
+   - **go-16:** my comma/pipe fallback answer matches the key's meaning but comes from a different passage of ref/mod.md. It should count as correct.

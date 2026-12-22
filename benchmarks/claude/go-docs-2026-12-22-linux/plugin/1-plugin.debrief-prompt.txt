@@ -118,7 +118,7 @@ go-17: With 8 MiB live heap, 1 MiB of stacks and 1 MiB of globals, how much new 
   Phrasings that find it: "GOGC heap target", "GC memory trade-off"
 
 go-18: Which command creates the go.mod file in the getting started tutorial?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: go mod init example/hello.
   Evidence: doc/tutorial/getting-started.html: go mod init example/hello
   Phrasings that find it: "getting started go mod init", "tutorial hello module"
@@ -153,18 +153,18 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" --ask "ternary conditional operator" --ask "share memory by communicating" --ask "clear builtin map slice" --ask "loop variable closures per-iteration" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default" --ask "query p
-   27430 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" --budget 2400 --ask "go1.21 clear built-in deletes map entries zeroes slice" --ask "go1.17 register calling convention performance 5 percent amd64" --ask "GOMEMLIMIT environment variable SetMemoryLimit" --ask "toolchain line go.mod minimum suggested" --ask "go1.21 pgo default.pgo main package directory" --ask "go.mod keywords module go toolchain godebug require exclude replace retract tool ignore" --ask "GOGC default value 100" --ask "machine learning"
-   8857 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" "doc/go1.21.md:36-60" "doc/go1.17.md:371-383" "ref/mod.md:356-375" "doc/gc-guide.html:extracted-lines:93-100" "ref/mod.md:2879-2895"
-   5919 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" --budget 2400 --ask "Directive = ModuleDirective GoDirective ToolchainDirective grammar" --ask "resolving package to module proxy list no module next proxy" --ask "GOGC=100 default setting" --ask "proxy.golang.org number of modules served"
-   9259 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" "doc/install/source.html:extracted-lines:230-236" "doc/modules/version-numbers.md:28-30"
-   1319 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-vyCiLW/docs" --budget 1600 --ask "GOGC default 100 percent environment variable" --ask "pre-release version no stability guarantees version-numbers"
-   6019 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" --ask "ternary conditional operator" --ask "share memory by communicating goroutines" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default" --ask "query p
+   27683 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" --budget 2400 --ask "clear built-in deletes map elements zero slice" --ask "register-based calling convention 5% amd64" --ask "GOMEMLIMIT environment variable SetMemoryLimit" --ask "toolchain line go.mod minimum go version suggests" --ask "default.pgo main package directory -pgo=auto" --ask "go.mod keywords module go toolchain godebug require replace exclude retract tool ignore" --ask "GOPROXY falls back next proxy 404 410 direct"
+   9064 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" --budget 2400 --ask "register-based calling convention performance improvement Linux macOS Windows 64-bit" --ask "GOGC default 100 setting" --ask "go.mod toolchain directive godebug directive tool directive"
+   8908 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" --budget 1600 --ask "GOGC environment variable default value percent" --ask "proxy.golang.org number of modules served"
+   6190 characters returned
+6. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" "doc/gc-guide.html:85-120"
+   FAILED: Exit code 1 doktimoi: Unknown or obsolete chunk: doc/gc-guide.html:85-120. Valid references: "doc/gc-guide.html:extracted-lines:89-91", "doc/gc-guide.html:extracted-lines:93-107", "doc/gc-guide.html:extracted-lines:72-87", "doc/gc-guide.html:extracted-lines:109-119", "doc/gc-guide.html:extracted-lines:50-70".
+7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-zdLd3p/docs" "doc/gc-guide.html:extracted-lines:89-91" "doc/gc-guide.html:extracted-lines:93-107"
+   3919 characters returned
 
 ## Questions
 

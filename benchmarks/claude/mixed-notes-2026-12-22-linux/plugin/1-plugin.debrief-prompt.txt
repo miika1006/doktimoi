@@ -1,11 +1,11 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
 mn-01: How many requests per minute can I make to Digitraffic MQTT without the Digitraffic-User header?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: 5 requests per minute per IP address.
   Evidence: pages/ohjeita-en.md: **MQTT** | 5 | IP
   Phrasings that find it: "MQTT requests per minute limit", "Digitraffic-User header restrictions"
@@ -35,7 +35,7 @@ mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
   Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
 
 mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
@@ -131,7 +131,7 @@ mn-20: Mikä on pyyntöraja minuutissa, kun käytän Digitraffic-User-otsikkoa?
   Key: the documents do not answer this.
 
 mn-24: How are API users told about deprecations and sunset dates?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: Via the status page (and API changes page), plus Deprecation and Sunset HTTP headers returned by deprecated APIs.
   Evidence: pages/ohjeita-en.md: deprecated APIs will return the HTTP headers `Deprecation` and `Sunset`
   Evidence: pages/tukikanavat-en.md: We will also be notifying about API sunsets via the status page
@@ -153,16 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wnQbGt/docs" --ask "MQTT Digitraffic-User header rate limit" --ask "kelikamera kuvat kyselyraja Digitraffic-User" --ask "compression Accept-Encoding gzip error code" --ask "rajapintaversio vanha versio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi" --ask "AIS kalastusalukset" --ask "AFIR charging network page size"
-   19711 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-wnQbGt/docs" "pages/ohjeita.md:22-160" "_posts/2017-10-03-release.md:1-40" "pages/afir-en.md:90-115" "pages/ohjeita-en.md:22-60"
-   9225 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wnQbGt/docs" --budget 2400 --ask "travel time Helsinki region system shut down" --ask "matka-aikajärjestelmä pääkaupunkiseutu lakkautettu" --ask "rajapintojen muutokset poistuu 2027" --ask "API usage free of charge licence"
-   7059 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-wnQbGt/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-32" "_posts/2026-10-27-road-deprecated-apis.md:1-20"
-   1529 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-wnQbGt/docs" --budget 2000 --ask "Rajapintojen muutokset poistumispäivä taulukko" --ask "travel time end of life English 29.12.2017"
-   5422 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-0bkkmk/docs" --ask "MQTT Digitraffic-User request limit per minute" --ask "kelikamera kuvat pyyntöraja Digitraffic-User" --ask "compression Accept-Encoding gzip error code" --ask "rajapintaversio vanha versio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down endpoints" --ask "production update 3.10.2017" --ask "GTFS junat paketti generoidaan" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsectors stop sector" --ask "tankkeri alustyyppi AIS muunnetaan" --ask "kalastusalukset AIS" --ask "AFIR
+   21150 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-0bkkmk/docs" "pages/ohjeita-en.md:24-160" "pages/ohjeita.md:136-160" "_posts/2017-10-03-release.md:1-31" "pages/ais-kuvaus.md:26-40" "_posts/2026-10-27-road-deprecated-apis.md:1-30" "_posts/2021-03-30-digitraffic-user-header-en.md:1-19" "pages/afir-en.md:37-48"
+   10007 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-0bkkmk/docs" --budget 2400 --ask "travel time capital region discontinued" --ask "matka-aika pääkaupunkiseutu lopetettu" --ask "AFIR whole dataset download all at once" --ask "fishing vessels filtered AIS"
+   5308 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-0bkkmk/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-32" "pages/afir-en.md:90-130"
+   3132 characters returned
 
 ## Questions
 

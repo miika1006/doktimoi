@@ -1,21 +1,14 @@
-1. **Calls and the missed question**
-   - **Call 3 (read):** The first batch flagged Q1 and Q2 as `partial`. E1 said "not a hard limit" but not the number 10, and E3–E5 listed the `listen()` signatures but not 511. I followed the `read` hints the output gave, as SKILL.md says to do before calling a fact missing. That was needed.
-   - **Call 4 (batch):** I wanted the header-size change history, the `Buffer.poolSize` default, a maxConnections default and the scrypt lines for `crypto.scrypt` itself. I ran it in parallel with call 3, so it added no round.
-   - **na-12 (missed):** E33 showed the `fs.constants` table row for `S_IWUSR` without a value. The line `[S_IRUSR defined at fs.md:2256]` pointed to the File modes table, which has the octal values. I read it as a side note about S_IRUSR, not about S_IWUSR, and skipped it. That was my mistake; the tool had pointed to the right place.
+1. **Extra calls and the missed question.**
+   - **Call 3** checked three things. For na-05, the first batch returned the http.md defaults but not the cli.md entry with the "8 KiB to 16 KiB" change, and I had not asked about history. For na-16, I wanted the exact pool condition. For na-23 and na-24, I wanted to be sure they really were undocumented. This was my own habit of verifying before saying something is missing, which SKILL.md also asks for ("Expand only missing evidence in one parallel round").
+   - **Call 4** was a read for the line just above E44 in buffer.md. That excerpt began with "Use of this pre-allocated…" and cut off the `poolSize >>> 1` sentence. Reading the WebSocket section added nothing.
+   - **na-12 (missed):** I asked "S_IWUSR file mode owner writable". It matched the fs.constants table that only has descriptions. The `0o200` mode table elsewhere in fs.md never surfaced. The `partial … read fs.md:7900-7960` hint pointed to the same table, so I trusted it and wrote NOT DOCUMENTED. My ask had no "octal" or "0o" word, and I did not try a second phrasing before giving up.
 
-2. **What would cut rounds**
-   - **Make the "defined at" hint actionable.** For example: "Values for S_IRUSR/S_IWUSR/...: read fs.md:2248-2290". Listing every matched symbol, plus a ready-to-run read range, would have made me follow it.
-   - **Rank the line holding the number first.** For a "default" question, the line with **Default:** or "By default ... `10`" should beat a nearby line. The output cap cut the very lines with the answer for Q1 and Q2.
-   - **Show change notes when asked.** E1 showed `changes:` metadata, but only on the second try. If an ask says "changed" or "history", showing the `changes:` metadata of the matching section would have answered na-05 in round 1.
-   - **Suggested SKILL.md line:** "If a partial line names a `[X defined at file:N]` location, include that read in your next round."
+2. **What would cut rounds:**
+   - **Show other locations for exact identifiers.** When an ask has an exact identifier (S_IWUSR) and other sections also contain it, list them, for example "Also in: fs.md:NNNN (chmod modes table)". A `[Same term elsewhere …]` marker would have caught na-12 in round 1.
+   - **Show changes when asks hint at history.** Return version metadata (changes:) for a flag's defining section when the ask has words like "default" plus "changed" or "ever".
+   - **Widen excerpts by one sentence.** When an excerpt starts mid-argument ("Use of this … is a key difference"), include the sentence before it.
+   - **Add a "partial" vs "no_evidence" rule to SKILL.md:** "Before answering NOT DOCUMENTED for a value (octal, port, size), rerun the ask with the value's likely form (e.g. `0o`, `octal`)." That fits na-12 exactly.
 
-3. **What I didn't need**
-   - The record-question, Office/PDF/OCR, `--small`, semantic setup and index-lock guidance were irrelevant here.
-   - Some evidence blocks were noise: the console.count passages for latin2 (E41–E42), http2 checkContinue and v8 heap stats for the body-size question (E63–E64), and the http.request option list for na-05 (E2–E3).
-   - The "+N lower-ranked" counts didn't change anything I did.
+3. **What I didn't need.** I did not need the record-question, OCR, Office, Excel, `--small`, editing/Grep or semantic-setup guidance. Most `partial output_cap` read suggestions were unnecessary because the excerpts were already enough. The suggested reads for na-12 and na-15 pointed at the wrong things: a console.md countReset hit for "label", and the same table for S_IWUSR.
 
-4. **Are any verdicts wrong?**
-   - The verdicts look right, and I accept na-12 as a miss.
-   - **na-16:** The docs contradict themselves: "less than `poolSize >>> 1`" in one place and "less than or equal to half" in another. My answer mentioned both, so the key's strict "below" is only one of the two readings.
-   - **na-09:** My answer matches the key, though I didn't cite the `SCHED_RR` wording.
-   - **na-18:** My answer gave the race condition and recommended fs.stat/fs.access from the deprecation note, but didn't quote the "one reason fs.access() is recommended" line. The substance matches.
+4. **Is any verdict wrong?** No. na-12 is a real miss on my part. For na-16, my answer quoted both phrasings ("less than half" and "less than or equal to half"); both are in the documents, so they disagree slightly with each other. For na-09 and na-18, my wording was different from the key but meant the same thing. Neither verdict is wrong.

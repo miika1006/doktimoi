@@ -1,23 +1,23 @@
-1. **Extra calls and missed questions**
-   - **Call 3 (read):** I ran this because so many batch lines said `partial output_cap`. Most of it was needed: go1.17 for 5% and the platforms, go1.19 for GOMEMLIMIT, and ref/mod.md:381-416 for the keyword list. The `toolchain.md:20-46` read was wasted, because it was mostly already in E20.
-   - **Call 4 (batch):** This re-asked fuzz, GOGC default, ML and toolchain. The fuzz hint had pointed to the "Command line output" section, not "Running fuzz tests", so I searched again. Better hint ranges would have avoided this.
-   - **Call 5 (read):** I was checking whether the GC guide states a default for GOGC. That was my own caution, and it confirmed nothing new.
-   - **go-10:** I found the `toolchain` line in toolchain.md but never searched the go1.21 release notes for the "new `toolchain` directive … suggested minimum toolchain" wording. My ask said "GOTOOLCHAIN default toolchain directive", and the GOTOOLCHAIN passage outranked the go1.21 line. Splitting it into two asks ("GOTOOLCHAIN default auto" and "go1.21 toolchain directive minimum") would probably have found it.
-   - **go-11:** I cited go1.21 and go1.20 instead of doc/pgo.md, because the batch never surfaced pgo.md. A dedicated user guide should outrank release notes when the question asks about default behaviour.
+1. **Extra calls and the misses**
+   - **Call 3 (eight asks):** Most of these were unnecessary. The batch-2 excerpts for go-03, go-06, go-09 and go-11 were truncated (`output_cap`), and I re-searched them rather than trusting the excerpts. The `partial output_cap` hints had already named the exact reads (for example go1.17.md:371-416 and go1.21.md:36-83). One `read` with those references would have covered all of them in a single call. SKILL.md does say the hint is "optional when the excerpts suffice", but I didn't follow it.
+   - **Call 4:** I was looking for the go.mod keyword list. The grammar I found had no `toolchain` or `godebug`, so I searched again. I never found the sentence "Allowed keywords are module, go, require…". My own habit led me to search grammar terms instead of following the go-15 hint `missing_link #glos-module-graph`, which turned out to be irrelevant anyway.
+   - **Call 5:** I typed `doc/gc-guide.html:85-107` as a plain line range. HTML files need `extracted-lines:` references, so the call failed and I had to redo it as call 6. The error message listed the valid references, which helped.
+   - **Call 6:** This was only for go-23, to check whether a GOGC default was ever stated. It's justified, but it could have gone into the same round as call 4.
+   - **go-16 (not found):** I missed "tries the next entry… If no entries are left, an error is reported". The read I ran stopped just above it, and the GOPROXY table cell was cut off.
+   - **go-19 (wrong source):** I cited the tutorial (`-fuzz=Fuzz`) rather than security/fuzz/index.md. Batch 2 ranked the tutorial first and I didn't look for a canonical command reference.
 
 2. **What would have saved rounds**
-   - A `partial` hint should name the passage that contains the missing terms. For fuzz, the "Running fuzz tests" heading at lines 72-93 was the right range, but the hint gave 104-114.
-   - When several files match an ask, list their paths, e.g. "also: doc/pgo.md, doc/go1.21.md:…", so I can see when a guide document exists.
-   - Accept `--ask` together with read ranges in one call (or have batch auto-expand the top passage when it is `partial` and short), which would remove the separate read round.
-   - SKILL.md could add: "Split two-part questions into two asks; the second part is often in a different document."
+   - **SKILL.md:** Add something like: "If a `partial output_cap` hint names a `read`, combine every such read into one `read` call; don't re-ask." That would have merged calls 3 and 4.
+   - **Output:** For HTML, show the hint's reference in the exact `read` syntax, quoted and copyable (it already does this; I just didn't copy it). Better still, accept `file.html:85-107` and map it to extracted lines automatically.
+   - **Output:** When the evidence includes a list or table row, return the whole row or cell, so text like the GOPROXY cell isn't cut short.
+   - **Ranking:** Rank sentences like "Allowed keywords are…" higher when the ask contains "keywords" or "directives".
 
 3. **What I didn't need**
-   - The `[Extraction: HTML …]` boilerplate repeated on every HTML hit; once per file is enough.
-   - The weekly.html changelog hits (E2–E4, E47), which were noise.
-   - In SKILL.md: the record-question, `--small`, Office/PDF/OCR, and editing/Grep guidance, none of which applied here.
+   - The record-question and `files` guidance, the semantic or OCR notes, the Excel note, and most of the batch-2 evidence for go-20 to go-22 (jsonv2 and go/ast were noise).
+   - The repeated `[Extraction: …]` boilerplate on every HTML excerpt.
 
-4. **Key and checker verdicts**
-   - **go-10:** The key is fair. My answer named the `toolchain` line but described it as a "preferred toolchain" rather than a "suggested minimum", so the miss is reasonable.
-   - **go-11:** The content matches. Only the cited source differs, though go1.21.md:178-186 does state the same default.
-   - **go-15:** The key accepts "toolchain, godebug and others". The grammar I cited also lists tool and ignore, which is consistent with it.
-   - **go-23:** "Not documented" seems right for what I read. The docs only use 100 as an example value.
+4. **Key and verdict check**
+   - **go-11:** Mostly right. I didn't see "before 1.21 the default is -pgo=off", but go1.21.md says the default changed in 1.21, so the key is consistent with what I read.
+   - **go-15:** The key is arguably incomplete. The grammar I found lists `tool` and `ignore` as well, so "and others" covers that.
+   - **go-23:** NOT DOCUMENTED looks right. The gc-guide uses 100 only in examples.
+   - Otherwise the verdicts look correct to me.

@@ -3,7 +3,7 @@
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, WSL 2 Ubuntu 26.04 on a Windows 11 host,
 Node 22.24.0, 22 December 2026. The pinned [node-api corpus](../../corpora/node-api/), Node.js API documentation, 20 answerable
 and 5 unanswerable questions. `files` ran the agent's own file tools on an unindexed
-copy, at `f343b07`; `plugin` ran Doktimoi as a plugin with its hooks at `0d5bbd9` later the
+copy, at `f343b07`; `plugin` ran Doktimoi as a plugin with its hooks at `b7d7851` later the
 same day, while other heavy work ran on the computer, so times are not comparable. The runner, task and corpus are the same in both. Totals count provider input and output,
 cached input once.
 The plugin arm ran with `--debrief`, after each measurement and not counted. `plugin-repeat` holds
@@ -12,25 +12,29 @@ five more plugin runs of the same code. Replaces
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |
-| 1 | 285,451 | 115,025 | −59.7% |
-| 2 | 311,237 | 80,999 | −74.0% |
-| 3 | 310,701 | 83,467 | −73.1% |
-| 4 | 341,552 | 83,815 | −75.5% |
-| 5 | 329,492 | 117,998 | −64.2% |
-| Mean | 315,687 | 96,261 | −69.5% |
+| 1 | 285,451 | 117,592 | −58.8% |
+| 2 | 311,237 | 83,458 | −73.2% |
+| 3 | 310,701 | 118,428 | −61.9% |
+| 4 | 341,552 | 113,833 | −66.7% |
+| 5 | 329,492 | 82,328 | −75.0% |
+| Mean | 315,687 | 103,128 | −67.3% |
 
-Every plugin run used fewer tokens than its pair. Model rounds: 13.0 with file tools, 3.4 with the
-plugin; list-price cost estimate $0.44 against $0.29 per run. The repeat used 104,932
-tokens per run (118,479, 82,734, 84,579, 121,363, 117,506) and 3.6 rounds; each run is below its
-files pair. The plugin arm at `21215e6`, before cut excerpts showed where their subject starts, is in git history at `27234b1`: 96,299 tokens per run,
-3.4 rounds, 100/100.
+Every plugin run used fewer tokens than its pair. Model rounds: 13.0 with file tools, 3.6 with the
+plugin; list-price cost estimate $0.44 against $0.29 per run. The repeat used 96,234
+tokens per run (116,752, 82,336, 82,606, 82,132, 117,343) and 3.4 rounds; each run is below its
+files pair. The plugin arm at `0d5bbd9`, before read hints named what an answer lacks and tables kept a row with their header,
+is in git history at `da47730`: 100,597 tokens per run over ten runs, against 99,681 here, and 199/200.
 
-**Accuracy.** Checker, file tools → plugin → repeat: supported 70 → 69 → 70 of 100, review 30 in all,
-false absence 0 → 1 → 0, absent facts 25/25 in all, invalid citations 10 in all (the same key
-entries). Flagged items were read by hand: file tools 100/100, plugin 99/100, repeat 100/100. The
-miss is na-12 in plugin run 4, which calls the octal value of `S_IWUSR` not documented. The output
-pointed at the table with it as the definition of the neighbouring `S_IRUSR`, and the agent took that
-for a side note. The repeat has it right in 5 of 5, so the drop is not confirmed.
+**Accuracy.** Checker, file tools → plugin → repeat: supported 70 → 69 → 69 of 100, review 30 in all,
+false absence 0 → 1 → 0, value missing 0 → 0 → 1, absent facts 25/25 in all, invalid citations 10 in
+all (the same key entries). Flagged items were read by hand: file tools 100/100, plugin 99/100,
+repeat 99/100. The two misses are different items, each right in the other nine runs:
+
+- na-12, plugin run 4: calls the octal value of `S_IWUSR` not documented. The agent asked for
+  "S_IWUSR file mode owner writable", which matches the table of descriptions; neither the excerpt nor
+  the hint names the other table that holds the value. The code before this change prints the same.
+  The item was missed once in the ten runs before, too.
+- na-16, repeat run 2: says when the shared pool is used but not its default size.
 
 **na-10, found and fixed the same day.** With the plugin at `f97d4b3`, 2 of 10 answers said
 `util.parseArgs` fails "only when `strict` is true" and left out that `strict` is on by default
@@ -40,14 +44,10 @@ line, and the agents skipped it. Replaying 15 recorded batches, 0.20.4 showed th
 the branch in 13. Since `b43bb3b` the best piece prints within the question's own share: 15 of 15
 batches, 10 of 10 answers at that commit and 10 of 10 here.
 
-**What the change did.** The na-01 excerpt started just after the sentence with the default of 10. The
-first batch now shows that sentence in 3 of 5 runs (0 of 5 before); in the other two the space went
-to other passages.
+**Debrief** (`plugin/4-plugin.debrief.txt`). The agent that missed na-12 asked for a note that an
+exact identifier also occurs in another section.
 
-**Debriefs** (`plugin*/*.debrief.txt`). What still cost a round in the run read: a definition pointer
-that names one of several matching constants, and the change history of a limit.
-
-`followups.mjs`: 10 batch and 3 read calls, all reads of a suggested file, 108 of 144 status lines
+`followups.mjs`: 11 batch and 2 read calls, all reads of a suggested file, 112 of 148 status lines
 `partial output_cap`.
 
 ```sh

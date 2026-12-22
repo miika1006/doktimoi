@@ -100,7 +100,7 @@ na-15: Which encoding does the label latin2 resolve to in TextDecoder?
   Phrasings that find it: "TextDecoder encodings aliases", "latin2 encoding"
 
 na-16: When does Buffer.allocUnsafe take memory from the shared pool, and how big is that pool by default?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: Only for sizes below half of Buffer.poolSize (default 8192 bytes, so below 4 KiB); Buffer.alloc never uses the pool.
   Evidence: buffer.md: only when `size` is less than `Buffer.poolSize >>> 1`
   Evidence: buffer.md: * {integer} **Default:** `8192`
@@ -158,10 +158,10 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ucoK7N/docs" --ask "setMaxListeners default 10 listeners warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default 16 KiB objectMode 16" --ask "cluster round-robin approach default except Windows" --ask "parseArgs strict unknown option throw" --ask "flag ax append fails if path exists" --ask "S_IWUSR owner write permi
-   27980 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-ucoK7N/docs" --budget 2400 --ask "max-http-header-size default changed 8 KiB" --ask "maxConnections default Infinity" --ask "WebSocket client server upgrade event" --ask "events.defaultMaxListeners warning not hard limit"
-   7536 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-UMA35F/docs" --ask "defaultMaxListeners 10 memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default" --ask "exit code 9 invalid argument" --ask "highWaterMark default objectMode" --ask "cluster round-robin scheduling Windows" --ask "parseArgs strict unknown option" --ask "ax flag append fails if path exists" --ask "S_IWUSR owner write" --ask "resolveCaa CAA records" --ask "URL special 
+   27970 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-UMA35F/docs" --budget 2400 --ask "max-http-header-size changed 16 KiB" --ask "WebSocket client upgrade event server" --ask "maxConnections default Infinity"
+   6018 characters returned
 
 ## Questions
 

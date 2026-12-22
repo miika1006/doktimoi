@@ -1,20 +1,28 @@
-1. Extra calls and misses:
-   - **Call 3** re-asked go-03, go-06, go-11, go-15, go-18 and go-19. The first batch's excerpts were tagged `partial output_cap` and lacked the key facts: "First result lacks: clear, slice" and no "5%". SKILL.md calls such a hint optional, but here the excerpt really was missing the fact. I re-asked rather than running the suggested `read`, out of habit; asks pull the right passage across files.
-   - **Call 4** (read) checked the go.mod keyword list, GOMEMLIMIT and GOGC context. GOMEMLIMIT had been cut from E15–E17 at a line boundary (lines 152–162 were skipped).
-   - **Call 5** looked for a GOGC default and a proxy count. I expected them to be absent, but wanted proof before writing NOT DOCUMENTED. It could have been folded into call 3.
-   - **go-10 miss:** I cited only toolchain.md and ref/mod.md and never searched go1.21.md's "new toolchain directive sets a suggested minimum toolchain". The values (auto, toolchain) are in my answer, so this may be a citation mismatch rather than a wrong answer.
-   - **go-11 miss:** doc/pgo.md never came up. The release notes outranked it. I accepted release-note evidence because it answered the question.
+1. **Extra calls and what led to them:**
+   - **Call 3 (second batch):** I re-asked about ten topics instead of running the reads that the first batch's `partial` lines had already suggested. Five of those asks were wasted:
+     - The toolchain and PGO answers were already in E19–E21.
+     - The go1.17 ask returned the file's frontmatter (E4, E5) rather than the numbers.
+     - The clear and GOMEMLIMIT asks only re-confirmed text cut off by the cap.
+     
+     Habit led me there: I treated "first result lacks: X" as meaning "search again" rather than "read the suggested range".
+   - **Call 4:** I guessed `gc-guide.html:extracted-lines:60-92` to find the GOGC default. That was the wrong range, so I needed call 6.
+   - **Calls 5 and 6:** These covered the go.mod keyword list, plus two checks to confirm that the GOGC default and the proxy module count are absent. The absence checks cost two rounds.
+   - **Gaps in my answers:**
+     - go-16: I never ran the suggested read of `ref/mod.md:2879-2913`. So I missed "tries next entry… if none left, error" and answered from the comma/pipe text instead.
+     - go-11: I missed "Before Go 1.21, the default is -pgo=off" because I never read pgo.md beyond E11.
 
-2. What would have cut rounds:
-   - **Excerpt windows:** when an excerpt is cut near the query's own terms, return the window around those terms. For go-09 that means lines 152–162, so "GOMEMLIMIT" shows up without a read.
-   - **Dedicated guides:** when a topic has its own guide (pgo.md, toolchain.md), rank it alongside the release notes. Or list "also in: doc/pgo.md" under the evidence.
-   - **Output hints:** change "partial output_cap" to say which query terms are missing from all excerpts, plus one ready-made follow-up command covering every partial question together.
-   - **SKILL.md:** "If a partial result lacks a term the question needs, include its suggested read in your single follow-up round, together with absence checks for likely-undocumented questions."
-   - **Absence checks:** allow an `--absent` flag (or similar) that reports zero hits for exact terms like Terraform, Django or "GOGC default" without excerpts.
+2. **What would have saved rounds:**
+   - In SKILL.md, state: "After the first batch, run every suggested `read` from `partial` lines together in one `read` call; do not re-ask topics that already have evidence." That alone could have collapsed calls 3–6 into one round.
+   - The tool could accept `batch --follow-reads`, which automatically appends the top suggested read for each `partial` question within the budget.
+   - For "lacks: default" results, the output could say explicitly: "No passage contains both 'GOGC' and 'default' within 5 lines." I could then mark the question not documented without probing further.
+   - Ranking: an ask mentioning "go1.17" should not return a file's YAML frontmatter or `<style>` blocks as evidence.
 
-3. Not needed: the `[Extraction: HTML ...]` notice repeated on every HTML excerpt, the "+N lower-ranked" counts, the format-specific guidance for records, OCR and Excel, and setup/index references. Off-topic excerpts were noise: jsonv2 migration for Django, go/ast for blockchain, GORACE for GOGC.
+3. **What I didn't need:**
+   - The repeated `[Extraction: HTML…]` notice on every gc-guide excerpt; once per file is enough.
+   - Low-value hits such as weekly.html, the race detector's `exitcode`, build-cover percent and jsonv2 migration.
+   - The SKILL.md sections on records, `--small`, OCR/visuals and Excel did not apply here.
 
-4. Possible checker issues:
-   - **go-10** may be a false negative: "auto" and "toolchain directive" are both in my answer, only from different sources than the key's.
-   - **go-11:** my sources (go1.21.md:180-187 and go1.20.md) state the same rule as the key, so "no expected source cited" is fair only if pgo.md is required.
-   - **go-19:** the key says `-fuzz=FuzzTestName`. The tutorial's `-fuzz=Fuzz` is the same thing.
+4. **Key and checker verdicts:** they look correct.
+   - go-15: my answer used the lexical-elements list, which matches the key, but the doc's list is older than the `toolchain`/`godebug` directives. The key notes this.
+   - go-16: the key's phrasing is better than mine; mine is only partially complete.
+   - go-23: "not documented" is reasonable, since the docs only use 100 as an example value.

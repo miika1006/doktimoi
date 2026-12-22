@@ -1,22 +1,23 @@
-1. **Extra calls, and the questions I missed:**
-   - **Call 3.** Its first ask, about go1.17, was a waste. Its `partial` hint pointed at doc/go1.17.md:371-416, and E13 in call 2 already showed the end of that section, so a single `read` would have covered it. The other asks in call 3 were justified: the `missing_link` notice made me doubt the go.mod keywords answer, and GOMEMLIMIT, the getting-started tutorial and the toolchain directive weren't fully covered. But I could have folded them into a single focused batch together with the reads.
-   - **Calls 4 and 5.** Both were spent chasing the GOGC default, which turned out to be correctly NOT DOCUMENTED. "First result lacks: default" was already a strong signal in call 2, and I didn't trust it. I re-searched out of habit.
-   - **go-11.** I cited go1.21.md, but doc/pgo.md never came up for "profile-guided optimization default.pgo", even though pgo.md is clearly the main document for that topic. It probably needs ranking by file or title.
-   - **go-19.** doc/security/fuzz/index.md came back only as a command-line output passage (E51). It ranked below the tutorial, so I cited the tutorial's `-fuzz=Fuzz`.
+1. **Extra and repeated calls, and why I made them:**
+   - **Call 3** re-asked about `clear`, GOMEMLIMIT and PGO. The first batch had already returned most of that, but each line said "partial output_cap" or "First result lacks: clear, slice". I took those hints as signs of missing facts. That was my own caution, prompted by the output.
+   - **Call 4** read `doc/go1.16.md:332-343` because the Q6 partial line told me to read it. That passage was an irrelevant vet warning. The hint should have pointed to `go1.17.md` Compiler.
+   - **Call 5** was needed because excerpt E11 started at line 383, after the sentence with "about 5%" and the platform list (lines 374-381). I knew the heading started at line 371, so I read from there.
+   - **Calls 6-8** chased a GOGC default that the documents don't contain. I already suspected that after call 3. I kept going out of habit: I wanted to rule out a false "NOT DOCUMENTED". Call 6 also re-checked the go.mod directives and the module count, which wasn't strictly needed.
 
 2. **What would have saved rounds:**
-   - **Lacks verdict:** when the excerpts don't contain the asked word, say so outright, e.g. "Terms 'default' appear with GOGC in no source." I would have stopped then.
-   - **Earlier passage:** if an earlier evidence passage already overlaps the range in a `partial … read` hint, say "covered by E13, extend with read X". That avoids a re-search.
-   - **Mixed request:** accept a single call that combines `batch` and `read`, like `batch --ask … --read path:range`, so follow-ups fit in one round.
-   - **Diversify by document:** when one document's title or filename matches the ask (pgo.md, fuzz/index.md), show at least one passage from it.
+   - **Better read hints.** The "read X" hint should name the file of the best-scoring passage for the missing term, not a lower-ranked file. For Q6 that means `go1.17.md:371-382`, not `go1.16`.
+   - **Start excerpts at the claim.** When a passage sits mid-section, include the section's opening lines up to the sentence that matches the query terms (here "5%").
+   - **A clear negative verdict.** When a term like "default" never appears near GOGC, say so in one line, e.g. "No source contains GOGC within N lines of 'default'". That's the same style as "In no source as typed". With it I would have stopped after call 3.
+   - **Accept reads inside a batch,** e.g. `--read path:range`, so follow-ups take one round.
+   - **SKILL.md wording.** Add: "partial output_cap only means more text exists; if the excerpt already states the fact, do not re-ask."
 
-3. **What I didn't need:**
-   - The `[Extraction: …]` boilerplate repeated on every HTML passage.
-   - The long jsonsplit, workspaces and weekly-log passages returned for the not-documented questions. A short "no match" line would have been enough.
-   - The skill text on record questions, `--small`, OCR and editing.
+3. **What I didn't need:** the `[Extraction: HTML ...]` notice repeated on every gc-guide excerpt, the front-matter and `<style>` excerpts (go1.21 E13/E14), the Record-questions and `--small` guidance, and the semantic setup notes.
 
-4. **Possibly wrong verdicts:**
-   - **go-16:** the key cites a ref/mod.md sentence I never saw ("tries the next entry…; if none left, error"). My answer covered the comma/404 fallback, which gives the same behaviour, so it should count as correct.
-   - **go-11:** the key allows go1.21.md content ("PGO is enabled by default for binaries that contain a default.pgo profile in the main package directory"), which answers the question. Marking it "no expected source cited" seems harsh, since go1.21.md is accurate.
-   - **go-19:** the tutorial's `go test -fuzz=Fuzz` is the same command. The verdict cares about the source, not the substance.
-   - **go-15:** the key adds `toolchain` and `godebug`, but the lexical section lists only six keywords. The documents elsewhere mention a `toolchain` directive (go1.21.md), so my answer should arguably have noted it.
+4. **Concerns about the key and verdicts:**
+   - **go-16:** The key's evidence is the "tries the next entry; error if none left" passage. I cited the comma/pipe fallback rule (404/410), which agrees with it but is more detailed. Both seem correct.
+   - **go-11:** The key adds "Before Go 1.21, the default is `-pgo=off`". I only said PGO was a preview in 1.20, so that detail is missing from my answer.
+   - **go-03:** The key mentions min and max too. The question only asks about emptying a map, so that's fine.
+   - **go-19:** The key's `-fuzz=FuzzTestName` matches my `-fuzz=Fuzz` from the tutorial.
+   - **go-15:** The key's list matches mine. I didn't find `godebug` in the documents, so I left it out.
+
+   I see no verdict that is wrong.

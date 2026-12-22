@@ -1,28 +1,28 @@
-1. Extra calls:
-   - **Call 3, the second batch.** It covered four facts:
-     - "Not a hard limit" (na-01). The first batch gave me `setMaxListeners` (E1) and part of `defaultMaxListeners` (E2), but not the "This is not a hard limit" sentence.
-     - The 8 KiB→16 KiB change (na-05). The first batch returned the client-side `http.request` `maxHeaderSize` and no version history.
-     - The `Buffer.poolSize` default (na-16).
-     - `http.maxHeaderSize`, to get the server-side default.
+1. **Extra calls and why I made them.**
+   - **Call 3, the second batch.** Three things drove it:
+     - **na-05:** The first batch only returned the client-side `http.request` `maxHeaderSize` default. It had no version history, and the question asked "did it ever change". My ask was "maxHeaderSize ... changed", which matched the option name rather than the CLI flag. The CLI section, where the v13.13.0 change is recorded, never surfaced.
+     - **na-06 and na-16:** E11 came from `scryptSync`, not `scrypt`, so I wanted the exact section the question named. For na-16, the result flagged "Rare: poolsize... lacks 8192", so I asked for the pool size again.
+     - **na-24:** I wanted to confirm that no server API exists. This followed SKILL.md's "expand only missing evidence in one parallel round".
+   - **Call 4, the read.** I made it because the `WebSocket` section from call 3 was a single line. I wanted to see whether the docs mention a server anywhere nearby. It confirmed the section was client-only. It was cheap, but it cost a whole round.
+   - **Questions not found:** none.
 
-     The `partial output_cap` hints named reads (events.md:1150-1201, http.md:3803-3861). I chose a focused batch over those reads because a batch could cover several gaps in one call, as SKILL.md suggests.
-   - **Call 4, the crypto read.** E10 came from `scryptSync`, not `scrypt`, and E11/E12 cut out the options lines. I wanted the async function's own text, including the `N` alias. That came from my own habit of checking things.
+2. **What would have saved rounds.**
+   - **Include the version-change field when a question asks for it.** The batch output already shows section metadata ("changes: v13.13.0 ..."). For na-05 it showed the wrong section's metadata. If an ask contains "changed", the tool could rank sections whose change notes match the ask terms higher.
+   - **Name the sibling section when the match is a near-duplicate.** E11 matched `scryptSync`; the result could have said "same text also under crypto.scrypt:5160". The `[Same text ...]` marker exists, but it didn't fire here because the lines differ slightly.
+   - **Return the whole section when it is very short.** The `WebSocket` section was one line plus link definitions. Showing all of it inline, with an explicit "section ends here" marker, would have made call 4 unnecessary.
+   - **Show more of the call-2 result for na-25.** I could have answered from call 2 alone if its output cap had been spent less on long code examples. E53 and E56 together printed about 70 lines of `upgrade` example code twice. Collapsing repeated code blocks would save a lot.
 
-2. What would have saved rounds:
-   - **Keep the key sentence.** When an excerpt is cut, keep the sentences that answer the ask's terms. For example, I asked "warning", and "This is not a hard limit" sits right next to it. Also merge neighbouring excerpts within about 10 lines: E2's section began at 1156, and the missing sentence was at 1168.
-   - **Rank the exact-name section first.** If an ask names `scrypt`, prefer the `crypto.scrypt` section over `scryptSync`, or show both option lists.
-   - **Show changes metadata for flags.** For "default … changed" asks, include the `changes:` metadata of the CLI flag. The answer was in cli.md's `--max-http-header-size` metadata, not under `http.request`.
-   - **Allow reads inside a batch.** If the request shape accepted `--read path:range` next to `--ask`, I could have mixed the expansion reads and asks in one round.
-   - **SKILL.md wording:** "When a `partial` line names a read, add those ranges to your next call as `--read` in the same batch." That would remove the choice between `read` and a new batch.
+3. **What I didn't need.**
+   - The record-question and `files` guidance.
+   - The Office/PDF/OCR notes.
+   - The `--small` mode.
+   - The semantic setup pointers.
+   - The `partial output_cap ... read X` suggestions, in most cases: the excerpts were already enough.
+   - The duplicated `.mjs`/`.cjs` example blocks in the output.
 
-3. What I didn't need:
-   - The skill text on records, `files`, Office, PDF, OCR and `--small`, and the index.md references.
-   - In the output: E58 (the long ClientRequest prose), E59–E61 (semi-space) and E56 (diagnostics_channel). They were noise for na-25 and na-24.
-   - "Rare:" and "First result lacks:" were only mildly useful.
-
-4. Verdicts:
-   - **na-12:** The key says Windows offers only `S_IRUSR` and `S_IWUSR`. I didn't see that; I saw a different caveat at fs.md:2294-2296 (on Windows only write permission can be changed). It may be in another passage, so I can't confirm the key either way.
-   - **na-16:** The documents contradict each other: "less than" at buffer.md:830 versus "less than or equal to half" at buffer.md:837. The key takes only the first wording. My answer gave both.
-   - **na-19:** The key quotes test.md ("top level tests are executed with a concurrency of one"), but my answer cited only cli.md. Its content matches.
-
-   The other verdicts look right.
+4. **Key and verdict check.**
+   - **na-16:** The key says "only when size is less than poolSize >>> 1". My excerpt (buffer.md:832-838) says "less than or equal to half". The docs may say both in different places. My answer followed the passage I read, so the key's "below 4 KiB" may be slightly inexact.
+   - **na-05:** The key cites http.createServer's `maxHeaderSize` (request headers). I cited the client `http.request` option instead, but that is still correct in substance.
+   - **na-12:** The key's Windows note (only `S_IRUSR` and `S_IWUSR` are available) is missing from my answer. I didn't retrieve it.
+   - **na-13:** The key cites the `dns.resolve()` rrtype table. I cited `resolveCaa` directly, which is equivalent.
+   - Otherwise the verdicts look right.

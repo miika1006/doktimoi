@@ -1,21 +1,26 @@
-1. **Call 3, the second batch.** Call 2 covered most questions, but several excerpts were cut by the output cap. I re-asked for things I thought were missing:
-   - whether the header limit changed (the cli.md changelog);
-   - the scrypt `N` alias;
-   - the defaults for `run()` concurrency and isolation;
-   - WebSocket and body-size wording, to be sure the gaps were real.
+1. **Extra calls and why I made them.**
+   - **Call 3** was a follow-up for four facts:
+     - **'ax' flag:** the first batch's excerpt for this ask omitted the line that defines 'ax'. That was odd, since the ask itself contained "ax append exclusive".
+     - **Header-size change history:** the first batch returned the `http.maxHeaderSize` section but not the cli.md changes metadata that records 8→16 KiB.
+     - **Worker override rule:** the first batch returned only `worker.resourceLimits`, not the constructor option text that says the flag overrides it.
+     - **Test-runner isolation:** the first batch's test.md excerpt didn't show the `isolation` default.
 
-   The SKILL.md rule "before calling a fact missing, run the read its partial line names" pushed me to check again. I chose a focused batch over the suggested `read` ranges because the reads were wide (around 60–80 lines each). The call did add real value: the 8 KiB → 16 KiB change and the WebSocket client global. Mostly, though, it confirmed absences.
+     Each had a `partial output_cap … read X` hint. I chose a re-ask over a read because SKILL.md says "Prefer --ask for missing facts."
+   - **Call 4** was my own mistake. I should have put `Buffer.poolSize` default, WebSocket and `maxConnections` default into call 3; I only noticed they were missing after call 3 came back. Nothing was left unfound.
 
-2. **What would have saved a round:**
-   - **Show the changelog line.** The Q5 hit (http.md `request` options) showed no "changes" metadata. Showing the cli.md `--max-http-header-size` entry, with its changes line, as a second-ranked hit would have answered "did it ever change" in call 2. The tool could rank section-metadata `changes:` text when the ask contains "changed" or "ever".
-   - **Say when coverage is exhaustive.** For no-evidence questions, a line like "searched all N files; terms X, Y absent" was helpful on Q21. Q22, Q23 and Q24 returned weak `partial` hits instead, such as a diagnostics_channel read hint for WebSocket. A verdict like "top hit lacks key term 'default'; likely undocumented" would have let me stop after one call.
-   - **Offer a tighter read.** The `partial output_cap` hint could name a narrower read range, around 15 lines, so a single `read` call can replace a re-batch.
+2. **What would cut rounds.**
+   - **Spend the cap on the defining line.** With 25 asks, the cap often clipped the most important line, for example 'ax' while other flag lines were kept. When the ask's own terms (here "ax") match a line, rank that line first.
+   - **Follow cross-references.** If an answer names another documented property (`Buffer.poolSize`) and the ask contains "default", attach that property's Default line automatically.
+   - **Add an auto-expand mode.** Something like `--expand-partial` that runs the suggested reads for every partial question in the same call would have collapsed calls 2–4 into one.
+   - **Change one line in SKILL.md.** Add: "After the first batch, list every remaining gap across ALL questions before issuing one follow-up batch." That would have prevented call 4.
 
-3. **What I didn't need:** in SKILL.md, the record/`files` guidance, OCR/Visual/Office notes, `--small`, index-lock handling and the editing rules. In the output, long code samples (the E53 upgrade example, the E2 events code) and long section-metadata change lists used up budget.
+3. **What I didn't need.**
+   - The record/`files` guidance, OCR/visual/Excel notes, the `--small` mode and the index-lock advice.
+   - The large http.ClientRequest block (E61) and the console.countReset hits (E41–E42), which were noise for na-25 and na-15.
 
-4. **Key and checker issues:**
-   - **na-16 (my answer):** I said the pool is used when size is "less than or equal to half" of poolSize. That came from the `alloc` vs `allocUnsafe().fill` paragraph (buffer.md:832-838). The key quotes "less than `Buffer.poolSize >>> 1`" from another paragraph in the same section, which I never saw. The docs seem to word this two ways. My answer cites real text, but it doesn't match the key's strict "less than". The tool showing both passages would have exposed the conflict.
-   - **na-09:** the key mentions `SCHED_RR`, which my excerpt never showed. The substance (round-robin except on Windows) matches.
-   - **na-05:** the key cites "request headers" wording from http.createServer. I cited the `http.request` option and `http.maxHeaderSize`, which are equivalent.
-   - **na-12:** the key adds that on Windows only `S_IRUSR` and `S_IWUSR` are available, which I didn't retrieve. That is a minor omission, not an error.
-   - Otherwise the verdicts look right.
+4. **Disagreements with the key and checker.**
+   - **na-09:** the key cites a `SCHED_RR` line I never saw. My answer says the same thing (round-robin is the default everywhere except Windows) from the "How it works" text, so the substance agrees.
+   - **na-19:** the key's evidence says "top level tests are executed with a concurrency of one", which is a different test.md passage from my cli.md citation. Both support the answer.
+   - **na-18:** the key mentions `fs.access()` as preferred. I cited the deprecation notice naming `fs.stat()`/`fs.access()`, so this is covered.
+   - **na-12:** I left out the Windows caveat (only S_IRUSR/S_IWUSR are available there). That is an incomplete answer, not a wrong one.
+   - No verdict looks incorrect to me.

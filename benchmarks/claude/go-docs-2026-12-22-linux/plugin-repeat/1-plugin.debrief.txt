@@ -1,21 +1,20 @@
-1. **Failed, extra and repeated calls, and missed questions**
-   - **Call 3** was a follow-up round. I asked again about five facts the first batch had already answered: the 5% figure, `GOMEMLIMIT`, the `toolchain` directive, the PGO default, and `clear` (E6 in call 2 already mentioned the "new clear built-in"). Many first-batch answers ended in "partial output_cap", and I re-asked out of caution instead of checking whether the excerpts were already enough. SKILL.md does say that hint is optional. Asking about the GOGC default and proxy counts was a reasonable check before calling them not documented.
-   - **Call 5** repeated the `clear` question because call 3 still showed only the reflect passage. Only the third phrasing ("go1.21 new built-in") reached the language section.
-   - **Call 6** failed because I made up a line range for an HTML file. The `extracted-lines:` form appears in the evidence headers, but I didn't copy it. The error listed the valid references, so I fixed it in one retry (call 7).
-   - **go-10**: I missed doc/go1.21.md, which uses the phrase "suggested minimum toolchain". I cited ref/mod.md, which states the same thing in other words.
-   - **go-19**: I cited the tutorial's `-fuzz=Fuzz` instead of security/fuzz/index.md. The batch had suggested reading index.md:181-186, and I skipped it.
-   - **go-16**: I described the `GOPROXY` separator rules. I didn't find the plainer sentence "tries the next entry… error reported".
+1. **Extra calls and why I made them:**
+   - **Call 3 (go-06, go-10, go-11, GOGC default):** For go-06, the first batch said "First result lacks: faster, platforms". The excerpt E13 started after the sentence containing "5%" and the platform list, and the suggested `read` pointed to doc/devel/weekly.html rather than go1.17.md. For go-10, E20 did not show the toolchain directive, so I re-asked. go-11 was already covered by E22, so that ask was my over-caution.
+   - **Call 4:** I re-read the gc-guide out of habit, which was unnecessary because E41 already had the text. The go1.19 read was needed: E17–E19 skipped the line that names `GOMEMLIMIT`.
+   - **Calls 5–7:** These were negative confirmation for GOGC's default value and the proxy module count. "Rare: gogc=100 (1 source)" made me scope a search to gc-guide (call 6) and then read it (call 7). I could have merged calls 5 and 6 or stopped after call 5.
+   - **Gaps in my answers:** For go-16 I left out that an error is reported when no proxy entries are left. For go-15 I cited the grammar rather than the "Allowed keywords" sentence.
 
-2. **What would have cut rounds**
-   - A "partial output_cap" hint should name the term still missing: for example "partial: 'clear' found only in the reflect section; see go1.21.md:36-50". As it is, it reads like a reason to search again.
-   - Add one line to SKILL.md: "If an E-excerpt already contains the asked value, treat the question as answered; do not re-ask."
-   - `read` could accept a plain `file.html:85-93` and map it to the nearest extracted-line chunks instead of failing.
-   - When one batch question gets near-misses (`clear` matched only `Value.Clear`), the tool could search the heading of the linked section ("added to the language" → `#language`) on its own.
+2. **What would have saved rounds:**
+   - **Keep matched lines in excerpts.** When an ask contains rare terms ("GOMEMLIMIT", "5%", "platforms"), the excerpt should include the lines that contain them. Concrete rule: "trim around matched query terms, not from the start of the passage."
+   - **Point the `partial` read at the right file.** It should name the file the best evidence came from (go1.17.md:371-390), not a lower-ranked one.
+   - **Report absence explicitly.** Something like "No sentence contains both 'GOGC' and 'default'. The term 'GOGC=100' appears once, at gc-guide.html:L, in an example." That would have let me write NOT DOCUMENTED without calls 6–7.
+   - **SKILL.md wording:** add "For absence questions, one scoped `--ask` is enough; a `no_evidence` or rare-term notice confirms absence; do not read whole sections to prove a negative."
+   - **Accept a combined request** such as `batch --ask ... --read file:range`, so a follow-up search and a read happen in one round.
 
-3. **Not needed:** the setup and fallback notes (record questions, `--small`, OCR, Office, Excel, lock retries) and the repeated `[Extraction: ...]` banner on every HTML excerpt. The banner made up much of the 27 KB of output.
+3. **Not needed:**
+   - The `[Extraction: ...]` notes repeated on every HTML excerpt
+   - The "+1 lower-ranked" tags
+   - The JSON/record-question and Office/OCR guidance in SKILL.md
+   - Long unrelated evidence: E49 on jsonsplit, E52 on go/ast and E58 on zip files, which added noise to the first batch
 
-4. **Key and verdict check**
-   - **go-10:** I think the "not found" verdict is too strict. My answer names `auto` and the `toolchain` directive, and cites ref/mod.md, which says the same thing in other words. It doesn't mention "added in Go 1.21".
-   - **go-11:** My answer said 1.21+ and cited pgo.md, so the verdict looks right.
-   - **go-15:** The key is fine. I additionally reported `tool` and `ignore` from the grammar, which is accurate.
-   - The other verdicts look right.
+4. **Key and verdicts:** The verdicts look right. For go-15, the key's base list is correct, but the grammar I found also lists `tool` and `ignore`, so "and others" in the key is accurate. For go-16, the key adds the final error, which I missed. For go-23, NOT DOCUMENTED is consistent: the guide uses 100 only as an example value.

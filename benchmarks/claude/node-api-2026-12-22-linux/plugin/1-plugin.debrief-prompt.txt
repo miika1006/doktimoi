@@ -158,12 +158,12 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-A8QMHo/docs" --ask "setMaxListeners default 10 listeners warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB changed" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default 16 objectMode" --ask "cluster round-robin scheduling Windows" --ask "parseArgs strict unknown option throws" --ask "ax flag append fails if path exists" --ask "S_IWUSR owner write permission" --as
-   27980 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-A8QMHo/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changes" --ask "Buffer.poolSize default 8192" --ask "events.defaultMaxListeners not a hard limit warning" --ask "http.maxHeaderSize read-only property"
-   4930 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-A8QMHo/docs" "crypto.md:5155-5168"
-   938 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-8f5BAd/docs" --ask "defaultMaxListeners 10 listeners memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default 5000" --ask "maxHeaderSize default 16 KiB changed" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument unknown option" --ask "highWaterMark default 16 KiB objectMode 16 objects" --ask "cluster round-robin approach default except Windows schedulingPolicy" --ask "parseArgs strict unknown option throws" --ask "flag ax
+   27991 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-8f5BAd/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changed 8 KiB" --ask "Buffer.poolSize default 8192 pre-allocated pool" --ask "crypto.scrypt options cost power of two" --ask "WebSocket server"
+   7948 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-8f5BAd/docs" "http.md:4229-4245"
+   487 characters returned
 
 ## Questions
 

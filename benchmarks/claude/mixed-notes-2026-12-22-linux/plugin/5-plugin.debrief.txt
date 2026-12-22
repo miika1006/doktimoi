@@ -1,19 +1,16 @@
-1. Calls and misses:
-   - **mn-16 (and part of mn-15):** This was my mistake. The first batch's Q16 line said `read _posts/2026-10-27-road-deprecated-apis.md:18-27`. I skipped that read because E31 and E32 already gave a clean date (20.10.2026). That post moves the removal to 13.4.2027. The SKILL.md rule "run the read its partial line names" was there, and I ignored it because the excerpts looked sufficient. The same read would also have given the other 2027 removals for mn-15.
-   - **Call 3:** I reread pages/ohjeita.md:37-191 because the rate-limit table was cut off (the output cap). I also read rajapintojen-muutokset-en.md, which turned out to be only frontmatter, so that read was wasted.
-   - **Call 4:** I searched again for the capital-region travel-time post. The first batch matched English terms ("capital", "shut") against a Finnish-only post. Finnish terms found it at once.
-   - **Calls 5 and 7:** I expanded the context to get the full endpoint list, the English header note and the AFIR `/all` snapshot. Call 7 could have been merged into call 5.
-   - **Call 6:** I was looking for other 2027 removals and auth evidence. It returned only Port Call again. The pointer to the 2026-10-27 post was already in round 1.
+1. **Calls I could have avoided:**
+   - **Call 3** was partly a guess. For Q6, the first batch returned an unrelated counting-site snippet, plus a suggested read of `tieliikenne-en.md:601-604`. I read around it expecting travel-time endpoints and found nothing. The output's "In no source as typed: capital" was the real clue: the announcement exists only in Finnish. I didn't act on that until call 4.
+   - **Call 4** was needed because Q1 and Q2 got hits from MQTT client code and camera posts, not the "Pyyntöjen rajoittaminen" table. My asks used "requests per minute", but the table header says "Max requests / min".
+   - **Call 5** read the full PKS post and the full rate table. The first batch would have made both reads unnecessary if it had surfaced the table.
+   - **Call 6** only confirmed that commercial pricing and auth weren't documented. I could have added it to call 4. This was my own habit of over-checking before writing NOT DOCUMENTED.
 
-2. What would have saved rounds:
-   - When newer posts on the same topic contradict or supersede each other, put the newest one first, or flag it: "Newer source on this topic: _posts/2026-10-27-…; dates may differ." A post-dated date-change notice should beat an older EoL notice in ranking.
-   - Make the `partial` hint read as mandatory when the unread file is newer than the evidence shown, e.g. "unread newer source — read before answering".
-   - Try cross-language query expansion (English ask → Finnish terms), or show a hint like "No English match; try Finnish: matka-aika".
-   - Don't let a single table row be split across E-blocks or truncated. Return the whole Markdown table when one row matches.
+2. **What would have saved rounds:**
+   - When a term is "in no source as typed", the output could suggest searching in the corpus's other language. For example: "Corpus is bilingual fi/en; 'capital' not found — try Finnish terms." That would have found the PKS post in round 1.
+   - Rank table rows that contain the ask's distinctive terms (MQTT, Kelikamerakuvat) above code that merely mentions them. A table-aware boost would have answered Q1 and Q2 in the first batch.
+   - SKILL.md could say: "Put likely NOT DOCUMENTED checks (price, OAuth) in the first batch, not a later round." I had already included them, but I added a confirmation round anyway. One line saying "no_evidence plus a related-topic hit is enough to answer NOT DOCUMENTED" would have stopped call 6.
 
-3. Not needed: the long code-sample excerpts (the Python, Node.js and PHP examples matched only on "Digitraffic-User"), the E40 JavaScript block, the frontmatter-only pages, and the Office/OCR/visual guidance.
+3. **What I didn't need:**
+   - The JSON/records guidance, the `--small` mode, the Office/PDF/OCR notes, and the long code samples returned as evidence. Several E-blocks were Python/JS clients that took up most of the output budget.
+   - The `partial output_cap` hints mostly just repeated the paths of the first hit.
 
-4. Verdicts:
-   - **mn-06:** I listed all four fluency endpoints, the 29.12.2017 date and the free-flow-speeds detail. If the checker wanted "29.12.2017", the miss is a date-format mismatch: I wrote "29 December 2017".
-   - **mn-15:** It is marked found, but my answer was incomplete (it lacked 13.4.2027), so that verdict is too generous.
-   - **mn-16:** The key is right, and my answer (20.10.2026) was wrong.
+4. **Possible checker error:** I think the mn-06 verdict is probably a format mismatch. My answer lists `/api/v1/data/fluency-current`, `/{id}`, `fluency-history-previous-day` and its `/{id}` variant, and says free-flow-speeds keeps updating for LAM points. But I wrote the date as "29 December 2017" instead of "29.12.2017". If the checker compares numbers literally, that would explain the miss; the content matches the key. The other verdicts look correct.

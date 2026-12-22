@@ -6,6 +6,15 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 ## Excerpts and read hints
 
 - An excerpt can end at a line that introduces a list or a code example it does not show.
+- Several excerpts of one PDF page or Office passage print under the same reference, the whole
+  passage's `extracted-lines` range. Naming each excerpt's own lines, as Markdown does, would let an
+  agent cite and reread the right part.
+- `read` cuts the passage that no longer fits in the middle of a word. `Continue` recovers the line,
+  but a cut at a line or sentence end would read better.
+- When an exact identifier also occurs in another section, the answer does not say so. An agent that
+  asked for a constant's description missed its value in another table of the same page.
+- Measure in paired runs whether one extra search for an exception, before an answer states a general
+  rule, finds more exceptions without costing simple lookups tokens.
 - When a newer page changes a date that two shown excerpts agree on, only the read hint names it.
 - The `X defined at` pointer names one of several matching names, so agents take it for a side note.
 

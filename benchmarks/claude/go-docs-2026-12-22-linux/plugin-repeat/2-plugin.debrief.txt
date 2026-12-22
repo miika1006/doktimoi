@@ -1,20 +1,15 @@
-1. **Extra calls and misses.**
-   - Call 3 was a habit: I widened context that the first batch had already mostly covered. Only the go1.17 range there was really needed; the batch's `partial` hint for that question had pointed at go1.16.md.
-   - Calls 4–5 re-searched clear, PGO and GOGC. For clear, the first batch's E6 mentioned "the new `clear` built-in added to the language", but I wanted the language-section sentence itself. For GOGC I was hoping to find a default; there wasn't one, so that was a confirming negative.
-   - Call 6 re-read the gc-guide and faq ranges just to be sure. That was redundant.
-   - **go-09 is my error.** The Q9 hint said `read doc/go1.19.md:147-193`, but I never ran it. I then wrote that GOMEMLIMIT wasn't in the passages, even though the excerpt was cut off mid-sentence ("memory limit includes the Go heap and all other memory managed by the runtime, and…"). The SKILL.md rule "Before calling a fact missing, run the read its `partial` line names" was clear. I just didn't apply it.
-   - **go-11:** I cited go1.21.md, not doc/pgo.md. The ask "profile-guided optimization default.pgo" ranked the release notes first, and since they answered the question I stopped.
+1. Calls and misses:
+   - **Call 3 (read):** I wanted the 5% and 2% figures for go-06 and a full directive list for go-15. The batch output had cut off before the intro paragraph of go1.17. Its `partial output_cap` line named "read doc/go1.17.md:371-416", so I read a narrower range. For go-15 I read the EBNF grammar at ref/mod.md:469-495. It lists `ToolDirective`/`IgnoreDirective`, but I never saw the prose line "Allowed keywords are module, go, require…". My answer still covered it. The read of gc-guide 80-92 was wasted: I guessed the wrong range.
+   - **Call 4:** I was confirming PGO and looking for the GOGC default and the proxy module count. The PGO part was redundant, since E22 already said "enabled by default for binaries that contain default.pgo". Habit made me over-verify.
+   - **Calls 5–6:** I was trying to prove the GOGC default was absent. One negative check was enough; the second came from not trusting the "First result lacks: default" hint.
+   - **go-10 miss:** the first batch returned toolchain.md and stopped there. The go1.21.md line "The new `toolchain` directive sets a suggested minimum toolchain" never showed up. I then read toolchain.md:20-46 and put the "minimum" wording on the `go` line. The question's own word "suggests" was the cue, and I didn't search it as written.
 
-2. **Changes that would cut rounds.**
-   - When an excerpt ends mid-sentence, or a query term from the ask (here GOMEMLIMIT) appears in a hidden part of the top document, say so on the status line. For example: `Q9 partial: "GOMEMLIMIT" occurs in doc/go1.19.md:147-193 but not in the shown excerpts; read it`. A specific missing-term warning is much harder to skip than a generic `partial output_cap`.
-   - Let one call combine searches and reads, e.g. `batch --ask ... --read "path:range"`. Then I could have done one expansion round instead of three.
-   - Offer an `--auto-read-partials` option that adds the suggested reads in the same call, within the budget.
-   - In SKILL.md, add: "A `partial` hint whose read range covers a term from your ask is mandatory before answering NOT DOCUMENTED or 'not in passages'."
+2. Improvements:
+   - When an ask has two parts ("default X **and** which directive Y"), the batch should cover each part separately, or flag "part 2 terms only weakly matched". For example: `Coverage: 'toolchain directive' best match go1.21.md:NN not shown (cap)`.
+   - SKILL.md could say: "Put the question's key verb or adjective in the ask (e.g. 'suggested minimum toolchain'), not only nouns."
+   - For a `no_evidence`-style miss, one line such as "default: no 'GOGC default' statement found in N sources" would have stopped my two extra calls.
+   - The `partial output_cap` read hint should point at the hit's own passage range (go1.17.md:373-381), not the whole section.
 
-3. **What I didn't need.** The record-question guidance, Office/PDF/OCR notes, semantic setup, lock-retry advice and the dataviz material. I also didn't need the repeated `[Extraction: ...]` boilerplate on every HTML excerpt; once per file would do.
+3. Not needed: the [Extraction: …] boilerplate repeated on every HTML excerpt, the record-question and `--small` guidance, the Office/OCR notes, and the weekly.html changelog hits for the not-documented questions.
 
-4. **Key and checker verdicts.**
-   - **go-09** is graded "found", but my answer explicitly said the variable wasn't shown. The checker likely matched "GOMEMLIMIT" in my "not appear" sentence, so this is a false positive.
-   - **go-15:** the key says "toolchain, godebug". I reported tool, ignore and toolchain from the grammar. Both are partly right; my answer didn't mention godebug.
-   - **go-16:** the key's wording ("tries next entry; error if none left") doesn't conflict with my comma/pipe answer, but I left out the "error when no entries are left" part.
-   - The other verdicts look right.
+4. Key/verdict check: go-10's key looks right and I missed the `toolchain` directive's "suggested minimum" role. Still, my answer did name the `toolchain` line as setting a preferred toolchain, so this is partly a wording gap, not a total miss. go-15: my list (module, go, tool, ignore, require, exclude, replace, retract) came from the grammar and is consistent with the key's "plus others in newer versions". go-19: `go test -fuzz FuzzFoo` and `go test -fuzz=FuzzTestName` are equivalent forms. go-16: my answer describes fallback through the GOPROXY list but doesn't explicitly say "error if no entries left". That is a small omission, so the key is fair. I see no other wrong verdicts.

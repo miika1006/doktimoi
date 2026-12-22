@@ -158,10 +158,10 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-MxBMjH/docs" --ask "defaultMaxListeners memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code invalid argument unknown option" --ask "highWaterMark default 64 KiB objectMode 16" --ask "cluster round-robin approach schedulingPolicy Windows" --ask "parseArgs strict unknown option throw" --ask "flag ax append fails if path exists" --ask "S_IWUSR owner write perm
-   27920 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-MxBMjH/docs" --budget 2400 --ask "max-http-header-size changed 8 KiB to 16 KiB" --ask "WebSocket client browser-compatible" --ask "maxConnections Infinity"
-   3807 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-hI7S8G/docs" --ask "defaultMaxListeners memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two" --ask "exit code invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin scheduling Windows" --ask "parseArgs strict unknown option" --ask "file system flags ax append exclusive" --ask "S_IWUSR file mode owner write" --ask "resolveCaa CAA records" --ask
+   27992 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-hI7S8G/docs" --budget 2400 --ask "max-http-header-size changed 8 KiB" --ask "allocUnsafe size less than poolSize shift" --ask "WebSocket server upgrade" --ask "maxConnections default Infinity"
+   7465 characters returned
 
 ## Questions
 

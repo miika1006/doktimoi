@@ -1,23 +1,25 @@
-1. **Extra calls and rounds.** Every question was found, but rounds 2 and 3 could have been one.
-   - **Call 3 (second batch).** I expected it to find the history of the header-size default and the Worker heap-limit rule. That was right: it found both (cli.md with the 8 KiB → 16 KiB change, and worker_threads.md 1175-1184). Round 1 had already pointed at http.md:3803-3861 for header size, but that range is the client-request options and has no history in it. I chose a new search out of habit. The SKILL.md guidance ("Prefer --ask for missing facts") pushed me the same way.
-   - **Re-asking about scrypt cost (call 3) and re-reading crypto (call 4).** These were redundant. Round 1's E11 came from `scryptSync`, and I wanted the text under the async `scrypt` heading. Batch 3 then showed "[Same text … crypto.md:5159-5160 under scrypt]". If that marker had appeared in round 1, I would have skipped both.
-   - **Call 4's worker_threads read.** It overlapped with batch 3's E6 because I ran both in parallel. The net.md read confirmed there is no default for `maxConnections`.
-   - **Call 5 (events.md "not a hard limit").** Round 1's partial hint already named `read events.md:1150-1201`. I ignored it in round 2 and fetched it in a third round. This was my own sequencing mistake.
+1. **Extra call (call 3):** I made one follow-up call, and it was to fill gaps rather than recover from a failure. It covered four topics:
+   - **Header-size history:** I expected the change from 8 KiB to 16 KiB to be on record somewhere. The first batch returned only http.md for headers. The cli.md `--max-http-header-size` section, which holds the change metadata, never appeared.
+   - **scrypt defaults:** the first batch showed the default under `scryptSync`. I wanted to confirm the same default for `crypto.scrypt`. The `[Same text ...]` note in the second output confirmed it; had it appeared the first time, I'd have skipped this ask.
+   - **Buffer.poolSize default:** the first batch never stated the value 8192.
+   - **WebSocket:** I wanted to check whether a server API exists. This ask added nothing new.
 
-2. **What would have saved rounds.**
-   - The batch output could end with one ready-made command: "Pending reads: doktimoi read … events.md:1150-1201 crypto.md:5155-5168 …". I would run it in the same round as any follow-up batch.
-   - SKILL.md could say: "Run the follow-up batch and the reads named by `partial` lines in one parallel round; never split them."
-   - When the best match sits under a near-duplicate heading (scrypt vs. scryptSync), the output should show the `[Same text …]` marker right away.
-   - Version metadata (`changes:`) on the matching option should be shown wherever the same setting is documented, e.g. on cli.md for `maxHeaderSize`.
+   SKILL.md's "expand only missing evidence in one parallel round" and the `--budget 2400` advice shaped this call. No call failed, and no question went unfound.
 
-3. **Parts I didn't need.**
-   - The long low-ranked evidence: E56 (diagnostics_channel), E58 and E59 (ClientRequest prose), E33, E48 and E49.
-   - The setup, OCR, Office and records sections of SKILL.md.
-   - The 28k-character first batch was mostly useful, but the off-topic evidence for questions with no answer took up space.
+2. **What would have saved the round:**
+   - For a question about a default that changed over time, add the section's change metadata when it matches the ask's terms (e.g. "changed", "default"), or surface the CLI flag section alongside the API option it mirrors.
+   - When an excerpt names a symbol like `Buffer.poolSize` and that symbol's own section states a default, append a one-line default from that section.
+   - Show `[Same text ...]` cross-locations in the first batch too, not only in follow-ups. For scrypt it would have answered the question directly.
+   - SKILL.md could say: "For 'did it change / history' questions, include 'changes' or 'version' terms in the ask." Then I would have written "max-http-header-size changes" in the first batch.
 
-4. **Key and verdict issues.**
-   - **na-16:** the key says "less than `Buffer.poolSize >>> 1`" (strictly below half). The text I cited (buffer.md:832-838) says "less than or equal to half". The documents seem to contradict each other, so the key should accept either or note the conflict.
-   - **na-12:** the key adds the Windows note (only `S_IRUSR` and `S_IWUSR` are available), which I left out. That is extra detail and doesn't change the value.
-   - **na-18:** my answer mentioned `fs.access()` only as the deprecation replacement, not the "recommended" wording. That is acceptable.
+3. **What I didn't need:**
+   - Record-question, `files`, OCR/Visual, Office, and semantic setup guidance.
+   - Most of the `partial output_cap ... read X` hints. The excerpts were usually enough, so I skipped those reads, which SKILL.md allows.
+   - Long irrelevant excerpts, such as E61 (http.ClientRequest) for "request body size limit" and E3 (process `'warning'` event). They cost tokens.
 
-   Otherwise the verdicts look right.
+4. **Key and verdict check:** the verdicts look right. A few details from the key are missing from my answers:
+   - **na-18:** my answer omitted the `fs.access()` recommendation sentence, which I never saw.
+   - **na-19:** the key's evidence is test.md's "concurrency of one". I cited cli.md, which says the same thing.
+   - **na-16:** my wording "≤ half" from one passage conflicts slightly with the key's "below half". I reported both passages, so it is acceptable.
+   - **na-12:** the key's Windows note (only `S_IRUSR` and `S_IWUSR` available) is not in my answer, because I didn't retrieve it.
+   - **na-13:** the key's evidence comes from the `dns.resolve()` rrtype table, while I cited the `resolveCaa` sections. Both are valid.

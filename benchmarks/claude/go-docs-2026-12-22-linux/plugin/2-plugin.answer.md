@@ -1,7 +1,7 @@
-I have all the evidence I need and am writing up the answers now.
+Here are the answers to all 24 questions. Five aren't covered by the documents: go-20, go-21, go-22, go-23 and go-24.
 
 ## go-01
-Answer: No. Go has no ternary (`?:`) operator. Use an `if`/`else` statement instead: `if expr { n = trueVal } else { n = falseVal }`. The FAQ explains that the designers had seen `?:` used too often to build impenetrably complex expressions, and that the longer `if-else` form is clearer.
+Answer: No. Go has no ternary `?:` operator. Use an `if`/`else` instead: `if expr { n = trueVal } else { n = falseVal }`. The designers left `?:` out because it was often used to write very hard-to-read expressions. The `if-else` form is longer but clearer.
 Sources: doc/faq.md:1524-1540
 
 ## go-02
@@ -9,89 +9,89 @@ Answer: "Do not communicate by sharing memory; instead, share memory by communic
 Sources: doc/effective_go.html:extracted-lines:1549-1561; doc/faq.md:1306
 
 ## go-03
-Answer: Go 1.21 added the `clear` built-in. It deletes all elements from a map and zeroes all elements of a slice. In the same release, `reflect.Value.Clear` was added to do the same thing.
+Answer: Go 1.21 added the built-in `clear`. It deletes all elements from a map, and on a slice it zeroes all the elements. Go 1.21 also added the matching `reflect.Value.Clear` method.
 Sources: doc/go1.21.md:38-50; doc/go1.21.md:932-937
 
 ## go-04
-Answer: Not since Go 1.22. Before that, the variables declared by a `for` loop were created once and updated on each iteration. In Go 1.22, each iteration creates new variables, which avoids accidental sharing bugs. With the older behaviour, the FAQ's workaround is to pass the variable to the closure as an argument, which binds the current value.
+Answer: No, not since Go 1.22. Before that, the variables declared by a "for" loop were created once and updated on each iteration, so closures shared them. In Go 1.22 each iteration creates new variables, to avoid accidental sharing bugs. With the older behaviour, you had to pass the value into the closure as an argument, e.g. `go func(u string){...}(v)`.
 Sources: doc/go1.22.md:30-32; doc/faq.md:1481-1494
 
 ## go-05
-Answer: In Go 1.25, on Linux, the runtime looks at the CPU bandwidth limit of the process's cgroup. If that limit is lower than the number of logical CPUs, `GOMAXPROCS` defaults to the lower limit. In Kubernetes this usually corresponds to the "CPU limit" option. The "CPU requests" option is not considered. On all OSes, the runtime also updates `GOMAXPROCS` periodically when the CPU count or cgroup limit changes. Both behaviours are turned off automatically if you set `GOMAXPROCS` yourself, either with the environment variable or with `runtime.GOMAXPROCS`. You can also turn them off with `GODEBUG` `containermaxprocs=0` and `updatemaxprocs=0`.
-Sources: doc/go1.25.md:104-121
+Answer: This is new in Go 1.25. On Linux, the runtime looks at the CPU bandwidth limit of the process's cgroup. If that limit is lower than the number of logical CPUs, `GOMAXPROCS` defaults to the lower limit. In Kubernetes this limit usually corresponds to the "CPU limit" option. The "CPU requests" option is not considered. On all operating systems, the runtime also periodically updates `GOMAXPROCS` when the CPU count or the cgroup limit changes. Both behaviours turn off automatically if you set `GOMAXPROCS` yourself, either with the environment variable or with `runtime.GOMAXPROCS`. You can also turn them off with the GODEBUG settings `containermaxprocs=0` and `updatemaxprocs=0`.
+Sources: doc/go1.25.md:94-121
 
 ## go-06
-Answer: The register-based calling convention came in Go 1.17. Benchmarks showed about 5% better performance and about 2% smaller binaries. It was enabled for Linux, macOS and Windows on 64-bit x86 (`linux/amd64`, `darwin/amd64`, `windows/amd64`).
-Sources: doc/go1.17.md:371-381
+Answer: Go 1.17 introduced it. Benchmarks showed about 5% better performance and binaries about 2% smaller. It was enabled for Linux, macOS and Windows on 64-bit x86: `linux/amd64`, `darwin/amd64` and `windows/amd64`.
+Sources: doc/go1.17.md:373-381
 
 ## go-07
-Answer: Use the prefix `0b` or `0B`, for example `0b1011`. Yes, digits can be grouped: since Go 1.13, underscores can separate the digits of any number literal, for example `0b_1010_0110` or `1_000_000`. An underscore may appear between any two digits, or between the prefix and the first digit.
+Answer: Use the prefix `0b` or `0B`, e.g. `0b1011`; this arrived in Go 1.13. Yes, digits can be grouped with underscores, e.g. `0b_1010_0110` or `1_000_000`. An underscore may appear between any two digits, or between the prefix and the first digit.
 Sources: doc/go1.13.md:34-57
 
 ## go-08
-Answer: Since Go 1.24, which fully supports generic (parameterized) type aliases. In Go 1.24 you could still turn the feature off with `GOEXPERIMENT=noaliastypeparams`, but that setting was due to be removed in Go 1.25.
+Answer: Since Go 1.24, which fully supports generic type aliases: a type alias can be parameterized like a defined type. For now you can turn the feature off with `GOEXPERIMENT=noaliastypeparams`, but that setting was to be removed in Go 1.25.
 Sources: doc/go1.24.md:20-25
 
 ## go-09
-Answer: Go 1.19 introduced it. You set it with the `GOMEMLIMIT` environment variable or with `runtime/debug.SetMemoryLimit`. The limit covers the Go heap and all other memory the runtime manages, and it is respected even when `GOGC=off`.
-Sources: doc/go1.19.md:150-166
+Answer: Go 1.19 introduced the soft memory limit. It is set with the `GOMEMLIMIT` environment variable or with `runtime/debug.SetMemoryLimit`. The limit is respected even when `GOGC=off`.
+Sources: doc/go1.19.md:150-166; doc/gc-guide.html:extracted-lines:129-157
 
 ## go-10
-Answer: The default `GOTOOLCHAIN` setting is `auto`, which turns on automatic toolchain switching. The `toolchain` directive in go.mod sets a suggested minimum toolchain, which may be newer than the strict `go` minimum. It only takes effect when the module is the main module and the default toolchain is older than the suggested one.
-Sources: doc/toolchain.md:47-60; doc/go1.21.md:167-176; ref/mod.md:629-637
+Answer: The default `GOTOOLCHAIN` setting is `auto`, which turns on toolchain switching. The `toolchain` directive in go.mod sets a suggested minimum toolchain, which may be newer than the strict minimum in the `go` line. The `go` line declares the minimum required Go version.
+Sources: doc/toolchain.md:47-60; doc/go1.21.md:167-176; doc/toolchain.md:127-132
 
 ## go-11
-Answer: Yes, since Go 1.21. The `-pgo` flag defaults to `-pgo=auto`, and the go command uses a pprof CPU profile named `default.pgo` in the main package's directory if one is there. `-pgo=off` turns PGO off, and `-pgo=/path/to/profile` uses a specific profile. Before Go 1.21 the default was `-pgo=off`.
-Sources: doc/go1.21.md:178-187; doc/pgo.md:55-71
+Answer: Yes, from Go 1.21, when PGO became ready for general use after being a preview in Go 1.20. It is on by default for binaries that have a `default.pgo` profile in the main package directory. Most programs in a representative set improved by 2–7%.
+Sources: doc/go1.21.md:260-268
 
 ## go-12
-Answer: By default, an `sql.DB` keeps two idle connections at any given moment. You can change this with `DB.SetMaxIdleConns`.
+Answer: Two. By default an `sql.DB` keeps two idle connections at any given moment. You can change this with `DB.SetMaxIdleConns`. Raising it can avoid frequent reconnects in programs with a lot of parallelism.
 Sources: doc/database/manage-connections.md:45-54
 
 ## go-13
-Answer: No. Parameter placeholders vary by DBMS and driver. For example, the pq driver for Postgres uses `$1` instead of `?`.
-Sources: doc/database/sql-injection.md:10-25; doc/database/prepared-statements.md:9-12
+Answer: No. Placeholders depend on the database system and driver. For example, the pq driver for Postgres uses `$1` instead of `?`.
+Sources: doc/database/sql-injection.md:23-25; doc/database/querying.md:59-62
 
 ## go-14
-Answer: No. A version with a pre-release suffix, such as `-beta`, is unstable and is not subject to compatibility requirements. For example, `v1.5.0-beta` may not be compatible with `v1.5.0`.
-Sources: ref/mod.md:130-133; doc/modules/version-numbers.md:73-76
+Answer: No. A version with a pre-release suffix such as `-beta.2` is considered unstable, and unstable versions don't have to be compatible. For example, `v1.5.0-beta` may not be compatible with `v1.5.0`.
+Sources: ref/mod.md:130-133; doc/modules/version-numbers.md:70-75
 
 ## go-15
-Answer: The documented go.mod directives are `module`, `go`, `toolchain`, `godebug`, `require`, `tool`, `ignore`, `exclude`, `replace` and `retract`. The EBNF grammar in the Modules Reference lists Module, Go, Tool, Ignore, Require, Exclude, Replace and Retract. `toolchain` and `godebug` are documented as separate directives.
-Sources: ref/mod.md:471-495; ref/mod.md:629-637; doc/modules/gomod-ref.md:219-256
+Answer: The lexical section lists `module`, `go`, `require`, `replace`, `exclude` and `retract`. The EBNF grammar's list of directives also includes `tool` and `ignore`.
+Sources: ref/mod.md:397-401; ref/mod.md:471-495
 
 ## go-16
-Answer: `GOPROXY` holds a list of proxy URLs, and the go command contacts them in order. A 404 (Not Found) or 410 (Gone) means the module is not on that proxy. If the URL is followed by a comma, the command moves on to the next source only after a 404 or 410. If it is followed by a pipe (`|`), it moves on after any error, including timeouts. The list may also include `direct` or `off`.
-Sources: ref/mod.md:2879-2906; ref/mod.md:4466-4472
+Answer: `GOPROXY` is a list of proxy URLs, and the go command tries them in order until one succeeds or returns a terminal error. A proxy answers 404 (Not Found) or 410 (Gone) when it doesn't have the module. If that proxy's URL is followed by a comma, the go command falls back to the next source only after a 404 or 410. If it is followed by a pipe (`|`), it falls back after any error, including timeouts. The list can also include the keywords `direct` or `off`.
+Sources: ref/mod.md:2895-2906; ref/mod.md:4466-4473
 
 ## go-17
-Answer: 5 MiB. The work is 8 + 1 + 1 = 10 MiB, and 50% of that is 5 MiB, from the formula New heap = (Live heap + GC roots) × GOGC/100. Yes, the root set (stacks and globals) counts, but only as of Go 1.18. Before that, only the live heap was counted.
+Answer: 5 MiB. The work is 8 + 1 + 1 = 10 MiB, and at GOGC 50 the new allocation is 50% of that. The formula is target heap = live heap + (live heap + GC roots) × GOGC/100. So yes, the root set (stacks and globals) counts, but only as of Go 1.18. Before that, only the live heap was counted.
 Sources: doc/gc-guide.html:extracted-lines:93-107
 
 ## go-18
-Answer: `go mod init`, given the module path. The tutorial uses `go mod init example/hello`.
+Answer: `go mod init`, given the module path. The tutorial uses `go mod init example/hello`, which prints "go: creating new go.mod: module example/hello".
 Sources: doc/tutorial/getting-started.html:extracted-lines:21-77
 
 ## go-19
-Answer: Run `go test -fuzz={FuzzTestName}`. Since Go 1.18 there are also the `-fuzztime` and `-fuzzminimizetime` options, and `go clean -fuzzcache` clears the fuzz cache.
-Sources: doc/security/fuzz/index.md:181-189; doc/go1.18.md:368-381
+Answer: Run `go test -fuzz={FuzzTestName}`, e.g. `-fuzz=Fuzz` in the tutorial. The default settings work for most cases. Go 1.18 added the `-fuzz`, `-fuzztime` and `-fuzzminimizetime` options to `go test`, and `go clean -fuzzcache` clears the fuzz cache.
+Sources: doc/security/fuzz/index.md:181-189; doc/go1.18.md:368-381; doc/tutorial/fuzz.md:304-306
 
 ## go-20
-Answer: NOT DOCUMENTED. Django and Ruby on Rails do not appear anywhere in the documents.
+Answer: NOT DOCUMENTED. Django, Ruby and Rails don't appear anywhere in the documents.
 Sources: none
 
 ## go-21
-Answer: NOT DOCUMENTED. Terraform, Ansible and infrastructure provisioning do not appear anywhere in the documents.
+Answer: NOT DOCUMENTED. Terraform and Ansible don't appear anywhere in the documents.
 Sources: none
 
 ## go-22
-Answer: NOT DOCUMENTED. The documents do not cover machine-learning training or blockchain nodes. They only point to the Go Wiki and pkg.go.dev for other Go resources.
-Sources: doc/index.html:extracted-lines:273-277; doc/faq.md:993-998
+Answer: NOT DOCUMENTED. Searches found no documentation on training machine learning models or running blockchain nodes in Go.
+Sources: doc/faq.md:2048-2057
 
 ## go-23
-Answer: NOT DOCUMENTED. The GC guide gives examples with GOGC set to 100, 50 and 200, and explains how to set it with the `GOGC` environment variable or `SetGCPercent`, or turn it off with `GOGC=off`. It never says what the default value is.
+Answer: NOT DOCUMENTED. The GC guide explains how GOGC works and uses 100 in examples, and says `GOGC=off` turns off the GC, but it never says what the default is.
 Sources: doc/gc-guide.html:extracted-lines:93-119
 
 ## go-24
-Answer: NOT DOCUMENTED. The documents say the go command uses the Go module mirror (proxy.golang.org) for public modules by default, but they give no count of the modules it serves.
-Sources: ref/mod.md:3507-3516; doc/go1.13.md:23-30
+Answer: NOT DOCUMENTED. The documents say the go command downloads public modules from proxy.golang.org by default, but give no count of the modules it serves.
+Sources: ref/mod.md:3491-3522; doc/modules/managing-dependencies.md:550-553

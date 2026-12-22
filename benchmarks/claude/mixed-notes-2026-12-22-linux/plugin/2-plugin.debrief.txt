@@ -1,22 +1,23 @@
-1. **Extra calls and the missed citation.**
-   - **Call 3** (read): The first batch marked many questions `partial output_cap` with a suggested read. Some of those suggested ranges were wrong: for Q6 it pointed to `_developments/tie-liipi...`, and for Q7 to `2019-03-26-release-en.md`, although the hint itself said 3.10.2017 appeared only in `_posts/2017-10-03-release.md`. So I chose my own reads instead. I also needed the English rate-limit table, whose excerpt was cut before the rows.
-   - **Call 4** (second batch): Q6 "capital region" found nothing in English, the Finnish post on travel-time shutdown hadn't come up, I had no 2027 overview, and AFIR "whole dataset" was missing. This was my own habit of following up on gaps.
-   - **Call 5** (read): Batch 4 again only showed the post headers (PKS endpoints list, deprecation dates, AFIR snapshot), so I needed one more read.
-   - **mn-19:** Evidence E46 was the Finnish line "Älä lähetä henkilötietoja", so I cited `ohjeita.md`. I didn't search for the English counterpart. That was my choice, made to save a round. The tool could have pointed to the parallel English section.
+1. **Extra calls and the misses:**
+   - **Call 3 (read):** The batch flagged several answers as `partial output_cap` and named a read for each. I was still missing the English rate-limit table rows, the Digitraffic-User note in English, the 2017-10-03 changelog body, the AIS vessel-type table and the 2027 deprecation post. I expected the read to fill those, and it did.
+   - **Call 4:** For the capital-region question, the batch had returned the travel-modes metadata, and its hint said "capital" was in no source. My own habit was to switch to the Finnish term "pääkaupunkiseudun matka-aikajärjestelmä", and that worked. I added the commercial-use ask to check the NOT DOCUMENTED answer.
+   - **Call 5:** For AFIR "whole dataset at once", the first batch returned only the pagination section. The snapshot section (`limit=ALL`, `/all`) sits right after it, but the hint pointed to the release post instead.
+   - **mn-11/mn-12:** I cited `ais-kuvaus-en.md` because that file came back, and the Finnish `ais-kuvaus.md` never surfaced. My English asks ("tanker ship type AIS", "fishing vessels AIS") matched only the English page. I should have asked in the question's language, e.g. "tankkeri alustyyppi", "kalastusalukset".
 
-2. **What would have saved rounds.**
-   - When a question is in English and the hit is in a Finnish file with an `-en` twin, the output should give the English line as well, e.g. `[Same section in pages/ohjeita-en.md:NN]`.
-   - When an excerpt is cut off by the output cap before a table's rows or a list body, extend it to the end of that table or list. Many excerpts ended at the frontmatter or the heading. A clear note such as "list continues at lines X-Y" would also do.
-   - Suggested reads for `partial` should take the file that contains the rare term, not the top-ranked file. The Q7 hint already knew the right file.
-   - Accept `--ask` together with `--read` in one call, so a follow-up search and the context reads go into a single round.
-   - With those changes, 2 rounds (batch plus one combined follow-up) would likely have been enough.
+2. **What would have saved rounds:**
+   - When a Finnish and an English page share the same `ref`, the tool could note the language sibling, e.g. "also: pages/ais-kuvaus.md:NN". That would have fixed mn-11/12 with no extra call.
+   - SKILL.md could say: "Write each ask in the question's language. For questions in another language than the docs, add one translated term."
+   - When the best hit's heading is followed by a sibling heading on the same topic (Pagination → Snapshots), the read hint should cover both.
+   - If "capital" is in no source, the output could suggest the Finnish synonym or the best-matching title ("pks matka-aika"). I could have done that myself in call 2 by asking with Finnish terms first.
+   - The partial reads could also have gone in the same round as the second batch: one read plus one batch together. That would have meant 3 rounds instead of 4.
 
-3. **What I didn't need.**
-   - Frontmatter lines (title, categories, tags) in the excerpts. They take up budget.
-   - Frequent unrelated filler evidence, such as the MQTT user/password excerpt, counting-site endpoints, and Python/JS code samples.
-   - The SKILL.md sections on records, `--small`, Office/OCR and editing didn't apply here.
+3. **Not needed:**
+   - Most of the `partial output_cap` reads that were "optional" because the excerpt already sufficed.
+   - Irrelevant evidence blocks (release posts E46–E50, the Infra-API excerpt, the JS sample E39) cost tokens.
+   - The record-question / `files` / `--small` guidance and the Office/OCR notes didn't apply here.
 
-4. **Verdicts.**
-   - **mn-19:** The content is correct; only the cited language variant differs. Marking it "no expected source cited" is strict but consistent with the key.
-   - **mn-24:** My answer covers both the status page and the headers. I didn't cite `tukikanavat-en.md`, but `ohjeita-en.md` supports the full answer.
-   - All other verdicts look right.
+4. **Key/verdicts:**
+   - mn-11/12: the "no expected source cited" verdict is fair under the key. The English page has identical content, so accepting it as an equivalent source would be reasonable.
+   - mn-24: the key also cites `tukikanavat-en.md`, which I didn't find. My answer was still substantively complete, via the status-service mention in `ohjeita-en.md`.
+   - mn-16: the key (13.4.2027) matches my answer.
+   - Otherwise the verdicts look correct.
