@@ -184,7 +184,9 @@ function fill(answers, coverage, { maxTokens, maxBytes, tokens }) {
   const line = (answer, i, evidence, next = answer.items.find(item => item.cut || !answer.shown.includes(item))) => ({ ordinal: `Q${i + 1}`, evidence, ...(!brief && { terms: answer.terms }),
     ...(answer.status ? { status: answer.status, reason: answer.reason, continuation: answer.continuation }
       : next ? { status: 'partial', reason: 'output_cap', ...(!brief && { continuation: `read ${next.ref}` }) } : { status: answer.items.length ? 'evidence' : 'no_evidence' }) });
-  const longest = ({ items }) => items.reduce((a, b) => b.ref.length > a.ref.length ? b : a, items[0]);
+  // By its cost: a short name in another script can take several times the tokens of a longer one.
+  const sizes = new Map(answers.flatMap(({ items }) => items).map(item => [item, share(` ${item.ref}`)]));
+  const longest = ({ items }) => items.reduce((a, b) => sizes.get(b) > sizes.get(a) ? b : a, items[0]);
   const space = () => 1 - share(`${renderRetrieval({ coverage, questions: answers.map((answer, i) => line(answer, i, [], longest(answer))), evidence: [] })}\n`);
   let room = space();
   if (room < 0) {

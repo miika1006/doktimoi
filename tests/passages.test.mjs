@@ -21,9 +21,19 @@ async function setup(t, files = {}) {
     await fs.writeFile(path.join(root, source), body);
   };
   for (const [source, body] of Object.entries(files)) await write(source, body);
-  const project = await openProject(root);
-  t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true, maxRetries: 5 }); });
-  return { root, project, write };
+  const project = await openProject(root), connections = [];
+  /** Opens the index beside the project; closed before the folder goes, since Windows removes no open file. */
+  const database = () => {
+    const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+    connections.push(index);
+    return index;
+  };
+  t.after(async () => {
+    for (const index of connections) index.close();
+    await project.close();
+    await fs.rm(root, { recursive: true, force: true, maxRetries: 5 });
+  });
+  return { root, project, write, database };
 }
 
 /** What `batch --ask` prints for the questions. */
@@ -168,6 +178,22 @@ test('every question gets its best passage before any second one, within the cap
   }
 });
 
+test('the caps hold when the reference in a hint is short but takes many tokens', async t => {
+  // Per question a long name of few tokens and a short one of many, which the hint may name.
+  const files = Object.fromEntries(Array.from({ length: 20 }, (_, k) => [
+    [`manuals/installation-and-maintenance-${k}.md`, `topic${k} topic${k} ${'install the unit and check it. '.repeat(9)}\n`],
+    [`文書/製品の返品と交換の手順と保証条件の説明${k}.md`, `topic${k} ${'send the unit back in its box. '.repeat(9)}\n`]]).flat());
+  const { project } = await setup(t, files);
+  const request = { v: 1, questions: Array.from({ length: 20 }, (_, k) => ({ ask: `topic${k}` })) };
+  let named = 0;
+  for (let budget = 2000; budget <= 3000; budget += 100) {
+    const output = renderRetrieval(await project.retrieve(request, { budget }));
+    named += output.split('read 文書').length - 1;
+    assert.ok(tokens(output) <= budget, `${tokens(output)} tokens for a budget of ${budget}`);
+  }
+  assert.ok(named > 20);
+});
+
 test('a budget too small for hints still answers every question in turn', async t => {
   const { project } = await setup(t, { 'a.md': '# A\n\nThe harbour fee is 12 euros.\n', 'b.md': '# B\n\nThe quay fee is 14 euros.\n' });
   const asks = Array.from({ length: 40 }, (_, k) => k % 2 ? `harbour fee qqword${k}` : `quay fee zzword${k}`);
@@ -282,7 +308,7 @@ test('a source that changes during the call is answered from its new text, or le
 });
 
 test('changed and removed files change the passages with them', async t => {
-  const { root, project, write } = await setup(t, { 'a.md': '# A\n\nThe walrus gate opens at six.\n', 'b.md': '# B\n\nThe heron gate opens at seven.\n' });
+  const { root, project, write, database } = await setup(t, { 'a.md': '# A\n\nThe walrus gate opens at six.\n', 'b.md': '# B\n\nThe heron gate opens at seven.\n' });
   assert.match(await batch(project, ['walrus gate']), /opens at six/);
   await write('a.md', '# A\n\nThe otter gate opens at eight.\n');
   assert.match(await batch(project, ['walrus']), /^Q1 no_evidence In no source as typed: walrus\./);
@@ -291,16 +317,13 @@ test('changed and removed files change the passages with them', async t => {
   assert.doesNotMatch(await batch(project, ['heron gate']), /opens at seven/);
   await write('c.md', '# C\n\nThe heron gate moved.\n');
   assert.match(await batch(project, ['heron']), /The heron gate moved/);
-  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
-  t.after(() => index.close());
-  assert.equal(index.db.prepare('SELECT COUNT(*) AS n FROM passages').get().n, 2, 'one passage a file, none left of the removed text');
+  assert.equal(database().db.prepare('SELECT COUNT(*) AS n FROM passages').get().n, 2, 'one passage a file, none left of the removed text');
 });
 
 test('an index that an earlier version built or changed gets its passages with the next update', async t => {
-  const { root, project, write } = await setup(t, { 'a.md': '# A\n\nThe walrus gate opens at six.\n', 'b.md': '# B\n\nThe heron gate opens at seven.\n' });
+  const { root, project, write, database } = await setup(t, { 'a.md': '# A\n\nThe walrus gate opens at six.\n', 'b.md': '# B\n\nThe heron gate opens at seven.\n' });
   await project.sync();
-  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
-  t.after(() => index.close());
+  const index = database();
   const count = () => index.db.prepare('SELECT COUNT(*) AS n FROM passages').get().n;
   const asEarlier = () => {
     const manifest = JSON.parse(index.manifest());

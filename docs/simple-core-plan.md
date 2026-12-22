@@ -172,13 +172,14 @@ misses `hpa-requests`. Report the build's result; answers in step 4 decide, not 
 
 ### Result
 
-`passages.mjs` (219 lines) cuts, chooses and packs; `store.mjs` keeps the table and ranks (94 lines
-more). That is 313 of the 400 lines allowed, without word lists, weights or rules for a language or a
+`passages.mjs` (221 lines) cuts, chooses and packs; `store.mjs` keeps the table and ranks (94 lines
+more). That is 315 of the 400 lines allowed, without word lists, weights or rules for a language or a
 document type.
 
 | Check | Limit | Result |
 | --- | --- | --- |
-| `node --test` | passes | passes: 552 tests, 12 of them skipped (OCR and Windows) |
+| `node --test` | passes | passes: 553 tests, 12 of them skipped (OCR and Windows) |
+| Random documents and questions, 3,344 batches | no fault | none: caps hold, and each of 43,733 references names exactly the printed lines |
 | `offline-metric.mjs`, seven corpora | 6 points behind | 1.7 behind: 87.4% against 89.1% (−7.2 to +3.9) |
 | Three questions, 409 files | 0.3 s | **missed:** 0.44 s, today 0.71 s |
 | 20 keyword questions, 10,225 files | 1.5 s | **missed:** 5.2 s, today 9.8 s |
@@ -200,7 +201,7 @@ measured:
 
 | Questions as sent | Questions | Build | Today | Difference in points (95% interval) |
 | --- | ---: | ---: | ---: | ---: |
-| Agents' own asks | 99 | 57.9% | 59.5% | −1.6 (−10.0 to +6.9) |
+| Agents' own asks | 99 | 58.1% | 59.5% | −1.4 (−9.8 to +7.0) |
 | Sentences, all in one batch | 127 | 49.2% | 38.6% | +10.6 (+2.8 to +18.9) |
 | Sentences, one per call | 127 | 71.0% | 65.5% | +5.5 (−1.6 to +12.2) |
 | Keywords, one per call | 127 | 77.3% | 80.1% | −2.8 (−9.1 to +3.5) |
