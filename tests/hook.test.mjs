@@ -111,8 +111,8 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     // The example is the first call: it must run as shown once its terms are filled in, without a prompt.
     const search = result.additionalContext.match(/(node "[^"]+" batch "[^"]+" --ask "name condition" --ask "other terms")/)[1];
     assert.ok(allowed(decide(bash(search.replace('"name condition"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested v1 request is auto-approved');
-    assert.match(result.additionalContext, /2-4 distinctive words of its question, in the documents' language/);
-    assert.match(result.additionalContext, /keep that name in its ask/);
+    assert.match(result.additionalContext, /in the documents' language[\s\S]*question's own words[\s\S]*2-4 distinctive words/);
+    assert.match(result.additionalContext, /first the guide, tutorial, policy or section it names/);
     assert.equal(result.additionalContext.includes('In PowerShell prefix a quoted executable path with &.'), process.platform === 'win32');
     const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first; it replaces a Glob listing\./)[1];
     assert.ok(allowed(decide(bash(search.replace(/ batch .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
