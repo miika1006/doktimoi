@@ -1,0 +1,435 @@
+# Plan: a simple core for Doktimoi
+
+Status: proposal, 22 December 2026, against `e3770d6` (0.21.0 plus unreleased changes). Nothing is
+built. The branch `claude/simple-core` adds only this file.
+
+Doktimoi saves tokens because an agent asks everything in one call and gets short cited passages
+back. The search behind that call has grown from 1,139 lines (0.17.1) to 2,022, and that growth
+moved the evidence in an agent's first answer from 63% to 65%. This plan builds a search of at most
+400 lines, lets agent runs decide between the two, and removes the tuned code if the simple one is
+as good. On a tie the smaller code wins.
+
+## Resuming work
+
+```sh
+git fetch origin claude/simple-core && git switch claude/simple-core
+npm ci --prefix plugin/skills/doktimoi
+```
+
+Start Claude Code in the checkout and prompt:
+
+> Read docs/simple-core-plan.md and continue from the first open step. Work in English; give only
+> the final summary in Finnish.
+
+- [ ] Step 1: freeze search changes (owner)
+- [ ] Step 2: build the simple search
+- [ ] Step 3: add a corpus nobody has searched
+- [ ] Step 4: decide with agent runs
+- [ ] Step 5: remove what the result makes unnecessary
+- [ ] Step 6: release
+
+Tick a step and add its commit here when it is done.
+
+## Why
+
+### What earns its place
+
+Recorded Claude Code runs on Linux, five pairs per task:
+
+- In all 45 pairs over nine tasks Doktimoi used fewer tokens than ordinary file tools, 27.9 million
+  against 5.9 million together (−79%).
+- Rounds explain 90% of the variation in tokens (110 runs, about 41,000 tokens per round). On the
+  largest tasks they fell from 23–28 to about 5.
+- Telling the file-tool agent to send its calls together saved only 2.6% (Windows, 0.17.0). The
+  saving comes from one call that answers every question, not from parallel calls.
+- Accuracy is at its ceiling in several tasks. Checked by hand, file tools got 100 of 100 answers
+  right on both node-api and mixed-notes, and Doktimoi 200 of 200 and 199 of 200. Better ranking has
+  no accuracy left to win there.
+
+### What shows little or no effect
+
+An untuned prototype ([Appendix A](#appendix-a-the-prototype), 68 lines) on top of Doktimoi's own
+converters, against today's search under the same output caps. The number is the share of expected
+source passages visible in the first answer ([Appendix B](#appendix-b-how-the-numbers-were-measured)):
+
+| Questions as sent | Questions | Simple | Today | Difference in points (95% interval) |
+| --- | ---: | ---: | ---: | ---: |
+| Agents' own asks, replayed from recorded runs | 99 | 57.1% | 59.5% | −2.4 (−10.5 to +5.7) |
+| Question sentences, all in one batch | 127 | 50.0% | 38.6% | +11.4 (+3.1 to +19.7) |
+| Question sentences, one per call | 127 | 73.4% | 65.5% | +7.9 (+1.2 to +15.0) |
+| Hand-picked keywords, one per call | 127 | 76.9% | 80.1% | −3.1 (−9.4 to +3.1) |
+
+- **The tuning fits its corpora.** On agents' own asks today's search leads clearly only in go-docs
+  (65% against 52%) and node-api (78% against 60%), whose runs prompted the changes of 22 December.
+  The simple search is ahead in fi-law, pdf-office and mixed-notes.
+- **The big steps were not ranking.** Plugin tokens fell on node-api and go-docs when the batch hint
+  was reworded, when one batch took 40 questions and when the skill told agents to use the
+  question's own words. On Kubernetes and mixed-notes they stayed flat through all changes. These
+  changes were bundled, so this rests on timing alone.
+- **Noise is about 10%.** Two identical arms of five runs differed by that much, so five runs cannot
+  show a ranking change that is worth less.
+- **Semantic search made no answer more accurate** in its benchmarks, and the README already
+  advises against it.
+- **Agents use little of the surface.** In 80 recorded plugin runs they called `batch --ask`,
+  `read`, `files` and a few JSON record requests: never `search`, exact mode or `--where`.
+
+### What this evidence does not show
+
+- It covers the first answer only. Agents recover from a weak one with another round, which costs
+  tokens. Only step 4 measures that.
+- The first prototype's rules were fixed before any result was seen. Three additions came after:
+  the missing-word line, the `read` hint and identifiers as phrases. They moved the shares by 1–3
+  points, two up and two down. This is not a blind test; the new corpus in step 3 is.
+- The benchmark tasks ask 20–26 things at once. Real use may be one to three, where the saving is
+  probably smaller. Step 4 measures that too.
+
+## The simple core
+
+What it must do. Everything else has to prove that it removes a round or protects an answer.
+
+1. Turn documents into text with line or page references (PDF, Office, images, e-mail and the
+   rest). Unchanged: this is what an agent's own Grep cannot do.
+2. Take up to 40 questions in one `batch`, under today's caps: 6,000 tokens and 20,000 bytes, above
+   20 questions 8,400 and 28,000, and at most 1,600 tokens per question.
+3. Give every question its best passage before any question gets a second one.
+4. Print each passage as whole lines under its section heading, with a reference `read` returns
+   unchanged. A passage cut from the middle of a table repeats the table's header row.
+5. Give each question one status line: its passages, a `read` hint for the best passage that did not
+   fit, and the words found in no source. A word is missing only when no text holds it as typed.
+6. Keep `[Extraction: ...]`, `[Visual: ...]`, the note on files that failed or are unsupported, and
+   `guardMarkup`, which stops a document from imitating tool output.
+7. Keep `read`, `files`, `status`, `--path`, `--exclude`, automatic refresh and the approval of
+   read-only commands.
+
+Limits that keep it simple:
+
+- At most 400 lines for cutting, searching and packing together.
+- No word lists, no per-language rules and no special case for a document type.
+- Its only numbers: passage size (600 characters), candidates per question (10), the
+  word-beginning rule (words of five or more letters leave the last three free) and the caps.
+- SKILL.md at most 4,000 characters (now 5,185).
+
+## Step 1: freeze
+
+When the work in progress on `claude/nifty-knuth-l0fz2b` is finished:
+
+- Stop ranking and excerpt changes. In `docs/todo.md`, "Excerpts and read hints" and "Ranking" wait
+  for step 4. Wrong results are still fixed: a false claim, a wrong reference, an exceeded cap.
+- Merge that branch into this one once. Its tip is the baseline of step 4; write the hash here.
+- Look at real use. `doktimoi status "<folder>" --usage` shows the calls; this shows how many
+  questions a batch holds (the log has no query text):
+
+  ```sh
+  node -e 'const n={};for(const l of require("fs").readFileSync(process.argv[1],"utf8").trim().split("\n")){const r=JSON.parse(l);if(r.command==="batch")n[r.questions]=(n[r.questions]??0)+1}console.log(n)' "<folder>/.doktimoi/usage.jsonl"
+  ```
+
+  If most batches hold one to three questions, the one-question runs of step 4 matter most.
+
+## Step 2: build the simple search
+
+Replace only what `batch` returns for plain questions, and delete nothing yet. SKILL.md, hooks,
+server and record lookups stay identical to the baseline, so step 4 measures the search alone.
+
+| File | Change |
+| --- | --- |
+| `scripts/passages.mjs` (new) | cut sections to passages, search, pack: Appendix A |
+| `scripts/store.mjs` | a full-text table for passages, written and deleted where `chunks_fts` rows are |
+| `scripts/doktimoi.mjs` | in `retrieve()`, questions without `lookup`, `compare`, `editions`, `where` or `refs` use the new search and print through `renderRetrieval`; bump `converterVersion` |
+| `tests/passages.test.mjs` (new) | the tests below |
+
+The prototype lacks these, and the build needs them: incremental updates, `--path` and `--exclude`
+applied before the ten-candidate limit, table headers, warnings and coverage, today's status words
+(`evidence`, `partial output_cap`, `no_evidence`), and the character split for Chinese, Japanese and
+Korean (`normalizeCjkForFTS` in `store.mjs`). A JSON question with several `queries` searches all
+their words together. Make the table contentless like `chunks_fts` and read the text from the stored
+chunk: as a plain table it takes 17 MB for Kubernetes, where the whole index now takes 12 MB.
+
+**Tests**, on synthetic files and never on benchmark text:
+
+- Each printed reference reads back exactly the printed lines (Markdown, PDF, Word, a sheet).
+- With 1, 20, 21 and 40 questions every question has its best passage first and no cap is exceeded.
+- Missing words: as typed, inside a longer word, hyphenated, a Finnish inflected form, capital Ä.
+- A Chinese question, a table cut in two, a scoped search, a file that changes during the call.
+- A document that imitates `Q1` and `E1` lines stays quoted text.
+
+**Expected benefit:** about 2,000 fewer lines after step 5, and more evidence when questions arrive
+as sentences. **Possible regressions:** fewer hits in reference documentation full of identifiers,
+more and shorter passages per question, slower answers in very large folders.
+
+**Done when**
+
+- `node --test` passes. List every old test that asserts today's ranking in the commit message; do
+  not edit one silently.
+- `offline-metric.mjs --paths batch-v1 --no-replay`, run in both checkouts, shows the build at most 6
+  points behind today's search on the existing corpora. The prototype was 3 points behind on
+  keywords, so a larger gap means that the build differs from what was measured.
+- A one-off batch of three questions takes at most 0.3 s with 400 files, and 20 keyword questions at
+  most 1.5 s with 10,000 files.
+
+`validate-retrieval.mjs` expects 20 of 20 Kubernetes passages. By keywords the prototype finds 19 and
+misses `hpa-requests`. Report the build's result; answers in step 4 decide, not this check.
+
+## Step 3: a corpus nobody has searched
+
+**Documents:** the SQLAlchemy 2.1.10 documentation, `doc/build/**/*.rst` without `changelog/` from the
+PyPI source package: 152 files, 2.2 MB, MIT license. No other file in this repository mentions it. A
+test build converted every file in one second, and nobody has searched it. It is English reference
+documentation, where today's search does best, so the choice favours today's search.
+
+**Questions:** 25, of which 5 have no answer in the documents, in the `questions.json` format of the
+other corpora with `role: "heldout"`. A separate agent session writes them from the documents, as a
+user would ask, without seeing the search code or any Doktimoi output. Aim for the mix of node-api:
+about 6 answered by tables or lists, 2 needing two sources and 9 with a condition or exception.
+
+```sh
+node benchmarks/corpora/verify-questions.mjs benchmarks/corpora/sqlalchemy
+node benchmarks/corpora/make-task.mjs sqlalchemy
+```
+
+Do not look at search output for it before step 4. Afterwards it is no longer new.
+
+## Step 4: decide with agent runs
+
+The rules below are fixed before the first run. Add results under them; do not edit them.
+
+### Many questions at once
+
+Two tasks, node-api (today's best result offline) and SQLAlchemy, with five runs per arm and task:
+20 runs. Recorded node-api runs took 36 s and cost $0.31 each and go-docs runs 42 s and $0.39, so
+expect about 20 minutes and $7, roughly double with repeats (API-price equivalent, counted against
+the subscription). They run on the owner's computer, logged in to Claude Code
+([prerequisites](../benchmarks/run-guide.md#prerequisites-once)).
+
+```sh
+git worktree add --detach ../dk-today <baseline commit>
+git worktree add --detach ../dk-simple claude/simple-core
+for A in today simple; do npm ci --prefix ../dk-$A/plugin/skills/doktimoi; done
+R=$PWD/benchmarks/claude/simple-core-$(date +%F)-linux; mkdir -p $R
+for T in node-api sqlalchemy; do for A in today simple; do
+  node ../dk-$A/benchmarks/agent-benchmark.mjs --agent claude --arm plugin --pairs 5 --offline-replay exclude \
+    --corpus benchmarks/corpora/$T --task benchmarks/corpora/$T/task.md --output $R/$T-$A
+  node benchmarks/corpora/check-answers.mjs benchmarks/corpora/$T $R/$T-$A
+done; done
+node benchmarks/claude/summarize-runs.mjs $R/*/
+```
+
+Use the same model, effort, runner and Claude Code version in both arms. Review by hand every answer
+the check does not mark `supported`.
+
+- **Accuracy** fails when the simple search gives more wrong or missing answers than today's in a
+  task, and five more runs per arm show the same question missed more often again.
+- **Tokens** are the mean of the two tasks' ratios, simple divided by today.
+
+| Accuracy | Tokens | Decision |
+| --- | --- | --- |
+| equal | at most 1.10 | the simple search wins: step 5 |
+| equal | 1.10 to 1.25 | five more runs per arm in the worse task, judged on all runs. If it stays above 1.10, fix one cause found in the traces and run both tasks once more: at most 1.10 wins, anything else loses |
+| equal | above 1.25 | it loses |
+| fails | any | it loses |
+
+Five runs cannot tell a true 5% from a tie, and need not: the test should catch a loss that matters.
+Ten percent of a node-api run is about 10,000 tokens, where ordinary files use 316,000.
+
+### One question at a time
+
+An addition to the first proposal: this is probably the common case, and the large tasks do not cover
+it. Ten answerable SQLAlchemy questions, one per session, in three arms (`--arm baseline`, today,
+simple): 30 runs, at a guess $3–6. `taskText({ questions: [question] })` from `make-task.mjs` writes
+each task file.
+
+This has no pass mark. If neither search beats ordinary files here, the README must say that the
+plugin pays off for many questions at once and not for single lookups.
+
+## Step 5: remove
+
+Only after a win, one commit per row, each with its tests and with `node --test` green.
+
+| Area | Today | Afterwards |
+| --- | --- | --- |
+| Ranking, excerpts and packing: `select`, `retrieve`, `pack-retrieval`, `terms`, `stem`, `language`, the ranking functions in `doktimoi.mjs`, `chunks_norm` in `store.mjs` | about 2,500 lines | at most 400, plus what record answers still need. `renderRetrieval`, `guardMarkup` and the warnings stay |
+| `search` and JSON prose questions | their own path | the same simple search; `/doktimoi:search` stays |
+| Semantic search: `semantic/`, `embed`, `disable-semantic`, vectors, `--mode auto` and `hybrid` | about 700 lines and a second npm package | gone; for one release the commands say so |
+| Background server: `server.mjs`, `stop`, the warm-up in `sync.mjs` | about 300 lines, 757 lines of tests | decided by the measurement below |
+| Exact mode, `--small`, `--where`, `known`, `fingerprints`, MCP | small | decided one by one from real use; keep when unsure |
+| Record lookups: `records`, `source-records`, `requests` | 756 lines | unchanged; tables are another need with their own evidence (open-records) |
+
+An option removed from the CLI must leave the approval parser in the same commit.
+
+**The server** exists because one call today loads and checks a lot: 0.5–0.75 s in folders of 130 to
+410 files, and about 1.1 s per search at 10,000 files against 14 ms through the server
+([scale test](../benchmarks/scale/README.md)). A cold process with the simple search took 0.18 s in
+the smaller folders, on Linux. Measure the finished build at 1,000 and 10,000 files on Linux and
+Windows. Remove the server only if a one-off batch of three questions stays under 0.5 s at 1,000
+files on both.
+
+## Step 6: release
+
+1. Shorten SKILL.md to what the simple search still needs. `[Same text ...]`, `[Lines ...]` and the
+   semantic setup go. Do this before the runs below, so they measure the final text.
+2. Run the plugin arm of the nine recorded Linux tasks again, five runs each: 45 runs, about $17 and
+   40 minutes. The ordinary-file runs stay valid while runner, model and Claude Code version are
+   unchanged; otherwise repeat them too (about $25). Apply the release checks in `AGENTS.md`.
+3. Repeat one task on Windows. CI covers unit tests on all three systems.
+4. Update the README, the references, the CHANGELOG and the three version numbers. Say that every
+   index rebuilds once.
+
+## If the simple search loses
+
+- Record the result here, delete the build and keep today's search, frozen.
+- Remove semantic search anyway. Its evidence does not depend on step 4.
+- Make today's search smaller by switching off one group of rules at a time, offline on all
+  corpora: file-name priority, relaxed queries, language keys, sibling sections, definition lookups
+  and same-text pointers. Delete each group whose absence stays within the noise. Add no new rules.
+
+## Rules for AGENTS.md
+
+Proposed text, added in step 5 or, after a loss, with the freeze:
+
+> - **Search is frozen.** Change ranking, excerpts or packing only to correct a wrong result: a false
+>   claim, a wrong reference, an exceeded cap. An idea for better hits needs a failure from real use,
+>   not from a benchmark trace.
+> - **Keep only what shows.** A change meant to save tokens stays only when five paired runs on a
+>   corpus that did not suggest it show more than two identical arms differ (about 10%). Otherwise
+>   revert it.
+> - **One in, one out.** Search code stays under 400 lines without word lists, and SKILL.md under
+>   4,000 characters.
+
+## Risks
+
+| Risk | How the plan handles it |
+| --- | --- |
+| Weaker first answers in identifier-heavy documents cost a round | node-api, the worst case offline, is one of the two tasks |
+| A word's beginning matches unrelated words (`GraphQL` finds `graph`) | the missing-word line checks the whole word as typed; the effect on ranking is in the numbers |
+| A table row without its header is misread | header row repeated, with a test |
+| Sentences are slow in very large folders: 230 ms per question at 10,000 files | the skill asks for 2–4 words, which take 22 ms. Do not leave out common words: that cut the evidence from 73% to 64% |
+| Someone uses semantic search | the commands explain the removal for one release; keyword search goes on |
+| Conflicts with other work on the search | freeze first, one merge, new code in its own file |
+| Tuning starts again | the rules above |
+
+## Decisions for the owner
+
+The plan goes on with the default unless the owner says otherwise.
+
+1. **Start of the freeze.** Default: when the current work on `claude/nifty-knuth-l0fz2b` is done.
+2. **New corpus.** Default: SQLAlchemy. A folder of the owner's own documents would show real use
+   better, but then neither the documents nor the answers can be committed.
+3. **One-question runs.** Default: yes.
+4. **Semantic search is removed even if the simple search loses.** Default: yes.
+
+## Appendix A: the prototype
+
+Measured exactly as printed. `passagesOf` takes the converted sections already in the index.
+
+```js
+import { DatabaseSync } from 'node:sqlite';
+
+const PASSAGE = 600; // characters; 300 and 1,200 gave the same share of evidence
+
+/** Joins the text blocks of one converted section to passages of up to PASSAGE characters, on whole lines. */
+export function passagesOf({ source, location, heading = '', text }) {
+  const lines = text.split('\n'), range = /^(.*lines:)(\d+)-\d+$/.exec(location), out = [];
+  let start = -1, end = -1, size = 0;
+  const flush = () => {
+    if (start >= 0) out.push({ source, heading, text: lines.slice(start, end + 1).join('\n'),
+      ref: `${source}:${range ? `${range[1].replace(/^lines:$/, '')}${+range[2] + start}-${+range[2] + end}` : location}` });
+    start = -1; size = 0;
+  };
+  for (const [i, line] of lines.entries()) {
+    let block = line.length;
+    if (!line.trim()) for (let k = i + 1; lines[k]?.trim(); k++) block += lines[k].length;
+    if (size + block > PASSAGE) flush();
+    if (!line.trim()) continue;
+    if (start < 0) start = i;
+    end = i; size += line.length;
+  }
+  flush();
+  return out;
+}
+
+/** One table, plain bm25(), any word may match; no weights, fallbacks or languages. */
+export function openPassages(passages, tokens) {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE VIRTUAL TABLE p USING fts5(path, heading, text, tokenize='unicode61')");
+  const add = db.prepare('INSERT INTO p(rowid, path, heading, text) VALUES (?, ?, ?, ?)');
+  db.exec('BEGIN'); passages.forEach((p, i) => add.run(i + 1, p.source, p.heading, p.text)); db.exec('COMMIT');
+  const ranked = db.prepare('SELECT rowid AS row FROM p WHERE p MATCH ? ORDER BY bm25(p) LIMIT 10');
+  const exists = db.prepare('SELECT 1 FROM p WHERE p MATCH ? LIMIT 1'), inside = db.prepare('SELECT 1 FROM p WHERE instr(lower(text), ?) LIMIT 1');
+  // A word of five or more letters matches by its beginning, so inflected forms match in any language.
+  const term = word => word.length > 4 && !/\d/.test(word) ? `"${word.slice(0, Math.max(4, word.length - 3))}"*` : `"${word}"`;
+  const parse = ask => ask.toLowerCase().split(/\s+/).map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean)
+    .map(text => ({ text, parts: text.match(/[\p{L}\p{N}]+/gu) }));
+  // An identifier (fs.exists, S-10) counts as its parts and, together, as one phrase.
+  const phrase = parts => parts.length > 1 ? `"${parts.join(' ')}"` : term(parts[0]);
+  // A missing word must be missing as typed: neither the start of a word nor inside one.
+  const missing = ({ text, parts }) => text.length > 2 && !exists.get(`"${parts.join(' ')}"*`) && !inside.get(text);
+
+  return function batch(asks) {
+    const long = asks.length > 20, maxBytes = long ? 28000 : 20000, maxTokens = Math.min(long ? 8400 : 6000, 1600 * asks.length);
+    const questions = asks.map(ask => {
+      const words = parse(ask), terms = new Set(words.flatMap(({ parts }) => [...parts.filter(part => part.length > 1).map(term), phrase(parts)]));
+      return { rows: terms.size ? ranked.all([...terms].join(' OR ')).map(({ row }) => row) : [], shown: [],
+        absent: words.filter(missing).map(({ text }) => text) };
+    });
+    const printed = new Map(), blocks = [];
+    const line = (q, i, ids, next) => `Q${i + 1} ${ids || (q.rows.length ? 'partial' : 'no_evidence')}${next ? ` more: read ${passages[next - 1].ref}` : ''}${q.absent.length ? ` In no source as typed: ${q.absent.join(', ')}.` : ''}`;
+    // Reserve every status line at its longest, then fill: every question's best passage first, then every second best, ...
+    const longest = q => q.rows.reduce((a, b) => a && passages[a - 1].ref.length >= passages[b - 1].ref.length ? a : b, 0);
+    const reserve = questions.map((q, i) => line(q, i, '', longest(q))).join('\n');
+    let used = tokens(reserve), bytes = Buffer.byteLength(reserve);
+    for (let rank = 0; rank < 10; rank++) for (const q of questions) {
+      const row = q.rows[rank];
+      if (!row) continue;
+      const p = passages[row - 1], known = printed.get(row), id = known ?? `E${printed.size + 1}`;
+      const text = known ? '' : `\n${id} ${p.ref}\n${p.heading ? `[${p.heading}]\n` : ''}${p.text}`;
+      const cost = tokens(text) + 3, size = Buffer.byteLength(text) + 5;
+      if (used + cost > maxTokens || bytes + size > maxBytes) continue;
+      used += cost; bytes += size; q.shown.push(id);
+      if (!known) { printed.set(row, id); blocks.push(text); }
+    }
+    return [...questions.map((q, i) => line(q, i, q.shown.join(' '), q.rows.find(row => !printed.has(row)))), ...blocks].join('\n');
+  };
+}
+```
+
+## Appendix B: how the numbers were measured
+
+Linux container, 4 vCPU, 22 December 2026. Today's search is `e3770d6`, called as agents call it
+(`batch --ask`) without server or OCR; the simple search reads the same converted sections. The
+seven question sets hold 127 answerable questions and 24 without an answer.
+
+- **Score:** the share of a question's expected source and phrase pairs visible in the output, as
+  `benchmarks/offline-metric.mjs` judges it, averaged over questions. The intervals come from 5,000
+  resamples of the questions.
+- **Agents' own asks:** the first batches of recorded plugin runs, sent again. For 30 of 30 checked
+  runs the replay gave today's search the output that was recorded.
+- **Words found in no source:** both flag 14 of the 24 unanswerable questions, and neither makes a
+  false claim on the 127 answerable ones.
+- **Caps and references:** 189 prototype batches of 1 to 40 questions stayed under every cap, and
+  1,457 printed line references matched their files.
+
+Simple / today, percent:
+
+| Corpus | Agents' asks | Sentences, one batch | Sentences, one per call | Keywords, one per call |
+| --- | ---: | ---: | ---: | ---: |
+| kubernetes | – | 50 / 55 | 95 / 90 | 95 / 100 |
+| node-api | 60 / 78 | 53 / 25 | 90 / 68 | 78 / 88 |
+| go-docs | 52 / 65 | 50 / 39 | 68 / 76 | 79 / 87 |
+| fi-law | 59 / 51 | 43 / 29 | 55 / 52 | 67 / 62 |
+| mixed-notes | 57 / 54 | 55 / 55 | 73 / 70 | 78 / 75 |
+| pdf-office | 58 / 49 | 50 / 24 | 80 / 48 | 88 / 88 |
+| finnish-dispatch | – | 50 / 50 | 25 / 38 | 25 / 38 |
+
+- **Tokens per call** were alike except for keywords, where today's search printed fewer (883 against
+  1,233).
+- **Earlier versions,** the same asks in groups of 12 (four corpora): 0.17.1, 0.20.1 and 0.21.0 each
+  63%, `e3770d6` 65%, the first prototype 70%.
+- **Settings:** passages of 300, 600 and 1,200 characters gave 62%, 60% and 61% on agents' asks, and
+  English stemming instead of word beginnings 59%.
+
+Search time of the prototype, Kubernetes passages copied to simulate larger folders:
+
+| Files | One question of a few words, median | One whole sentence, median | Writing the table |
+| ---: | ---: | ---: | ---: |
+| 409 | 0.9 ms | 9 ms | 0.1 s |
+| 4,090 | 9 ms | 96 ms | 1.9 s |
+| 10,225 | 22 ms | 230 ms | 5.3 s |
