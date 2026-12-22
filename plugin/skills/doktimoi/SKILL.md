@@ -30,7 +30,9 @@ codes, names or synonyms you remember: they lead to a neighbouring passage.
 
 - Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
   `no_evidence`. A `partial output_cap` hint is optional when the excerpts
-  suffice. Before calling a fact missing, run the read its `partial` line names.
+  suffice, except when the answer is a date, limit or price and the hint names
+  another file: that page may have changed it. Before calling a fact missing, run
+  the read its `partial` line names and an `--ask` for that fact alone.
   Cite the supporting ranges unchanged unless narrower lines are verified.
 - `[Same text ...]` identifies another location. Cite the line under the applicable heading.
   `[Lines ...]` and `[Same text: 4 = 9 under Returns]` use the file above.
