@@ -230,7 +230,9 @@ workspace and keeps the network off. Codex asks before it runs a command outside
 A doktimoi command needs no approval while the sandbox can start Node. In the
 elevated Windows sandbox (`[windows] sandbox = "elevated"`), commands run as separate accounts
 in the `CodexSandboxUsers` group. nvm-windows turns off permission inheritance on
-`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. The sandbox fails
+`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. A Node from
+the official installer, in `C:\Program Files\nodejs`, needs no change: the sandbox runs programs
+from `C:\Program Files`. The sandbox fails
 with `CreateProcessAsUserW failed: 5 (Access is denied.)`, and every doktimoi command then asks
 to run outside it. Choosing "don't ask again" does not help: Codex saves the whole PowerShell
 command, questions included, as the rule, so the next question asks again. Instead, let the
