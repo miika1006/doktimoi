@@ -179,7 +179,7 @@ document type.
 | Check | Limit | Result |
 | --- | --- | --- |
 | `node --test` | passes | passes: 553 tests, 12 of them skipped (OCR and Windows) |
-| Random documents and questions, 3,344 batches | no fault | none: caps hold, and each of 43,733 references names exactly the printed lines |
+| Random documents and questions, 3,344 batches | no fault | none: caps hold, Markdown and text references name exactly the printed lines, and `read` accepts the CSV ones |
 | `offline-metric.mjs`, seven corpora | 6 points behind | 1.7 behind: 87.4% against 89.1% (−7.2 to +3.9) |
 | Three questions, 409 files | 0.3 s | **missed:** 0.44 s, today 0.71 s |
 | 20 keyword questions, 10,225 files | 1.5 s | **missed:** 5.2 s, today 9.8 s |
