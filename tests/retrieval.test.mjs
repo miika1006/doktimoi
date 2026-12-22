@@ -7,6 +7,7 @@ import { createRequire, syncBuiltinESMExports } from 'node:module';
 import childProcess, { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 import { chunkMarkdown, inventory, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { hash } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { openDatabase, openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
@@ -147,25 +148,24 @@ test('a question holding a file\'s whole name ranks that file\'s matching passag
 });
 
 test('a query completed only by a file name keeps the best passage of each part, and a term in no source is not relaxed around', async t => {
-  const { root } = await fixture(t);
+  const { root, project } = await fixture(t);
   await fs.mkdir(path.join(root, 'stats'), { recursive: true });
   // Norway and Sweden rows far apart, so no passage of population.csv holds both.
   await fs.writeFile(path.join(root, 'stats', 'population.csv'), 'country,year,value\nNorway,2024,5572279\n' + 'Denmark,2023,5900000\n'.repeat(400) + 'Sweden,2024,10569709\n');
   await fs.writeFile(path.join(root, 'stats', 'gdp.csv'), 'country,year,gdp\nNorway,2024,500886\nSweden,2024,604827\n');
-  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
-  const run = queries => execFileSync(process.execPath, [cli, 'batch', root, '--requests', JSON.stringify({ v: 1, questions: [{ ask: 'x', queries }] })],
-    { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' }, timeout: 30000, windowsHide: true });
+  // Plain questions use the passage search; these rules belong to the search behind the other requests.
+  const run = async queries => renderRetrieval(await project.retrieve({ v: 1, questions: [{ ask: 'x', queries }] }, { passages: false }));
   // gdp is in the text of gdp.csv, so query 1 matches fully and query 2 is the one relaxed.
-  const relaxed = run(['Norway gdp 2024', 'Norway Sweden population 2024']);
+  const relaxed = await run(['Norway gdp 2024', 'Norway Sweden population 2024']);
   assert.match(relaxed, /5572279/);
   assert.match(relaxed, /10569709/);
   assert.match(relaxed, /Query 2: no passage has every term/);
   // An absent term means the folder may lack the fact: no near misses for that query.
-  const absent = run(['Norway gdp 2024', 'Norway Sweden population zebrafish']);
+  const absent = await run(['Norway gdp 2024', 'Norway Sweden population zebrafish']);
   assert.match(absent, /In no source as typed: zebrafish/);
   assert.doesNotMatch(absent, /10569709/);
   // Without a word found only in a name, an unmatched query is not relaxed either.
-  assert.doesNotMatch(run(['Norway gdp 2024', 'Norway Sweden value 2024']), /10569709/);
+  assert.doesNotMatch(await run(['Norway gdp 2024', 'Norway Sweden value 2024']), /10569709/);
 });
 
 test('inline batches keep question-specific scopes and work without stdin', async t => {

@@ -19,6 +19,7 @@ import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
 import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
+import { answerPlain, isPlain } from './passages.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
 
 // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
@@ -504,7 +505,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 41, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 42, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -955,7 +956,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const [include, skip, outer] = [paths, exclude, outerPaths].map(list => list.map(prefixOf));
       const sources = [...Object.keys(manifest.files), ...manifest.unsupported ?? []];
       const unknown = [...include, ...outer].find(prefix => !sources.some(source => under(source, prefix)));
-      if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH' });
+      if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH', prefix: unknown });
       if (!scope && !include.length && !outer.length && !skip.length) return null;
       return source => !!source && (!scope || under(source, scope))
         && (!outer.length || outer.some(prefix => under(source, prefix)))
@@ -1022,7 +1023,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       async retrieve(request, options = {}, finalAttempt = false) {
         const { validateV1 } = await import('./requests.mjs');
         validateV1(request, options);
-        const { retrieveQuestions } = await import('./retrieve.mjs');
+        const { nearestPaths, retrieveQuestions } = await import('./retrieve.mjs');
         const { packRetrieval } = await import('./pack-retrieval.mjs');
         const finite = request.questions.some(q => q.compare || q.lookup || q.editions);
         const update = await prepare({ verify: options.verify, force: finite });
@@ -1039,8 +1040,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
             participating.add(source);
           };
+          const available = [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])];
+          // An index that an earlier version built has no passages until the next update writes them.
+          // `passages: false` keeps a plain question on the search that the other requests use.
+          if (isPlain(request) && options.passages !== false && (options.mode ?? 'lexical') === 'lexical' && manifest.converter === converterVersion) {
+            const packed = await answerPlain(request, options, {
+              index, manifest, available, stale: update.stale, finalAttempt, breadcrumb, partialText: partialTextNote, filter: sourceFilter,
+              tokens: createTokenCounter(), nearest: prefix => nearestPaths(prefix, available), verify: id => evidence(id, verified),
+              section(id, wanted) {
+                const entry = metadata.get(id);
+                if (!entry) throw sourceChanged(`Index changed during search: ${id}; retry`);
+                return !wanted || wanted(entry.source) ? indexedItem(id) : null;
+              },
+            });
+            packed.metrics = { updateMs: update.ms, searchMs: since(started), verified: verified.size, ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
+            return packed;
+          }
           const raw = await retrieveQuestions(request, options, {
-            manifest, stale: update.stale, finalAttempt, prefixOf, available: [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])],
+            manifest, stale: update.stale, finalAttempt, prefixOf, available,
             loadRecords: async source => { await verifySource(source); return loadRecords(source); },
             exactCandidates(needle, wanted) {
               const candidates = new Set();

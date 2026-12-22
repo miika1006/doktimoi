@@ -82,6 +82,11 @@ export const INTENTIONAL = {
 /** The validation queries of benchmarks/validate-retrieval.mjs. */
 const validation = JSON.parse(await fs.readFile(path.join(repo, 'benchmarks/validation-queries.json'), 'utf8'));
 
+// Each of these is a plain batch request, which the recorded search no longer answers.
+for (const id of ['val-v1-grouped', 'fi-v1', ...validation.map(entry => `val-v1-${entry.id}`)]) {
+  INTENTIONAL[id] = 'Simple core, step 2 (docs/simple-core-plan.md): plain batch questions are answered from short passages';
+}
+
 /**
  * Queries that probe lexical query building: quotes, hyphens, apostrophes, unicode, CJK, FTS5
  * operators and syntax characters as plain words, negation, prefixes and terms no passage holds.

@@ -9,9 +9,14 @@ import { packRetrieval, renderRetrieval } from '../plugin/skills/doktimoi/script
 import { sectionMetadata } from '../plugin/skills/doktimoi/scripts/retrieve.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
-async function setup(t) {
+/**
+ * Opens a new folder. Plain questions use the passage search (passages.test.mjs); `passages: false`
+ * keeps them on the search behind requests with records or references, for the tests of its rules.
+ */
+async function setup(t, defaults) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-questions-'));
-  const project = await openProject(root);
+  const opened = await openProject(root);
+  const project = defaults ? { ...opened, retrieve: (request, options) => opened.retrieve(request, { ...defaults, ...options }) } : opened;
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
   const write = (source, body) => fs.writeFile(path.join(root, source), body);
   return { root, project, write };
@@ -65,7 +70,7 @@ test('v1 rejects reversed, zero and past-end lines without losing valid blank-li
 });
 
 test('unused v1 status space can carry a separate exception without moving earlier citations', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const paragraphs = ['# Conditions', 'A seasonal permit includes heating for the cabin.'];
   for (let i = 1; i <= 23; i++) paragraphs.push('Cabin ' + i + ' requires a winter permit and a deposit of ' + i * 10 + ' euros.');
   paragraphs[14] = 'A permit issued before June excludes heating.';
@@ -84,7 +89,7 @@ test('unused v1 status space can carry a separate exception without moving earli
 });
 
 test('a final matching paragraph clears the output cap only when it fits with the earlier citation', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const rule = 'The winter permit includes heating for the cabin. ' + 'Apply early. '.repeat(50);
   const exception = 'A permit issued before June excludes heating.';
   await write('lodging.md', ['# Registration', rule, 'Registration closes on Thursday.', 'Bring equipment. '.repeat(40), exception].join('\n\n'));
@@ -98,7 +103,7 @@ test('a final matching paragraph clears the output cap only when it fits with th
 });
 
 test('a narrow export keeps earlier matches when more matching rows fit', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const rows = ['Harbour,Departure,Arrivals,Zone'];
   for (let i = 1; i <= 180; i++) rows.push([i % 6 === 0 ? 'Luleå' : 'Hanko', 2000 + i % 20, 500 + i, 'Zone-A' + i].join(','));
   await write('service.csv', rows.join('\n'));
@@ -115,7 +120,7 @@ test('a narrow export keeps earlier matches when more matching rows fit', async 
 });
 
 test('single v1 searches keep narrow CSV values in order without changing reads or wide rows', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   await write('routes.csv', 'Harbour,Service,Fare,Note\nTurku,Express,14,"A | B"\nÅland,Ferry,9,"boat, bus"');
   await write('ports.tsv', 'Site\tA\tB\tC\tD\tE\nViking\t1\t2\t3\t4\t5');
   const request = { v: 1, questions: [{ ask: 'Turku Express' }] };
@@ -191,7 +196,7 @@ test('v1 line references round-trip after Unicode text, blank lines and section 
 });
 
 test('v1 cites a repeated matching passage under both headings without printing it twice', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const statement = 'The countdown begins before the shutdown hook runs and includes the handler time.';
   await write('guide.md', ['# Service', '', statement, '', '# Sidecar', '', statement].join('\n'));
   const request = { v: 1, questions: [{ ask: 'When?', queries: ['countdown begins'] }] };
@@ -324,7 +329,7 @@ test('local heading references retain other source paths and non-line locations'
 });
 
 test('each excerpt of a converted document cites its own lines, and that reference reads back its passage', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const filler = k => `<p>Routine paragraph ${k} about the staff rota and the weekly lunch menu of the harbour office.</p>`;
   await write('guide.html', `<html><body><h1>Harbour</h1><p>The ferry deposit is 40 euros.</p>${[1, 2, 3, 4, 5, 6, 7].map(filler).join('')}<p>A ferry deposit returns within 9 days.</p>${[8, 9, 10].map(filler).join('')}</body></html>`);
   await project.sync();
@@ -344,7 +349,7 @@ test('each excerpt of a converted document cites its own lines, and that referen
 });
 
 test('default groups keep precise prose matches and fall back for table rows or alternatives', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const names = ['orchid', 'basil', 'rose', 'fern'];
   const questions = names.map(name => ({ ask: name, queries: [name + ' watering interval'], paths: [name + '.md'] }));
   const request = { v: 1, questions };
@@ -511,7 +516,7 @@ test('rechecks strict source-line locators, reuses shared evidence and respects 
 });
 
 test('v1 resolves one explicit heading ID within scope and leaves ambiguous links unresolved', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const rule = 'Lunar dispatch requires [signoff](terms.md#day%2Dlimit).';
   const heading = '## Lähetys {#day-limit}';
   await write('guide.md', '# Delivery\n\n' + rule);
@@ -544,7 +549,7 @@ test('v1 resolves one explicit heading ID within scope and leaves ambiguous link
 });
 
 test('linked exceptions, missing links, heading provenance and shared limits', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   await write('export.md', '# Released export\n\nGuest export requires a [permit](access.md#permits).');
   await write('access.md', '# Permits\n\nOnly operators may issue permits.');
   const q = { ask: 'Is guest export available?', queries: ['Guest export'] };
@@ -594,7 +599,7 @@ test('an unknown path names the nearest indexed paths, at the root and inside a 
 });
 
 test('the heading breadcrumb cites the nearest preceding heading, also for repeated titles and fenced comments', async t => {
-  const { root, project, write } = await setup(t);
+  const { root, project, write } = await setup(t, { passages: false });
   const fill = word => Array.from({ length: 40 }, (_, i) => `${word} sentence number ${i} describes routine matters at length.`).join(' ');
   const ask = async query => (await project.retrieve({ v: 1, questions: [{ ask: query, queries: [query] }] })).evidence[0].context.map(heading => heading.ref + ' ' + heading.text);
   await write('repeat.md', ['# Guide', '', '## Setup', '', 'First ' + fill('alpha'), '', '## Usage', '', fill('beta'), '', '## Setup', '', 'Second zebra ' + fill('gamma')].join('\n'));
@@ -624,7 +629,7 @@ test('a v1 question reads refs and searches together, tolerates blank-line range
 });
 
 test('a status line points at the table row defining a code name the evidence only mentions', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   await write('release-notes.md', '# Release notes\n\nThe broker now publishes the east queue depth limit (QUEUE_DEPTH_LIMIT_EAST) to clients.\n');
   await write('reference.md', [
     '# Broker settings', '',
@@ -671,7 +676,7 @@ test('a status line points at the table row defining a code name the evidence on
 });
 
 test('a setting the question asks for brings the text that opens its section, also in a full batch', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const filler = word => Array.from({ length: 60 }, (_, k) => `${word} note ${k} covers lanes, labels and carts in enough words to fill the page.\n`).join('\n');
   await write('depot.md', [
     '# Depot', '', '## Sorting', '', 'The sorter reserves a lane only when a load is smaller than half of `Depot.shelfCount`.', '',
@@ -693,7 +698,7 @@ test('a setting the question asks for brings the text that opens its section, al
 });
 
 test('the first excerpt of an answer carries the version metadata comment under its heading', async t => {
-  const { project, write } = await setup(t);
+  const { project, write } = await setup(t, { passages: false });
   const filler = word => Array.from({ length: 40 }, (_, k) => `${word} note ${k} covers framing, encodings and proxies in enough words to fill a chunk.\n`);
   await write('limits.md', [
     '# Gateway', '',

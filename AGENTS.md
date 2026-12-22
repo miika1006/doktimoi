@@ -20,7 +20,8 @@ still comes first.
   `plugin/skills/doktimoi/references/`.
 - `plugin/skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
   read, batch). `store.mjs` is the index database (chunk text, full-text search,
-  records, manifest, OCR cache, vectors), `output.mjs` is the after-selection output pass
+  records, manifest, OCR cache, vectors), `passages.mjs` is the simple search that answers plain
+  `batch` questions (see `docs/simple-core-plan.md`), `output.mjs` is the after-selection output pass
   (markup cleanup, tabular display, within-call pointers), `server.mjs` runs the per-folder background
   search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
 - `plugin/skills/doktimoi/semantic/` – optional semantic search with its own `package.json`

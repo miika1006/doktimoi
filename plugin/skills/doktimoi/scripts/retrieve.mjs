@@ -672,7 +672,7 @@ function hoistCoverage(result) {
  * part first, so the agent can correct the scope without listing files.
  * @example nearestPaths('plans/rate', ['plans/rates-2026.csv', 'plans/notes.md']) // 'plans/rates-2026.csv, plans/notes.md'
  */
-function nearestPaths(missing, names) {
+export function nearestPaths(missing, names) {
   const parts = missing.split('/');
   const name = parts.pop().toLowerCase();
   while (parts.length && !names.some(source => under(source, parts.join('/')))) parts.pop();

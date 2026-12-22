@@ -11,13 +11,15 @@
  * lowercased and without diacritics, stay readable in the file.
  *
  * A second contentless table holds the stem keys (stem.mjs) of chunks in inflecting languages
- * other than English, searched only for queries the lexical index cannot match as typed.
+ * other than English, searched only for queries the lexical index cannot match as typed. A third
+ * one holds the short passages (passages.mjs) that plain `batch` questions search.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { passagesOf } from './passages.mjs';
 import { WORD, keyFunction, normalizeText } from './stem.mjs';
 import { isIdentifier } from './terms.mjs';
 
@@ -113,6 +115,14 @@ const NORM_MIN_SHARE = 0.05;
 const FILEPATH_WEIGHT = 0.5;
 const pathTerms = source => source === undefined ? undefined : source.replace(/\.[^./\\]+$/, '').replace(/[\/\\._-]+/g, ' ');
 
+// The passages of the active chunks: a full-text row each, the lines of its chunk's text it covers,
+// and the list of indexed words, which tells whether a word is in no text without reading them all.
+const PASSAGE_SCHEMA = `
+  CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts USING fts5(path, heading, text, tokenize='unicode61', content='', contentless_delete=1);
+  CREATE VIRTUAL TABLE IF NOT EXISTS passages_words USING fts5vocab(passages_fts, 'row');
+  CREATE TABLE IF NOT EXISTS passages (id INTEGER PRIMARY KEY, chunk INTEGER NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS passages_by_chunk ON passages(chunk);`;
+
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
   CREATE TABLE chunks (
@@ -126,6 +136,7 @@ const SCHEMA = `
   CREATE INDEX chunks_by_active ON chunks(active, name);
   CREATE VIRTUAL TABLE chunks_fts USING fts5(filepath, title, body, tokenize='porter unicode61', content='', contentless_delete=1);
 ${NORMALIZED_SCHEMA}
+${PASSAGE_SCHEMA}
   CREATE TABLE records (hash TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE ocr (key TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE vectors (
@@ -161,8 +172,9 @@ export function openIndex(file, { create = true, readOnly = false } = {}) {
     }
     const version = db.prepare('PRAGMA user_version').get().user_version;
     if (version !== SCHEMA_VERSION) throw new Error(`Index format ${version} is newer than this doktimoi supports; update the plugin, or remove the disposable .doktimoi folder and build again`);
-    // Indexes of earlier versions lack the normalized tables; the next full update fills them.
+    // Indexes of earlier versions lack the normalized or passage tables; the next full update fills them.
     if (!readOnly && !hasTable(db, 'chunk_norm')) transaction(db, () => db.exec(NORMALIZED_SCHEMA));
+    if (!readOnly && !hasTable(db, 'passages')) transaction(db, () => db.exec(PASSAGE_SCHEMA));
     return new Index(db);
   } catch (error) { if (db.isOpen) db.close(); throw error; }
 }
@@ -334,7 +346,7 @@ class Index {
         const content = Buffer.from(body).toString('utf8');
         const digest = hash(content);
         const row = select.get(name);
-        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); continue; }
+        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); this.#writePassages(row.id, content, source); continue; }
         let id = row?.id;
         if (row) {
           this.sql('UPDATE chunks SET hash = ?, body = ?, active = 1 WHERE id = ?').run(digest, pack(content), id);
@@ -345,6 +357,7 @@ class Index {
         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
           .run(id, normalizeCjkForFTS(pathTerms(source) ?? `docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
         this.#normalize(id, content, digest, lang);
+        this.#writePassages(id, content, source);
       }
       for (const name of obsolete) {
         const row = select.get(name);
@@ -353,6 +366,8 @@ class Index {
         this.sql('DELETE FROM chunks_fts WHERE rowid = ?').run(row.id);
         this.#normalize(row.id);
       }
+      // Also those of chunks an earlier version, which knows no passages, removed in between.
+      this.#removePassages('chunk IN (SELECT id FROM chunks WHERE active = 0)');
       if (expected !== undefined) {
         const active = this.sql('SELECT COUNT(*) AS n FROM chunks WHERE active = 1').get().n;
         if (active !== expected) throw new Error(`Index update left ${active} active chunks instead of ${expected}`);
@@ -367,6 +382,57 @@ class Index {
       }
       return this.revision();
     });
+  }
+
+  /** Cuts a chunk's text to passages and indexes them in place of its earlier ones. Runs inside update's transaction. */
+  #writePassages(id, content, source = '') {
+    this.#removePassages('chunk = ?', id);
+    const start = content.indexOf('\n\n'), heading = normalizeCjkForFTS(content.slice(2, start)), lines = content.slice(start + 2).split('\n');
+    for (const { first, last } of passagesOf(lines)) {
+      const { lastInsertRowid } = this.sql('INSERT INTO passages (chunk, first, last) VALUES (?, ?, ?)').run(id, first, last);
+      this.sql('INSERT INTO passages_fts (rowid, path, heading, text) VALUES (?, ?, ?, ?)')
+        .run(lastInsertRowid, normalizeCjkForFTS(source), heading, normalizeCjkForFTS(lines.slice(first, last + 1).join('\n')));
+    }
+  }
+
+  /** Removes the passages that a condition on the passages table selects. */
+  #removePassages(condition, ...values) {
+    for (const { id } of this.sql(`SELECT id FROM passages WHERE ${condition}`).all(...values)) {
+      this.sql('DELETE FROM passages_fts WHERE rowid = ?').run(id);
+      this.sql('DELETE FROM passages WHERE id = ?').run(id);
+    }
+  }
+
+  /**
+   * The passages holding any word of a question, best first by plain BM25; equal scores keep index
+   * order. `limit` -1 gives them all, for a caller that filters and stops by itself.
+   * @returns {Iterable<{ chunk: string, first: number, last: number }>} chunk name and line indexes in its text
+   */
+  *passages(question, limit) {
+    const match = [...new Set(typedWords(question).flatMap(passageTerms))].join(' OR ');
+    if (!match) return;
+    const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
+    for (const { id } of this.sql('SELECT rowid AS id FROM passages_fts WHERE passages_fts MATCH ? ORDER BY bm25(passages_fts), rowid LIMIT ?').iterate(match, limit)) yield place.get(id);
+  }
+
+  /**
+   * For each question, its words that no indexed text or path holds as typed, neither at the start
+   * of a word nor inside one. Text written without spaces is left out: its words cannot be told apart.
+   * @example index.missingWords(['refund policy', 'refundz']) // [[], ['refundz']]
+   */
+  missingWords(questions) {
+    const holds = parts => !!this.sql('SELECT 1 FROM passages_fts WHERE passages_fts MATCH ? LIMIT 1').get(`"${parts.join(' ')}"*`);
+    // The tokenizer drops the marks of some letters only, so the word list is compared without any.
+    const bare = text => text.normalize('NFD').replace(MARK, '');
+    const asked = questions.map(question => [...new Set(typedWords(question))].filter(word => word.length > 2 && !CJK_CHAR.test(word)));
+    const missing = new Map([...new Set(asked.flat())].map(word => [word, word.match(WORD_PART)]).filter(([, parts]) => !holds(parts)));
+    if (missing.size) for (const { term } of this.sql('SELECT term FROM passages_words').iterate()) {
+      const letters = bare(term);
+      for (const [word, [first, ...rest]] of missing) {
+        if (rest.length ? letters.endsWith(bare(first)) && holds([term, ...rest]) : letters.includes(bare(first))) missing.delete(word);
+      }
+    }
+    return asked.map(words => words.filter(word => missing.has(word)));
   }
 
   /**
@@ -644,6 +710,34 @@ export function withoutTableTags(text) {
 
 export function normalizeCjkForFTS(text) {
   return text.replace(CJK_RUN, run => ` ${Array.from(run).join(' ')} `);
+}
+
+const WORD_PART = /[\p{L}\p{N}]+/gu;
+const MARK = /[\u0300-\u036f]/g;
+
+/**
+ * The words of a question as typed, lowercased and without the punctuation around them; text
+ * written without spaces stands apart from the words beside it.
+ * @example typedWords('Is `fs.exists` (S-10) set?') // ['is', 'fs.exists', 's-10', 'set']
+ */
+const typedWords = question => question.normalize('NFC').toLowerCase().replace(MARK, '').replace(CJK_RUN, ' $& ').split(/\s+/)
+  .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+
+/**
+ * The FTS5 terms of one typed word: a word of five or more letters by its beginning, so that
+ * inflected forms match in any language; an identifier as its parts and as their sequence; text
+ * written without spaces as pairs of characters.
+ * @example passageTerms('policies') // ['"polic"*']
+ * @example passageTerms('fs.exists') // ['"fs"', '"exi"*', '"fs exists"']
+ */
+function passageTerms(word) {
+  if (CJK_CHAR.test(word)) {
+    const chars = [...word];
+    return chars.length > 1 ? chars.slice(1).map((char, i) => `"${chars[i]} ${char}"`) : [`"${word}"`];
+  }
+  const parts = word.match(WORD_PART);
+  const term = part => part.length > 4 && !/\p{N}/u.test(part) ? `"${part.slice(0, Math.max(4, part.length - 3))}"*` : `"${part}"`;
+  return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
 }
 
 const sanitizeTerm = term => term.replace(/[^\p{L}\p{N}'_]/gu, '').toLowerCase();

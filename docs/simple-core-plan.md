@@ -1,7 +1,8 @@
 # Plan: a simple core for Doktimoi
 
-Status: proposal, 22 December 2026, against `e3770d6` (0.21.0 plus unreleased changes). Nothing is
-built. The branch `claude/simple-core` adds only this file.
+Status: step 2 is built, 22 December 2026, against `e3770d6` (0.21.0 plus unreleased changes). On the
+branch `claude/simple-core` plain `batch` questions use the simple search
+([result](#result)). Every other request, and `main`, still use today's. Nothing is removed yet.
 
 Doktimoi saves tokens because an agent asks everything in one call and gets short cited passages
 back. The search behind that call has grown from 1,139 lines (0.17.1) to 2,022, and that growth
@@ -22,7 +23,7 @@ Start Claude Code in the checkout and prompt:
 > the final summary in Finnish.
 
 - [ ] Step 1: freeze search changes (owner)
-- [ ] Step 2: build the simple search
+- [x] Step 2: build the simple search ("Answer plain batch questions with the simple search")
 - [ ] Step 3: add a corpus nobody has searched
 - [ ] Step 4: decide with agent runs
 - [ ] Step 5: remove what the result makes unnecessary
@@ -105,7 +106,7 @@ Limits that keep it simple:
 
 - At most 400 lines for cutting, searching and packing together.
 - No word lists, no per-language rules and no special case for a document type.
-- Its only numbers: passage size (600 characters), candidates per question (10), the
+- Its only numbers: passage size (600 UTF-8 bytes), candidates per question (10), the
   word-beginning rule (words of five or more letters leave the last three free) and the caps.
 - SKILL.md at most 4,000 characters (now 5,185).
 
@@ -168,6 +169,79 @@ more and shorter passages per question, slower answers in very large folders.
 
 `validate-retrieval.mjs` expects 20 of 20 Kubernetes passages. By keywords the prototype finds 19 and
 misses `hpa-requests`. Report the build's result; answers in step 4 decide, not this check.
+
+### Result
+
+`passages.mjs` (219 lines) cuts, chooses and packs; `store.mjs` keeps the table and ranks (94 lines
+more). That is 313 of the 400 lines allowed, without word lists, weights or rules for a language or a
+document type.
+
+| Check | Limit | Result |
+| --- | --- | --- |
+| `node --test` | passes | passes: 552 tests, 12 of them skipped (OCR and Windows) |
+| `offline-metric.mjs`, seven corpora | 6 points behind | 1.7 behind: 87.4% against 89.1% (−7.2 to +3.9) |
+| Three questions, 409 files | 0.3 s | **missed:** 0.44 s, today 0.71 s |
+| 20 keyword questions, 10,225 files | 1.5 s | **missed:** 5.2 s, today 9.8 s |
+| `validate-retrieval.mjs` | report only | 19 of 20, `hpa-requests` missing; today 20 |
+| `golden-parity.mjs` | none new | every other command prints what today's code prints |
+
+The time limits were too tight: they came from a bare script around the prototype. A real call also
+loads the whole CLI and the list of files and sections, and it checks every file for changes properly
+(3.1 of the 5.2 s). The build changed none of that. It is faster than today's search in every case
+measured:
+
+| Whole call without the server | 409 files | 1,000 files | 10,225 files |
+| --- | ---: | ---: | ---: |
+| 3 keyword questions, build / today | 0.44 / 0.71 s | 0.83 / 1.31 s | 4.2 / 8.4 s |
+| 20 keyword questions | 0.50 / 0.94 s | 0.93 / 1.77 s | 5.2 / 9.8 s |
+| 20 sentences | 0.73 / 3.36 s | 1.51 / 6.75 s | 10.3 / 57.3 s |
+
+**Evidence in the first answer,** measured as in [Appendix B](#appendix-b-how-the-numbers-were-measured):
+
+| Questions as sent | Questions | Build | Today | Difference in points (95% interval) |
+| --- | ---: | ---: | ---: | ---: |
+| Agents' own asks | 99 | 57.9% | 59.5% | −1.6 (−10.0 to +6.9) |
+| Sentences, all in one batch | 127 | 49.2% | 38.6% | +10.6 (+2.8 to +18.9) |
+| Sentences, one per call | 127 | 71.0% | 65.5% | +5.5 (−1.6 to +12.2) |
+| Keywords, one per call | 127 | 77.3% | 80.1% | −2.8 (−9.1 to +3.5) |
+| Keywords, 20 per call | 127 | 50.9% | 56.6% | −5.6 (−13.8 to +2.2) |
+| Keywords, all in one batch | 127 | 56.0% | 61.9% | −5.9 (−14.2 to +2.4) |
+
+Both searches flag 14 of the 24 unanswerable questions and make no false claim on the 127 others. No
+answer exceeded a cap.
+
+**Where it is weaker**
+
+- **Keywords in a full batch, most of all on Kubernetes.** With the validator's 20 questions in one
+  batch it shows 11 of the 20 passages, today's search all 20. The right passage is among the best
+  three for 18 of them but first for only nine, and a full batch has room for one or two each.
+- With the words agents really sent on Kubernetes (ten recorded runs) the same 20 passages are at 20%
+  against 27% (−7.0, −20 to +6). So today's 20 of 20 holds for the validator's keywords, not for use.
+- Table rows asked in words (open-records, 16 questions): 81% against 94%. Agents have record lookups
+  for these, which did not change.
+- A question alone takes more tokens with keywords, 1,317 against 913.
+- The index grows by 40 to 50%, for Kubernetes from 13.2 to 18.6 MB, until step 5 removes the older
+  tables.
+
+**What differs from the prototype**
+
+- A heading stays with the text below it, so it is never a hit by itself.
+- A passage that is repeated under the same headings prints once and names up to three other places.
+- When the best passages do not all fit, the longest are cut between words and marked.
+- A request goes whole to one search: one `lookup`, `compare`, `editions`, `where`, `refs` or `known`
+  in it keeps all its questions on today's search.
+- The prototype's line numbers for PDF and Word were off by two. Tests now check them. `read` gives
+  exactly the printed lines for Markdown and text; for PDF, Word and sheets it gives the section
+  around them, as before.
+- Tokens of long text without spaces are counted in pieces: 20 questions over lines of 19,000 letters
+  take 0.3 s. Counted whole they took 21 s, and today's search takes 26 s.
+
+Left out, because nothing above needs them: line-numbered heading context, definitions, section
+metadata, linked sections, parallel references, version notes, merged neighbours and clean-up of CSV
+cells and HTML tags.
+
+Fourteen old tests describe today's search. They keep their assertions and now ask for it with the
+internal option `passages: false`; the commit message lists them. They go in step 5.
 
 ## Step 3: a corpus nobody has searched
 
@@ -249,7 +323,7 @@ Only after a win, one commit per row, each with its tests and with `node --test`
 | Ranking, excerpts and packing: `select`, `retrieve`, `pack-retrieval`, `terms`, `stem`, `language`, the ranking functions in `doktimoi.mjs`, `chunks_norm` in `store.mjs` | about 2,500 lines | at most 400, plus what record answers still need. `renderRetrieval`, `guardMarkup` and the warnings stay |
 | `search` and JSON prose questions | their own path | the same simple search; `/doktimoi:search` stays |
 | Semantic search: `semantic/`, `embed`, `disable-semantic`, vectors, `--mode auto` and `hybrid` | about 700 lines and a second npm package | gone; for one release the commands say so |
-| Background server: `server.mjs`, `stop`, the warm-up in `sync.mjs` | about 300 lines, 757 lines of tests | decided by the measurement below |
+| Background server: `server.mjs`, `stop`, the warm-up in `sync.mjs` | about 300 lines, 757 lines of tests | stays, by the measurement below |
 | Exact mode, `--small`, `--where`, `known`, `fingerprints`, MCP | small | decided one by one from real use; keep when unsure |
 | Record lookups: `records`, `source-records`, `requests` | 756 lines | unchanged; tables are another need with their own evidence (open-records) |
 
@@ -257,10 +331,9 @@ An option removed from the CLI must leave the approval parser in the same commit
 
 **The server** exists because one call today loads and checks a lot: 0.5–0.75 s in folders of 130 to
 410 files, and about 1.1 s per search at 10,000 files against 14 ms through the server
-([scale test](../benchmarks/scale/README.md)). A cold process with the simple search took 0.18 s in
-the smaller folders, on Linux. Measure the finished build at 1,000 and 10,000 files on Linux and
-Windows. Remove the server only if a one-off batch of three questions stays under 0.5 s at 1,000
-files on both.
+([scale test](../benchmarks/scale/README.md)). Remove the server only if a one-off batch of three
+questions stays under 0.5 s at 1,000 files on Linux and Windows. **The finished build takes 0.83 s on
+Linux, so the server stays** unless the freshness check and the tokenizer become much faster.
 
 ## Step 6: release
 
@@ -301,7 +374,8 @@ Proposed text, added in step 5 or, after a loss, with the freeze:
 | Weaker first answers in identifier-heavy documents cost a round | node-api, the worst case offline, is one of the two tasks |
 | A word's beginning matches unrelated words (`GraphQL` finds `graph`) | the missing-word line checks the whole word as typed; the effect on ranking is in the numbers |
 | A table row without its header is misread | header row repeated, with a test |
-| Sentences are slow in very large folders: 230 ms per question at 10,000 files | the skill asks for 2–4 words, which take 22 ms. Do not leave out common words: that cut the evidence from 73% to 64% |
+| Sentences are slow in very large folders: 20 take 10 s at 10,000 files (today 57 s) | the skill asks for 2–4 words, and 20 such questions take 5 s. Do not leave out common words: that cut the evidence from 73% to 64% |
+| Keywords in a full batch show less, most of all on Kubernetes | node-api, where agents' own asks lose most (60% against 78%), decides in step 4; the Kubernetes task runs again in step 6 |
 | Someone uses semantic search | the commands explain the removal for one release; keyword search goes on |
 | Conflicts with other work on the search | freeze first, one merge, new code in its own file |
 | Tuning starts again | the rules above |
@@ -318,7 +392,8 @@ The plan goes on with the default unless the owner says otherwise.
 
 ## Appendix A: the prototype
 
-Measured exactly as printed. `passagesOf` takes the converted sections already in the index.
+Measured exactly as printed; the build differs as listed under step 2. `passagesOf` takes the
+converted sections already in the index.
 
 ```js
 import { DatabaseSync } from 'node:sqlite';
