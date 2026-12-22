@@ -87,6 +87,16 @@ export function retrievalBudget(request, budget) {
   return Math.min(6000, budget ?? 1600 * request.questions.length);
 }
 
+/**
+ * One line reference covering all the given ones when they are ranges of one file, else the first.
+ * @example spanOf(['a.md:4-4', 'a.md:9-15']) // 'a.md:4-15'
+ */
+function spanOf(refs) {
+  const parts = refs.map(ref => /^(.+):(\d+)-(\d+)$/.exec(ref));
+  if (!parts.every(part => part && part[1] === parts[0][1])) return refs[0];
+  return `${parts[0][1]}:${Math.min(...parts.map(part => part[2]))}-${Math.max(...parts.map(part => part[3]))}`;
+}
+
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
 export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {}, proseBatch = false }) {
   budget = retrievalBudget(request, budget);
@@ -95,6 +105,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const items = new Map();
   const byText = new Map();
   const checkpoints = [];
+  const leads = new Set();
   const queues = rawQuestions.map((q, i) => {
     const ids = [];
     const groups = new Map();
@@ -133,6 +144,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
       if (!ids.includes(id)) ids.push(id);
       idsByItem.set(raw, id);
+      if (raw.lead) leads.add(id);
       const group = raw.proofGroup ?? id;
       if (!groups.has(group)) groups.set(group, []);
       if (!groups.get(group).includes(id)) groups.get(group).push(id);
@@ -201,6 +213,23 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     questions[i] = { ...questions[i], evidence: [id] };
     result.evidence.push(items.get(id));
   }
+  /** Shows the best piece of a passage group that is too large for the question's own share, when it fits there alone. */
+  function addLead(i, group) {
+    const id = group.find(each => leads.has(each));
+    if (!id || questions[i].evidence.includes(id)) return;
+    const previous = questions[i];
+    const next = { ...previous, evidence: [...previous.evidence, id] };
+    const own = renderRetrieval({ questions: [next], evidence: next.evidence.map(each => items.get(each)) });
+    if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) return;
+    const added = !printed.has(id);
+    questions[i] = next;
+    if (added) result.evidence.push(items.get(id));
+    if (fits()) printed.add(id);
+    else {
+      questions[i] = previous;
+      if (added) result.evidence.pop();
+    }
+  }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
   const byteShare = Math.floor(MAX_OUTPUT_BYTES / questions.length);
@@ -216,7 +245,8 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         const group = queue[round] ?? [];
         const previous = questions[i];
         const newIds = group.filter(id => !printed.has(id));
-        const ids = [...new Set([...previous.evidence, ...group])];
+        // A lead printed ahead of its group returns to its place in source order.
+        const ids = [...new Set([...previous.evidence.filter(id => !leads.has(id) || !group.includes(id)), ...group])];
         const next = pending[i].size > 1 ? { ...previous, evidence: ids } : completed(i, ids);
         if (pending[i].size > 1) {
           const stage = checkpoints[i].findLast(stage => stage.ids.every(id => ids.includes(id)));
@@ -224,7 +254,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         }
         if (!shared && questions.length > 1) {
           const own = renderRetrieval({ questions: [next], evidence: ids.map(id => items.get(id)) });
-          if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) continue;
+          if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) { addLead(i, group); continue; }
         }
         questions[i] = next;
         result.evidence.push(...newIds.map(id => items.get(id)));
@@ -250,7 +280,8 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
     const fallback = request.questions[i].refs ? 'read input refs' : 'narrow scope';
     // The reserved placeholder names no real read: replace it, falling back to shorter text.
-    for (const text of [first && `read ${items.get(first).ref}`, fallback, 'retry']) {
+    const missing = queues[i].find(group => group.includes(first))?.filter(id => !questions[i].evidence.includes(id)).map(id => items.get(id).ref);
+    for (const text of [first && `read ${spanOf(missing)}`, first && `read ${items.get(first).ref}`, fallback, 'retry']) {
       if (!text) continue;
       questions[i].continuation = text;
       if (fits()) break;

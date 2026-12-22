@@ -52,10 +52,12 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   passages it overlaps and names them, instead of an error. The session hint states the
   20-question limit per batch and that `$` or backticks in a question block auto-approval.
   With more than 20 questions it says to send every batch at once, not after the first results.
-  It also asks to keep any document or section name the question gives among the words.
+  It also asks to keep the guide, policy or section a question names in its ask.
 - A question cut at the output cap names the read of its next passage even at the end of a
   full batch: the space for that hint is reserved up front. Before, the last questions of a
   20-question batch often got only "narrow scope".
+- In a large batch a passage whose pieces do not all fit its question's share shows the best one
+  instead of none, and the read hint covers all the missing pieces, not only the first line.
 - A term the first result lacks and only one source holds is named with that source
   (`First result lacks: 3.10.2017 (only in notes/2017-10-03.md)`).
 - `join` takes `where` too, for a target table with a row per year or category. A lookup with no

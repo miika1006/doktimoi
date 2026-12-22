@@ -248,6 +248,25 @@ test('budget includes headings that repeat when excerpts return to question orde
   assert.ok(result.questions.every(q => q.evidence.length));
 });
 
+test('a passage group too large for its question\'s share still shows its best piece, and the read hint spans the rest', () => {
+  const questions = Array.from({ length: 10 }, (_, i) => ({ ask: String(i) }));
+  const filler = 'filler '.repeat(60);
+  const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [
+    item(`errors${i}.md:3-4`, 'Fails in strict mode.'),
+    ...['4-9', '20-25', '40-45'].map((range, k) => ({ ...item(`options${i}.md:${range}`, k === 1 ? `Strict mode is on by default ${i}.` : `${filler}${i}${k}`),
+      proofGroup: 'chunk options', ...(k === 1 && { lead: true }) })),
+  ] }));
+  const result = packRetrieval(batch(...questions), raw, { ...options, budget: 1200 });
+  const output = renderRetrieval(result);
+  assert.ok(tokens(output) <= 1200);
+  for (const [i, question] of result.questions.entries()) {
+    const refs = question.evidence.map(id => result.evidence.find(each => each.id === id).ref);
+    assert.ok(refs.includes(`options${i}.md:20-25`), `Q${i + 1}: ${refs}`);
+    if (refs.length < 4) assert.equal(question.continuation, `read options${i}.md:4-45`);
+    else assert.deepEqual(refs.slice(1), [`options${i}.md:4-9`, `options${i}.md:20-25`, `options${i}.md:40-45`], 'source order');
+  }
+});
+
 test('references to the same clipped excerpt share the output budget', () => {
   for (const count of [2, 20]) {
     const questions = Array.from({ length: count }, () => ({ ask: 'heavy' }));

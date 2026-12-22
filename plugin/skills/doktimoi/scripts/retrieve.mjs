@@ -205,6 +205,7 @@ export async function retrieveQuestions(request, options, project) {
       applyPlan(remaining, candidate => estimate(piecesOf(candidate), terms) <= share, selection);
     }
     const pieces = piecesOf(selection, csvRows);
+    for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index].units);
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
     const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
@@ -553,6 +554,21 @@ async function linkedChunk(chunks, fragment, evidence) {
     }
   }
   return found;
+}
+
+/**
+ * Marks the piece holding a chunk's best match, so a question whose share cannot take all of the
+ * chunk's pieces still shows that one.
+ */
+function markLead(pieces, item, units) {
+  const start = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
+  if (pieces.length < 2 || !start) return;
+  const line = start + units.reduce((a, b) => (b.score > a.score ? b : a)).start;
+  const lead = pieces.find(each => {
+    const [, first, last] = /:(\d+)-(\d+)$/.exec(each.ref) ?? [];
+    return line >= first && line <= last;
+  });
+  if (lead) lead.lead = true;
 }
 
 /** Points to an identical matching passage omitted under another heading in the same source. */
