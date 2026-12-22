@@ -136,6 +136,16 @@ test('a file or folder name completes a match the text cannot make, and only the
   assert.deepEqual(text.payload.results.map(result => result.source), ['notes.md']);
 });
 
+test('a question holding a file\'s whole name ranks that file\'s matching passage first', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'quick-tour.md'), '# Quick tour\n\nThis page is long enough to rank lower for its length. Create the workspace with the setup command, then open the editor and look around the menus before you continue.');
+  await fs.writeFile(path.join(root, 'questions.md'), '# Quick tour workspace\n\nQuick tour workspace: the quick tour workspace.');
+  const first = async query => (await project.search([query])).payload.results[0].source;
+  assert.equal(await first('quick tour workspace'), 'quick-tour.md');
+  // Part of the name, or a one-word name, is an ordinary query word.
+  assert.equal(await first('tour workspace'), 'questions.md');
+});
+
 test('a query completed only by a file name keeps the best passage of each part, and a term in no source is not relaxed around', async t => {
   const { root } = await fixture(t);
   await fs.mkdir(path.join(root, 'stats'), { recursive: true });

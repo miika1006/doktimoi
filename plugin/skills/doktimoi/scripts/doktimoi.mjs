@@ -1431,7 +1431,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }
         for (const list of keyed) for (const row of list) if (votes.get(row.id) === 1 && weak(row.id)) keyOnly.add(row.id);
       }
-      const found = [...fused.values()].sort((a, b) => b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
+      // A question that holds a file's whole name asks about that file, so its passages come first:
+      // another file can repeat every term more often and take the question's whole share of a batch.
+      const named = new Map();
+      const isNamed = row => {
+        const source = sourceOf(row);
+        if (!named.has(source)) named.set(source, queries.some(query => namesFile(query, source)));
+        return named.get(source);
+      };
+      const found = [...fused.values()].sort((a, b) => isNamed(b.row) - isNamed(a.row) || b.rank - a.rank).map(x => x.row).filter(row => !keyOnly.has(row.id));
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length || relaxed.has(i));
@@ -2878,3 +2886,14 @@ function onPath(name, env = process.env) {
 
 /** The folder of this skill copy, which holds package.json and node_modules. */
 function skillDirectory() { return path.dirname(path.dirname(fileURLToPath(import.meta.url))); }
+
+/**
+ * Tells whether a query holds every word of a file's name, for names of two or more words.
+ * @example namesFile('getting started go mod init', 'doc/tutorial/getting-started.html') // true
+ */
+function namesFile(query, source) {
+  const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const name = words(path.posix.basename(source).replace(/\.[^.]+$/, ''));
+  const asked = new Set(words(query));
+  return name.length > 1 && name.every(word => asked.has(word));
+}

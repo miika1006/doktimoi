@@ -8,6 +8,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - File and folder names are search terms: a name such as `population.csv` completes a
   query the text cannot match alone, labelled as a partial match; a passage holding every term
   in its text still ranks alone. Indexes rebuild (converter 39).
+- A question that holds a file's whole name of two or more words (`getting started` for
+  `getting-started.html`) ranks that file's matching passages first.
 - The plugin lives in `plugin/`, and the marketplace installs only that folder: about 3 MB instead
   of the whole repository with its benchmarks.
 - `doktimoi install` runs `npm ci` into a per-user folder outside the plugin
