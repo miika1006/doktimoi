@@ -1,0 +1,24 @@
+1. **Extra calls and the two misses:**
+   - **Call 3 (read):** The batch output cut off the rate-limit table after the MQTT row. The weathercam row was missing, and so were the versioning text, the AIS table and the AFIR paging section. I read the ranges named in the `partial output_cap` hints, which is what the SKILL.md rule for dates and limits says to do.
+   - **Call 4 (second batch):** Several first-round asks landed on neighbouring passages:
+     - "capital region travel time" matched only English pages, but the announcement exists only in Finnish.
+     - "3 October 2017" didn't match the date as written ("3.10.2017").
+     - "2027" needed a broader sweep.
+     - Pricing and auth needed a check for absence.
+   - **Call 5 (read):** I opened the announcement posts found in call 4.
+   - **Wasted round:** Calls 3 and 4 didn't depend on each other and should have gone out together in one round. That was my habit, not the tool.
+   - **mn-06:** I wrote "29 December 2017" and full paths like `/api/v1/data/fluency-current`. The key uses 29.12.2017 and the bare name fluency-current. This is likely a format mismatch, not missing content.
+   - **mn-13:** I cited `pages/afir.md` (Finnish) because the batch returned that file. The English twin `pages/afir-en.md` has the same text, but I never saw it.
+
+2. **What would save rounds:**
+   - **Smaller excerpts:** With 24 asks the output cap truncated many first excerpts (the table stopped at MQTT). For large batches, the default could give each ask a smaller budget, so a table is kept whole or its remaining rows are listed.
+   - **Language twins:** When an ask is in English and the top hit is a Finnish page that has an `-en` twin (the same `ref`), return or name the English twin.
+   - **Cross-language and date hints:** "In no source as typed: capital" could suggest the Finnish term found nearby, or say "only Finnish documents match the topic." The tool could also turn "3 October 2017" into "3.10.2017."
+   - **SKILL.md wording:** In the expansion paragraph, change "Expand only missing evidence in one parallel round" to "Issue all follow-up reads and `--ask` batches in the same response; never sequence them."
+
+3. **Not needed:** The Office, PDF, OCR and visual guidance, the Excel note, the record/`files` workflow, the `--small` paragraph, the Node troubleshooting, and much of the citation boilerplate.
+
+4. **Verdicts:**
+   - **mn-06:** I believe the verdict is wrong. My answer named all four fluency endpoints, the 29.12.2017 date (as "29 December 2017") and the note that free-flow-speeds keeps updating for LAM points. It cited the expected file.
+   - **mn-13:** The content was correct. Citing the Finnish equivalent page is defensible, but I accept that the English source was expected.
+   - The other verdicts look right.

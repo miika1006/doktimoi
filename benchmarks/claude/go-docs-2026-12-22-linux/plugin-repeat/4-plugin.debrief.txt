@@ -1,16 +1,21 @@
-1. Extra calls and what led to them:
-   - Call 3 (read of go1.17, go1.19, go1.20, toolchain.md): the first batch cut off at the output cap before showing the "about 5% / 2%" lines and the GOMEMLIMIT line. The `partial … read X` hints pointed me there, so the follow-up was a reasonable use of those hints. Reading toolchain.md:20-46 was a guess, though, and it didn't help.
-   - Call 4: I wanted the full go.mod keyword list, a count for the proxy, and the PGO default. The PGO ask was redundant, because go1.21.md:180-187 already had it. My own caution caused that.
-   - Call 5: I wanted the exact `toolchain` directive text. The first batch's `GOTOOLCHAIN default toolchain directive` ask only returned the `auto` lines. Because both facts were folded into one ask, the second one got lost.
-   - Calls 6 and 7: I was trying to confirm the default GOGC. They found only the "GOGC=100 as an example" text, so they confirmed absence. Two calls for one negative result is too many; one focused ask would have done.
-   - go-16: the first batch suggested `read ref/mod.md:2879-2913`. I skipped it because E36 seemed to answer the question. As a result my answer is missing "if no entries are left, an error is reported."
+1. **Calls and misses.**
+   - **Call 3 (read).** I wanted the exact go-06 numbers and platforms, the go-13 placeholder note, the "default" wording for GOGC, the toolchain context and the go-04 Go 1.22 text. The batch's `partial ... read X:a-b` hints led me there. SKILL.md tells you to run the named read before calling a fact missing. go-06 and go-13 needed it, but toolchain.md and faq.md didn't: E11 and E22 already answered go-04 and go-10, so those reads were habit.
+   - **Call 4 (batch).** It went after "GOGC default" and the proxy module count, which SKILL.md says to check with a single-fact `--ask` before declaring something missing, plus the toolchain directive wording. The toolchain part repeated what call 2 had already given (E8 in go1.21.md). It could have been folded into call 3 as a mixed request.
+   - **go-11 and go-13: wrong sources.** For go-11, the go1.21 release notes came first and their "enabled by default" line looked complete. I never searched doc/pgo.md, so I missed the "before 1.21 the default is -pgo=off" condition. For go-13, querying.md had the placeholder note and I stopped there, so sql-injection.md and the Sprintf warning never surfaced. In both cases the output gave no sign that another file covered the same topic in more depth.
 
-2. What would have saved rounds:
-   - Split compound questions into separate asks. SKILL.md could say: "Use one `--ask` per fact; a question with two facts needs two asks." That would have caught the toolchain directive in round 1.
-   - On `partial`, say why the evidence is partial. The output currently names only the read range; it should also show which terms it couldn't find (it already does this as "First result lacks: X"). Adding "unread lines in the range may contain the answer" would have pushed me to follow the go-16 read.
-   - Let one call accept both asks and reads, e.g. `batch … --ask … --read path:range`. Then calls 3 and 4 could have been one call.
-   - When nothing states a default, an explicit "no passage contains *default* near GOGC" signal would have stopped me after one negative search.
+2. **What would have saved rounds.**
+   - Add a "Same topic also in: doc/pgo.md, doc/database/sql-injection.md" line under each result whenever a dedicated guide matches the ask. Saying "a user guide exists" would have been enough for me to run one extra targeted ask in call 3.
+   - Let one call mix reads and asks, e.g. `batch --ask ... --read path:range`, so calls 3 and 4 become one round. SKILL.md hints at this through retrieve.md, but the main text should show the plain command form.
+   - When the hint says "First result lacks: default", list the closest matching line for the missing word, or say "no indexed line contains X near Y". For GOGC and the proxy count, that would have settled not-documented without a second round.
+   - Change SKILL.md "A partial output_cap hint is optional when the excerpts suffice" to say: "If a release note answers a feature default, also ask the feature's guide for conditions or earlier behaviour."
 
-3. What I didn't need: the long `[Extraction: HTML …]` disclaimer repeated on every gc-guide passage, the SKILL.md sections on records/`files`/`--small`/OCR/editing, and the duplicate formula excerpts (E39–E42) for gc-guide.
+3. **Not needed.**
+   - The visual/OCR, Excel, Office and record-question (`files`) guidance.
+   - Repeated `[Extraction: ...]` boilerplate on every HTML excerpt. Once per file is enough.
+   - The weekly.html and devel matches, which were noise.
+   - The SessionStart hook text, which repeats SKILL.md.
 
-4. Verdicts: none look wrong. For go-15, my keyword list matches the documented list, and I added `toolchain`. For go-16, my answer only partly matches the key: it leaves out the final error.
+4. **Verdicts.**
+   - go-11: I don't think the key's wording is wrong, but I'd lean toward my answer being substantively correct even without doc/pgo.md. go1.21.md says PGO is on by default for binaries with `default.pgo` in the main package directory and was a preview in 1.20. The miss is the citation and the missing "-pgo=off before 1.21" detail.
+   - go-13: the core point ("no; `$1` for Postgres pq") matches the key. Only the source and the Sprintf advice are missing.
+   - go-23: "not documented" seems right, since no excerpt I saw states the default.

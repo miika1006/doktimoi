@@ -1,0 +1,21 @@
+1. **Calls and why I made them:**
+   - **Call 3 (read):** I followed the `read` hints from the `partial output_cap` lines for the questions whose excerpts were cut off (rate-limit table, versioning, GTFS, AIS table, AFIR). Every range it returned was needed.
+   - **Call 4 (second batch):** In batch 1, mn-06, mn-07 and mn-15 got only neighbouring passages. mn-06 was asked in English ("capital region travel time") but the post is Finnish-only, so the search missed it. I re-asked in Finnish and with the date as "3.10.2017".
+   - **Call 5 (read):** This was avoidable. Batch 1's Q16 line already named `_posts/2026-10-27-road-deprecated-apis.md:18-27`, and a date hint pointing to another file is exactly the case SKILL.md says to follow. I skipped it in round 2, and that cost a round.
+   - **Call 6 (batch):** This checked the not-documented questions (price, OAuth, token). I could have put it in call 4.
+   - **mn-06:** My answer lists all the endpoints with the shutdown date written as "29 December 2017" / "29.12". The key uses 29.12.2017, so I think this is a format mismatch, not a miss.
+
+2. **What would have saved rounds:**
+   - **Cross-language matching:** When a query's terms are "in no source as typed" or rare, batch output could add a line like "Try Finnish terms: matka-aika, pääkaupunkiseutu", or the tool could expand matches across `-en`/fi page pairs. That would have found mn-06 in round 1.
+   - **Date formats:** Normalize dates so "3 October 2017" matches "3.10.2017".
+   - **Inline the hinted read:** When an answer is a date or limit and the hint names a different file, include those lines in the batch output itself instead of leaving them as a `read` suggestion. Batch 1 would then have settled mn-16.
+   - **SKILL.md wording:** Add: "Issue all hinted reads AND all not-documented probes in the same single follow-up round."
+
+3. **Not needed:**
+   - The JSON/record-question guidance, `files`, the `--small` mode and the OCR/Office notes.
+   - Batch excerpts that were long code samples (the PHP/JavaScript example at `ohjeita.md:297-341` appeared twice) and front-matter blocks wasted budget.
+
+4. **Key and verdicts:**
+   - **mn-06:** The checker verdict looks wrong, or at best a date-format mismatch, since the endpoint list is in my answer.
+   - **mn-24:** The key also cites `tukikanavat-en.md`, which I didn't find. My answer still covers the status page, the headers and the API changes page.
+   - The other keys look right.

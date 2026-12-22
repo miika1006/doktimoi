@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -35,7 +35,7 @@ mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
   Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
 
 mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
@@ -109,7 +109,7 @@ mn-16: Milloin DATEX II 2.2.3 -rajapinnat poistuvat?
   Phrasings that find it: "DATEX II 2.2.3 poistuu", "DATEX II 2.2.3 end of life"
 
 mn-17: Onko SSE-rajapinnalle korvaavaa tietolähdettä?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: no expected source cited
   Key: Ei ole; /api/sse/v1/measurements merkitään poistuvaksi 27.10.2026 eikä se vastaanota uutta dataa.
   Evidence: _posts/2026-10-21-marine-sse-data-end-of-life.md: eikä sille ole korvaavaa tietolähdettä
   Phrasings that find it: "SSE rajapinta poistuu", "sse measurements"
@@ -153,16 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-YIxHKI/docs" --ask "MQTT request limit Digitraffic-User header" --ask "kelikamera kuvat kyselyraja minuutissa" --ask "compression Accept-Encoding error code" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "capital region travel time system shut down endpoints" --ask "production update 3 October 2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi muunnetaan" --ask "kalastusalukset AIS" --ask "AFIR 
-   23872 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-YIxHKI/docs" "pages/ohjeita.md:22-140" "pages/ohjeita-en.md:24-100" "pages/ais-kuvaus.md:26-45" "pages/afir-en.md:90-115"
-   10224 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-YIxHKI/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika lakkautettu" --ask "updated 3.10.2017 production" --ask "Rajapintojen muutokset poistuvat 2027" --ask "commercial use free license"
-   7012 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-YIxHKI/docs" "pages/ohjeita.md:136-165" "pages/ohjeita-en.md:150-170" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-40" "_posts/2017-10-03-release.md:1-31" "_posts/2026-10-27-road-deprecated-apis.md:1-27"
-   5231 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-YIxHKI/docs" --budget 2400 --ask "rajapintojen muutokset poistuvat rajapinnat poistumispäivä" --ask "Digitraffic-User header limit requests per minute"
-   6856 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-zj1XEg/docs" --ask "MQTT requests per minute without Digitraffic-User header" --ask "kelikamerakuvat kyselyä minuutissa ilman Digitraffic-User" --ask "error code request does not allow compression" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "old SOAP interfaces end of life" --ask "capital region travel time system shut down endpoints" --ask "production update 3 October 2017" --ask "junien GTFS-paketti generoidaan junia" --ask "GTFS-RT sijaintisyöte muutostiedot päivittyvät" --ask "Sm5 subsectors stop sector calculation" 
+   24242 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-zj1XEg/docs" "pages/ohjeita.md:62-160" "pages/ohjeita-en.md:22-60" "pages/ais-kuvaus.md:20-60"
+   6573 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-zj1XEg/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika" --ask "production update 3.10.2017" --ask "AFIR charging network page size" --ask "poistuvat 2027" --ask "commercial use free of charge license" --ask "OAuth token authentication API key"
+   7315 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-zj1XEg/docs" "_posts/2017-10-03-release.md:12-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "_posts/2026-10-27-road-deprecated-apis.md:1-35" "pages/afir-en.md:37-48" "pages/afir-en.md:90-136" "_developments/yleinen-digitraffic-user-management-en.md:1-30"
+   5837 characters returned
 
 ## Questions
 

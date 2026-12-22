@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 4 model rounds and 6 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -153,16 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-ibtbqA/docs" --ask "MQTT rate limit Digitraffic-User" --ask "kelikamerakuvat pyyntöraja minuutissa" --ask "compression Accept-Encoding error code 406" --ask "rajapintaversio vanha versio käytettävissä" --ask "SOAP interfaces end of life" --ask "travel time pääkaupunkiseutu shut down endpoints" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan päivittäin" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS shipType tankkeri muunnetaan" --ask "kalastusalukset AIS" --ask "AFIR charging network page size" --
-   21513 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-ibtbqA/docs" "pages/ohjeita-en.md:36-60" "pages/ohjeita-en.md:280-310" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:1-40" "_posts/2017-10-03-release.md:12-40" "pages/afir-en.md:37-48" "pages/afir-en.md:90-110" "pages/ais-kuvaus.md:26-40" "pages/ohjeita.md:76-100"
-   7423 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-ibtbqA/docs" --budget 2400 --ask "rajapintojen muutokset poistuvat 2027" --ask "requests per minute limit Digitraffic-User" --ask "pyyntöjen rajoittaminen minuutissa" --ask "AFIR snapshot whole dataset"
-   7204 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-ibtbqA/docs" "_posts/2026-10-27-road-deprecated-apis.md:1-30" "pages/ohjeita-en.md:139-160"
-   2117 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-ibtbqA/docs" --budget 2400 --ask "Rajapintojen muutokset poistuvat rajapinnat sivu" --ask "API changes deprecated sunset date table"
-   7193 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-WerTYo/docs" --ask "MQTT requests per minute without Digitraffic-User header" --ask "kelikamerakuvat kyselyä minuutissa ilman Digitraffic-User" --ask "error code request does not allow compression" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "old SOAP interfaces end of life" --ask "capital region travel time system shut down endpoints" --ask "production update 3 October 2017" --ask "junien GTFS-paketti generoidaan junia ajalta" --ask "GTFS-RT sijaintisyöte muutostiedot päivittyvät" --ask "Sm5 train unit subsectors stop se
+   23817 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-WerTYo/docs" "pages/ohjeita.md:24-95" "pages/ohjeita.md:136-160" "pages/ohjeita-en.md:24-60" "pages/ais-kuvaus.md:26-60" "pages/rautatieliikenne.md:590-610" "pages/afir.md:36-60"
+   8360 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-WerTYo/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika järjestelmä" --ask "Production applications updated 3.10.2017" --ask "gtfs-rt-locations päivitetään" --ask "AFIR page size" --ask "2027 poistuvat" --ask "kaupallinen käyttö hinta"
+   6532 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-WerTYo/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-32" "_posts/2017-10-03-release.md:1-40" "_posts/2026-10-27-road-deprecated-apis.md:1-30" "pages/afir-en.md:90-110" "pages/kayttoehdot.md:1-40" "pages/ohjeita-en.md:136-160" "pages/ohjeita-en.md:330-345"
+   7702 characters returned
 
 ## Questions
 

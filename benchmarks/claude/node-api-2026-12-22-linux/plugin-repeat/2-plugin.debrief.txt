@@ -1,21 +1,24 @@
-1. **Extra call (call 3).** I ran it to fill three gaps: the change history for header size (na-05), whether the docs have any WebSocket server API (na-24), and a default for maxConnections (na-23). It was my own judgment that the first batch's `partial output_cap` excerpts didn't settle these. Only na-05 actually needed it, for the 8 KiB → 16 KiB change in v13.13.0 in cli.md. The other two would have been NOT DOCUMENTED either way.
-   **na-16 miss.** E44 and E45 gave the pool threshold but not `Buffer.poolSize`'s default of 8192. That value sits in a separate `Buffer.poolSize` section. I answered without it and said the value wasn't in what I found. I should have added "Buffer.poolSize default" to call 3. The SKILL.md rule "Before calling a fact missing, run the read its `partial` line names" was what I needed, and I didn't follow it.
+1. **Extra calls.** Calls 1 and 2 ran together in round 1, and calls 3 and 4 ran in parallel in round 2, so round 2 was the only extra round. It came from gaps the output cap left in the first batch:
+   - **Worker heap (na-17):** E46 stopped just before the `maxOldGenerationSizeMb` line, so I had to read it.
+   - **latin2 (na-15):** the hint said the term was "only in util.md", but the excerpt gave no table row, so I read the named range.
+   - **Buffer pool size (na-16):** the default `Buffer.poolSize` (8192) was missing.
+   - **Header size (na-05):** I got only the client `maxHeaderSize`, with no version change. SKILL.md's rule about limits on a `partial` hint pushed me to check, which was right: cli.md had the 8 KiB → 16 KiB change.
+   - **net.md maxConnections read:** redundant. I only wanted to confirm there was no default, and E56 already showed the whole section.
 
-2. **Fewer rounds.**
-   - **Follow linked sections.** When an excerpt links to a property section (``[`Buffer.poolSize`][]``), the batch could append that section's type/Default line. Something like "Linked: buffer.md:NNNN `Buffer.poolSize` Default: 8192" would have answered na-16 in round one.
-   - **Search version history.** For questions like "did it ever change", the batch could search `changes:` metadata across every section matching the ask's terms, not just the top hit. My ask "maxHeaderSize default 16 KiB" ranked http.md first; the cli.md section with the change note only surfaced on the second try.
-   - **Prompt for unanswered parts.** SKILL.md could say: "If a question has two parts (value + default/history), give each part its own --ask in the first batch." I asked "Buffer.poolSize allocUnsafe pool" as one ask; splitting out "Buffer.poolSize default" would have hit.
+   No question was left unfound.
 
-3. **Not needed.**
-   - Most of the SKILL.md text on records, Office/PDF/OCR, `--small`, editing and lock errors.
-   - Repeated `output_cap` tags on questions that were already fully answered. A `complete` status would have been clearer.
-   - Low-value excerpts: E42/E43 (console.countReset, matched on "label"), E62/E63 (ClientRequest, for the body-size question) and E19/E20 (Duplex options).
+2. **Ways to need fewer rounds.**
+   - **Don't cut the line a question asks about.** When an excerpt is trimmed for space, keep the lines that match the ask's rare terms (`maxOldGenerationSizeMb`, `latin2`). Right now the `partial` hint knows the term is in util.md but still returns other util.md lines.
+   - **Bring in a property's default.** When an ask mentions a property and its excerpt points to it (`[Buffer.poolSize][]`), fetch that property's own `**Default:**` line as one extra line.
+   - **Let the first batch read too.** Accept something like `batch ... --read-partials`, which runs each `partial` line's suggested read inside the same call, under a cap. That alone would have removed round 2.
+   - **Tell the agent when not to read.** Add a line to SKILL.md: "If an evidence block shows a whole section with no Default line, the value is undocumented; do not read it again."
 
-4. **Verdicts.**
-   - **na-16 is correct.** I didn't give 8192.
-   - **na-18 is partly fair.** I mentioned fs.access/fs.stat only as the deprecation note, not the "This is one reason fs.access() is recommended" line.
-   - **na-19's key cites test.md**, "top level tests are executed with a concurrency of one". I cited cli.md instead, which says the same thing, so my answer is still correct.
-   - **na-12's key** adds a Windows note I left out. It's minor but true to the source.
-   - **na-13:** the key evidence cites a "CA authorization records" table row, while I cited the resolveCaa sections. Both are valid.
-   
-   Otherwise the verdicts look right.
+3. **What I didn't need.** The record-question/`files` guidance, the `--small` mode, the OCR/Visual/Office notes, and the semantic-setup references. I also didn't need the long code samples in the output (E48, E49's NOT RECOMMENDED block, E7's allocUnsafeSlow example) or the HTTP/2 settings excerpts (E9, E10).
+
+4. **Key and verdict check.**
+   - **na-16:** the docs disagree with each other. buffer.md:832-838 says "less than or equal to half", while 826-830 says "less than". The key gives only the strict version; I reported both.
+   - **na-05:** the key cites createServer's `maxHeaderSize` ("request headers"). I cited `http.maxHeaderSize` and the CLI flag instead, which give the same value.
+   - **na-12:** the key adds a Windows note (only `S_IRUSR` and `S_IWUSR` are available there) that I didn't fetch. It's minor and doesn't change the 0o200 answer.
+   - **na-18:** the key mentions that `fs.access()` is recommended. I mentioned it only through the deprecation note.
+
+   Otherwise the verdicts look correct.

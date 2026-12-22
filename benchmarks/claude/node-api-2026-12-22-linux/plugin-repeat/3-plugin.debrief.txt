@@ -1,26 +1,15 @@
-1. **The extra call (call 3).** Nothing failed and no question was missed. Call 3 was a second batch to fill four gaps:
-   - **na-05, version history:** the first batch's E9/E11 gave the 16 KiB default but no change history. I guessed that the `--max-http-header-size` CLI section would carry change metadata.
-   - **na-23, maxConnections default:** E54 already showed the metadata saying 0 was formerly treated as Infinity, but no default. I re-asked to make sure before calling it not documented.
-   - **na-19, test runner concurrency:** E48 already answered it. I re-checked `run()`'s concurrency option out of habit, to look for a conflicting default.
-   - **na-24, WebSocket:** E56 already showed only the client. I re-asked to confirm.
+1. **Extra call and the missed question.** The second batch was meant to fill two gaps: the server-side header-size default along with its version history (na-05), and WebSocket/maxConnections, where I wanted to make sure nothing was missed. I made it because the first output gave na-05 only in the http.request context and flagged it "partial output_cap". SKILL.md tells you to follow up on partial limits. For na-16 I never asked about `Buffer.poolSize` on its own. E46/E48 mentioned it only through a link. SKILL.md says "A link is not an indexed path. Search its topic with --ask", and I skipped that step out of habit because the pool rule already looked answered. That was my error, not the tool's: I wrote "default not in passages read" instead of making one more focused ask.
 
-   SKILL.md's line "Before calling a fact missing, run the read its partial line names" made me reluctant to declare something not documented after one search. Most of this round was confirmation I didn't strictly need.
+2. **What would have cut rounds:**
+   - When evidence mentions a linked property whose value is not shown (e.g. ``[`Buffer.poolSize`][]``), the output could say so. A line like "Linked term without value: Buffer.poolSize. Ask: 'Buffer.poolSize default'" would have been acted on in the same round as the other gaps.
+   - For limits, show the section's change metadata from sibling sources by default. The cli.md v13.13.0 change line would then have come with the first na-05 hit. As it was, the hint said "partial output_cap … read http.md:3804-3861", which is the client-request block and not the CLI change.
+   - A `--ask-default` style request that returns any `**Default:**` line for the named identifier across all files would fit questions like "is there a default?".
+   - For no-evidence answers, a confirmation line saying "no Default: line for maxConnections in net.md" would let me answer NOT DOCUMENTED without a re-ask.
 
-2. **What would have saved a round:**
-   - **Show change metadata for the API section, not only the CLI flag.** If http.md's `maxHeaderSize` section metadata had included or linked the v13.13.0 change, na-05 would have been answered in round 1.
-   - **Say plainly when a field is absent.** For na-23, the output could say something like "ask terms found; no `Default:` in matched section". That would let me call it not documented with confidence.
-   - **Change the SKILL.md wording.** It could say: "If evidence answers the question but the line says `partial output_cap`, do not re-search; only run the named read when a specific asked fact is absent from the excerpts."
-   - **Support a "verify absence" mode.** For example, `--ask "maxConnections default" --expect Default`, which would report whether the expected token appears near the match.
+3. **What I did not need:**
+   - The full skill body after the hook already gave the exact command format.
+   - The long Office/PDF/OCR, record-question and lock-retry guidance.
+   - The very long example code blocks (the upgrade example was printed twice, as CJS and MJS).
+   - Unrelated neighbours: the http2 settings, net autoSelectFamily, tls ECDH and diagnostics_channel hits.
 
-3. **What I didn't need:**
-   - Most of the SKILL.md text on Office, PDF, OCR, records, `--small`, semantic setup and indexing.
-   - The `partial output_cap ... read X` hints on questions the excerpts already answered (most of them).
-   - In the output, the long code examples (E46, E58, the fs.exists NOT RECOMMENDED block) and the unrelated `http.request` options lines in E2–E5 of call 3.
-
-4. **Key and verdict accuracy:**
-   - **na-16:** the key says "below half (`poolSize >>> 1`)". My evidence (buffer.md:832-838) says "less than or equal to half". This may be a real wording difference between two passages; I didn't see the `>>> 1` line.
-   - **na-13:** the key cites `dns.resolveCaa()` from a record-types table. My answer named the same function, so that's fine.
-   - **na-18:** the key mentions `fs.access()` being recommended. I mentioned it via the deprecation note, so it's covered.
-   - **na-12:** the key adds the Windows-only availability of `S_IRUSR`/`S_IWUSR`, which I didn't include. This is a minor omission, not a wrong verdict.
-
-   Otherwise the verdicts look right, including all five not-documented cases.
+4. **Checker verdicts.** They look correct. For na-16 the key's 8192 is right and my answer missed it. For na-04 the key cites "Default: 5000 (5 seconds)" from the `server.keepAliveTimeout` section. I cited the createServer option instead, which gives the same value. For na-12 the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I did not include. That omission doesn't affect the value but is worth noting.

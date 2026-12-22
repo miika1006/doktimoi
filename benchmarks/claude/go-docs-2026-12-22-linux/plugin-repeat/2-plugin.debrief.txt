@@ -1,15 +1,19 @@
-1. Calls and misses:
-   - **Call 3 (read):** I wanted the 5% and 2% figures for go-06 and a full directive list for go-15. The batch output had cut off before the intro paragraph of go1.17. Its `partial output_cap` line named "read doc/go1.17.md:371-416", so I read a narrower range. For go-15 I read the EBNF grammar at ref/mod.md:469-495. It lists `ToolDirective`/`IgnoreDirective`, but I never saw the prose line "Allowed keywords are module, go, require…". My answer still covered it. The read of gc-guide 80-92 was wasted: I guessed the wrong range.
-   - **Call 4:** I was confirming PGO and looking for the GOGC default and the proxy module count. The PGO part was redundant, since E22 already said "enabled by default for binaries that contain default.pgo". Habit made me over-verify.
-   - **Calls 5–6:** I was trying to prove the GOGC default was absent. One negative check was enough; the second came from not trusting the "First result lacks: default" hint.
-   - **go-10 miss:** the first batch returned toolchain.md and stopped there. The go1.21.md line "The new `toolchain` directive sets a suggested minimum toolchain" never showed up. I then read toolchain.md:20-46 and put the "minimum" wording on the `go` line. The question's own word "suggests" was the cue, and I didn't search it as written.
+1. **Extra calls and the miss.**
+   - Call 3 (read): I needed the numbers and platforms for go-06, which E13 left out. The `partial` line pointed at the wrong file (weekly.html). I guessed the Compiler section heading from E13's `[Lines 371]` marker, and that guess was correct. The other ranges in that read (toolchain intro, faq tail, version-numbers) were extra, read out of habit.
+   - Call 4: two asks were re-checks of facts I already had (go-04 loop variables, go-10 toolchain directive). The other two tested whether go-23 and go-24 were really missing. SKILL.md says "Before calling a fact missing, run … an --ask for that fact alone", so I did that.
+   - Call 5: I repeated the GOGC-default search scoped to gc-guide because "Rare: default (1 source)" made me think a default might be hidden there. It wasn't.
+   - go-11 miss: E22 (go1.21.md) seemed enough, so I never searched doc/pgo.md. The batch didn't flag that a dedicated pgo.md page existed. E22 even links to "/doc/pgo", but SKILL.md says not to open links, and I didn't follow up with `--ask "PGO user guide default.pgo"`.
 
-2. Improvements:
-   - When an ask has two parts ("default X **and** which directive Y"), the batch should cover each part separately, or flag "part 2 terms only weakly matched". For example: `Coverage: 'toolchain directive' best match go1.21.md:NN not shown (cap)`.
-   - SKILL.md could say: "Put the question's key verb or adjective in the ask (e.g. 'suggested minimum toolchain'), not only nouns."
-   - For a `no_evidence`-style miss, one line such as "default: no 'GOGC default' statement found in N sources" would have stopped my two extra calls.
-   - The `partial output_cap` read hint should point at the hit's own passage range (go1.17.md:373-381), not the whole section.
+2. **What would save rounds:**
+   - When a hit links to a page that is in the index (e.g. /doc/pgo → doc/pgo.md), show it as "Linked indexed page: doc/pgo.md:N-M". Then I could add it to the same read.
+   - When E-lines are cut mid-paragraph (E13), give the `partial` read range for the top-scoring same-file passage, not a different file (weekly.html).
+   - For no_evidence and absence checks, print a definitive line such as "no passage mentions <term> as a value/default". Then a second absence round isn't needed. SKILL.md could say: "If the batch reports 'In no source as typed' or the fact is absent from all E-lines that contain the key term, you may call it not documented without another ask."
+   - Let one round mix reads and asks, e.g. `batch --ask ... --read path:range`. That would have merged calls 3 and 4.
 
-3. Not needed: the [Extraction: …] boilerplate repeated on every HTML excerpt, the record-question and `--small` guidance, the Office/OCR notes, and the weekly.html changelog hits for the not-documented questions.
+3. **Unneeded:** the setup/index.md references, the Office/PDF/OCR guidance, the record-question/`files` advice, the `--small` note, and the long extraction disclaimers repeated on every HTML excerpt ("[Extraction: as above]" is fine; the first long one could be shorter).
 
-4. Key/verdict check: go-10's key looks right and I missed the `toolchain` directive's "suggested minimum" role. Still, my answer did name the `toolchain` line as setting a preferred toolchain, so this is partly a wording gap, not a total miss. go-15: my list (module, go, tool, ignore, require, exclude, replace, retract) came from the grammar and is consistent with the key's "plus others in newer versions". go-19: `go test -fuzz FuzzFoo` and `go test -fuzz=FuzzTestName` are equivalent forms. go-16: my answer describes fallback through the GOPROXY list but doesn't explicitly say "error if no entries left". That is a small omission, so the key is fair. I see no other wrong verdicts.
+4. **Verdicts:**
+   - go-11: the verdict of "no expected source cited" is fair, but my answer agrees in substance with the key: default.pgo in the main package directory, on by default since 1.21. The key's pre-1.21 `-pgo=off` detail is missing from my answer.
+   - go-15: the key's mention of toolchain and godebug comes from outside knowledge. The cited line lists only six keywords, so my answer matches the documents.
+   - go-23: arguably correct as not documented. The guide uses 100 only in examples.
+   - The other verdicts look right.

@@ -1,101 +1,117 @@
-# Decision memo: API Deployment on Kubernetes v1.32
+# Decision memo: hardening the six-replica API on Kubernetes v1.32
 
-**Verdict: Do not approve as proposed.** The PDB will not stop a rollout with `maxUnavailable: 2` from going below five available replicas. A 30-second grace period is not shown to be enough for long requests. Base64 is not protection. Default-allow networking and the default `Delete` storage reclaim policy need explicit fixes. The citations below are paths under `docs/` with line ranges. Each point is labeled as a **Guarantee** (the docs state it as behavior), **Config** (a choice the team makes), **Prereq** (something that must be in place first) or **Not established** (the docs don't settle it).
+**Verdict:** The design should not ship as proposed. Three parts of it conflict with the documented behaviour: `minAvailable: 5` with `maxUnavailable: 2`, base64 Secrets kept in Git, and default-allow networking. The probes, grace period, HPA and storage settings can be fixed with configuration, but several of their limits have to be tested in the application and cluster. The docs do not guarantee them.
 
-### 1. Does the PDB keep five replicas available?
-No, not in all three cases.
-- **Node failure:** **Guarantee.** PDBs cannot prevent involuntary disruptions, though those disruptions count against the budget (`concepts/workloads/pods/disruptions.md:129-131`). A node can fail while the app is already at its minimum, which takes it below `minAvailable` (`tasks/run-application/configure-pdb.md:148-155`).
-- **Node drain:** **Guarantee, with a prereq.** The budget is respected only when the tool uses the Eviction API. `kubectl drain` does, and it retries rejected evictions until a timeout (`disruptions.md:107-116`). With 6 intended replicas and `minAvailable: 5`, only one Pod can be evicted at a time (`disruptions.md:118-121`). A drain can block if replacement Pods can't be scheduled (`disruptions.md:206-215`). The docs recommend `AlwaysAllow` for unhealthy Pod eviction (`disruptions.md:138-141`).
-- **Rolling update:** **Guarantee that the PDB does not apply.** Deployments are not limited by PDBs during rolling upgrades. The workload's own update strategy controls this (`disruptions.md:133-136`). So `maxUnavailable: 2` allows only 4 available Pods.
-- **Recommendation (Config):** use `maxUnavailable: 0` with `maxSurge: 1`. `maxUnavailable` may be 0 as long as `maxSurge` is not 0. Percentages round down, and the default is 25% (`concepts/workloads/controllers/deployment.md:1191-1199`). Keep spare capacity for the surge Pod (`tutorials/stateful-application/zookeeper.md:1151-1153`).
+Labels used below: **[G]** documented guarantee, **[C]** configuration choice, **[P]** prerequisite, **[N]** not established by the docs. Inferences are marked as such and have no citation.
 
-### 2. Spreading replicas across zones
-- Use `topologySpreadConstraints` (`concepts/scheduling-eviction/topology-spread-constraints.md:50-74`).
-- **topologyKey:** a node label. Nodes with the same value for that label form one domain (`:117-122`). Use the zone label, which appears in `concepts/scheduling-eviction/pod-priority-preemption.md:273`.
-- **maxSkew:** the largest allowed difference between a domain's matching Pods and the global minimum. Under `ScheduleAnyway` it only acts as a scoring preference (`:83-93`).
-- **DoNotSchedule vs ScheduleAnyway:** `DoNotSchedule` is the default and leaves the Pod Pending if the constraint can't be met. `ScheduleAnyway` places the Pod anyway but prefers placements that lower skew (`:124-126`, `:292-295`). The scheduler won't make an existing imbalance worse (`reference/kubernetes-api/workload-resources/pod-v1.md:230-233`).
-- **Recommendation (Config):** `maxSkew: 1`, zone key, `DoNotSchedule`. Optionally set `minDomains: 3`; when fewer domains are eligible, the global minimum is treated as 0 (`:95-116`).
+---
+
+### 1. PDB `minAvailable: 5`
+
+- **Node failure:** **[G]** A PDB does not protect against this. "Involuntary disruptions cannot be prevented by PDBs; however they do count against the budget" (`concepts/workloads/pods/disruptions.md:130-131`). Hardware failure, a VM disappearing, a kernel panic and a network partition are all involuntary (`disruptions.md:26-38`).
+- **Node drain:** **[G]** The PDB is enforced only through the Eviction API. `kubectl drain` retries rejected evictions until they succeed or a timeout is reached (`disruptions.md:107-116`). The budget is measured against `.spec.replicas` (`disruptions.md:118-128`). With 6 replicas and `minAvailable: 5`, only one Pod can be evicted at a time. **[P]** Tools that delete Pods directly skip the PDB, which is why operators are told to use the Eviction API (`disruptions.md:107-109`). **[C]** Set `unhealthyPodEvictionPolicy: AlwaysAllow` so that unhealthy Pods do not block a drain (`disruptions.md:138-141`).
+- **Rolling update:** **[G]** Rollouts "count against the disruption budget, but workload resources (such as Deployment…) are not limited by PDBs" (`disruptions.md:133-136`). With `maxUnavailable: 2`, the Deployment can drop to 4 available Pods (`concepts/workloads/controllers/deployment.md:1189-1199`), which breaks the intent of the PDB.
+- **Recommended configuration [C]:** `maxUnavailable: 0` and `maxSurge: 1`. Both values cannot be 0 together (`deployment.md:1193-1194, 1204-1206`). A surge needs spare capacity, and surge Pods count as available only once they are ready.
+
+### 2. Zone spreading
+
+- **maxSkew [G]:** With `DoNotSchedule`, maxSkew is the largest allowed difference between a zone's matching Pod count and the global minimum (`concepts/scheduling-eviction/topology-spread-constraints.md:83-93`).
+- **topologyKey [G]:** A node label. Each label value is one domain (`topology-spread-constraints.md:116-121`).
+- **DoNotSchedule vs ScheduleAnyway [G]:** `DoNotSchedule` is the default and leaves a Pod unscheduled if placing it would break the constraint. `ScheduleAnyway` only prefers placements that reduce skew (`topology-spread-constraints.md:92-93, 124-125`). `minDomains` works only with `DoNotSchedule` (`:107-115`).
+- **Recommendation [C]:** `topologyKey: topology.kubernetes.io/zone`, `maxSkew: 1`, `DoNotSchedule`. That gives 2 Pods per zone.
 - **When a zone is unavailable:**
-  - Replacement Pods may stay Pending under `DoNotSchedule`.
-  - Constraints are not re-checked when Pods are removed, so a scale-down can leave the spread uneven.
-  - Zones are discovered only from existing nodes, so a node pool scaled to zero is invisible to the scheduler (`:607-623`).
-  - **Not established:** whether the remaining two zones have enough capacity.
+  - **[G]** The constraints are not maintained after Pods are removed. Scale-down can leave the spread uneven (`:607-611`).
+  - **[G]** The scheduler learns domains only from existing nodes, so a zone with no nodes is not considered (`:614-619`).
+  - **Inference:** Losing a zone removes 2 Pods, leaving 4. That is below the PDB's 5, and the PDB cannot prevent it.
+  - **[N]** The docs do not show exactly how `DoNotSchedule` places replacement Pods while one zone is down. Test this.
 
 ### 3. Probes for slow startup
-- **Config:** add a `startupProbe` where `failureThreshold × periodSeconds` covers the worst-case startup time. For example, 30×10 gives 300 s (`tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:313-347`).
-- **When the other probes begin:** liveness and readiness probes don't start until the startup probe succeeds. Their `initialDelaySeconds` also starts counting only then (`:31-35`, `:398-402`).
-- **When a container restarts:** if the startup probe never succeeds, the container is killed after the threshold and handled by `restartPolicy`. After startup, the liveness probe takes over to detect deadlocks (`:343-347`).
-- **When traffic stops:** a failed readiness probe marks the Pod unready, and it gets no Service traffic (`:220-226`). Using readiness and liveness together keeps traffic off unready containers and restarts failed ones (`:383-388`).
 
-### 4. Termination order
-- **Guarantee — the sequence:**
-  1. The Pod is marked Terminating and the grace-period clock starts.
-  2. The `preStop` hook runs. If it is still running when the grace period ends, the kubelet adds a one-off 2 s extension.
-  3. SIGTERM is sent to PID 1 in each container, in arbitrary order.
-  4. When the grace period expires, SIGKILL goes to any remaining processes (`concepts/workloads/pods/pod-lifecycle.md:559-640`).
-- `preStop` runs inside the same grace period. If it needs longer, you must raise `terminationGracePeriodSeconds` (`:591-600`).
-- **Endpoints:** at the same time, the control plane evaluates whether to remove the Pod from EndpointSlices. Terminating endpoints stay listed with `ready=false`, so load balancers stop sending regular traffic. The `serving` condition still shows actual readiness, which supports connection draining (same file `:612-633`; `concepts/services-networking/endpoint-slices.md:102-117`).
-- **Is 30 s enough?** **Not established.** 30 s is only the default (`pod-lifecycle.md:591-594`). Size the grace period to measured request length plus `preStop` time.
-- Eviction during a drain also honors the grace period (`disruptions.md:143-145`).
+- **[G]** While a startup probe is configured, all other probes are disabled until it succeeds. If it fails, the container is killed and restarted under its restart policy (`concepts/workloads/pods/pod-lifecycle.md:491-497`).
+- **[C]** Set `failureThreshold × periodSeconds` to cover the worst-case startup time. The doc example is 30 × 10 s (`tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md:311-340`).
+- **When traffic stops [G]:** A failed readiness probe removes the Pod's IP from all matching Services. Readiness counts as `Failure` before the initial delay (`pod-lifecycle.md:485-490`).
+- **When a container restarts [G]:** A failed liveness probe kills the container (`pod-lifecycle.md:479-483`).
+- **Recommendation [C]:** Use a liveness probe that checks only for deadlock and does not call the database. Use a readiness probe that reflects whether the Pod can serve traffic.
+- **[N]** The right thresholds depend on measured startup time.
 
-### 5. CPU and memory resources
-- **Guarantee — CPU limits:** enforced by throttling. A container cannot use more CPU than its limit.
-- **Guarantee — memory limits:** enforced reactively by kernel OOM kills, only under memory pressure. A container may briefly exceed its limit (`concepts/configuration/manage-resources-containers.md:36-57`).
-- CPU limits can interfere with autoscaling. A memory limit above the request can expose the whole node to OOM (`concepts/security/security-checklist.md:143-152`).
-- **HPA and missing CPU requests:** utilization is a percentage of the container's request. If any container in the Pod has no CPU request, utilization is undefined and the HPA takes no action for that metric (`tasks/run-application/horizontal-pod-autoscale.md:89-102`).
-- **Config:** set CPU and memory requests on every container, including sidecars.
+### 4. Termination
 
-### 6. HPA with missing metrics and not-ready Pods
-- **Missing metrics:** the HPA assumes those Pods use 100% of the target when scaling down and 0% when scaling up.
-- **Not-yet-ready Pods:** for a scale-up they are counted as 0%.
-- The ratio is then recalculated. If it reverses direction or falls within tolerance, the HPA does nothing. The status still reports the original, unadjusted average (`horizontal-pod-autoscale.md:180-202`).
-- **Default downscale stabilization:** 300 s. Scale-up has no window and is capped at the larger of 100% or 4 Pods per 15 s (`:457-486`).
-- So actual scaling can differ from the raw ratio.
-- **Prereq:** the metrics API, usually Metrics Server, must be deployed separately (`:112-117`).
+1. **[G]** If a `preStop` hook is defined, it runs first. The default grace period is 30 s. If the hook is still running when the grace period expires, the kubelet grants one extra 2 s. If the hook needs longer, you must raise `terminationGracePeriodSeconds` (`pod-lifecycle.md:591-601`).
+2. **[G]** TERM is sent to PID 1 in each container (`:603-604`).
+3. **[G]** At the same time, the Pod's endpoints are marked terminating with `ready=false`. Load balancers stop sending it regular traffic, but the `serving` condition can still be used for draining (`pod-lifecycle.md:613-634`; `concepts/services-networking/endpoint-slices.md:88-89, 104-106`).
+4. **[G]** When the grace period runs out, SIGKILL is sent (`pod-lifecycle.md:636-640`).
+5. **[G]** Evictions honour the grace period (`disruptions.md:143-145`).
 
-### 7. Least-privilege networking
-- **Ingress and egress isolation:** each is set separately. A Pod becomes isolated for a direction once any policy selecting it lists that direction in `policyTypes`. Reply traffic is implicitly allowed, and the `ingress`/`egress` lists combine additively (`concepts/services-networking/network-policies.md:53-73`).
-- **Additive policies:** they never conflict. The allowed set is the union of all matching policies (`:74-77`).
-- **Both ends:** the source Pod's egress and the destination Pod's ingress must both allow a connection (`:79-81`).
-- **Config:** start with namespace default-deny for ingress and egress (`:256-262`). Then allow:
-  - Service/ingress sources → API port
-  - API → database
-  - database ingress from the API
-- **DNS:** **not established here.** My searches found no DNS-specific guidance. By inference, once egress is isolated, DNS lookups need an explicit egress allow rule; test this.
-- **CNI support:** **Prereq.** A NetworkPolicy has no effect without a network plugin that implements it (`:47-49`). Behavior is only defined for TCP, UDP and SCTP (`:266-279`).
+**Is 30 s enough?** **[N]** Nothing guarantees that 30 s is enough for long requests, and the `preStop` hook uses up part of the same budget. **[C]** Set the grace period to at least the longest request time plus the `preStop` time plus a margin, and confirm the app handles SIGTERM correctly.
+
+### 5. Resources
+
+- **CPU limits [G]:** Enforced by throttling. A container cannot use more CPU than its limit (`concepts/configuration/manage-resources-containers.md:43-46`).
+- **Memory limits [G]:** Enforced reactively by OOM kills when the kernel detects memory pressure (`manage-resources-containers.md:48-54`).
+- **Missing CPU requests and HPA [G]:** If any container lacks the request, the Pod's CPU utilization is undefined and the HPA takes no action on that metric (`tasks/run-application/horizontal-pod-autoscale.md:99-102`).
+- **Recommendation [C]:** Set CPU requests on every container, including sidecars, and set memory limits.
+- **Inference:** CPU throttling could slow startup and push probe timing past its thresholds.
+
+### 6. HPA behaviour
+
+- **Missing metrics [G]:** Pods without metrics are counted as using 100% of the target when scaling down and 0% when scaling up (`horizontal-pod-autoscale.md:182-185`).
+- **Not-yet-ready Pods [G]:** When the HPA would scale up, they are counted as 0% (`:188-191`). The readiness window defaults to 30 s and the CPU initialization period to 5 minutes (`:167-178`).
+- **Why scaling differs from the raw ratio [G]:**
+  - No action is taken if the recomputed ratio reverses direction or falls within the tolerance, which defaults to 0.1 (`:141-147, 193-197`).
+  - Status reports the original, uncorrected utilization (`:199-202`).
+  - The default scale-down stabilization window is 300 s. Scale-up has no window and is limited to 4 Pods or 100% per 15 s (`:480-486`).
+- **Inference:** Slow startup together with readiness gating will make scale-up lag behind load. Keep `minReplicas` at 6 so the PDB math still holds.
+
+### 7. Networking
+
+- **[P]** NetworkPolicy has no effect unless the CNI plugin implements it (`concepts/services-networking/network-policies.md:47-49, 93-95`).
+- **[G]** Pods are non-isolated by default. A Pod becomes isolated for a direction only when a policy that selects it lists that direction in `policyTypes` (`network-policies.md:53-65`).
+- **[G]** Policies are additive; the allowed set is the union of all of them. A connection needs both egress allowed at the source and ingress allowed at the destination (`network-policies.md:75-81`).
+- **[G]** An egress-only or deny-egress policy must list `Egress` explicitly in `policyTypes` (`reference/kubernetes-api/policy-resources/network-policy-v1.md:67`).
+- **[C]** Start with a namespace default-deny for both directions (`network-policies.md:256-262`). Then allow:
+  - ingress to the API only from the ingress layer;
+  - egress from the API only to the database pods or port;
+  - ingress on the database side from the API.
+
+  `ipBlock` is meant for cluster-external IPs (`:192-194`).
+- **DNS [N]:** The retrieved passages do not cover DNS. **Inference:** once egress is denied, DNS lookups need an explicit egress allowance. Verify this.
 
 ### 8. Secrets
-- **Base64 is not protection.** Secrets are stored unencrypted in etcd by default. Anyone with API or etcd access can read them (`concepts/configuration/secret.md:35-40`). Base64 is just encoding (`tasks/administer-cluster/encrypt-data.md:585-588`). Keeping these values in Git therefore exposes them.
-- **Encryption at rest:** configure `EncryptionConfiguration` (a KMS provider is an option) and verify with `etcdctl` (`tasks/administer-cluster/kms-provider.md:341-344`; `encrypt-data.md:542-544`).
-- **RBAC:** grant least-privilege access to Secrets (`secret.md:45-47`).
-- **Why Pod-create permission matters:** anyone who can create a Pod, or indirectly a Deployment, in a namespace can read every Secret in it (`secret.md:38-40`). Workload-create permission also grants the namespace's ServiceAccounts' access. Namespace boundaries are weak, so enforce the Baseline or Restricted Pod Security Standard (`concepts/security/rbac-good-practices.md:102-120`).
 
-### 9. StorageClass reclaim policy
-- **Existing PVs:** dynamically provisioned PVs take the class's `reclaimPolicy` when they are created. The default is `Delete` (`concepts/storage/storage-classes.md:128-135`). After that, a PV "must be edited or patched" to change it (`concepts/storage/persistent-volumes.md:203-210`).
-  - **Inference:** changing the StorageClass does not rewrite existing PVs. The docs don't say this explicitly.
-- **Retain:** after the PVC is deleted, the PV is "Released" and the data stays. Reclaiming it is manual (`persistent-volumes.md:187-199`).
-- **Delete:** removes both the PV and the external storage asset (`:203-206`).
-- **StatefulSet deletion or scale-down:**
-  - Deleting or scaling down a StatefulSet does not delete its volumes (`concepts/workloads/controllers/statefulset.md:49-64`).
-  - The optional `persistentVolumeClaimRetentionPolicy` (`whenDeleted` / `whenScaled`, default `Retain`) controls PVC deletion. It requires the `StatefulSetAutoDeletePVC` feature gate and applies only to deletion or scale-down, not to node-failure replacement (`:391-424`).
-- **PVC deletion is a separate event:** it triggers the PV's reclaim policy.
-- **Recommendation (Config):** use `Retain` for database data.
+- **[G]** Base64 is not protection. Secrets are stored unencrypted in etcd by default. Anyone with API or etcd access can read them, and so can anyone allowed to create Pods or Deployments in the namespace (`concepts/configuration/secret.md:35-40`).
+- **[C]** The required steps are encryption at rest, least-privilege RBAC, restricting Secrets to specific containers, and considering external stores (`secret.md:42-48`).
+- **Encryption at rest:**
+  - **[G]** The `identity` provider (no encryption) is the default (`tasks/administer-cluster/encrypt-data.md:233-235`).
+  - **[G]** The first provider listed encrypts new writes (`encrypt-data.md:145-154`).
+  - **[G]** Existing Secrets must be rewritten to be re-encrypted (`encrypt-data.md:656-673`).
+- **Why permission to create Pods matters [G]:** It implicitly grants access to Secrets and to the API rights of any service account in the namespace. Namespace boundaries are weak (`concepts/security/rbac-good-practices.md:102-120`).
+- **Inference:** Remove plaintext-equivalent Secrets from Git and rotate them.
+
+### 9. Storage reclaim
+
+- **[G]** Dynamically provisioned PVs take the StorageClass `reclaimPolicy` (default `Delete`) when they are created. Otherwise the PV itself must be edited or patched (`concepts/storage/persistent-volumes.md:203-210`; `concepts/storage/storage-classes.md:128-135`).
+- **Inference:** Changing the class therefore does not change existing PVs. Patch each PV. The docs do not state this directly **[N]**.
+- **Retain [G]:** After the PVC is deleted, the PV is "Released" and must be reclaimed manually (`persistent-volumes.md:187-199`).
+- **Delete [G]:** Removes both the PV and the backing storage asset (`:203-206`).
+- **StatefulSet deletion or scale-down [G]:** Does not delete volumes (`concepts/workloads/controllers/statefulset.md:49-55`). The optional `persistentVolumeClaimRetentionPolicy` (`whenDeleted` / `whenScaled`, default `Retain`) applies only to StatefulSet deletion or scale-down, not to Pod replacement (`statefulset.md:391-426`).
+- **Deleting a PVC [G]:** Triggers the PV's reclaim policy.
+- **[C]** Use `Retain` for the database data.
 
 ### 10. Prioritized rollout checklist
-1. Turn on encryption at rest and verify it with `etcdctl`. Remove base64 Secrets from Git. Restrict Secret access and Pod/Deployment creation with RBAC. Enforce Pod Security.
-2. Set the database StorageClass to `reclaimPolicy: Retain`, and patch any existing PVs.
-3. Set CPU and memory requests on all containers. Decide on CPU limits deliberately. Confirm Metrics Server is running.
-4. Set `maxUnavailable: 0` and `maxSurge: 1`. Keep the PDB at `minAvailable: 5` (or `maxUnavailable: 1`) with `AlwaysAllow` unhealthy eviction. Reserve spare capacity.
-5. Add zone topology spread with `maxSkew: 1` and `DoNotSchedule`.
-6. Add a startup probe sized to worst-case startup, plus readiness and liveness probes.
-7. Add a `preStop` hook and raise `terminationGracePeriodSeconds` to cover drain time.
-8. Confirm the CNI enforces NetworkPolicy. Apply default-deny, then allow rules including DNS. Test both ends of each connection.
-9. Validate in staging: drain a node, run a rollout, and simulate a zone outage.
 
-**Limits that still need application or cluster validation:**
-- Actual worst-case startup and request durations, compared with the probe thresholds and grace period (`pod-lifecycle.md:591-600`).
-- Capacity in two zones to hold 6–7 Pods. Otherwise Pods stay Pending or drains block (`topology-spread-constraints.md:292-295`; `disruptions.md:206-215`).
-- Node failure can still drop the app below five replicas (`configure-pdb.md:148-155`).
-- CNI enforcement and DNS egress behavior (`network-policies.md:47-49`, `:266-279`).
-- Database consistency during Pod churn.
-- Whether the HPA's dampened behavior is fast enough for real traffic.
+1. **[P]** Confirm the CNI enforces NetworkPolicy. Apply default-deny, then the allow rules. Test both ends of each connection and DNS (Q7).
+2. **[C]** Enable encryption at rest and rewrite existing Secrets. Remove Secrets from Git. Restrict Secret access and Pod/workload creation through RBAC, and enforce Pod Security (Q8).
+3. **[C]** Set `maxUnavailable: 0` and `maxSurge: 1`, use `AlwaysAllow` for unhealthy Pod eviction, and confirm drains use the Eviction API (Q1).
+4. **[C]** Add the zone spread constraint, and test losing one zone and losing nodes (Q2).
+5. **[C]** Size the probes from measured startup time (Q3).
+6. **[C]** Set the grace period from the longest request time, add a `preStop` drain, and test SIGTERM handling (Q4).
+7. **[C]** Set CPU requests on every container and keep HPA `minReplicas` at 6 (Q5–6).
+8. **[C]** Use a `Retain` reclaim policy, patch existing PVs, and test backup and restore (Q9).
+
+**Limits that still need validation rather than being guaranteed by these docs:**
+- **(a)** Whether 4 Pods can carry peak load after losing a zone, since the PDB cannot prevent that loss.
+- **(b)** Whether the longest requests finish inside the grace period.
+- **(c)** Whether there is enough spare capacity for surge Pods and rescheduling, including topology-aware node autoscaling.
+- **(d)** Whether the CNI enforces policy and how DNS behaves once egress is denied.
+- **(e)** How much HPA lag slow startup causes.
+- **(f)** Database failover and data durability, which none of these Kubernetes objects guarantee.

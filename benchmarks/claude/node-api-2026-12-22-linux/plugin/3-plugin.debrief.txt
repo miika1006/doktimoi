@@ -1,26 +1,20 @@
-1. **Extra calls and why I made them.**
-   - **Call 3** was a follow-up for four facts:
-     - **'ax' flag:** the first batch's excerpt for this ask omitted the line that defines 'ax'. That was odd, since the ask itself contained "ax append exclusive".
-     - **Header-size change history:** the first batch returned the `http.maxHeaderSize` section but not the cli.md changes metadata that records 8→16 KiB.
-     - **Worker override rule:** the first batch returned only `worker.resourceLimits`, not the constructor option text that says the flag overrides it.
-     - **Test-runner isolation:** the first batch's test.md excerpt didn't show the `isolation` default.
-
-     Each had a `partial output_cap … read X` hint. I chose a re-ask over a read because SKILL.md says "Prefer --ask for missing facts."
-   - **Call 4** was my own mistake. I should have put `Buffer.poolSize` default, WebSocket and `maxConnections` default into call 3; I only noticed they were missing after call 3 came back. Nothing was left unfound.
+1. **Calls and misses.**
+   - Calls 3 and 4 ran in parallel in the second round, as SKILL.md describes. Call 3 followed the `partial … read` hints for backlog, events and `S_IRUSR defined at fs.md:2256`, and each read paid off.
+   - Call 4 checked when the header-size default changed and looked for a WebSocket server. It found the cli.md change note that the first batch had cut off.
+   - na-16 was my mistake. E41/E42 gave the pool rule but not `Buffer.poolSize`'s default. SKILL.md says to run an `--ask` for a missing fact alone before calling it missing, and I skipped that. I put "pool size not in the passages I read" in the answer without asking "Buffer poolSize default". The hint pointed to buffer.md:5459-5483 (likely the `Buffer.poolSize` section), and I didn't read it either. I had decided the excerpts were enough.
+   - The Skill call itself was forced by the hook.
 
 2. **What would cut rounds.**
-   - **Spend the cap on the defining line.** With 25 asks, the cap often clipped the most important line, for example 'ax' while other flag lines were kept. When the ask's own terms (here "ax") match a line, rank that line first.
-   - **Follow cross-references.** If an answer names another documented property (`Buffer.poolSize`) and the ask contains "default", attach that property's Default line automatically.
-   - **Add an auto-expand mode.** Something like `--expand-partial` that runs the suggested reads for every partial question in the same call would have collapsed calls 2–4 into one.
-   - **Change one line in SKILL.md.** Add: "After the first batch, list every remaining gap across ALL questions before issuing one follow-up batch." That would have prevented call 4.
+   - **Flag unanswered parts.** When a question has two parts ("when… and how big"), the batch could say "the evidence answers one part; also ask '<term> default'". Even more useful: when an evidence excerpt contains a link like ``[`Buffer.poolSize`][]`` whose target section is indexed, append that section's first line, which holds the type and default.
+   - **Mark follow-up reads as required.** In SKILL.md, change "A `partial output_cap` hint is optional when the excerpts suffice" to: "…optional only when the excerpts cover *every part* of the question; a default or size you did not see is not covered."
+   - **Raise the first-batch cap for "default" questions.** The cap cut off the cli.md change note and the backlog default line. Either raise the per-question cap, or always include the sentence with `Default`/`default value` when the ask contains "default".
 
 3. **What I didn't need.**
-   - The record/`files` guidance, OCR/visual/Excel notes, the `--small` mode and the index-lock advice.
-   - The large http.ClientRequest block (E61) and the console.countReset hits (E41–E42), which were noise for na-25 and na-15.
+   - The Office/PDF/OCR, record-question, `--small`, semantic-setup and Node-path paragraphs.
+   - Off-topic excerpts: the http2 settings (E9–E11), the http.request option lists (E3–E4), and the long ClientRequest passage returned for the body-size question.
 
-4. **Disagreements with the key and checker.**
-   - **na-09:** the key cites a `SCHED_RR` line I never saw. My answer says the same thing (round-robin is the default everywhere except Windows) from the "How it works" text, so the substance agrees.
-   - **na-19:** the key's evidence says "top level tests are executed with a concurrency of one", which is a different test.md passage from my cli.md citation. Both support the answer.
-   - **na-18:** the key mentions `fs.access()` as preferred. I cited the deprecation notice naming `fs.stat()`/`fs.access()`, so this is covered.
-   - **na-12:** I left out the Windows caveat (only S_IRUSR/S_IWUSR are available there). That is an incomplete answer, not a wrong one.
-   - No verdict looks incorrect to me.
+4. **Key and verdicts.**
+   - na-16 "not found" is correct.
+   - na-09: the key cites `SCHED_RR` evidence. I cited the "How it works" prose instead, which says the same thing (round-robin by default except on Windows), so my answer matches.
+   - na-19: the key cites test.md "concurrency of one". I cited cli.md, which gives the same rule.
+   - No verdict looks wrong to me.

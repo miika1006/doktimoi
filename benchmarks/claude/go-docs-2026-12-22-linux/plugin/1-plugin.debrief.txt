@@ -1,17 +1,18 @@
-1. **Extra calls, and why I made them:**
-   - **Call 3** re-searched six topics because the first batch marked them `partial output_cap`. I searched again instead of running the reads it suggested. That was my habit, plus distrust of the hints: the Q6 hint pointed to `go1.16.md:332-343`, but the fact is in go1.17.
-   - **Call 4** repeated the register-convention ask. Two batches had returned the go1.17 "adapters" paragraph (383-403) rather than the paragraph before it, which holds "5%" and the platforms. Better phrasing ("performance improvement Linux macOS Windows 64-bit") finally found 373-382.
-   - **Calls 4–5 (GOGC default)** were checks to confirm the fact was absent. I didn't want to declare it NOT DOCUMENTED after only one miss.
-   - **Call 6 failed** because I guessed raw line numbers for an HTML file. The error listed the valid `extracted-lines` references, so the retry in call 7 worked at once. Call 7 only confirmed the absence.
-   - No question was missed. I did leave out details the key holds: "before 1.21 the default is -pgo=off" (go-11), "error if no entries left" (go-16), and `godebug` (go-15).
+1. **Failed, repeated or extra calls, and the question not found**
+   - **Call 4 (failed read):** I cited `doc/gc-guide.html:93-112` and left out the `extracted-lines:` segment. That was my own habit. The evidence header showed the right form, but the batch's "read …" hint I copied from for other files didn't contain `gc-guide`, so I wrote the reference by hand. The error message listed valid references, which made the retry easy.
+   - **Call 5 (read):** I expected the lines around the GOGC formula to state the default. They didn't.
+   - **Calls 6 and 7 (extra batches):** I was checking that GOGC's default and the proxy's module count were really absent before writing NOT DOCUMENTED. SKILL.md says to "run … an --ask for that fact alone" before calling a fact missing, and I followed that. I used two calls on GOGC where one would have done.
+   - **go-11 (no expected source cited):** I cited go1.20.md and go1.21.md. I never searched `doc/pgo.md`, the PGO user guide, even though go1.21.md links to it. SKILL.md says "A link is not an indexed path. Search its topic with --ask", so I should have run an ask like "PGO user guide default.pgo".
 
-2. **What would cut rounds:**
-   - When a chunk wins and an adjacent chunk under the same heading has the asked terms, return that neighbour too. Here, the adapters chunk should have brought along the "5%" paragraph above it.
-   - Make `partial output_cap` read hints point at the file of the top evidence. The go1.16 hint was wrong and made me ignore the useful ones.
-   - Let `read` accept `file.html:N-M` and map it to the overlapping extracted chunks instead of failing.
-   - Add an absence signal per ask, like "First result lacks: default", but searched across the whole index: "term 'default' never co-occurs with GOGC in any source". That would let me stop after one batch on not-documented questions.
-   - Possible SKILL.md wording: "A `partial output_cap` question whose excerpts state the key fact is answered; do not re-search it. Run the named read only for the specific missing term."
+2. **What would have cut rounds**
+   - When evidence comes from release notes and the text links to a guide, the output could add "Also see indexed guide: doc/pgo.md". That would have got go-11 in one round.
+   - For extracted HTML, the read hint should always give the exact citable reference. Alternatively, `read` could accept `file.html:N-M` and map it to extracted lines, which would have saved call 4.
+   - For absence checks, a `--confirm-absent` ask mode that reports "no passage contains X near Y" would have replaced calls 6 and 7.
+   - SKILL.md could say: "One focused ask per missing fact is enough; for no_evidence or no matching default, answer NOT DOCUMENTED."
 
-3. **Not needed:** the `[Extraction: HTML ...]` banner repeated on every gc-guide chunk, the long low-ranked excerpts (go1.24 tool and JSON paragraphs, jsonsplit, workspaces), and the SKILL.md sections on records, `--small`, Office/OCR and editing.
+3. **What I didn't need:** the record-question `files` guidance, the Office/PDF/OCR/visual notes, the semantic-setup and lock-retry text, and the repeated `[Extraction: …]` footers on every HTML excerpt.
 
-4. **Key and verdicts:** None look wrong. On go-15, citing godebug as a directive keyword goes beyond what I read. The ref/mod.md lexical section lists only the six keywords, while toolchain and tool come from the release notes. go-23's NOT DOCUMENTED is correct even though the examples use 100. go-11 was credited, but my answer left out the pre-1.21 `-pgo=off` condition.
+4. **Possible problems with the key and verdicts**
+   - **go-11:** My answer matches the key's substance: PGO is on by default via `-pgo=auto` since Go 1.21, and before that it had to be enabled explicitly. Only the cited source differs, since go1.21.md doesn't say the same thing as pgo.md. "No expected source cited" fits, but the answer content is right.
+   - **go-15:** The key adds toolchain, godebug and others. Those may appear elsewhere in mod.md, but the documented "Allowed keywords" sentence lists only the six I gave. Strictly following the docs, my answer is defensible.
+   - **go-23:** The verdict is fine.

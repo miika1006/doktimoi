@@ -1,20 +1,21 @@
-1. **Extra calls and what led to them:**
-   - **Call 3 (second batch):** I re-asked facts that call 2 had already mostly covered: clear, PGO, GOMEMLIMIT and toolchain. What I was missing was "5% faster" and the full go.mod keyword list. The "First result lacks: faster" hint made me run another search when a direct `read` would have done. My own caution drove that, not SKILL.md.
-   - **Call 4 (read):** This one was justified, because go1.17 needed lines 371-383. Call 2 had already suggested exactly `doc/go1.17.md:332-343`, but that was the wrong range (go1.16), so I couldn't use it as given.
-   - **Calls 5 and 6:** I was trying to confirm that "GOGC default 100" and "proxy module count" were really absent. I ran two rounds because the `Rare: gogc=100 (1 source)` hint suggested a hit existed in gc-guide. It turned out to be only the worked example. A clearer "no source states X as default" signal would have saved both rounds.
-   - **Missed details:**
-     - **go-16:** I ignored call 2's hint to read `ref/mod.md:3919-3963`, which held the rule "tries the next entry… if none left, error". I answered from the comma/pipe passage instead.
-     - **go-11:** I missed "Before Go 1.21, the default is -pgo=off" in pgo.md.
-     - **go-14:** I cited ref/mod rather than the version-numbers "no stability guarantees" sentence.
+1. Extra calls and misses, one by one:
+   - **Call 3** looked for four things. Two of them, go-06's "5%" and the go-04 loop-variable text, were already marked partial in call 2, and the read hint it named (go1.17.md:371-416) would have shown the 5% figure. I used `--ask` because SKILL.md says "Prefer `--ask` for missing facts". The other two, GOGC's default and the proxy module count, were checks before declaring them not documented, which SKILL.md asks for.
+   - **Call 4** was the read I should have run in round 2.
+   - **Call 5** was a second try at GOGC's default plus a toolchain check. The toolchain check wasn't needed, since E20 and E4 already covered it. I ran it out of habit, to be thorough.
+   - **go-11 (expected source not cited):** I cited go1.21.md, which answers the question correctly, but the grader wanted doc/pgo.md. My ask, "profile-guided optimization default profile default.pgo", ranked go1.21 first, and doc/pgo.md never showed up. The `+1 lower-ranked`-style note didn't point to pgo.md either.
 
-2. **What would have cut rounds:**
-   - **Run suggested reads automatically:** If `partial` lines' suggested reads ran in one follow-up (e.g. a `--expand-partials` flag), call 2 alone could have covered go-16.
-   - **SKILL.md wording:** Add "Run every `read` suggested on a `partial` line in a single `read` call before any new batch; re-search only when the suggested range is off-topic."
-   - **Prevent over-searching for negatives:** Add "for 'default/count' negatives, one targeted ask is enough; `Rare:` hits that are examples are not evidence of a default."
-   - **Better read ranges:** When the top hit lacks a term, the suggested read range should point at the section heading where that term appears (here go1.17 Compiler), not at a neighbouring release file.
+2. What would have saved rounds:
+   - Let `read` and `--ask` go in the same batch call, for example `batch --ask ... --read path:range`. Then round 2 could have combined the named reads with the not-documented checks.
+   - SKILL.md could say: "When a partial line names a read range, run that read in the same round as any remaining asks; don't re-ask the same fact."
+   - When several files answer the same ask, the output should list the other file paths (for example "also: doc/pgo.md"). That would have exposed pgo.md.
+   - For no_evidence and weak cases like GOGC's default, a line such as "term 'default' never co-occurs with GOGC in any source" would let me stop without the extra ask in call 5.
 
-3. **What I didn't need:** the Office/PDF/OCR, record-question, `--small` and semantic-setup guidance, and the repeated `[Extraction: …]` boilerplate on every HTML excerpt. Printing it once per file would be enough.
+3. What I didn't need:
+   - The `[Extraction: HTML ...]` disclaimer repeated on every HTML excerpt.
+   - Off-topic filler evidence such as E3 and E4 (go1.17 `<style>` and front matter) and E53–E56.
+   - In SKILL.md: the records/`files` guidance, the Office/PDF/OCR notes, the `--small` paragraph, and the editing/Grep note.
 
-4. **Key and verdicts:** The verdicts look fair, with two small caveats:
-   - **go-15:** The key says toolchain, godebug and other directives exist in newer versions. The lexical-keywords line I found lists only six. I saw toolchain mentioned elsewhere, but godebug wasn't verified in the docs I read.
-   - **go-16:** My comma/pipe answer is documented and correct, but it's incomplete against the key because it leaves out the "error if no entries left" part.
+4. Verdicts:
+   - I think every verdict is reasonable.
+   - **go-11:** the "no expected source" mark is fair against the key, but the answer was correct. go1.21.md states the same fact ("defaults to -pgo=auto… default.pgo in main package directory"), so the check could accept go1.21.md as an alternate source.
+   - **go-15:** the key adds toolchain and godebug. I listed only the six keywords from ref/mod.md's lexical section, although toolchain.md, which I had seen, documents the `toolchain` line. That's my omission, not a key error.

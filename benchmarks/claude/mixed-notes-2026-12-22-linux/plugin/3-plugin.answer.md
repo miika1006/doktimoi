@@ -1,36 +1,36 @@
+Four of the 24 questions aren't answered in the docs: mn-20, mn-21, mn-22 and mn-23. Two answers were changed by later notices: DATEX II 2.2.3 removal moved to 13.4.2027 (mn-16), and the docs' own date list ends at 29.12. (mn-06).
+
 ## mn-01
-Answer: Without the Digitraffic-User header, MQTT allows 5 requests per minute, counted per IP address. Setting the header lets you make more requests.
-Sources: pages/ohjeita-en.md:139-158
+Answer: Without the Digitraffic-User header, MQTT allows 5 requests per minute, limited per IP address. You can make more requests when the header is set. If you go over the limit, the service returns error code 429.
+Sources: pages/ohjeita-en.md:137-157
 
 ## mn-02
-Answer: Ilman Digitraffic-User-otsikkoa kelikamerakuviin saa tehdä 60 kyselyä minuutissa IP-osoitetta kohden. Otsikon kanssa kyselyitä voi tehdä huomattavasti enemmän.
-Sources: pages/ohjeita.md:138-155
+Answer: Ilman Digitraffic-User-otsikkoa kelikamerakuviin saa tehdä 60 kyselyä minuutissa IP-osoitetta kohden. Otsikon kanssa kyselyitä voi tehdä huomattavasti enemmän. Rajan ylittyessä palvelu palauttaa virhekoodin 429.
+Sources: pages/ohjeita.md:136-157
 
 ## mn-03
-Answer: You get error code `406`. Compression is mandatory on all interfaces except weather camera images, so include the `Accept-Encoding: gzip` header in your request.
+Answer: You get error code 406. Compression is mandatory on all interfaces except weather camera images; send the `Accept-Encoding: gzip` header.
 Sources: pages/ohjeita-en.md:119-125
 
 ## mn-04
-Answer: Kun uusi versio julkaistaan, vanha rajapintaversio merkitään vanhentuneeksi ja se on saatavilla vielä kuusi kuukautta, minkä jälkeen se poistetaan palvelusta. Tänä aikana vanhentuneen rajapinnan tietoturva- ja virheenkorjauksia harkitaan tapauskohtaisesti.
-Sources: pages/ohjeita.md:67-75
+Answer: Vanha rajapintaversio on saatavilla vielä kuusi kuukautta, jonka jälkeen se poistetaan palvelusta. Tänä aikana vanhentuneen rajapinnan tietoturva- ja virheenkorjauksia harkitaan tapauskohtaisesti.
+Sources: pages/ohjeita.md:64-78
 
 ## mn-05
-Answer: Digitraffic's old SOAP interfaces reached end of life on 31.8.2017 (31 August 2017). They had provided road traffic data for almost 10 years, and the data had also been available as open data since 2014.
-Sources: _posts/2017-08-31-old-api-eol.md:1-22
+Answer: The old SOAP interfaces reached end of life on 31.8.2017. They had provided road traffic data for almost 10 years.
+Sources: _posts/2017-08-31-old-api-eol.md:1-16
 
 ## mn-06
-Answer: The system was shut down on 29.12.2017. These endpoints stopped providing current travel time data:
-- `/api/v1/data/fluency-current` and `/api/v1/data/fluency-current/{id}` stopped updating.
-- `/api/v1/data/fluency-history-previous-day` and `/api/v1/data/fluency-history-previous-day/{id}` stopped updating.
-- `/api/v1/data/fluency-history/{id}`: the history ends on 29.12.
-
-`/api/v1/data/free-flow-speeds` contains capital region free-flow speeds that have not been updated since 2010 and will not be updated. The LAM points in that endpoint continue to update.
-Sources: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md:1-32
+Answer: The capital region (PKS) travel time system stopped on 29.12.2017.
+- These endpoints stopped updating: `/api/v1/data/fluency-current`, `/api/v1/data/fluency-current/{id}`, `/api/v1/data/fluency-history-previous-day` and `/api/v1/data/fluency-history-previous-day/{id}`.
+- The history in `/api/v1/data/fluency-history/{id}` ends on 29.12.
+- `/api/v1/data/free-flow-speeds` holds PKS free-flow speeds that have not been updated since 2010 and will not be. Its LAM point data keeps updating.
+Sources: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md:14-32
 
 ## mn-07
-Answer: The production applications were updated on 3.10.2017 between 10:24 and 11:02. The changes were:
-- Road (TIE): DPO-188, LAM station data is also provided in DATEX II format.
-- Marine (MERI): DPO-196, beta APIs got their own controller.
+Answer: Production applications were updated on 3.10.2017 between 10:24 and 11:02.
+- Road (TIE): DPO-188 – LAM station data also in Datex II format.
+- Marine (MERI): DPO-196 – a separate controller for the BETA interfaces.
 Sources: _posts/2017-10-03-release.md:1-31
 
 ## mn-08
@@ -38,78 +38,70 @@ Answer: Paketti generoidaan uusiksi päivittäin noin klo 5:00. Se sisältää k
 Sources: pages/rautatieliikenne.md:590-596
 
 ## mn-09
-Answer: Sijaintisyöte gtfs-rt-locations päivitetään 10 sekunnin välein. Muutostiedot gtfs-rt-updates (muutostiedot, ennusteet, toteumatiedot ja perumiset) päivitetään minuutin välein.
-Sources: pages/rautatieliikenne.md:598-604
+Answer: Sijaintisyöte gtfs-rt-locations päivitetään 10 sekunnin välein. Muutostiedot gtfs-rt-updates (muutostiedot, ennusteet, toteumatiedot, perumiset) päivitetään minuutin välein.
+Sources: pages/rautatieliikenne.md:598-603
 
 ## mn-10
 Answer: One Sm5 unit takes up six subsectors.
 Sources: pages/pysahdyssektorit-en.md:28-31
 
 ## mn-11
-Answer: Tankkerin alkuperäiset arvot 80–89 muunnetaan arvoksi 80.
+Answer: Alkuperäiset arvot 80–89 (Tankkeri) muunnetaan arvoksi 80.
 Sources: pages/ais-kuvaus.md:26-40
 
 ## mn-12
-Answer: Eivät näy. Kaikki kalastusalukset (alustyyppi 30) on suodatettu pois aineistosta.
+Answer: Eivät. Kaikki kalastusalukset (alustyyppi 30) on suodatettu pois aineistosta.
 Sources: pages/ais-kuvaus.md:22-24
 
 ## mn-13
-Answer: The page size is currently fixed at 500, shown in the `limit` field. This may change as the amount of data grows. Pagination is cursor-based: you pass `?cursor=<nextCursor>`, and when `nextCursor` is null or missing there are no more pages.
+Answer: The page size (`limit`) is currently fixed at 500, but this may change as the amount of data grows. Paging is cursor-based: add `?cursor=<nextCursor>` to get the next page.
 
-To get the whole dataset at once, use the snapshot, which is generated every minute:
-- Append `/all` to the URL, for example `/api/charging-network/v1/locations/statuses/all`.
-- Or set `limit=ALL`. This returns an HTTP 302 redirect to the snapshot endpoint, so using the snapshot URL directly is recommended.
-
-The same applies to the DATEX II endpoints, for example `.../statuses/datex2-3.6/all`.
-Sources: pages/afir-en.md:46-110
+To get the whole dataset at once, set `limit=ALL` or append `/all` to the URL; the same applies to the Datex II endpoints. This returns a snapshot file generated every minute. A `?limit=ALL` request gives an HTTP 302 redirect to the snapshot endpoint, for example `/api/charging-network/v1/locations/statuses/all`. Using the snapshot endpoint directly is recommended.
+Sources: pages/afir-en.md:48-110
 
 ## mn-14
-Answer: Port Call v1 -rajapinnoista ei tule enää uutta dataa 1.1.2027 alkaen, ja rajapinnat (/api/port-call/v1/) poistuvat käytöstä 1.7.2027. Historiatieto on vielä saatavissa siihen asti. Korvaavat v2-rajapinnat ovat jo käytössä, mutta niiden tietosisältö on erilainen. Vuoden 2026 aikana v2:een tulee vain pilottiorganisaatioiden dataa, ja varsinainen tuotantokäyttö alkaa 1.1.2027.
+Answer: Port Call v1 -rajapintoihin (/api/port-call/v1/) ei tule enää uutta dataa 1.1.2027 alkaen. Rajapinnat poistuvat käytöstä 1.7.2027. Historiatieto on vielä saatavissa, ja korvaavat v2-rajapinnat ovat jo käytössä, mutta niiden tietosisältö on erilainen.
 Sources: _posts/2026-11-13-port-call-v1.md:1-22
 
 ## mn-15
 Answer: Vuonna 2027 poistuvat:
-- 13.4.2027: muut säätietojen v1-rajapinnat (ennusteiden v1-rajapinnat poistuivat jo 3.11.2026), kaikki liikennetiedotteiden v1-rajapinnat sekä DATEX II 2.2.3 -rajapinnat.
-- 1.7.2027: Port Call v1 -rajapinnat (/api/port-call/v1/). Niihin ei tule uutta dataa 1.1.2027 alkaen.
-Sources: _posts/2026-10-27-road-deprecated-apis.md:15-27; _posts/2026-11-13-port-call-v1.md:19-22
+- 13.4.2027: säätietojen v1-rajapinnat (paitsi ennusteiden v1, jotka poistuvat jo 3.11.2026) ja kaikki liikennetiedotteiden v1-rajapinnat.
+- 13.4.2027: DATEX II 2.2.3 -rajapinnat (siirretty alkuperäisestä päivästä 20.10.2026).
+- 1.7.2027: Port Call v1 -rajapinnat (/api/port-call/v1/). Uutta dataa niihin ei tule enää 1.1.2027 alkaen.
+Sources: _posts/2026-10-27-road-deprecated-apis.md:16-24; _posts/2026-11-13-port-call-v1.md:19-22
 
 ## mn-16
-Answer: DATEX II 2.2.3 -rajapinnat poistuvat 13.4.2027. Alun perin poistopäiväksi ilmoitettiin 20.10.2026, mutta poisto siirrettiin samaan päivään liikennetiedotteiden v1-rajapintojen kanssa.
-Sources: _posts/2026-10-27-road-deprecated-apis.md:20-27; _posts/2026-05-08-road-datex-2-2-3-end-of-life.md:14-17; _posts/2026-08-18-road-datex2-3-7.md:33
+Answer: 13.4.2027. Alun perin ilmoitettiin poistumispäiväksi 20.10.2026, mutta poisto siirtyi samaan päivään liikennetiedotteiden v1-rajapintojen kanssa.
+Sources: _posts/2026-10-27-road-deprecated-apis.md:18-24; _posts/2026-05-08-road-datex-2-2-3-end-of-life.md:14-17; _posts/2026-08-18-road-datex2-3-7.md:33
 
 ## mn-17
-Answer: Ei ole. SSE-datan jakelu päättyi Väyläviraston järjestelmämuutosten vuoksi. Rajapinta `/api/sse/v1/measurements` merkitään poistuvaksi 27.10.2026, se ei enää vastaanota uutta dataa, eikä sille ole korvaavaa tietolähdettä.
-Sources: _posts/2026-10-21-marine-sse-data-end-of-life.md:14-22
+Answer: Ei ole. SSE-rajapinta `/api/sse/v1/measurements` merkitään poistuvaksi 27.10.2026. Se ei enää vastaanota uutta dataa, eikä sille ole korvaavaa tietolähdettä. Syynä ovat Väyläviraston järjestelmämuutokset.
+Sources: _posts/2026-10-21-marine-sse-data-end-of-life.md:14-18
 
 ## mn-18
-Answer: Laskennallinen anturi 5122 KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 (yksikkö km/h). Suunnan 2 vastaava anturi on 5125.
-Sources: pages/lam.md:48-50
+Answer: Laskennallinen anturi 5122, KESKINOPEUS_5MIN_LIUKUVA_SUUNTA1 (km/h). Suunnan 2 vastaava anturi on 5125.
+Sources: pages/lam.md:43-50
 
 ## mn-19
-Answer: Do not put any personal information (PII) in the header, such as a person's name or email address. If you want several apps identified as yours, use a nickname instead, for example `Digitraffic-User: Trainguy/FoobarApp 1.0`.
+Answer: Do not send any personal information (PII), such as a person's name or email address, in the header. If you want to be identified as the owner of several apps, use a nickname, for example `Digitraffic-User: Trainguy/FoobarApp 1.0`.
 Sources: pages/ohjeita-en.md:36-58
 
 ## mn-20
-Answer: NOT DOCUMENTED. Ohjeissa todetaan vain, että taulukon rajat (esim. yleisraja 60/min, MQTT 5/min) koskevat kyselyitä ilman otsikkoa ja että otsikon kanssa kyselyitä voi tehdä "huomattavasti enemmän", mutta tarkkaa lukua ei anneta.
-Sources: pages/ohjeita.md:138-155; pages/ohjeita-en.md:139-158
+Answer: NOT DOCUMENTED. Dokumentit kertovat vain rajat ilman otsikkoa (esim. yleisraja 60/min) ja sanovat, että otsikon kanssa kyselyitä voi tehdä "huomattavasti enemmän", mutta tarkkaa lukua ei anneta.
+Sources: pages/ohjeita.md:39-41,136-155; pages/ohjeita-en.md:137-155
 
 ## mn-24
-Answer: Users are told in three ways:
-- Deprecation notices are given through the Digitraffic status service (status.digitraffic.fi).
-- Deprecated APIs return the HTTP headers `Deprecation` and `Sunset`, for example `Deprecation: true` and `Sunset: Tue,1 Nov 2022 00:00:00 GMT`.
-- Deprecated APIs and their sunset dates are listed on the Support → API changes page.
-
-New API versions are announced on the Digitraffic website and in the road, marine and rail Google Groups.
-Sources: pages/ohjeita-en.md:69-98
+Answer: Deprecations are announced through the Digitraffic status service (status.digitraffic.fi). Deprecated APIs also return the HTTP headers `Deprecation` and `Sunset`, for example `Deprecation: true` and `Sunset: Tue,1 Nov 2022 00:00:00 GMT`. Deprecated APIs and their sunset dates are also listed on the page Support → API changes. New API versions are announced on the website and in the road, marine and rail Google Groups.
+Sources: pages/ohjeita-en.md:87-98; pages/ohjeita.md:78-95
 
 ## mn-21
-Answer: NOT DOCUMENTED. The documents give no pricing for commercial use. They describe the data as open data and only cover request limits and the Digitraffic-User header.
-Sources: pages/ohjeita-en.md:36-60, 139-158; _posts/2017-08-31-old-api-eol.md:14-16
+Answer: NOT DOCUMENTED. The terms of use say the open data is licensed under Creative Commons 4.0 Attribution, which allows commercial and non-commercial use, but they give no price per API call.
+Sources: pages/kayttoehdot.md:13-17
 
 ## mn-22
-Answer: NOT DOCUMENTED. Ohjeissa ei kuvata OAuth-tunnuksen hakemista. Ne kertovat vain, että sovellus tunnistetaan Digitraffic-User-otsikolla, että MQTT:tä voi kuunnella anonyymisti (tarvittaessa tunnus digitraffic / salasana digitrafficPassword) ja että Authorization-otsikon käyttö saa kelikamerapyynnöt epäonnistumaan koodilla 400.
-Sources: pages/ohjeita.md:39-52; pages/afir.md:194-197; pages/ohjeita-en.md:338-342
+Answer: NOT DOCUMENTED. Dokumenteissa ei kuvata OAuth-tunnusta. Ohjeissa suositellaan Digitraffic-User-otsikkoa, MQTT:tä voi kuunnella anonyymisti, ja englanninkielisten ohjeiden mukaan Authorization-otsikko saa kelikamerakyselyt epäonnistumaan virhekoodilla 400.
+Sources: pages/ohjeita.md:24-60; pages/afir.md:194-197; pages/ohjeita-en.md:338-342
 
 ## mn-23
-Answer: NOT DOCUMENTED. The documents do not describe getting a bearer token. Applications identify themselves with the Digitraffic-User header, MQTT can be used anonymously (or with user digitraffic / password digitrafficPassword if the software requires credentials), and using the Authorization header makes weathercam requests fail with code 400.
-Sources: pages/ohjeita-en.md:44-52, 338-342; pages/afir.md:194-197
+Answer: NOT DOCUMENTED. The docs describe no bearer-token authentication. They say that using the Authorization header makes weathercam requests fail with code 400, and they recommend the Digitraffic-User header for identifying your application. User management and API keys appear only as a development item with status "hidden".
+Sources: pages/ohjeita-en.md:338-342; pages/ohjeita-en.md:24-58; _developments/yleinen-digitraffic-user-management-en.md:1-14

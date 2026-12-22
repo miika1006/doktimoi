@@ -1,25 +1,21 @@
-1. **Extra calls.** The Skill load was required. Call 3 was an extra round, made for four reasons:
-   - **na-05:** The first batch returned http.md text about `maxHeaderSize`, but not the cli.md metadata noting the v13.13.0 change. I searched again from my own habit of checking the "did it ever change" part of the question.
-   - **na-16:** I wanted to check the exact pool threshold.
-   - **na-23, na-24:** I wanted to rule out a stated default or a WebSocket server before answering NOT DOCUMENTED.
+1. Extra calls:
+   - Call 3 (read) and call 4 (batch) both answered the `partial output_cap` hints, and that took a round. latin2: the hint itself said "First result lacks: labels, latin2 (only in util.md)", so I read the range it gave. Buffer.poolSize: the excerpts had the half-pool rule but not the 8192 value. Header-size history: SKILL.md says that when the answer is a limit, a partial hint may point to a page that changed it, so I searched again and found the cli.md change note. Test concurrency: the API default was `false`, which didn't match the question's "by default", so I looked for the CLI flag.
+   - I could have run the read and the follow-up batch in parallel; they didn't depend on each other.
+   - Call 5 (crypto read) was extra. E14 came from scryptSync, and I wanted the `crypto.scrypt` text itself. I could have added that read to call 3 if I'd checked E14's heading earlier.
+   - The Skill load was a round of its own because the hook said to issue the batch alongside it, and I did. That part worked.
 
-   Two answers went past the evidence I saw:
-   - **na-11:** I never saw the `'ax'` line itself. The excerpt showed `'a'`, `'a+'`, `'as'` and the exclusive-flag note, and I filled in `'ax'` from outside knowledge instead of reading fs.md:8281-8340, which the output offered. That breaks the task rule against using outside knowledge.
-   - **na-18:** I missed the "fs.access() is recommended" line because I didn't read past the excerpt.
+2. Ways to need fewer rounds:
+   - (a) When a hint names a fact the result lacks, such as a default value or a version change, attach the best excerpt for it inline. For example, `Buffer.poolSize` default 8192, and the cli.md `changes:` metadata whenever the question mentions "changed" or "ever". That would have removed call 4.
+   - (b) When the same option appears in both an API and a CLI section (`run()` concurrency vs `--test-concurrency`), list both sections in the first batch.
+   - (c) If evidence comes from a sibling heading (scryptSync instead of scrypt), say so, e.g. "[Same text under crypto.scrypt: 5160-5161]". The tool already does this for duplicate text, but it didn't here.
+   - (d) Add a line to SKILL.md: "Issue all follow-up reads and asks in one parallel round, as separate calls in the same message." It says "one parallel round" now, but not that it means separate calls sent together.
 
-2. **Fewer rounds:**
-   - **Version history:** For an `--ask` containing "changed", "default" or "ever", the output could include the section's `changes:` metadata from all sources documenting the same option (here cli.md as well as http.md). It already does this for cli.md when that is the top hit.
-   - **Enumerated lists:** When the output is cut off (`output_cap`), it could name which list items were dropped (e.g. "omitted: 'ax', 'ax+'"), so I would know to read them. SKILL.md could say: "If an answer depends on a list item not shown, run the suggested `read` in the same round as any follow-up batch."
-   - **Missing topics:** For not-documented checks, an explicit line such as "Term 'maxConnections default' — no default value stated in the matched section" would remove the urge to confirm.
-   - **Request shape:** Letting `batch` accept `--read` references next to `--ask` would merge reads and searches into one round.
+3. Not needed: the record/files guidance, Office/PDF/OCR notes, `--small` mode, the edit/Grep rules and the Node troubleshooting text. Most of the long `read` of test.md:1272-1331 repeated the batch excerpts.
 
-3. **Not needed:**
-   - The guidance on records, the `files` template, `--small`, OCR/Visual and Office/Excel.
-   - The index-rebuild and semantic-setup notes.
-   - Long unrelated excerpts: console.countReset for latin2, v8 heap stats and http2 checkContinue for body size, and the full upgrade example printed twice (in mjs and in cjs).
-
-4. **Checker and key:**
-   - **na-16:** The key says "below half". The docs conflict: buffer.md:830 says "less than `poolSize >>> 1`", while buffer.md:836 and buffer.md:5481 say "less than or equal to half". My answer reported both, so the key oversimplifies but my verdict stands.
-   - **na-11:** "Not graded" hides that my answer for this one was not backed by any line I read.
-   - **na-18:** Same issue; my answer was incomplete (it missed the `fs.access()` recommendation).
-   - The other verdicts look right.
+4. Possible checker issues:
+   - na-04: the key cites `server.keepAliveTimeout`'s "5000 (5 seconds)". I cited the createServer option, which says the same thing, so that's fine.
+   - na-09: the key says SCHED_RR, while I cited the "How it works" prose (cluster.md:98-115), which says round-robin is the default on all platforms except Windows. Equivalent.
+   - na-12: the key adds the Windows note (only S_IRUSR/S_IWUSR are available), which I left out because I never saw it. It's minor, but it's a real omission.
+   - na-19: the key's "concurrency of one" for isolation off matches the cli.md text I cited. I didn't see the test.md line it quotes.
+   - na-13: the key cites a "CA authorization records" table I didn't read; my answer is still correct.
+   - I see no wrong verdicts.

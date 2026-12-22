@@ -1,0 +1,27 @@
+1. **Calls and misses.**
+   - **Call 3 (read):** I followed the `read` hints in the `partial output_cap` lines. Several first excerpts had cut off before the needed row or sentence: the weathercam row in the limits table, the "six months" line, the AFIR page size, and the tanker row. That came from SKILL.md's rule that date, limit and price answers must be verified.
+   - **Call 4 (batch, same round as call 3):**
+     - mn-06: the docs never say "capital region"; the announcement is Finnish-only ("pääkaupunkiseutu").
+     - mn-07: the date was written "3 October" in my ask, but the docs write 3.10.2017.
+     - mn-15: the first batch only returned the Port Call post, and I wanted all 2027 removals.
+     - mn-21 to mn-23: I wanted to confirm that price and OAuth really aren't in the docs.
+   - **Call 5 (read):** the call 4 hits for the travel-time post and the 3.10.2017 release returned only frontmatter or the intro paragraph, not the endpoint list or changelog. So I needed one more round.
+   - **mn-13:** I cited `pages/afir.md` (Finnish) for an English question. The batch returned the Finnish page, and I didn't check for `afir-en.md`. That was my own oversight.
+   - **mn-06:** I named all the endpoints, but wrote the date as "29 December 2017" instead of 29.12.2017.
+
+2. **What would have saved rounds.**
+   - When a hit is a short news post (under about 40 lines), return the whole body, not the frontmatter. The changelog or endpoint list is the answer. This alone would have removed round 3.
+   - When a page has a language twin (`x.md` / `x-en.md`), mark it in the hit, e.g. `[EN twin: pages/afir-en.md]`, so I cite the page in the question's language.
+   - Add a "no source contains: capital, region" hint that suggests the other corpus language. SKILL.md could say: "If key terms are in no source, re-ask in the corpus's other language in the first batch."
+   - When the first excerpt ends right above a table, show the whole table (the limits table, the AIS table).
+
+3. **Not needed.**
+   - Code-sample hits (Python, PHP, JS) for header questions: E1, E5 and E42 were noise.
+   - The `[Lines …]` heading-number prefixes, and the long frontmatter blocks in excerpts.
+   - The record-question and `--small` sections of SKILL.md.
+   - Generic release posts (2018–2019) returned for the 3 October question.
+
+4. **Possible wrong verdicts.**
+   - **mn-06:** probably a date-format mismatch. My answer lists `fluency-current`, `fluency-current/{id}`, `fluency-history-previous-day` and its `{id}` variant, and the `free-flow-speeds` caveat, all citing the expected post. The date appears as "29 December 2017" and "29.12".
+   - **mn-13:** the content matches the key. Only the source language differs; the Finnish page holds the same facts.
+   - **mn-24:** the key also cites `tukikanavat-en.md`, which I didn't see. My answer still covers the status page, the `Deprecation`/`Sunset` headers and the API changes page.

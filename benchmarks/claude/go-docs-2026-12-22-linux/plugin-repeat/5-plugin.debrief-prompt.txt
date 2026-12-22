@@ -153,16 +153,16 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-AtPk1z/docs" --ask "conditional ternary operator" --ask "share memory by communicating goroutines" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b digit separators" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "SetMaxIdleConns default idle c
-   27560 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-AtPk1z/docs" --budget 2400 --ask "go1.21 clear built-in deletes all elements map zeroes slice" --ask "go1.17 register-based calling convention performance improvement percent amd64" --ask "GOMEMLIMIT environment variable memory limit" --ask "toolchain line go.mod suggests minimum toolchain" --ask "pgo auto default.pgo main package directory go build" --ask "go.mod keywords module go toolchain godebug require exclude replace retract tool ignore" --ask "getting started tutorial hello go mod init example/hello" --ask "GOGC default value 100" --ask "GOP
-   8274 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-AtPk1z/docs" "doc/go1.17.md:371-383" "doc/gc-guide.html:extracted-lines:60-92" "doc/go1.25.md:94-104"
-   6945 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-AtPk1z/docs" --budget 2400 --ask "go.mod lexical elements keywords module go require replace exclude retract" --ask "GOGC environment variable default 100 percent" --ask "proxy.golang.org number of modules served"
-   9210 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-AtPk1z/docs" "doc/gc-guide.html:extracted-lines:108-128"
-   3678 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-Yf7Ema/docs" --ask "conditional expression ternary operator" --ask "sharing data between goroutines communicate share memory" --ask "built-in clear map slice release" --ask "for loop variable closures per-iteration" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster platforms" --ask "binary integer literal prefix digits grouped underscore" --ask "generic type aliases fully supported" --ask "soft memory limit environment variable GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive go.mod" -
+   27682 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-Yf7Ema/docs" --budget 2400 --ask "register-based calling convention performance percent architectures" --ask "GOPROXY fallback 404 410 next proxy" --ask "toolchain line suggested toolchain go.mod" --ask "GOGC default 100"
+   9108 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-Yf7Ema/docs" "doc/go1.17.md:371-383" "doc/faq.md:1500-1522" "doc/go1.22.md:18-40" "doc/go1.25.md:94-104"
+   2801 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-Yf7Ema/docs" --budget 2400 --ask "GOGC environment variable initial setting" --ask "pgo flag auto default.pgo main package directory" --ask "Go module mirror modules count"
+   9741 characters returned
+6. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-Yf7Ema/docs" "doc/gc-guide.html:extracted-lines:89-96"
+   3769 characters returned
 
 ## Questions
 

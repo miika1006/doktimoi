@@ -1,21 +1,25 @@
-1. **Extra calls.** The Skill load was required. The second batch was partly needed and partly not:
-   - **Needed:** "max-http-header-size 16 KiB changed from 8 KiB". In the first batch, my na-05 ask ("maxHeaderSize default 16 KiB changed") returned the client-side `http.request` option, which has no version history. The 8→16 KiB change is only in cli.md's section metadata. An ask using the flag name would have found it in round one. That was my wording choice, not the tool's fault.
-   - **Not needed:** the scrypt ask. E11 was under `scryptSync`, and I wanted the cost text under `crypto.scrypt` itself. The `[Same text as lines 5243-5244: crypto.md:5159-5160 …]` marker already answers that, but it only appears when the full section prints, so I asked again.
-   - **Not needed:** the WebSocket ask. The first batch said "First result lacks: built", which made me unsure whether a server API existed. A second look confirmed it was only a client.
-   - **Not needed:** `http.maxHeaderSize`. It was cautious extra checking.
+1. **Call 3 was the only extra call. It covered four gaps:**
+   - **na-05:** batch 1 gave the 16 KiB default but not the version history, and the question asked "did it ever change". The `--max-http-header-size` changes metadata only lived in cli.md, which batch 1 didn't return.
+   - **na-06:** E15 was scryptSync. I wanted the async scrypt's own default. The `[Same text ...]` note in call 3 confirmed it.
+   - **na-15:** the output said "Rare: latin2 (1 source). First result lacks: labels, latin2", but the excerpt it showed didn't include the table row.
+   - **na-16:** E46/E47 refer to `Buffer.poolSize` without its value.
 
-2. **What would have saved a round.**
-   - **Version history at the top.** When an ask has words like "changed", "ever" or "history", show the matching section's `changes:` metadata first, or add a hint such as "history: cli.md:1594 changes v13.13.0". SKILL.md could also say: "For 'did X change' questions, include the CLI flag or option name; version history sits in section metadata."
-   - **Equivalent text in the first hit.** Print the `[Same text …]` note on the first evidence hit, not only when the full section prints. Then a reader knows at once that `scrypt` and `scryptSync` share the text.
-   - **A clearer "lacks" hint.** For no-evidence or partial asks, say which words are missing everywhere ("server" with "WebSocket" appears in no heading), not just which words the first result lacks. That would have let me answer na-24 and na-25 confidently from round one.
+   My own habit made me check all four. Against the SKILL.md rule, I put remembered values into my search terms ("8 KiB 16 KiB", "16384", "iso-8859-2", "8192", and "2147483647" in batch 1). Those searches worked, but they show I already guessed the answers.
 
-3. **What I didn't need.**
-   - **Unneeded output:** the full code examples in E57 (upgrade) and E58 (diagnostics_channel); the console.countReset hits in na-15, which were noise from the word "label"; and most of the `read …` suggestions on partial lines.
-   - **Unused SKILL.md parts:** record questions, Office/OCR, `--small`, and the index-busy notes.
+2. **What would have saved the second round:**
+   - **Rare terms:** when a rare query term occurs in only one place ("Rare: latin2"), show the matching line itself, not the section intro.
+   - **Linked properties:** when an excerpt links to a property in the same document, such as `[Buffer.poolSize]`, add that property's `**Default:**` line as a short appendix.
+   - **Change history:** for questions about whether something changed, add a rule to SKILL.md: "add `changed` or `version` to the ask; metadata lines carry change history". Better still, the tool could rank sections whose `changes:` metadata matches the query terms.
+   - **Same text in another section:** the `[Same text as ...]` note under scryptSync answered the scrypt question. If it appeared in round 1, attached to the excerpt that matched, no follow-up would be needed.
 
-4. **Possible problems in the key and verdicts.**
-   - **na-16:** The key says "only when `size` is less than `Buffer.poolSize >>> 1`" (strictly less than). The passage I cited (buffer.md:832-838) says "less than or equal to half". The documents seem to word it both ways, so the key's "below 4 KiB" may not match all of the doc text. My answer used "≤ half".
-   - **na-05:** The key cites the request-header (server) wording. My answer cited the client `maxHeaderSize` option plus cli.md. The value is still right.
-   - **na-12:** The key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I left out, though that note isn't part of what the question asked.
-   - **na-19:** The key cites test.md, but I cited cli.md for the same fact.
-   - Otherwise the verdicts look right.
+3. **Not needed:**
+   - The JSON/record, OCR, Office and `--small` guidance.
+   - The editing/Grep rules.
+   - Large parts of the round-1 output: the full `'upgrade'` code example (E65), the http.request option lists, and the Duplex options. These padded the roughly 28k-character output without adding answers.
+
+4. **Possible issues with the key:**
+   - **na-12:** the key says that on Windows only S_IRUSR and S_IWUSR are available. I didn't see that passage; I cited a different caveat, that only the write permission can be changed. That doesn't affect the 0o200 verdict.
+   - **na-18:** the key's "fs.access() is recommended" line comes from a passage I didn't read. My answer took the same advice from the deprecation notice instead, so it is still compatible.
+   - **na-04:** the key quotes server.keepAliveTimeout; I cited the createServer option. Both give 5000.
+
+   None of these verdicts looks wrong.

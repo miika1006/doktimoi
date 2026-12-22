@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 5 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -65,7 +65,7 @@ go-09: Which release introduced the soft memory limit and which environment vari
   Phrasings that find it: "soft memory limit", "GOMEMLIMIT"
 
 go-10: What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).
   Evidence: doc/toolchain.md: The default `GOTOOLCHAIN` setting is `auto`
   Evidence: doc/go1.21.md: The new `toolchain` directive sets a suggested minimum toolchain to use
@@ -153,20 +153,14 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" --ask "ternary conditional operator" --ask "share memory by communicating goroutines" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default SetM
-   27642 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" --budget 2400 --ask "go1.21 clear built-in deletes map elements zeroes slice" --ask "register-based calling convention 5% performance amd64" --ask "GOMEMLIMIT environment variable SetMemoryLimit" --ask "toolchain line minimum go.mod suggested" --ask "go1.21 -pgo=auto default.pgo main package directory" --ask "GOGC environment variable default value 100"
-   8783 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" "ref/mod.md:381-416" "doc/go1.16.md:332-343"
-   2446 characters returned
-5. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" "doc/go1.17.md:371-382" "ref/mod.md:469-470"
-   548 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" --budget 2400 --ask "gc guide GOGC default value 100" --ask "go.mod toolchain directive godebug directive" --ask "proxy.golang.org module mirror modules count"
-   9906 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" --budget 1600 --ask "GOGC defaults to 100 if unset" --ask "SetGCPercent default"
-   6025 characters returned
-8. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-DZKhhb/docs" "doc/gc-guide.html:extracted-lines:85-107"
-   6056 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-BfFmOF/docs" --ask "conditional expression ternary operator" --ask "sharing data between goroutines communicate share memory" --ask "built-in clear map slice" --ask "closures for loop variable shared" --ask "GOMAXPROCS container Kubernetes ignored" --ask "register-based calling convention faster platforms" --ask "binary integer literal prefix digits grouped" --ask "generic type aliases fully supported" --ask "soft memory limit environment variable" --ask "GOTOOLCHAIN default go.mod toolchain directive" --ask "profile-guided optimization default prof
+   27727 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-BfFmOF/docs" --budget 2400 --ask "Go 1.22 loop variable per-iteration closures" --ask "register-based calling convention performance improvement percent" --ask "PGO enabled default default.pgo main package directory" --ask "parameter placeholders vary depending on database driver" --ask "GOPROXY list falls back next proxy 404 410" --ask "GOGC default 100" --ask "toolchain line go.mod minimum suggested toolchain"
+   9085 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-BfFmOF/docs" "doc/go1.17.md:371-383" "doc/gc-guide.html:extracted-lines:85-99" "doc/go1.22.md:26-40" "ref/mod.md:4460-4482" "ref/mod.md:381-400"
+   9380 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-BfFmOF/docs" --budget 1600 --ask "GOGC environment variable default setting 100 percent" --ask "proxy.golang.org modules served count"
+   6199 characters returned
 
 ## Questions
 

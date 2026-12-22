@@ -1,25 +1,25 @@
-1. **Extra call (call 3):** I made one follow-up call, and it was to fill gaps rather than recover from a failure. It covered four topics:
-   - **Header-size history:** I expected the change from 8 KiB to 16 KiB to be on record somewhere. The first batch returned only http.md for headers. The cli.md `--max-http-header-size` section, which holds the change metadata, never appeared.
-   - **scrypt defaults:** the first batch showed the default under `scryptSync`. I wanted to confirm the same default for `crypto.scrypt`. The `[Same text ...]` note in the second output confirmed it; had it appeared the first time, I'd have skipped this ask.
-   - **Buffer.poolSize default:** the first batch never stated the value 8192.
-   - **WebSocket:** I wanted to check whether a server API exists. This ask added nothing new.
+1. The only extra call was the second batch. I made it for four reasons:
+   - **na-01:** E1 started at "This is not a hard limit". The sentence with "maximum of `10`" was a few lines earlier, at 1156, and was cut off. The `read events.md:1150-1201` hint pointed to it, but I wrote a new ask instead of running that read.
+   - **na-16:** the evidence mentioned `Buffer.poolSize` but not its default.
+   - **na-23 and na-24:** I wanted to make sure the default and a server API really were absent before calling them NOT DOCUMENTED.
 
-   SKILL.md's "expand only missing evidence in one parallel round" and the `--budget 2400` advice shaped this call. No call failed, and no question went unfound.
+   SKILL.md led me there. It says to run the read a `partial` line names "and an `--ask` for that fact alone" before calling a fact missing, and to verify limits and defaults. For na-23 the hint pointed to crypto.md, which looked unrelated, so I skipped that read.
 
-2. **What would have saved the round:**
-   - For a question about a default that changed over time, add the section's change metadata when it matches the ask's terms (e.g. "changed", "default"), or surface the CLI flag section alongside the API option it mirrors.
-   - When an excerpt names a symbol like `Buffer.poolSize` and that symbol's own section states a default, append a one-line default from that section.
-   - Show `[Same text ...]` cross-locations in the first batch too, not only in follow-ups. For scrypt it would have answered the question directly.
-   - SKILL.md could say: "For 'did it change / history' questions, include 'changes' or 'version' terms in the ask." Then I would have written "max-http-header-size changes" in the first batch.
+2. Ideas for answering in fewer rounds:
+   - **Start excerpts at the heading:** when an excerpt starts mid-section and the section is short (under about 50 lines), show it from the first body line. That alone would have covered na-01.
+   - **Follow links on defaults:** when a hit mentions a property linked as [`X`][] and the question asks for a default or size, add a one-line excerpt of X's `**Default:**` line. That would have covered `Buffer.poolSize` → 8192.
+   - **Say plainly when a default is missing:** for no-default cases, a line like "Section `server.maxConnections` has no `Default:` line" would let me answer NOT DOCUMENTED without searching again.
+   - **SKILL.md wording:** "If the `partial` hint's read covers the section of your top evidence, run that read instead of a new ask; skip hints pointing to unrelated files." That would have saved my second ask.
 
-3. **What I didn't need:**
-   - Record-question, `files`, OCR/Visual, Office, and semantic setup guidance.
-   - Most of the `partial output_cap ... read X` hints. The excerpts were usually enough, so I skipped those reads, which SKILL.md allows.
-   - Long irrelevant excerpts, such as E61 (http.ClientRequest) for "request body size limit" and E3 (process `'warning'` event). They cost tokens.
+3. What I didn't need:
+   - The JSON/records guidance, the Office/PDF/OCR notes, `--small`, and the `files` instructions.
+   - Most code samples in the output, such as the full `allocUnsafeSlow` example and both mjs and cjs copies of the same snippet.
+   - Unrelated stray hits like console.count, v8 heap statistics, diagnostics_channel and timersPromises.scheduler.yield. They used budget without adding anything.
 
-4. **Key and verdict check:** the verdicts look right. A few details from the key are missing from my answers:
-   - **na-18:** my answer omitted the `fs.access()` recommendation sentence, which I never saw.
-   - **na-19:** the key's evidence is test.md's "concurrency of one". I cited cli.md, which says the same thing.
-   - **na-16:** my wording "≤ half" from one passage conflicts slightly with the key's "below half". I reported both passages, so it is acceptable.
-   - **na-12:** the key's Windows note (only `S_IRUSR` and `S_IWUSR` available) is not in my answer, because I didn't retrieve it.
-   - **na-13:** the key's evidence comes from the `dns.resolve()` rrtype table, while I cited the `resolveCaa` sections. Both are valid.
+4. On the key and verdicts:
+   - **na-09:** the key cites the "`SCHED_RR` is the default on all operating systems except Windows" line. My answer says the same thing in the "How it works" wording, so it should count as correct.
+   - **na-04:** the key's evidence comes from the `server.keepAliveTimeout` section; I cited the createServer option, and both say 5000.
+   - **na-18:** the key also mentions that `fs.access()` is "recommended". I noted the deprecation's "use `fs.stat()` or `fs.access()` instead", which is close enough.
+   - **na-19:** for isolation off, the key cites test.md's "concurrency of one". My cli.md citation says the same thing.
+
+   I don't see any verdict that is wrong.

@@ -5,6 +5,8 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## Excerpts and read hints
 
+- When an excerpt names a setting without its value, the answer does not say where the value is. Agents
+  then call it missing instead of asking for it. Known gap: node-api question na-16 (default pool size).
 - An excerpt can end at a line that introduces a list or a code example it does not show.
 - `read` cuts the passage that no longer fits in the middle of a word. `Continue` recovers the line,
   but a cut at a line or sentence end would read better.
@@ -12,7 +14,6 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
   asked for a constant's description missed its value in another table of the same page.
 - Measure in paired runs whether one extra search for an exception, before an answer states a general
   rule, finds more exceptions without costing simple lookups tokens.
-- When a newer page changes a date that two shown excerpts agree on, only the read hint names it.
 - The `X defined at` pointer names one of several matching names, so agents take it for a side note.
 
 ## Ranking
@@ -22,7 +23,8 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 - Pages that exist in two languages take two places in the results.
 - When an appendix lists several versions, mark the one in force.
 - A clause that adds an exception to a behaviour described on another page can stay out of the
-  results. Known gap: go-docs question go-16 ("error when no proxy is left").
+  results when the ask uses other words than that page. Known gap: go-docs question go-16 ("error when
+  no proxy is left"), complete in 6 of 10 runs.
 
 ## Records
 

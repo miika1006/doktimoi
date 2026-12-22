@@ -158,10 +158,10 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-5XSY0m/docs" --ask "defaultMaxListeners memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster schedulingPolicy round-robin Windows" --ask "parseArgs strict unknown option" --ask "open flag ax append fails if path exists" --ask "S_IWUSR owner write" --ask "resolveCaa" --as
-   27976 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-5XSY0m/docs" --budget 2400 --ask "max-http-header-size changed 8 KiB" --ask "scrypt cost power of two greater than one" --ask "Buffer.poolSize default 8192" --ask "WebSocket client browser-compatible"
-   4724 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Xqd6V9/docs" --ask "listeners one event maximum warning" --ask "server.listen backlog default pending connections" --ask "setInterval delay larger smaller" --ask "keepAliveTimeout default idle" --ask "maximum header size default http" --ask "scrypt cost N default" --ask "exit code unknown option" --ask "highWaterMark default objectMode" --ask "cluster distribute connections round-robin default" --ask "parseArgs strict unknown option" --ask "open flag append fails if path exists" --ask "S_IWUSR owner write permission" --ask "dns resolveCaa certificat
+   27981 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Xqd6V9/docs" --budget 2400 --ask "Buffer.poolSize default" --ask "defaultMaxListeners 10 default" --ask "maxConnections default undefined" --ask "WebSocket server upgrade event"
+   9071 characters returned
 
 ## Questions
 

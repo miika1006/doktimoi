@@ -1,28 +1,21 @@
-1. **Extra calls and what led to them:**
-   - **Call 3 (second batch):** I re-asked about ten topics instead of running the reads that the first batch's `partial` lines had already suggested. Five of those asks were wasted:
-     - The toolchain and PGO answers were already in E19–E21.
-     - The go1.17 ask returned the file's frontmatter (E4, E5) rather than the numbers.
-     - The clear and GOMEMLIMIT asks only re-confirmed text cut off by the cap.
-     
-     Habit led me there: I treated "first result lacks: X" as meaning "search again" rather than "read the suggested range".
-   - **Call 4:** I guessed `gc-guide.html:extracted-lines:60-92` to find the GOGC default. That was the wrong range, so I needed call 6.
-   - **Calls 5 and 6:** These covered the go.mod keyword list, plus two checks to confirm that the GOGC default and the proxy module count are absent. The absence checks cost two rounds.
-   - **Gaps in my answers:**
-     - go-16: I never ran the suggested read of `ref/mod.md:2879-2913`. So I missed "tries next entry… if none left, error" and answered from the comma/pipe text instead.
-     - go-11: I missed "Before Go 1.21, the default is -pgo=off" because I never read pgo.md beyond E11.
+1. **Extra calls and what led to them**
+   - **Call 3** repeated two questions from the first batch. The `--ask` for the register-based calling convention did nothing new: the first batch's `partial` line had already pointed me to `doc/go1.17.md:371-416`, and that range held the 5% figure. I asked again because the SKILL.md says to "run the read its partial line names and an --ask for that fact alone" before calling a fact missing. I followed that literally. The GOGC-default ask fit the same rule.
+   - **Call 5** was partly redundant. The PGO answer was already in E21 and E4 of the first batch. Its GOGC-default and module-count asks came from my own uncertainty about calling something not documented.
+   - **Call 6** came from habit. I re-read the GC guide's GOGC section hoping it said "default 100". The same text was already in E38.
+   - **go-16:** I never ran the read the first batch named (`ref/mod.md:269-301`). The key's sentence ("tries the next entry… if no entries are left, an error is reported") sits in that section. My answer came from the environment-variables section instead: equivalent behaviour, but I left out the final error.
 
-2. **What would have saved rounds:**
-   - In SKILL.md, state: "After the first batch, run every suggested `read` from `partial` lines together in one `read` call; do not re-ask topics that already have evidence." That alone could have collapsed calls 3–6 into one round.
-   - The tool could accept `batch --follow-reads`, which automatically appends the top suggested read for each `partial` question within the budget.
-   - For "lacks: default" results, the output could say explicitly: "No passage contains both 'GOGC' and 'default' within 5 lines." I could then mark the question not documented without probing further.
-   - Ranking: an ask mentioning "go1.17" should not return a file's YAML frontmatter or `<style>` blocks as evidence.
+2. **What would have saved rounds**
+   - Let a `partial` line run its suggested read inline, e.g. a `--expand-partials` flag on `batch`. Or print 2–3 lines past the cap when the missing words ("percent", "faster") sit just after the excerpt. Rounds 2–4 then fold into round 1.
+   - Change the SKILL.md rule to: "Before calling a fact missing, run the named read; add an --ask only if the read lacks it." Asking both doubles the work.
+   - In SKILL.md, add: "If two focused asks both report 'First result lacks: <term>', treat the fact as NOT DOCUMENTED." That would have stopped the third and fourth GOGC attempts.
+   - Make `read` accept `--ask` in the same call, so the reads and the extra asks share one round.
 
-3. **What I didn't need:**
-   - The repeated `[Extraction: HTML…]` notice on every gc-guide excerpt; once per file is enough.
-   - Low-value hits such as weekly.html, the race detector's `exitcode`, build-cover percent and jsonv2 migration.
-   - The SKILL.md sections on records, `--small`, OCR/visuals and Excel did not apply here.
+3. **What I didn't need**
+   - The parts about record questions and `files`, `--small`, the visual/OCR notes, Excel, index-busy handling and editing limits.
+   - The `[Extraction: …]` notice, which repeats on every HTML excerpt; "as above" helps, but the first full copy still adds length.
+   - Most of the `output_cap` partial hints. They were noise when the excerpt already answered the question (go-05, go-09, go-12).
 
-4. **Key and checker verdicts:** they look correct.
-   - go-15: my answer used the lexical-elements list, which matches the key, but the doc's list is older than the `toolchain`/`godebug` directives. The key notes this.
-   - go-16: the key's phrasing is better than mine; mine is only partially complete.
-   - go-23: "not documented" is reasonable, since the docs only use 100 as an example value.
+4. **Keys and verdicts:** they look right.
+   - go-16's key cites the resolve-package section, but the GOPROXY environment-variable section says much the same, so either source should count.
+   - go-15's key adds "toolchain, godebug and others". My answer named `toolchain` from ref/mod.md but not `godebug`, which I never saw in my evidence.
+   - go-23 marked as NOT DOCUMENTED is consistent with what I saw.

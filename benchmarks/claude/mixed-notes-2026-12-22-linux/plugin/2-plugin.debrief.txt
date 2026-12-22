@@ -1,23 +1,19 @@
-1. **Extra calls and the misses:**
-   - **Call 3 (read):** The batch flagged several answers as `partial output_cap` and named a read for each. I was still missing the English rate-limit table rows, the Digitraffic-User note in English, the 2017-10-03 changelog body, the AIS vessel-type table and the 2027 deprecation post. I expected the read to fill those, and it did.
-   - **Call 4:** For the capital-region question, the batch had returned the travel-modes metadata, and its hint said "capital" was in no source. My own habit was to switch to the Finnish term "pääkaupunkiseudun matka-aikajärjestelmä", and that worked. I added the commercial-use ask to check the NOT DOCUMENTED answer.
-   - **Call 5:** For AFIR "whole dataset at once", the first batch returned only the pagination section. The snapshot section (`limit=ALL`, `/all`) sits right after it, but the hint pointed to the release post instead.
-   - **mn-11/mn-12:** I cited `ais-kuvaus-en.md` because that file came back, and the Finnish `ais-kuvaus.md` never surfaced. My English asks ("tanker ship type AIS", "fishing vessels AIS") matched only the English page. I should have asked in the question's language, e.g. "tankkeri alustyyppi", "kalastusalukset".
+1. **Extra calls and why I made them**
+   - **Call 3 (read):** Several first-batch answers already sat in the excerpts (406, MQTT 5, Sm5, GTFS). I still read whole sections, partly from habit and partly because SKILL.md says to check `partial output_cap` hints for limits and dates. I needed the full kelikamera row of the limits table, the six-month rule and the AFIR /all text. Reading 140 lines of each ohjeita file was more than necessary.
+   - **Call 4:** My first ask for mn-06 ("capital region travel time") was English, but the post is Finnish, so the top result was unrelated. The 3 October 2017 ask also missed because the post writes the date as "3.10.2017". The 2027 ask was a check for whether other pages changed the dates, as the skill tells you to do for dates.
+   - **Call 6:** The batch hint "3.10.2017 (only in _posts/2017-10-03-release.md)" named the file, but call 4 had no read for it. I re-asked instead of reading that file directly, which was a habit. I added the pricing ask to that call.
+   - **Call 5:** The PKS endpoint list was cut off after the first line in the call-4 excerpt, so it had to be read in full.
 
-2. **What would have saved rounds:**
-   - When a Finnish and an English page share the same `ref`, the tool could note the language sibling, e.g. "also: pages/ais-kuvaus.md:NN". That would have fixed mn-11/12 with no extra call.
-   - SKILL.md could say: "Write each ask in the question's language. For questions in another language than the docs, add one translated term."
-   - When the best hit's heading is followed by a sibling heading on the same topic (Pagination → Snapshots), the read hint should cover both.
-   - If "capital" is in no source, the output could suggest the Finnish synonym or the best-matching title ("pks matka-aika"). I could have done that myself in call 2 by asking with Finnish terms first.
-   - The partial reads could also have gone in the same round as the second batch: one read plus one batch together. That would have meant 3 rounds instead of 4.
+2. **What would have saved rounds**
+   - When the "First result lacks" hint names a file as the only source of a rare term, have the batch return that file's best passage as well, not only the top-ranked one.
+   - Translate dates both ways when searching: "3 October 2017" should also match "3.10.2017".
+   - SKILL.md could add: "If a question's language differs from the corpus language, add a second ask in the corpus language within the first batch." That would have avoided the PKS miss.
+   - Allow `read` and `--ask` in one command, so a follow-up round can fetch the files a hint names and also run new asks.
+   - A `--around N` option on hint reads would avoid over-reading, as in my 140-line reads.
 
-3. **Not needed:**
-   - Most of the `partial output_cap` reads that were "optional" because the excerpt already sufficed.
-   - Irrelevant evidence blocks (release posts E46–E50, the Infra-API excerpt, the JS sample E39) cost tokens.
-   - The record-question / `files` / `--small` guidance and the Office/OCR notes didn't apply here.
+3. **What I didn't need**
+   - The `--small`, records/`files`, OCR/Visual and Office paragraphs in SKILL.md.
+   - Repeated YAML front matter in excerpts, e.g. the `traffictypes` and `tags` lines.
+   - Irrelevant E-items such as ruma.md for the OAuth ask and the PHP/Node code blocks. They inflated output.
 
-4. **Key/verdicts:**
-   - mn-11/12: the "no expected source cited" verdict is fair under the key. The English page has identical content, so accepting it as an equivalent source would be reasonable.
-   - mn-24: the key also cites `tukikanavat-en.md`, which I didn't find. My answer was still substantively complete, via the status-service mention in `ohjeita-en.md`.
-   - mn-16: the key (13.4.2027) matches my answer.
-   - Otherwise the verdicts look correct.
+4. **Key and verdicts:** The verdicts look right. For mn-24, the key cites pages/tukikanavat-en.md, which I didn't read; my answer used ohjeita-en.md, which says the same thing. For mn-13, the English evidence line "setting the `limit` parameter to `ALL`" is in afir-en.md, but I cited the Finnish afir.md for that part. The content matches.

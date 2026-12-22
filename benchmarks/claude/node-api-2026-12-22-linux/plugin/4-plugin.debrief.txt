@@ -1,14 +1,18 @@
-1. **Extra calls and the missed question.**
-   - **Call 3** checked three things. For na-05, the first batch returned the http.md defaults but not the cli.md entry with the "8 KiB to 16 KiB" change, and I had not asked about history. For na-16, I wanted the exact pool condition. For na-23 and na-24, I wanted to be sure they really were undocumented. This was my own habit of verifying before saying something is missing, which SKILL.md also asks for ("Expand only missing evidence in one parallel round").
-   - **Call 4** was a read for the line just above E44 in buffer.md. That excerpt began with "Use of this pre-allocated…" and cut off the `poolSize >>> 1` sentence. Reading the WebSocket section added nothing.
-   - **na-12 (missed):** I asked "S_IWUSR file mode owner writable". It matched the fs.constants table that only has descriptions. The `0o200` mode table elsewhere in fs.md never surfaced. The `partial … read fs.md:7900-7960` hint pointed to the same table, so I trusted it and wrote NOT DOCUMENTED. My ask had no "octal" or "0o" word, and I did not try a second phrasing before giving up.
+1. **Extra calls and why I made them.**
+   - **Call 3 (`read`):** The `partial output_cap` hints sent me there for Q1 and Q2, and the SKILL rule says to follow them for limits. The batch excerpts had missed the key lines. For Q1 the excerpt started at "This is not a hard limit", one line after "a maximum of `10` listeners". For Q2 the batch matched the list of `listen()` signatures and the `backlog` option entry, not the paragraph saying "default value of this parameter is 511". I also read crypto, buffer and http lines as a precaution; the crypto read added nothing new.
+   - **Call 4 (header batch):** I wanted the version history for Q5. The first batch had returned only the `http.request` and http2 `maxHeaderSize` entries, not the `cli.md` change note.
+   - **Call 5 (poolSize batch):** This one was my own habit and cost a whole round. E41 and E42 never gave the default pool size, and I could have seen that after round 1 and added the ask to call 4.
 
-2. **What would cut rounds:**
-   - **Show other locations for exact identifiers.** When an ask has an exact identifier (S_IWUSR) and other sections also contain it, list them, for example "Also in: fs.md:NNNN (chmod modes table)". A `[Same term elsewhere …]` marker would have caught na-12 in round 1.
-   - **Show changes when asks hint at history.** Return version metadata (changes:) for a flag's defining section when the ask has words like "default" plus "changed" or "ever".
-   - **Widen excerpts by one sentence.** When an excerpt starts mid-argument ("Use of this … is a key difference"), include the sentence before it.
-   - **Add a "partial" vs "no_evidence" rule to SKILL.md:** "Before answering NOT DOCUMENTED for a value (octal, port, size), rerun the ask with the value's likely form (e.g. `0o`, `octal`)." That fits na-12 exactly.
+2. **What would save rounds.**
+   - **Excerpt selection:** When a question says "default" or "by default", favour lines containing "Default" or "default value" in the matched section, and always include the section's first prose paragraph. The Q1 and Q2 misses both came from this.
+   - **Hint wording:** Make a `partial` hint say what is missing, as Q25 did ("First result lacks: body, size"). For example: "read events.md:1150-1201 — first result lacks: default". Then I could skip reads I don't need.
+   - **SKILL.md:** Add a line such as: "Before your second round, list every question still missing a value and send all of them in that one round." That would have folded call 5 into round 2.
+   - **Version history:** Make `--ask "X changed"` return the changes in the section metadata (as `cli.md` has) ahead of other sections that mention X.
 
-3. **What I didn't need.** I did not need the record-question, OCR, Office, Excel, `--small`, editing/Grep or semantic-setup guidance. Most `partial output_cap` read suggestions were unnecessary because the excerpts were already enough. The suggested reads for na-12 and na-15 pointed at the wrong things: a console.md countReset hit for "label", and the same table for S_IWUSR.
+3. **What I didn't need.** The Office, PDF, OCR, `--small`, record-question and semantic-setup guidance; the description of `[Same text]` markers; and the long http2 settings and `closeAllConnections` excerpts. Most of the 28K-character first batch output was long neighbouring code samples (the `allocUnsafeSlow` sample, the upgrade example), and trimming them would have cost nothing.
 
-4. **Is any verdict wrong?** No. na-12 is a real miss on my part. For na-16, my answer quoted both phrasings ("less than half" and "less than or equal to half"); both are in the documents, so they disagree slightly with each other. For na-09 and na-18, my wording was different from the key but meant the same thing. Neither verdict is wrong.
+4. **Key and verdict issues.**
+   - **na-16:** The documents contradict each other. buffer.md:826-830 says "less than `poolSize >>> 1`", while buffer.md:832-838 and buffer.md:5479-5483 say "less than or equal to half". The key gives only one reading; my answer gave both.
+   - **na-12:** The key's Windows note (only `S_IRUSR` and `S_IWUSR` are available) never came up in my excerpts, so I left it out.
+   - **na-13:** The key's evidence is a resolve record-type table I never saw. `resolveCaa` was still correct.
+   - The other verdicts look right.

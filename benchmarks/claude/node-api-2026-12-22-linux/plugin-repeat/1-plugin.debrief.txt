@@ -1,15 +1,19 @@
-1. **Extra calls (3 and 4).** I made call 3, the read, for three reasons. Q16 and Q5 came back as "partial output_cap", and the evidence lacked the pool-size default and the header-size history. I also wanted to confirm that the async scrypt section had the same `cost` default as `scryptSync`, and to check the `run()` concurrency default for the test runner. The prompt to do this came from the "partial … read X" hints. But some of those reads were wasted. `http.md:3749-3770` just repeated E9. `net.md:601-612` only added YAML I already had in the metadata. Call 4 was needed because the read didn't contain `Buffer.poolSize` = 8192 or the 8 KiB→16 KiB change. Those facts sit in other sections (buffer.md:1502, cli.md:1606), which the partial hints never pointed to. If I had put the search terms and the reads into one round, I would have saved one round. The skill does allow mixing them ("mixed searches and reads, see v1 JSON"), but I didn't open retrieve.md to learn how.
+1. Extra calls. Calls 3 and 4 made up the second round. The skill says "Expand only missing evidence in one parallel round", so I ran them together.
+   - **Call 3 (read):** I followed the `partial … read` hints for na-05, na-17 and na-24. For na-05 I wanted the YAML change history of `http.maxHeaderSize`, but that section had no `changes` entry, so the read didn't help. For na-17 the read was what found the answer: the `maxOldGenerationSizeMb` override sentence was cut off by output_cap in batch 1. For na-24 it showed only a stub.
+   - **Call 4 (batch):** It overlapped with the reads. The skill says not to call a date or limit missing before running an `--ask` for that fact alone, so I re-asked the header-size change and maxOldGenerationSizeMb. The header-size change (from 8 KiB to 16 KiB in v13.13.0) was in cli.md, a different file from the one batch 1 surfaced. I also asked for Buffer.poolSize, because the first batch gave only the "less than half" rule, not the 8192 value. None of these were failures, but one round was spent on facts that output_cap had cut off.
 
-2. **What would have saved rounds:**
-   - **Follow facts across sections.** When an ask names two facts (e.g. "allocUnsafe poolSize pool"), the batch should return the section where each term is defined, such as `Buffer.poolSize`'s own Default line, not only the most dense match. The same goes for metadata: version change notes like the v13.13.0 header-size change should come back alongside the CLI flag whenever an ask mentions a default.
-   - **Accept searches and reads in one command.** Something like `batch … --ask "…" --read "file:1-20"`, documented inline in SKILL.md rather than only in a reference file.
-   - **Make the partial hint concrete.** Instead of a bare range, it should say which ask term the evidence is missing, e.g. "missing: poolSize default → try --ask 'Buffer.poolSize Default'". Q15 did this ("First result lacks: label"), and it was useful.
-   - **Add a rule to SKILL.md.** For example: "For 'and did it change / version' questions include 'changes' or the flag name in the ask."
+2. What would have saved a round:
+   - **Smarter output_cap.** When it truncates, it should drop extra lines from evidence that already answers the question rather than the line holding the answer. For na-17 the `resourceLimits` option heading showed but its sub-bullet didn't.
+   - **Name the other file in the "First result lacks: changed" hint.** For na-05 it could say "see also cli.md:1594-1606". A metadata `changes:` line mentioning "default" could be shown automatically for asks that contain "changed" or "default".
+   - **A "default value" pass.** When an ask contains "default" and a named property is found, add the `**Default:**` line of that property, e.g. Buffer.poolSize for the pool question.
+   - **Separate truncation from missing answers.** Today `partial output_cap` appears on almost every result even when the answer is complete. Mark it only when the answer line itself may be cut, so I know which hints actually matter.
 
-3. **Unneeded parts.** I didn't need the semantic/setup guidance, the Office/PDF/OCR notes, the record-question `files` workflow, or the `--small` mode text. In the first batch output, the long code examples were noise: E57 (the full upgrade example), E62 (the ClientRequest prose), and E43/E44 (`console.count`, unrelated to latin2). E60/E61 (v8 heap stats) were off-topic for Q25.
+3. Not needed: the record-question/`files` guidance, `--small`, the OCR/visual/Excel notes, and most of the long fs flag and buffer code examples in the output. Of the 25 asks, about 18 were fully answered by the first batch.
 
-4. **Possible key issues:**
-   - **na-09:** The key cites "SCHED_RR … except Windows". My evidence said the same thing from the "How it works" section, so the answer matches.
-   - **na-18:** The key adds "fs.access() is recommended". My answer mentions `fs.stat()`/`fs.access()` from the deprecation note, which is fine.
-   - **na-19:** The key's test.md line says "top level tests … concurrency of one". I cited the `run()` default `false` instead. Both are consistent, but my answer also notes that the `run()` API defaults to one file at a time, which the key ignores.
-   - **na-12:** The key adds a Windows note about S_IRUSR/S_IWUSR that I didn't include. It's minor. Otherwise the verdicts look right.
+4. Checker verdicts:
+   - **na-18:** The key mentions that `fs.access()` is recommended ("This is one reason…"). I didn't retrieve that sentence. My answer named fs.stat/fs.access only from the deprecation note, which is acceptable but slightly different from the key's evidence.
+   - **na-19:** The key cites test.md ("top level tests are executed with a concurrency of one"). I cited cli.md instead, which gives the same fact.
+   - **na-12:** The key's Windows note (only S_IRUSR and S_IWUSR are available on Windows) is missing from my answer.
+   - **na-16:** The docs conflict: one passage says "less than" half of poolSize, another "less than or equal to". The key picks "below". I flagged the inconsistency, which seems correct.
+
+   Otherwise I agree with the verdicts.

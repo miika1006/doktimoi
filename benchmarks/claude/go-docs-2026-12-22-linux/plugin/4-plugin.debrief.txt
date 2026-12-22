@@ -1,21 +1,21 @@
-1. **Extra calls and missed questions.**
-   - **Call 3 (read):** this was needed. The first batch's go1.17 excerpt had no performance figures, and I wanted the exact go.mod keyword list.
-   - **Calls 4–7:** these went mostly on go-23, the default GOGC value. The first batch only showed the GOGC formula, and I was sure from habit that "default 100" must be written somewhere.
-   - **Call 5:** wasted. It re-read the GOGC section that E41/E42 had already shown.
-   - **Call 7:** wasted. Call 6 said "Rare: gogc=100 (1 source)" and suggested reading `doc/go1.10.md:80-96`. That range was about GOROOT and GOTMPDIR, not GOGC. The hint led me to a passage with no match in it.
-   - **go-10:** I stopped at the toolchain.md excerpt, which only mentions "`toolchain` lines". I never searched for "toolchain directive suggested minimum" in go1.21.md. That was my mistake: I treated a single `--ask` that combined two facts as covering both.
-   - **go-11:** go1.21.md said "enabled by default", so I didn't look for doc/pgo.md. The batch never surfaced pgo.md either.
+1. **Misses, and the extra calls behind them**
+   - **go-10:** E20 gave me the `auto` default but not the `toolchain` directive. I then read the toolchain.md introduction (lines 6-46), which describes the `toolchain` line as "preferred", so my answer leaned on the `go` line as the minimum. The go1.21.md sentence about a "suggested minimum toolchain" never came up. My ask put "default" and "directive" together, so the GOTOOLCHAIN passage ranked first and filled the slot. Splitting it into two asks would have helped.
+   - **go-11:** E22 from go1.21.md answered the question, so I didn't look for doc/pgo.md. My habit is to stop once an excerpt answers, and the skill says the `partial output_cap` hint is optional when the excerpts suffice.
+   - **go-16:** I answered from the comma/pipe passage. The sentences "tries the next entry… if no entries are left, an error is reported" were in a different ref/mod.md section that I never saw.
+   - **Call 3 (read):** needed. The excerpts left out the 5%, GOMEMLIMIT and toolchain-line details. Each `partial` line names a read range, and I followed those.
+   - **Call 4 (batch):** a re-check before declaring go-20, go-22 and go-24 not documented. The skill requires this ("an --ask for that fact alone"). It cost a round but changed nothing.
 
-2. **What would have saved rounds:**
-   - Wherever a rare-term hint appears, show the matching line itself, for example `Rare: gogc=100 at doc/x.md:N "…"`, not a suggested range that may not contain the term.
-   - For `no_evidence` or "lacks: default", add a line such as "No source states 'default' near GOGC." That would let me stop searching sooner.
-   - In SKILL.md, add: "Split questions with two facts into two `--ask`s (e.g. 'GOTOOLCHAIN default auto' and 'toolchain directive minimum')."
-   - When a topic has a dedicated guide (pgo.md), the batch should rank it in the results next to the release notes.
+2. **What would have saved rounds**
+   - Calls 3 and 4 could have been one round if `batch` accepted `--read` references next to `--ask`. Calls 2 and 3 could also have merged if the first batch automatically expanded each excerpt by a few lines when the "First result lacks: X" hint fires and X sits just outside the excerpt.
+   - SKILL.md could say: "Split a question with two facts into two --ask entries (e.g. 'GOTOOLCHAIN default' and 'go.mod toolchain directive minimum')." That would probably have caught go-10.
+   - For `no_evidence` answers that list missing terms ("In no source as typed: terraform, ansible"), the output could say "confirmed absent, no re-ask needed", so the not-documented re-check could be skipped.
 
-3. **What I didn't need:** the `[Extraction: …]` notes repeated on every HTML excerpt, the record-question and `--small` guidance, the Office/PDF/visual notes, and the semantic-setup and lock-error advice.
+3. **What I didn't need**
+   - Office, PDF, OCR and visual guidance; record-question and `files` templates; `--small`; Excel notes; the lock and refresh notes.
+   - The `[Extraction: ...]` boilerplate repeated on every HTML excerpt; "as above" after the first one was already enough.
+   - Low-value excerpts such as E25, E31, E34 and E57–E60, which took space under the output cap.
 
-4. **Possible problems with the key or verdicts:**
-   - **go-11:** my answer is substantively correct, and go1.21.md does state the default-on behaviour. Counting only pdo.md as the expected source is narrow. I did miss the "before Go 1.21, `-pgo=off`" detail.
-   - **go-10:** the verdict is fair in substance, since I never named the "toolchain directive" or its minimum-toolchain role. It may also be a wording mismatch: I wrote "`toolchain` line".
-   - **go-15:** the key's "toolchain, godebug" aren't in the passage I read. The grammar I cited lists `tool` and `ignore`, so my answer is accurate for these documents.
-   - **go-16:** my comma/pipe fallback answer matches the key's meaning but comes from a different passage of ref/mod.md. It should count as correct.
+4. **Key or verdict issues**
+   - **go-10:** the verdict is fair. I named `toolchain` only as a preferred-toolchain line, not as the "suggested minimum".
+   - **go-11:** my answer matches the key in substance (on by default since 1.21 for `default.pgo` in the main package directory). It fails only on the cited source; go1.21.md supports the same fact.
+   - **go-16:** my answer fits the key's substance (fall back to the next proxy), but it never says an error is reported when no entries are left.

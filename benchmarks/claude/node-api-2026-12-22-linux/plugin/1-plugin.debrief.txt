@@ -1,28 +1,30 @@
-1. **Extra calls and why I made them.**
-   - **Call 3, the second batch.** Three things drove it:
-     - **na-05:** The first batch only returned the client-side `http.request` `maxHeaderSize` default. It had no version history, and the question asked "did it ever change". My ask was "maxHeaderSize ... changed", which matched the option name rather than the CLI flag. The CLI section, where the v13.13.0 change is recorded, never surfaced.
-     - **na-06 and na-16:** E11 came from `scryptSync`, not `scrypt`, so I wanted the exact section the question named. For na-16, the result flagged "Rare: poolsize... lacks 8192", so I asked for the pool size again.
-     - **na-24:** I wanted to confirm that no server API exists. This followed SKILL.md's "expand only missing evidence in one parallel round".
-   - **Call 4, the read.** I made it because the `WebSocket` section from call 3 was a single line. I wanted to see whether the docs mention a server anywhere nearby. It confirmed the section was client-only. It was cheap, but it cost a whole round.
-   - **Questions not found:** none.
+1. **Extra calls and their causes.**
+   - **Round 2 (read):** I ran the reads named in the `partial` lines for four facts.
+     - na-01: the excerpts came from process.md, and the line saying 10 and "not a hard limit" was only in the read hint for events.md.
+     - na-15: the hint said "Rare: latin2 (only in util.md)", but the excerpt didn't include the table row.
+     - na-05 and na-16: SKILL.md says that when the answer is a limit or default and the hint names another file, I should check it. That's what drove these two reads.
+   - **Round 2 (batch):** I ran it alongside the read, which partly duplicated work.
+     - "latin2 iso-8859-2" repeated the util.md read.
+     - "max-http-header-size … 8 KiB 16 KiB" overlapped the http.md read, though it was the call that found the change history in cli.md.
+     - "Buffer.poolSize default 8192" used a value I already remembered, which SKILL.md tells me not to do. It worked anyway.
+     - "WebSocket server create" was a cautious recheck on a question I already suspected wasn't documented.
 
-2. **What would have saved rounds.**
-   - **Include the version-change field when a question asks for it.** The batch output already shows section metadata ("changes: v13.13.0 ..."). For na-05 it showed the wrong section's metadata. If an ask contains "changed", the tool could rank sections whose change notes match the ask terms higher.
-   - **Name the sibling section when the match is a near-duplicate.** E11 matched `scryptSync`; the result could have said "same text also under crypto.scrypt:5160". The `[Same text ...]` marker exists, but it didn't fire here because the lines differ slightly.
-   - **Return the whole section when it is very short.** The `WebSocket` section was one line plus link definitions. Showing all of it inline, with an explicit "section ends here" marker, would have made call 4 unnecessary.
-   - **Show more of the call-2 result for na-25.** I could have answered from call 2 alone if its output cap had been spent less on long code examples. E53 and E56 together printed about 70 lines of `upgrade` example code twice. Collapsing repeated code blocks would save a lot.
+   These came from my habit of covering each gap twice, plus the SKILL.md rule above.
+
+2. **What would have saved a round.**
+   - **Rare terms:** when the hint flags a term as "Rare: X (1 source)", always include the line that contains X in the excerpts, even if that goes over the output cap. That alone would have answered na-15.
+   - **Partial lines:** when a `partial` line names a read range, add the highest-scoring line from that range, for example `events.md:1157 "By default, a maximum of 10 listeners…"`. Most of my reads would then have been unnecessary.
+   - **Change history:** show `changes:` metadata from sections in other files that match the ask. Here, cli.md's "Change maximum default size from 8 KiB to 16 KiB" would have appeared in the first batch.
+   - **SKILL.md wording:** add "Don't send an `--ask` for a fact your parallel `read` already covers."
+
+   With these changes, one batch would have been enough.
 
 3. **What I didn't need.**
-   - The record-question and `files` guidance.
-   - The Office/PDF/OCR notes.
-   - The `--small` mode.
-   - The semantic setup pointers.
-   - The `partial output_cap ... read X` suggestions, in most cases: the excerpts were already enough.
-   - The duplicated `.mjs`/`.cjs` example blocks in the output.
+   - The Record-questions and `--small` paragraphs, the Office/PDF/OCR notes and the setup and failure instructions. None of them applied to this Markdown corpus.
+   - Very long examples in the output: E63 (the whole ClientRequest intro, for na-25) and the duplicate mjs/cjs upgrade examples (E12 and E15). They took up output space without helping.
 
-4. **Key and verdict check.**
-   - **na-16:** The key says "only when size is less than poolSize >>> 1". My excerpt (buffer.md:832-838) says "less than or equal to half". The docs may say both in different places. My answer followed the passage I read, so the key's "below 4 KiB" may be slightly inexact.
-   - **na-05:** The key cites http.createServer's `maxHeaderSize` (request headers). I cited the client `http.request` option instead, but that is still correct in substance.
-   - **na-12:** The key's Windows note (only `S_IRUSR` and `S_IWUSR` are available) is missing from my answer. I didn't retrieve it.
-   - **na-13:** The key cites the `dns.resolve()` rrtype table. I cited `resolveCaa` directly, which is equivalent.
-   - Otherwise the verdicts look right.
+4. **Key and verdict accuracy.** None of the keys or verdicts look wrong. Two small notes:
+   - na-12: the key mentions a Windows exception (only S_IRUSR and S_IWUSR are available). I never saw that text and left it out.
+   - na-04: the key's evidence comes from the `server.keepAliveTimeout` section, while I cited the createServer option. Both say 5000.
+
+   The verdicts for the questions that weren't graded automatically (na-09, 10, 11, 13, 17, 18) agree with my answers.

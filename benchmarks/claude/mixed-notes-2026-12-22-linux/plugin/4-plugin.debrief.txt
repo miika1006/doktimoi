@@ -1,18 +1,15 @@
-1. **Calls and misses:**
-   - **Call 3 (read):** the first batch hit `output_cap` on many questions, and its hints pointed at specific ranges. I widened them to whole sections (ohjeita.md:22-140) because I wanted the versioning rules, the header and the limits table in one read. That was my own habit; the hints didn't ask for it.
-   - **Call 4 (batch):** three questions had failed outright. For mn-06 the English wording missed the Finnish-only post. For mn-07 the "3 October" wording surfaced other releases. For mn-15 I wanted a 2027 sweep. The output's "Rare: 3.10.2017 (only in _posts/2017-10-03-release.md)" hint was precise and useful.
-   - **Call 5 (read):** this re-read ranges that the batch's `partial` lines had named. Part of it overlapped call 3 (ohjeita.md 136-140), which was wasted.
-   - **Call 6 (batch):** mostly redundant. I wanted proof that no per-header limit exists (mn-20), plus an API-changes page I never got. I could have concluded NOT DOCUMENTED from the "huomattavasti enemmän" sentence I already had.
+1. **Extra calls and the one miss.**
+   - **Call 3 (read):** I wanted the full rate-limit table and the full AIS type table. The batch excerpts were cut off at MQTT (English) and at the start of the AIS table, and each `partial output_cap` line named the read to run. The SKILL.md rule (dates, limits and prices: run the named read) pushed me further. The call was needed.
+   - **Call 4 (second batch):** Six facts were weak: travel time (the word "capital" matched nothing), 3 October 2017 (written as 3.10.2017 in the doc), AFIR page size, the 2027 removals, price and OAuth. I rewrote those asks myself.
+   - **Call 5 (read):** The second batch only returned post headers (the 2017-10-03 release, the PKS shutdown), so I had to read the bodies. A third round just to expand context is the main cost.
+   - **mn-17:** This was my own citation error. The evidence header said `_posts/2026-10-21-marine-sse-data-end-of-life.md`, but I wrote `2026-10-27` (copying the date of the road deprecation post). The tool was not at fault.
 
-2. **What would have saved rounds:**
-   - If a `partial` result's suggested `read` were run inline whenever its range is short (under about 40 lines), calls 3 and 5 would disappear. The mn-06 hint already named the right file, `_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:1-32`, but the excerpt stopped before the endpoint list.
-   - A hint like "query language EN, best match is a FI-only document" would have helped mn-05 and mn-06.
-   - SKILL.md could say: "When a `partial` line names a read, batch all those reads into ONE read call before any new searches." I split reads and searches across two rounds.
-   - A batch option such as `--read-partials` would let me do search plus expansion in a single round.
+2. **Fewer rounds.**
+   - **Header-only hits:** When a hit is just a blog post's front matter plus its first paragraph, return the post body too (it is short), or say "body not shown: read X:12-40". Posts in this corpus are under 40 lines, so including the whole body would have removed call 5.
+   - **Date formats:** The batch could normalise dates ("3 October 2017" → 3.10.2017) or at least report "date found in other format in file X" as a hint. The output did say "Only in _posts/2017-10-03-release.md", but only in my second batch.
+   - **Combined request:** Allow `batch` to take `--read` references in the same call, so I could have paired call 4's new asks with the reads I already knew I needed from call 2's hints in one round.
+   - **SKILL.md:** Add: "For news/post hits whose excerpt is front matter only, include the read of the body in your next round together with any new asks."
 
-3. **What I didn't need:** the instructions on records/`files`, `--small`, OCR/visual handling, Office/PDF, and the editing/Grep notes. In the output, the long code-sample excerpts (the node-fetch JavaScript block came up twice) and the release-note frontmatter blocks used up budget for nothing.
+3. **Not needed:** the record-question/`files` guidance, the `--small` paragraph, the Office/PDF/OCR notes and the edit/Grep note. Some first-batch evidence was noise (ruma.md, PHP code samples, unrelated release posts), which inflated the output to 24k characters.
 
-4. **Possible wrong verdicts:**
-   - **mn-06** looks like a checker format mismatch. My answer lists `fluency-current`, `fluency-current/{id}`, `fluency-history-previous-day` and its `{id}` variant, plus `free-flow-speeds` with the LAM caveat, and cites the expected file. The date is written as "29 December 2017" with 28.12.2017 elsewhere. If the checker looks for "29.12.2017", the problem is formatting, not content. The fluency-history/{id} line does contain "29.12" as written.
-   - **mn-24:** the key also cites pages/tukikanavat-en.md, which I never retrieved. The ohjeita-en.md source fully covers the answer, though.
-   - **mn-16:** my answer also mentions the superseded 20.10.2026 date and gives it the right context.
+4. **Key and verdicts.** The verdicts look right. mn-17 correctly failed because of my wrong path. For mn-24 I did not cite pages/tukikanavat-en.md, but the ohjeita-en.md passage covers the key. mn-15 could also arguably list the forecast v1 removal on 3.11.2026, but that date is in 2026, so the key is right to leave it out.

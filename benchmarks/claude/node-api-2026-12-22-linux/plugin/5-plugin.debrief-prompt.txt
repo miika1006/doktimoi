@@ -158,10 +158,10 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-d6PBMw/docs" --ask "defaultMaxListeners 10 memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB changed" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default objectMode 16" --ask "cluster round-robin scheduling Windows" --ask "parseArgs strict unknown option throws" --ask "flag ax append fails if path exists" --ask "S_IWUSR owner write" --ask "resolveCaa
-   27945 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-d6PBMw/docs" --budget 2400 --ask "max-http-header-size 16 KiB changed from 8 KiB" --ask "WebSocket global browser-compatible client" --ask "scrypt cost power of two blocksize parallelization" --ask "http.maxHeaderSize read-only property"
-   5642 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-iN2Y6m/docs" --ask "listeners event maximum warning memory leak" --ask "server.listen backlog pending connections default" --ask "setInterval delay larger than 2147483647 less than 1" --ask "keepAliveTimeout idle default" --ask "maxHeaderSize default HTTP headers" --ask "scrypt cost N power of two default" --ask "exit code invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin scheduling policy Windows" --ask "parseArgs strict unknown option throws" --ask "flag ax append fails if path exists" --ask "S_IW
+   27986 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-iN2Y6m/docs" --budget 2400 --ask "max-http-header-size default changed 8 KiB 16 KiB" --ask "scrypt options cost power of two default 16384" --ask "latin2 iso-8859-2" --ask "Buffer.poolSize default 8192"
+   5713 characters returned
 
 ## Questions
 

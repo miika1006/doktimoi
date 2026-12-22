@@ -1,23 +1,19 @@
-1. **Extra and repeated calls, and why I made them:**
-   - **Call 3** re-asked about `clear`, GOMEMLIMIT and PGO. The first batch had already returned most of that, but each line said "partial output_cap" or "First result lacks: clear, slice". I took those hints as signs of missing facts. That was my own caution, prompted by the output.
-   - **Call 4** read `doc/go1.16.md:332-343` because the Q6 partial line told me to read it. That passage was an irrelevant vet warning. The hint should have pointed to `go1.17.md` Compiler.
-   - **Call 5** was needed because excerpt E11 started at line 383, after the sentence with "about 5%" and the platform list (lines 374-381). I knew the heading started at line 371, so I read from there.
-   - **Calls 6-8** chased a GOGC default that the documents don't contain. I already suspected that after call 3. I kept going out of habit: I wanted to rule out a false "NOT DOCUMENTED". Call 6 also re-checked the go.mod directives and the module count, which wasn't strictly needed.
+1. **Extra calls and the one miss**
+   - **Call 3 (follow-up batch):** I asked again because several answers came back `partial output_cap`. The excerpts lacked the 1.22 loop-variable text, the 5%/platform numbers, PGO's default status and the GOGC default. I expected focused asks to find them, and they mostly did.
+   - **Call 4 (read):** this was needed because E15 in batch 1 cut off just *after* the "about 5%… linux/amd64" lines. The register-calling-convention excerpt started at the adapter paragraph rather than the compiler paragraph before it.
+   - **Call 5:** I made it only to confirm GOGC's default and the proxy's module count, because SKILL.md says to "run an --ask for that fact alone" before calling something missing. Both came back empty, so it was a pure absence check.
+   - **go-10 miss:** I cited toolchain.md, which says "suggested toolchain", and never found the go1.21.md line "toolchain directive sets a suggested minimum toolchain". The doc reached the same point in other words, so this is arguably a checker phrasing issue. Still, my ask "GOTOOLCHAIN default go.mod toolchain directive" was ranked toward toolchain.md:47-60, and go1.21.md never surfaced.
+   - **go-16:** I answered from the GOPROXY table rather than the "If no modules are found… tries the next entry… if no entries are left, an error is reported" passage. The batch ranked the package-to-module resolution text instead.
 
-2. **What would have saved rounds:**
-   - **Better read hints.** The "read X" hint should name the file of the best-scoring passage for the missing term, not a lower-ranked file. For Q6 that means `go1.17.md:371-382`, not `go1.16`.
-   - **Start excerpts at the claim.** When a passage sits mid-section, include the section's opening lines up to the sentence that matches the query terms (here "5%").
-   - **A clear negative verdict.** When a term like "default" never appears near GOGC, say so in one line, e.g. "No source contains GOGC within N lines of 'default'". That's the same style as "In no source as typed". With it I would have stopped after call 3.
-   - **Accept reads inside a batch,** e.g. `--read path:range`, so follow-ups take one round.
-   - **SKILL.md wording.** Add: "partial output_cap only means more text exists; if the excerpt already states the fact, do not re-ask."
+2. **What would cut rounds**
+   - When the best-scoring chunk is part of a section, return the section's first paragraph too. The go1.17 Compiler section's opening lines were exactly what was needed.
+   - Add a short "absence" signal, e.g. "terms 'default' + 'GOGC' never co-occur in one sentence". Then I could call NOT DOCUMENTED without call 5.
+   - In SKILL.md, the "before calling a fact missing, run an --ask for that fact alone" rule could allow folding absence checks into the first follow-up batch. I could have put the call 5 asks into call 3.
+   - When two passages from different files answer one ask (toolchain.md and go1.21.md), show both rather than a second hit from the same file.
 
-3. **What I didn't need:** the `[Extraction: HTML ...]` notice repeated on every gc-guide excerpt, the front-matter and `<style>` excerpts (go1.21 E13/E14), the Record-questions and `--small` guidance, and the semantic setup notes.
+3. **What I didn't need:** the record-question/`files` guidance, the Office/PDF/OCR notes, the `--small` mode, the repeated `[Extraction: HTML…]` disclaimer on every excerpt, and the irrelevant lower-ranked excerpts (race_detector exitcode, zip-file constraints, covdata percent).
 
-4. **Concerns about the key and verdicts:**
-   - **go-16:** The key's evidence is the "tries the next entry; error if none left" passage. I cited the comma/pipe fallback rule (404/410), which agrees with it but is more detailed. Both seem correct.
-   - **go-11:** The key adds "Before Go 1.21, the default is `-pgo=off`". I only said PGO was a preview in 1.20, so that detail is missing from my answer.
-   - **go-03:** The key mentions min and max too. The question only asks about emptying a map, so that's fine.
-   - **go-19:** The key's `-fuzz=FuzzTestName` matches my `-fuzz=Fuzz` from the tutorial.
-   - **go-15:** The key's list matches mine. I didn't find `godebug` in the documents, so I left it out.
-
-   I see no verdict that is wrong.
+4. **Problems with the key and verdicts**
+   - **go-10:** my answer contains "auto" and the `toolchain` directive (a suggested toolchain, used if the default is older). That matches the key in substance, so I think "not found" is a phrasing mismatch.
+   - **go-15:** the key adds "toolchain, godebug and others". The cited lexical-elements line lists only six keywords, so the key goes beyond its own evidence.
+   - **go-04:** the key's "for modules that require Go 1.22 or newer" condition isn't in the passages I saw.

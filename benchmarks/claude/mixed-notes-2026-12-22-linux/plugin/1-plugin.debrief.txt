@@ -1,19 +1,22 @@
-1. **Extra calls and the one miss:**
-   - **Call 3:** this read was needed. The first batch gave the limits table only as a `partial` and left out the MQTT and weathercam rows. But in the same call I reread ranges I already had: ohjeita-en.md:24-160 is very wide, ohjeita.md only repeated what the English page said, and the digitraffic-user post added nothing.
-   - **Call 4, second batch:** my first ask, "travel time capital region shut down endpoints", missed. The source is a Finnish post that uses "PKS / pääkaupunkiseutu / matka-aika", while my words were English. The `In no source as typed: capital` hint told me to rephrase in Finnish, but I only did that in the second round. I also re-asked about fishing vessels without needing to; I already had the Finnish evidence (E25).
-   - **AFIR:** E28 stopped at line 90, just before the "Snapshots" section that explains `limit=ALL`, so I needed another ask and read.
-   - **Call 5:** this read was needed for the PKS endpoint list. E5 only showed the post's intro, not the list.
-   - **mn-06:** my answer does list the right endpoints. I think the checker failed on the date format: I wrote "29 December 2017", the key says "29.12.2017". That is a format mismatch, not missing content.
+1. **Extra calls and what led to them:**
+   - **Round 2 (read + batch):** The first batch marked most questions `partial output_cap`. Some were real misses. Q6 and Q7 came back with off-topic posts: I asked in English, but the source posts are Finnish only, and I wrote "3 October 2017" while the docs write 3.10.2017. Q13 returned the AFIR snapshot section but not the page size. The suggested read for Q13 (`_posts/2025-12-03-afir-apis-en.md`) was a news stub with nothing useful. For Q4 and Q15 I read wider context myself, because SKILL.md says to check dates and limits in other files.
+   - **Round 3 (read + batch):** The release post and the AFIR pagination section were found, but only after the second batch. The hint "only in _posts/2017-10-03-release.md" was what led me there. The batch in this round was for completeness: the 2027 list across files, and confirming the not-documented questions.
+   - **Round 4 (read):** I only fetched English wording for the citations (the PII line and AFIR snapshots), since I already had the Finnish text. I could have skipped it or read wider ranges in round 3.
+   - **Q13 was partly wrong:** I read `afir-en.md` 37–70 and 92–100 and skipped the lines between, which state "the page size is fixed at 500". So I reported 500 only as an example value.
 
-2. **What would have cut rounds:**
-   - When a question is in English but the corpus is mostly Finnish, the batch could automatically fall back to the other language's terms. Or the "In no source as typed" hint could say: "Try the corpus language (e.g. Finnish terms) in the same batch."
-   - If evidence ends right before a heading that continues the topic, the tool could show that next heading ("Next: ## Snapshots at line 92"). Then I'd know whether to read on.
-   - For posts whose first lines introduce a list ("Seuraavat endpointit…"), the excerpt could extend through the list.
-   - SKILL.md could add: "For questions in one language about a bilingual corpus, include asks in both languages in the first batch." That would have saved round 3 for mn-06.
+2. **What would have saved rounds:**
+   - **Normalise dates across formats:** "3 October 2017" should match 3.10.2017.
+   - **Report language mismatches:** when the query terms only exist in the other language, say so. For example: "matched Finnish-only post _posts/2017-12-22-pks-matka-aikatieto-paattyy.md".
+   - **Better hints for limit questions:** when the excerpt about a limit or size is cut off, point the `partial` hint to the rest of the same section (`afir-en.md:46-91`), not to a news post.
+   - **SKILL.md wording:** "When reading a section for a numeric limit, read the whole section from heading to next heading." Also: "Cite either language version; don't spend a round fetching translations."
+   - **A request shape like `--ask ... --section`** that returns the whole heading section where the match is.
 
-3. **Not needed:** the record-question, `--small`, OCR/Visual and Excel guidance; the semantic-setup notes; and the long code-sample excerpts in the output (Python/JS examples, E44), which wasted characters.
+3. **What I didn't need:**
+   - Long irrelevant excerpts in the first batch: the PHP and JS code samples, ruma.md, tietosuojaseloste, and the release-post frontmatter.
+   - Frontmatter in general takes many lines.
+   - The guidance on record questions, `files`, OCR and Excel didn't apply here.
 
-4. **Key and checker verdicts:**
-   - mn-06 should count as found. All four endpoints and the free-flow-speeds note are in my answer, just with the date written differently.
-   - mn-24: the key also cites pages/tukikanavat-en.md, which I didn't find. My answer still includes the status page, the API changes page and the Deprecation/Sunset headers, so the content matches.
+4. **Verdicts:**
+   - **mn-13:** marked "found", but my answer hedged that 500 was only an example. The key says it is fixed at 500 and may change. Partial credit would be fairer.
+   - **mn-15:** the key leaves out the weather forecast v1 APIs. That's fine, because their removal date is 3.11.2026, not 2027.
    - The other verdicts look right.

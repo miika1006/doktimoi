@@ -1,20 +1,22 @@
-1. **Extra calls and why I made them:**
-   - **Call 3 (go-06, go-10, go-11, GOGC default):** For go-06, the first batch said "First result lacks: faster, platforms". The excerpt E13 started after the sentence containing "5%" and the platform list, and the suggested `read` pointed to doc/devel/weekly.html rather than go1.17.md. For go-10, E20 did not show the toolchain directive, so I re-asked. go-11 was already covered by E22, so that ask was my over-caution.
-   - **Call 4:** I re-read the gc-guide out of habit, which was unnecessary because E41 already had the text. The go1.19 read was needed: E17–E19 skipped the line that names `GOMEMLIMIT`.
-   - **Calls 5–7:** These were negative confirmation for GOGC's default value and the proxy module count. "Rare: gogc=100 (1 source)" made me scope a search to gc-guide (call 6) and then read it (call 7). I could have merged calls 5 and 6 or stopped after call 5.
-   - **Gaps in my answers:** For go-16 I left out that an error is reported when no proxy entries are left. For go-15 I cited the grammar rather than the "Allowed keywords" sentence.
+1. **Extra calls and missed sources.**
+   - **Call 3** repeated two facts that call 2 had already mostly covered (go-06 and go-09). I re-asked because the output said "partial output_cap" with "First result lacks: faster, platforms". The right paragraph (go1.17.md:371-383) was already named in the `read` hint, so call 4 alone would have been enough. I also asked "GOGC default 100", which put a number from outside knowledge into the query. SKILL.md forbids that.
+   - **Calls 5 and 6** checked the GOGC default and the proxy count. They were justified because SKILL.md says to search a fact on its own before calling it missing. Call 6 was my own habit of re-reading the heading. It added nothing.
+   - **go-11:** I cited go1.21.md, which was correct, but the expected source was doc/pgo.md. Call 2 never surfaced pgo.md: the release-notes passage ranked first.
+   - **go-19:** I cited the fuzz tutorial rather than security/fuzz/index.md, for the same reason.
 
-2. **What would have saved rounds:**
-   - **Keep matched lines in excerpts.** When an ask contains rare terms ("GOMEMLIMIT", "5%", "platforms"), the excerpt should include the lines that contain them. Concrete rule: "trim around matched query terms, not from the start of the passage."
-   - **Point the `partial` read at the right file.** It should name the file the best evidence came from (go1.17.md:371-390), not a lower-ranked one.
-   - **Report absence explicitly.** Something like "No sentence contains both 'GOGC' and 'default'. The term 'GOGC=100' appears once, at gc-guide.html:L, in an example." That would have let me write NOT DOCUMENTED without calls 6–7.
-   - **SKILL.md wording:** add "For absence questions, one scoped `--ask` is enough; a `no_evidence` or rare-term notice confirms absence; do not read whole sections to prove a negative."
-   - **Accept a combined request** such as `batch --ask ... --read file:range`, so a follow-up search and a read happen in one round.
+2. **What would have cut rounds.**
+   - When the hint's `read` range covers the missing words, say so: "read X:371-416 likely contains: faster, platforms". Then I'd go straight to the read.
+   - For "how to" or "default" questions, say when a dedicated page exists. For example: "dedicated page doc/pgo.md also matches; release notes rank first." That would have caught go-11 and go-19.
+   - Accept a mixed request, `batch --ask ... --read ...`, so searches and reads happen in one round. I could have combined calls 3 and 4, and calls 5 and 6.
+   - SKILL.md could state: "If the evidence and hints already answer a no_evidence-style question, accept NOT DOCUMENTED after one focused ask; don't re-read the surrounding text."
 
-3. **Not needed:**
-   - The `[Extraction: ...]` notes repeated on every HTML excerpt
-   - The "+1 lower-ranked" tags
-   - The JSON/record-question and Office/OCR guidance in SKILL.md
-   - Long unrelated evidence: E49 on jsonsplit, E52 on go/ast and E58 on zip files, which added noise to the first batch
+3. **What I didn't need.**
+   - The repeated `[Extraction: ...]` notes on HTML.
+   - The record/`files` guidance, the semantic-setup text, the Office/PDF notes and the visual-inspection rules.
+   - The unrelated lower-ranked excerpts in the no-answer questions, such as the jsonv2 migration and go/ast deprecations. These used a lot of output.
 
-4. **Key and verdicts:** The verdicts look right. For go-15, the key's base list is correct, but the grammar I found also lists `tool` and `ignore`, so "and others" in the key is accurate. For go-16, the key adds the final error, which I missed. For go-23, NOT DOCUMENTED is consistent: the guide uses 100 only as an example value.
+4. **Key and verdict issues.**
+   - **go-15:** the key adds "toolchain, godebug and others in newer versions". The lexical-elements passage I cited lists only six keywords, so my answer matches it. The broader key may be right if other sections of mod.md describe those directives, but I didn't verify that.
+   - **go-11:** I think my answer is correct: go1.21.md states `-pgo=auto` with `default.pgo` in the main package directory. Marking it "no expected source cited" seems harsh, since it matches the key's content.
+   - **go-19:** `go test -fuzz=Fuzz` from the tutorial is also a valid answer.
+   - **go-16:** the key's "error if no entries are left" wasn't in my answer. I covered fallback to the next proxy on 404/410 and the terminal-error case.

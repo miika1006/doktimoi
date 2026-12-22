@@ -1,16 +1,15 @@
-1. **The extra calls and why I made them:**
-   - **Call 3 (read):** this was partly justified. The batch excerpts cut off the travel-time endpoint list, the 3.10.2017 changelog and the AFIR snapshot section, and the `partial` hints sent me there. But two of the ranges were wasted. I read `ohjeita-en.md:280-310` only because the Q1 hint named it, and it turned out to be the 429 FAQ, not the limits table. I read `ohjeita.md:76-100` out of habit.
-   - **Call 4 (batch):** I made this because the first batch missed two things. For "MQTT rate limit Digitraffic-User" it returned the AFIR MQTT username/password section, not the `**MQTT** | 5 | IP` table row. For "poistuu käytöstä 2027" it returned only the Port Call post and missed `2026-10-27-road-deprecated-apis.md`, which writes "13.4.2027". I suspect the year inside a dotted date did not match "2027". The first batch also gave a DATEX 2.2.3 date (20.10.2026) that a later post overrides, and nothing flagged that.
-   - **Call 5 (read):** mostly redundant. Call 4 had already returned the Finnish limits table and the post's date lines. I wanted the English table and the post header for citations. That was my own thoroughness, not something the tool asked for.
-   - **Call 6 (batch):** extra. I was checking whether the "Rajapintojen muutokset" page listed more APIs being removed in 2027. It added nothing new. The link target isn't indexed under that name, and I followed the skill's advice to search for it.
+1. **Extra calls.** Call 3, the first read, was partly needed and partly habit. The first batch already had the MQTT row (E2), the 406 code (E6), the GTFS lines (E18, E21), the tanker value (E24 header) and the header advice. I read pages/ohjeita.md:136-160 to get the weathercam row, which the excerpt had cut off. The AIS table and ohjeita.md:62-95 I read to check the "kuusi kuukautta" wording. Reading afir.md:36-60 was a mistake: I picked the Finnish file, and it doesn't have the page size. Call 4, the second batch, came from `partial output_cap` hints. Those hints named files (pks-matka-aikatieto, 2017-10-03-release) that the evidence block never showed. The skill says to follow a hint's read when the answer is a date or limit, so I ran a batch and then a read (call 5) instead of reading straight away. If I had read the hint paths in call 3, calls 4 and 5 would have been one round.
 
-2. **What would have saved rounds:**
-   - Tokenize dotted dates like "13.4.2027" so a bare year "2027" matches them.
-   - Rank table rows whose first cell matches the asked term ("MQTT") above section headings that merely contain that term.
-   - When two indexed posts give different dates for the same subject (DATEX 2.2.3: 20.10.2026 vs 13.4.2027), show a "newer source states differently: E#" hint.
-   - Make `partial` read hints point at the passage holding the missing term. For Q1 the hint pointed at the 429 FAQ, not the limits table.
-   - In SKILL.md, add: "If a `partial` line's evidence already contains the value, do not run its read." That would have cut calls 5 and 6.
+2. **What would cut rounds:**
+   - (a) When a hint says "only in X" or "Rare: soap (1 source)", show that passage in place of a weaker first result. The first batch printed the 2017-11-28 release for "3 October 2017", even though the hint knew 3.10.2017 was only in 2017-10-03-release.md.
+   - (b) Let `batch` accept `--read path:range` next to the asks, so a single command can both search and read.
+   - (c) Print each `read …` suggestion as one combined line I can paste, for example: "Suggested reads: doktimoi read <folder> a.md:1-32 b.md:1-31".
+   - (d) In SKILL.md, add: "If a partial line names a file that is not among your E-items, add that file's suggested range to your single follow-up read." The current wording ("run the read its partial line names and an --ask for that fact alone") led me to make two calls.
+   - (e) Search across languages: the English question about 3 October 2017 should match "3.10.2017".
 
-3. **Parts I didn't need:** the Office/PDF/OCR/visual guidance, record-question and `files` templates, the `--small` mode, the semantic setup and index-repair sections, the JSON quoting reference and the Node path notes. The 2,000-character JavaScript code excerpts (E40, E3) that came back for header questions were also noise.
+3. **Instructions and output I didn't need:**
+   - Most of the SKILL.md text on Office, PDF and OCR files, record questions and `--small`.
+   - Large off-topic excerpts: E43, a 45-line JavaScript example, and the ruma.md passages returned for "OAuth". A short "no matching passage" note would have been enough there.
+   - The YAML frontmatter repeated in post excerpts.
 
-4. **Checker verdicts:** I see no errors in the key. For mn-24 the key also cites `pages/tukikanavat-en.md` (sunsets announced via the status page). I didn't cite that file, but `ohjeita-en.md` covers the same point, so the content is consistent. For mn-15 the key leaves out that the weather forecast v1 APIs go on 3.11.2026, which is correct because that date isn't in 2027. My answer said the same.
+4. **Key and verdicts.** They look right. For mn-24, the key cites pages/tukikanavat-en.md, which I didn't read. I cited ohjeita-en.md, which covers the same facts. For mn-06, the key could say that `/api/v1/data/fluency-history/{id}` history ended on 29.12. For mn-16, I can't tell whether a later notice changed the date again. Mine came from the 2026-10-27 post, and I didn't look for anything newer.

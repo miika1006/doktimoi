@@ -1,0 +1,19 @@
+1. **Extra calls and their causes:**
+   - **Call 3 (read):** I expected the first batch's excerpts to be cut short. The `partial output_cap … read X` hints pointed me to full tables: the restriction table for weather cameras, the AIS tanker row, and the Port Call dates. That read was needed.
+   - **Call 4 (second batch):** In the first batch, the asks for mn-06 (capital region travel time) and mn-07 (3 October 2017) landed on the wrong passages. My English wording didn't match the Finnish-only posts. The hint "Rare: 3.10.2017 (only in _posts/2017-10-03-release.md)" was useful.
+   - **Call 5 (read):** This followed that hint and looked for other 2027 deprecations.
+   - **Call 6 (third batch):** mn-06 needed Finnish terms ("pääkaupunkiseudun matka-aikajärjestelmä"). I only thought of that after "In no source as typed: capital" appeared twice. That was my own habit of writing asks in the question's language, as SKILL.md tells me to.
+
+2. **What would have saved rounds:**
+   - **Cross-language matching:** If an English ask finds nothing, the tool could retry automatically with the corpus's other language, or report "best match only in Finnish posts: …".
+   - **SKILL.md wording:** Add something like: "If the corpus is bilingual and a news post may exist in only one language, add a second ask in the other language in the first batch."
+   - **Date normalisation:** "3 October 2017" should match "3.10.2017" in the index. That would have saved a round for mn-07.
+   - **Deeper first-round results:** A `partial output_cap` that names the exact file holding the rare term could include a few lines from that file right away, without a separate read.
+
+3. **Not needed:** The setup, Office, PDF and OCR guidance, and the record-question/`files` instructions. Most of the 24k-character first output also went unused: code snippets (the Python, PHP and Node examples) and unrelated ruma.md passages.
+
+4. **Possible checker issues:**
+   - **mn-06:** My answer lists fluency-current, its {id} variant and both fluency-history-previous-day variants, plus the free-flow-speeds caveat. I wrote the date as "29 December 2017", not 29.12.2017. This is likely a format mismatch, not a miss.
+   - **mn-17:** The answer was correct, but I cited `_posts/2026-10-27-marine-sse-data-end-of-life.md`. The real file is `_posts/2026-10-21-marine-sse-data-end-of-life.md`. That citation error is mine, so the verdict "no expected source cited" stands.
+   - **mn-19:** The key quotes "Don't send any PII…", but the text I read at pages/ohjeita-en.md:56-57 says "Do not send any personal information, such as a person's name or email address". The meaning is the same, so the quoted evidence string may be from another version or location.
+   - **mn-24:** I didn't cite pages/tukikanavat-en.md, but the substance matches the key.
