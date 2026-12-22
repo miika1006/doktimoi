@@ -45,8 +45,6 @@ down. The 21 December rerun answered it in 5 of 5. Tried and rejected: naming th
 1. **Pre-merge host gate** (section below, needs the owner's machines):
    - Claude Code on Windows: rerun `plugin-smoke.mjs`. It passed on 96099af, before the plugin
      moved to `plugin/` and its packages out of it. Uninstall any installed Doktimoi first.
-   - Codex on Windows: one interactive session with the hooks trusted, from a fresh install
-     without packages. Not run since the hook timeouts were fixed (c55dce7, 05aa5fc, 5f7ea46).
    - Codex on macOS or Linux: the manual steps in that section (not run; WSL here has no Codex).
    Record the results and host versions in its table. Fix anything that fails, push, and
    check CI (`gh api "repos/miika1006/doktimoi/actions/runs?branch=claude/nifty-knuth-l0fz2b&per_page=3"`).
@@ -1122,10 +1120,10 @@ and an index rebuild (converter 40). Merge only when every row below passes.
 
 | Host | Check | State |
 | --- | --- | --- |
-| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on 4a9b50d |
+| CI, Linux/Windows/macOS and the Node floors | all jobs green on the merge commit | green on c1c62e8 |
 | Claude Code, Linux | `node benchmarks/plugin-smoke.mjs` | passed on 22 December on the commit that keeps package lookup out of parent folders (cloud session, Claude Code 2.1.354), packages only in the per-user folder |
 | Claude Code, Windows | the same, in Git Bash from the branch checkout | rerun needed: passed on 96099af, before the move to `plugin/` (Windows 11, Claude Code 2.1.353, Node 26.13.0), no installed Doktimoi on PATH |
-| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), no approval prompts, hooks not trusted, so the hook steps are still open; a later session with trusted hooks (0.179.0) timed out, since fixed and not rerun |
+| Codex, Windows | manual session below | steps 1-6 passed with the Git sandbox fix (Codex CLI 0.177.4, unelevated sandbox); interactive elevated session at 32de312: steps 2, 4, 5, 6 passed, step 1 fixed in wording (below), no approval prompts, hooks not trusted; passed 22 December with the hooks trusted (0.179.0, elevated sandbox, fresh install from the branch, below) |
 | Codex, macOS or Linux | manual session below | not run |
 
 **Codex on Windows, 21 December 2026.** Run with `codex exec --dangerously-bypass-hook-trust`
@@ -1152,9 +1150,17 @@ Step 3 cited `docs/purchasing.md:3`. Step 4: both commands ran; `status --usage`
 earlier `batch --small` call, which now logs like any batch. Step 5 found the appended line at
 `docs/travel.md:4` without a rebuild. Step 6 rebuilt the 0.20.4 index (converter 35 to 40) and
 answered 140 euros. Codex asked for no approval in any step. The hooks were not trusted in `/hooks`, so Codex ran
-none of them: no session-start note in step 1, and no approval came from Doktimoi's hook. Still
-open: one session with the hooks trusted, from a fresh install without packages, to check that
-the session-start note appears and that the agent now asks before installing.
+none of them: no session-start note in step 1, and no approval came from Doktimoi's hook. Interactive session with the hooks trusted, 22 December 2026 (owner's Codex CLI 0.179.0,
+elevated sandbox, the branch installed from GitHub without packages): no hook failed
+or timed out. The agent named the missing `proper-lockfile`, asked before running `install`,
+installed into the per-user package folder without a new hook review, and answered with
+`purchasing.md` lines 3-4. Every doktimoi command asked for approval, because the sandbox could
+not start Node: nvm-windows turns off inheritance on `%LOCALAPPDATA%\nvm`, so the
+`CodexSandboxUsers` accounts get `CreateProcessAsUserW failed: 5`. After
+`icacls "$env:LOCALAPPDATA\nvm" /grant "CodexSandboxUsers:(OI)(CI)RX"` (now in the README) a
+new session ran `batch` and `files` in the sandbox with no prompt and cited the same lines. Not
+checked: whether the session-start note was shown, since the agent reached the missing package
+through the CLI.
 Second interactive session (Codex CLI 0.179.0, hooks trusted in the startup review): every
 Doktimoi hook failed with "hook timed out after 10s" and the agent answered from the files.
 Codex 0.179 writes the hook JSON and keeps stdin open; the hooks read stdin to its end. Fixed:
