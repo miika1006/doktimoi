@@ -1,0 +1,30 @@
+1. **Extra calls.** None of my calls failed. Two of them added a round each.
+   - Call 3 (follow-up batch). I needed three things the first batch did not show:
+     - the history of the header-size default (the cli.md changes metadata),
+     - the allocUnsafe pool threshold,
+     - the test-runner `run()` concurrency default.
+
+     I also wanted to double-check that maxConnections really has no default. The first batch had flagged Q5, Q16 and Q19 as `partial output_cap`, so SKILL.md's "expand only missing evidence in one parallel round" sent me there.
+   - Call 4 (events.md read). E1 gave the default of 10, but the line saying "not a hard limit" was not in the shown excerpt. Q1 was `partial`, and its read hint pointed at events.md:1150-1201. I could have run that read in the same round as call 3. Instead I made it a separate round, out of habit and sequencing, not because of any instruction. That cost one round.
+
+2. **Ways to save rounds.**
+   - **Docs:** SKILL.md should say plainly: "Issue all follow-up reads and batches as parallel tool calls in one message." The current wording, "one parallel round", is easy to apply only to the batches.
+   - **Output:**
+     - When a question's words include a negation or qualifier (like "hard cap"), the batch could rank the excerpt containing the matching qualifier ("not a hard limit") above the plain definition.
+     - Section metadata about changes (e.g. "changed from 8 KiB to 16 KiB") could be shown whenever the question asks "did it ever change", or simply always for the top hit. In this run it was there for cli.md but only reached me through the second search.
+     - When an answer's facts are split across neighbouring sections (events.md 1015 vs 1157-1171), batch could return both by default instead of capping.
+   - **Request shape:** let `batch` take `--read path:range` alongside `--ask`, so mixed searches and reads fit in one command. retrieve.md may already cover mixed JSON requests, but SKILL.md doesn't make that prominent.
+
+3. **Not needed.**
+   - Guidance on records/`files`, Office/OCR/`[Visual]`, `--small`, semantic setup, and the index lock.
+   - The Q25 output: one excerpt carried the whole 60-line createServer options block, which was more than I needed.
+   - Q15 included unrelated console.md excerpts (E40-E41).
+   - Q24 matched diagnostics_channel "built-in" noise (E56).
+
+4. **Doubts about the key and verdicts.**
+   - **na-16:** the docs contradict themselves. buffer.md:832-838 says "less than or equal to half", while :826-830 says "less than `>>> 1`". I reported both; the key covers only the strict reading.
+   - **na-19:** for the `run()` API, the documented concurrency default is `false` (one file at a time). The CLI default is `availableParallelism() - 1`. The key's single answer fits the CLI only.
+   - **na-09:** the key's SCHED_RR evidence line came from a passage I didn't read, but my answer matches it.
+   - **na-12:** the key adds that on Windows only S_IRUSR and S_IWUSR are available. I didn't verify that and left it out, which is a minor gap.
+
+   Otherwise the verdicts look right.

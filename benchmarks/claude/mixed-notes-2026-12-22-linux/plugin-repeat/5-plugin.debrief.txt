@@ -1,0 +1,19 @@
+1. Extra calls and what led to them:
+   - **Call 3 (read):** The `partial` hints and my own wish to see full tables led me here. It was mostly needed: it gave the weathercam row (60/min), the no-PII note and the 3.10.2017 changelog. The liipi read was wasted. The batch suggested `_developments/tie-liipi...` for the travel-time question, and that hint was misleading. Reading `pages/ohjeita-en.md:24-66` repeated the Finnish read I'd already done.
+   - **Call 4:** I wanted the 2027 list from the API-changes page, the travel-time endpoints and the commercial/auth topics. My first ask had used "capital region" and "travel time", but the source is Finnish ("pääkaupunkiseudun matka-aikajärjestelmä"). That's my habit of asking in the question's language.
+   - **Call 5:** Pure double-checking for a separate "Rajapintojen muutokset" page listing other 2027 removals. It just returned the same E1.
+   - **Calls 6 and 7:** The first batch cut E27 off at "page size 500", and the snapshot/`limit=ALL` section came just after it. The GTFS-RT updates line sat next to E18. Both were follow-ups for one line each. I could have folded them into call 3, but I didn't notice they were missing until I started writing.
+
+2. What would have saved rounds:
+   - **Same-section continuations:** When an excerpt ends inside a section and the next heading in that section is relevant (for example "## Snapshots" after "## Pagination"), show its first lines, or name it in the `partial` line ("next section: Snapshots at afir-en.md:92").
+   - **Cross-language matches:** For English asks that find nothing, show the best Finnish file or title match. The title "Pääkaupunkiseudun matka-aikajärjestelmän toiminta lakkaa" would have matched "capital region travel time" with a fi/en synonym.
+   - **SKILL.md wording:** Add "For bilingual corpora, include terms in both languages in one ask (e.g. 'travel time matka-aika')."
+   - **Read hints:** A `partial` read hint should point to a file that contains the lacking terms, not an unrelated one like liipi.
+
+3. What I didn't need:
+   - The record-question / `files` guidance, the `--small` mode, the Office/OCR/Excel notes, and the editing and Grep remarks.
+   - Big blocks of the first batch: the PHP/JS code example (E41), the privacy-policy excerpts, and the list of release metadata lines (E12–E14).
+
+4. Verdicts: they look right to me. Two small caveats:
+   - mn-24's key also cites `pages/tukikanavat-en.md`, which I never saw. My answer came from `ohjeita-en.md`, so it's still covered.
+   - mn-15 could arguably include 1.1.2027 (Port Call v1 data stops), which I mentioned. And weather forecast v1 goes on 3.11.2026, which is correctly outside 2027.

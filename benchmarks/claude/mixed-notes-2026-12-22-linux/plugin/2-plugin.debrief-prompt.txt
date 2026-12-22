@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 4 model rounds and 4 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 4 model rounds and 5 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -35,7 +35,7 @@ mn-05: When did the old SOAP interfaces of Digitraffic reach end of life?
   Phrasings that find it: "SOAP interfaces end of life", "old SOAP API Digitraffic"
 
 mn-06: Which Digitraffic endpoints stopped providing current travel time data when the capital region travel time system was shut down?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: fluency-current, fluency-current/{id}, fluency-history-previous-day and its {id} variant stopped updating on 29.12.2017; free-flow-speeds kept updating for LAM points.
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: Seuraavat endpointit lakkaavat tarjoamasta ajantasaista matka-aikatietoa
   Evidence: _posts/2017-12-22-pks-matka-aikatieto-paattyy.md: /api/v1/data/fluency-current
@@ -121,7 +121,7 @@ mn-18: Mikä anturi antaa keskinopeuden viimeiseltä viideltä minuutilta suunna
   Phrasings that find it: "LAM anturit keskinopeus", "keskinopeus viideltä minuutilta sensori"
 
 mn-19: What should I not put in the Digitraffic-User header?
-  Your result: no number to check; not graded automatically
+  Your result: no expected source cited
   Key: No personal information such as a name or email address; use an application or nickname identifier.
   Evidence: pages/ohjeita-en.md: Don't send any PII (personally identifiable information) via the headers!
   Phrasings that find it: "Digitraffic-User header", "header identify application"
@@ -153,12 +153,14 @@ mn-23: How do I get a bearer token to authenticate to the Digitraffic API?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" --ask "MQTT Digitraffic-User request limit" --ask "kelikamera kuvat pyyntöraja Digitraffic-User" --ask "compression error code Accept-Encoding" --ask "vanha rajapintaversio käytettävissä uusi versio" --ask "SOAP interfaces end of life" --ask "pääkaupunkiseudun matka-aika järjestelmä lakkautus" --ask "tuotantopäivitys 3.10.2017" --ask "GTFS paketti generoidaan junat" --ask "GTFS-RT sijainti päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi muunnetaan" --ask "AIS kalastusalukset" --ask "AFIR charging page size" 
-   20965 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" "_posts/2017-08-31-old-api-eol.md:12-40" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "_posts/2017-10-03-release.md:12-40" "pages/ais-kuvaus.md:26-60" "pages/afir-en.md:37-100" "_posts/2026-10-27-road-deprecated-apis.md:1-40" "pages/ohjeita-en.md:22-118" "pages/ohjeita.md:22-66"
-   12182 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-f1htYB/docs" --budget 2400 --ask "lisenssi kaupallinen käyttö maksuton" --ask "license commercial use free of charge" --ask "Digitraffic-User header limit requests with header"
-   6802 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" --ask "MQTT Digitraffic-User requests per minute" --ask "kelikamera kuvat pyyntöraja minuutissa" --ask "compression Accept-Encoding error code 406" --ask "vanha rajapintaversio käytettävissä uusi versio julkaistu" --ask "SOAP interfaces end of life" --ask "travel time capital region shut down" --ask "production update 3.10.2017" --ask "GTFS junat generoidaan päivää" --ask "GTFS-RT sijainnit päivittyy" --ask "Sm5 subsectors stop sector" --ask "AIS tankkeri alustyyppi" --ask "AIS kalastusalukset" --ask "AFIR charging page size" --ask "Por
+   21595 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" "pages/ohjeita-en.md:135-175" "_posts/2017-10-03-release.md:1-40" "pages/ais-kuvaus.md:26-42" "pages/afir-en.md:30-48"
+   3696 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" --budget 2400 --ask "travel time pääkaupunkiseutu matka-aika" --ask "poistuvat 2027 rajapinnat" --ask "AFIR koko aineisto kerralla" --ask "rajoitukset Digitraffic-User otsikolla pyyntöä minuutissa"
+   6460 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-2-plugin-M7Pash/docs" "_posts/2017-12-22-pks-matka-aikatieto-paattyy.md:17-40" "_posts/2026-10-27-road-deprecated-apis.md:1-27" "pages/afir-en.md:88-110" "_posts/2024-12-03-api-throttles-turned-on.md:1-25" "pages/ohjeita.md:62-80"
+   5226 characters returned
 
 ## Questions
 

@@ -1,20 +1,21 @@
-1. Extra calls:
-   - **Call 3, defaultMaxListeners:** Q1 came back `partial output_cap`. E1 opened with "This is not a hard limit" and did not include the line stating the default of 10, which was just above it. I could have run the suggested `read events.md:1150-1201` instead, which costs about the same. Habit made me re-ask rather than read.
-   - **Call 3, header-size history:** Q5's hint pointed to `http.md:3803-3861`, which is the `http.request` options and not relevant. The change history was in the cli.md section metadata. That misleading hint is why I searched again.
-   - **Call 3, WebSocket:** I was checking for a negative, to make sure no server API existed.
-   - **Call 4:** I read the `## WebSocket` section to confirm it only covers a client. That could have gone in the same round as call 3 (SKILL.md allows parallel reads), but I ran it in sequence out of caution.
+1. **Call 3, the second batch.** Call 2 covered most questions, but several excerpts were cut by the output cap. I re-asked for things I thought were missing:
+   - whether the header limit changed (the cli.md changelog);
+   - the scrypt `N` alias;
+   - the defaults for `run()` concurrency and isolation;
+   - WebSocket and body-size wording, to be sure the gaps were real.
 
-2. What would have saved rounds:
-   - **Put the default line first.** For a section like `defaultMaxListeners`, the excerpt should include its first sentence ("By default, a maximum of `10`…"). The ranker returned a later paragraph that matched "memory leak warning" better.
-   - **Make the `partial` read hint point at the matched section.** It should name the section the excerpt came from, or the metadata that matched, not a different heading. For Q5 the history was in `cli.md` metadata ("Change maximum default size … from 8 KiB to 16 KiB"). Showing that metadata line whenever the ask contains "changed"/"history" would have answered Q5 in the first batch.
-   - **Add a negative-check mode.** For example, `--ask` with `"no_evidence"` reporting, plus a "nearest headings" list, so a heading like `## WebSocket` gets flagged as "client only?" without a separate read.
-   - **SKILL.md wording:** "For a `partial output_cap`, run the named read in the same round as any new asks" would help. So would: "If the hint names a section other than the evidence's own, read the evidence's own section."
+   The SKILL.md rule "before calling a fact missing, run the read its partial line names" pushed me to check again. I chose a focused batch over the suggested `read` ranges because the reads were wide (around 60–80 lines each). The call did add real value: the 8 KiB → 16 KiB change and the WebSocket client global. Mostly, though, it confirmed absences.
 
-3. Not needed: the record-question/`files` guidance, the `--small` paragraph, the Office/PDF/OCR notes, and the editing/Grep notes. The E40/E41 console excerpts (matched on "labels") and E60 diagnostics_channel were noise.
+2. **What would have saved a round:**
+   - **Show the changelog line.** The Q5 hit (http.md `request` options) showed no "changes" metadata. Showing the cli.md `--max-http-header-size` entry, with its changes line, as a second-ranked hit would have answered "did it ever change" in call 2. The tool could rank section-metadata `changes:` text when the ask contains "changed" or "ever".
+   - **Say when coverage is exhaustive.** For no-evidence questions, a line like "searched all N files; terms X, Y absent" was helpful on Q21. Q22, Q23 and Q24 returned weak `partial` hits instead, such as a diagnostics_channel read hint for WebSocket. A verdict like "top hit lacks key term 'default'; likely undocumented" would have let me stop after one call.
+   - **Offer a tighter read.** The `partial output_cap` hint could name a narrower read range, around 15 lines, so a single `read` call can replace a re-batch.
 
-4. Verdicts:
-   - **na-16:** the key says "only when `size` is less than `Buffer.poolSize >>> 1`", but the excerpt I got said "less than or equal to half". The docs may word it differently in different sections; my answer used the "less than or equal to" wording. It was graded as found anyway.
-   - **na-18:** the key mentions that `fs.access()` is preferred, while I cited the deprecation note (use `fs.stat()`/`fs.access()`). That is close enough.
-   - **na-19:** the key cites test.md ("top level tests are executed with a concurrency of one"), and I cited cli.md for the same fact. Both are valid.
-   - **na-12:** the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I didn't give. That's a minor omission, not a wrong verdict.
-   - I see no wrong verdicts. The five NOT DOCUMENTED answers look correct.
+3. **What I didn't need:** in SKILL.md, the record/`files` guidance, OCR/Visual/Office notes, `--small`, index-lock handling and the editing rules. In the output, long code samples (the E53 upgrade example, the E2 events code) and long section-metadata change lists used up budget.
+
+4. **Key and checker issues:**
+   - **na-16 (my answer):** I said the pool is used when size is "less than or equal to half" of poolSize. That came from the `alloc` vs `allocUnsafe().fill` paragraph (buffer.md:832-838). The key quotes "less than `Buffer.poolSize >>> 1`" from another paragraph in the same section, which I never saw. The docs seem to word this two ways. My answer cites real text, but it doesn't match the key's strict "less than". The tool showing both passages would have exposed the conflict.
+   - **na-09:** the key mentions `SCHED_RR`, which my excerpt never showed. The substance (round-robin except on Windows) matches.
+   - **na-05:** the key cites "request headers" wording from http.createServer. I cited the `http.request` option and `http.maxHeaderSize`, which are equivalent.
+   - **na-12:** the key adds that on Windows only `S_IRUSR` and `S_IWUSR` are available, which I didn't retrieve. That is a minor omission, not an error.
+   - Otherwise the verdicts look right.

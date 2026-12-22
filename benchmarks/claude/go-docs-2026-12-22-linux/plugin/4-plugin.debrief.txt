@@ -1,22 +1,19 @@
-1. **Extra calls and misses:**
-   - **Call 3:** I didn't need it for go-06. The first batch suggested reading `doc/go1.17.md:332-343`, but that pointed to the wrong range and E13 was cut off just before the "5%" line. A narrower or correctly centred excerpt would have saved this call. The go.mod directives and the GOPROXY fallback were real gaps, because the first result for go-15 showed only the `replace` section.
-   - **Call 4:** I re-read the go.mod opening (no keyword list there), the PGO go-command section and the gc-guide context. It added the `-pgo=auto` detail, but `doc/pgo.md` never came up, so go-11 missed the expected source.
-   - **Calls 5–6:** I was chasing a GOGC default that doesn't exist, plus an ML check. `go1.18.md:601-613` was a guessed follow-up from a "Rare: gogc=100" hint and turned out to be about TLS. That hint pointed me at the wrong section.
-   - **Call 7:** I found the grammar, but not the sentence "Allowed keywords are module, go, require…", which would have answered go-15 directly.
-   - **go-14:** The batch ranked ref/mod.md first. Two version-numbers.md excerpts did appear (the stable rows and a diagram alt-text), but not the "no stability guarantees" row. I didn't think to look further.
-   - **go-10:** I wrote "toolchain directive" but cited only ref/mod.md. The phrase "suggested minimum toolchain" from go1.21.md never surfaced.
+1. **Extra calls and why I made them:**
+   - **Call 3** asked again about `clear` and the register calling convention. I did it because the first batch said "First result lacks: clear, slice" and "lacks: faster", and its suggested reads (faq.md:959-969, go1.16.md:332-343) pointed at the wrong files. One `read` of go1.21.md's language section and go1.17's Compiler section would have done the job, but I couldn't know those line ranges.
+   - **Call 5** read go1.21.md:20-40, which I guessed from the heading at line 40. It stopped just before the `clear` bullet, so I needed **call 7**. That was my mistake: I guessed a range instead of reading past the heading.
+   - **Calls 6 and 8** went looking for a default GOGC value. My habit is to search twice before saying something isn't documented. The second search found nothing new.
+   - **Call 4** went after the go.mod keyword list. The first batch returned only the `require` and `replace` passages, not ref/mod.md:397-398.
 
 2. **What would have saved rounds:**
-   - When an excerpt is cut off before the number the question asks for, show the matched numeric or keyword line instead of the opening context. This would have helped for "faster", where the line said "improvements of about 5%".
-   - For "which keywords / list" questions, prefer sentences that start with "Allowed …" or contain enumerations.
-   - When a question asks about defaults, rank pages whose titles match the topic (`doc/pgo.md` for PGO) above release notes.
-   - Add one line to SKILL.md: "If no excerpt states a value after one focused follow-up, answer NOT DOCUMENTED; don't read guessed ranges." That would have stopped calls 5–6.
-   - The "Rare: gogc=100 (1 source)" hint should name the source path, because I guessed the wrong one.
+   - **Heading-only matches:** when the best hit is just a heading (go1.21 "Changes to the language"), the tool could return the first N lines under it, not only the line range of the hit.
+   - **"First result lacks: X":** this hint should come with a read suggestion for where X actually occurs, or say "X not found in the index" outright. Then I'd know right away whether to search again or call it not documented. go-23 cost two calls for that reason.
+   - **SKILL.md:** add "To read a section, request from the heading line to at least 20 lines past it."
+   - **Short facts:** allow `--ask` with `--lines-after N` so a terse fact comes back with enough surrounding context to answer from.
 
-3. **What I didn't need:** the `[Extraction: HTML …]` disclaimer repeated on every HTML excerpt (once per file is enough), the long fallback-node and lockfile instructions, the record-question and `--small` guidance, and the OCR and Excel notes.
+3. **What I didn't need:** the `[Extraction: HTML ...]` note repeated on every HTML snippet, the long gc-guide formula blocks repeated across several evidence IDs (E38–E41 are all the same passage), and the guidance on record questions, `files` and `--small`.
 
-4. **Verdicts:**
-   - **go-10:** Arguably a format or citation mismatch rather than a wrong answer. I said `auto` and the `toolchain` directive, and the text matches the key. The miss is only the go1.21.md citation.
-   - **go-14:** The content is correct (no compatibility promise, per ref/mod.md); only the expected source differs.
-   - **go-11:** The content matches the key; only `doc/pgo.md` is missing from the sources.
-   - **go-16:** My answer covered the 404/410 fallback but not "if no entries are left, an error is reported". That part is incomplete.
+4. **Checker verdicts:**
+   - **go-15 is graded wrong.** My answer did not say "NOT DOCUMENTED". It listed module, go, require, replace, exclude and retract, citing ref/mod.md:397-398, and added tool, ignore, toolchain and godebug. That matches the key.
+   - **go-16 is arguably incomplete.** I described moving on after a comma (on 404/410) versus a pipe (on any error), but I didn't explicitly say the go command reports an error when no entries are left.
+   - **go-23** is judged "not documented". That's defensible, though the gc-guide's examples clearly treat 100 as the baseline.
+   - The other verdicts look right.

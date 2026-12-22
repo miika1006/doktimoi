@@ -1,20 +1,22 @@
-1. **Calls and misses:**
-   - **Call 3 (read):** I expected it to supply the missing body text. The batch hits for SOAP, PKS, the 3.10.2017 release and Digitraffic-User returned only frontmatter or titles, and their `partial output_cap … read X` hints pointed at the lines to read. Following those hints was right. I also added `ohjeita-en.md:22-118` and the deprecated-APIs post on my own, to get full context for mn-19, mn-15 and mn-24.
-   - **Call 4 (batch):** this was an extra round to make sure mn-20 and mn-21 really were not documented. It confirmed only what I already suspected. SKILL.md's rule "Before calling a fact missing, run the read its partial line names" pushed me to verify. Still, the commercial price question could have been in the first batch.
-   - **mn-06:** I think the checker verdict comes from a format mismatch, not missing content. I listed every endpoint, but I wrote "29 December 2017" in English, while the key and source use "29.12.2017".
+1. **Extra calls and the missed citation.**
+   - **Call 3** (read): The first batch marked many questions `partial output_cap` with a suggested read. Some of those suggested ranges were wrong: for Q6 it pointed to `_developments/tie-liipi...`, and for Q7 to `2019-03-26-release-en.md`, although the hint itself said 3.10.2017 appeared only in `_posts/2017-10-03-release.md`. So I chose my own reads instead. I also needed the English rate-limit table, whose excerpt was cut before the rows.
+   - **Call 4** (second batch): Q6 "capital region" found nothing in English, the Finnish post on travel-time shutdown hadn't come up, I had no 2027 overview, and AFIR "whole dataset" was missing. This was my own habit of following up on gaps.
+   - **Call 5** (read): Batch 4 again only showed the post headers (PKS endpoints list, deprecation dates, AFIR snapshot), so I needed one more read.
+   - **mn-19:** Evidence E46 was the Finnish line "Älä lähetä henkilötietoja", so I cited `ohjeita.md`. I didn't search for the English counterpart. That was my choice, made to save a round. The tool could have pointed to the parallel English section.
 
-2. **Fewer rounds:**
-   - **Skip frontmatter:** when the best hit is YAML frontmatter or a title only, the batch should return the first body lines instead. For SOAP and PKS, frontmatter alone forced call 3. An option like "Excerpts skip frontmatter; body follows" would have saved a round.
-   - **Show the table rows:** for mn-20, the Finnish restriction table rows should come back directly rather than only the paragraph about the header.
-   - **SKILL.md:** add a line such as "Include likely-unanswerable questions (pricing, auth) in the first batch; a `no_evidence`/`partial` result plus the nearest passage is enough to answer NOT DOCUMENTED without a second round."
-   - **Request shape:** let `batch` accept `--read path:range` mixed with `--ask`. Then the reads a hint names could run in the same call when the tool can resolve them automatically, e.g. an `--auto-read` flag that expands each `partial output_cap` read inline within the budget.
+2. **What would have saved rounds.**
+   - When a question is in English and the hit is in a Finnish file with an `-en` twin, the output should give the English line as well, e.g. `[Same section in pages/ohjeita-en.md:NN]`.
+   - When an excerpt is cut off by the output cap before a table's rows or a list body, extend it to the end of that table or list. Many excerpts ended at the frontmatter or the heading. A clear note such as "list continues at lines X-Y" would also do.
+   - Suggested reads for `partial` should take the file that contains the rare term, not the top-ranked file. The Q7 hint already knew the right file.
+   - Accept `--ask` together with `--read` in one call, so a follow-up search and the context reads go into a single round.
+   - With those changes, 2 rounds (batch plus one combined follow-up) would likely have been enough.
 
-3. **Not needed:**
-   - The Record questions and `files` guidance, the `--small` paragraph, the Office/PDF/visual notes and the macOS Node note.
-   - In the output: hit E42 (a long JS code example), hit E24 (herätepisteet) and hit E25 (timestamp change) were noise.
-   - "Rare:" and "First result lacks:" diagnostics rarely changed what I did.
+3. **What I didn't need.**
+   - Frontmatter lines (title, categories, tags) in the excerpts. They take up budget.
+   - Frequent unrelated filler evidence, such as the MQTT user/password excerpt, counting-site endpoints, and Python/JS code samples.
+   - The SKILL.md sections on records, `--small`, Office/OCR and editing didn't apply here.
 
-4. **Verdicts:**
-   - **mn-06:** probably a format mismatch, since my answer had every endpoint and the date in another format. The checker should normalise dates, or I should keep the source's date format. I'll do that from now on.
-   - **mn-24:** the key also cites `pages/tukikanavat-en.md`, which I never saw. My answer still covers the status page, the headers and the API changes page from `ohjeita-en.md`, so it should count as correct.
-   - **mn-02:** the key's evidence is the Finnish table in `ohjeita.md`, but I cited the English table plus `ohjeita.md:145-147`. The value is the same, and the verdict "found" is right.
+4. **Verdicts.**
+   - **mn-19:** The content is correct; only the cited language variant differs. Marking it "no expected source cited" is strict but consistent with the key.
+   - **mn-24:** My answer covers both the status page and the headers. I didn't cite `tukikanavat-en.md`, but `ohjeita-en.md` supports the full answer.
+   - All other verdicts look right.

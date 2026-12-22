@@ -1,0 +1,17 @@
+1. **Extra calls and why I made them.** All 20 answerable questions were found, but I needed a second round. In that round I ran two calls in parallel:
+   - **The `read`** covered three gaps from the first batch. I needed the "hard cap" half of na-01, because E1/E2 skipped events.md:1168 ("This is not a hard limit") even though the `partial` hint pointed to 1150-1201. For na-05 I hoped http.md:3749-3756 would show a version-change history, but it only held `added`. For na-17, the first batch returned the `worker.resourceLimits` getter (E45/E46), not the constructor option that has the override rule.
+   - **The follow-up batch** was there because I expected the read to come up short. For na-17 it did: the read stopped at 1174 and pointed me to read further, so the batch's E8 gave the answer. For na-05, the batch was the first time cli.md's "8 KiB to 16 KiB" change note showed up. The worker read and the worker ask overlapped, so one of them was wasted. SKILL.md says "Expand only missing evidence in one parallel round", and I followed that.
+
+2. **What would have saved the second round:**
+   - **Rank negations and qualifiers higher.** For na-01, the phrase "hard limit"/"not a hard limit" should rank high when the ask mentions limits. I could also have written "not a hard limit" into the ask myself. SKILL.md could add: "For yes/no or 'is it X' parts, include the source's likely qualifier words (not, only, except, overrides)."
+   - **Prefer the setting's own entry over a property that just mirrors it.** For na-17, the constructor option entry should outrank the getter that only reflects the option's values.
+   - **Show version changes when asked.** For na-05, when the ask contains "changed", "default" or "ever", the change notes from other matching sections (cli.md) should appear, not just the first match.
+   - **Mark the evidence that matches the most terms of an ask** so I can tell what is still missing.
+
+3. **What I didn't need:** the setup and index references, the record/`files` guidance, the `--small` paragraph, and the image/OCR notes. Long irrelevant excerpts (E58's full upgrade example, E64's ClientRequest prose, the console.countReset hits for latin2) used budget without helping.
+
+4. **Possible key or verdict issues:**
+   - **na-16:** the key says "less than `poolSize >>> 1`". The passage I cited (buffer.md:832-838) says "less than or equal to half". The docs seem to disagree with themselves at the boundary, so the key should accept either wording.
+   - **na-12:** the key adds "on Windows only S_IRUSR and S_IWUSR are available", which I didn't include. The passage I read only said that on Windows only the write permission can be changed.
+   - **na-18:** the key cites "fs.access() is recommended"; I gave the deprecation note's "use fs.stat() or fs.access()". That is the same substance.
+   - The other verdicts look right.

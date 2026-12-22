@@ -1,20 +1,28 @@
-1. **Extra calls and why I made them.**
-   - **Call 3 (read).** E1 began partway into the `defaultMaxListeners` section, so I didn't have the "10 by default" line yet. E11 showed the options for `scryptSync`, not the async `scrypt`. I expected the read to fill both gaps, and it did. The `cli.md:1-1` range was useless filler that I added out of habit. The `http.md:3749-3766` range repeated E8.
-   - **Call 4 (batch).** It ran in the same round as call 3. I wanted three things: the history of the header-size change, a check on whether a built-in WebSocket server exists, and a default for `maxConnections`. The first batch's Q5 hit didn't include E1's `cli.md` section-metadata line ("8 KiB to 16 KiB"). I had asked for "maxHeaderSize", not "max-http-header-size", so the CLI section ranked lower. The SKILL.md advice "Expand only missing evidence in one parallel round" led me to combine the read and the batch. That worked.
-   - Nothing was missed.
+1. Extra calls:
+   - **Call 3, the second batch.** It covered four facts:
+     - "Not a hard limit" (na-01). The first batch gave me `setMaxListeners` (E1) and part of `defaultMaxListeners` (E2), but not the "This is not a hard limit" sentence.
+     - The 8 KiB→16 KiB change (na-05). The first batch returned the client-side `http.request` `maxHeaderSize` and no version history.
+     - The `Buffer.poolSize` default (na-16).
+     - `http.maxHeaderSize`, to get the server-side default.
 
-2. **What would have saved a round.**
-   - **Start excerpts at the section's opening line.** When an excerpt starts inside a section (E1 started at line 1168 while the section starts at 1150), it should include the section's first sentence or two. That's where defaults usually are ("By default, a maximum of `10`").
-   - **Rank sibling API sections higher.** When a query names `scrypt` and both `scrypt` and `scryptSync` match, the exact-name section should rank first, or both should be shown.
-   - **Surface version metadata.** For questions with "did it change / ever change", the history is in `[Section metadata: changes: ...]`. If the batch printed metadata from every section with the same heading name (both `--max-http-header-size` and `maxHeaderSize`), I'd have needed no second search. A short SKILL.md tip would also help: "for history questions add 'changes' or the version-change words to the ask."
-   - **Add a missing-key hint.** When the asked word "default" appears nowhere in the matched section, the tool could say so (e.g. "maxConnections: no Default in section"). That would let me mark it NOT DOCUMENTED without re-searching.
+     The `partial output_cap` hints named reads (events.md:1150-1201, http.md:3803-3861). I chose a focused batch over those reads because a batch could cover several gaps in one call, as SKILL.md suggests.
+   - **Call 4, the crypto read.** E10 came from `scryptSync`, not `scrypt`, and E11/E12 cut out the options lines. I wanted the async function's own text, including the `N` alias. That came from my own habit of checking things.
 
-3. **What I didn't need.**
-   - SKILL.md: the record/files workflow, Office/PDF/OCR notes, `--small` mode, the lock and busy notes, and the index.md setup text.
-   - Output: the `partial output_cap … read X` hints, which were mostly noise because the excerpts already answered the question. Also E40/E41 (`console.countReset`, matched on "labels") and E60 (diagnostics channels).
+2. What would have saved rounds:
+   - **Keep the key sentence.** When an excerpt is cut, keep the sentences that answer the ask's terms. For example, I asked "warning", and "This is not a hard limit" sits right next to it. Also merge neighbouring excerpts within about 10 lines: E2's section began at 1156, and the missing sentence was at 1168.
+   - **Rank the exact-name section first.** If an ask names `scrypt`, prefer the `crypto.scrypt` section over `scryptSync`, or show both option lists.
+   - **Show changes metadata for flags.** For "default … changed" asks, include the `changes:` metadata of the CLI flag. The answer was in cli.md's `--max-http-header-size` metadata, not under `http.request`.
+   - **Allow reads inside a batch.** If the request shape accepted `--read path:range` next to `--ask`, I could have mixed the expansion reads and asks in one round.
+   - **SKILL.md wording:** "When a `partial` line names a read, add those ranges to your next call as `--read` in the same batch." That would remove the choice between `read` and a new batch.
 
-4. **Key and verdicts.**
-   - **na-16.** The key says pool use is "only when size is less than `Buffer.poolSize >>> 1`". My excerpt (buffer.md:832-838) says "less than or equal to half". The docs seem to contain both phrasings, so the key holds, but my "≤ half" wording comes from the other passage.
-   - **na-19.** The key cites test.md "concurrency of one". I cited cli.md, which gives the same rule, so that's fine.
-   - **na-12.** The key adds the Windows S_IRUSR/S_IWUSR note, which I left out (a minor omission).
-   - Otherwise the verdicts look right.
+3. What I didn't need:
+   - The skill text on records, `files`, Office, PDF, OCR and `--small`, and the index.md references.
+   - In the output: E58 (the long ClientRequest prose), E59–E61 (semi-space) and E56 (diagnostics_channel). They were noise for na-25 and na-24.
+   - "Rare:" and "First result lacks:" were only mildly useful.
+
+4. Verdicts:
+   - **na-12:** The key says Windows offers only `S_IRUSR` and `S_IWUSR`. I didn't see that; I saw a different caveat at fs.md:2294-2296 (on Windows only write permission can be changed). It may be in another passage, so I can't confirm the key either way.
+   - **na-16:** The documents contradict each other: "less than" at buffer.md:830 versus "less than or equal to half" at buffer.md:837. The key takes only the first wording. My answer gave both.
+   - **na-19:** The key quotes test.md ("top level tests are executed with a concurrency of one"), but my answer cited only cli.md. Its content matches.
+
+   The other verdicts look right.

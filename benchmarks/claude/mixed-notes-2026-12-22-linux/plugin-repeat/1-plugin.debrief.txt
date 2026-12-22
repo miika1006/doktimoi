@@ -1,0 +1,25 @@
+1. **Extra round (calls 3 and 4, sent in parallel).** The first batch left these items `partial`, so I needed one more round:
+   - **Q6, capital region travel time:** the post exists only in Finnish. The hint said "In no source as typed: capital" and suggested reading `_developments/tie-liipi…`, which was the wrong file. So I re-asked in Finnish ("pääkaupunkiseudun matka-aika") instead of following the read.
+   - **Q7, 3.10.2017:** the top hit was a different release post. The hint "(only in _posts/2017-10-03-release.md)" helped, but the content itself wasn't excerpted, so I had to read it.
+   - **Q13, AFIR:** the excerpt stopped at the pagination section, just before "Snapshots", so the whole-dataset part was missing.
+   - **Q15, 2027:** the hint pointed to `road-deprecated-apis.md:18-27`, but its lines weren't shown.
+   - **Q11, AIS:** the excerpt held only the tanker row, without the table header, so I couldn't be sure which column was the converted value.
+   - **Q20:** I added nearby reads of the rate-limit table to confirm that no limit is given for requests with the header.
+   - **Q22:** I added a "kaupallinen maksu" query to confirm Q21 (commercial price) is not documented.
+
+   I made these choices myself, following the SKILL.md advice to "run the read its partial line names".
+2. **What would have saved the extra round:**
+   - When a `partial` item is only cut off by the output cap and the tool already names a read range, inline that range up to a small budget instead of only naming it. That alone would have covered Q7, Q13 and Q15.
+   - For cross-language misses, return a hit like "matched in Finnish doc via title", or let `--ask` take alternative terms ("capital region|pääkaupunkiseutu").
+   - Always include the header row when a table row is excerpted.
+   - Change the SKILL wording from "A partial output_cap hint is optional when the excerpts suffice" to: "Batch all named partial reads into one `read` call together with any follow-up `--ask` in the same round." That is what I did, and it worked.
+   - The `[Lines …]` heading breadcrumbs were useful.
+3. **What I didn't need:**
+   - The Office/PDF/OCR guidance, the record-question `files` workflow, and the `--small` advice.
+   - Some irrelevant evidence, such as E40 (a long JS sample), E9/E47–E50 (unrelated tables) and the bare frontmatter lines in E12/E13/E42. These wasted output budget.
+4. **Key and checker:**
+   - **mn-24:** the key also cites `pages/tukikanavat-en.md` (sunset notices via the status page). My answer had the same facts from `ohjeita-en.md`, so it's probably fine.
+   - **Call log:** it shows call 2 with only 14 `--ask` terms. I actually sent 24, so the log appears truncated.
+   - **mn-16:** the key is consistent with my answer.
+   - **mn-06:** the key says `free-flow-speeds` "kept updating for LAM points". That's accurate, but the same endpoint's capital region (PKS) speeds stopped. My answer said both.
+   - I see no wrong verdicts.

@@ -158,12 +158,12 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-VYkW2P/docs" --ask "setMaxListeners default 10 listeners warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default objectMode 16" --ask "cluster round-robin schedulingPolicy Windows" --ask "parseArgs strict unknown option throws" --ask "flag ax append fails if path exists" --ask "S_IWUSR file mode owner writable" --as
-   27992 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-VYkW2P/docs" --budget 2400 --ask "max-http-header-size changed 8 KiB 16 KiB" --ask "S_IWUSR 0o200 written by owner" --ask "maxConnections default Infinity" --ask "WebSocket class client global"
-   4714 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-VYkW2P/docs" "events.md:1150-1175" "http.md:4229-4245"
-   1640 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-QxjaHu/docs" --ask "setMaxListeners default 10 listeners warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB changed" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 Invalid Argument unknown option" --ask "highWaterMark default 16 KiB objectMode 16" --ask "cluster round-robin approach default except Windows" --ask "parseArgs strict unknown option throw" --ask "flag ax append fails if path exists" --ask "S_
+   27951 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-5-plugin-QxjaHu/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changed 8 KiB" --ask "http.maxHeaderSize read-only property" --ask "WebSocket server" --ask "scrypt N cost power of two"
+   8396 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-5-plugin-QxjaHu/docs" "events.md:1162-1180" "crypto.md:5155-5167"
+   1866 characters returned
 
 ## Questions
 

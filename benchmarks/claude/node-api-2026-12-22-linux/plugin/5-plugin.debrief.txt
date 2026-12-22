@@ -1,22 +1,27 @@
-1. **Calls 3 and 4 (follow-ups).**
-   - **Header size change (na-05):** the first batch returned the http.md `maxHeaderSize` sections but not the `cli.md` changelog line ("8 KiB to 16 KiB"). My ask had "default 16 KiB" in it but nothing like "changed", so I re-asked.
-   - **S_IWUSR octal (na-12):** the first batch showed only S_IRUSR `0o400` from the chmod table. The S_IWUSR row was the very next line but was cut off. The rest of the excerpts were the HTML constants table, which gives no octal values. Its `partial output_cap … read fs.md:7900-7960` hint pointed at that table rather than the chmod table.
-   - **maxConnections (na-23) and WebSocket (na-24):** I re-searched only to be sure before saying NOT DOCUMENTED. That was habit, because SKILL.md says to run the read a `partial` line names before calling a fact missing.
-   - **Call 4:** I read events.md because E1 (setMaxListeners) didn't contain "not a hard limit". E2 cut the defaultMaxListeners section off just before that paragraph.
+1. **Extra calls and what led to them**
+   - **Call 3 (second batch):**
+     - na-05: the first batch returned only the `http.request` `maxHeaderSize` option. I wanted the version history ("changed") and the server-side default. The hint `partial output_cap … read http.md:3803-3861` pointed at the wrong section, the client request options. So I re-asked with the CLI flag wording, which surfaced `cli.md` with the v13.13.0 change.
+     - na-24 (WebSocket server): I re-asked out of caution. The first batch already showed the `WebSocket` client section, so this part was arguably redundant.
+     - na-06 (scrypt): E11 showed `scryptSync` and E12 the `scrypt` signature, but the `cost` line under `scrypt` itself was cut off. My own habit of citing the exact section made me want that line, so I re-asked.
+   - **Call 4 (read):**
+     - na-01: E2 ended just before "This is not a hard limit." The "not a hard cap" half of the question needed the next 10 lines. The `partial` hint did name `events.md:1150-1201`, but I only acted on it after round 3. I could have run that read in round 2, alongside the second batch.
+     - na-06: I read the `crypto.md` lines that the batch had cut off.
+   - **Self-inflicted delay:** these two calls were independent. I could have sent them in parallel in one round, which SKILL.md does recommend: "Expand only missing evidence in one parallel round."
 
-2. **What would have saved rounds.**
-   - **Excerpt trimming:** when an excerpt is cut, extend it to the end of the paragraph or table row group, or at least through the next row. A one-line widening would have caught S_IWUSR, and a paragraph-level window would have caught "This is not a hard limit".
-   - **Second question parts:** for asks with two parts (e.g. "and did it ever change"), surface section metadata `changes:` lines from every file that matches the term. The CLI flag section held the history.
-   - **Better read hints:** the `partial` read hint should point to the excerpt where the ask's rarest term matched (fs.md:2254-2263), not the first-ranked section.
-   - **Request shape:** a `--ask "... | expand"` option, or a per-ask `--lines 8` setting, would let me request wider context up front instead of a second round.
-   - **SKILL.md wording:** add "If evidence answers the main fact and a no_evidence or partial hint concerns only peripheral context, do not re-query to confirm absence." That would have dropped the maxConnections and WebSocket re-check.
+2. **What would have saved rounds**
+   - When an excerpt is cut off and the next sentence directly qualifies a default (for example "not a hard limit", "Changes: …"), include 3–5 more lines. Alternatively, offer an `--ask` flag such as `--context 6`.
+   - For the `partial` hint, point at the section that best matches the ask (here `cli.md` for header size), not the section with the most hits.
+   - **SKILL.md wording to add:** "Issue the second batch and any `read` from partial hints in the same turn."
+   - When a hit is a `*Sync` variant, show the async sibling's matching option lines too.
 
-3. **What I didn't need.**
-   - The Office/PDF/OCR, records/`files`, `--small` and semantic-setup paragraphs in SKILL.md.
-   - Most low-ranked extra excerpts in the first batch: console.countReset for latin2, http.request options for maxHeaderSize, and the ClientRequest prose for the body-size question. Together they used a large part of the 28k characters.
-   - The `[Same text …]` notes were mildly useful. The "Rare:" notices were not needed.
+3. **Parts I didn't need**
+   - The v1 JSON, records/`files` and `--small` guidance.
+   - The Office/OCR notes.
+   - Most of the low-value evidence, such as E41/E42 (`console.countReset`, which matched the "label" in na-15), E62 (diagnostics_channel) and E64/E65 (`writeProcessing`/`writeContinue`). That noise cost tokens.
 
-4. **Key and verdicts.**
-   - **na-16:** the key says "below half"; the text I quoted (buffer.md:832-838) says "less than or equal to half". The key's `>>> 1` phrasing comes from a passage I didn't read, so it may be exact. The difference is minor.
-   - **na-18 and na-12:** the keys mention `fs.access()` as recommended and the Windows-only S_IRUSR/S_IWUSR note. I only half-covered the first (I cited fs.exists's "use fs.stat() or fs.access()" deprecation note, not the "reason fs.access() is recommended" passage) and missed the second, but neither is the core value.
-   - Otherwise the verdicts look correct.
+4. **Possible issues with the key**
+   - **na-09:** the key says `SCHED_RR`; I said round-robin except on Windows, with the source `cluster.md:98-115`. That matches the key, but I didn't cite the `SCHED_RR` line.
+   - **na-19:** the key's evidence for "isolation off means concurrency one" is in `test.md`, which I didn't cite. I cited `cli.md:2283-2286`, which states the same rule.
+   - **na-16:** the key leaves out that `buffer.md:832-838` says "less than or equal to half". My answer flagged that inconsistency, which seems legitimate.
+   - **na-12:** the key adds that only `S_IRUSR`/`S_IWUSR` are available on Windows. My answer omitted that caveat. Not wrong, but incomplete.
+   - Otherwise the verdicts look right.

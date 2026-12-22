@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 7 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -65,14 +65,14 @@ go-09: Which release introduced the soft memory limit and which environment vari
   Phrasings that find it: "soft memory limit", "GOMEMLIMIT"
 
 go-10: What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).
   Evidence: doc/toolchain.md: The default `GOTOOLCHAIN` setting is `auto`
   Evidence: doc/go1.21.md: The new `toolchain` directive sets a suggested minimum toolchain to use
   Phrasings that find it: "GOTOOLCHAIN default", "toolchain directive"
 
 go-11: Is profile-guided optimization on by default, and where does the go command look for the profile?
-  Your result: no expected source cited
+  Your result: found: the key value is in your answer with a cited expected source
   Key: Since Go 1.21 -pgo=auto uses default.pgo in the main package directory; before 1.21 PGO had to be enabled explicitly.
   Evidence: doc/pgo.md: By default, `go build` will detect `default.pgo` files automatically
   Evidence: doc/pgo.md: Before Go 1.21, the default is `-pgo=off`
@@ -92,13 +92,13 @@ go-13: Do query placeholders look the same for every database driver?
   Phrasings that find it: "query parameter placeholders", "SQL injection placeholders"
 
 go-14: Does a beta pre-release version of a module promise backward compatibility?
-  Your result: no expected source cited
+  Your result: no number to check; not graded automatically
   Key: No: pre-release versions carry no stability guarantees.
   Evidence: doc/modules/version-numbers.md: This release carries no stability guarantees
   Phrasings that find it: "pre-release version stability", "module version numbers"
 
 go-15: Which directive keywords may appear in a go.mod file?
-  Your result: no number to check; not graded automatically
+  Your result: you said it is not in the documents, but it is
   Key: module, go, require, replace, exclude, retract (plus toolchain, godebug and others in newer versions).
   Evidence: ref/mod.md: Allowed keywords are `module`, `go`, `require`, `replace`, `exclude`, and `retract`
   Phrasings that find it: "go.mod directives keywords", "go.mod file keywords"
@@ -153,18 +153,20 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" --ask "ternary conditional operator ?:" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default 
-   27707 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" --budget 2400 --ask "register-based calling convention 5% amd64 Go 1.17" --ask "go.mod file directives module go toolchain godebug require exclude replace retract" --ask "go test -fuzz=Fuzz flag run fuzzing" --ask "GOGC default 100 environment variable" --ask "GOPROXY comma pipe next proxy fallback direct"
-   8863 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" "ref/mod.md:337-360" "doc/go1.21.md:178-200" "doc/gc-guide.html:extracted-lines:85-93"
-   7655 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" --budget 2400 --ask "GOGC=100 default setting" --ask "GOMEMLIMIT environment variable SetMemoryLimit" --ask "proxy.golang.org number of modules served" --ask "machine learning artificial intelligence Go"
-   8834 characters returned
-6. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" "doc/go1.18.md:601-613" "doc/modules/gomod-ref.md:1-40"
-   2475 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Of3B4M/docs" --budget 1600 --ask "GoMod Directive ModuleDirective GoDirective ToolDirective IgnoreDirective grammar"
-   880 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" --ask "ternary conditional operator" --ask "share memory by communicating goroutines" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal prefix underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default" --ask "query plac
+   27607 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" --budget 2400 --ask "clear built-in deletes all entries map sets slice zero" --ask "register-based calling convention benchmarks 5 percent amd64" --ask "toolchain line go.mod minimum Go toolchain suggest" --ask "pgo flag default auto main package directory default.pgo"
+   9263 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" --budget 2400 --ask "go.mod keywords module go toolchain godebug require exclude replace retract tool ignore" --ask "getting started tutorial go mod init example/hello" --ask "proxy.golang.org module mirror modules served count"
+   9688 characters returned
+5. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" "doc/go1.17.md:371-383" "doc/go1.19.md:150-164" "doc/go1.21.md:20-40"
+   2614 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" --budget 2400 --ask "GOGC environment variable default 100 gc guide" --ask "gomod-ref toolchain godebug tool ignore directive"
+   9027 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" "doc/go1.21.md:40-56" "doc/gc-guide.html:extracted-lines:105-119"
+   5712 characters returned
+8. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-8HAVGH/docs" --budget 1600 --ask "GOGC defaults to 100" --ask "SetGCPercent default percentage"
+   5852 characters returned
 
 ## Questions
 

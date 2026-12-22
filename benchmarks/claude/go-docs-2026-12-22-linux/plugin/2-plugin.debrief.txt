@@ -1,20 +1,21 @@
 1. **Extra calls and why I made them:**
-   - **Call 3** re-asked 8 topics that call 2 had marked `partial output_cap` with "First result lacks: …" (clear/slice, faster, default, toolchain/godebug/tool, machine). I expected stronger excerpts. Most of the gaps were already covered by excerpts call 2 printed (go1.21 clear sat in E7). I didn't run the `read` lines it suggested because SKILL.md says to "prefer `--ask` for missing facts".
-   - **Call 4** read go1.17:371-383 for the 5% figure. Call 2's suggested read (go1.17.md:371-416) already pointed there, so running the suggested reads in call 3 would have made call 4 unnecessary.
-   - **Calls 5 and 6** were me checking that GOGC's default and the proxy module count were really absent. Two rounds for negative answers was habit, from not trusting "First result lacks: default". A clear statement like "term 'default' never appears near 'GOGC' in any source" would have let me stop after call 3.
+   - **Call 3 (read):** I wanted context that the excerpts had cut off. For go1.17 the cut was the 5% figure, and for go.mod it was the directive list. The `partial … read X` hints pointed me there, and that was useful. But I also read `doc/go1.21.md:178-200`, which E22 already mostly covered.
+   - **Call 4:** I searched for "GOGC default", which turned out to be undocumented. I also re-searched pgo out of habit, even though E22 already answered it.
+   - **Calls 5–6:** I was hunting for a complete list of go.mod directives. The EBNF grammar left out `toolchain` and `godebug`, so I chased `gomod-ref`. I never found the ref/mod sentence "Allowed keywords are module, go, require, replace, exclude, and retract", which was the key evidence. The first batch had shown `replace` sections instead.
+   - **Call 7:** I made a second scoped check for the GOGC default because I didn't want to call something "not documented" too quickly. It added nothing.
+   - **Call 8:** E17 ended mid-sentence, just before `GOMEMLIMIT`. Its read hint (`go1.19.md:147-193`) would have covered that, but I didn't include it in call 3.
+   - **go-16:** I missed the key sentences "tries the next entry… if no entries are left, an error is reported". I answered from the comma/pipe fallback passage instead, which is close but not the cited text.
 
-2. **Changes that would cut rounds:**
-   - The batch could run the reads it already suggests itself. Something like `batch --expand-partial`, or showing the read lines inline when there's room in the budget, would remove a whole round.
-   - SKILL.md could say: "When a `partial` line names a `read`, run all those reads in your second call together with any new `--ask`s, and don't re-ask the same topic."
-   - Negative evidence needs a clear wording. The tool printed "In no source as typed: terraform, ansible", which was decisive. For pairs like GOGC+default it would help to have "No passage contains both 'GOGC' and 'default'; treat as likely not documented."
-   - The batch could accept a combined request with both `--ask` and `--read` arguments. The skill text hints at mixing them, but only through the JSON reference file.
+2. **What would have saved rounds:**
+   - **Run all the hinted reads at once:** SKILL.md could say: "After the first batch, run every `partial … read` hint whose question isn't answered in E-excerpts in ONE read call." Better still, the tool could accept `--read-hints Q3,Q9,Q15` to run those reads itself.
+   - **Don't cut evidence mid-sentence:** E17 stopped right before the asked-for term. The output cap should extend the excerpt to the end of the sentence when it contains an asked term.
+   - **Flag likely negatives up front:** For "list of keywords" questions, ranking should favour sentences like "Allowed keywords are…". For absence questions, a clear `no_evidence for term "default" near GOGC` note would have saved calls 4, 5 and 7. The hint "Rare: gogc=100 (1 source)" was helpful. A line like "default: not near GOGC in any source" would have been better.
 
-3. **What I didn't need:** the record-question/`files` guidance, the semantic setup, Office/PDF/OCR notes, the `--small` paragraph and the editing/Grep notes. Also, the `[Extraction: …]` boilerplate repeated after every HTML excerpt took up a lot of the output.
+3. **What I didn't need:**
+   - The repeated `[Extraction: HTML…]` notices.
+   - The E-excerpts that had nothing to do with the question (jsonsplit, workspaces, virus scanner).
+   - The record-question and `--small` guidance in SKILL.md.
 
-4. **Key and verdicts:**
-   - go-11: the key adds that PGO was off by default before 1.21, per pgo.md. I didn't cite that line but I did give the 1.21 change, so this is fine.
-   - go-15: the key's "plus toolchain, godebug and others" goes beyond the passage that says "Allowed keywords are …". I mentioned only toolchain. The key looks reasonable.
-   - go-03: the key says Go 1.21 added min and max too, which my answer left out. That's a small incompleteness on my side, not a key error.
-   - go-04: the key's condition "for modules that require Go 1.22 or newer" wasn't in my answer. The go1.22 notes probably state it near lines 30-32, and I missed that condition.
-   
-   I see no wrong verdicts.
+4. **Key and checker verdicts:** They look right. Two points:
+   - **go-15:** The key's six keywords match ref/mod. My longer list is supported by `gomod-ref` and still holds.
+   - **go-16:** My answer is consistent with the documents but cites a different passage than the key, so it is partially matched.

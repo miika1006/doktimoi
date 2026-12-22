@@ -1,26 +1,18 @@
-1. **Extra calls and what led to them.**
-   - **Call 3 (second batch):** Six questions came back as `partial output_cap`. I re-asked several facts I already partly had: the 5% speedup, go.mod directives, the toolchain line, PGO and GOPROXY. The `First result lacks: faster` hint on go-06 sent me looking for the numbers. They were 10 lines above the excerpt, and the suggested `read doc/go1.17.md:371-416` would have shown them. I should have run that read in the same round instead of a new batch.
-   - **Call 4 (read):** Needed for the 5% figure and the go.mod grammar. This was correct, but it could have been merged into round 2.
-   - **Calls 5–6:** I spent these confirming that the GOGC default and the module count were absent. That was reasonable for "not documented" answers, but I could have folded them into call 3.
-   - **Gaps against the key:**
-     - go-09: I wrongly hedged on GOMEMLIMIT. The go1.19 excerpt broke off at lines 152→162, so I never saw the line naming it. I should have read the suggested `147-193` range.
-     - go-15: I cited the EBNF grammar and missed the sentence "Allowed keywords are module, go, require…".
-     - go-16: I missed "If no entries are left, an error is reported".
-     - go-11: I missed "Before Go 1.21, the default is -pgo=off".
+1. **Extra calls and the go-10 miss.**
+   - **Call 3:** I read `doc/go1.21.md:131-150`. I guessed the range myself, expecting the PGO and `toolchain` text in the Go command section, but it only covered GODEBUG. This read came from my own habit, not from a hint the tool gave me. The rest of that read (go1.17 speed, go.mod example) was useful.
+   - **Calls 4 and 5:** these should have been one call. I split them because I decided on the go.mod keyword and digit-separator follow-ups after seeing call 3's output.
+   - **Calls 6–8:** these chased "GOGC default 100". Call 8 followed the hint "Rare: gogc=100 (1 source)", which made it look as if a definitive statement existed somewhere. Confirming a negative took three calls; one would have done.
+   - **go-10:** the batch ask "GOTOOLCHAIN default toolchain directive" brought back only `toolchain.md`. The go1.21 sentence ("The new `toolchain` directive sets a suggested minimum toolchain") never showed up, so I paraphrased "preferred toolchain" from `toolchain.md`. Putting two topics in one ask diluted the ranking.
 
 2. **What would have saved rounds.**
-   - **Excerpt gaps:** When an excerpt jumps over lines (152→162), the output should mark it, e.g. `[lines 153-161 omitted]`. I would then have known GOMEMLIMIT might be in the gap.
-   - **`partial` reads:** The suggested ranges should be read automatically for up to N questions, or a `--expand-partial` flag should do it. Then round 2 could be a single `read` of all suggested ranges.
-   - **SKILL.md wording:** "For each `partial` whose excerpt lacks a key term, run its suggested read in one combined `read` before issuing new asks; do not re-batch facts already partly found."
-   - **Not-documented questions:** A per-ask `absent: <terms>` summary across the whole index would let me answer them confidently from round 1. The current "In no source as typed" note worked well for Terraform and Django; extending it to multi-term phrases like "GOGC default" would help.
+   - **Split two-part questions:** SKILL.md could say: "When a question asks two things (default X *and* directive Y), give each its own `--ask`." With that, "toolchain directive suggested minimum" would have found go1.21.md in round 1.
+   - **Clearer "Rare" hint:** reword it to "Rare: gogc=100 appears only in doc/gc-guide.html (as an example value, not a default)", or tell me whether the matched line actually contains the condition word ("default"). That would have spared calls 7–8.
+   - **Fuller `partial` lines:** the first-result-lacks note is useful, but it should name which returned passage holds the missing term, e.g. "default: found in doc/go1.21.md:180".
+   - **Negative-answer rule:** add guidance like "After one focused re-ask returns no_evidence or only example uses, answer NOT DOCUMENTED; do not re-search."
 
-3. **Not needed:**
-   - The repeated `[Extraction: ...]` HTML disclaimer on every gc-guide excerpt (once per file is enough).
-   - Low-ranked, off-topic evidence: E40–E43 (jsonsplit, weekly notes, go/ast) and E11 (cgo).
-   - The record-question and OCR guidance in SKILL.md.
+3. **What I didn't need.** The record-question and `files` guidance, the semantic-setup and index notes, the Office/PDF/OCR notes, the `[Extraction: ...]` boilerplate repeated on every HTML passage (once per file would do), and some low-ranked passages (jsonsplit, workspaces, race detector) that only added length.
 
-4. **Verdicts:**
-   - go-09 marked "found": generous, since I explicitly said the variable was not confirmed.
-   - go-15: my answer listed `tool` and `ignore` from the grammar. That matches the documents, but it is not the key's "allowed keywords" sentence; it is acceptable as partial.
-   - go-11: the key's "before 1.21 must be explicit" part is missing from my answer.
-   - The rest look right.
+4. **Possible verdict issues.**
+   - **go-10:** my answer did say `auto` and named the `toolchain` line in go.mod. The miss is the missing go1.21.md citation and the wording "preferred" instead of "suggested minimum". I'd call it a partial match, not a wrong answer.
+   - **go-15:** the key says "plus toolchain, godebug and others". The cited `ref/mod.md` lexical section itself lists only six keywords, so my answer matches the source.
+   - **go-04:** the key adds "for modules that require Go 1.22 or newer". I didn't see that condition in the passage I got (go1.22.md:30-32), so the key may draw on lines I never read.

@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 6 model rounds and 8 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -124,7 +124,7 @@ go-18: Which command creates the go.mod file in the getting started tutorial?
   Phrasings that find it: "getting started go mod init", "tutorial hello module"
 
 go-19: How do I run a fuzz test from the command line?
-  Your result: no number to check; not graded automatically
+  Your result: no expected source cited
   Key: go test -fuzz=FuzzTestName.
   Evidence: doc/security/fuzz/index.md: go test -fuzz=FuzzTestName
   Phrasings that find it: "go test fuzz", "fuzzing command"
@@ -153,20 +153,18 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" --ask "ternary conditional operator" --ask "share memory by communicating" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "SetMaxIdleConns default idle connections" --ask
-   27614 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" --budget 2400 --ask "clear built-in deletes all entries map zeros slice" --ask "register-based calling convention 5% performance amd64" --ask "go.mod directives module go toolchain godebug require exclude replace retract tool ignore" --ask "pgo auto default.pgo main package directory" --ask "GOGC default value 100" --ask "getting started tutorial go mod init hello" --ask "go test -fuzz run fuzzing command line" --ask "proxy.golang.org module mirror modules served"
-   9237 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" "doc/go1.17.md:371-382" "doc/gc-guide.html:extracted-lines:80-92" "doc/modules/gomod-ref.md:1-40"
-   5928 characters returned
-5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" --budget 2400 --ask "go1.21 new built-in clear map slice" --ask "go.mod grammar ModuleDirective GoDirective ToolchainDirective" --ask "GOGC environment variable default 100"
-   9078 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" --budget 2400 --path ref/mod.md --ask "go.mod toolchain directive suggested toolchain" --ask "go.mod godebug directive"
-   4756 characters returned
-7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" "doc/gc-guide.html:extracted-lines:89-93" "doc/toolchain.md:20-46"
-   5508 characters returned
-8. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yKKAdm/docs" --budget 1600 --ask "GOGC defaults to 100" --ask "SetGCPercent default GOGC environment variable"
-   6361 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" --ask "ternary conditional operator" --ask "share memory by communicating goroutines" --ask "clear builtin map slice" --ask "loop variable per-iteration closures" --ask "GOMAXPROCS container cgroup CPU limit" --ask "register-based calling convention faster" --ask "binary integer literal prefix 0b underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive" --ask "profile-guided optimization default.pgo" --ask "sql.DB idle connections default SetMaxIdleConns
+   27637 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" --budget 2400 --ask "clear built-in deletes map entries zero slice elements" --ask "register-based calling convention performance improvement 5% amd64" --ask "GOMEMLIMIT environment variable SetMemoryLimit" --ask "toolchain line go.mod suggests toolchain" --ask "go build -pgo=auto default.pgo main package" --ask "GOGC default 100 environment variable" --ask "proxy.golang.org modules count"
+   8631 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" "ref/mod.md:381-416" "ref/mod.md:4463-4490"
+   3367 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" --budget 2400 --ask "go1.21 new built-in clear map slice" --ask "getting started tutorial go mod init example/hello" --ask "GOGC default value 100 gc guide"
+   9216 characters returned
+6. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" "doc/gc-guide.html:85-93"
+   FAILED: Exit code 1 doktimoi: Unknown or obsolete chunk: doc/gc-guide.html:85-93. Valid references: "doc/gc-guide.html:extracted-lines:89-91", "doc/gc-guide.html:extracted-lines:93-107", "doc/gc-guide.html:extracted-lines:72-87", "doc/gc-guide.html:extracted-lines:109-119", "doc/gc-guide.html:extracted-lines:50-70".
+7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-Ywwx9w/docs" "doc/gc-guide.html:extracted-lines:89-91" "doc/gc-guide.html:extracted-lines:109-119"
+   3777 characters returned
 
 ## Questions
 

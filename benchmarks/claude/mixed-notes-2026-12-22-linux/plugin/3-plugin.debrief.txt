@@ -1,23 +1,16 @@
-1. **Extra calls and what led to them**
-   - **Call 3 (read):** For MQTT (Q1) the first batch showed only code examples. The `partial output_cap` hint pointed at `pages/ohjeita.md:297-341`, a JavaScript sample. So I read a wide 180-line range of ohjeita-en.md myself to reach the rate-limit table. I also read the GTFS, AIS and AFIR ranges to fill in details that had been cut off.
-   - **Call 4 (batch):** I re-asked about travel time and the 3.10.2017 release. My English wording ("capital region", "3 October 2017") missed the Finnish-only posts. The hint "Rare: 3.10.2017 (1 source) … only in _posts/2017-10-03-release.md" came only after I rephrased with the Finnish date format. That was my own wording mistake; the skill already says to use the documents' language.
-   - **Call 5 (read):** I wanted the full endpoint list and the full changelog, because the batch excerpts stopped at the headers.
-   - **Call 6 (batch):** This one was largely unnecessary. I wanted a 2027 overview and the "with header" limit. Its only new evidence was the confirmation that the API changes page has no body text.
-   - **Call 7 (read):** The Finnish rate table, only so I could cite it. The English table from call 3 already had the number.
+1. **Extra calls and what led to them:**
+   - **Call 3 (reads):** In call 2, the restrictions excerpt (E3) gave only the intro sentence, not the table, so I read the table myself. For 3.10.2017, the hint pointed me to the 2019 release post, even though it also said the date only appears in `_posts/2017-10-03-release.md`. So I followed the "only in" note, not the "read" suggestion.
+   - **Call 4:** The travel-time question is answered only in a Finnish post. My English ask ("capital region") matched nothing, and the hint pointed to an unrelated file (tie-liipi). I had to re-ask in Finnish (pääkaupunkiseutu, matka-aika). The commercial-price ask was me making sure before calling it NOT DOCUMENTED.
+   - **Call 5:** I checked whether anything else is removed in 2027. Call 2 had already named `_posts/2026-10-27-road-deprecated-apis.md:18-27` as the read for the DATEX question, but I didn't notice that it also answers mn-15.
+   - **Calls 6–7:** The AFIR snapshot text and the AIS type table were just outside the returned excerpts. In the AIS case, the hint even pointed to the wrong file (meriliikenne.md). Both reads could have gone into call 3. I ran them one at a time out of habit.
+   - **mn-06:** My answer did list all the endpoints, but I wrote the date as "29 December 2017". The source writes "29.12.2017", so this is most likely a format mismatch, not a miss.
 
-2. **What would have cut rounds**
-   - **Better hints:** When the first result lacks the key terms, the `read` hint should point to the section that contains them. For Q1 that was "## Restricting requests", the table with "MQTT | 5". It should not point to a code sample that only mentions the header.
-   - **Table cells:** Rank a table row whose cell matches a query term (e.g. MQTT) above examples where the term only appears in passing.
-   - **Language and dates:** Normalize dates ("3 October 2017" ↔ "3.10.2017"). Suggest Finnish-only matches when an English query finds nothing ("In no source as typed: capital", then propose "pääkaupunkiseutu").
-   - **Truncated lists:** When an excerpt ends on a lead-in like "Seuraavat endpointit…:", extend it to the end of the list.
-   - **SKILL.md wording:** Change "Expand only missing evidence in one parallel round" to "Put all reads and re-asks in a single call where possible". I spent rounds 3–5 doing them sequentially.
+2. **What would have cut rounds:**
+   - **Search across languages:** When a term is "In no source as typed" in an English ask, the tool could automatically try the matching term in the other corpus language, or the hint could say: "no English match; the topic may exist only in Finnish posts. Retry with Finnish terms."
+   - **Return the whole table:** When the best match is a table's intro sentence, include the table rows in the same excerpt (the restrictions table, the AIS type table).
+   - **Clearer read hints:** When a hint's read target doesn't contain the rare term, it should not suggest that file. It should suggest the file that does.
+   - **SKILL.md wording:** Add: "Combine every pending `read` (including table and section continuations) into one call before answering." Also add: "If the doc corpus is bilingual, include asks in both languages for each question in the first batch."
 
-3. **What I didn't need:** The guidance on record questions and `files`, the `--small` mode, the Office/PDF/OCR notes, the lock-retry advice, the setup/index.md fallback, and the long hook text repeated in two places. The many "Lines …" heading breadcrumbs on short evidence blocks were mostly noise.
+3. **What I didn't need:** The setup and failure guidance, the record-question and `files` guidance, the Office/PDF/visual notes, and the `--small` instructions. Most of the `partial output_cap` labels were noise, because the evidence was already sufficient.
 
-4. **Key and verdict corrections**
-   - **mn-24:** The key cites `pages/tukikanavat-en.md`, which I never saw. My answer was otherwise correct from ohjeita-en.md.
-   - **mn-06:** The key says "stopped providing current travel time data". The fluency-history/{id} endpoint (history ends 29.12) is arguably also included. That's fine either way.
-   - **mn-15:** The forecast v1 APIs leave on 3.11.2026, which is not in 2027, so the key is right to leave them out.
-   - **mn-16:** The key is consistent with the newer post overriding the earlier date.
-
-   Otherwise the verdicts look correct.
+4. **Key and verdicts:** I believe all keys are right. The one verdict I'd contest is mn-06: the endpoint list matches the key, and only the date's number format differs. For mn-24, I didn't cite `tukikanavat-en.md`, but my answer did cover the status page.

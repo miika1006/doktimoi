@@ -1,0 +1,23 @@
+1. **Extra calls.** Nothing failed, but two calls were extra.
+   - **Call 3** looked up three things. For the header-size history, E9 showed only "Defaults to 16 KiB", with no change metadata; the `cli.md` section that has the change note didn't come up, so I asked again with "changed 8 KiB". For crypto.scrypt, E12 was the `scryptSync` options and E13 was the `scrypt` signature with its options list cut off, so I wanted the `scrypt` entry itself. For WebSocket, I wanted to confirm there was really no server API before writing NOT DOCUMENTED. All three came from my own habit of checking, triggered by the "partial output_cap" hints. Following SKILL.md's "run the read its partial line names" would have meant three separate reads, so I asked new questions instead.
+   - **Call 4** found the `Buffer.poolSize` default. The first batch showed the pool rules (E40/E41) but not the 8192 default, because my ask "allocUnsafe poolSize pool" ranked the allocUnsafe text above the property entry. That one was my own ask wording.
+   - All questions were found.
+
+2. **Fewer rounds.**
+   - **Follow linked API entries.** When evidence mentions a linked property such as [`Buffer.poolSize`] or [`--max-http-header-size`], the batch could add that entry's first lines, which usually hold the default and the metadata.
+   - **Fill in partial lists.** When a hit is a parameter list cut off by the cap (E13), the tool could keep the remaining lines that match the ask's terms ("cost").
+   - **Keep version metadata.** Mentions of the same option in other files (`cli.md`) carry "changes:" metadata. Bringing that along would answer "did it ever change" questions.
+   - **Merge follow-ups into one call.** SKILL.md could say: "If several partials need expanding, put the follow-up asks and the read ranges in one call." A batch that accepts both `--ask` and `--read` would allow this.
+   - With those, this run would have taken 2 rounds.
+
+3. **What I didn't need.**
+   - Long code examples. E7/E8 printed the same upgrade example twice (CJS and MJS), about 3k characters.
+   - Lower-ranked errors.md entries (E5).
+   - The skill text on records, Office/OCR, `--small`, and editing.
+   - The "First result lacks: body, size" hint was mildly useful, because it backed up the NOT DOCUMENTED answer.
+
+4. **Key and verdict accuracy.**
+   - **na-16:** The docs conflict. `buffer.md:826-830` says "less than `poolSize >>> 1`", while `buffer.md:832-838` says "less than or equal to half". The key gives only the first. I reported both, which I think is the more faithful answer.
+   - **na-12:** The key adds a Windows note ("only S_IRUSR and S_IWUSR are available"). I didn't see that line, and the passage I cited says something different: on Windows only the write permission can be changed. The key may be drawing on another section.
+   - **na-18:** The key's line "fs.access() is recommended" is from a passage I didn't read; I cited the deprecation note instead. That's close enough.
+   - The other verdicts look right.

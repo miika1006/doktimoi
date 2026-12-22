@@ -74,7 +74,7 @@ na-11: Which file open flag appends but refuses to open an existing path?
   Phrasings that find it: "fs open flags append", "file system flags exists"
 
 na-12: What is the octal value for owner write permission in the fs constants?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: you said it is not in the documents, but it is
   Key: 0o200 (fs.constants.S_IWUSR); on Windows only S_IRUSR and S_IWUSR are available.
   Evidence: fs.md: `fs.constants.S_IWUSR` | `0o200` | write by owner
   Phrasings that find it: "fs constants owner write", "S_IWUSR"
@@ -158,12 +158,12 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-BPYS6t/docs" --ask "maxListeners default 10 memory leak warning" --ask "server.listen backlog default 511" --ask "setInterval delay larger than 2147483647 set to 1" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB changed" --ask "scrypt cost N power of two default 16384" --ask "exit code 9 invalid argument" --ask "highWaterMark default 16384 objectMode 16" --ask "cluster round-robin scheduling Windows" --ask "parseArgs strict unknown option throw" --ask "flag ax append fails if path exists" --ask "S_IWUSR owner write" --ask "reso
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-sSFACC/docs" --ask "defaultMaxListeners MaxListenersExceededWarning" --ask "server.listen backlog default" --ask "setInterval delay larger than 2147483647" --ask "keepAliveTimeout default" --ask "maxHeaderSize default 16 KiB" --ask "scrypt cost N power of two default" --ask "exit code 9 Invalid Argument" --ask "highWaterMark default objectMode" --ask "cluster round-robin approach Windows" --ask "parseArgs strict unknown option" --ask "ax flag append fails if path exists" --ask "S_IWUSR file mode" --ask "resolveCaa CAA records" --ask "URL special sch
    27992 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-BPYS6t/docs" "events.md:1150-1168" "stream.md:3456-3468" "net.md:601-612" "http.md:4229-4240"
-   1768 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-BPYS6t/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changes" --ask "http.maxHeaderSize" --ask "highWaterMark default changed 65536"
-   5209 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-4-plugin-sSFACC/docs" "events.md:1150-1162" "net.md:415-447" "http.md:3749-3764"
+   2167 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-sSFACC/docs" --budget 2400 --ask "max-http-header-size changes 8 KiB 16 KiB" --ask "Buffer.poolSize default 8192" --ask "maxConnections default Infinity" --ask "scrypt N cost parameter power of two"
+   6141 characters returned
 
 ## Questions
 

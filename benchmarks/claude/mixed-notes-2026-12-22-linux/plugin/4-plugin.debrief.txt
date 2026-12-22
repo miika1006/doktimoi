@@ -1,20 +1,19 @@
-1. **Extra calls and why I made them.**
-   - **Call 3 (read):** I needed the full versioning/deprecation section and the 3.10.2017 post. The first batch only returned fragments, and the read hint pointed at the wrong file (2019-03-26). That came from my own judgement, prompted by the "partial output_cap" notes.
-   - **Call 4 (batch):** Q6 failed because I searched with the English word "capital" while the source is Finnish ("pääkaupunkiseudun"). That was my own wording mistake; the output did say "In no source as typed: capital". Q11 (tanker) was asked again even though E25 had already shown the table header; I wanted the actual row. I also needed the AFIR page size.
-   - **Call 5 (batch):** The MQTT and weathercam rate limit table never appeared in the first batch. Q1 returned code samples instead of the "Pyyntöjen rajoittaminen" section. The terms "rate limit" and "pyyntöraja" are not in the docs; the source says "Restricting requests" / "Max kpl / min".
-   - **Call 6 (read):** I checked for a with-header number after the table. Strictly speaking this was redundant, since E1 already said "huomattavasti enemmän".
-   - **Call 7 (batch):** I was looking for a fuller 2027 list on the API-changes page. It turned out to be a layout stub with no content, so this call was wasted. Habit drove it: I wanted to confirm the list was complete.
+1. **Extra calls and the questions marked as not found:**
+   - **Call 3 (read `ohjeita.md:22-160`):** For Q1, the first batch returned code examples, and its suggested read (`ohjeita.md:297-341`) was a JavaScript example. Only the Finnish table rows (E4/E5) showed the limits. So I read the Finnish section, because that was the path the evidence gave me. For the English questions mn-01 and mn-19 I never cited `ohjeita-en.md`, even though I read it for versioning. That is why both were marked "no expected source cited". I chose the path out of habit; nothing told me an English twin had the same table.
+   - **Call 4:** The English ask "capital region travel time" got no hits, because the only source is a Finnish post ("pääkaupunkiseutu"). I re-asked in Finnish on my own initiative.
+   - **Call 5:** The batch showed only the post's intro, not the endpoint list, so I read the rest of the post.
+   - **Call 6:** Mostly wasted. It confirmed the API-key item, but the "Rajapintojen muutokset" page is just a layout stub.
 
-2. **What would have cut rounds.**
-   - **Section-heading matching:** If a heading like "Restricting requests" / "Pyyntöjen rajoittaminen" had ranked for "rate limit requests per minute", calls 5 and 6 would not have been needed. Synonym or heading-boosted matching across Finnish and English would help.
-   - **Cross-language hints:** When a term like "capital" matches nothing, the output could suggest the counterpart in the other language's file (pages/*-en.md vs *.md), e.g. "try Finnish terms; sources are bilingual".
-   - **Better read hints:** A partial's suggested read should point at the file with the best match. Q7 pointed to 2019-03-26 even though it noted that 3.10.2017 appears only in _posts/2017-10-03-release.md.
-   - **Layout-only pages:** Flag pages that are just frontmatter, like rajapintojen-muutokset.md, with "layout-only page, no body". Then I wouldn't have chased it.
-   - **SKILL.md wording:** Add "Write asks in the documents' language; for bilingual corpora include both language terms in one ask."
+2. **What would have saved rounds:**
+   - **Language-twin hint:** When evidence comes from `X.md` and `X-en.md` shares the same `ref`, the output could say "English twin: `pages/ohjeita-en.md:145-155`". Then English questions would cite the English source. SKILL.md could add: "Cite the file in the question's language when a twin exists."
+   - **Better `partial` read hint:** It should point at the range that best matches the ask (the rate-limit table), not at the first excerpt shown.
+   - **Cross-language hint:** When a term like "capital region" isn't in any source, the tool could flag that only other-language documents match the rest of the ask, or expand a few common terms automatically.
+   - **Show list items with intros:** When a hit sits in a short post, include the list that follows ("Seuraavat endpointit…"), not just the intro paragraph.
 
-3. **What I didn't need.**
-   - Record-question, Office/PDF/OCR, semantic setup, `--small` and editing guidance.
-   - The long code-sample excerpts (E1, E45) used up output budget for nothing.
-   - The repeated YAML frontmatter in the evidence excerpts.
+3. **Parts I didn't need:** the Office/PDF/OCR notes, the record-question `files` workflow, semantic setup, the `--small` guidance, and the editing/Grep notes. The rare-term and "First result lacks" diagnostics were sometimes useful, but long.
 
-4. **Key and verdict check.** All the verdicts look right. For mn-24, the key also cites pages/tukikanavat-en.md (status page sunset notices). I never retrieved that file, but my answer covers the same channels from ohjeita-en.md, so it is fine. For mn-05, the key's "Finnish-only announcement" is consistent with what I found.
+4. **Checker verdicts:**
+   - **mn-06** looks like a format mismatch. My answer lists all of `fluency-current`, `fluency-current/{id}`, `fluency-history-previous-day` and its `{id}` variant, plus the `free-flow-speeds` exception. But I wrote the date as "29 December 2017", not "29.12.2017", and shortened the `{id}` variant to "and `/{id}`".
+   - **mn-01 and mn-19:** The content is correct, but I cited the Finnish file. Whether the Finnish twin should count is a fair question; the facts are identical.
+   - **mn-24:** The key also cites `tukikanavat-en.md`, which I never found. My answer still covers the status page, the headers and the API changes page.
+   - The other verdicts look right.

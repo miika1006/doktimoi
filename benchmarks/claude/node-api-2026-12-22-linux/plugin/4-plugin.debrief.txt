@@ -1,20 +1,21 @@
-1. **Extra calls.** None failed. Calls 3 and 4 were the one expansion round, run in parallel. Call 3 (read) had two jobs. First, to confirm the "10" for defaultMaxListeners: E1 started at line 1168 and missed the sentence just above it with the actual value. Second, to look for a maxConnections default and check what the WebSocket section says. Call 4 had two jobs. First, to find the header-size change history: E8/E9 only covered the client `http.request` option, and its first excerpt was the irrelevant `agent` option. Second, to check whether highWaterMark had changed, because my ask said "16384" and the stream excerpt said 65536. The SKILL.md rule "before calling a fact missing, run the read its partial line names" pushed me toward checking. In both cases the excerpt cut off right before the key sentence or showed the wrong section.
+1. **Calls and the missed question**
+   - **Call 3 (read):** The first batch flagged Q1 and Q2 as `partial`. E1 said "not a hard limit" but not the number 10, and E3–E5 listed the `listen()` signatures but not 511. I followed the `read` hints the output gave, as SKILL.md says to do before calling a fact missing. That was needed.
+   - **Call 4 (batch):** I wanted the header-size change history, the `Buffer.poolSize` default, a maxConnections default and the scrypt lines for `crypto.scrypt` itself. I ran it in parallel with call 3, so it added no round.
+   - **na-12 (missed):** E33 showed the `fs.constants` table row for `S_IWUSR` without a value. The line `[S_IRUSR defined at fs.md:2256]` pointed to the File modes table, which has the octal values. I read it as a side note about S_IRUSR, not about S_IWUSR, and skipped it. That was my mistake; the tool had pointed to the right place.
 
-2. **What would have saved a round:**
-   - (a) When an excerpt starts in the middle of a section, also include the section's first paragraph after the YAML block. For events.md that paragraph holds the "10".
-   - (b) When a query names an option that appears under several APIs (maxHeaderSize under http.request, http.createServer and the CLI), rank the CLI or module-level definition and its `changes:` metadata first, not the first parameter in an options list. E8 spent its space on `agent`.
-   - (c) For defaults, flag it when the query's number doesn't match the doc's number. A hint like "query value 16384 not found; doc says 65536" would have let me trust the result without call 4.
-   - (d) Add a SKILL.md line: "For 'no default stated' questions, a returned section without a Default: line is enough evidence; do not re-read." That would have removed the net.md read.
-   - (e) In the batch summary, give the reason for `partial output_cap`. Today it's ambiguous whether the excerpts are enough.
+2. **What would cut rounds**
+   - **Make the "defined at" hint actionable.** For example: "Values for S_IRUSR/S_IWUSR/...: read fs.md:2248-2290". Listing every matched symbol, plus a ready-to-run read range, would have made me follow it.
+   - **Rank the line holding the number first.** For a "default" question, the line with **Default:** or "By default ... `10`" should beat a nearby line. The output cap cut the very lines with the answer for Q1 and Q2.
+   - **Show change notes when asked.** E1 showed `changes:` metadata, but only on the second try. If an ask says "changed" or "history", showing the `changes:` metadata of the matching section would have answered na-05 in round 1.
+   - **Suggested SKILL.md line:** "If a partial line names a `[X defined at file:N]` location, include that read in your next round."
 
-3. **Not needed:**
-   - Long code-example excerpts (E8, E41, E48, and E60's full ClientRequest prose) and the console.md countReset hits for "label".
-   - The SKILL.md sections on records/`files`, `--small`, Office/OCR/visuals, and edit/Grep rules didn't apply.
-   - The SessionStart hook's guidance was useful; the skill text partly repeats it.
+3. **What I didn't need**
+   - The record-question, Office/PDF/OCR, `--small`, semantic setup and index-lock guidance were irrelevant here.
+   - Some evidence blocks were noise: the console.count passages for latin2 (E41–E42), http2 checkContinue and v8 heap stats for the body-size question (E63–E64), and the http.request option list for na-05 (E2–E3).
+   - The "+N lower-ranked" counts didn't change anything I did.
 
-4. **Key and verdicts:**
-   - na-16: The key says "only when size is less than poolSize >>> 1". My excerpt (buffer.md:832-838) says "less than or equal to half". The doc may phrase it both ways in different places, so the key may be too strict on the boundary; my answer quotes the text I read.
-   - na-05: The key cites http.createServer's maxHeaderSize ("request headers"), which I didn't cite. My answer is still correct.
-   - na-18: The key mentions fs.access() being recommended. I noted it only through the deprecation notice.
-   - na-12: The key adds a Windows note about S_IRUSR/S_IWUSR that I didn't include.
-   - The other verdicts look right.
+4. **Are any verdicts wrong?**
+   - The verdicts look right, and I accept na-12 as a miss.
+   - **na-16:** The docs contradict themselves: "less than `poolSize >>> 1`" in one place and "less than or equal to half" in another. My answer mentioned both, so the key's strict "below" is only one of the two readings.
+   - **na-09:** My answer matches the key, though I didn't cite the `SCHED_RR` wording.
+   - **na-18:** My answer gave the race condition and recommended fs.stat/fs.access from the deprecation note, but didn't quote the "one reason fs.access() is recommended" line. The substance matches.

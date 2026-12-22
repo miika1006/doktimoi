@@ -28,7 +28,7 @@ strategy in each task prompt.
 ## Claude Code on Linux, development branch
 
 Claude Code 2.1.353, Opus 5.5 at medium effort, Doktimoi from the development branch: Kubernetes,
-go-docs, node-api and mixed-notes at `21215e6` (22 December 2026, WSL 2 Ubuntu), open-records at
+go-docs, node-api and mixed-notes at `0d5bbd9` (22 December 2026, WSL 2 Ubuntu), open-records at
 `32de312` (21 December, WSL 2), fi-law and pdf-office at `3dfe534` (19 December); the receipt and poisoned-corpus tasks are 0.20.1 runs of 17 December with
 Claude Code 2.1.351. Doktimoi ran as a
 plugin with its hooks against the agent's own file tools. Mean provider tokens with
@@ -37,15 +37,15 @@ every pair.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-22-linux/README.md) | 5 | 909,180 | 175,690 | −80.7% | qualifiers 23/30 → 24/30, phrases 81 → 78 of 100 |
+| [Kubernetes review](claude/kube-2026-12-22-linux/README.md) | 5 | 909,180 | 169,117 | −81.4% | qualifiers 23/30 → 24/30, phrases 81 → 80 of 100 |
 | [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 196,673 | −81.6% | equal: 70 supported, 0 false absence, 25/25 absent stated |
 | [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 | [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 202,365 | −84.4% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out](claude/open-records-2026-12-21-linux/README.md), 21 Dec, WSL | 5 | 203,091 | 93,991 | −53.7% | by hand 77/80 → 80/80, 20/20 absent; every pair saved |
-| [Go docs](claude/go-docs-2026-12-22-linux/README.md) | 5 | 947,938 | 202,147 | −78.7% | by hand every graded item in both; go-16 "error when no proxy is left" in 5/5 → 1/10; go-18 from the right tutorial in 9/10; absent facts all stated; ten plugin runs, tokens from the first five |
-| [Node API](claude/node-api-2026-12-22-linux/README.md) | 5 | 315,687 | 96,299 | −69.5% | by hand 100/100 in both, 25/25 absent |
-| [Mixed notes held-out](claude/mixed-notes-2026-12-22-linux/README.md) | 5 | 526,376 | 154,427 | −70.7% | by hand 100/100 in both, 20/20 absent |
+| [Go docs](claude/go-docs-2026-12-22-linux/README.md) | 5 | 947,938 | 206,311 | −78.2% | by hand every graded item in both; go-16 "error when no proxy is left" in 5/5 → 3/10; go-18 from the right tutorial in 9/10; absent facts all stated; ten plugin runs, tokens from the first five |
+| [Node API](claude/node-api-2026-12-22-linux/README.md) | 5 | 315,687 | 96,261 | −69.5% | by hand 100/100 → 199/200, absent facts all stated; ten plugin runs, tokens from the first five |
+| [Mixed notes held-out](claude/mixed-notes-2026-12-22-linux/README.md) | 5 | 526,376 | 155,816 | −70.4% | by hand 100/100 → 198/200, absent facts all stated; ten plugin runs, tokens from the first five |
 
 In the Kubernetes review the StatefulSet feature gate is in 2/5 file-tools and 4/5 plugin
 answers (0.20.1, ten pairs: 6/10 in both). go-docs prompted three changes and

@@ -1,0 +1,15 @@
+1. **Extra calls and the one miss:**
+   - **Call 3** was a mixed read. Some of it was useful: the 3.10.2017 post, the AFIR snapshot section and the 2027 removals post. The rest was waste. I read the LIIPI file only because the `partial output_cap` hint for my "capital region" ask pointed there, and it is an unrelated park-and-ride post. I also re-read pages/ohjeita-en.md:60-160 when E1, E3 and E42 had already covered most of it. I did that to get the English deprecation-header text for mn-24.
+   - **Call 4** happened because "capital" was "In no source as typed": the travel-time post exists only in Finnish (PKS, pääkaupunkiseutu). I only thought to use Finnish terms after the first round. The same call checked mn-21 and mn-22/23 before I declared them not documented.
+   - **Call 5** read the full endpoint list. E3 in call 4 had cut off the free-flow-speeds line and the lead-in sentence.
+   - **mn-19:** I cited the Finnish pages/ohjeita.md (E41) for an English question. The batch never surfaced the English sentence in ohjeita-en.md, and I didn't search for it. That was my habit of accepting a same-content hit in either language.
+
+2. **What would have saved rounds:**
+   - **Translation hint:** when a term is "In no source as typed" and the corpus is mostly Finnish, the output could say: "Terms absent; this corpus has fi/en pairs; retry with Finnish terms (e.g. pääkaupunkiseutu)". SKILL.md could add: "Write asks in both corpus languages when the question's language differs from the likely source."
+   - **Language siblings:** when the top hit is in `x.md` and `x-en.md` exists, show the matching line from the sibling, or name it in the header ("en sibling: pages/ohjeita-en.md:47-52"). That would have fixed mn-19 with no extra call.
+   - **Better `partial` reads:** only suggest a read for a file that contains the rare or missing terms. The LIIPI suggestion matched almost none of them.
+   - **Whole lists:** when an excerpt cuts a bullet list short, extend it to the end of the list. That would have removed call 5.
+
+3. **Not needed:** the semantic and setup sections, the Office/PDF/visual notes, the record-question guidance and the `--small` note. In the output, the code-example excerpts (the E38 Node sample) and the irrelevant privacy-policy hits were noise.
+
+4. **Answer key:** the key looks right. The mn-19 verdict is fair: my answer's content was correct, but I cited only the Finnish page. For mn-16, accepting 13.4.2027 while noting the earlier 20.10.2026 date is the right reading. mn-24 wasn't graded, but my answer matches the key.

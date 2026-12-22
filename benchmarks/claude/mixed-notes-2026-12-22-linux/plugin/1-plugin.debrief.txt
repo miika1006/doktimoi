@@ -1,22 +1,17 @@
-1. **Extra calls and the two misses:**
-   - **Call 3 (read):** I needed this. The first batch marked many questions `partial output_cap`, and the 3.10.2017 post, the AIS vessel-type table, the 2027 removal list and the English deprecation text were cut off.
-   - **Call 4 (batch):** My first-batch query for mn-06 was English ("capital region travel time"), but the post is only in Finnish ("pääkaupunkiseutu", "matka-aika"). Nothing relevant came back, so I re-asked in Finnish. My own habit caused this: SKILL.md does say "in their language", but I didn't apply it to the English questions.
-   - **Call 5 (read):** For the travel-time post, E1 showed only the YAML frontmatter (lines 1-12), so I needed another round to get the endpoint list.
-   - **Call 6 (batch):** This was a habit-driven completeness check that 2027 had no other removals. It added nothing; I already had the Port Call and road posts.
-   - **mn-06:** I listed the right endpoints but wrote "29 December 2017" instead of 29.12.2017. I think that's a format mismatch, not a retrieval miss.
-   - **mn-11:** I cited `ais-kuvaus-en.md`, which call 3 had read, instead of the Finnish `ais-kuvaus.md` for a Finnish question. I didn't request the Finnish table.
+1. **Extra calls and missed sources.**
+   - **Round 3 (calls 5–6) wasn't needed.** Call 4 already returned the whole PKS travel-time post and the 2027 removal dates. I sent the read in parallel with that batch instead of waiting for its output. I ran call 6 out of habit, to double-check the "Rajapintojen muutokset" page and look for an English travel-time post. Neither changed any answer.
+   - **mn-06 missed in the first batch.** The source is Finnish only ("pääkaupunkiseudun matka-aikajärjestelmä"), and "capital" appears in no source. The hint "In no source as typed: capital" made me retranslate the query, which worked. Searching in both languages from the start would have saved that step.
+   - **mn-01 and mn-24 cited the Finnish page.** I read `pages/ohjeita.md` because the batch returned it, and cited it for the English questions even though `pages/ohjeita-en.md` has the same table and text. For mn-24 I never searched for `tukikanavat-en.md`. The deprecation ask returned weak hits (the first result lacked "header" and "notification"), so I relied on the Finnish versioning section.
 
-2. **What would have saved rounds:**
-   - Batch excerpts should skip YAML frontmatter and start at the first body line. That alone would have saved call 5.
-   - When a query term exists in no source, the hint could suggest same-language alternatives, e.g. "In no source as typed: capital. Finnish sources match: pääkaupunkiseudun (1 source)". It could also return the best hit from other-language documents.
-   - For `partial output_cap`, the tool could add the suggested `read` ranges automatically for small sets (≤3 ranges, under ~1500 chars). Or SKILL.md could say: "Run all suggested `read` lines from partial results in one `read` call before any new batch."
-   - SKILL.md could say: "For a question in another language than the docs, give two asks: one in the question's language and one in the corpus language."
-   - SKILL.md could also say: "Cite the source in the question's language when both language versions exist."
+2. **What would cut rounds:**
+   - When a hit has a language twin (`x.md` and `x-en.md`), print the twin's matching line range, e.g. `[Same text in pages/ohjeita-en.md:150]`. Add to SKILL.md: "Cite the source in the question's language when a translated twin exists."
+   - SKILL.md should say: "Do not issue reads in the same round as a batch whose results you haven't seen."
+   - For multilingual corpora, let `--ask` take alternates in both languages, e.g. `--ask "capital region travel time | pääkaupunkiseutu matka-aika"`. Or have the tool auto-suggest the dominant corpus language when terms appear in no source.
+   - If a question's answer can come from several documents (like "how are users told"), the tool could flag other documents with high-scoring matches as "also relevant". That would have surfaced `tukikanavat-en.md`.
 
-3. **What I didn't need:** the Office/PDF/OCR/Excel notes, the record-question and `files` workflow, semantic setup, the `--small` guidance, and the Index busy/lock text. Results like E10–E12 (generic "Road" tag lines) and E20 (an MQTT train topic for the tanker query) were noise.
+3. **Not needed:** the Office/PDF/OCR guidance, the record-question `files` workflow, the `--small` mode text and the semantic-setup references. The long code-sample hits (the PHP/JS example) used output budget without helping.
 
-4. **Key and verdicts:**
-   - **mn-06:** The verdict looks wrong. I listed all four fluency endpoints, said they stopped updating, gave the date in words and noted that free-flow-speeds keeps updating its LAM points.
-   - **mn-11:** The value 80 is correct; only the citation was the English page instead of the Finnish one.
-   - **mn-24:** I didn't cite `tukikanavat-en.md`; my answer was otherwise complete from `ohjeita-en.md`.
-   - The other keys look correct.
+4. **Checker verdicts:**
+   - **mn-01:** "no expected source cited" is arguably too strict. The value (5/min per IP) is correct, and the cited `pages/ohjeita.md:136-157` holds the identical table. But the question was in English, so citing `ohjeita-en.md` is fair to expect.
+   - **mn-24:** my answer covers the status page, the Deprecation/Sunset headers and the API changes page, all from the Finnish twin. The content matches the key, so only the source choice differs.
+   - **mn-16:** the key (13.4.2027, moved from 20.10.2026) matches my answer. I agree with the other verdicts.

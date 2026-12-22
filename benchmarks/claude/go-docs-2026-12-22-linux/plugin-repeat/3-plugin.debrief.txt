@@ -1,23 +1,23 @@
-1. **Extra calls and misses:**
-   - **Call 3, `go1.21.md:20-60`:** expected the `clear` wording that call 2 had only partly shown. That was fine, but call 4 asked for `clear` and PGO again in the same round, which duplicated it. My own habit: I sent "verify" asks alongside reads instead of choosing one.
-   - **Calls 5–6:** I was hunting for a GOGC default that doesn't exist in the docs. Call 2 already said "First result lacks: default", and E51 already held the gc-guide passage. Re-reading `gc-guide 85-100` added nothing. That was my own over-caution before declaring a negative.
-   - **go-18 miss:** my ask was "go mod init tutorial" and dropped "getting started". SKILL.md and the hook explicitly say to keep the named guide in the ask, and I ignored that. "getting started hello" would likely have hit `doc/tutorial/getting-started.html`.
-   - **go-16:** the hint named `ref/mod.md:2879-2913`, where the "tries the next entry / error reported" lines are. I skipped it because E33 looked sufficient. My answer covered comma/pipe fallback but not "if no entries are left, an error is reported".
+1. **Extra calls and missed questions**
+   - **Call 3 (read):** I ran this because so many batch lines said `partial output_cap`. Most of it was needed: go1.17 for 5% and the platforms, go1.19 for GOMEMLIMIT, and ref/mod.md:381-416 for the keyword list. The `toolchain.md:20-46` read was wasted, because it was mostly already in E20.
+   - **Call 4 (batch):** This re-asked fuzz, GOGC default, ML and toolchain. The fuzz hint had pointed to the "Command line output" section, not "Running fuzz tests", so I searched again. Better hint ranges would have avoided this.
+   - **Call 5 (read):** I was checking whether the GC guide states a default for GOGC. That was my own caution, and it confirmed nothing new.
+   - **go-10:** I found the `toolchain` line in toolchain.md but never searched the go1.21 release notes for the "new `toolchain` directive … suggested minimum toolchain" wording. My ask said "GOTOOLCHAIN default toolchain directive", and the GOTOOLCHAIN passage outranked the go1.21 line. Splitting it into two asks ("GOTOOLCHAIN default auto" and "go1.21 toolchain directive minimum") would probably have found it.
+   - **go-11:** I cited go1.21 and go1.20 instead of doc/pgo.md, because the batch never surfaced pgo.md. A dedicated user guide should outrank release notes when the question asks about default behaviour.
 
-2. **Fewer rounds:**
-   - **Inline partial reads:** when a `partial output_cap` read range is short (under about 40 lines), include it inline, or at least the lines that match the query. That would have saved call 3 and fixed go-16.
-   - **SKILL.md wording on negatives:** add "When `First result lacks: X` appears and no evidence contains X, treat X as undocumented; do not run a second search for it." That would have removed calls 5–6.
-   - **Scope check on asks:** when a question names a guide ("getting started tutorial") and the ask lacks those words, the tool could warn: "Ask omits named scope 'getting started'".
-   - **Request shape:** a `--then-read` flag that auto-reads every `partial` hint range in the same call, within budget.
+2. **What would have saved rounds**
+   - A `partial` hint should name the passage that contains the missing terms. For fuzz, the "Running fuzz tests" heading at lines 72-93 was the right range, but the hint gave 104-114.
+   - When several files match an ask, list their paths, e.g. "also: doc/pgo.md, doc/go1.21.md:…", so I can see when a guide document exists.
+   - Accept `--ask` together with read ranges in one call (or have batch auto-expand the top passage when it is `partial` and short), which would remove the separate read round.
+   - SKILL.md could add: "Split two-part questions into two asks; the second part is often in a different document."
 
-3. **Not needed:**
-   - The repeated `[Extraction: HTML…]` boilerplate on every HTML evidence block. It appeared about 10 times; once per file would do.
-   - Low-relevance padding evidence (E4 fuzz shared memory, E43–E45 for Django, E52 race detector, E53–E55 glossary). These cost tokens and helped nothing.
-   - The setup and index.md references in SKILL.md.
+3. **What I didn't need**
+   - The `[Extraction: HTML …]` boilerplate repeated on every HTML hit; once per file is enough.
+   - The weekly.html changelog hits (E2–E4, E47), which were noise.
+   - In SKILL.md: the record-question, `--small`, Office/PDF/OCR, and editing/Grep guidance, none of which applied here.
 
-4. **Key or verdict issues:**
-   - **go-04:** the key's condition ("modules that require Go 1.22") is correct, and I left it out. Not graded, but it's a real omission.
-   - **go-16:** my answer is consistent with the docs, though incomplete compared with the key.
-   - **go-15:** the key fits the docs, and the docs themselves are inconsistent (the grammar lists tool and ignore). I reported both, and that seems fair.
-   - **go-23:** marked NOT DOCUMENTED. That matches the key, though the GC guide does use 100 as its main example value.
-   - No verdict looks wrong to me.
+4. **Key and checker verdicts**
+   - **go-10:** The key is fair. My answer named the `toolchain` line but described it as a "preferred toolchain" rather than a "suggested minimum", so the miss is reasonable.
+   - **go-11:** The content matches. Only the cited source differs, though go1.21.md:178-186 does state the same default.
+   - **go-15:** The key accepts "toolchain, godebug and others". The grammar I cited also lists tool and ignore, which is consistent with it.
+   - **go-23:** "Not documented" seems right for what I read. The docs only use 100 as an example value.

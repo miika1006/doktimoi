@@ -1,21 +1,22 @@
-1. Extra calls: I made one follow-up round with two calls, a `read` and a small `batch`. No call failed and nothing was repeated.
-   - **The `read`:** E1 for na-01 opened at "This is not a hard limit." The line with the value `10` came just before it and was cut off. My own reasoning told me the number had to be nearby, so I read upward. For scrypt, E12 cited `scryptSync`, while the question named `scrypt`, so I read the async variant's options. I re-read `http.maxHeaderSize` to look for a version history and found nothing there. All three were my own judgement, not a tool hint.
-   - **The follow-up `batch`:** "max-http-header-size changed 8 KiB" found the change history in cli.md. My first ask, "maxHeaderSize default 16 KiB", ranked http.md first and missed the CLI changelog entry. The WebSocket and maxConnections asks only confirmed that the answers were absent. I could have skipped those two asks and trusted the first batch's results.
+1. **The one extra call (round 3).** It had three asks; two were redundant and one was needed:
+   - **Header size change ("did it ever change?")** — this was the only real gap. The first batch returned `http.maxHeaderSize`, and its metadata said only "added: v11.6.0". The cli.md `--max-http-header-size` section, whose changes metadata records the 8 KiB → 16 KiB change, never surfaced, even though the ask said "16 KiB".
+   - **WebSocket and maxConnections** — the first batch already had both (E62 and E61). I re-asked out of habit, to be sure I wasn't calling something "not documented" too early. SKILL.md's line "Before calling a fact missing, run the read its partial line names" nudges you to double-check, but for `evidence` results it wasn't needed.
 
-2. What would have saved the round:
-   - **Start evidence at the section start.** When a section is short (E1 was about 30 lines), start the excerpt at the heading. Otherwise, when the excerpt starts mid-section, flag it with something like "[starts mid-section; read events.md:1150-1167 for the lead]". The lead sentence often holds the default.
-   - **Show sibling variants.** When the top hit is `fooSync` and the asked symbol is `foo`, say "[Same option list under crypto.scrypt at 5159-5161]".
-   - **Fold in a cross-file history entry.** Questions with "did it ever change" need the metadata. The `cli.md` changes line for `--max-http-header-size` could appear as "[Related: cli.md:1594 changes v13.13.0 8 KiB→16 KiB]" when the http.md hit has the same option name.
-   - **Wording in SKILL.md:** add "If a question asks about history or changes, include 'changed' or 'changes' plus the version terms in the ask" and "Questions that look absent: a no_evidence or plain evidence verdict is final; do not re-search."
+   The Skill load plus the batch in the same turn worked well.
 
-3. Not needed:
-   - The record-question, `files`, `--small` and OCR/Visual guidance, since this corpus is prose Markdown.
-   - The JSON quoting reference.
-   - Several low-value excerpts in batch 1: the console `countReset` hits for latin2 (E42–E43), diagnostics_channel for WebSocket (E62), and the `writeContinue` and `writeProcessing` hits for body size (E65–E67). These padded the 28K output.
+2. **What would have saved a round:**
+   - **Search the CLI flag twin.** When an evidence section links a flag such as `--max-http-header-size`, also return that flag's own section, at least its changes metadata. Or add a "related: cli.md:1594" pointer for any API whose metadata has no `changes`.
+   - **A version-history signal.** For asks containing words like "changed", "before" or "previous", the tool could return change metadata from every section that matches.
+   - **Clearer `no_evidence` / `evidence` status.** Q24's status line said "First result lacks: built." It would help to state plainly whether the question looks answered or not, e.g. "terms found only in a client API; no server API matched".
+   - **SKILL.md wording:** "An `evidence` status with a matching default/limit is final; a missing default in the returned section counts as NOT DOCUMENTED, so do not re-ask."
 
-4. Possible key issues:
-   - **na-12:** The key says "on Windows only S_IRUSR and S_IWUSR are available". I didn't see that sentence; I saw that only write permission can be changed on Windows. It is likely elsewhere in fs.md, which I didn't verify.
-   - **na-16:** The key says "only when size < poolSize >>> 1". The excerpt I read (buffer.md:832-838) says "less than or equal to half". The two wordings in the docs conflict slightly, so either answer should pass.
-   - **na-18:** The key's `fs.access()` recommendation is in a passage I didn't cite. I mentioned the deprecation notice ("Use fs.stat() or fs.access()"), which is close.
-   - **na-19:** The key cites test.md's "concurrency of one" for top-level tests. I cited cli.md instead, and it gives the same fact.
-   - The other verdicts look right.
+3. **Not needed:**
+   - The setup and failure guidance (index.md, Node issues, locks), the Office/PDF/OCR notes, the record-question and `files` guidance, and `--small`.
+   - In the output, the `partial output_cap ... read X` hints were mostly noise, because the excerpts were already enough.
+   - Some off-topic evidence: E43/E44 (console.countReset, for latin2), E63 (diagnostics_channel) and E66/E67.
+
+4. **Key and verdict check:**
+   - **na-16:** the key says the pool is used "only when `size` is less than `Buffer.poolSize >>> 1`". The passage I saw (buffer.md:832-838) says "less than or equal to half". The docs may say both in different places. My answer followed the text I read; I did not see the `>>> 1` line. The key's "below 4 KiB" may be off by one at the boundary compared with that passage.
+   - **na-12:** the key's Windows note ("only S_IRUSR and S_IWUSR are available") isn't from the passage I read. E35 said only the write permission can be changed on Windows. That is consistent enough, but I left this note out.
+   - **na-19:** the key's evidence is in test.md and I cited cli.md, which carries the same rule.
+   - The other verdicts look correct.
