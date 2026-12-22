@@ -1,24 +1,24 @@
-1. **Extra calls.** Calls 1 and 2 ran together in round 1, and calls 3 and 4 ran in parallel in round 2, so round 2 was the only extra round. It came from gaps the output cap left in the first batch:
-   - **Worker heap (na-17):** E46 stopped just before the `maxOldGenerationSizeMb` line, so I had to read it.
-   - **latin2 (na-15):** the hint said the term was "only in util.md", but the excerpt gave no table row, so I read the named range.
-   - **Buffer pool size (na-16):** the default `Buffer.poolSize` (8192) was missing.
-   - **Header size (na-05):** I got only the client `maxHeaderSize`, with no version change. SKILL.md's rule about limits on a `partial` hint pushed me to check, which was right: cli.md had the 8 KiB → 16 KiB change.
-   - **net.md maxConnections read:** redundant. I only wanted to confirm there was no default, and E56 already showed the whole section.
+1. Extra calls:
+   - **Call 3 (read):** I made it for three reasons.
+     - na-01: E1 started at "This is not a hard limit" and cut off the sentence before it, which holds the value 10. Two-thirds of the question was the number, so I had to read it.
+     - na-15: the hint said "First result lacks: label, latin2 (only in util.md)" and gave a read range, so I followed it.
+     - Defaults: I also read the YAML headers for stream and net, and for http.maxHeaderSize, hoping for change history and a default. These reads were mostly wasted. The YAML blocks were already summarised in `[Section metadata]`, and that metadata had the stream change (v22.0.0) but the excerpt was truncated ("…"), so I couldn't see the change notes.
+   - **Call 4 (batch):** I needed "did it ever change?" for na-05. The http excerpt's metadata had no history, so I searched for the CLI flag. The skill's rule ("when the answer is a date, limit or price and the hint names another file") pushed me there. Calls 3 and 4 could have been one round if I had sent the asks and reads together. The skill says to combine them, but I split them by habit.
 
-   No question was left unfound.
+2. Ways to save rounds:
+   - **Excerpt start:** when an excerpt starts mid-paragraph, extend it back to the paragraph start. Here a "default X" sentence sat just before "This is not a hard limit", and the cut cost me a read.
+   - **Change history:** for "did it change" questions, show the full `changes:` metadata for the top hit, without truncation. Also link sibling sections with the same name (http.maxHeaderSize → cli `--max-http-header-size`), for example "Related: cli.md:1594".
+   - **Rare-term hits:** when a "Rare:" hint finds the exact token in one file, include that line in the output instead of only suggesting a read.
+   - **SKILL.md wording:** add "Run follow-up asks and reads in the same round (parallel calls)" to the expand step, more prominently.
 
-2. **Ways to need fewer rounds.**
-   - **Don't cut the line a question asks about.** When an excerpt is trimmed for space, keep the lines that match the ask's rare terms (`maxOldGenerationSizeMb`, `latin2`). Right now the `partial` hint knows the term is in util.md but still returns other util.md lines.
-   - **Bring in a property's default.** When an ask mentions a property and its excerpt points to it (`[Buffer.poolSize][]`), fetch that property's own `**Default:**` line as one extra line.
-   - **Let the first batch read too.** Accept something like `batch ... --read-partials`, which runs each `partial` line's suggested read inside the same call, under a cap. That alone would have removed round 2.
-   - **Tell the agent when not to read.** Add a line to SKILL.md: "If an evidence block shows a whole section with no Default line, the value is undocumented; do not read it again."
+3. Not needed:
+   - Setup and failure handling, records/`files`, OCR/Visual and Office notes.
+   - The `--small` advice and the editing/Grep notes.
+   - The hook text repeated in several places.
+   - Long low-ranked excerpts: http2 settings, Duplex options, the ClientRequest body text in Q25, and the Readable constructor code sample.
 
-3. **What I didn't need.** The record-question/`files` guidance, the `--small` mode, the OCR/Visual/Office notes, and the semantic-setup references. I also didn't need the long code samples in the output (E48, E49's NOT RECOMMENDED block, E7's allocUnsafeSlow example) or the HTTP/2 settings excerpts (E9, E10).
-
-4. **Key and verdict check.**
-   - **na-16:** the docs disagree with each other. buffer.md:832-838 says "less than or equal to half", while 826-830 says "less than". The key gives only the strict version; I reported both.
-   - **na-05:** the key cites createServer's `maxHeaderSize` ("request headers"). I cited `http.maxHeaderSize` and the CLI flag instead, which give the same value.
-   - **na-12:** the key adds a Windows note (only `S_IRUSR` and `S_IWUSR` are available there) that I didn't fetch. It's minor and doesn't change the 0o200 answer.
-   - **na-18:** the key mentions that `fs.access()` is recommended. I mentioned it only through the deprecation note.
-
-   Otherwise the verdicts look correct.
+4. Checker verdicts:
+   - **na-12:** the key adds "on Windows only S_IRUSR and S_IWUSR are available". The excerpt I saw said instead that on Windows only the write permission can be changed. That may be a different passage, so I can't confirm it.
+   - **na-19:** the test.md "concurrency of one" evidence wasn't in my excerpts, but the cli.md line supports the same answer.
+   - **na-16:** the key's "below half" matches one of the two phrasings in buffer.md. The other says "less than or equal to half", an inconsistency in the docs themselves.
+   - **Others:** they look correct.

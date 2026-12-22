@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 3 model rounds and 3 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 3 model rounds and 4 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -100,7 +100,7 @@ na-15: Which encoding does the label latin2 resolve to in TextDecoder?
   Phrasings that find it: "TextDecoder encodings aliases", "latin2 encoding"
 
 na-16: When does Buffer.allocUnsafe take memory from the shared pool, and how big is that pool by default?
-  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
+  Your result: found: the key value is in your answer with a cited expected source
   Key: Only for sizes below half of Buffer.poolSize (default 8192 bytes, so below 4 KiB); Buffer.alloc never uses the pool.
   Evidence: buffer.md: only when `size` is less than `Buffer.poolSize >>> 1`
   Evidence: buffer.md: * {integer} **Default:** `8192`
@@ -158,10 +158,12 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-GF7oau/docs" --ask "event listeners maximum warning setMaxListeners" --ask "server.listen backlog default pending connections" --ask "setInterval delay larger than 2147483647 or less than 1" --ask "keepAliveTimeout default idle" --ask "maxHeaderSize default header size changed" --ask "scrypt cost N power of two default" --ask "exit code invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin distribution Windows" --ask "parseArgs strict unknown option throws" --ask "flag ax append fails if path exists" --
-   27963 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-GF7oau/docs" --budget 2400 --ask "http.maxHeaderSize read-only property" --ask "max-http-header-size default changed 16 KiB" --ask "WebSocket server upgrade event" --ask "maxConnections default value"
-   8648 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-mJdSmN/docs" --ask "listeners event maxListeners warning" --ask "server.listen backlog pending connections default" --ask "setInterval delay larger than 2147483647 less than 1" --ask "keepAliveTimeout idle default" --ask "maxHeaderSize default headers" --ask "scrypt cost N power of two default" --ask "exit codes invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin scheduling approach Windows" --ask "parseArgs strict unknown option" --ask "file system flags ax append fails if path exists" --ask "S_IWUSR
+   27880 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-3-plugin-mJdSmN/docs" "events.md:1150-1201" "util.md:1986-2011" "crypto.md:5155-5168" "net.md:601-612"
+   5505 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-3-plugin-mJdSmN/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changed" --ask "latin2 iso-8859-2" --ask "request body size limit"
+   6287 characters returned
 
 ## Questions
 

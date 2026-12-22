@@ -1,20 +1,20 @@
-1. **Calls and misses.**
-   - Calls 3 and 4 ran in parallel in the second round, as SKILL.md describes. Call 3 followed the `partial … read` hints for backlog, events and `S_IRUSR defined at fs.md:2256`, and each read paid off.
-   - Call 4 checked when the header-size default changed and looked for a WebSocket server. It found the cli.md change note that the first batch had cut off.
-   - na-16 was my mistake. E41/E42 gave the pool rule but not `Buffer.poolSize`'s default. SKILL.md says to run an `--ask` for a missing fact alone before calling it missing, and I skipped that. I put "pool size not in the passages I read" in the answer without asking "Buffer poolSize default". The hint pointed to buffer.md:5459-5483 (likely the `Buffer.poolSize` section), and I didn't read it either. I had decided the excerpts were enough.
-   - The Skill call itself was forced by the hook.
+1. Extra calls:
+   - **Call 3 (batch).** Q5 came back `partial output_cap`, and the hint named the http.request section. I wanted the server-side default and the change history. SKILL.md says that for a limit whose hint names another file, I should run an `--ask` for that fact alone; I did. I also asked about WebSocket and maxConnections to confirm "not documented" for those two. That was my own caution: Q23's evidence had already shown no default.
+   - **Call 4 (read crypto).** E16 was the scryptSync section and E17 cut off right before the `cost` line of crypto.scrypt. The text was very likely the same, but I wanted it from the right heading. SKILL.md's "cite the line under the applicable heading" pushed me there. I combined this with the WebSocket read.
+   - **Call 5 (read events).** E1 began at "This is not a hard limit", which is mid-section, so the default of 10 was missing. The hint named `events.md:1150-1201`. I should have included this read in call 4. That was an oversight, and it cost me a whole round.
 
-2. **What would cut rounds.**
-   - **Flag unanswered parts.** When a question has two parts ("when… and how big"), the batch could say "the evidence answers one part; also ask '<term> default'". Even more useful: when an evidence excerpt contains a link like ``[`Buffer.poolSize`][]`` whose target section is indexed, append that section's first line, which holds the type and default.
-   - **Mark follow-up reads as required.** In SKILL.md, change "A `partial output_cap` hint is optional when the excerpts suffice" to: "…optional only when the excerpts cover *every part* of the question; a default or size you did not see is not covered."
-   - **Raise the first-batch cap for "default" questions.** The cap cut off the cli.md change note and the backlog default line. Either raise the per-question cap, or always include the sentence with `Default`/`default value` when the ask contains "default".
+2. What would have saved rounds:
+   - **Section start in excerpts.** When an excerpt begins mid-section, include the section's first paragraph, or at least the line that has the value. events.md:1157 was the key sentence, and ranking skipped it.
+   - **Aliases across sync/async twins.** When a parameter block is identical in sibling sections (scrypt/scryptSync), print `[Same text: crypto.md:5159-5160 under crypto.scrypt]`. The `[Same text]` mechanism already exists; it just didn't fire here.
+   - **Run the named reads automatically.** For `partial output_cap`, batch could take a `--read-partials` flag that runs the reads it names in the same call. I would have used it for Q1, Q5 and Q6, and finished in 2 rounds.
+   - **SKILL.md wording.** "Before your second round, collect every `read` named in partial lines that your answer needs and issue them in one call together with any follow-up `--ask`" would have prevented my split between calls 4 and 5.
 
-3. **What I didn't need.**
-   - The Office/PDF/OCR, record-question, `--small`, semantic-setup and Node-path paragraphs.
-   - Off-topic excerpts: the http2 settings (E9–E11), the http.request option lists (E3–E4), and the long ClientRequest passage returned for the body-size question.
+3. What I didn't need: guidance on records, `files`, `--small`, OCR/visual/Excel, edit-time Grep, and the index setup and lock notes. The first batch's output for Q24/Q25 (diagnostics_channel worker, maxHeadersCount, v8 heap) was noise, but harmless.
 
-4. **Key and verdicts.**
-   - na-16 "not found" is correct.
-   - na-09: the key cites `SCHED_RR` evidence. I cited the "How it works" prose instead, which says the same thing (round-robin by default except on Windows), so my answer matches.
-   - na-19: the key cites test.md "concurrency of one". I cited cli.md, which gives the same rule.
-   - No verdict looks wrong to me.
+4. Verdicts:
+   - **na-09.** The key says that on Windows scheduling is "left to the OS". The docs say SCHED_RR is the default everywhere except Windows, which implies SCHED_NONE there. That's consistent with what I answered.
+   - **na-05.** The key cites "maximum length of request headers" from the createServer `maxHeaderSize` option. I cited the http.request option and `http.maxHeaderSize`, which says servers can override the limit, so the substance matches.
+   - **na-12.** The key adds that on Windows only S_IRUSR and S_IWUSR are available. I didn't retrieve that line. My Windows caveat came from the chmod section, so that part of my answer is incomplete, not wrong.
+   - **na-19.** The key cites test.md ("top level tests … concurrency of one"). I cited cli.md for the same fact, which is acceptable.
+
+   Otherwise the verdicts look correct.

@@ -1,25 +1,19 @@
-1. **Call 3 was the only extra call. It covered four gaps:**
-   - **na-05:** batch 1 gave the 16 KiB default but not the version history, and the question asked "did it ever change". The `--max-http-header-size` changes metadata only lived in cli.md, which batch 1 didn't return.
-   - **na-06:** E15 was scryptSync. I wanted the async scrypt's own default. The `[Same text ...]` note in call 3 confirmed it.
-   - **na-15:** the output said "Rare: latin2 (1 source). First result lacks: labels, latin2", but the excerpt it showed didn't include the table row.
-   - **na-16:** E46/E47 refer to `Buffer.poolSize` without its value.
+1. **Extra calls.** Calls 3 and 4 were both follow-ups, and I could have merged them into one round.
+   - **Call 3 (read).** The first batch's excerpts left out key lines: the "10 listeners / not a hard limit" sentence (E1 jumped straight to the code example), the scrypt `cost` lines inside `scrypt()` (I had them only from `scryptSync`), and the latin2 alias table (E45 was only the intro). The `partial output_cap … read X:N-M` hints told me exactly where to look, so I followed them.
+   - **Call 4 (batch).** I added this because SKILL.md says a limit or date with a `partial` hint may have changed on another page. For na-05 I wanted the version history, which turned out to be in cli.md, a file the first batch never surfaced for that ask. I also wanted to confirm the keepAliveTimeout default and to make sure two "not documented" answers (maxConnections, WebSocket server) weren't just missed by search. That follows the SKILL.md rule to run a separate `--ask` for a fact before calling it missing.
+   - **Could have been one round.** I could have sent the read and the batch together in the same round, which would have saved one round.
 
-   My own habit made me check all four. Against the SKILL.md rule, I put remembered values into my search terms ("8 KiB 16 KiB", "16384", "iso-8859-2", "8192", and "2147483647" in batch 1). Those searches worked, but they show I already guessed the answers.
+2. **What would have saved rounds.**
+   - **Ranking.** For a default or limit, rank the sentence containing "By default" or "Default:" above code examples. In na-01, E1 was the code block and the actual answer sentence was left out.
+   - **Version history.** When a `changes:` entry in section metadata matches the ask, show it even if it comes from another file. The cli.md change note would then have appeared in batch 1.
+   - **Table rows.** When a rare term like `latin2` hits inside a table, return that row instead of the table's intro. The hint already said "Rare: latin2 … only in util.md", so the tool knew where it was.
+   - **SKILL.md wording.** Something like: "You may send `read` and a follow-up `batch` in the same round." It is implied today, but stating it would have pushed me to combine them.
 
-2. **What would have saved the second round:**
-   - **Rare terms:** when a rare query term occurs in only one place ("Rare: latin2"), show the matching line itself, not the section intro.
-   - **Linked properties:** when an excerpt links to a property in the same document, such as `[Buffer.poolSize]`, add that property's `**Default:**` line as a short appendix.
-   - **Change history:** for questions about whether something changed, add a rule to SKILL.md: "add `changed` or `version` to the ask; metadata lines carry change history". Better still, the tool could rank sections whose `changes:` metadata matches the query terms.
-   - **Same text in another section:** the `[Same text as ...]` note under scryptSync answered the scrypt question. If it appeared in round 1, attached to the excerpt that matched, no follow-up would be needed.
+3. **Not needed.** The parts on records and `files`, `--small`, Office/OCR/visual notes, the semantic setup, index busy/lock handling, and Excel formulas. Also not needed: the long http.ClientRequest excerpt (E66) for na-25, and the duplicate cjs/mjs upgrade examples (E17/E18).
 
-3. **Not needed:**
-   - The JSON/record, OCR, Office and `--small` guidance.
-   - The editing/Grep rules.
-   - Large parts of the round-1 output: the full `'upgrade'` code example (E65), the http.request option lists, and the Duplex options. These padded the roughly 28k-character output without adding answers.
-
-4. **Possible issues with the key:**
-   - **na-12:** the key says that on Windows only S_IRUSR and S_IWUSR are available. I didn't see that passage; I cited a different caveat, that only the write permission can be changed. That doesn't affect the 0o200 verdict.
-   - **na-18:** the key's "fs.access() is recommended" line comes from a passage I didn't read. My answer took the same advice from the deprecation notice instead, so it is still compatible.
-   - **na-04:** the key quotes server.keepAliveTimeout; I cited the createServer option. Both give 5000.
-
-   None of these verdicts looks wrong.
+4. **Key and verdicts.**
+   - **na-19.** The evidence line "top level tests are executed with a concurrency of one" in test.md is not something I read. I based "one" on cli.md, which says the same thing, so the verdict holds.
+   - **na-12.** The key adds the Windows note (only S_IRUSR/S_IWUSR available), which I didn't include. It is a minor omission.
+   - **na-13.** The key cites `dns.resolveCaa()` with rrtype CAA, matching my answer.
+   - **na-24.** Calling it NOT DOCUMENTED is reasonable, although the `'upgrade'` handshake example is arguably a partial answer.
+   - Otherwise the verdicts look correct.

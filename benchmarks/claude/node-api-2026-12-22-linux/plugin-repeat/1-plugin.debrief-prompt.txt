@@ -158,12 +158,12 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-YMuFR8/docs" --ask "events listeners maximum warning setMaxListeners" --ask "server.listen backlog default pending connections" --ask "setInterval delay larger than 2147483647 or less than 1" --ask "http server keepAliveTimeout default" --ask "maxHeaderSize default incoming HTTP headers changed" --ask "scrypt cost N power of two default" --ask "exit codes invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin scheduling policy Windows" --ask "parseArgs strict unknown option throws" --ask "file system fla
-   27935 characters returned
-3. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-YMuFR8/docs" "http.md:3749-3770" "worker_threads.md:1175-1192" "http.md:4229-4245"
-   2273 characters returned
-4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-YMuFR8/docs" --budget 2400 --ask "Buffer.poolSize default bytes" --ask "maxOldGenerationSizeMb" --ask "max-http-header-size default changed" --ask "WebSocket server upgrade event"
-   7676 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yvWzhS/docs" --ask "listeners event maxListeners warning" --ask "server.listen backlog pending connections default" --ask "setInterval delay larger than 2147483647 less than 1" --ask "http server keepAliveTimeout idle default" --ask "maxHeaderSize incoming HTTP headers default changed" --ask "scrypt cost N power of two default" --ask "exit code invalid argument unknown option" --ask "highWaterMark default objectMode" --ask "cluster round-robin distribution default Windows" --ask "parseArgs strict unknown option throw" --ask "file system flags ax app
+   27953 characters returned
+3. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-yvWzhS/docs" "events.md:1150-1201" "http.md:3749-3766" "crypto.md:5155-5170" "buffer.md:766-832" "test.md:1272-1300" "cli.md:1700-1702"
+   7260 characters returned
+4. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-yvWzhS/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changes" --ask "run concurrency isolation test files" --ask "WebSocket server built-in" --ask "maxConnections default"
+   6739 characters returned
 
 ## Questions
 

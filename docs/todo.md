@@ -5,8 +5,10 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## Excerpts and read hints
 
-- When an excerpt names a setting without its value, the answer does not say where the value is. Agents
-  then call it missing instead of asking for it. Known gap: node-api question na-16 (default pool size).
+- An excerpt can start in the middle of a section, just below the sentence that states the default. The
+  agent then needs one more read (node-api question na-01, seen in debriefs; the answers were right).
+- An answer shows the value of a camelCase setting the question asks for. PascalCase settings and
+  command-line flags such as `--max-retries` do not get it yet.
 - An excerpt can end at a line that introduces a list or a code example it does not show.
 - `read` cuts the passage that no longer fits in the middle of a word. `Continue` recovers the line,
   but a cut at a line or sentence end would read better.
@@ -24,7 +26,8 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 - When an appendix lists several versions, mark the one in force.
 - A clause that adds an exception to a behaviour described on another page can stay out of the
   results when the ask uses other words than that page. Known gap: go-docs question go-16 ("error when
-  no proxy is left"), complete in 6 of 10 runs.
+  no proxy is left"), complete in 6 of 10 runs in two series. Every agent
+  that missed it had put "fallback" or "falls back" in its ask, words the deciding passage lacks.
 
 ## Records
 

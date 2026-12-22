@@ -82,7 +82,7 @@ way: means per run, the token change against the agent's own file tools (minus m
 tokens), and rounds and accuracy as file tools → tool.
 
 **Claude Code on Linux, 0.21.0 development branch (Claude Code 2.1.353).** Kubernetes, Go, Node
-and notes tasks ran on 22 December 2026 with the current search code (`fea0c95`), the tabular
+and notes tasks ran on 22 December 2026 with the current search code (`d55cd03`, notes `fea0c95`), the tabular
 set on 21 December, statutes and PDF/Office on 19 December, and the receipt and poisoned-folder
 tasks on 17 December with 0.20.1. Opus 5.5 at medium effort; Doktimoi loaded as a
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
@@ -90,14 +90,14 @@ Doktimoi run used fewer tokens than its pair.
 
 | Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 184,922 | −79.7% | 25.6 → 5.2 | qualifier screen 23/30 in both |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 164,039 | −82.0% | 25.6 → 4.8 | qualifier screen 23/30 with file tools, 47/60 with a repeat, which used 197,775 tokens |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
 | [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 | [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
 | [Tabular held-out set](benchmarks/claude/open-records-2026-12-21-linux/README.md), 20 questions | 5 | 203,091 | 93,991 | −53.7% | 10.4 → 4.0 | by hand 77/80 → 80/80, 20/20 absent in both |
-| [Go documentation set](benchmarks/claude/go-docs-2026-12-22-linux/README.md), 24 questions | 5 | 947,938 | 159,006 | −83.2% | 28.4 → 5.0 | by hand every item in both; go-16 states "error when no proxy is left" in 5/5 with file tools, 6/10 with Doktimoi and a repeat; 25/25 absent |
-| [Node API set](benchmarks/claude/node-api-2026-12-22-linux/README.md), 25 questions | 5 | 315,687 | 100,791 | −68.1% | 13.0 → 3.4 | by hand 100/100 with file tools, 198/200 with a repeat; absent facts all stated |
+| [Go documentation set](benchmarks/claude/go-docs-2026-12-22-linux/README.md), 24 questions | 5 | 947,938 | 170,224 | −82.0% | 28.4 → 5.2 | by hand every item in both; go-16 states "error when no proxy is left" in 5/5 with file tools, 6/10 with Doktimoi and a repeat; 25/25 absent |
+| [Node API set](benchmarks/claude/node-api-2026-12-22-linux/README.md), 25 questions | 5 | 315,687 | 98,871 | −68.7% | 13.0 → 3.4 | by hand 100/100 with file tools, 200/200 with a repeat; absent facts all stated |
 | [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-22-linux/README.md), 24 questions | 5 | 526,376 | 153,486 | −70.8% | 14.4 → 4.4 | by hand 100/100 with file tools, 199/200 with a repeat; absent facts all stated |
 
 Accuracy is equal within the spread between runs, except for one receipt answer whose
@@ -119,11 +119,11 @@ stated every absent fact
 | Policies, GPT-6.1 Sol | 3 | 51,319 | 34,960 | −31.9% | 3.0 → 2.0 | equal: 12/12, 3/3 |
 | Bilingual guide, GPT-6.1 Sol | 3 | 63,674 | 38,909 | −38.9% | 3.3 → 2.0 | equal: 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.1 M (−78%). Per task,
+**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 5.9 M (−79%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation
 and one detail of a Go answer: what happens when no module proxy
-is left (go-16), in 5 of 5 file-tools answers and none of 10 of Doktimoi's. Two more
-items, both in the Node set, were each missed in one of ten runs. Items left for review were not graded.
+is left (go-16), in 5 of 5 file-tools answers and 6 of 10 of Doktimoi's. One notes
+answer of ten hedged on a page size that the file tools gave each time. Items left for review were not graded.
 
 ### Other search tools
 

@@ -158,10 +158,10 @@ na-25: What is the maximum request body size that http.createServer accepts by d
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Xqd6V9/docs" --ask "listeners one event maximum warning" --ask "server.listen backlog default pending connections" --ask "setInterval delay larger smaller" --ask "keepAliveTimeout default idle" --ask "maximum header size default http" --ask "scrypt cost N default" --ask "exit code unknown option" --ask "highWaterMark default objectMode" --ask "cluster distribute connections round-robin default" --ask "parseArgs strict unknown option" --ask "open flag append fails if path exists" --ask "S_IWUSR owner write permission" --ask "dns resolveCaa certificat
-   27981 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Xqd6V9/docs" --budget 2400 --ask "Buffer.poolSize default" --ask "defaultMaxListeners 10 default" --ask "maxConnections default undefined" --ask "WebSocket server upgrade event"
-   9071 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Ei2UAU/docs" --ask "events listeners maximum default warning memory leak" --ask "server.listen backlog pending connections default" --ask "setInterval delay larger than 2147483647 or less than 1" --ask "http server keepAliveTimeout default idle" --ask "maxHeaderSize default HTTP headers changed" --ask "scrypt cost N power of two default" --ask "exit codes invalid argument unknown option" --ask "highWaterMark default objectMode streams" --ask "cluster round-robin approach default Windows" --ask "parseArgs strict unknown option throw" --ask "open flag
+   27879 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-4-plugin-Ei2UAU/docs" --budget 2400 --ask "max-http-header-size default 16 KiB changed" --ask "http.maxHeaderSize read-only property" --ask "test runner isolation none concurrency run options" --ask "WebSocket server"
+   8791 characters returned
 
 ## Questions
 

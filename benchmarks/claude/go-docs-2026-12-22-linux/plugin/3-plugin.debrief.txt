@@ -1,21 +1,24 @@
-1. Extra calls and misses, one by one:
-   - **Call 3** looked for four things. Two of them, go-06's "5%" and the go-04 loop-variable text, were already marked partial in call 2, and the read hint it named (go1.17.md:371-416) would have shown the 5% figure. I used `--ask` because SKILL.md says "Prefer `--ask` for missing facts". The other two, GOGC's default and the proxy module count, were checks before declaring them not documented, which SKILL.md asks for.
-   - **Call 4** was the read I should have run in round 2.
-   - **Call 5** was a second try at GOGC's default plus a toolchain check. The toolchain check wasn't needed, since E20 and E4 already covered it. I ran it out of habit, to be thorough.
-   - **go-11 (expected source not cited):** I cited go1.21.md, which answers the question correctly, but the grader wanted doc/pgo.md. My ask, "profile-guided optimization default profile default.pgo", ranked go1.21 first, and doc/pgo.md never showed up. The `+1 lower-ranked`-style note didn't point to pgo.md either.
+1. Calls after the first batch:
+   - **Call 3 (second batch):** go-06's first batch excerpt was the 1.17 adapter paragraph, not the 5%/2% lines. The `read doc/go1.17.md:371-416` hint would have covered it, but I followed SKILL.md's "prefer `--ask` for missing facts" and asked again. That got the same passage, so call 4 was needed anyway. The "GOGC default 100" and loop-variable asks were extra caution: loop-variable evidence was already enough.
+   - **Call 4:** this was the read I should have done in round 2.
+   - **Call 5:** go-15 completeness and the GOGC default. This was reasonable, but it could have been part of call 3.
+   - **Call 6:** the GOMEMLIMIT line sat just outside the excerpt boundary. I could have read it in call 4.
+   - **go-10:** I had the toolchain.md and gomod-ref evidence but cited no go1.21.md line, and I wrote "suggested" without "minimum." My ask "GOTOOLCHAIN default toolchain directive go.mod" combined two facts. Separate asks would probably have surfaced "suggested minimum toolchain" in go1.21.md.
+   - **go-11:** I cited go1.21.md instead of doc/pgo.md. The batch never returned pgo.md for "profile-guided optimization default profile default.pgo," so the ranking favoured release notes.
 
-2. What would have saved rounds:
-   - Let `read` and `--ask` go in the same batch call, for example `batch --ask ... --read path:range`. Then round 2 could have combined the named reads with the not-documented checks.
-   - SKILL.md could say: "When a partial line names a read range, run that read in the same round as any remaining asks; don't re-ask the same fact."
-   - When several files answer the same ask, the output should list the other file paths (for example "also: doc/pgo.md"). That would have exposed pgo.md.
-   - For no_evidence and weak cases like GOGC's default, a line such as "term 'default' never co-occurs with GOGC in any source" would let me stop without the extra ask in call 5.
+2. What would have cut rounds:
+   - When the evidence is partial and the output names a `read` range, SKILL.md should say "run the named read in the same round as any follow-up asks." I split the reads and the asks across rounds.
+   - When a sentence is cut mid-way (go1.19 ending at "managed via"), the output should extend the excerpt to the sentence end or flag "truncated sentence."
+   - For two-part questions, advise one `--ask` per part. The tool could also split on "and" itself.
+   - When a release note and a dedicated guide (pgo.md) both match, rank or flag the dedicated guide's passage.
+   - Accept `read` and `--ask` in one call, so one round can verify everything.
 
 3. What I didn't need:
-   - The `[Extraction: HTML ...]` disclaimer repeated on every HTML excerpt.
-   - Off-topic filler evidence such as E3 and E4 (go1.17 `<style>` and front matter) and E53–E56.
-   - In SKILL.md: the records/`files` guidance, the Office/PDF/OCR notes, the `--small` paragraph, and the editing/Grep note.
+   - The repeated `[Extraction: HTML…]` notices.
+   - Lower-ranked noise: E49–E53 for the not-documented questions, and race_detector for GOGC.
+   - The record-question and OCR guidance in SKILL.md, and the "files" instructions.
 
-4. Verdicts:
-   - I think every verdict is reasonable.
-   - **go-11:** the "no expected source" mark is fair against the key, but the answer was correct. go1.21.md states the same fact ("defaults to -pgo=auto… default.pgo in main package directory"), so the check could accept go1.21.md as an alternate source.
-   - **go-15:** the key adds toolchain and godebug. I listed only the six keywords from ref/mod.md's lexical section, although toolchain.md, which I had seen, documents the `toolchain` line. That's my omission, not a key error.
+4. On the key and the verdicts:
+   - **go-10:** I'd call this partly a format mismatch. I answered "auto" and "toolchain directive" correctly, just without the word "minimum" or the 1.21 source.
+   - **go-11:** the answer is substantively right. The go1.21.md lines say the same as pgo.md, though without the "before 1.21 default off" detail.
+   - **go-23:** fair. The examples use 100, but no passage I saw calls it the default.

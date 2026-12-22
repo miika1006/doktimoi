@@ -1,23 +1,22 @@
-1. Extra calls and misses:
-   - **Call 3** was a mixed read. go1.17 and go1.19 were really needed because the hints said "First result lacks: faster, platforms" and named their reads. toolchain.md:20-46, go1.21.md:131-160 and faq.md:2040-2060 were habit and guessing, not hints. The faq read for go-22 returned nothing useful.
-   - **Call 4:** I re-asked GOGC default, PGO location and toolchain directive. The toolchain answer was already in E20 plus my own knowledge, and the batch surfaced it again. The PGO ask returned the go1.20/1.21 notes, never doc/pgo.md, which the key cites. That is the go-11 "no expected source" miss: the go1.21 "Go command section" was the obvious place, so I never thought to search for a dedicated PGO guide.
-   - **Call 5** re-read go1.21:178-200, which the first batch had already pointed to (Q11's read hint). I should have included it in call 3.
-   - **Call 6** was a third attempt at a GOGC default value that isn't documented. SKILL.md's "run the read its partial line names and an --ask for that fact alone" before calling a fact missing pushed me into it. That rule cost a round for every not-documented question.
+1. **Extra and repeated calls.**
+   - **Call 3 (second batch):** Some first-round excerpts were cut off. I wanted to confirm go-06 (the platforms), go-09 (the env var), go-10 (the directive) and go-23. The `partial output_cap` hints and the "First result lacks: faster, platforms" note sent me there. Most of this turned out to be needed: E13 had skipped the 5% and platform lines.
+   - **Call 4 (read):** I ran it in the same round as call 3, with ranges I guessed from earlier line numbers. It mostly repeated what call 3 returned, so it added nothing. That was my habit of hedging with a parallel read, not a SKILL.md instruction. Only the `-pgo=auto` lines in go1.21.md:178-200 were new.
+   - **Call 5 (whole extra round):** I wanted to confirm that GOGC has no stated default before calling it not documented. SKILL.md says to run the named read and an `--ask` before calling a fact missing. The `GOGC default 100` ask had already come back without a default, so this round only confirmed that.
+   - **go-11 (no expected source cited):** pgo.md never showed up. My ask "profile-guided optimization default profile default.pgo" ranked go1.21.md first. The answer was right, but from a different file.
 
-2. What would have saved rounds:
-   - When a hint names a read, the batch could auto-include that read's top lines, or offer a `--expand-hints` flag.
-   - Show a "dedicated document exists" hint, e.g. "doc/pgo.md matches title terms 'profile-guided optimization'". Title-level matches are what I missed.
-   - Relax the SKILL.md rule to: "If the first batch returns `no_evidence` or 'In no source as typed', you may answer NOT DOCUMENTED without a re-ask." That would have removed call 6.
-   - State: "Put all hint reads plus your gap asks into a single follow-up round." I split them across calls 3–5.
+2. **What would have saved rounds.**
+   - When the top result lacks a term, the output could print the best passage from a different file that contains it. For go-11 that would have been pgo.md's "By default, go build will detect default.pgo".
+   - For default-value questions, a no-evidence marker would help, such as "no passage pairs GOGC with default". Then I could have answered go-23 as not documented without the confirming read.
+   - SKILL.md could say: "Do not issue reads in the same round as a follow-up batch; the batch returns fuller excerpts." That would have avoided call 4.
+   - The `partial output_cap` hint could add "(excerpt truncated before term X)" to show what is missing. I would then go straight to a targeted read instead of re-asking.
 
-3. Not needed:
-   - The record-question, `files`, `--small`, OCR/Visual and Excel guidance.
-   - The repeated `[Extraction: ...]` boilerplate on every HTML excerpt (the "as above" shortening helped).
-   - The setup and failure guidance.
+3. **What I didn't need.**
+   - The repeated `[Extraction: HTML ...]` boilerplate (shortened to "as above" after the first, but still noise).
+   - Several low-value excerpts: E25, E53, E55, E56, and E60–E63 (the glossary).
+   - The SKILL.md sections on records, `--small`, OCR/visual and Excel.
 
-4. Key issues:
-   - **go-14:** the key's evidence ("carries no stability guarantees") is in version-numbers.md, and I cited that file's lines 70-75. Those lines are the stable-release row, not the pre-release row. The substance matches the key.
-   - **go-11:** the key says that before 1.21 the default was `-pgo=off`. My answer said that in Go 1.20 `auto` had to be specified, which is consistent. Only the source differs, so "no expected source cited" is fair.
-   - **go-15:** the key mentions `godebug` and other directives. I didn't list `godebug` because my excerpts didn't show it.
-   
-   Otherwise the verdicts look right.
+4. **Verdicts.**
+   - **go-11:** Marking it "no expected source cited" is fair to the key, but go1.21.md:181-187 states the same rule (default `-pgo=auto` uses `default.pgo` in the main package directory). It should arguably count as an acceptable source.
+   - **go-15:** The key adds toolchain/godebug. The cited ref/mod.md line lists only six keywords, which is what I answered, so the docs as indexed support my answer.
+   - **go-14:** I cited ref/mod.md:130-133, which also states that pre-release versions are unstable. That supports the answer as well as the key's quote from version-numbers.md.
+   - The other verdicts look right.

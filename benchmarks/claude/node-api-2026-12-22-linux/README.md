@@ -3,7 +3,7 @@
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, WSL 2 Ubuntu 26.04 on a Windows 11 host,
 Node 22.24.0, 22 December 2026. The pinned [node-api corpus](../../corpora/node-api/), Node.js API documentation, 20 answerable
 and 5 unanswerable questions. `files` ran the agent's own file tools on an unindexed
-copy, at `f343b07`; `plugin` ran Doktimoi as a plugin with its hooks at `fea0c95` later the
+copy, at `f343b07`; `plugin` ran Doktimoi as a plugin with its hooks at `d55cd03` later the
 same day, while other heavy work ran on the computer, so times are not comparable. The runner, task and corpus are the same in both. Totals count provider input and output,
 cached input once.
 The plugin arm ran with `--debrief`, after each measurement and not counted. `plugin-repeat` holds
@@ -12,27 +12,27 @@ five more plugin runs of the same code. Replaces
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |
-| 1 | 285,451 | 86,748 | −69.6% |
-| 2 | 311,237 | 123,829 | −60.2% |
-| 3 | 310,701 | 85,147 | −72.6% |
-| 4 | 341,552 | 125,284 | −63.3% |
-| 5 | 329,492 | 82,945 | −74.8% |
-| Mean | 315,687 | 100,791 | −68.1% |
+| 1 | 285,451 | 87,334 | −69.4% |
+| 2 | 311,237 | 85,127 | −72.6% |
+| 3 | 310,701 | 116,550 | −62.5% |
+| 4 | 341,552 | 83,826 | −75.5% |
+| 5 | 329,492 | 121,516 | −63.1% |
+| Mean | 315,687 | 98,871 | −68.7% |
 
 Every plugin run used fewer tokens than its pair. Model rounds: 13.0 with file tools, 3.4 with the
-plugin; list-price cost estimate $0.44 against $0.31 per run. The repeat used 92,589 tokens per run
-(84,988, 85,101, 83,771, 83,982, 125,105) and 3.2 rounds; each run is below its files pair. The plugin
-arm at `b7d7851`, before the skill told agents to ask in the question's own words and long HTML blocks were indexed in parts,
-is in git history at `38eb23a`: 99,681 tokens per run over ten runs, against 96,690 here, and 198/200.
+plugin; list-price cost estimate $0.44 against $0.31 per run. The repeat used 92,081 tokens per run
+(86,641, 117,859, 86,221, 83,826, 85,857) and 3.2 rounds; each run is below its files pair. The plugin
+arm at `fea0c95`, before an answer showed the value of a setting the question asks for,
+is in git history at `21b9118`: 96,690 tokens per run over ten runs, against 95,476 here, and 198/200.
 
-**Accuracy.** Checker, file tools → plugin → repeat: supported 70 → 69 → 69 of 100, review 30 in all,
-value missing 0 → 1 → 1, no false absence, absent facts 25/25 in all, invalid citations 10 in all
-(the same key entries). Flagged items were read by hand: file tools 100/100, plugin 99/100, repeat
-99/100. na-12, missed once in the ten runs before, is right in 10 of 10.
+**Accuracy.** Checker, file tools → plugin → repeat: supported 70 of 100 and review 30 in all, value missing 0,
+no false absence, absent facts 25/25 in all, invalid citations 10 in all (the same key entries). The
+items left for review were read by hand: 100/100 in all three.
 
-- na-16, plugin run 3 and repeat run 3: say when the shared pool is used but not its default size. The
-  excerpt names `Buffer.poolSize` without its value, and the agents say so instead of asking for it.
-  It was missed once in the ten runs before and never with file tools: a repeated gap.
+**na-16, found and fixed the same day.** At `fea0c95`, 2 of 10 answers said when the shared pool is used
+but not its default size: the excerpts name `Buffer.poolSize`, and its value stands in another section.
+Replaying those ten first batches, none showed the value before and all ten do now; 10 of 10 answers
+here state it. This corpus prompted the change, so these runs are not a held-out test of it.
 
 **na-10, found and fixed the same day.** With the plugin at `f97d4b3`, 2 of 10 answers said
 `util.parseArgs` fails "only when `strict` is true" and left out that `strict` is on by default
@@ -42,9 +42,10 @@ line, and the agents skipped it. Replaying 15 recorded batches, 0.20.4 showed th
 the branch in 13. Since `b43bb3b` the best piece prints within the question's own share: 15 of 15
 batches, 10 of 10 answers at that commit and 10 of 10 here.
 
-**Debrief** (`plugin/3-plugin.debrief.txt`) is the account of a run that missed na-16.
+**Debriefs.** In the three read, an excerpt of na-01 started below the sentence that states the default,
+so the agent needed one more read. No answer was wrong because of it.
 
-`followups.mjs`: 11 batch and 5 read calls, all reads of a suggested file, 108 of 146 status lines
+`followups.mjs`: 10 batch and 5 read calls, all reads of a suggested file, 102 of 144 status lines
 `partial output_cap`.
 
 ```sh

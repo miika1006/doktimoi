@@ -1,15 +1,19 @@
-1. **Extra call and the missed question.** The second batch was meant to fill two gaps: the server-side header-size default along with its version history (na-05), and WebSocket/maxConnections, where I wanted to make sure nothing was missed. I made it because the first output gave na-05 only in the http.request context and flagged it "partial output_cap". SKILL.md tells you to follow up on partial limits. For na-16 I never asked about `Buffer.poolSize` on its own. E46/E48 mentioned it only through a link. SKILL.md says "A link is not an indexed path. Search its topic with --ask", and I skipped that step out of habit because the pool rule already looked answered. That was my error, not the tool's: I wrote "default not in passages read" instead of making one more focused ask.
+1. **Calls beyond the first batch.**
+   - **`read events.md:1150-1201`:** For the listeners question, E1–E3 came from process.md (the warning example) and did not include "maximum of `10`" or "not a hard limit". The `partial` line pointed to events.md, so I followed SKILL.md's rule to run the read a `partial` line names. This read was needed.
+   - **`util.md:1986-2011` in the read, plus the `latin2 iso-8859-2` ask:** This was a redundant double check. E48–E50 returned only the table intro, not the row containing latin2. The "Rare: latin2 (only in util.md)" hint made me both read the range and re-ask. Either one alone would have been enough. That duplication was my own habit.
+   - **`crypto.md:5155-5168`:** Mostly unnecessary. E17 (scryptSync) already gave the power-of-two rule and the 16384 default. I wanted the async `scrypt` entry itself and the `N` alias.
+   - **`net.md:601-612`:** This checked whether the YAML/type block for `maxConnections` gives a default. It doesn't. The read was justified because I was about to say "not documented".
+   - **`max-http-header-size … changed` ask:** E13's metadata showed only "added". The 8→16 KiB change is recorded in cli.md, which the first batch didn't return.
+   - **`request body size limit` ask:** This confirmed a "not documented" answer, per SKILL.md's "before calling a fact missing" rule.
 
-2. **What would have cut rounds:**
-   - When evidence mentions a linked property whose value is not shown (e.g. ``[`Buffer.poolSize`][]``), the output could say so. A line like "Linked term without value: Buffer.poolSize. Ask: 'Buffer.poolSize default'" would have been acted on in the same round as the other gaps.
-   - For limits, show the section's change metadata from sibling sources by default. The cli.md v13.13.0 change line would then have come with the first na-05 hit. As it was, the hint said "partial output_cap … read http.md:3804-3861", which is the client-request block and not the CLI change.
-   - A `--ask-default` style request that returns any `**Default:**` line for the named identifier across all files would fit questions like "is there a default?".
-   - For no-evidence answers, a confirmation line saying "no Default: line for maxConnections in net.md" would let me answer NOT DOCUMENTED without a re-ask.
+2. **What would cut rounds:**
+   - **Rare-term hint:** When the hint says a rare query term appears in only one file, return the line containing it (here util.md:1991) instead of the section intro.
+   - **Ranking:** Rank a section whose heading matches the query, such as `events.defaultMaxListeners` for "maxListeners", above a passage that only mentions the term in passing.
+   - **Change history:** When an ask contains "change", "changed" or "ever", show the `changes:` metadata from sibling sections that cover the same option, such as the CLI flag.
+   - **SKILL.md wording:** "Do not both read and re-ask the same fact; choose one."
 
-3. **What I did not need:**
-   - The full skill body after the hook already gave the exact command format.
-   - The long Office/PDF/OCR, record-question and lock-retry guidance.
-   - The very long example code blocks (the upgrade example was printed twice, as CJS and MJS).
-   - Unrelated neighbours: the http2 settings, net autoSelectFamily, tls ECDH and diagnostics_channel hits.
+3. **Not needed:** The SKILL.md guidance on records and `files`, Office/OCR/visual inspection, `--small`, lock retries, and editing/Grep. In the output, the long `[Section metadata …]` lists on most excerpts, and off-topic neighbours (E11, E14–E16, E24–E26, E47), took up space.
 
-4. **Checker verdicts.** They look correct. For na-16 the key's 8192 is right and my answer missed it. For na-04 the key cites "Default: 5000 (5 seconds)" from the `server.keepAliveTimeout` section. I cited the createServer option instead, which gives the same value. For na-12 the key adds a Windows note (only `S_IRUSR`/`S_IWUSR` are available) that I did not include. That omission doesn't affect the value but is worth noting.
+4. **Checker verdicts:** All look right. Two notes:
+   - **na-12:** The key's Windows caveat ("only S_IRUSR and S_IWUSR available") comes from a passage I never read. My caveat came from fs.md:2294-2296 ("only the write permission can be changed"). Both are probably true, but the key's wording isn't what I verified.
+   - **na-19:** The key cites test.md ("concurrency of one"), while I cited cli.md:2283-2286, which says the same thing. The checker's "expected source" match should accept either.

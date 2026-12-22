@@ -1,19 +1,17 @@
-1. Extra calls. Calls 3 and 4 made up the second round. The skill says "Expand only missing evidence in one parallel round", so I ran them together.
-   - **Call 3 (read):** I followed the `partial … read` hints for na-05, na-17 and na-24. For na-05 I wanted the YAML change history of `http.maxHeaderSize`, but that section had no `changes` entry, so the read didn't help. For na-17 the read was what found the answer: the `maxOldGenerationSizeMb` override sentence was cut off by output_cap in batch 1. For na-24 it showed only a stub.
-   - **Call 4 (batch):** It overlapped with the reads. The skill says not to call a date or limit missing before running an `--ask` for that fact alone, so I re-asked the header-size change and maxOldGenerationSizeMb. The header-size change (from 8 KiB to 16 KiB in v13.13.0) was in cli.md, a different file from the one batch 1 surfaced. I also asked for Buffer.poolSize, because the first batch gave only the "less than half" rule, not the 8192 value. None of these were failures, but one round was spent on facts that output_cap had cut off.
+1. Extra calls. The first batch answered most questions, but two gaps sent me back. For na-01 the excerpts came from process.md (the warning example). The events.md passage with the default of 10 and the "not a hard limit" sentence wasn't in them; it only showed up in the read hint `events.md:1150-1201`. My ask had "maxListeners warning" in it, which pulled the warning text instead. For na-05, the line "First result lacks: changed" sent me looking for the version history. The skill says limits and dates need verification, so I followed the read hints and ran a follow-up batch in parallel. Two parts of that read were wasted. `cli.md:1700-1702` was a guessed line number for `--max-http-header-size`, and it landed on an unrelated flag. That breaks the rule against guessing paths and lines. `crypto.md:5155-5170` repeated what E18 already gave for scryptSync. I also had to re-check for na-16 because E50 says "less than or equal to half" and E52 says "less than … >>> 1". The follow-up batch re-asked about WebSocket and maxConnections only to be confident before answering NOT DOCUMENTED. Those asks added nothing.
 
-2. What would have saved a round:
-   - **Smarter output_cap.** When it truncates, it should drop extra lines from evidence that already answers the question rather than the line holding the answer. For na-17 the `resourceLimits` option heading showed but its sub-bullet didn't.
-   - **Name the other file in the "First result lacks: changed" hint.** For na-05 it could say "see also cli.md:1594-1606". A metadata `changes:` line mentioning "default" could be shown automatically for asks that contain "changed" or "default".
-   - **A "default value" pass.** When an ask contains "default" and a named property is found, add the `**Default:**` line of that property, e.g. Buffer.poolSize for the pool question.
-   - **Separate truncation from missing answers.** Today `partial output_cap` appears on almost every result even when the answer is complete. Mark it only when the answer line itself may be cut, so I know which hints actually matter.
+2. Changes that would have saved rounds:
+   - When an `output_cap` excerpt comes from a different file than the read hint, include the top lines of the hinted file. For na-01 that would have given me events.md:1158-1170 directly.
+   - When a question has a "lacks: changed" gap, search section metadata and YAML `changes:` entries across all files, then put the matching change note (here, from cli.md) next to the excerpt.
+   - Accept `read` by heading, e.g. `read "<folder>" "cli.md#--max-http-header-size"`, so I don't have to guess line numbers.
+   - In SKILL.md, add: "If the evidence already answers the question, don't re-ask to confirm a negative; `no_evidence` or off-topic hits are enough to answer NOT DOCUMENTED."
 
-3. Not needed: the record-question/`files` guidance, `--small`, the OCR/visual/Excel notes, and most of the long fs flag and buffer code examples in the output. Of the 25 asks, about 18 were fully answered by the first batch.
+3. What I didn't need:
+   - Mostly unused: the material on records, `files`, `--small`, OCR/Visual and Office. For this corpus, 13 of the 25 `partial output_cap` hints were noise.
+   - Partly unused: E67 for na-25, which was a long ClientRequest passage of marginal relevance.
+   - Not needed to answer: the full code samples in E11 (WebSocket follow-up) and E62.
 
-4. Checker verdicts:
-   - **na-18:** The key mentions that `fs.access()` is recommended ("This is one reason…"). I didn't retrieve that sentence. My answer named fs.stat/fs.access only from the deprecation note, which is acceptable but slightly different from the key's evidence.
-   - **na-19:** The key cites test.md ("top level tests are executed with a concurrency of one"). I cited cli.md instead, which gives the same fact.
-   - **na-12:** The key's Windows note (only S_IRUSR and S_IWUSR are available on Windows) is missing from my answer.
-   - **na-16:** The docs conflict: one passage says "less than" half of poolSize, another "less than or equal to". The key picks "below". I flagged the inconsistency, which seems correct.
-
-   Otherwise I agree with the verdicts.
+4. Verdicts. They look right. Two notes on the keys:
+   - na-05: the key quotes http.md "maximum length of request headers", which comes from the createServer options. I cited the `http.request` maxHeaderSize lines and `http.maxHeaderSize` instead, but the answer is still correct.
+   - na-12: the key adds that only S_IRUSR and S_IWUSR are available on Windows. I didn't read that; I cited a different caveat (on Windows only the write permission can be changed).
+   - na-13: the key cites the "CA authorization records" table in dns.md. I cited the `resolveCaa` sections, which give the same answer.

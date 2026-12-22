@@ -1,21 +1,22 @@
-1. **Extra calls and what led to them**
-   - **Call 3** repeated two questions from the first batch. The `--ask` for the register-based calling convention did nothing new: the first batch's `partial` line had already pointed me to `doc/go1.17.md:371-416`, and that range held the 5% figure. I asked again because the SKILL.md says to "run the read its partial line names and an --ask for that fact alone" before calling a fact missing. I followed that literally. The GOGC-default ask fit the same rule.
-   - **Call 5** was partly redundant. The PGO answer was already in E21 and E4 of the first batch. Its GOGC-default and module-count asks came from my own uncertainty about calling something not documented.
-   - **Call 6** came from habit. I re-read the GC guide's GOGC section hoping it said "default 100". The same text was already in E38.
-   - **go-16:** I never ran the read the first batch named (`ref/mod.md:269-301`). The key's sentence ("tries the next entry… if no entries are left, an error is reported") sits in that section. My answer came from the environment-variables section instead: equivalent behaviour, but I left out the final error.
+1. **Extra and failed calls:**
+   - **Call 3 (second batch) and call 4 (read):** I sent these together in one round. The read made the batch's go-06 ask redundant: the first batch's go-06 hint already named `read doc/go1.17.md:371-416`, and I should have just run that read. Q2 in that batch duplicated E1 (`toolchain directive`) from the first batch, and the placeholder ask only found a second source for go-13. These came from my own habit of re-asking instead of trusting the `read` hint.
+   - **Call 5 failed** with "requires approval" because I put a leading `-` in an ask (`-pgo=auto`) and wrote `proxy.golang.org`. The skill warns about `$` and backticks, but not about a leading dash. Call 6 was the retry.
+   - **Calls 6–8 were all about go-23 (GOGC default).** The answer was "not documented," and I needed three calls to convince myself. The first batch already showed `First result lacks: default`, and the skill says to "run the read its partial line names" before calling a fact missing, so I read two ranges of gc-guide. The pgo ask in call 6 was also unnecessary, because E22 already had `default.pgo` in the main package directory.
 
-2. **What would have saved rounds**
-   - Let a `partial` line run its suggested read inline, e.g. a `--expand-partials` flag on `batch`. Or print 2–3 lines past the cap when the missing words ("percent", "faster") sit just after the excerpt. Rounds 2–4 then fold into round 1.
-   - Change the SKILL.md rule to: "Before calling a fact missing, run the named read; add an --ask only if the read lacks it." Asking both doubles the work.
-   - In SKILL.md, add: "If two focused asks both report 'First result lacks: <term>', treat the fact as NOT DOCUMENTED." That would have stopped the third and fourth GOGC attempts.
-   - Make `read` accept `--ask` in the same call, so the reads and the extra asks share one round.
+2. **What would have saved rounds:**
+   - Have the first batch return the first result's full section, or a wider window, when the ask names a specific fact. For go-06, the 5% figure sat 10 lines above the excerpt it returned.
+   - Add a clear absence signal, e.g. `no_evidence for term "default" near GOGC in any file`. Then the agent can stop instead of reading to rule things out.
+   - Change the skill wording to: "If an excerpt already answers the question, ignore `output_cap` hints; for a 'lacks X' hint, run only the named read, not a new ask."
+   - Accept asks that start with `-` (quote them internally), or document that they need approval.
+   - With these changes I could have finished in about 3 rounds: skill + batch, one read round, then the answer.
 
-3. **What I didn't need**
-   - The parts about record questions and `files`, `--small`, the visual/OCR notes, Excel, index-busy handling and editing limits.
-   - The `[Extraction: …]` notice, which repeats on every HTML excerpt; "as above" helps, but the first full copy still adds length.
-   - Most of the `output_cap` partial hints. They were noise when the excerpt already answered the question (go-05, go-09, go-12).
+3. **What I didn't need:**
+   - The `[Extraction: ...]` notes repeated on every HTML excerpt.
+   - Most of the E2–E6-style filler hits, like the fuzz architecture excerpt under the goroutines question, and the go-ast and Docker excerpts returned for the out-of-scope questions.
+   - The skill sections on record questions, OCR, Office files and `--small`.
 
-4. **Keys and verdicts:** they look right.
-   - go-16's key cites the resolve-package section, but the GOPROXY environment-variable section says much the same, so either source should count.
-   - go-15's key adds "toolchain, godebug and others". My answer named `toolchain` from ref/mod.md but not `godebug`, which I never saw in my evidence.
-   - go-23 marked as NOT DOCUMENTED is consistent with what I saw.
+4. **Key and verdicts:**
+   - **go-14:** the key's quoted evidence ("This release carries no stability guarantees") comes from version-numbers.md, which I cited by range but never read exactly. ref/mod.md says the same thing, so my answer is right either way.
+   - **go-15:** the key adds toolchain, godebug and others. The document's keyword list has only six, and I noted the toolchain line separately. My answer is fine; the key goes beyond the doc text.
+   - **go-23:** the doc's examples imply 100, but it's fair to treat the default as not stated.
+   - No verdict looks wrong to me.

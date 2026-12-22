@@ -1,21 +1,23 @@
-1. Extra calls:
-   - Call 3 (read) and call 4 (batch) both answered the `partial output_cap` hints, and that took a round. latin2: the hint itself said "First result lacks: labels, latin2 (only in util.md)", so I read the range it gave. Buffer.poolSize: the excerpts had the half-pool rule but not the 8192 value. Header-size history: SKILL.md says that when the answer is a limit, a partial hint may point to a page that changed it, so I searched again and found the cli.md change note. Test concurrency: the API default was `false`, which didn't match the question's "by default", so I looked for the CLI flag.
-   - I could have run the read and the follow-up batch in parallel; they didn't depend on each other.
-   - Call 5 (crypto read) was extra. E14 came from scryptSync, and I wanted the `crypto.scrypt` text itself. I could have added that read to call 3 if I'd checked E14's heading earlier.
-   - The Skill load was a round of its own because the hook said to issue the batch alongside it, and I did. That part worked.
+1. **Extra calls.** All questions were found. The second round (calls 3 and 4) was extra, and I ran its two calls in parallel.
+   - The read of `events.md:1150-1168` was needed. In the first batch, E1 began at line 1168 ("This is not a hard limit"), so the value `10` was missing. I followed the `partial` read hint.
+   - The `http.md:3536-3600` read and the keepAliveTimeout batch were mostly my own caution. E7 and E8 showed only the `server.close` example, not the 5000 default. The batch's `--ask "keepAliveTimeout idle"` ranked example code above the property definition.
+   - The `max-http-header-size default changed` ask came from SKILL.md's rule about a date or limit when the hint names another file. The version history (8 KiB to 16 KiB) sat in cli.md, which the first batch never surfaced for Q5.
+   - The `net.md:601-612` read checked the YAML for a maxConnections default. It confirmed there was none, which was useful for the NOT DOCUMENTED call.
 
-2. Ways to need fewer rounds:
-   - (a) When a hint names a fact the result lacks, such as a default value or a version change, attach the best excerpt for it inline. For example, `Buffer.poolSize` default 8192, and the cli.md `changes:` metadata whenever the question mentions "changed" or "ever". That would have removed call 4.
-   - (b) When the same option appears in both an API and a CLI section (`run()` concurrency vs `--test-concurrency`), list both sections in the first batch.
-   - (c) If evidence comes from a sibling heading (scryptSync instead of scrypt), say so, e.g. "[Same text under crypto.scrypt: 5160-5161]". The tool already does this for duplicate text, but it didn't here.
-   - (d) Add a line to SKILL.md: "Issue all follow-up reads and asks in one parallel round, as separate calls in the same message." It says "one parallel round" now, but not that it means separate calls sent together.
+2. **What would have saved a round:**
+   - When an excerpt starts mid-section, include the section's opening paragraph (its first `Default`/value sentence). The cut-off events.md excerpt alone forced a round.
+   - Rank API property definitions (`* {number} **Default:**`) above code examples when the ask matches the property name.
+   - When an ask contains "default" or "limit", also return the `changes:` metadata for the section and any cross-file CLI flag section. The `[Section metadata: changes ...]` line already does this well when the right section is hit.
+   - For questions that end up `no_evidence` or not answered, a short "closest section has no Default field" note would make NOT DOCUMENTED calls faster.
 
-3. Not needed: the record/files guidance, Office/PDF/OCR notes, `--small` mode, the edit/Grep rules and the Node troubleshooting text. Most of the long `read` of test.md:1272-1331 repeated the batch excerpts.
+3. **Not needed:**
+   - The skill text's guidance on records, `--small`, OCR/Visual, Office/Excel and editing/Grep.
+   - Repeated excerpts that were close but off-topic, such as the `ServerResponse`/`IncomingMessage` defaults and the `writeContinue` excerpt for Q25.
+   - Loading the skill as a separate call, since the hook already gave the command form.
 
-4. Possible checker issues:
-   - na-04: the key cites `server.keepAliveTimeout`'s "5000 (5 seconds)". I cited the createServer option, which says the same thing, so that's fine.
-   - na-09: the key says SCHED_RR, while I cited the "How it works" prose (cluster.md:98-115), which says round-robin is the default on all platforms except Windows. Equivalent.
-   - na-12: the key adds the Windows note (only S_IRUSR/S_IWUSR are available), which I left out because I never saw it. It's minor, but it's a real omission.
-   - na-19: the key's "concurrency of one" for isolation off matches the cli.md text I cited. I didn't see the test.md line it quotes.
-   - na-13: the key cites a "CA authorization records" table I didn't read; my answer is still correct.
-   - I see no wrong verdicts.
+4. **Key and verdict check:**
+   - na-12: the key says that on Windows only S_IRUSR and S_IWUSR are available. That passage wasn't in what I read; E37 said only that on Windows just the write permission can be changed. So I didn't verify that part.
+   - na-13: the key cites "CA authorization records" in a resolve record types table, but I cited the `resolveCaa` sections. Both are valid.
+   - na-18: the key mentions that `fs.access()` is recommended. My answer said `fs.exists()` is deprecated in favor of stat/access, which is consistent with it.
+   - na-16: the docs contradict each other ("less than" vs "less than or equal to half"). I flagged this, and the key follows the "less than" line.
+   - Otherwise the verdicts look right.

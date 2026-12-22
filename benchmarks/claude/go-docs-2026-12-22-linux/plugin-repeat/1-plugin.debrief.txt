@@ -1,22 +1,23 @@
-1. **Extra calls and missed sources.**
-   - **Call 3** repeated two facts that call 2 had already mostly covered (go-06 and go-09). I re-asked because the output said "partial output_cap" with "First result lacks: faster, platforms". The right paragraph (go1.17.md:371-383) was already named in the `read` hint, so call 4 alone would have been enough. I also asked "GOGC default 100", which put a number from outside knowledge into the query. SKILL.md forbids that.
-   - **Calls 5 and 6** checked the GOGC default and the proxy count. They were justified because SKILL.md says to search a fact on its own before calling it missing. Call 6 was my own habit of re-reading the heading. It added nothing.
-   - **go-11:** I cited go1.21.md, which was correct, but the expected source was doc/pgo.md. Call 2 never surfaced pgo.md: the release-notes passage ranked first.
-   - **go-19:** I cited the fuzz tutorial rather than security/fuzz/index.md, for the same reason.
+1. Extra calls and misses:
+   - **Call 3** (second batch): two of its four asks were redundant. E17–E19 had already cut off just before the GOMEMLIMIT sentence, and E9 in call 2 never showed. The `partial output_cap` read hints named the right ranges, though, so a single `read` would have been enough. I ran asks out of habit, because SKILL.md says "Prefer `--ask` for missing facts."
+   - **Call 4** (reads): needed. The 5%/platforms text was just above E13's start, and E36 was cut off before "no stability guarantees."
+   - **Call 5** failed because I made up a plain line range for an HTML file. The evidence headers had shown `extracted-lines:`. That was my error, and the error message's list of valid references fixed it quickly.
+   - **Calls 6–7** were spent proving that GOGC has no stated default and the proxy has no stated module count. Each confirmed absence cost a round.
+   - **go-11 (missed source):** doc/pgo.md never showed up. The go1.21 release note answered the question, so I stopped there. That was my own satisficing.
 
-2. **What would have cut rounds.**
-   - When the hint's `read` range covers the missing words, say so: "read X:371-416 likely contains: faster, platforms". Then I'd go straight to the read.
-   - For "how to" or "default" questions, say when a dedicated page exists. For example: "dedicated page doc/pgo.md also matches; release notes rank first." That would have caught go-11 and go-19.
-   - Accept a mixed request, `batch --ask ... --read ...`, so searches and reads happen in one round. I could have combined calls 3 and 4, and calls 5 and 6.
-   - SKILL.md could state: "If the evidence and hints already answer a no_evidence-style question, accept NOT DOCUMENTED after one focused ask; don't re-read the surrounding text."
+2. Ways to cut rounds:
+   - Show the `read` command a `partial` line suggests next to each cut-off excerpt, e.g. "E13 continues upward: read doc/go1.17.md:371-383". Then I could combine all the reads in round 2.
+   - Let `batch` accept `--read` references alongside `--ask`, so expanding and searching happen in one call. (`retrieve.md` JSON may already allow this; SKILL.md should say so in one line.)
+   - For an `Unknown chunk` on an HTML file, auto-resolve to the overlapping `extracted-lines` range instead of failing.
+   - When an answer comes from a release note, add an "also see: doc/pgo.md" hint for the topic's dedicated guide. That would have caught go-11.
+   - Mark absence more clearly. "First result lacks: default" was useful, but a short "no passage contains 'default' near GOGC" would let me stop sooner.
 
-3. **What I didn't need.**
-   - The repeated `[Extraction: ...]` notes on HTML.
-   - The record/`files` guidance, the semantic-setup text, the Office/PDF notes and the visual-inspection rules.
-   - The unrelated lower-ranked excerpts in the no-answer questions, such as the jsonv2 migration and go/ast deprecations. These used a lot of output.
+3. What I didn't need:
+   - The repeated `[Extraction: ...]` boilerplate. Even shortened to "as above", it showed up many times.
+   - Several obviously off-topic evidence items: E53–E57 (jsonsplit, cgi, go/ast, threat-model) and E61–E63 (glossary).
+   - The record-question, OCR/visual, Excel and editing guidance in SKILL.md.
 
-4. **Key and verdict issues.**
-   - **go-15:** the key adds "toolchain, godebug and others in newer versions". The lexical-elements passage I cited lists only six keywords, so my answer matches it. The broader key may be right if other sections of mod.md describe those directives, but I didn't verify that.
-   - **go-11:** I think my answer is correct: go1.21.md states `-pgo=auto` with `default.pgo` in the main package directory. Marking it "no expected source cited" seems harsh, since it matches the key's content.
-   - **go-19:** `go test -fuzz=Fuzz` from the tutorial is also a valid answer.
-   - **go-16:** the key's "error if no entries are left" wasn't in my answer. I covered fallback to the next proxy on 404/410 and the terminal-error case.
+4. Verdicts: the key looks right.
+   - **go-11:** "no expected source cited" is fair. My answer was right, but I cited doc/go1.21.md, not doc/pgo.md.
+   - **go-04:** the key adds "for modules that require Go 1.22 or newer." My answer left that condition out because I didn't read it; the release note probably states it further down.
+   - **go-15:** the key's "plus toolchain, godebug" goes beyond the lexical-keyword sentence I cited. Strictly, my answer was incomplete, since the toolchain directive also appears in my go-10 sources.

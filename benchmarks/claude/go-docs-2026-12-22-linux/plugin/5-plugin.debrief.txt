@@ -1,19 +1,23 @@
-1. **Extra calls and the one miss**
-   - **Call 3 (follow-up batch):** I asked again because several answers came back `partial output_cap`. The excerpts lacked the 1.22 loop-variable text, the 5%/platform numbers, PGO's default status and the GOGC default. I expected focused asks to find them, and they mostly did.
-   - **Call 4 (read):** this was needed because E15 in batch 1 cut off just *after* the "about 5%… linux/amd64" lines. The register-calling-convention excerpt started at the adapter paragraph rather than the compiler paragraph before it.
-   - **Call 5:** I made it only to confirm GOGC's default and the proxy's module count, because SKILL.md says to "run an --ask for that fact alone" before calling something missing. Both came back empty, so it was a pure absence check.
-   - **go-10 miss:** I cited toolchain.md, which says "suggested toolchain", and never found the go1.21.md line "toolchain directive sets a suggested minimum toolchain". The doc reached the same point in other words, so this is arguably a checker phrasing issue. Still, my ask "GOTOOLCHAIN default go.mod toolchain directive" was ranked toward toolchain.md:47-60, and go1.21.md never surfaced.
-   - **go-16:** I answered from the GOPROXY table rather than the "If no modules are found… tries the next entry… if no entries are left, an error is reported" passage. The batch ranked the package-to-module resolution text instead.
+1. **Extra calls and why I made them**
+   - **Call 3** (follow-up batch): For go-04, go-06 and go-11, the first-ranked excerpt was a neighbouring passage. It was the go1.17 adapter paragraph rather than the 5% paragraph above it, and go1.20 PGO rather than go1.21. The `partial output_cap … read X` hints named the right ranges. The SKILL tells me to expand missing facts with `--ask`, so I re-asked instead of just running those reads. Its GOGC and proxy-count asks were me checking negatives.
+   - **Call 4** (read): I could have run this in parallel with call 3. I made it a separate round because I wanted to see the batch result first.
+   - **Call 5**: This was my own habit of being thorough. The go-15 lexical keyword list was already in the first batch. I went looking for the grammar because I remembered that toolchain/godebug exist, which is outside knowledge. The fuzz ask was redundant, since E46 and E47 already answered it.
+   - **Call 6** (go1.22:24-40): The first batch gave only the go1.22 vet paragraph and not the language-change line. One read fixed that, but it should have gone into the call-4 read.
+   - **Call 7**: More negative confirmation for GOGC's default, plus godebug, again driven by outside knowledge.
 
 2. **What would cut rounds**
-   - When the best-scoring chunk is part of a section, return the section's first paragraph too. The go1.17 Compiler section's opening lines were exactly what was needed.
-   - Add a short "absence" signal, e.g. "terms 'default' + 'GOGC' never co-occur in one sentence". Then I could call NOT DOCUMENTED without call 5.
-   - In SKILL.md, the "before calling a fact missing, run an --ask for that fact alone" rule could allow folding absence checks into the first follow-up batch. I could have put the call 5 asks into call 3.
-   - When two passages from different files answer one ask (toolchain.md and go1.21.md), show both rather than a second hit from the same file.
+   - When the top excerpt lacks a query term, show the hinted range's key line inline instead of `read X`. Something like "go1.17.md:376 'performance improvements of about 5%'" would have resolved go-06 and go-11 in round 1.
+   - Have `batch` accept `--read` ranges in the same call, so the follow-up asks and reads go out as one call.
+   - Add to SKILL.md: "Run all hinted reads and re-asks together in ONE round; do not search further for negatives once two distinct phrasings return nothing relevant."
+   - For questions with an "In no source as typed" or `no_evidence` result, say outright "likely not documented". That would have stopped my GOGC and proxy re-checks.
 
-3. **What I didn't need:** the record-question/`files` guidance, the Office/PDF/OCR notes, the `--small` mode, the repeated `[Extraction: HTML…]` disclaimer on every excerpt, and the irrelevant lower-ranked excerpts (race_detector exitcode, zip-file constraints, covdata percent).
+3. **What I didn't need**
+   - The guidance on record questions/`files`, the `--small` mode, Office/PDF/OCR notes, the Excel formula note, the `[Visual]` notes, and the lock/busy retry text.
+   - The repeated `[Extraction: HTML …]` banner on every HTML excerpt. Once per file is enough.
+   - The low-relevance filler evidence, such as jsonv2 migration for Django, go/ast for ML, and the glossary for the proxy count. It inflated the output to 27k characters.
 
-4. **Problems with the key and verdicts**
-   - **go-10:** my answer contains "auto" and the `toolchain` directive (a suggested toolchain, used if the default is older). That matches the key in substance, so I think "not found" is a phrasing mismatch.
-   - **go-15:** the key adds "toolchain, godebug and others". The cited lexical-elements line lists only six keywords, so the key goes beyond its own evidence.
-   - **go-04:** the key's "for modules that require Go 1.22 or newer" condition isn't in the passages I saw.
+4. **Possible issues with the key**
+   - The go-11 key cites "Before Go 1.21, the default is `-pgo=off`" from pgo.md. I didn't read that line, but my answer agrees with it.
+   - go-15: The key adds "toolchain, godebug and others", and the docs support that (grammar plus directive sections). My answer covered it.
+   - go-02 and go-14 look correct.
+   - I see no wrong verdicts.

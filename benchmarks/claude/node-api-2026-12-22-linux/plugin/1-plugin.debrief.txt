@@ -1,30 +1,16 @@
-1. **Extra calls and their causes.**
-   - **Round 2 (read):** I ran the reads named in the `partial` lines for four facts.
-     - na-01: the excerpts came from process.md, and the line saying 10 and "not a hard limit" was only in the read hint for events.md.
-     - na-15: the hint said "Rare: latin2 (only in util.md)", but the excerpt didn't include the table row.
-     - na-05 and na-16: SKILL.md says that when the answer is a limit or default and the hint names another file, I should check it. That's what drove these two reads.
-   - **Round 2 (batch):** I ran it alongside the read, which partly duplicated work.
-     - "latin2 iso-8859-2" repeated the util.md read.
-     - "max-http-header-size … 8 KiB 16 KiB" overlapped the http.md read, though it was the call that found the change history in cli.md.
-     - "Buffer.poolSize default 8192" used a value I already remembered, which SKILL.md tells me not to do. It worked anyway.
-     - "WebSocket server create" was a cautious recheck on a question I already suspected wasn't documented.
+1. **Calls 3 and 4 (one parallel round):**
+   - **Call 3 (read).** I ran the reads named in the `partial` lines because the excerpts had cut off things I needed: the "not a hard limit" sentence, the scrypt `cost` line for the async variant, the latin2 table row and the server-side `maxHeaderSize`. All were useful. The http.md WebSocket read was close to useless; I wanted to confirm there was no server API.
+   - **Call 4 (batch).** This was partly redundant. "emitter.setMaxListeners default 10" repeated the events.md read I was already running in parallel, out of my own caution. "max-http-header-size … changed" was needed: the first batch never surfaced the cli.md change note (8 KiB → 16 KiB). "WebSocket server" and "maxConnections Infinity" only confirmed absence.
+   - **Gaps.** For na-19 I took the `run()` API default (`concurrency: false`) and never searched the CLI `--test-concurrency` or the isolation-off behaviour. For na-18 I didn't follow up on why `fs.access()` is recommended.
 
-   These came from my habit of covering each gap twice, plus the SKILL.md rule above.
+2. **Fewer rounds:**
+   - **Date/limit/version hints.** For limit, default or version questions, the first batch should attach section metadata `changes:` from *other* files that define the same option. cli.md `--max-http-header-size` was the only source of "did it ever change", and the output gave no hint to it.
+   - **Truncated sentences.** When an excerpt cuts mid-section and the next sentence is a qualifier ("This is not a hard limit"), that sentence should be included. A rule like "extend excerpts to the end of the paragraph when the question contains 'is it / does it / ever'" would have avoided the read.
+   - **Multiple defaults.** When a question asks for a default and several APIs define it (test runner `run()` vs CLI), the output should flag "other defaults exist in: cli.md". In SKILL.md, add: "If the question names a behaviour (not an API), check the CLI page for the same option."
 
-2. **What would have saved a round.**
-   - **Rare terms:** when the hint flags a term as "Rare: X (1 source)", always include the line that contains X in the excerpts, even if that goes over the output cap. That alone would have answered na-15.
-   - **Partial lines:** when a `partial` line names a read range, add the highest-scoring line from that range, for example `events.md:1157 "By default, a maximum of 10 listeners…"`. Most of my reads would then have been unnecessary.
-   - **Change history:** show `changes:` metadata from sections in other files that match the ask. Here, cli.md's "Change maximum default size from 8 KiB to 16 KiB" would have appeared in the first batch.
-   - **SKILL.md wording:** add "Don't send an `--ask` for a fact your parallel `read` already covers."
+3. **Not needed:** the Office/PDF/OCR/Excel guidance, record-question `files` workflow, `--small` mode, and Index busy/lock text. The long code examples in E10/E11/E58 and E8 of call 4 were wasted output budget.
 
-   With these changes, one batch would have been enough.
-
-3. **What I didn't need.**
-   - The Record-questions and `--small` paragraphs, the Office/PDF/OCR notes and the setup and failure instructions. None of them applied to this Markdown corpus.
-   - Very long examples in the output: E63 (the whole ClientRequest intro, for na-25) and the duplicate mjs/cjs upgrade examples (E12 and E15). They took up output space without helping.
-
-4. **Key and verdict accuracy.** None of the keys or verdicts look wrong. Two small notes:
-   - na-12: the key mentions a Windows exception (only S_IRUSR and S_IWUSR are available). I never saw that text and left it out.
-   - na-04: the key's evidence comes from the `server.keepAliveTimeout` section, while I cited the createServer option. Both say 5000.
-
-   The verdicts for the questions that weren't graded automatically (na-09, 10, 11, 13, 17, 18) agree with my answers.
+4. **Checker issues:**
+   - **na-19 should be wrong, not found.** I answered default `false` (one file at a time) and said isolation-off doesn't change concurrency. The key says the default is `os.availableParallelism() - 1` and that with isolation off concurrency is one. My answer contradicts the key on both points.
+   - **na-18 and na-12 are partial.** For na-18 I omitted the `fs.access()` recommendation reason. For na-12 my Windows caveat came from a different passage and doesn't state that only `S_IRUSR`/`S_IWUSR` are available.
+   - **na-13 is fine.** Citing `dns.resolveCaa` is correct, even though my lines came from its own section rather than the record-type table.

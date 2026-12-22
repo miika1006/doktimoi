@@ -1,18 +1,23 @@
-1. **Failed, repeated or extra calls, and the question not found**
-   - **Call 4 (failed read):** I cited `doc/gc-guide.html:93-112` and left out the `extracted-lines:` segment. That was my own habit. The evidence header showed the right form, but the batch's "read …" hint I copied from for other files didn't contain `gc-guide`, so I wrote the reference by hand. The error message listed valid references, which made the retry easy.
-   - **Call 5 (read):** I expected the lines around the GOGC formula to state the default. They didn't.
-   - **Calls 6 and 7 (extra batches):** I was checking that GOGC's default and the proxy's module count were really absent before writing NOT DOCUMENTED. SKILL.md says to "run … an --ask for that fact alone" before calling a fact missing, and I followed that. I used two calls on GOGC where one would have done.
-   - **go-11 (no expected source cited):** I cited go1.20.md and go1.21.md. I never searched `doc/pgo.md`, the PGO user guide, even though go1.21.md links to it. SKILL.md says "A link is not an indexed path. Search its topic with --ask", so I should have run an ask like "PGO user guide default.pgo".
+1. **Extra calls and misses, one by one:**
+   - **Call 3.** I re-asked about the calling convention because E13 lacked the 5% figure and the hint said "First result lacks: faster, platforms". The hint already named `doc/go1.17.md:371-416`, so one `read` would have been enough. I also re-asked go-04 and go-14 out of habit, although the first batch already had enough.
+   - **Call 4.** I read `ref/mod.md:3027-3075` because the go-16 hint pointed there. That read stopped at line 3066 with a "Continue" notice and never reached "If no modules are found… tries the next entry… error is reported". I settled for E38 (the comma/pipe fallback text) instead of following the Continue.
+   - **Calls 5–6.** I searched for a GOGC default twice, to rule it out properly before writing NOT DOCUMENTED. The SKILL.md rule "an `--ask` for that fact alone" pushed me to search once more.
+   - **Call 7.** In the first batch, the GOMEMLIMIT excerpt cut off just before the variable name, so I had to read around it.
+   - **go-10.** I missed that go1.21.md describes the `toolchain` directive as a "suggested minimum toolchain". My ask combined two facts, and the GOTOOLCHAIN hit filled the output cap.
+   - **go-11.** I cited go1.21.md instead of `doc/pgo.md`, which never came up in the results. I had included "default.pgo" in the ask, but the release-note hit ranked first.
 
-2. **What would have cut rounds**
-   - When evidence comes from release notes and the text links to a guide, the output could add "Also see indexed guide: doc/pgo.md". That would have got go-11 in one round.
-   - For extracted HTML, the read hint should always give the exact citable reference. Alternatively, `read` could accept `file.html:N-M` and map it to extracted lines, which would have saved call 4.
-   - For absence checks, a `--confirm-absent` ask mode that reports "no passage contains X near Y" would have replaced calls 6 and 7.
-   - SKILL.md could say: "One focused ask per missing fact is enough; for no_evidence or no matching default, answer NOT DOCUMENTED."
+2. **What would have saved rounds:**
+   - When a question has two parts, have the tool return the best hit for each part, or tell users in SKILL.md: "split two-part questions into two `--ask`s". That covers go-10 (GOTOOLCHAIN default plus the toolchain directive) and go-11 (whether PGO is on by default plus where the profile lives).
+   - When a `partial` hint names a file and line range, the tool could include that excerpt directly, at least for the top 3, so no separate read round is needed.
+   - A `read` that runs into the cap should go on to the rest of the requested range rather than truncating, or else the "Continue" notice should be more prominent.
+   - For possible NOT DOCUMENTED cases, a definite flag such as "term 'default' near 'GOGC' not found in any source" would replace repeat searches. Q20–22 already had "In no source as typed", and that wording worked well.
+   - For release-note and reference corpora, prefer the dedicated guide (pgo.md) over release notes when both match.
 
-3. **What I didn't need:** the record-question `files` guidance, the Office/PDF/OCR/visual notes, the semantic-setup and lock-retry text, and the repeated `[Extraction: …]` footers on every HTML excerpt.
+3. **Not needed:** the `[Extraction: HTML …]` note repeated on every HTML hit, the instructions about records and `files`, the `--small` mode, the OCR and visual sections, and the low-ranked off-topic evidence (race detector exitcode, weekly.html lines).
 
-4. **Possible problems with the key and verdicts**
-   - **go-11:** My answer matches the key's substance: PGO is on by default via `-pgo=auto` since Go 1.21, and before that it had to be enabled explicitly. Only the cited source differs, since go1.21.md doesn't say the same thing as pgo.md. "No expected source cited" fits, but the answer content is right.
-   - **go-15:** The key adds toolchain, godebug and others. Those may appear elsewhere in mod.md, but the documented "Allowed keywords" sentence lists only the six I gave. Strictly following the docs, my answer is defensible.
-   - **go-23:** The verdict is fine.
+4. **Key disputes:**
+   - **go-10:** Arguably my answer was half-right. I named the `toolchain` line, but not explicitly as the directive that "suggests a minimum", so the checker's verdict looks fair.
+   - **go-16:** My answer covered the comma/pipe fallback and the default chain, but not "error if no entries are left". That is a partial answer, so the key is fine.
+   - **go-15:** The key's "plus toolchain, godebug" goes beyond the passage I cited, which lists only six keywords. Flagging that is reasonable.
+
+   No verdict looks clearly wrong.

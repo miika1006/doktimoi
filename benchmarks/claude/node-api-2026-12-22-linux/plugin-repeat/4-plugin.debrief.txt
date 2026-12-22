@@ -1,25 +1,23 @@
-1. The only extra call was the second batch. I made it for four reasons:
-   - **na-01:** E1 started at "This is not a hard limit". The sentence with "maximum of `10`" was a few lines earlier, at 1156, and was cut off. The `read events.md:1150-1201` hint pointed to it, but I wrote a new ask instead of running that read.
-   - **na-16:** the evidence mentioned `Buffer.poolSize` but not its default.
-   - **na-23 and na-24:** I wanted to make sure the default and a server API really were absent before calling them NOT DOCUMENTED.
+1. No call failed and every question was found. The one extra call was the second batch, which I ran for three reasons:
+   - **na-05 (history):** the first batch put http.request's `maxHeaderSize` client option on top and didn't show the cli.md version history. The SKILL.md rule on dates and limits ("partial output_cap… that page may have changed it") pushed me to check for a change.
+   - **na-19 (isolation):** I wanted the `run()` options alongside the CLI flag.
+   - **na-24 (WebSocket):** the result said "First result lacks: built", and I wanted to rule out a server API before answering NOT DOCUMENTED.
 
-   SKILL.md led me there. It says to run the read a `partial` line names "and an `--ask` for that fact alone" before calling a fact missing, and to verify limits and defaults. For na-23 the hint pointed to crypto.md, which looked unrelated, so I skipped that read.
+   na-05 really needed that round. Its first ask included "changed" but ranked http.request's options over the cli.md section that has the change metadata.
 
-2. Ideas for answering in fewer rounds:
-   - **Start excerpts at the heading:** when an excerpt starts mid-section and the section is short (under about 50 lines), show it from the first body line. That alone would have covered na-01.
-   - **Follow links on defaults:** when a hit mentions a property linked as [`X`][] and the question asks for a default or size, add a one-line excerpt of X's `**Default:**` line. That would have covered `Buffer.poolSize` → 8192.
-   - **Say plainly when a default is missing:** for no-default cases, a line like "Section `server.maxConnections` has no `Default:` line" would let me answer NOT DOCUMENTED without searching again.
-   - **SKILL.md wording:** "If the `partial` hint's read covers the section of your top evidence, run that read instead of a new ask; skip hints pointing to unrelated files." That would have saved my second ask.
+2. Ways to save that round:
+   - **Show version history first.** When an ask contains "changed", "ever", "default" or "version", rank sections whose metadata has a matching `changes:` entry higher, or append the "changes:" line from sibling sections that define the same option (like `--max-http-header-size`). The batch would then have answered na-05 in one go.
+   - **Clearer "lacks" hint.** For no-evidence or "lacks" results, name the closest matching headings ("closest: http.md `WebSocket` (client), `'upgrade'` event"). That lets me treat the not-documented call as settled without a confirming search.
+   - **Wording in SKILL.md.** Add: "If every question has evidence or a clear no_evidence and the partial hints point only to the same file, answer without expanding."
 
-3. What I didn't need:
-   - The JSON/records guidance, the Office/PDF/OCR notes, `--small`, and the `files` instructions.
-   - Most code samples in the output, such as the full `allocUnsafeSlow` example and both mjs and cjs copies of the same snippet.
-   - Unrelated stray hits like console.count, v8 heap statistics, diagnostics_channel and timersPromises.scheduler.yield. They used budget without adding anything.
+3. I didn't need:
+   - the long `http.ClientRequest` passage for na-25 (E62), or E61 from diagnostics_channel
+   - the `Duplex` options (E23/E24) or the `setEncoding` highWaterMark discrepancy (E25)
+   - the reading section of SKILL.md (Office, PDF, OCR, Excel) and the guidance on record questions
+   - the `[Section metadata]` lines, which were mostly noise; the useful one (cli.md changes) appeared only in the second call
 
-4. On the key and verdicts:
-   - **na-09:** the key cites the "`SCHED_RR` is the default on all operating systems except Windows" line. My answer says the same thing in the "How it works" wording, so it should count as correct.
-   - **na-04:** the key's evidence comes from the `server.keepAliveTimeout` section; I cited the createServer option, and both say 5000.
-   - **na-18:** the key also mentions that `fs.access()` is "recommended". I noted the deprecation's "use `fs.stat()` or `fs.access()` instead", which is close enough.
-   - **na-19:** for isolation off, the key cites test.md's "concurrency of one". My cli.md citation says the same thing.
+4. Two key entries don't match what I saw:
+   - **na-09:** the key quotes "`SCHED_RR` is the default on all operating systems except Windows", but the cluster.md passage I read (98-115) says "the default one on all platforms except Windows" for round-robin. That's the same meaning, so my answer agrees. The quoted wording may come from another section (`cluster.schedulingPolicy`) that I didn't cite.
+   - **na-05:** the key's evidence says "maximum length of request headers", which is the server-side `createServer` option. I cited the client `http.request` option ("response headers") plus `http.maxHeaderSize` and cli.md, so my answer is right but leaves out the createServer source.
 
-   I don't see any verdict that is wrong.
+   Also, for na-16 the key says "below half", while one passage I read says "less than or equal to half". The docs disagree with themselves there, and my answer noted it.

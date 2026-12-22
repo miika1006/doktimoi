@@ -1,21 +1,19 @@
-1. **Misses, and the extra calls behind them**
-   - **go-10:** E20 gave me the `auto` default but not the `toolchain` directive. I then read the toolchain.md introduction (lines 6-46), which describes the `toolchain` line as "preferred", so my answer leaned on the `go` line as the minimum. The go1.21.md sentence about a "suggested minimum toolchain" never came up. My ask put "default" and "directive" together, so the GOTOOLCHAIN passage ranked first and filled the slot. Splitting it into two asks would have helped.
-   - **go-11:** E22 from go1.21.md answered the question, so I didn't look for doc/pgo.md. My habit is to stop once an excerpt answers, and the skill says the `partial output_cap` hint is optional when the excerpts suffice.
-   - **go-16:** I answered from the comma/pipe passage. The sentences "tries the next entry… if no entries are left, an error is reported" were in a different ref/mod.md section that I never saw.
-   - **Call 3 (read):** needed. The excerpts left out the 5%, GOMEMLIMIT and toolchain-line details. Each `partial` line names a read range, and I followed those.
-   - **Call 4 (batch):** a re-check before declaring go-20, go-22 and go-24 not documented. The skill requires this ("an --ask for that fact alone"). It cost a round but changed nothing.
+1. Extra calls and the missed question:
+   - **Call 3** was needed. The go-06 excerpt in batch 1 began past the "about 5%" sentence, and go-10 lacked the toolchain directive text. The "First result lacks: faster, platforms" hint made me re-ask. "GOGC default 100" came from my own memory, which the skill tells me not to use.
+   - **Call 4** was partly redundant. E10 (go1.22 vet) already answered go-04. I read the go1.22 intro by habit, to get the language-change wording. The gc-guide read was there to look for a GOGC default.
+   - **Call 5** was a verification step before calling go-23 and go-24 missing. SKILL.md says to run an `--ask` for a fact alone before calling it missing, so I did. The two asks could have gone into call 3.
+   - **go-11** had no expected source cited. I never saw doc/pgo.md. Batch 1 ranked go1.21 and go1.20 release notes first, and the call-3 ask ("go command default.pgo main package -pgo flag auto") returned the same notes. The answer was correct, but it came from release notes rather than the dedicated PGO guide.
 
-2. **What would have saved rounds**
-   - Calls 3 and 4 could have been one round if `batch` accepted `--read` references next to `--ask`. Calls 2 and 3 could also have merged if the first batch automatically expanded each excerpt by a few lines when the "First result lacks: X" hint fires and X sits just outside the excerpt.
-   - SKILL.md could say: "Split a question with two facts into two --ask entries (e.g. 'GOTOOLCHAIN default' and 'go.mod toolchain directive minimum')." That would probably have caught go-10.
-   - For `no_evidence` answers that list missing terms ("In no source as typed: terraform, ansible"), the output could say "confirmed absent, no re-ask needed", so the not-documented re-check could be skipped.
+2. What would have saved rounds:
+   - **Point to guides.** If an `--ask` hits release notes (`goX.Y.md`) and a page titled after the topic exists (pgo.md), list that page as "Also: doc/pgo.md" in the hint line.
+   - **Start excerpts at the heading.** Release-note answers often sit in the first paragraph after a section heading (go1.17 Compiler). For short sections, begin the excerpt at the heading rather than mid-section.
+   - **One verification round.** Add to SKILL.md: "Combine all re-asks and absence checks into one batch. Do not split verification into several rounds." That would have merged calls 3–5 into one.
+   - **A not-found signal.** For not-documented questions, an explicit line like "no source contains: default AND GOGC within one passage" would have let me stop after batch 1. Q20–22 already said "In no source as typed", which was useful. Something similar for co-occurrence would help.
 
-3. **What I didn't need**
-   - Office, PDF, OCR and visual guidance; record-question and `files` templates; `--small`; Excel notes; the lock and refresh notes.
-   - The `[Extraction: ...]` boilerplate repeated on every HTML excerpt; "as above" after the first one was already enough.
-   - Low-value excerpts such as E25, E31, E34 and E57–E60, which took space under the output cap.
+3. What I didn't need: the `[Extraction: ...]` note repeated on every HTML excerpt (once per file would do), the record/`files` guidance, the visual/OCR guidance, the Office/Excel notes, and most excerpts beyond the first one or two per question (E6, E26–E28, E54, E56).
 
-4. **Key or verdict issues**
-   - **go-10:** the verdict is fair. I named `toolchain` only as a preferred-toolchain line, not as the "suggested minimum".
-   - **go-11:** my answer matches the key in substance (on by default since 1.21 for `default.pgo` in the main package directory). It fails only on the cited source; go1.21.md supports the same fact.
-   - **go-16:** my answer fits the key's substance (fall back to the next proxy), but it never says an error is reported when no entries are left.
+4. The key and verdicts:
+   - **go-11:** the verdict "no expected source cited" is fair on source, but the content I gave matches the key. go1.21.md:180-187 states the same default, so it arguably supports the answer.
+   - **go-14:** the key cites version-numbers.md, "This release carries no stability guarantees". I cited ref/mod.md:130-133, which says the same thing ("Unstable versions are not subject to compatibility requirements"). That should count.
+   - **go-23:** "not documented" is defensible, but the gc-guide treats 100 as the baseline throughout. A grader could reasonably accept "100 (implied)". The key looks right on a strict reading.
+   - The other verdicts look correct.

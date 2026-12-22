@@ -1,6 +1,6 @@
 The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
 
-You used 7 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+You used 6 model rounds and 7 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
 
 ## Answer key and your result per question
 
@@ -65,7 +65,7 @@ go-09: Which release introduced the soft memory limit and which environment vari
   Phrasings that find it: "soft memory limit", "GOMEMLIMIT"
 
 go-10: What is the default GOTOOLCHAIN setting and which go.mod directive suggests a minimum toolchain?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: auto, which enables toolchain switching; the toolchain directive (added in Go 1.21).
   Evidence: doc/toolchain.md: The default `GOTOOLCHAIN` setting is `auto`
   Evidence: doc/go1.21.md: The new `toolchain` directive sets a suggested minimum toolchain to use
@@ -153,18 +153,18 @@ go-24: How many modules does the public module proxy serve?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" --ask "conditional expression ternary operator" --ask "share memory by communicating goroutines" --ask "clear built-in map slice" --ask "for loop variable closures per-iteration" --ask "GOMAXPROCS container CPU limit Kubernetes" --ask "register-based calling convention faster platforms" --ask "binary integer literal prefix digits underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT release" --ask "GOTOOLCHAIN default toolchain directive go.mod" --ask "profile-guided optimization default profile de
-   27706 characters returned
-3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" --budget 2400 --ask "Go 1.17 register calling convention performance improvement 5 percent" --ask "toolchain line go.mod suggests minimum toolchain" --ask "go command default.pgo main package directory -pgo=auto" --ask "parameter placeholders differ depending on database driver" --ask "pre-release version no stability guarantees" --ask "GOGC default 100"
-   8994 characters returned
-4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" "doc/gc-guide.html:93-112"
-   FAILED: Exit code 1 doktimoi: Unknown or obsolete chunk: doc/gc-guide.html:93-112. Valid references: "doc/gc-guide.html:extracted-lines:93-107", "doc/gc-guide.html:extracted-lines:89-91", "doc/gc-guide.html:extracted-lines:109-119", "doc/gc-guide.html:extracted-lines:72-87", "doc/gc-guide.html:extracted-lines:121-127".
-5. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" "doc/gc-guide.html:extracted-lines:93-107"
-   2692 characters returned
-6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" --budget 2400 --ask "GOGC environment variable initial setting percent" --ask "proxy.golang.org modules served count"
-   9959 characters returned
-7. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-M2x71L/docs" --budget 1600 --ask "GOGC default is 100"
-   6185 characters returned
+2. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" --ask "conditional expression ternary operator" --ask "sharing data between goroutines share memory by communicating" --ask "built-in clear map slice" --ask "closures for loop variable per-iteration" --ask "GOMAXPROCS container cgroup CPU limit Kubernetes" --ask "register-based calling convention faster platforms" --ask "binary integer literal prefix digits underscore" --ask "generic type aliases fully supported" --ask "soft memory limit GOMEMLIMIT" --ask "GOTOOLCHAIN default toolchain directive go.mod" --ask "profile-guided optimizatio
+   27672 characters returned
+3. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" --budget 2400 --ask "register-based calling convention performance improvement percent architectures" --ask "GOGC default 100" --ask "pre-release version beta stability guarantee" --ask "loop variables created anew each iteration Go 1.22"
+   7447 characters returned
+4. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" "ref/mod.md:3027-3075" "doc/modules/version-numbers.md:76-110" "doc/go1.17.md:371-383"
+   3642 characters returned
+5. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" --budget 2400 --ask "GOGC environment variable SetGCPercent default value" --ask "proxy.golang.org modules served count" --ask "web framework deploy Go service"
+   9684 characters returned
+6. Bash: doktimoi batch "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" --budget 1600 --ask "GOGC defaults to 100"
+   6351 characters returned
+7. Bash: doktimoi read "/tmp/doktimoi-bench-1-plugin-T2dT1V/docs" "doc/go1.19.md:150-162" "doc/faq.md:1500-1518"
+   1518 characters returned
 
 ## Questions
 
