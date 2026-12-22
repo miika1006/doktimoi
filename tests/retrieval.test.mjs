@@ -1013,6 +1013,20 @@ test('brief search lists reference, heading path and one matching line per resul
   assert.ok(tokens(text) < 120);
 });
 
+test('a long HTML table is cut at line ends, so one passage does not hold every row', () => {
+  const rows = Array.from({ length: 120 }, (_, i) => `<tr>\n<td>setting ${i}</td>\n<td>Controls how depot ${i} handles its parcels.</td>\n</tr>`);
+  const text = `# Settings\n\n<table>\n${rows.join('\n')}\n</table>\n\nClosing text.`;
+  const chunks = chunkMarkdown(text, 'settings.md');
+  assert.ok(chunks.length > 3 && chunks.every(chunk => chunk.text.length <= 2400 + '# Settings\n\n'.length && chunk.heading === 'Settings'));
+  for (const chunk of chunks) {
+    const [start, end] = /(\d+)-(\d+)$/.exec(chunk.location).slice(1).map(Number);
+    assert.equal(chunk.text, text.split('\n').slice(start - 1, end).join('\n'));
+  }
+  assert.equal(chunks.map(chunk => chunk.text).join('\n').replace(/\n+/g, '\n'), text.replace(/\n+/g, '\n'));
+  const small = `<table>\n${rows.slice(0, 40).join('\n')}\n</table>`;
+  assert.equal(chunkMarkdown(small, 'small.md').length, 1);
+});
+
 test('a heading directly followed by another heading is merged into that section', () => {
   const chunks = chunkMarkdown('# Plan\n\n## Status\n\n### Detail\n\nThe detail text.\n\n## Next\n\nMore text.', 'plan.md');
   assert.deepEqual(chunks.map(c => [c.location, c.heading]), [['lines:1-7', 'Plan > Status > Detail'], ['lines:9-11', 'Plan > Next']]);

@@ -178,7 +178,8 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
   // it blanked out (positions stay) and keep it as one block of the first chunk, headed by its title.
   let front = FRONT_MATTER.exec(text)?.[0];
   const parsed = fromMarkdown(front ? front.replace(/[^\r\n]/g, ' ') + text.slice(front.length) : text);
-  const blocks = parsed.children.flatMap(node => node.type === 'list' && sizeOf(node) > 2400 ? node.children : [node]);
+  const blocks = parsed.children.flatMap(node => node.type === 'list' && sizeOf(node) > 2400 ? node.children
+    : node.type === 'html' && sizeOf(node) > OVERSIZED ? splitLines(text, node) : [node]);
   if (front) {
     blocks.unshift({ type: 'frontMatter', position: { start: { line: 1, offset: 0 }, end: { line: front.split('\n').length, offset: front.length } } });
     headings[0] = /^title:[ \t]*["']?(.*?)["']?[ \t]*$/m.exec(front)?.[1];
@@ -199,6 +200,30 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
   return chunks;
 }
 
+
+// A block this long holds the words of almost any question, so whole it would outrank the passage that answers.
+const OVERSIZED = 4800;
+
+/** Cuts a long HTML block, usually a table, at line ends into blocks of about 2400 characters.
+ * @example splitLines(text, node) // [{ type: 'html', position: { start: { line: 4, offset: 90 }, end: { line: 40, offset: 2480 } } }, ...]
+ */
+function splitLines(text, node) {
+  const parts = [];
+  let { line, offset } = node.position.start;
+  let start = { line, offset };
+  const lines = text.slice(offset, node.position.end.offset).split('\n');
+  for (const [i, content] of lines.entries()) {
+    const end = { line, offset: offset + content.length };
+    const next = lines[i + 1];
+    if (next === undefined || end.offset + 1 + next.length - start.offset > 2400) {
+      parts.push({ type: node.type, position: { start, end } });
+      start = { line: line + 1, offset: end.offset + 1 };
+    }
+    line++;
+    offset = end.offset + 1;
+  }
+  return parts;
+}
 
 // Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
 const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();

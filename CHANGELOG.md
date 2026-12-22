@@ -17,6 +17,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - An excerpt of a PDF, Office or other converted document cites its own lines (`page:3:extracted-lines:12-18`)
   instead of the whole passage, so two excerpts of one passage no longer share a reference. Reading
   such a reference returns the passage around it.
+- An HTML table or other HTML block of a Markdown file longer than 4,800 characters is indexed in parts,
+  so a search finds the rows it is about instead of the whole table. Existing indexes rebuild once.
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
 
