@@ -112,6 +112,7 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     const search = result.additionalContext.match(/(node "[^"]+" batch "[^"]+" --ask "name condition" --ask "other terms")/)[1];
     assert.ok(allowed(decide(bash(search.replace('"name condition"', '"pod disruption budget"'), indexed), pluginRoot)), 'the suggested v1 request is auto-approved');
     assert.match(result.additionalContext, /2-3 distinctive words the documents contain, in their language/);
+    assert.match(result.additionalContext, /keep that name in its ask/);
     assert.equal(result.additionalContext.includes('In PowerShell prefix a quoted executable path with &.'), process.platform === 'win32');
     const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first; it replaces a Glob listing\./)[1];
     assert.ok(allowed(decide(bash(search.replace(/ batch .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');

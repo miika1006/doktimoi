@@ -18,7 +18,8 @@ directly. Never enable/download a model without consent.
 
 Use only Doktimoi for document searches and verification. For prose begin
 with one v1 batch at the default budget. Include up to 20 separate facts.
-For each `--ask` pair a name with its condition in 2–3 distinctive source words.
+For each `--ask` pair a name with its condition in 2–3 distinctive source words,
+plus the guide, policy or section the question names.
 
 ```sh
 <doktimoi> batch "<folder>" --ask "first terms" --ask "other terms"
