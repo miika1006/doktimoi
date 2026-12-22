@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { MAX_REQUEST_QUESTIONS } from './requests.mjs';
 
 const CLI = fileURLToPath(new URL('doktimoi.mjs', import.meta.url));
 const PROTOCOL = '2025-06-18';
@@ -20,7 +21,7 @@ export const TOOLS = [
     description: 'Search an indexed documentation folder: one question per entry of asks, answered with cited source passages within a shared output cap. Read-only.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['folder', 'asks'], properties: {
       folder: { type: 'string', description: 'The indexed folder, or a folder inside it to search only that part' },
-      asks: strings('Independent questions in search terms, 1-20'),
+      asks: strings('Independent questions in search terms, 1-40', MAX_REQUEST_QUESTIONS),
       budget: { type: 'integer', minimum: 256, maximum: 6000, description: 'Output cap in tokens' },
       path: strings('Only sources under these index-relative folders or files'),
       exclude: strings('Leave out sources under these index-relative folders or files'),

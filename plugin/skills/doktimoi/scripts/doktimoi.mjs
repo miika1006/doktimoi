@@ -14,7 +14,7 @@ import { parseBatch, proseRequest } from './requests.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { codeNames, queryTokens } from './terms.mjs';
-import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
+import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
@@ -2172,14 +2172,14 @@ export async function execute(project, { command, refs: given = [], id, values: 
       const prose = requests.questions.every(q => q.queries && !q.compare && !q.lookup);
       if (prose && retrieved.questions.every(q => q.status === 'no_evidence')) {
         const hint = await emptyHint(project, values, retrieved.questions.map(q => ({ results: [], termless: /In no source/.test(q.terms ?? '') && !/no passage has every term|Rare:/.test(q.terms ?? '') })));
-        const cap = retrievalBudget(requests, values.budget);
-        if (fits(result + hint, cap, MAX_OUTPUT_BYTES)) result += hint;
+        const cap = retrievalBudget(requests, values.budget), maxBytes = retrievalBytes(requests);
+        if (fits(result + hint, cap, maxBytes)) result += hint;
         else {
           const short = '\n[Run files for languages and record fields.]';
-          if (fits(result + short, cap, MAX_OUTPUT_BYTES)) result += short;
+          if (fits(result + short, cap, maxBytes)) result += short;
         }
       }
-      result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget));
+      result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget), retrievalBytes(requests));
       if (values.metrics) notices.push(JSON.stringify({ ...retrieved.metrics, resultTokens: tokens(result) }));
       if (capNote(values)) notices.push(capNote(values));
     }
@@ -2243,11 +2243,11 @@ function whereFilter(project, values) {
  * Appends the user's .doktimoicontext descriptions of the printed sources when they fit the
  * call's cap; they are dropped before any evidence, which was selected first.
  */
-async function withContext(project, output, sources, cap) {
+async function withContext(project, output, sources, cap, maxBytes = MAX_OUTPUT_BYTES) {
   if (!project.root || !sources.length) return output;
   const lines = contextLines(await readContext(project.root).catch(() => []), sources);
   let text = output;
-  for (const line of lines) if (fits(`${text}\n${line}`, cap, MAX_OUTPUT_BYTES)) text += `\n${line}`;
+  for (const line of lines) if (fits(`${text}\n${line}`, cap, maxBytes)) text += `\n${line}`;
   return text;
 }
 
@@ -2724,7 +2724,7 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 20 in one call
+  batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 40 in one call
   batch ROOT                 Run v1 searches, reads or record questions from --requests JSON or stdin
   batch ROOT --small         Read all eligible indexed text at the root within ${SMALL_INDEX_TOKENS} tokens and ${MAX_OUTPUT_BYTES} bytes
   files ROOT                 List indexed sources and each folder's record field labels;

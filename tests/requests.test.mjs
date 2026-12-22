@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, proseRequest, proseRequests, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
 import { createTokenCounter, execute, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
-import { compactTables, packRetrieval, renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
+import { compactTables, packRetrieval, renderRetrieval, retrievalBudget } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
 const batch = (...questions) => ({ v: 1, questions });
 const select = { formats: ['xlsx'] };
@@ -38,7 +38,7 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
     assert.throws(() => validateV1(batch({ ask: 'Q', ...fields })), JSON.stringify(fields));
   }
   for (const input of [{ v: 2, questions: [] }, { ...batch({ ask: 'Q' }), fingerprints: 1 }, { ...batch({ ask: 'Q' }), known: [{ ...fingerprint, excerptHash: '!' }] },
-    { ...batch({ ask: 'Q' }), command: 'build' }, batch(...Array(21).fill({ ask: 'Q' }))]) assert.throws(() => validateV1(input));
+    { ...batch({ ask: 'Q' }), command: 'build' }, batch(...Array(41).fill({ ask: 'Q' }))]) assert.throws(() => validateV1(input));
   for (const [key, value] of [['brief', true], ['mode', 'exact'], ['limit', 4], ['next', true], ['from', 1], ['budget', 255]]) {
     assert.throws(() => parseBatch('{"v":1,"questions":[{"ask":"q"}]}', { [key]: value }), new RegExp('--' + key));
   }
@@ -106,16 +106,13 @@ test('repeated --ask maps one fact to each v1 question and enforces the same lim
   const ask = ['shipping time', 'yön lämpötila', '運賃 上限'];
   assert.deepEqual(proseRequest({ ask, budget: '800', mode: 'auto', path: ['terms'] }),
     batch(...ask.map(term => ({ ask: term, queries: [term] }))));
-  assert.equal(proseRequest({ ask: Array(20).fill('fact') }).questions.length, 20);
-  for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(21).fill('fact')]) {
+  assert.equal(proseRequest({ ask: Array(40).fill('fact') }).questions.length, 40);
+  for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(41).fill('fact'), [...Array(24).fill('fact'), ' ']]) {
     assert.throws(() => proseRequest({ ask: invalid }), /ask|questions/);
   }
   assert.throws(() => proseRequest({ ask: Array(10).fill('ä'.repeat(500)) }), /16 KiB/);
   // The count error tells the agent how to split, so an approved oversized command costs one retry.
-  assert.throws(() => proseRequest({ ask: Array(25).fill('fact') }), /at most 20 --ask values \(got 25\); send the first 20 and the rest as a second batch/);
-  assert.deepEqual(proseRequests({ ask: Array(25).fill('fact') }).map(r => r.questions.length), [20, 5]);
-  assert.throws(() => proseRequests({ ask: Array(41).fill('fact') }), /At most 40/);
-  assert.throws(() => proseRequests({ ask: [...Array(24).fill('fact'), ' '] }), /ask/);
+  assert.throws(() => proseRequest({ ask: Array(45).fill('fact') }), /at most 40 --ask values \(got 45\); send the first 40 and the rest as a second batch/);
   for (const extra of [{ requests: '[]' }, { small: true }, { query: ['x'] }, { next: true },
     { mode: 'exact' }, { brief: true }, { limit: '1' }, { budget: '255' }]) {
     assert.throws(() => proseRequest({ ask, ...extra }), /--/);
@@ -392,6 +389,23 @@ test('one byte limit serves the CLI, packing and estimates', async () => {
     const text = await fs.readFile(new URL(`../plugin/skills/doktimoi/scripts/${name}`, import.meta.url), 'utf8');
     assert.equal(text.match(/\b20000\b/g)?.length ?? 0, name === 'pack-retrieval.mjs' ? 1 : 0, name);
   }
+});
+
+test('a batch of more than 20 questions may print more, up to the inline limit', () => {
+  const ask = count => {
+    const questions = Array.from({ length: count }, (_, i) => ({ ask: `topic ${i}` }));
+    // About 875 bytes each: it fits one share of a 20-question batch, not one of a 40-question batch.
+    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [item(`notes/topic-${i}.md:1-12`, `Topic ${i} holds a plain sentence of ordinary words. `.repeat(17).trim())] }));
+    const packed = packRetrieval(batch(...questions), raw, options);
+    return { bytes: Buffer.byteLength(renderRetrieval(packed)), statuses: packed.questions.map(q => q.status) };
+  };
+  const full = ask(20), longer = ask(27), longest = ask(40);
+  assert.ok(full.bytes <= 20000 && full.statuses.every(status => status === 'evidence'), JSON.stringify(full));
+  assert.ok(longer.bytes > 20000 && longer.bytes <= 28000 && longer.statuses.every(status => status === 'evidence'), JSON.stringify(longer));
+  assert.ok(longest.bytes > 20000 && longest.bytes <= 28000 && longest.statuses.includes('partial'), JSON.stringify(longest));
+  assert.equal(longest.statuses.length, 40);
+  assert.deepEqual([20, 25, 40].map(count => retrievalBudget(batch(...Array(count).fill({ ask: 'q' })))), [6000, 8400, 8400]);
+  assert.equal(retrievalBudget(batch(...Array(40).fill({ ask: 'q' })), 9000), 6000, 'an explicit budget keeps its documented maximum');
 });
 
 test('every cut question of a full batch keeps the read of its next passage, the last ones too', () => {

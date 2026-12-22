@@ -32,7 +32,8 @@ as usual.
   and PDF. Citations keep files, Markdown lines, PDF pages or Excel sheets and cells.
 - **Automatic refresh** before searching when documents change.
 - **Token-budgeted output**: 1,600 tokens per question, at most 6,000 tokens and
-  20,000 bytes per response, shared between the questions of one call.
+  20,000 bytes per response, shared between the questions of one call. A call with more than
+  20 questions may return up to 8,400 tokens and 28,000 bytes.
 - **Record questions**: largest or latest record, joins by ID and the rule or price in
   force on a date, answered from the fields with citations.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
@@ -49,8 +50,7 @@ of the total. Doktimoi cuts rounds in three ways:
 
 - **Cited passages.** A search returns enough context to answer without opening
   whole files.
-- **Several questions per call.** One v1 `batch` takes up to 20 `--ask` questions.
-  With more, the CLI asks for a second batch, which agents send in the same round.
+- **Several questions per call.** One v1 `batch` takes up to 40 `--ask` questions.
 - **Command approvals (Claude Code).** Trusted hooks approve eligible read-only calls in
   indexed folders, so no round waits for permission. Windows PowerShell calls using `--%`
   can still prompt. In Codex the hooks give reminders only; Codex's sandbox decides.

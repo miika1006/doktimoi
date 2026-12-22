@@ -41,8 +41,9 @@ remaining uncertainties.
 
 For independent prose questions, use `batch ROOT --ask "delivery fee" --ask "return window"`.
 Each `--ask` sets both `ask` and its single query. The same v1 limits apply
-(1–20 questions, up to 512 characters each and 16 KiB for the expanded JSON).
-With more than 20, the CLI asks for a second batch; send both in the same round.
+(1–40 questions, up to 512 characters each and 16 KiB for the expanded JSON).
+Up to 20 questions share 6,000 tokens and 20,000 bytes. A longer batch may print more, up to
+8,400 tokens and 28,000 bytes, unless `--budget` is set.
 Use `--path` or `--exclude` to scope the whole batch. Keep shell operators and
 expansions out of literal arguments. Only indexed folders qualify for automatic
 approval. Use index-relative paths with `/` for filters.
@@ -60,7 +61,7 @@ cited evidence. Legacy JSON arrays retain their existing search semantics.
 
 | Field | Meaning |
 | --- | --- |
-| `v`, `questions` | Version 1 and 1–20 questions in answer order. Each needs a nonempty `ask`. |
+| `v`, `questions` | Version 1 and 1–40 questions in answer order. Each needs a nonempty `ask`. |
 | `paths`, `exclude` | Per-question literal root-relative files or folders, intersected with CLI scope; they match whole path components, so `docs` does not cover `docs.md`. Exclusions combine. |
 | `queries`, `refs` | Use up to four phrasings for prose (default `ask`), and/or read 1–20 returned references in the same question. |
 | `lookup` | Select a complete literal `value` for `field` in selector `in`; `where` as for `compare`. Several matches with one ask word equal to one match's value (a year) select that match, marked `where <field>=<value> from the ask`. |

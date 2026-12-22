@@ -4,6 +4,10 @@ import { codeNames } from './terms.mjs';
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
 export const MAX_OUTPUT_BYTES = 20000;
+// A batch of more than 20 questions replaces a second call, so it may print more: Claude Code shows
+// about 30,000 bytes inline, and the rest is room for notes the CLI appends.
+const LONG_BATCH = 20;
+const LONG_BATCH_BYTES = 28000;
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
@@ -80,11 +84,20 @@ export function compactTables(text) {
   return text.replace(/^[ \t]*\|.*\|[ \t]*$/gm, row => row.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' '));
 }
 
-/** Shares the per-call ceiling across questions, including any hints appended by the CLI.
+/** The byte cap of one v1 response, higher for a batch of more than 20 questions.
+ * @example retrievalBytes({ questions: Array(25).fill({}) }) // 28000
+ */
+export function retrievalBytes(request) {
+  return request.questions.length > LONG_BATCH ? LONG_BATCH_BYTES : MAX_OUTPUT_BYTES;
+}
+
+/** Shares the per-call ceiling across questions, including any hints appended by the CLI. The
+ * default ceiling grows with the byte cap; an explicit budget stays within 6,000 tokens.
  * @example retrievalBudget({ questions: [{}, {}] }) // 3200
  */
 export function retrievalBudget(request, budget) {
-  return Math.min(6000, budget ?? 1600 * request.questions.length);
+  if (budget !== undefined) return Math.min(6000, budget);
+  return Math.min(6000 * retrievalBytes(request) / MAX_OUTPUT_BYTES, 1600 * request.questions.length);
 }
 
 /**
@@ -100,6 +113,7 @@ function spanOf(refs) {
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
 export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {}, proseBatch = false }) {
   budget = retrievalBudget(request, budget);
+  const maxBytes = retrievalBytes(request);
   const known = request.known ?? [];
   const unique = new Map();
   const items = new Map();
@@ -174,7 +188,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
   const fits = (limit = budget) => {
     const text = renderRetrieval(inQuestionOrder(result));
-    return Buffer.byteLength(text) <= MAX_OUTPUT_BYTES && tokens(text) <= limit;
+    return Buffer.byteLength(text) <= maxBytes && tokens(text) <= limit;
   };
   if (!fits()) for (const question of questions) delete question.terms;
   if (!fits() && result.coverage) result.coverage = 'partial coverage';
@@ -232,7 +246,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
-  const byteShare = Math.floor(MAX_OUTPUT_BYTES / questions.length);
+  const byteShare = Math.floor(maxBytes / questions.length);
   // Give every question its own share before lending unused space to longer answers.
   for (const shared of [false, true]) {
     // Keep alternate citations for an already printed passage before lending space to extra groups.

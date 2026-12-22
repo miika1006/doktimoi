@@ -52,7 +52,7 @@ test('the MCP server lists two read-only tools and answers like the CLI, byte fo
   assert.equal(answers[3].result.content[0].text, cliText(['read', dir, 'policy.md:1-3']));
   assert.equal(answers[4].result.isError, true);
   assert.match(answers[4].result.content[0].text, /No doktimoi index/);
-  assert.match(answers[5].result.content[0].text, /asks must list 1-20 non-empty strings/);
+  assert.match(answers[5].result.content[0].text, /asks must list 1-40 non-empty strings/);
   assert.match(answers[6].result.content[0].text, /Unknown tool: doktimoi_build/);
   assert.equal(answers[7].error.code, -32601);
   assert.equal(answers[8].error.code, -32700);
@@ -65,7 +65,7 @@ test('tool arguments are validated and passed as separate arguments, never throu
     ['batch', path.resolve('/base', 'docs'), '--ask', 'a; rm -rf /', '--ask', '$(id)', '--path', 'x y', '--where', 'k=v']);
   for (const [args, message] of [
     [{ folder: 'd', asks: ['a'], budget: 100 }, /budget must be an integer from 256 to 6000/],
-    [{ folder: 'd', asks: Array(21).fill('a') }, /asks must list 1-20/],
+    [{ folder: 'd', asks: Array(41).fill('a') }, /asks must list 1-40/],
     [{ folder: 'd', asks: ['a'], extra: 1 }, /Unknown argument: extra/],
     [{ asks: ['a'] }, /Missing argument: folder/],
     [{ folder: ' ', asks: ['a'] }, /folder must be a non-empty string/],

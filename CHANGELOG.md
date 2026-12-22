@@ -3,6 +3,12 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+- One `batch` takes up to 40 questions instead of 20, so a longer list needs no second call. With
+  more than 20 the output cap is 8,400 tokens and 28,000 bytes instead of 6,000 and 20,000, which
+  Claude Code still shows inline. An explicit `--budget` still ends at 6,000 tokens.
+
 ## 0.21.0
 
 - File and folder names are search terms: a name such as `population.csv` completes a

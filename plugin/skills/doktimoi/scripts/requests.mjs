@@ -1,5 +1,7 @@
 // This module also runs in the synchronous permission hook. Keep it dependency-free.
 const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
+/** The most questions one v1 request takes; more would leave each a share too small to answer from. */
+export const MAX_REQUEST_QUESTIONS = 40;
 const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];
 
 function requireValue(valid, message) {
@@ -150,7 +152,7 @@ export function validateV1(request, options = {}) {
   object(request, ['v', 'questions', 'fingerprints', 'known'], 'request');
   requireValue(request.v === 1, 'Unsupported batch request version (expected v:1)');
   requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
-  list(request.questions, 'questions', 20, validateQuestion);
+  list(request.questions, 'questions', MAX_REQUEST_QUESTIONS, validateQuestion);
   if ('fingerprints' in request) requireValue(typeof request.fingerprints === 'boolean', 'fingerprints must be boolean');
   if ('known' in request) list(request.known, 'known', 20, entry => {
     object(entry, ['ref', 'sourceHash', 'conversionHash', 'excerptHash'], 'fingerprint');
@@ -180,24 +182,9 @@ export function proseRequest(options, { relativeFilters = false } = {}) {
       if (options[key] !== undefined) list(options[key], key, 20, prefix);
     }
   }
-  requireValue(options.ask.length <= 20, `A batch takes at most 20 --ask values (got ${options.ask.length}); send the first 20 and the rest as a second batch in the same round`);
+  requireValue(options.ask.length <= MAX_REQUEST_QUESTIONS, `A batch takes at most ${MAX_REQUEST_QUESTIONS} --ask values (got ${options.ask.length}); send the first ${MAX_REQUEST_QUESTIONS} and the rest as a second batch in the same round`);
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
   return validateV1({ v: 1, questions }, options);
-}
-
-/** The most --ask values the hook approves in one command; more cannot be a single round's work. */
-export const MAX_ASKS = 40;
-
-/**
- * Validates an --ask list of any approvable length as consecutive 20-question v1 requests, so a
- * request that fails only on its count is told apart from one that fails on its content.
- * @example proseRequests({ ask: Array(25).fill('two terms') }).length // 2
- */
-export function proseRequests(options, settings = {}) {
-  requireValue(Array.isArray(options.ask) && options.ask.length <= MAX_ASKS, `At most ${MAX_ASKS} --ask values`);
-  const chunks = [];
-  for (let i = 0; i < options.ask.length; i += 20) chunks.push(proseRequest({ ...options, ask: options.ask.slice(i, i + 20) }, settings));
-  return chunks;
 }
 
 export function parseBatch(input, options = {}) {

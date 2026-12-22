@@ -304,7 +304,6 @@ test('only validated --ask batches in an existing index qualify for approval', a
     assert.ok(approve(`${base} --ask "other terms" --budget 1600 --path sub --exclude old --mode auto --verify`));
     assert.ok(approve('batch sub --ask "one fact"'));
     assert.ok(approve(base + ' --ask abc'.repeat(19)));
-    // Over 20 questions the CLI names the limit; every part must still be a valid request.
     assert.ok(approve(base + ' --ask abc'.repeat(20)), '21 questions');
     assert.ok(approve(base + ' --ask abc'.repeat(39)), '40 questions');
     // Quoted ; & | < > are literal in Bash and PowerShell; terms like "S&P 500" are common.

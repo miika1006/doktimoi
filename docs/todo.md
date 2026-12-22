@@ -3,15 +3,6 @@
 Open improvements, most useful first. Each one describes a general case. Check it offline
 first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md` requires.
 
-## Next
-
-- **Split a batch of more than 20 questions.** `batch` takes at most 20 `--ask` questions. It refuses a
-  longer list and asks for the rest as a second batch in the same round. Most agents send that
-  batch in a later round instead, as the plugin debriefs of 22 December 2026 show. Accept the
-  longer list and split it inside the CLI; `proseRequests` in `requests.mjs` already splits it for
-  the hook's check. Decide how the output cap (6,000 tokens, 20,000 bytes) applies, so that later
-  questions do not lose their evidence.
-
 ## Excerpts and read hints
 
 - Some `partial ... read` hints point at a range unrelated to the question, or at the start of a

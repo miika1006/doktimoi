@@ -12,7 +12,7 @@
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
-import { parseBatch, proseRequests } from '../skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
@@ -80,10 +80,7 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (command === 'read' ? references < 1 || references > MAX_REFS : references) return null;
   if (options.values.ask) {
     if (command !== 'batch') return null;
-    // An --ask list over the 20-question limit is approved when each 20-question part is valid:
-    // the CLI then names the limit, where a refusal shows only "requires approval" and agents fell
-    // back to running the script by path.
-    try { proseRequests(options.values, { relativeFilters: true }); } catch { return null; }
+    try { proseRequest(options.values, { relativeFilters: true }); } catch { return null; }
   } else if (options.values.requests !== undefined) {
     if (command !== 'batch') return null;
     try {
@@ -227,7 +224,7 @@ function smallInstruction(root, pluginRoot) {
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic, at most 20 per batch (with more, send every batch now as parallel calls, not after the first results), with 2-3 distinctive words the documents contain, in their language, without $ or backticks (they block approval). When a question says which guide, policy or section it is about, keep that name in its ask as well: "daily limit in the travel policy" becomes "travel policy daily limit", not "daily limit". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, with 2-3 distinctive words the documents contain, in their language, without $ or backticks (they block approval). When a question says which guide, policy or section it is about, keep that name in its ask as well: "daily limit in the travel policy" becomes "travel policy daily limit", not "daily limit". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
 }
 
 /**
