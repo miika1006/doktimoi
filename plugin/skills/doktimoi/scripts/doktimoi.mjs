@@ -724,10 +724,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entries = [...metadata.entries()];
       const exact = entries.find(([, item]) => reference(item) === ref);
       if (exact) return [{ id: exact[0] }];
-      if (!strict) {
-        const snapped = snapToPassages(ref, entries);
-        if (snapped) return snapped;
-      }
+      const snapped = snapToPassages(ref, entries);
+      if (snapped && (!strict || snapped.snapped.inside)) return snapped;
       const [, source, csv, start, end = start, ranged] = /^(.+?)(:csv-lines)?:(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
       const ranges = kind => entries.flatMap(([id, item]) => {
         const [, first, last] = item.source === source && new RegExp(`^${kind}:(\\d+)-(\\d+)$`).exec(item.location) || [];
@@ -752,7 +750,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /**
      * A range on a page, OCR page, sheet or other numbered location that does not match a passage
      * (`page:4:extracted-lines:12-46` where the passages are 12-18 and 20-46): the passages of the
-     * same location kind that it overlaps. Every debriefed pdf-office run lost a round to the error.
+     * same location kind that it overlaps, with `inside` set when one passage holds the whole range, as
+     * the excerpts of a batch cite it. Every debriefed pdf-office run lost a round to the error.
      */
     function snapToPassages(ref, entries) {
       const source = Object.keys(manifest.files).filter(key => ref.startsWith(key + ':')).sort((a, b) => b.length - a.length)[0];
@@ -763,7 +762,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const [, first, last] = item.source === source && pattern.exec(item.location) || [];
         return first && Number(first) <= Number(end) && Number(start) <= Number(last) ? [{ id, first: Number(first), last: Number(last), location: item.location }] : [];
       }).sort((a, b) => a.first - b.first);
-      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix } }) : null;
+      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix, inside: overlapping[0].first <= Number(start) && Number(end) <= overlapping[0].last } }) : null;
     }
 
     /** The passages a snapped range overlaps, in order, under one location spanning them. */
@@ -1704,7 +1703,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
           : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
       }
-      if (chunks.snapped) {
+      if (chunks.snapped && !chunks.snapped.inside) {
         const names = chunks.map(chunk => `"${reference({ source: chunks.snapped.source, location: chunk.location })}"`).join(', ');
         nextPassage = [`No passage has exactly this range; showing ${chunks.length > 1 ? 'the passages it overlaps' : 'the passage it overlaps'}: ${names}.`, nextPassage].filter(Boolean).join(' ');
       }

@@ -13,6 +13,8 @@ const MAX_DEFINITIONS = 3;
 // A section metadata comment: longer ones are not metadata, longer digests are cut.
 const MAX_METADATA_LINES = 60;
 const MAX_METADATA_CHARS = 240;
+// A location counted in lines: of the source, or of the text converted from a document, page or image.
+const LINE_RANGE = /(?:^|:)(?:extracted-|ocr-)?lines:(\d+)-(\d+)$/;
 // A read hint names a passage up to this size whole, of a longer one only the lines left out.
 const WHOLE_READ_TOKENS = 600;
 // A top-level or listed `key: value` line of YAML-like metadata.
@@ -31,18 +33,18 @@ const cleanHeading = text => text.replace(/^#{1,6}\s*/, '').trim();
 function piece(item, text, { lineOffset, offset }) {
   const ref = item.ref;
   const line = /^(.*):(\d+)-(\d+)$/.exec(ref);
-  if (!line || !/^lines:/.test(item.location)) return { ...item, text };
+  if (!line || !LINE_RANGE.test(item.location)) return { ...item, text };
   const first = Number(line[2]) + (lineOffset ?? item.text.slice(0, offset).split('\n').length - 1);
   return { ...item, ref: line[1] + ':' + first + '-' + (first + text.split('\n').length - 1), text };
 }
 
 /**
- * The reference of lines from..to (indexes) of a passage; the whole passage when it has no source line numbers.
- * @example rangeOf({ ref: 'a.md:10-40' , location: 'lines:10-40' }, 2, 5) // 'a.md:12-15'
+ * The reference of lines from..to (indexes) of a passage; the whole passage when it has no line numbers.
+ * @example rangeOf({ ref: 'a.pdf:page:2:extracted-lines:10-40', location: 'page:2:extracted-lines:10-40' }, 2, 5) // 'a.pdf:page:2:extracted-lines:12-15'
  */
 function rangeOf(item, from, to) {
-  const first = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
-  return first ? `${item.source}:${first + from}-${first + to}` : item.ref;
+  const first = Number(LINE_RANGE.exec(item.location)?.[1]);
+  return first ? item.ref.replace(/\d+-\d+$/, `${first + from}-${first + to}`) : item.ref;
 }
 
 /** Keeps each non-heading paragraph tied to its source lines. */
@@ -589,7 +591,7 @@ async function linkedChunk(chunks, fragment, evidence) {
  * a question whose share cannot take all of the chunk's pieces still shows those.
  */
 function markLead(pieces, item, entry) {
-  const start = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
+  const start = Number(LINE_RANGE.exec(item.location)?.[1]);
   if (pieces.length < 2 || !start) return;
   const pieceWith = unit => unit && pieces.find(each => {
     const [, first, last] = /:(\d+)-(\d+)$/.exec(each.ref) ?? [];

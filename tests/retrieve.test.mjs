@@ -323,6 +323,26 @@ test('local heading references retain other source paths and non-line locations'
   assert.ok(renderRetrieval(result).includes('\n\\[Lines 3,9] # Exceptions'));
 });
 
+test('each excerpt of a converted document cites its own lines, and that reference reads back its passage', async t => {
+  const { project, write } = await setup(t);
+  const filler = k => `<p>Routine paragraph ${k} about the staff rota and the weekly lunch menu of the harbour office.</p>`;
+  await write('guide.html', `<html><body><h1>Harbour</h1><p>The ferry deposit is 40 euros.</p>${[1, 2, 3, 4, 5, 6, 7].map(filler).join('')}<p>A ferry deposit returns within 9 days.</p>${[8, 9, 10].map(filler).join('')}</body></html>`);
+  await project.sync();
+  const answer = await project.retrieve({ v: 1, questions: [{ ask: 'ferry deposit' }] }, { budget: 256 });
+  assert.equal(answer.evidence.length, 2, renderRetrieval(answer));
+  assert.equal(new Set(answer.evidence.map(item => item.ref)).size, 2);
+  const [whole] = (await project.read('guide.html')).text.split('\n[');
+  for (const { ref, text } of answer.evidence) {
+    const [, first, last] = /^guide\.html:extracted-lines:(\d+)-(\d+)$/.exec(ref);
+    assert.equal(whole.split('\n').slice(first - 1, last).join('\n'), text);
+    const read = await project.read(ref);
+    assert.match(read.text, /40 euros[\s\S]*9 days/);
+    assert.equal(read.continuation, undefined);
+    const again = await project.retrieve({ v: 1, questions: [{ ask: 'deposit', refs: [ref] }] });
+    assert.equal(again.questions[0].status, 'evidence');
+  }
+});
+
 test('default groups keep precise prose matches and fall back for table rows or alternatives', async t => {
   const { project, write } = await setup(t);
   const names = ['orchid', 'basil', 'rose', 'fern'];

@@ -51,7 +51,7 @@ Stop when covered.
 ## Reading and correctness
 
 Markdown/text `file.md:N-M` reads original lines; for Office, PDFs and images read
-the returned reference (a bare workbook lists its sheets). One `read` takes up to
+the returned reference, which gives the passage around it (a bare workbook lists its sheets). One `read` takes up to
 20 references within one output cap; follow `Continue` or `not read` notices only for
 evidence still needed. `files` folds a large folder to a count; pass `<folder>/sub` to
 list it. `--help` lists options. Only open a returned `[Visual: ...]` image inside `.doktimoi`.

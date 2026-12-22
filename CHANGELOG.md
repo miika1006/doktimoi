@@ -14,6 +14,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   stays within its share. It mostly changes batches of many questions.
 - The `read` hint of a cut answer names the passage that adds most query words to what is shown,
   instead of the first one left out. Of a long passage it names only the lines left out.
+- An excerpt of a PDF, Office or other converted document cites its own lines (`page:3:extracted-lines:12-18`)
+  instead of the whole passage, so two excerpts of one passage no longer share a reference. Reading
+  such a reference returns the passage around it.
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
 
