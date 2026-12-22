@@ -77,7 +77,9 @@ of the total. Doktimoi cuts rounds in three ways:
 
 Every comparison pairs the same agent with and without Doktimoi (its own file tools)
 on the same task. Totals count provider input and output tokens, cached input once.
-Accuracy is checked for both arms and reported next to the tokens.
+Accuracy is checked for both arms and reported next to the tokens. All tables read the same
+way: means per run, the token change against the agent's own file tools (minus means fewer
+tokens), and rounds and accuracy as file tools → tool.
 
 **Claude Code on Linux, 0.21.0 development branch (Claude Code 2.1.353).** Kubernetes, Go, Node
 and notes tasks ran on 22 December 2026 with the release's search code (`b43bb3b`), the tabular
@@ -86,7 +88,7 @@ tasks on 17 December with 0.20.1. Opus 5.5 at medium effort; Doktimoi loaded as 
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
 Doktimoi run used fewer tokens than its pair.
 
-| Task | Pairs | File tools | Doktimoi | Tokens | Rounds | Accuracy, file tools → Doktimoi |
+| Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 182,911 | −79.9% | 25.6 → 5.2 | qualifier screen 23/30 → 24/30 |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
@@ -105,17 +107,17 @@ one call, each question gets a small share of the output and a nearby condition 
 outside it; the output names the read that holds it. Check critical prerequisites in the
 cited source.
 
-**Codex, four small files (0.20.0, Windows).** With the small-folder guidance Codex
-used 32–45% fewer tokens across three models, and both arms found every value and
+**Codex, four small files (0.20.0, Windows).** With the small-folder guidance the
+token change was −31.9% to −44.8% across three models, and both arms found every value and
 stated every absent fact
 ([details](benchmarks/README.md#windows-codex-on-four-small-files)).
 
-| Model and task | File tools | Doktimoi | Saved | Accuracy, both arms |
-| --- | ---: | ---: | ---: | --- |
-| GPT-6 Astra, policies | 51,154 | 34,788 | 32.0% | 12/12 supported, 3/3 absent stated |
-| GPT-6 Sol, policies | 62,071 | 34,282 | 44.8% | 12/12, 3/3 |
-| GPT-6.1 Sol, policies | 51,319 | 34,960 | 31.9% | 12/12, 3/3 |
-| GPT-6.1 Sol, bilingual guide | 63,674 | 38,909 | 38.9% | 15/15, 6/6 |
+| Task and model | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Policies, GPT-6 Astra | 3 | 51,154 | 34,788 | −32.0% | 3.0 → 2.0 | equal: 12/12 supported, 3/3 absent stated |
+| Policies, GPT-6 Sol | 3 | 62,071 | 34,282 | −44.8% | 3.7 → 2.0 | equal: 12/12, 3/3 |
+| Policies, GPT-6.1 Sol | 3 | 51,319 | 34,960 | −31.9% | 3.0 → 2.0 | equal: 12/12, 3/3 |
+| Bilingual guide, GPT-6.1 Sol | 3 | 63,674 | 38,909 | −38.9% | 3.3 → 2.0 | equal: 15/15, 6/6 |
 
 **Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.1 M (−78%). Per task,
 Doktimoi's accuracy is equal to or above the file tools' except one receipt citation
@@ -127,25 +129,33 @@ not graded.
 
 One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
 own file tools ([pre-registered comparison](benchmarks/claude/prereg-2026-12-10-windows/README.md),
-stopped early because every alternative used more tokens). Tokens are a multiple of
-Doktimoi's on the same task; answers are supported positives and absent facts stated,
-against Doktimoi's.
+stopped early because every alternative used more tokens). Accuracy is answers
+supported by the automatic check, then absent facts stated; answers it left for review are not
+counted as supported.
 
-| Tool | Finnish statutes | Markdown notes | PDF and Office | Answers against Doktimoi |
-| --- | ---: | ---: | ---: | --- |
-| **Doktimoi** | **1.00** | **1.00** | **1.00** | statutes 13/21 with one wrong value (fl-20); notes 18/20, 4/4; PDF 13/19, 4/5 |
-| rga (ripgrep-all) | 2.51 | 1.33 | 1.67 | statutes +1; notes −3; PDF −1 and three false absences |
-| rgx | 2.08 | 1.89 | 2.35 | statutes +1; notes equal; PDF +1 absent stated |
-| Recoll | 4.84 | 2.30 | 1.85 | statutes +1; notes −2; PDF +1 absent stated (that run broke the arm's rules) |
-| QMD | 5.74 | 1.89 | – | statutes +1; notes −1 |
-| bm25-search | – | 1.56 | – | notes −2 |
-| bm25s | – | 1.42 | – | notes equal (its run broke the arm's rules) |
-| Agent's file tools only | 3.81 | 1.88 | 2.94 | statutes +1; notes one absent fact fewer; PDF equal |
+| Task | Tool | Pairs | File tools | Tool | Token change | Rounds | Accuracy, file tools → tool |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Finnish statutes | **Doktimoi** | 1 | 970,713 | 254,780 | **−73.8%** | 14 → 4 | 14/21, 5/5 → 13/21 with one wrong value (fl-20), 5/5 |
+| Finnish statutes | rgx | 1 | 970,713 | 530,845 | −45.3% | 14 → 8 | 14/21, 5/5 → 14/21, 5/5 |
+| Finnish statutes | rga (ripgrep-all) | 1 | 970,713 | 639,873 | −34.1% | 14 → 9 | 14/21, 5/5 → 14/21, 5/5 |
+| Finnish statutes | Recoll | 1 | 970,713 | 1,233,457 | +27.1% | 14 → 17 | 14/21, 5/5 → 14/21, 5/5 |
+| Finnish statutes | QMD | 1 | 970,713 | 1,462,815 | +50.7% | 14 → 15 | 14/21, 5/5 → 14/21, 5/5 |
+| Markdown notes | **Doktimoi** | 1 | 717,630 | 382,182 | **−46.7%** | 11 → 6 | 18/20, 3/4 → 18/20, 4/4 |
+| Markdown notes | rga (ripgrep-all) | 1 | 717,630 | 508,015 | −29.2% | 11 → 7 | 18/20, 3/4 → 15/20, 4/4 |
+| Markdown notes | bm25s | 1 | 717,630 | 542,042 | −24.5% | 11 → 8 | 18/20, 3/4 → 18/20, 4/4 (broke the arm's rules) |
+| Markdown notes | bm25-search | 1 | 717,630 | 594,932 | −17.1% | 11 → 10 | 18/20, 3/4 → 16/20, 4/4 |
+| Markdown notes | QMD | 1 | 717,630 | 721,110 | +0.5% | 11 → 9 | 18/20, 3/4 → 17/20, 4/4 |
+| Markdown notes | rgx | 1 | 717,630 | 723,428 | +0.8% | 11 → 10 | 18/20, 3/4 → 18/20, 4/4 |
+| Markdown notes | Recoll | 1 | 717,630 | 878,276 | +22.4% | 11 → 13 | 18/20, 3/4 → 16/20, 4/4 |
+| PDF and Office | **Doktimoi** | 1 | 1,534,235 | 520,993 | **−66.0%** | 22 → 9 | 13/19, 4/5 → 13/19, 4/5 |
+| PDF and Office | rga (ripgrep-all) | 1 | 1,534,235 | 869,795 | −43.3% | 22 → 12 | 13/19, 4/5 → 12/19 with three false absences, 5/5 |
+| PDF and Office | Recoll | 1 | 1,534,235 | 962,289 | −37.3% | 22 → 13 | 13/19, 4/5 → 13/19, 5/5 (broke the arm's rules) |
+| PDF and Office | rgx | 1 | 1,534,235 | 1,223,075 | −20.3% | 22 → 19 | 13/19, 4/5 → 13/19, 5/5 |
 
 A single run per arm cannot show variation between runs, and these are older versions of
 Doktimoi than the tables above. An earlier comparison on the Kubernetes review (0.14.7,
-up to three runs per arm) found the same order: QMD 1.44 and Meme 1.34 times Doktimoi's tokens,
-four other tools more than the agent's own file tools
+up to three runs per arm) also had Doktimoi lowest against the agent's own file
+tools: Doktimoi −46.9%, Meme −28.8%, QMD −23.4%, and four other tools +9.4% to +94.8%
 ([details](benchmarks/claude/competitors-2026-11-16/README.md)).
 
 ### When not to use it
@@ -158,8 +168,8 @@ four other tools more than the agent's own file tools
 - **Semantic ranking as the reason to install.** Doktimoi's optional semantic search made no
   answer more accurate in its benchmarks; its keyword search is what saves the tokens.
 
-Claude Code on Windows (three tasks, 21 December, development branch) saved 47–71% of the
-tokens with equal accuracy ([benchmarks](benchmarks/README.md)). The Windows runs, at
+Claude Code on Windows (three tasks, 21 December, development branch) had a token
+change of −47% to −71% with equal accuracy ([benchmarks](benchmarks/README.md)). The Windows runs, at
 `96099af`, `deb477f` and `7c0e6e0`, and the Linux statutes, PDF/Office (`3dfe534`) and tabular
 (`32de312`) runs predate the last search changes: ranking a file first when the question holds
 its whole name, searching a word with a leading dash, showing
