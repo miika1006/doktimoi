@@ -1,9 +1,8 @@
 # Plan: a simple core for Doktimoi
 
-Status: steps 2 and 3 are done, 23 December 2026, against `e3770d6` (0.21.0 plus unreleased changes).
-On the branch `claude/simple-core` plain `batch` questions use the simple search
-([result](#result)). Every other request, and `main`, still use today's. Nothing is removed yet. Next
-is step 4, on the owner's computer, after the freeze.
+Status: steps 1 to 3 are done, 23 December 2026. Search changes are frozen. On the branch
+`claude/simple-core` plain `batch` questions use the simple search ([result](#result)). Every other
+request, and `main`, still use today's. Nothing is removed yet. Next is step 4, the agent runs.
 
 Doktimoi saves tokens because an agent asks everything in one call and gets short cited passages
 back. The search behind that call has grown from 1,139 lines (0.17.1) to 2,022, and that growth
@@ -23,7 +22,7 @@ Start Claude Code in the checkout and prompt:
 > Read docs/simple-core-plan.md and continue from the first open step. Work in English; give only
 > the final summary in Finnish.
 
-- [ ] Step 1: freeze search changes (owner)
+- [x] Step 1: freeze search changes (owner, 23 December 2026; today's search is `e3770d6`)
 - [x] Step 2: build the simple search ("Answer plain batch questions with the simple search")
 - [x] Step 3: add a corpus nobody has searched ("Add a sealed SQLAlchemy corpus for the agent runs")
 - [ ] Step 4: decide with agent runs
@@ -113,19 +112,44 @@ Limits that keep it simple:
 
 ## Step 1: freeze
 
-When the work in progress on `claude/nifty-knuth-l0fz2b` is finished:
+Frozen by the owner on 23 December 2026. Until step 4 has decided, ranking and excerpts change only to
+correct a wrong result: a false claim, a wrong reference, an exceeded cap. The ideas in
+[todo.md](todo.md) wait.
 
-- Stop ranking and excerpt changes. In `docs/todo.md`, "Excerpts and read hints" and "Ranking" wait
-  for step 4. Wrong results are still fixed: a false claim, a wrong reference, an exceeded cap.
-- Merge that branch into this one once. Its tip is the baseline of step 4; write the hash here.
-- Look at real use. `doktimoi status "<folder>" --usage` shows the calls; this shows how many
-  questions a batch holds (the log has no query text):
+**"Today's search" is the development branch at `e3770d6`, not `main`.** The owner asked whether `main`
+(`80ac8c8`, 0.21.0) is the better reference, because the development branch has open work. It is not:
 
-  ```sh
-  node -e 'const n={};for(const l of require("fs").readFileSync(process.argv[1],"utf8").trim().split("\n")){const r=JSON.parse(l);if(r.command==="batch")n[r.questions]=(n[r.questions]??0)+1}console.log(n)' "<folder>/.doktimoi/usage.jsonl"
-  ```
+- Only the search may differ. This branch contains the whole development branch, so both arms share its
+  other changes: 40 questions in a batch, the skill text, long HTML tables in parts. Against `main` a win
+  could come from those.
+- The development branch is the harder opponent. It finds what `main` finds, or slightly more, and used
+  fewer tokens in all four tasks recorded with both:
 
-  If most batches hold one to three questions, the one-question runs of step 4 matter most.
+  | | `main` | Development | Simple |
+  | --- | ---: | ---: | ---: |
+  | Evidence in the first answer: agents' own asks | 66.5% | 68.1% | 67.8% |
+  | Question sentences together | 45.3% | 45.7% | 61.4% |
+  | One question sentence per call | 65.5% | 65.5% | 71.0% |
+  | Keywords, one question per call | 80.1% | 80.1% | 77.3% |
+  | Tokens per recorded run: Kubernetes | 182,911 | 180,907 | |
+  | go-docs | 183,289 | 173,978 | |
+  | node-api | 106,669 | 95,476 | |
+  | mixed-notes | 159,181 | 148,835 | |
+
+  Evidence as in [Appendix B](#appendix-b-how-the-numbers-were-measured), but with lists in groups of 12,
+  because `main` takes at most 20 questions per call. Runs: ten per task, five for `main` except node-api.
+- Nothing in it is half done. Every change has tests, its last code change was measured, and CI passes on
+  Linux and Windows. What is open are ideas.
+
+`main` is shown in the comparison on [the old corpora](#the-old-corpora) with its recorded runs.
+
+Still useful from the owner: a look at real use. `doktimoi status "<folder>" --usage` shows the calls; this
+shows how many questions a batch holds (the log has no query text). If most hold one to three, the
+one-question runs of step 4 matter most.
+
+```sh
+node -e 'const n={};for(const l of require("fs").readFileSync(process.argv[1],"utf8").trim().split("\n")){const r=JSON.parse(l);if(r.command==="batch")n[r.questions]=(n[r.questions]??0)+1}console.log(n)' "<folder>/.doktimoi/usage.jsonl"
+```
 
 ## Step 2: build the simple search
 
@@ -269,29 +293,38 @@ absence was then checked by hand with plain text search, and nothing had to be c
 
 The rules below are fixed before the first run. Add results under them; do not edit them.
 
-### Many questions at once
-
-Two tasks, node-api (today's best result offline) and SQLAlchemy, with five runs per arm and task:
-20 runs. Recorded node-api runs took 36 s and cost $0.31 each and go-docs runs 42 s and $0.39, so
-expect about 20 minutes and $7, roughly double with repeats (API-price equivalent, counted against
-the subscription). They run on the owner's computer, logged in to Claude Code
-([prerequisites](../benchmarks/run-guide.md#prerequisites-once)).
+All runs use `claude-opus-5-5` at medium effort and Claude Code 2.1.353, as the recorded Linux runs did,
+and the runner is unchanged, so recorded runs can be reused. They need a computer logged in to Claude Code
+([prerequisites](../benchmarks/run-guide.md#prerequisites-once)) and count against its subscription; the
+cloud session that keeps this plan will do, as it did for the Linux runs of 17 to 19 December. The runner
+looks for `claude` beside the Node binary first:
 
 ```sh
-git worktree add --detach ../dk-today <baseline commit>
+npm install --prefix ../cc353 @anthropic-ai/claude-code@2.1.353
+mkdir -p ../cc353/bin && cp "$(node -p process.execPath)" ../cc353/bin/node
+ln -s ../node_modules/.bin/claude ../cc353/bin/claude && export PATH=$PWD/../cc353/bin:$PATH
+```
+
+### Many questions at once
+
+Two tasks, node-api (today's best result offline) and SQLAlchemy, with five runs per arm and task, both
+arms at the same time: 20 runs. Recorded node-api runs took 36 s and cost $0.31 each and go-docs runs 42 s
+and $0.39, so expect about $7, roughly double with repeats (API-price equivalent).
+
+```sh
+git worktree add --detach ../dk-today e3770d6
 git worktree add --detach ../dk-simple claude/simple-core
 for A in today simple; do npm ci --prefix ../dk-$A/plugin/skills/doktimoi; done
 R=$PWD/benchmarks/claude/simple-core-$(date +%F)-linux; mkdir -p $R
 for T in node-api sqlalchemy; do for A in today simple; do
   node ../dk-$A/benchmarks/agent-benchmark.mjs --agent claude --arm plugin --pairs 5 --offline-replay exclude \
-    --corpus benchmarks/corpora/$T --task benchmarks/corpora/$T/task.md --output $R/$T-$A
-  node benchmarks/corpora/check-answers.mjs benchmarks/corpora/$T $R/$T-$A
-done; done
+    --corpus benchmarks/corpora/$T --task benchmarks/corpora/$T/task.md --output $R/$T-$A &
+done; wait; done
+for T in node-api sqlalchemy; do node benchmarks/corpora/check-answers.mjs benchmarks/corpora/$T $R/$T-*/; done
 node benchmarks/claude/summarize-runs.mjs $R/*/
 ```
 
-Use the same model, effort, runner and Claude Code version in both arms. Review by hand every answer
-the check does not mark `supported`. Most SQLAlchemy answers have no number to compare, so expect 16
+Review by hand every answer the check does not mark `supported`. Most SQLAlchemy answers have no number to compare, so expect 16
 such answers in each of its runs and about 6 in a node-api run, some 220 in all. A session that has not
 seen the runs judges them without knowing the arm:
 
@@ -332,6 +365,28 @@ the other questions as missing.
 This has no pass mark. If neither search beats ordinary files here, the README must say that the
 plugin pays off for many questions at once and not for single lookups.
 
+### The old corpora
+
+The owner wants both searches compared on the same old tasks at the end, before anything is removed. All
+nine recorded Linux tasks, whatever the result above. After a win, first shorten SKILL.md to its final text
+([step 6](#step-6-release)), so that these are also the release runs.
+
+| Arm | Runs |
+| --- | --- |
+| Simple | 45 new: five per task |
+| Today's | recorded on 22 December at the same search code, ten per task: Kubernetes, go-docs, node-api, and mixed-notes (one small change older). 25 new: fi-law, pdf-office, open-records, receipts and poisoned, recorded only with older versions |
+| `main` and file tools | recorded runs only |
+
+- Recorded runs from the owner's computer count only if today's node-api runs above come within 15% of
+  the recorded mean of 95,476 tokens. Otherwise repeat today's arm in those four tasks too.
+- Accuracy is judged by the rule above, per task, as a share of the runs where one arm has ten and the
+  other five. Tokens are the mean of the nine ratios.
+- These corpora shaped today's search, so they favour it. They can still stop a win: when accuracy fails, or
+  when tokens are above 1.25. Between 1.10 and 1.25 the owner decides between less code and fewer tokens.
+- Every simple run must use fewer tokens than its ordinary-file pair, as `AGENTS.md` demands for a release.
+
+About $23 (API-price equivalent).
+
 ## Step 5: remove
 
 Only after a win, one commit per row, each with its tests and with `node --test` green.
@@ -356,10 +411,11 @@ Linux, so the server stays** unless the freshness check and the tokenizer become
 ## Step 6: release
 
 1. Shorten SKILL.md to what the simple search still needs. `[Same text ...]`, `[Lines ...]` and the
-   semantic setup go. Do this before the runs below, so they measure the final text.
-2. Run the plugin arm of the nine recorded Linux tasks again, five runs each: 45 runs, about $17 and
-   40 minutes. The ordinary-file runs stay valid while runner, model and Claude Code version are
-   unchanged; otherwise repeat them too (about $25). Apply the release checks in `AGENTS.md`.
+   semantic setup go. Do this before the runs on [the old corpora](#the-old-corpora), so they measure the
+   final text.
+2. Those runs are the release runs. After step 5, send every `batch` and `read` recorded in them to the
+   finished code: it must print the same bytes. Run a task again only where it does not. Apply the release
+   checks in `AGENTS.md`.
 3. Repeat one task on Windows. CI covers unit tests on all three systems.
 4. Update the README, the references, the CHANGELOG and the three version numbers. Say that every
    index rebuilds once.
@@ -395,18 +451,20 @@ Proposed text, added in step 5 or, after a loss, with the freeze:
 | Sentences are slow in very large folders: 20 take 10 s at 10,000 files (today 57 s) | the skill asks for 2–4 words, and 20 such questions take 5 s. Do not leave out common words: that cut the evidence from 73% to 64% |
 | Keywords in a full batch show less, most of all on Kubernetes | node-api, where agents' own asks lose most (60% against 78%), decides in step 4; the Kubernetes task runs again in step 6 |
 | Someone uses semantic search | the commands explain the removal for one release; keyword search goes on |
-| Conflicts with other work on the search | freeze first, one merge, new code in its own file |
+| Conflicts with other work on the search | the search is frozen, this branch contains the whole development branch, and the new code is in its own file |
 | Tuning starts again | the rules above |
 
 ## Decisions for the owner
 
 The plan goes on with the default unless the owner says otherwise.
 
-1. **Start of the freeze.** Default: when the current work on `claude/nifty-knuth-l0fz2b` is done.
+1. **Start of the freeze.** Decided on 23 December 2026: now, with the development branch at `e3770d6` as
+   today's search ([why not `main`](#step-1-freeze)).
 2. **New corpus.** Decided on 23 December 2026: SQLAlchemy. A folder of the owner's own documents would
    show real use better, but then neither the documents nor the answers could be committed.
 3. **One-question runs.** Default: yes.
 4. **Semantic search is removed even if the simple search loses.** Default: yes.
+5. **Comparison on the old corpora.** Decided on 23 December 2026: yes, before anything is removed.
 
 ## Appendix A: the prototype
 
