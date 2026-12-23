@@ -172,7 +172,8 @@ test('every question gets its best passage before any second one, within the cap
       if (count === 20) for (const k of [0, 7, 19]) assert.equal(best(await batch(project, [questions[k]]))[0], refs[k], `${name}: Q${k + 1} has the passage it gets alone`);
       if (name !== 'prose' && count === 40) {
         assert.match(output, /\n\[Excerpt cut to fit the budget; read the reference for the rest\.\]/);
-        assert.match(status(output, 1), new RegExp(`^Q1 partial output_cap .*read ${refs[0].replaceAll('.', '\\.')}$`), 'a shortened passage is the one to read');
+        const [, first, last] = /^Q1 partial output_cap .*read \S+?\.md:(\d+)-(\d+)$/.exec(status(output, 1)), [, from, to] = /:(\d+)-(\d+)$/.exec(refs[0]);
+        assert.ok(status(output, 1).includes(`read ${topics[0]}.md:`) && +first <= +from && +last >= +to, `a shortened passage is in the section to read: ${status(output, 1)}, ${refs[0]}`);
       }
     }
   }
@@ -219,8 +220,68 @@ test('questions that share a passage cite one copy, and what does not fit is nam
   assert.equal(best(shared)[0], best(shared)[1]);
   assert.equal(shared.split('of zone 7 is 12 euros').length, 2, 'the shared passage prints once');
   const [, hint] = /^Q1 partial output_cap .* read (\S+)$/m.exec(shared);
-  assert.ok(!passages(shared).some(({ ref }) => ref === hint));
   assert.match((await execute(project, { command: 'read', refs: [hint], values: {} })).output, /harbour fee of zone/);
+});
+
+test('the hint names the whole section, whose start can hold the condition of the passage', async t => {
+  const rule = k => `Storage rule ${k}: the retention of a volume follows the policy of its zone. ${'Volumes of the zone are listed in the report of the week. '.repeat(5)}`;
+  const { project } = await setup(t, {
+    'storage.md': ['# Storage', '', '## Volumes', '', 'A volume is a disk.', '', '## Retention', '', 'This section needs the switch AutoRemove, which is off by default.', '', ...[1, 2, 3, 4].flatMap(k => [rule(k), '']), '## Sizes', '', 'A volume has a size.'].join('\n'),
+    // Code is not cut, so its section can be as long as a whole answer.
+    'code.md': ['# Examples', '', '```', ...Array.from({ length: 160 }, (_, k) => `mooring.lease(${k}, "berth ${k}", { days: ${k + 2} }) // lease of a berth`), '```'].join('\n'),
+  });
+  const output = await batch(project, ['storage rule 4 retention volume policy'], { budget: '260' });
+  assert.match(output, /Storage rule 4/);
+  assert.doesNotMatch(output, /AutoRemove/);
+  assert.match(status(output), /^Q1 partial output_cap (?:E\d+ )+read storage\.md:7-17$/);
+  assert.match((await execute(project, { command: 'read', refs: ['storage.md:7-17'], values: {} })).output, /needs the switch AutoRemove[\s\S]*Storage rule 1[\s\S]*Storage rule 4/);
+  const [, first, last] = /^Q1 partial output_cap .*read code\.md:(\d+)-(\d+)$/.exec(status(await batch(project, ['lease berth 77 days'], { budget: '700' })));
+  assert.ok(last - first < 20, `only the passage of a very long section: ${first}-${last}`);
+});
+
+test('room goes to the passages that are likely to answer something', async t => {
+  const { project } = await setup(t, {
+    'gate.md': '# Gate\n\nThe walrus gate opens at six.\n',
+    // Ten passages that answer the second question alike, and many that share one word with the first.
+    'tariffs.md': ['# Tariffs', ...Array.from({ length: 10 }, (_, k) => `## Pier ${k}\n\nThe heron tariff of pier ${k} is ${k + 11} euros. ${'Pay it at the office on the quay. '.repeat(10)}`)].join('\n\n'),
+    'notes.md': ['# Notes', ...Array.from({ length: 30 }, (_, k) => `## Day ${k}\n\nSomebody painted a gate on day ${k}. ${'Nothing else was written down that day. '.repeat(10)}`)].join('\n\n'),
+  });
+  const output = await batch(project, ['walrus gate opens', 'heron tariff of each pier'], { budget: '900' });
+  const count = question => (status(output, question).match(/ E\d+/g) ?? []).length;
+  assert.match(best(output)[0], /^gate\.md:/);
+  // In turns both would get four.
+  assert.ok(count(1) <= 2 && count(2) >= 6, output);
+  assert.equal((output.match(/heron tariff of pier/g) ?? []).length, count(2));
+});
+
+test('inflected, compound and misspelt words find the word meant, in any language', async t => {
+  const { project } = await setup(t, {
+    'fi.md': '# Pyörät\n\nKaupunkipyörästä maksetaan panttimaksu asiakaspalvelussa.\n',
+    'de.md': '# Rechnungen\n\nDer Rechnungsbetrag wird monatlich abgebucht.\n',
+    'en.md': '# Upkeep\n\nMaintenance of the crane is planned for March.\n',
+    'pl.md': '# Zwroty\n\nZwrot łódki następuje przed świętem.\n',
+    ...Object.fromEntries(Array.from({ length: 12 }, (_, k) => [`other${k}.md`, `# Other ${k}\n\n${sentences('Depot', 3).join('\n\n')}\n`])),
+  });
+  for (const [ask, file] of [['maksu', 'fi.md'], ['pyörä palvelu', 'fi.md'], ['Betrag', 'de.md'], ['maintainance', 'en.md'], ['mantenance', 'en.md'], ['święta', 'pl.md']]) {
+    assert.equal(best(await batch(project, [ask]))[0], `${file}:1-3`, ask);
+  }
+  assert.match(await batch(project, ['zeppelin']), /^Q1 no_evidence In no source as typed: zeppelin\./);
+});
+
+test('scores compare between questions: a share of the most a passage could get', async t => {
+  const { project, database } = await setup(t, {
+    'exact.md': '# Mooring permit\n\nThe mooring permit.\n', 'part.md': '# Crane\n\nA permit for the crane.\n',
+    ...Object.fromEntries(Array.from({ length: 20 }, (_, k) => [`other${k}.md`, `# Other ${k}\n\n${sentences('Depot', 3).join('\n\n')}\n`])),
+  });
+  await project.sync();
+  const index = database(), scores = question => [...index.passages(question, -1)].map(({ score }) => score);
+  for (const question of ['mooring permit', 'permit', 'mooring permit crane depot labels zeppelin']) {
+    const all = scores(question);
+    assert.ok(all.length > 1 && all.every((score, k) => score > 0 && score <= 2 && (!k || score <= all[k - 1])), `${question}: ${all}`);
+  }
+  assert.ok(scores('mooring permit')[0] > 1.5, 'near the top when a passage holds every word');
+  assert.ok(Math.abs(scores('mooring permit')[0] - scores('mooring permit zeppelin')[0]) < 1e-9, 'a word that no source holds changes nothing');
+  assert.deepEqual([...index.passages('?!', -1)], []);
 });
 
 test('copies of a passage print once and leave room for other passages, unless their headings differ', async t => {
@@ -342,7 +403,7 @@ test('an index that an earlier version built or changed gets its passages with t
   };
   // An earlier version writes the sections but no passages.
   asEarlier();
-  index.db.exec('DELETE FROM passages; DELETE FROM passages_fts');
+  index.db.exec('DELETE FROM passages; DELETE FROM passages_fts; DELETE FROM pieces_fts');
   const release = await lock(root);
   try { assert.match(await batch(project, ['walrus gate']), /opens at six/, 'until then the other search answers'); }
   finally { await release(); }
@@ -355,6 +416,7 @@ test('an index that an earlier version built or changed gets its passages with t
   await write('b.md', '# B\n\nThe heron gate closed.\n');
   assert.match(await batch(project, ['heron gate']), /The heron gate closed/);
   assert.equal(count(), 2, 'no passage of a dropped section is left');
+  assert.deepEqual(index.db.prepare('SELECT rowid FROM pieces_fts').all(), index.db.prepare('SELECT id AS rowid FROM passages').all(), 'nor its pieces');
 });
 
 test('sources that are missing or incomplete in the index are named once', async t => {

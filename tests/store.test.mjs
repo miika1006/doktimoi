@@ -41,8 +41,9 @@ test('a new index has its schema, a contentless full-text table, its format mark
   // No chunks_fts_content table: the full-text index holds terms and positions, not the text.
   assert.deepEqual(tables, ['chunk_norm', 'chunks', 'chunks_fts', 'chunks_fts_config', 'chunks_fts_data', 'chunks_fts_docsize', 'chunks_fts_idx',
     'chunks_norm', 'chunks_norm_config', 'chunks_norm_data', 'chunks_norm_docsize', 'chunks_norm_idx', 'meta', 'ocr',
-    'passages', 'passages_fts', 'passages_fts_config', 'passages_fts_data', 'passages_fts_docsize', 'passages_fts_idx', 'passages_words', 'records', 'vectors']);
-  for (const name of ['chunks_norm', 'passages_fts']) assert.match(index.db.prepare('SELECT sql FROM sqlite_master WHERE name = ?').get(name).sql, /content='', contentless_delete=1/);
+    'passages', 'passages_fts', 'passages_fts_config', 'passages_fts_data', 'passages_fts_docsize', 'passages_fts_idx', 'passages_words',
+    'pieces_fts', 'pieces_fts_config', 'pieces_fts_data', 'pieces_fts_docsize', 'pieces_fts_idx', 'pieces_list', 'records', 'vectors']);
+  for (const name of ['chunks_norm', 'passages_fts', 'pieces_fts']) assert.match(index.db.prepare('SELECT sql FROM sqlite_master WHERE name = ?').get(name).sql, /content='', contentless_delete=1/);
   assert.match(index.db.prepare("SELECT sql FROM sqlite_master WHERE name = 'chunks_fts'").get().sql, /tokenize='porter unicode61', content='', contentless_delete=1/);
   assert.equal(index.db.prepare('PRAGMA application_id').get().application_id, 0x646b7469);
   assert.equal(index.db.prepare('PRAGMA user_version').get().user_version, 1);

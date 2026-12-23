@@ -505,7 +505,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 42, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 43, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -1047,11 +1047,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             const packed = await answerPlain(request, options, {
               index, manifest, available, stale: update.stale, finalAttempt, breadcrumb, partialText: partialTextNote, filter: sourceFilter,
               tokens: createTokenCounter(), nearest: prefix => nearestPaths(prefix, available), verify: id => evidence(id, verified),
-              section(id, wanted) {
+              source(id) {
                 const entry = metadata.get(id);
                 if (!entry) throw sourceChanged(`Index changed during search: ${id}; retry`);
-                return !wanted || wanted(entry.source) ? indexedItem(id) : null;
+                return entry.source;
               },
+              section: indexedItem,
             });
             packed.metrics = { updateMs: update.ms, searchMs: since(started), verified: verified.size, ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
             return packed;

@@ -3,8 +3,8 @@
 Open improvements, most useful first. Each one describes a general case. Check it offline
 first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md` requires.
 
-**Frozen since 23 December 2026:** "Excerpts and read hints" and "Ranking" wait until step 4 of the
-[simple-core plan](simple-core-plan.md) has decided which search stays. Wrong results are still fixed.
+**Frozen since 23 December 2026:** "Excerpts and read hints" and "Ranking". The owner keeps today's search in use as it
+is; [one alternative](coverage-search-plan.md) is being compared with it. Wrong results are still fixed.
 
 ## Excerpts and read hints
 
