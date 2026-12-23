@@ -1,0 +1,5 @@
+{
+  "../../corpora/node-api": { "simple": ["old-node-api-simple-more"] },
+  "../../corpora/mixed-notes": { "simple": ["old-mixed-notes-simple-more"] },
+  "../../corpora/fi-law": { "simple": ["old-fi-law-simple-more"] }
+}

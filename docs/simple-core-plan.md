@@ -25,7 +25,7 @@ Start Claude Code in the checkout and prompt:
 - [x] Step 1: freeze search changes (owner, 23 December 2026; today's search is `e3770d6`)
 - [x] Step 2: build the simple search ("Answer plain batch questions with the simple search")
 - [x] Step 3: add a corpus nobody has searched ("Add a sealed SQLAlchemy corpus for the agent runs")
-- [ ] Step 4: decide with agent runs
+- [x] Step 4: decide with agent runs ([result](#third-result-close-except-for-one-point): close, but one point missed; the owner decides)
 - [ ] Step 5: remove what the result makes unnecessary
 - [ ] Step 6: release
 
@@ -281,9 +281,8 @@ the documents. The mix is that of node-api: 5 have no answer in the documents, 6
 tables or lists, 2 need two sources and 9 have a condition or exception. Every answer, quote and
 absence was then checked by hand with plain text search, and nothing had to be changed.
 
-- **Do not look at search output for it before step 4.** Afterwards it is no longer new. A default run
-  of `offline-metric.mjs` or `rank-metrics.mjs` leaves it out until the `sealed` line in its
-  `questions.json` is removed.
+- **Do not look at search output for it before step 4.** Afterwards it is no longer new. Those runs are done, so
+  the `sealed` line in its `questions.json` is gone and default runs include it.
 - `check-answers.mjs` did not know `.rst` files and would have graded every answer `uncited`. Now it
   does; the 283 recorded answers of the other corpora grade exactly as before.
 - The commands of step 4 passed a trial in both arms with a stand-in for Claude Code (no model, no
@@ -422,6 +421,26 @@ tested.** So this replaces the table above:
   five more runs when it is.
 - If all four hold, the simple search replaces today's: step 5. Otherwise the owner decides on the numbers.
 
+#### Third result: close, except for one point
+
+The runs, the review and every number are in
+[the result folder](../benchmarks/claude/simple-core-2026-12-23-linux/README.md).
+
+| Condition | Result | Holds |
+| --- | --- | --- |
+| Tokens at most 1.25 times today's | 0.99 (0.92 to 1.08) | yes |
+| Correct answers at most two points fewer | 851 against 861 of 865: 1.2 points | yes |
+| Every run below its ordinary-file pair | yes, in the nine tasks that have one | yes |
+| No question missed more often than with ordinary files | the StatefulSet feature gate in the Kubernetes task: 1 of 10 answers, ordinary files 2 of 5, today's search 8 of 10 | **no** |
+
+- The three other facts that five runs missed and ordinary files did not (`na-16`, `mn-11`, `fl-13`) were not missed again
+  in five more runs.
+- Weakest for the simple search: node-api, 1.57 times the tokens, and SQLAlchemy, 115 against 121 of 125 correct.
+- SQLAlchemy has no ordinary-file runs for all questions at once, so the last two conditions are unchecked there.
+
+So by the rule the owner decides. Recommended: accept it. The gate is a side remark that the task does not ask for,
+and getting it back would take the kind of rule that this plan removes.
+
 ### One question at a time
 
 An addition to the first proposal: this is probably the common case, and the large tasks do not cover
@@ -429,6 +448,9 @@ it. The first ten answerable SQLAlchemy questions in file order (`sa-01` to `sa-
 `sa-08`), one per session, in three arms (`--arm baseline`, today, simple): 30 runs, at a guess $3–6.
 `taskText({ questions: [question] })` from `make-task.mjs` writes each task file; the check then lists
 the other questions as missing.
+
+Result: all 30 answers correct. 60,539 tokens with ordinary files, 41,393 with today's search and 39,588 with the
+simple one, but $0.080, $0.096 and $0.097. Fewer tokens, not less money: the README must say so.
 
 This has no pass mark. If neither search beats ordinary files here, the README must say that the
 plugin pays off for many questions at once and not for single lookups.
@@ -476,7 +498,7 @@ Linux, so the server stays** unless the freshness check and the tokenizer become
 
 ## Step 6: release
 
-1. Shorten SKILL.md to what the simple search still needs. `[Same text ...]`, `[Lines ...]` and the
+1. Done in "Shorten the skill for the simple search": shorten SKILL.md to what the simple search still needs. `[Same text ...]`, `[Lines ...]` and the
    semantic setup go. Do this before the runs on [the old corpora](#the-old-corpora), so they measure the
    final text.
 2. Those runs are the release runs. After step 5, send every `batch` and `read` recorded in them to the
@@ -531,6 +553,10 @@ The plan goes on with the default unless the owner says otherwise.
 3. **One-question runs.** Default: yes.
 4. **Semantic search is removed even if the simple search loses.** Default: yes.
 5. **Comparison on the old corpora.** Decided on 23 December 2026: yes, before anything is removed.
+6. **How good the simple search must be.** Decided on 23 December 2026: close is enough, and no fix or complexity
+   comes back while it is tested.
+7. **Replace today's search although the feature gate is missed?** Open. No default: nothing is removed before the
+   owner answers.
 
 ## Appendix A: the prototype
 
