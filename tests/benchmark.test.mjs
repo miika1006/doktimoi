@@ -722,7 +722,7 @@ test('held-out list manifests verify and copy like the pinned Kubernetes manifes
 });
 
 test('every held-out corpus under benchmarks/corpora verifies against its recorded hashes', async () => {
-  for (const name of ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office']) {
+  for (const name of ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office', 'sqlalchemy']) {
     const corpus = await verifyCorpus(fileURLToPath(new URL(`../benchmarks/corpora/${name}`, import.meta.url)));
     assert.ok(corpus.files > 0 && corpus.bytes > 0, name);
   }

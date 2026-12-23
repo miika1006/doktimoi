@@ -578,15 +578,20 @@ export async function prepareCorpus(entry, root) {
   return { corpus, sources, corpusText, questionErrors };
 }
 
-/** Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json. */
-export async function discoverQuestionSets() {
+/**
+ * Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json, except
+ * sets with a top-level `sealed` reason: a corpus is new only until somebody reads search output for
+ * it, so a default run must not print any. Naming the file with --questions measures it anyway.
+ */
+export async function discoverQuestionSets(corpora = path.join(repo, 'benchmarks', 'corpora')) {
   const files = [];
   const dev = path.join(repo, 'benchmarks', 'offline', 'questions');
   for (const name of (await fs.readdir(dev).catch(() => [])).sort()) if (name.endsWith('.json')) files.push(path.join(dev, name));
-  const corpora = path.join(repo, 'benchmarks', 'corpora');
+  // An unreadable file stays in the list: the caller reports it.
+  const sealed = async file => { try { return Boolean(JSON.parse(await fs.readFile(file, 'utf8')).sealed); } catch { return false; } };
   for (const name of (await fs.readdir(corpora).catch(() => [])).sort()) {
     const file = path.join(corpora, name, 'questions.json');
-    if (existsSync(file)) files.push(file);
+    if (existsSync(file) && !await sealed(file)) files.push(file);
   }
   return files;
 }

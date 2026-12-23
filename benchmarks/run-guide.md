@@ -548,6 +548,11 @@ the documents lack. The task does not say which questions are negative.
 retrieval output. Their runs spend that: record them, but do not tune on their answers, traces or
 replays. If a later change is tuned on them, say in its commit that they are no longer blind.
 
+**Sealed corpus.** sqlalchemy, added later, is for step 4 of
+[the simple-core plan](../docs/simple-core-plan.md) and for nothing before it: run no search on it
+and read no search output for it until then. `questions.json` gives the reason in `sealed`, and
+`offline-metric.mjs` and `rank-metrics.mjs` leave such a set out unless `--questions` names its file.
+
 Per corpus, Doktimoi against the ordinary-file control, `--arm both`, 3 pairs = 6 runs;
 6 corpora = **36 runs**. Minimum: the three blind corpora, **18 runs**. Claude first; Codex
 (`--agent codex`, same flags) only for a corpus where the Claude result is mixed.

@@ -1,8 +1,9 @@
 # Plan: a simple core for Doktimoi
 
-Status: step 2 is built, 22 December 2026, against `e3770d6` (0.21.0 plus unreleased changes). On the
-branch `claude/simple-core` plain `batch` questions use the simple search
-([result](#result)). Every other request, and `main`, still use today's. Nothing is removed yet.
+Status: steps 2 and 3 are done, 23 December 2026, against `e3770d6` (0.21.0 plus unreleased changes).
+On the branch `claude/simple-core` plain `batch` questions use the simple search
+([result](#result)). Every other request, and `main`, still use today's. Nothing is removed yet. Next
+is step 4, on the owner's computer, after the freeze.
 
 Doktimoi saves tokens because an agent asks everything in one call and gets short cited passages
 back. The search behind that call has grown from 1,139 lines (0.17.1) to 2,022, and that growth
@@ -24,7 +25,7 @@ Start Claude Code in the checkout and prompt:
 
 - [ ] Step 1: freeze search changes (owner)
 - [x] Step 2: build the simple search ("Answer plain batch questions with the simple search")
-- [ ] Step 3: add a corpus nobody has searched
+- [x] Step 3: add a corpus nobody has searched ("Add a sealed SQLAlchemy corpus for the agent runs")
 - [ ] Step 4: decide with agent runs
 - [ ] Step 5: remove what the result makes unnecessary
 - [ ] Step 6: release
@@ -246,22 +247,23 @@ internal option `passages: false`; the commit message lists them. They go in ste
 
 ## Step 3: a corpus nobody has searched
 
-**Documents:** the SQLAlchemy 2.1.10 documentation, `doc/build/**/*.rst` without `changelog/` from the
-PyPI source package: 152 files, 2.2 MB, MIT license. No other file in this repository mentions it. A
-test build converted every file in one second, and nobody has searched it. It is English reference
-documentation, where today's search does best, so the choice favours today's search.
+[benchmarks/corpora/sqlalchemy](../benchmarks/corpora/sqlalchemy/README.md) holds the SQLAlchemy 2.1.10
+documentation, `doc/build/**/*.rst` without `changelog/` from the PyPI source package: 152 files, 2.2 MB,
+MIT license. It is English reference documentation, where today's search does best, so the choice
+favours today's search.
 
-**Questions:** 25, of which 5 have no answer in the documents, in the `questions.json` format of the
-other corpora with `role: "heldout"`. A separate agent session writes them from the documents, as a
-user would ask, without seeing the search code or any Doktimoi output. Aim for the mix of node-api:
-about 6 answered by tables or lists, 2 needing two sources and 9 with a condition or exception.
+A separate agent that saw neither the search code nor any Doktimoi output wrote its 25 questions from
+the documents. The mix is that of node-api: 5 have no answer in the documents, 6 are answered by
+tables or lists, 2 need two sources and 9 have a condition or exception. Every answer, quote and
+absence was then checked by hand with plain text search, and nothing had to be changed.
 
-```sh
-node benchmarks/corpora/verify-questions.mjs benchmarks/corpora/sqlalchemy
-node benchmarks/corpora/make-task.mjs sqlalchemy
-```
-
-Do not look at search output for it before step 4. Afterwards it is no longer new.
+- **Do not look at search output for it before step 4.** Afterwards it is no longer new. A default run
+  of `offline-metric.mjs` or `rank-metrics.mjs` leaves it out until the `sealed` line in its
+  `questions.json` is removed.
+- `check-answers.mjs` did not know `.rst` files and would have graded every answer `uncited`. Now it
+  does; the 283 recorded answers of the other corpora grade exactly as before.
+- The commands of step 4 passed a trial in both arms with a stand-in for Claude Code (no model, no
+  search).
 
 ## Step 4: decide with agent runs
 
@@ -289,7 +291,21 @@ node benchmarks/claude/summarize-runs.mjs $R/*/
 ```
 
 Use the same model, effort, runner and Claude Code version in both arms. Review by hand every answer
-the check does not mark `supported`.
+the check does not mark `supported`. Most SQLAlchemy answers have no number to compare, so expect 16
+such answers in each of its runs and about 6 in a node-api run, some 220 in all. A session that has not
+seen the runs judges them without knowing the arm:
+
+```sh
+cat > $R/plan.json <<'EOF'
+{"corpora": {
+  "../../corpora/node-api": ["node-api-today", "node-api-simple"],
+  "../../corpora/sqlalchemy": ["sqlalchemy-today", "sqlalchemy-simple"]}}
+EOF
+node benchmarks/prereg-blind.mjs --plan $R/plan.json --sheet $R/review.md --verdicts $R/verdicts.json --key $R/key.json
+```
+
+The sheet holds the answers graded `review` and the absent facts that got an answer. Read the few
+others (`value_missing`, `uncited`, `false_absence`, `missing`) directly.
 
 - **Accuracy** fails when the simple search gives more wrong or missing answers than today's in a
   task, and five more runs per arm show the same question missed more often again.
@@ -308,9 +324,10 @@ Ten percent of a node-api run is about 10,000 tokens, where ordinary files use 3
 ### One question at a time
 
 An addition to the first proposal: this is probably the common case, and the large tasks do not cover
-it. Ten answerable SQLAlchemy questions, one per session, in three arms (`--arm baseline`, today,
-simple): 30 runs, at a guess $3–6. `taskText({ questions: [question] })` from `make-task.mjs` writes
-each task file.
+it. The first ten answerable SQLAlchemy questions in file order (`sa-01` to `sa-12` without `sa-04` and
+`sa-08`), one per session, in three arms (`--arm baseline`, today, simple): 30 runs, at a guess $3–6.
+`taskText({ questions: [question] })` from `make-task.mjs` writes each task file; the check then lists
+the other questions as missing.
 
 This has no pass mark. If neither search beats ordinary files here, the README must say that the
 plugin pays off for many questions at once and not for single lookups.
@@ -386,8 +403,8 @@ Proposed text, added in step 5 or, after a loss, with the freeze:
 The plan goes on with the default unless the owner says otherwise.
 
 1. **Start of the freeze.** Default: when the current work on `claude/nifty-knuth-l0fz2b` is done.
-2. **New corpus.** Default: SQLAlchemy. A folder of the owner's own documents would show real use
-   better, but then neither the documents nor the answers can be committed.
+2. **New corpus.** Decided on 23 December 2026: SQLAlchemy. A folder of the owner's own documents would
+   show real use better, but then neither the documents nor the answers could be committed.
 3. **One-question runs.** Default: yes.
 4. **Semantic search is removed even if the simple search loses.** Default: yes.
 
