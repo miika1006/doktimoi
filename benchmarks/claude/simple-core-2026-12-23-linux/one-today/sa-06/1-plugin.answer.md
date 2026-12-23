@@ -1,0 +1,3 @@
+## sa-06
+Answer: The change doesn't apply to SQL that's already running. The Engine only checks whether the logging level is `logging.INFO` or `logging.DEBUG` when it gets a new connection from the connection pool. So a `Connection` that's already active, or a `Session` that's in a transaction, keeps logging the old way until it gets a new `Connection`. For a `Session`, that happens once the current transaction ends and a new one begins. The Engine only emits log statements at INFO or DEBUG, to save Python function call overhead.
+Sources: core/engines.rst:544-556

@@ -1,0 +1,3 @@
+## sa-06
+Answer: The change only takes effect once a new Connection is obtained from the connection pool. For a Session, that happens after its current transaction ends and a new one begins. The reason is that the Engine checks the logging level (it only emits log statements at `logging.INFO` or `logging.DEBUG`) only when it procures a new connection from the pool, which saves function-call overhead. So any Connection that is already active, or a Session in the middle of a transaction, won't log SQL under the new setting until then. By default the whole `sqlalchemy` namespace is set to `logging.WARNING`, so nothing is logged unless you raise the level.
+Sources: core/engines.rst:535-556

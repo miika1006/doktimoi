@@ -1,0 +1,3 @@
+## sa-12
+Answer: It can stay. In 2.x, the `future` parameter on `create_engine()` (and on `Session`) is still accepted for backwards compatibility. The one condition is that if you pass it, it has to be `True`, so `future=True` is fine. The "future" mode itself was only a 1.4-to-2.0 transition feature, so the flag no longer does anything useful in 2.x. You can remove it, but you don't have to.
+Sources: core/future.rst:6-16

@@ -1,0 +1,3 @@
+## sa-07
+Answer: Up to 63 characters, which is PostgreSQL's identifier length limit. If a generated name is longer than that, SQLAlchemy truncates it to fit and ends it with a 4-character suffix taken from the md5 hash of the full long name. Because the suffix comes from the hash, the same schema always produces the same name. For example, a convention like `uq_%(table_name)s_%(column_0_N_name)s` produces `uq_long_names_information_channel_code_billing_conventi_a79e`. Long names are most likely when the convention uses the multiple-column tokens.
+Sources: core/constraints.rst:558-596

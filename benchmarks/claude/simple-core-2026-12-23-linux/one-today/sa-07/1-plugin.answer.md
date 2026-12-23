@@ -1,0 +1,3 @@
+## sa-07
+Answer: On PostgreSQL the limit is 63 characters. If a name generated from your naming convention is longer than that, SQLAlchemy shortens it in the same way every time: it cuts the name down and ends it with a 4-character suffix taken from the md5 hash of the full name. For example, `uq_long_names_information_channel_code_billing_conventi_a79e` is a shortened name with the suffix `a79e`. Because the suffix is based on the hash, the same schema always gets the same names. This mostly happens with conventions that use the multiple-column tokens, such as `%(column_0_N_name)s`.
+Sources: core/constraints.rst:558-596

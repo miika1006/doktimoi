@@ -1,0 +1,3 @@
+## sa-02
+Answer: The external dialect listed for IBM Netezza Performance Server is **nzalchemy** (https://pypi.org/project/nzalchemy/). Netezza is not one of SQLAlchemy's built-in dialects. A footnote on that entry says nzalchemy "Supports version 1.3.x only at the moment." So the documents do not say it works with SQLAlchemy 2.1, and they name no other Netezza dialect.
+Sources: dialects/index.rst:55-64, dialects/index.rst:113, dialects/index.rst:158, dialects/index.rst:163

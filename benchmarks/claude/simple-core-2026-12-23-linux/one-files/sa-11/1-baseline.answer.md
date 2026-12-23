@@ -1,0 +1,3 @@
+## sa-11
+Answer: By default (when `AssociationProxy.cascade_scalar_deletes` is not set), the association object in between stays where it is. For example, after `a.b = None`, `a.ab` is still there. If you create the proxy with `cascade_scalar_deletes=True`, setting the scalar proxy to `None` removes the association object too: after `a.b = None`, `a.ab is None`. Collection-based association proxies work differently. When members are removed from the proxied collection, the association object in between is always removed. Whether its row is actually deleted depends on the relationship's cascade setting.
+Sources: orm/extensions/associationproxy.rst:621-678

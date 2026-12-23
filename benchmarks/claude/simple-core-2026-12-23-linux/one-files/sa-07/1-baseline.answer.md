@@ -1,0 +1,3 @@
+## sa-07
+Answer: Up to 63 characters. PostgreSQL's identifier limit is 63 characters, so SQLAlchemy only shortens a naming-convention name that is longer than that. When it does, it cuts the name deterministically and ends it with a 4-character suffix taken from the md5 hash of the full long name. The documents' example is `uq_long_names_information_channel_code_billing_conventi_a79e`. Because the suffix comes from the hash, the same schema always gets the same name.
+Sources: core/constraints.rst:558-596

@@ -1,0 +1,3 @@
+## sa-01
+Answer: Up to three times. This retry only applies when the database accepts connections but doesn't answer the "ping". In that case pre_ping tries up to three times, gives up, and raises the last database error it got. If the database can't be reached at all when pre ping runs, the first connect fails and that connection error is raised normally, with no retries.
+Sources: core/pooling.rst:293-327

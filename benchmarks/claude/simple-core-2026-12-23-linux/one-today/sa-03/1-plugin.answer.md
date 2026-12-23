@@ -1,0 +1,3 @@
+## sa-03
+Answer: Assign the SQL `null()` construct (`from sqlalchemy import null`), for example `obj = MyObject(id=1, data=null())`. The ORM treats a plain Python `None` as if the attribute was never set, so it leaves the column out of the INSERT and the server default gets stored. `null()` instead puts SQL NULL directly into the INSERT, which bypasses both client-side and server-side defaults. If you want plain `None` to store NULL every time, you can also declare the column type with `.evaluates_none()`, for example `String(50).evaluates_none()`. That tells the ORM to pass `None` through instead of omitting it.
+Sources: orm/persistence_techniques.rst:134-188, orm/persistence_techniques.rst:190-240

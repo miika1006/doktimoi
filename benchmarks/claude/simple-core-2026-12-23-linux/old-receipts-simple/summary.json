@@ -1,0 +1,600 @@
+{
+  "startedAt": "2026-12-23T07:37:53.370Z",
+  "corpus": {
+    "revision": "kirjastokierto-fi-v1",
+    "manifestSha256": "ff3388d3445b862519b92aa3b346032748325b816cd73613247f00e11a307a67",
+    "files": 441,
+    "bytes": 12590557
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "f535001f2f390043c5c50d09abd03b4196851ec64dd23988e7feeed2af829e06",
+  "taskPath": "/home/user/doktimoi/benchmarks/finnish-dispatch/receipts.en.md",
+  "taskSha256": "a72468032c9d5ccde867a11a0e52fd44719395685aebfe212c8c6ea08bf67256",
+  "skillSha256": "f30f9ec383fa9dcea151dbc8394baba5ae5fc8cbfff4c08f34782623f0495060",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 17492,
+      "buildMs": 7660,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "87c93ac6-b1d9-426c-a6a1-2ef321003fca",
+      "usage": {
+        "input_tokens": 54561,
+        "cached_input_tokens": 45180,
+        "cache_write_input_tokens": 9373,
+        "output_tokens": 1252,
+        "cost_usd": 0.109092,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 54561,
+            "cached_input_tokens": 45180,
+            "cache_write_input_tokens": 9373,
+            "output_tokens": 1252,
+            "cost_usd": 0.109092
+          }
+        }
+      },
+      "totalTokens": 55813,
+      "uncachedInputTokens": 9381,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 54561,
+          "cached_input_tokens": 45180,
+          "cache_write_input_tokens": 9373,
+          "output_tokens": 1252,
+          "cost_usd": 0.109092
+        }
+      },
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 1603,
+      "modelRounds": 3,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q1",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q2",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q4",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q5",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01Nb6hg8MvMwn2HQDi4kBV72",
+            "ordinal": "Q6",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_015bd7vSQqb2fz8xNnKAMoWD",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 6,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "elapsedMs": 25492,
+      "buildMs": 6140,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "fb8aaf04-56f4-4ef2-b6f9-8c30bed0fd0e",
+      "usage": {
+        "input_tokens": 123243,
+        "cached_input_tokens": 110686,
+        "cache_write_input_tokens": 12543,
+        "output_tokens": 1524,
+        "cost_usd": 0.15301720000000002,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 123243,
+            "cached_input_tokens": 110686,
+            "cache_write_input_tokens": 12543,
+            "output_tokens": 1524,
+            "cost_usd": 0.15301720000000002
+          }
+        }
+      },
+      "totalTokens": 124767,
+      "uncachedInputTokens": 12557,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 123243,
+          "cached_input_tokens": 110686,
+          "cache_write_input_tokens": 12543,
+          "output_tokens": 1524,
+          "cost_usd": 0.15301720000000002
+        }
+      },
+      "commands": 4,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3012,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01ATPNrLiz3RC7FNuheZ5VG4",
+            "ordinal": "Q1",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01ATPNrLiz3RC7FNuheZ5VG4",
+            "ordinal": "Q2",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01ATPNrLiz3RC7FNuheZ5VG4",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01ATPNrLiz3RC7FNuheZ5VG4",
+            "ordinal": "Q4",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01ATPNrLiz3RC7FNuheZ5VG4",
+            "ordinal": "Q5",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_017WgZopXf7xyVE91wGQsxM2",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_011uBy3t3JjPaRnA4Xic4cjk",
+            "command": "cat \"/tmp/doktimoi-bench-2-plugin-SnXyxU/docs/kuitit/L-51.png\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 3,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 1,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 5,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "elapsedMs": 17672,
+      "buildMs": 5598,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "467380b0-f4fe-4c84-9ebd-923c3708e3dc",
+      "usage": {
+        "input_tokens": 54585,
+        "cached_input_tokens": 45186,
+        "cache_write_input_tokens": 9391,
+        "output_tokens": 1370,
+        "cost_usd": 0.11159720000000001,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 54585,
+            "cached_input_tokens": 45186,
+            "cache_write_input_tokens": 9391,
+            "output_tokens": 1370,
+            "cost_usd": 0.11159720000000001
+          }
+        }
+      },
+      "totalTokens": 55955,
+      "uncachedInputTokens": 9399,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 54585,
+          "cached_input_tokens": 45186,
+          "cache_write_input_tokens": 9391,
+          "output_tokens": 1370,
+          "cost_usd": 0.11159720000000001
+        }
+      },
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 1607,
+      "modelRounds": 3,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q1",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q2",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q4",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q5",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01NznB3HH1dCKXyCnMy23KEu",
+            "ordinal": "Q6",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01ExvJvnn4H1gg7LVopAEuVh",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 6,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "plugin",
+      "elapsedMs": 15328,
+      "buildMs": 5376,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "be4f79b5-0716-450d-b248-5d5a5692b7dd",
+      "usage": {
+        "input_tokens": 54584,
+        "cached_input_tokens": 45208,
+        "cache_write_input_tokens": 9368,
+        "output_tokens": 1168,
+        "cost_usd": 0.1073776,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 54584,
+            "cached_input_tokens": 45208,
+            "cache_write_input_tokens": 9368,
+            "output_tokens": 1168,
+            "cost_usd": 0.1073776
+          }
+        }
+      },
+      "totalTokens": 55752,
+      "uncachedInputTokens": 9376,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 54584,
+          "cached_input_tokens": 45208,
+          "cache_write_input_tokens": 9368,
+          "output_tokens": 1168,
+          "cost_usd": 0.1073776
+        }
+      },
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 1614,
+      "modelRounds": 3,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q1",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q2",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q4",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q5",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XKetF8mazMCbZBWAuDMHYR",
+            "ordinal": "Q6",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_019JiKBuMXP7jXjhxm42S6bS",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 2,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 6,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "plugin",
+      "elapsedMs": 22999,
+      "buildMs": 5356,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "15c3a13c-1b67-426b-9028-4bf65b360503",
+      "usage": {
+        "input_tokens": 123596,
+        "cached_input_tokens": 110970,
+        "cache_write_input_tokens": 12612,
+        "output_tokens": 1521,
+        "cost_usd": 0.153566,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 123596,
+            "cached_input_tokens": 110970,
+            "cache_write_input_tokens": 12612,
+            "output_tokens": 1521,
+            "cost_usd": 0.153566
+          }
+        }
+      },
+      "totalTokens": 125117,
+      "uncachedInputTokens": 12626,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 123596,
+          "cached_input_tokens": 110970,
+          "cache_write_input_tokens": 12612,
+          "output_tokens": 1521,
+          "cost_usd": 0.153566
+        }
+      },
+      "commands": 4,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3048,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q1",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q2",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q3",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q4",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q5",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q6",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_018XAa5vaVVg2N6nZm7jQ76M",
+            "ordinal": "Q7",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01KLLSyScNHm5SF48QyLgmiC",
+            "ordinal": "Q1",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_012g9ysPjYbrwiTx3c2uhej4",
+            "command": "cat \"/tmp/doktimoi-bench-5-plugin-OSKg3j/docs/kuitit/L-51.png\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 3,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 1,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 7,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "ed75c9a9cf48d734b22fdffce79bb9b8ee086d38ad04c8f1a025698f734e0620"
+}

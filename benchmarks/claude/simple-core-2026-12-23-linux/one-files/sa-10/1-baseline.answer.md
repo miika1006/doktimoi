@@ -1,0 +1,3 @@
+## sa-10
+Answer: selectinload puts up to **500** parent primary key values into one SELECT, rendered as an IN expression. insertmanyvalues has a default batch size of **1000** rows per INSERT on most backends. A per-dialect cap on the number of bound parameters can lower that batch further for a given statement. The cap is at most 32700, and SQLite older than 3.32.0 uses 999. You can change the INSERT batch size for the whole engine with `create_engine(..., insertmanyvalues_page_size=N)`, or for a single statement with the `insertmanyvalues_page_size` execution option. The 500-row figure in that same section is only an example.
+Sources: orm/queryguide/relationships.rst:828-834; core/connections.rst:2349-2407

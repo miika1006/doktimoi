@@ -1,0 +1,3 @@
+## sa-06
+Answer: The change only applies once a new Connection is taken from the connection pool. For a Session, that means after its current transaction ends and a new one begins. The reason is that the Engine checks whether the logging level is INFO or DEBUG only when it gets a new connection from the pool. So a Connection that is already open, or a Session in the middle of a transaction, keeps logging according to the old setting until then.
+Sources: core/engines.rst:544-556
