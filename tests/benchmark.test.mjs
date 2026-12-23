@@ -688,7 +688,7 @@ test('every SKILL.md ablation unit removes exactly one block and keeps the rest'
     assert.doesNotMatch(variant, /\n\n\n/, name);
   }
   assert.ok(ablate(skill, 'citation').includes('Run each call as one literal command') && !ablate(skill, 'citation').includes('Use the requested citation format'));
-  assert.equal(ablate(skill.replace(/\n/g, '\r\n'), 'refs'), ablate(skill, 'refs').replace(/\n/g, '\r\n'));
+  assert.equal(ablate(skill.replace(/\n/g, '\r\n'), 'records'), ablate(skill, 'records').replace(/\n/g, '\r\n'));
   assert.throws(() => ablate(skill, 'nope'), /Unknown unit/);
 });
 

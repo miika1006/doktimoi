@@ -395,6 +395,33 @@ asks less than this weight or cost several points elsewhere.
 The simple arm is the fixed build's runs only. Today's arm is all its runs so far, since its code is the same.
 Accuracy is judged on the answers of the rerun. At most 1.10 wins; anything else loses.
 
+#### Second result: 1.25, and the owner's decision
+
+Rerun with the fixed build at `8848daa`, 20 runs, all audits passed.
+
+| Mean tokens per run | Runs, today and simple | Today | Simple | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| node-api | 15 and 5 | 93,706 | 138,521 | 1.48 |
+| SQLAlchemy | 10 and 5 | 278,565 | 283,581 | 1.02 |
+| Mean of the ratios (95% interval 1.13 to 1.38) | | | | **1.25** |
+
+By the table above the simple search loses. The weight brought its facts into the first answer: no agent asked
+again for `backlog`, the default of `parseArgs` or the limits of a worker. But agents asked again for others,
+and the runs did not get measurably cheaper.
+
+The owner then relaxed the demand (23 December 2026, before any run on the old corpora had finished): **the
+simple search need not be as good as today's, close is enough, and no fix or complexity may come back while it is
+tested.** So this replaces the table above:
+
+- **No more fixes.** From here SKILL.md gets shorter and code is removed. Only a wrong result is corrected: a
+  false claim, a wrong reference or an exceeded cap.
+- **Close** means, over SQLAlchemy and the nine old tasks: tokens at most 1.25 times today's as the mean of the
+  ten ratios, and correct answers at most two points in a hundred fewer than today's in total.
+- **Two things stay as they were,** because `AGENTS.md` demands them for every release: every run uses fewer
+  tokens than its ordinary-file pair, and no question is missed more often than with ordinary files, judged on
+  five more runs when it is.
+- If all four hold, the simple search replaces today's: step 5. Otherwise the owner decides on the numbers.
+
 ### One question at a time
 
 An addition to the first proposal: this is probably the common case, and the large tasks do not cover
@@ -409,7 +436,7 @@ plugin pays off for many questions at once and not for single lookups.
 ### The old corpora
 
 The owner wants both searches compared on the same old tasks at the end, before anything is removed. All
-nine recorded Linux tasks, whatever the result above. After a win, first shorten SKILL.md to its final text
+nine recorded Linux tasks, whatever the result above. The simple arm runs with the final, shorter SKILL.md
 ([step 6](#step-6-release)), so that these are also the release runs.
 
 | Arm | Runs |
@@ -420,11 +447,9 @@ nine recorded Linux tasks, whatever the result above. After a win, first shorten
 
 - Recorded runs from the owner's computer count only if today's node-api runs above come within 15% of
   the recorded mean of 95,476 tokens. Otherwise repeat today's arm in those four tasks too.
-- Accuracy is judged by the rule above, per task, as a share of the runs where one arm has ten and the
-  other five. Tokens are the mean of the nine ratios.
-- These corpora shaped today's search, so they favour it. They can still stop a win: when accuracy fails, or
-  when tokens are above 1.25. Between 1.10 and 1.25 the owner decides between less code and fewer tokens.
-- Every simple run must use fewer tokens than its ordinary-file pair, as `AGENTS.md` demands for a release.
+- Accuracy is a share of the runs, since one arm can have ten and the other five.
+- These corpora shaped today's search, so they favour it. What counts as close is fixed
+  [above](#second-result-125-and-the-owners-decision).
 
 About $23 (API-price equivalent).
 
