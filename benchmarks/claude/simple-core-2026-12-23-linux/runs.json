@@ -1,0 +1,10 @@
+{
+  "../../corpora/sqlalchemy": { "today": ["sqlalchemy-today-rerun"], "simple": ["sqlalchemy-simple-rerun"] },
+  "../../corpora/node-api": { "today": ["node-api-today-rerun"], "simple": ["old-node-api-simple"] },
+  "../../corpora/go-docs": { "today": ["../go-docs-2026-12-22-linux/plugin"], "simple": ["old-go-docs-simple"] },
+  "../../corpora/mixed-notes": { "today": ["../mixed-notes-2026-12-22-linux/plugin"], "simple": ["old-mixed-notes-simple"] },
+  "../../corpora/fi-law": { "today": ["old-fi-law-today"], "simple": ["old-fi-law-simple"] },
+  "../../corpora/pdf-office": { "today": ["old-pdf-office-today"], "simple": ["old-pdf-office-simple"] },
+  "../../corpora/open-records": { "today": ["old-open-records-today"], "simple": ["old-open-records-simple"] },
+  "../../corpora/poisoned": { "today": ["old-poisoned-today"], "simple": ["old-poisoned-simple"] }
+}
