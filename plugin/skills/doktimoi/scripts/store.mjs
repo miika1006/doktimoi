@@ -404,15 +404,19 @@ class Index {
   }
 
   /**
-   * The passages holding any word of a question, best first by plain BM25; equal scores keep index
-   * order. `limit` -1 gives them all, for a caller that filters and stops by itself.
+   * The passages holding any word of a question, best first by BM25; equal scores keep index order.
+   * `limit` -1 gives them all, for a caller that filters and stops by itself.
+   *
+   * The weight counts every occurrence of a word eight times, so the first one gives nearly the whole
+   * score. In a text this short a second occurrence says little: with equal weights a passage that
+   * repeats one word of the question came before the one that holds more of its words.
    * @returns {Iterable<{ chunk: string, first: number, last: number }>} chunk name and line indexes in its text
    */
   *passages(question, limit) {
     const match = [...new Set(typedWords(question).flatMap(passageTerms))].join(' OR ');
     if (!match) return;
     const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
-    for (const { id } of this.sql('SELECT rowid AS id FROM passages_fts WHERE passages_fts MATCH ? ORDER BY bm25(passages_fts), rowid LIMIT ?').iterate(match, limit)) yield place.get(id);
+    for (const { id } of this.sql('SELECT rowid AS id FROM passages_fts WHERE passages_fts MATCH ? ORDER BY bm25(passages_fts, 8, 8, 8), rowid LIMIT ?').iterate(match, limit)) yield place.get(id);
   }
 
   /**

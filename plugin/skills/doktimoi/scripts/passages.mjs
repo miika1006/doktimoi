@@ -1,9 +1,9 @@
 /**
  * The simple search behind plain `batch` questions. Sections are cut to short passages, any word
  * of a question may match, BM25 ranks them, and every question's best passage is printed before
- * any question gets a second one. There are no word lists, no weights and no rules for a language
- * or a document type; docs/simple-core-plan.md holds the measurements and the limits this file
- * stays within. The passage table and its queries are in store.mjs.
+ * any question gets a second one. There are no word lists and no rules for a language or a document
+ * type; docs/simple-core-plan.md holds the measurements and the limits this file stays within. The
+ * passage table and its queries are in store.mjs.
  */
 import { renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 

@@ -198,8 +198,8 @@ misses `hpa-requests`. Report the build's result; answers in step 4 decide, not 
 ### Result
 
 `passages.mjs` (221 lines) cuts, chooses and packs; `store.mjs` keeps the table and ranks (94 lines
-more). That is 315 of the 400 lines allowed, without word lists, weights or rules for a language or a
-document type.
+more). That is 315 of the 400 lines allowed, without word lists or rules for a language or a document type.
+Step 4 added one weight. This section shows the build as it was before that.
 
 | Check | Limit | Result |
 | --- | --- | --- |
@@ -353,6 +353,47 @@ others (`value_missing`, `uncited`, `false_absence`, `missing`) directly.
 
 Five runs cannot tell a true 5% from a tie, and need not: the test should catch a loss that matters.
 Ten percent of a node-api run is about 10,000 tokens, where ordinary files use 316,000.
+
+#### First result: 1.22, so one fix and one rerun
+
+Run on 23 December 2026 in the cloud session, 30 runs, none failing its audit. Every run named all five
+unanswerable questions. node-api got its five more runs per arm because five pairs gave a mean ratio of 1.12.
+
+| Mean tokens per run | Runs per arm | Today | Simple | Ratio |
+| --- | ---: | ---: | ---: | ---: |
+| node-api | 10 | 93,215 | 143,789 | 1.54 |
+| SQLAlchemy | 5 | 295,620 | 262,596 | 0.89 |
+| Mean of the ratios | | | | **1.22** |
+
+On node-api an agent with the simple search needed 4.4 rounds instead of 3.2. It read 8 to 13 more ranges,
+and all ten runs had to look a second time for the default `backlog` of `server.listen()`.
+
+**Cause:** BM25 rewards a repeated word. In passages of 600 bytes that puts one that says a word of the
+question three times before the one that holds five of its words. The fact was among the ten candidates,
+but a full batch prints about two of them per question. This is not special to node-api: with the asks
+recorded on five corpora the fact ranks third to tenth for 26 questions in a hundred.
+
+**Fix:** one weight in the query, so that repeats count little (`*passages()` in `store.mjs`). Nothing in the
+index changes. Measured with real output on the old corpora before the rerun, agents' asks as the mean of
+five corpora and the others as the mean of 127 questions on seven:
+
+| Expected evidence shown | Today | Simple before | Simple with the fix |
+| --- | ---: | ---: | ---: |
+| Agents' own asks, first answer | 59.6% | 58.1% | 59.7% |
+| Agents' own asks, after reading the hints of the open questions | 72.4% | 67.2% | 71.1% |
+| of these node-api, first answer and after hints | 78 and 84% | 60 and 64% | 68 and 76% |
+| Sentences, all in one batch | 38.6% | 49.2% | 48.4% |
+| Sentences, one per call | 65.5% | 71.0% | 69.7% |
+| Keywords, one per call | 80.1% | 77.3% | 77.3% |
+
+`validate-retrieval.mjs` now finds 20 of 20. Tried and dropped: naming three passages in every hint (31
+reads per run and 3 points less in the first answer), scoring a passage by its section too, preferring
+passages that add missing words, and finding the parts of names such as `maxHeaderSize`. Each gave agents'
+asks less than this weight or cost several points elsewhere.
+
+**How the rerun counts,** fixed before it starts: five runs per arm in both tasks, both arms at the same time.
+The simple arm is the fixed build's runs only. Today's arm is all its runs so far, since its code is the same.
+Accuracy is judged on the answers of the rerun. At most 1.10 wins; anything else loses.
 
 ### One question at a time
 

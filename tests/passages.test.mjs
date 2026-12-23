@@ -178,6 +178,17 @@ test('every question gets its best passage before any second one, within the cap
   }
 });
 
+test('a passage with more of the question\'s words comes before one that repeats a few of them', async t => {
+  const { project } = await setup(t, {
+    'lockers.md': '# Lockers\n\nLocker rental: locker A, locker B, locker C. Rental by month, rental by year. Each locker rental has a locker number.\n',
+    'returns.md': '# Returns\n\nThe deposit of a locker rental is paid back within nine days after the key has been handed in at the front desk of the building.\n',
+    'other.md': `# Other\n\n${sentences('Depot', 60).join('\n\n')}\n\n${sentences('Key', 6).join('\n\n')}\n\n${sentences('Deposit', 6).join('\n\n')}\n`,
+  });
+  assert.deepEqual(best(await batch(project, ['locker rental deposit key'])), ['returns.md:1-3']);
+  // With the same words in both, saying them more often still counts.
+  assert.deepEqual(best(await batch(project, ['locker rental'])), ['lockers.md:1-3']);
+});
+
 test('the caps hold when the reference in a hint is short but takes many tokens', async t => {
   // Per question a long name of few tokens and a short one of many, which the hint may name.
   const files = Object.fromEntries(Array.from({ length: 20 }, (_, k) => [
