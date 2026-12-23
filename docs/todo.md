@@ -4,7 +4,7 @@ Open improvements, most useful first. Each one describes a general case. Check i
 first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md` requires.
 
 **Frozen since 23 December 2026:** "Excerpts and read hints" and "Ranking". The owner keeps today's search in use as it
-is; [one alternative](coverage-search-plan.md) is being compared with it. Wrong results are still fixed.
+is; [one alternative](coverage-search-plan.md) was compared with it and gave less accurate answers. Wrong results are still fixed.
 
 ## Excerpts and read hints
 

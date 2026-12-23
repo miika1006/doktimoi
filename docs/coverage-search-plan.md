@@ -1,6 +1,7 @@
 # Coverage search: one calculation in place of the hand-set rules
 
-Written on 23 December 2026, before any agent run. **Status: built, not yet compared.**
+Written on 23 December 2026, before any agent run; only the status and [Result](#result) are newer. **Status: compared,
+does not pass. Its answers are less accurate, so today's search stays.**
 
 The owner asked whether a known algorithm could replace the tuning of today's search, and decided that nothing
 is removed and that no detail may get lost: accuracy comes before tokens and before less code. So this is one
@@ -103,3 +104,30 @@ is removed in any case.
 
 **Expected:** about the same answers and tokens as today's search, the gate in 3 or 4 of 5 answers. The
 likeliest regression is node-api, with more rounds and tokens.
+
+## Result
+
+Twenty runs on 23 December 2026, [recorded here](../benchmarks/claude/coverage-search-2026-12-23-linux/README.md).
+
+| Rule | Limit | Coverage | Today | Holds |
+| --- | --- | ---: | ---: | --- |
+| 1. Wrong answers per five runs, of 370 | at most 3 more than today's | **15** | 5.5 | **no** |
+| 2. Feature gate | at least 3 of 5 | 3 of 5 | 8 of 10 | yes, just |
+| 2. The other five qualifiers | at least 17 of 25 | 22 of 25 | 39 of 50 | yes |
+| 3. Mean token ratio | at most 1.10 | 0.99 | 1 | yes |
+| 4. Runs below their ordinary-file run | all | 15 of 15 | – | yes |
+
+Rule 1 fails by the strict count and also with the close calls accepted (3.5 more). So today's search stays, this branch
+is a record, and nothing is tuned.
+
+What it showed:
+
+- **The offline table does not predict final answers.** It put both the simple and the coverage search ahead of today's,
+  and both gave fewer right answers. It can rule a change out, not in.
+- **Details were lost at the edges of the pieces.** The output showed text within 50 lines of the missed passage in 10 of 14
+  cases. In 9 of the 14 a hint named the missed lines and the agent did not open them.
+- **Today's excerpts seem worth their code.** They pick the matching lines out of a section and join them, which kept
+  the conditions that fixed pieces cut off. This is read from the runs, not tested by taking that part out.
+
+An attempt that keeps today's excerpts and replaces only the ranking would be a new build with its own comparison. None is
+planned.

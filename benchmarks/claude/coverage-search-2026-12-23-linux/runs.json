@@ -1,0 +1,5 @@
+{
+  "../../corpora/sqlalchemy": { "today": ["../simple-core-2026-12-23-linux/sqlalchemy-today", "../simple-core-2026-12-23-linux/sqlalchemy-today-rerun"], "coverage": ["sqlalchemy"] },
+  "../../corpora/node-api": { "today": ["../simple-core-2026-12-23-linux/node-api-today-rerun"], "coverage": ["node-api"] },
+  "../../corpora/pdf-office": { "today": ["../simple-core-2026-12-23-linux/old-pdf-office-today"], "coverage": ["pdf-office"] }
+}
