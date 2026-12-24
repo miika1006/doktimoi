@@ -745,12 +745,15 @@ test('auto retrieval names no mode in the prompt and its audit records what each
     search('d', 'auto', 'Note: Vector fallback failed: model missing\npods.md:1-3'),
     search('e', null, 'pods.md:1-3'),
     JSON.stringify({ type: 'item.completed', item: { id: 'f', type: 'command_execution', exit_code: 0, command: `node "/repo/skills/doktimoi/scripts/doktimoi.mjs" batch /w/docs --requests '{"v":1,"mode":"auto","questions":[{"ask":"pod limits"}]}'`, aggregated_output: 'Q1 evidence\nE1 pods.md:1-3' } }),
+    // A batch prints what its search by meaning could not do beside the evidence.
+    ...['Searched by words only: model missing', '60 changed passages are searched by their words only; run embed to add them to the search by meaning.'].map((notice, i) => JSON.stringify({ type: 'item.completed', item: { id: `g${i}`, type: 'command_execution', exit_code: 0,
+      command: 'doktimoi batch /w/docs --mode auto --requests questions.json', aggregated_output: `Q1 evidence\nE1 pods.md:1-3\n[${notice}]` } })),
   ].join('\n');
   const audit = auditRun(raw, 'doktimoi');
   assert.equal(audit.passed, true);
-  assert.equal(audit.autoCommands, 5);
-  assert.deepEqual(audit.autoOutcomes, { lexical: 2, partial: 1, semantic: 1, failed: 1, meaningOnlyNotes: 1 });
-  assert.equal(audit.hybridCommands, 5, 'auto still counts as semantic retrieval as before');
+  assert.equal(audit.autoCommands, 7);
+  assert.deepEqual(audit.autoOutcomes, { lexical: 2, partial: 1, semantic: 1, failed: 3, meaningOnlyNotes: 1 });
+  assert.equal(audit.hybridCommands, 7, 'auto still counts as semantic retrieval as before');
   assert.deepEqual(autoOutcome('Q1 ... these match some terms or the meaning of the first query.\nQ2 ... these match some terms or the meaning of the first query.'), { semantic: 2, partial: 0, failed: 0, meaningOnlyNotes: 0 });
 });
 

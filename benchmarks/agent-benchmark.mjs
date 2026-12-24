@@ -510,7 +510,7 @@ export function autoOutcome(output) {
   return {
     semantic: count(/these match some terms or the meaning of the first query/g),
     partial: count(/these match some terms\. Use fewer or rarer terms/g),
-    failed: count(/Vector fallback failed|Semantic index needs incremental embedding|Semantic search returned no candidates|Embedding error:/g),
+    failed: count(/Vector fallback failed|[Ss]earched by (?:their )?words only|Semantic index needs incremental embedding|Semantic search returned no candidates|Embedding error:/g),
     meaningOnlyNotes: count(/only by meaning and may lack the fact/g),
   };
 }
