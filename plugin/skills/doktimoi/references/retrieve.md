@@ -131,14 +131,16 @@ comparisons use the eligible record set in all three modes. In a folder with
 embeddings `hybrid` makes room for the piece nearest in meaning to the question first,
 then for the matching words; `auto` does so only for a question whose words no
 passage holds together. Both need `embed`; without `--mode` a batch searches by
-words, which is better for many questions in one call.
+words, which is better for many questions in one call. Some piece is always the nearest
+in meaning, so both print `evidence` even for a topic that no document mentions; only a
+search by words can answer `no_evidence`.
 
 ## Unread passages that fit a draft
 
 `unread ROOT --ask "question and answer so far"` (up to 40) or one `--draft FILE`
 (text or Markdown, up to 1 MB) lists passages that fit each statement and hold lines this session was not shown.
 A draft file is searched heading by heading, in parts of about 600
-characters. The numbers in brackets name the statement: the n-th `--ask`, or
+characters, but a paragraph is not cut. The numbers in brackets name the statement: the n-th `--ask`, or
 `L12` for the part that starts on line 12 of the draft. A draft kept in the folder does not
 list itself; leave out its older versions with `--exclude`, or they fit best of all.
 

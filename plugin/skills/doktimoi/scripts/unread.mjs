@@ -104,6 +104,8 @@ export const citations = text => text.match(CITATION) ?? [];
  * The statements of a draft: the text under each heading, in parts of about 600 characters that end
  * between paragraphs, list items or table rows. Each part comes with its heading and the list lead
  * or table header it belongs to, and is labelled with the line it starts on.
+ * shortcut: a paragraph is never cut, so a very long one gets as few titles as a short one; the longest
+ * in 622 recorded answers and plans has 1,043 characters. Cut at sentence ends when drafts with longer ones turn up.
  * @example statementsOf('# Rollout\n\n- Surge is 25%.') // [{ label: 'L3', text: '# Rollout\n- Surge is 25%.' }]
  */
 export function statementsOf(draft) {
