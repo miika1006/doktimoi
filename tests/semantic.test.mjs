@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { decide } from '../plugin/hooks/pretooluse.mjs';
 import { execute, openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { remember } from '../plugin/skills/doktimoi/scripts/unread.mjs';
 import { installCommand, installed, piecesOf } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
@@ -242,6 +243,18 @@ test('the unread list also names passages near in meaning in a folder with vecto
   embedder.fail('no model here');
   assert.deepEqual((await command(project, 'unread', { ask: ['Do puppies bark?'] })).notices, ['[Searched by words only: no model here]']);
   await assert.rejects(command(project, 'unread', { ask: ['Do puppies bark?'], mode: 'hybrid' }), /no model here/);
+});
+
+test('the unread list looks past every near piece of what was read, also in a small folder', async t => {
+  const { root, project } = await folder(t, { embedder: standIn() });
+  // A few passages of many pieces, all nearer to the statement than the passage nobody read.
+  const naps = `# Naps\n\n${`${'Kittens sleep here, and nothing else is said of them.\n'.repeat(10)}\n`.repeat(24)}`;
+  await fs.writeFile(path.join(root, 'naps.md'), naps);
+  await project.sync();
+  await project.embed();
+  await remember(root, 's', naps, {});
+  const { titles } = await project.unread([{ label: '1', text: 'Which animal is a kitty?' }], { session: 's', limit: 1, budget: 1000 });
+  assert.deepEqual(titles.map(title => title.ref), ['cats.md:1-3']);
 });
 
 test('an unread list that meets an index update of another process starts again', async t => {

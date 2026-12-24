@@ -1426,7 +1426,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       for (let count = 20; ; count *= 2) {
         const rows = await search(count);
         const selected = keep ? rows.filter(keep) : rows;
-        if (!keep || selected.length >= 20 || rows.length < count || count >= metadata.size) return selected.slice(0, 20);
+        if (!keep || selected.length >= 20 || rows.length < count) return selected.slice(0, 20);
       }
     }
 
