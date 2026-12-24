@@ -16,6 +16,8 @@ test('each language setting names its readers and the letters to expect', () => 
   assert.deepEqual(readers('eng+rus'), [['PP-OCRv6', ''], ['cyrillic', null]]);
   assert.deepEqual(readers('ell+kor'), [['PP-OCRv6', ''], ['el', null], ['korean', null]]);
   assert.deepEqual(readers('fin+jpn'), [['PP-OCRv6', null]]);
+  assert.deepEqual(readers('eng+chi_sim'), readers('eng+chi'));
+  assert.deepEqual(readers('srp_latn'), readers('hrv'));
   assert.throws(() => readersFor('eng+ara'), /^Error: no text recognition for ara; DOKTIMOI_OCR_LANGUAGES takes afr, aze, /);
   // The model lacks many of the Vietnamese letters, so reading it would lose them without a word.
   assert.throws(() => readersFor('vie'), /no text recognition for vie/);

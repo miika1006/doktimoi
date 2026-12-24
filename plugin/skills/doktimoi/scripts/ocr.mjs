@@ -39,14 +39,17 @@ const SCRIPT_READERS = [
   { languages: 'tha', name: 'th_PP-OCRv5_mobile_rec_onnx', commit: '1d4adbbafb1034a2fd6618498575b81ea7b69f69',
     onnx: '27618be66018f8598ac0a526a593f9f1cebf794e7eded93428e8fb016e537f5f', yml: 'f6ba7fefc38ca1ff398ddafa75d67d16e0b3757c4e6c833adffee98a981766c9' },
 ];
-/** The letters beyond a-z that each language uses; `any` where every letter of the model is as likely. */
+/**
+ * The letters beyond a-z that each language uses; `any` where every letter of the model is as likely. Codes with an
+ * underscore are Tesseract's names, which a setting of an earlier version may hold.
+ */
 const LETTERS = { eng: '', ind: '', msa: '', swa: '', tgl: '', fin: 'åäöšž', swe: 'åäöé', nor: 'æøåéèêóòô', dan: 'æøåé', isl: 'áðéíóúýþæö', fao: 'áðíóúýæø',
   sme: 'áčđŋšŧž', est: 'äõöüšž', lav: 'āčēģīķļņšūž', lit: 'ąčęėįšųūž', deu: 'äöüß', nld: 'éèëïóöü', ltz: 'äéëöü', fra: 'àâæçéèêëîïôœùûüÿ',
   ita: 'àèéìíîòóùú', spa: 'áéíñóúü', por: 'áâãàçéêíóôõúü', cat: 'àçéèíïóòúü', glg: 'áéíñóúü', eus: 'ñç', ron: 'ăâîșțşţ', sqi: 'çë', mlt: 'ċġħżàèìòù',
   hun: 'áéíóöőúüű', pol: 'ąćęłńóśźż', ces: 'áčďéěíňóřšťúůýž', slk: 'áäčďéíĺľňóôŕšťúýž', slv: 'čšž', hrv: 'čćđšž', bos: 'čćđšž',
   tur: 'çğıİöşüâîû', aze: 'çəğıİöşü', cym: 'âêîôûŵŷäëïöü', gle: 'áéíóú', gla: 'àèìòù', afr: 'áéèêëíîïóôöúû', epo: 'ĉĝĥĵŝŭ', lat: 'æœ',
   bre: 'ñùê', cos: 'àèìòù', oci: 'àáçèéíïòóúü', fry: 'âêîôûúäëïöü', hat: 'èòà', kmr: 'çêîşû', que: 'ñ', fil: 'ñ', ceb: 'ñ', jav: 'éè', sun: 'é', mri: 'āēīōū', uzb: '',
-  jpn: 'any', chi: 'any' };
+  srp_latn: 'čćđšž', jpn: 'any', chi: 'any', chi_sim: 'any', chi_tra: 'any' };
 
 /**
  * The readers a language setting needs, and the letters to expect.
