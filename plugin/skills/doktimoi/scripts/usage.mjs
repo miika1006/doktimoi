@@ -69,7 +69,7 @@ export async function readUsage(root, days, now = Date.now()) {
 export function summarizeUsage(entries, days) {
   if (!entries.length) return `Usage, last ${days} days: no search, batch or read calls logged.`;
   const lines = [`Usage, last ${days} days: ${entries.length} calls on ${new Set(entries.map(entry => entry.t.slice(0, 10))).size} days`];
-  for (const command of ['batch', 'search', 'read']) {
+  for (const command of ['batch', 'search', 'read', 'unread']) {
     const calls = entries.filter(entry => entry.command === command);
     if (!calls.length) continue;
     const mean = key => Math.round(calls.reduce((sum, entry) => sum + (entry[key] ?? 0), 0) / calls.length);

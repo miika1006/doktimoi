@@ -3,7 +3,7 @@
  * Shared Claude Code / Codex retrieval and session reminder hook.
  *
  * Auto-approves doktimoi's usage text (`help`, `--help`) and its own `search`/inline `batch` (also exact mode and
- * several questions with --next), `read` (1-20 references), `files` and `status` commands on an already
+ * several questions with --next), `read` (1-20 references), `unread`, `files` and `status` commands on an already
  * indexed folder or a path inside one, so retrieval never stalls on a permission prompt and silently falls back to Grep. Hybrid mode is included: it only updates existing
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
@@ -12,7 +12,7 @@
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
-import { parseBatch, proseRequest } from '../skills/doktimoi/scripts/requests.mjs';
+import { parseBatch, proseRequest, unreadOptions } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
@@ -62,7 +62,7 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (isHelp(args)) return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage text', ...updated });
   if (args.length < 2) return null;
   const [command, root, ...rest] = args;
-  if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
+  if (!['search', 'batch', 'read', 'unread', 'status', 'files'].includes(command)) return null;
   if (command === 'files' && rest.length && !(rest.length === 1 && rest[0] === '--fields')) return null;
   if (command === 'status' && rest.length && !usageOptions(rest)) return null;
   if ((command === 'status' || command === 'files') && rest.length) {
@@ -78,7 +78,11 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (!options || !['lexical', 'auto', 'hybrid', 'exact'].includes(options.values.mode)) return null;
   const references = options.positionals.length;
   if (command === 'read' ? references < 1 || references > MAX_REFS : references) return null;
-  if (options.values.ask) {
+  if (command === 'unread') {
+    try { unreadOptions(options.values, { relativeFilters: true }); } catch { return null; }
+    if (options.values.draft !== undefined && !ownFile(options.values.draft, resolvePath(root, input.cwd), input.cwd)) return null;
+  } else if (options.values.draft !== undefined) return null;
+  else if (options.values.ask) {
     if (command !== 'batch') return null;
     try { proseRequest(options.values, { relativeFilters: true }); } catch { return null; }
   } else if (options.values.requests !== undefined) {
@@ -281,12 +285,24 @@ function isHelp(args) {
   return args.length === 2 && CLI_COMMANDS.includes(first) && ['--help', '-h'].includes(second);
 }
 
+/**
+ * Tells whether a draft is a file of the session's own folder or of the index around `root`. Links are
+ * resolved first, so an approval never covers a file elsewhere.
+ */
+function ownFile(draft, root, cwd) {
+  const file = resolvePath(draft, cwd);
+  return isFile(file) && [resolvePath('.', cwd), indexedRoot(root)].some(folder => {
+    const relative = folder && path.relative(folder, file);
+    return !!relative && !/^\.\.(?:[\\/]|$)/.test(relative) && !path.isAbsolute(relative);
+  });
+}
+
 /** Parses doktimoi CLI options strictly; unknown options make the command ineligible. */
 function parseOptions(args) {
   try {
     const parsed = parseArgs({ args, allowPositionals: true, strict: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' }, next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' }, ask: { type: 'string', multiple: true },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, from: { type: 'string' }, lines: { type: 'string' },
       verify: { type: 'boolean' }, brief: { type: 'boolean' }, where: { type: 'string', multiple: true },
@@ -348,7 +364,7 @@ const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR
 const SHELL_READER = /^(cat|Get-Content|gc)$/i;
 // PowerShell accepts any unambiguous prefix of a parameter name and a -Name:value form.
 const PARTIAL_READ_OPTION = /^-(to|he|ta)\w*(:|$)/i;
-const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
+const CLI_COMMANDS = ['search', 'read', 'batch', 'unread', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
 // Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
 const DOCUMENT_FILE = /\.(?:pdf|doc[xm]?|dot[xm]|xls[xmb]?|xlt[xm]|ppt[xm]?|pot[xm]|pps[xm]|od[tsp]|rtf|epub)$/i;

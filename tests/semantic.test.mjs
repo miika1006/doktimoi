@@ -5,9 +5,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { execute, openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
-import { cosineDistance, installCommand, installed } from '../plugin/skills/doktimoi/semantic/index.mjs';
+import { installCommand, installed, piecesOf } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' }, timeout: 120000, windowsHide: true });
@@ -24,7 +24,7 @@ const TOPICS = {
 
 /** A deterministic stand-in for the embedding model, with the interface the semantic engine calls. */
 function standIn() {
-  let loaded = false;
+  let loaded = false, broken;
   const vector = text => {
     const values = new Float32Array(5);
     for (const word of text.toLowerCase().match(/\p{L}+/gu) ?? []) if (word in TOPICS) values[TOPICS[word]] += 1;
@@ -33,10 +33,10 @@ function standIn() {
   };
   return {
     model: 'stand-in-embedder', texts: 0,
-    async embed(text) { loaded = true; this.texts++; return vector(text); },
-    async embedBatch(texts) { loaded = true; this.texts += texts.length; return texts.map(vector); },
-    async tokenize(text) { return text.split(/\s+/).filter(Boolean); },
-    async detokenize(tokens) { return tokens.join(' '); },
+    /** Makes every later call fail, or work again without a message. */
+    fail(message) { broken = message; },
+    async embed(text) { return (await this.embedBatch([text]))[0]; },
+    async embedBatch(texts) { if (broken) throw new Error(broken); loaded = true; this.texts += texts.length; return texts.map(vector); },
     loaded: () => loaded,
     async close() { loaded = false; },
   };
@@ -56,10 +56,23 @@ async function folder(t, options) {
 const sources = result => result.payload.results.map(item => item.source);
 const semanticLine = root => run(['status', root]).stdout.split('\n').find(line => line.startsWith('Semantic search:'));
 
-test('cosine distance is computed in single precision and is 0 for parallel vectors', () => {
-  assert.equal(cosineDistance(new Float32Array([1, 2, 3]), new Float32Array([2, 4, 6])), 0);
-  assert.equal(cosineDistance(new Float32Array([1, 0]), new Float32Array([0, 1])), 1);
-  assert.ok(Number.isNaN(cosineDistance(new Float32Array([0, 0]), new Float32Array([1, 0]))));
+test('text is embedded in pieces of whole lines of about 600 characters', () => {
+  const words = count => Array.from({ length: count }, (_, i) => `word${i}`).join(' ');
+  const ranges = text => piecesOf(text).map(({ from, to }) => [from, to]);
+  assert.deepEqual(piecesOf('Ferries run daily.\n\nBikes are free.'), [{ from: 0, to: 2, text: 'Ferries run daily.\n\nBikes are free.' }]);
+  // A piece ends at the last blank line of its second half, and never starts or ends with a blank line.
+  assert.deepEqual(ranges(['', words(50), '', words(20), words(20), '', '', words(30)].join('\n')), [[1, 1], [3, 7]]);
+  // Without a blank line there it ends at a line break.
+  assert.deepEqual(ranges([words(50), words(50), words(50)].join('\n')), [[0, 0], [1, 1], [2, 2]]);
+  // The parts of a line longer than a piece all name that line and lose no word.
+  const long = piecesOf(`Start.\n\n${words(400)}`);
+  assert.deepEqual(new Set(long.slice(1).map(({ from, to }) => `${from}-${to}`)), new Set(['2-2']));
+  assert.equal(long.slice(1).map(piece => piece.text).join(''), words(400));
+  assert.ok(long.every(piece => piece.text.length <= 601));
+  // Text without spaces is cut anywhere, a picture stored in the document is left out, and a chunk without words has one empty piece.
+  assert.deepEqual(piecesOf('漢'.repeat(1500)).map(piece => piece.text.length), [600, 600, 300]);
+  assert.deepEqual(piecesOf(`![map](data:image/png;base64,${'iVBORw0K'.repeat(400)})`).map(piece => piece.text), ['![map](data:image/png;base64,)']);
+  assert.deepEqual(piecesOf('\n\n'), [{ from: 0, to: 0, text: '' }]);
 });
 
 test('a stand-in model embeds chunks, hybrid search fuses vector and keyword ranks, auto falls back to meaning, and changes are embedded', async t => {
@@ -125,6 +138,92 @@ test('auto-mode meaning matches are labelled as possibly lacking the fact, besid
   assert.equal(render((await project.search(['zebra'])).payload), "No passage matches any query term.\n[No query term is in any passage: try other word forms, synonyms or the documents' language, or --mode auto. In no source as typed: zebra.]");
   assert.match(render((await project.search(['kitty purr'], { limit: 1 })).payload), /these match some terms\. Use fewer or rarer terms, or one --query per phrasing, or --mode auto\. /);
   assert.equal(render((await project.search(['kitty'], { mode: 'hybrid', limit: 1 })).payload).split('\n').at(-1), '[In no source as typed: kitty.]');
+});
+
+/** Runs a command on an open project as the command line and the server do; returns its output and notices. */
+async function command(project, name, values, input) {
+  return execute(project, { command: name, values, input: input ?? (name === 'batch' ? JSON.stringify({ v: 1, questions: values.ask.map(ask => ({ ask })) }) : undefined) });
+}
+
+test('a batch searches by words unless a mode asks for meaning, which then brings the nearest piece first', async t => {
+  const embedder = standIn();
+  const { root, project } = await folder(t, { embedder });
+  // The piece about parrots stands deep in a passage that says nothing else of the kind.
+  const filler = word => Array.from({ length: 12 }, (_, i) => `The ${word} paragraph ${i} is about nothing in particular and only fills the page.`).join(' ');
+  await fs.writeFile(path.join(root, 'zoo.md'), `# Zoo\n\n${filler('first')}\n\nParrots wake up at dawn.\n\n${filler('last')}`);
+  await project.sync();
+  await project.embed();
+  const texts = embedder.texts;
+  const plain = await command(project, 'batch', { ask: ['chase string', 'squawk noise'] });
+  assert.deepEqual(plain, await command(project, 'batch', { ask: ['chase string', 'squawk noise'], mode: 'lexical' }));
+  assert.equal(embedder.texts, texts, 'words only');
+  assert.doesNotMatch(plain.output, /Parrots/);
+
+  // Auto leaves a question alone when a passage has all its words. With little room it shows the piece, not the start of its passage.
+  const auto = await command(project, 'batch', { ask: ['chase string', 'squawk noise'], mode: 'auto', budget: '300' });
+  assert.match(auto.output, /Q1 evidence E1[^]*cats\.md:[^]*chase string/);
+  assert.match(auto.output, /zoo\.md:5-5\n[^]*Parrots wake up at dawn\./);
+  assert.doesNotMatch(auto.output, /paragraph 3/);
+  const { questions } = (await project.retrieve({ v: 1, questions: [{ ask: 'chase string' }, { ask: 'squawk noise' }] }, { mode: 'auto' })).metrics;
+  assert.deepEqual(questions.map(question => question.vector), [false, true]);
+
+  // Hybrid searches by meaning for every question: "chase" counts as engines there.
+  const hybrid = await command(project, 'batch', { ask: ['chase'], mode: 'hybrid' });
+  assert.match(hybrid.output, /cars\.md[^]*Pistons turn/);
+  assert.match(hybrid.output, /cats\.md[^]*chase string/);
+  // The scope holds for the search by meaning too.
+  assert.doesNotMatch((await command(project, 'batch', { ask: ['chase'], mode: 'hybrid', path: ['cats.md'] })).output, /Pistons/);
+  assert.deepEqual([auto.notices, hybrid.notices], [[], []]);
+});
+
+test('a search by meaning that is not ready costs a batch only that search, says so, and stops hybrid', async t => {
+  const embedder = standIn();
+  const { root, project } = await folder(t, { embedder });
+  await project.sync();
+  await assert.rejects(command(project, 'batch', { ask: ['kitty'], mode: 'hybrid' }), /Semantic index missing; run embed before hybrid search/);
+  assert.deepEqual((await command(project, 'batch', { ask: ['kitty'], mode: 'auto' })).notices, []);
+  await project.embed();
+
+  // A few changed passages are embedded first; many would keep the agent waiting.
+  await fs.writeFile(path.join(root, 'birds.md'), '# Birds\n\nParrots squawk at dawn.');
+  const few = await command(project, 'batch', { ask: ['squawking kitty'], mode: 'auto' });
+  assert.deepEqual(few.notices, []);
+  assert.match(few.output, /birds\.md/);
+  await Promise.all(Array.from({ length: 60 }, (_, i) => fs.writeFile(path.join(root, `new${i}.md`), `# New ${i}\n\nA bark number ${i}.`)));
+  const many = await command(project, 'batch', { ask: ['puppies kitty'], mode: 'auto' });
+  assert.deepEqual(many.notices, ['[60 changed passages are searched by their words only; run embed to add them to the search by meaning.]']);
+  assert.match(many.output, /cats\.md|dogs\.md/);
+
+  embedder.fail('no model here');
+  const failed = await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'auto' });
+  assert.deepEqual(failed.notices, ['[Searched by words only: no model here]']);
+  assert.match(failed.output, /cats\.md/);
+  await assert.rejects(command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' }), /embedding/);
+  embedder.fail();
+  assert.match((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' })).output, /cats\.md/);
+});
+
+test('the unread list also names passages near in meaning in a folder with vectors', async t => {
+  const embedder = standIn();
+  const { root, project } = await folder(t, { embedder });
+  await project.sync();
+  const ask = ['Which animal is a kitty?'];
+  assert.match((await command(project, 'unread', { ask })).output, /^Nothing unread fits the statements\./);
+  await project.embed();
+  const { output, notices } = await command(project, 'unread', { ask });
+  assert.match(output, /\ncats\.md\n1-3 — Felines \[1\]/);
+  assert.deepEqual(notices, []);
+  assert.match((await command(project, 'unread', { ask, mode: 'lexical' })).output, /^Nothing unread fits the statements\./);
+  // Both rankings share the titles of a statement, also when more passages than that hold its words.
+  for (let i = 0; i < 8; i++) await fs.writeFile(path.join(root, `zoo${i}.md`), `# Zoo ${i}\n\nWhich animal number ${i} is asleep?`);
+  await project.sync();
+  assert.doesNotMatch((await command(project, 'unread', { ask, mode: 'lexical', limit: '6' })).output, /cats\.md/);
+  const mixed = await command(project, 'unread', { ask, limit: '6' });
+  assert.match(mixed.output, /\ncats\.md\n1-3 — Felines \[1\]/);
+  assert.match(mixed.output, /\nzoo\d\.md\n/);
+  embedder.fail('no model here');
+  assert.deepEqual((await command(project, 'unread', { ask: ['Do puppies bark?'] })).notices, ['[Searched by words only: no model here]']);
+  await assert.rejects(command(project, 'unread', { ask: ['Do puppies bark?'], mode: 'hybrid' }), /no model here/);
 });
 
 test('without its optional package, semantic search names the install that needs the user\'s consent, and keyword search keeps working', {

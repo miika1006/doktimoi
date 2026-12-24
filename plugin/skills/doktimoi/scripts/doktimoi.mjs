@@ -10,7 +10,8 @@ import { missingPackages, packageHome, registerPackageResolution, requirePackage
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
-import { parseBatch, proseRequest } from './requests.mjs';
+import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
+import { citations, joinRanks, remember, renderUnread, searchText, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { codeNames, queryTokens, settingNames } from './terms.mjs';
@@ -249,6 +250,9 @@ const SOURCE_CHANGE_ATTEMPTS = 6;
 const SAFETY_SYNC_MS = 60000;
 // SQLite, I/O and permission errors are the index's own failures, never a semantic fallback note.
 const STORAGE_ERROR = /^(?:ERR_SQLITE_|SQLITE_|EIO|EACCES|EPERM)/;
+const SEMANTIC_MISSING = 'Semantic index missing; run embed before hybrid search';
+// Up to this many changed passages are embedded before a search answers, a few seconds on a processor.
+const EMBED_FIRST = 50;
 const BRIEF_CHARS = 120;
 const MATCH_CHARS = 200;
 const MAX_REFS = 20;
@@ -989,8 +993,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     async function embed(failure, fullBuild = false) {
       const semantic = await semanticEngine();
+      // What a piece is about, embedded with it: its nearest headings, or the file name where there are none.
+      const titleOf = name => { const { heading, source } = metadata.get(name); return heading ? heading.split(' > ').slice(-3).join(' > ') : source; };
       // Explicit full builds can take hours; other updates stop after 30 minutes and resume later.
-      const embeddings = await semantic.embedPending(index, fullBuild ? { maxDurationMs: 0 } : {});
+      const embeddings = await semantic.embedPending(index, { titleOf, ...(fullBuild && { maxDurationMs: 0 }) });
       const pending = semantic.pending(index);
       if (embeddings.errors || pending) throw new Error(`${failure}: ${embeddings.errors} failure(s), ${pending} document(s) pending. Run embed again to resume.`);
       return embeddings;
@@ -1039,6 +1045,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
             participating.add(source);
           };
+          const { near, notice } = ['auto', 'hybrid'].includes(options.mode) ? meaning(options.mode, request.questions.map(q => q.ask), vectorFailure) : {};
           const raw = await retrieveQuestions(request, options, {
             manifest, stale: update.stale, finalAttempt, prefixOf, available: [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])],
             loadRecords: async source => { await verifySource(source); return loadRecords(source); },
@@ -1061,7 +1068,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
               if (hash(bytes) !== manifest.files[source].hash) throw sourceChanged('Source changed during request: ' + source);
               return line <= bytes.toString('utf8').split(/\r\n?|\n/).length;
             },
-            rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
+            rank: (queries, wanted) => rankCandidates(queries, 'lexical', wanted, vectorFailure, update.stale),
+            near,
             tokens: createTokenCounter(),
             checkInventory: wanted => checkInventory(wanted, participating, pinned),
           });
@@ -1069,7 +1077,40 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             proseBatch: options.proseBatch,
             metrics: { updateMs: update.ms, searchMs: since(started), verified: verified.size } });
           packed.metrics = { ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
+          packed.notice = notice?.();
           return packed;
+        });
+      },
+      /**
+       * Lists the unread passages that fit the statements of a draft (see unread.mjs).
+       * @param {{ label: string, text: string }[]} statements
+       * @param {{ session?: string, mode?: string, limit: number, budget: number, scope?: string, paths?: string[], exclude?: string[] }} options
+       * @returns {Promise<{ output: string, titles: { ref: string, labels: string[] }[], notice?: string }>}
+       */
+      async unread(statements, { session, mode, limit, budget, scope, paths = [], exclude = [] }) {
+        const unreadText = await unreadBy(root, session);
+        return queryRead(await prepare(), async vectorFailure => {
+          const wanted = sourceFilter(scope, paths, exclude);
+          const searches = statements.map(({ text }) => searchText(text));
+          const { near, notice } = meaning(mode, searches.map(search => search.text), vectorFailure);
+          // Nothing is recorded of an unknown session; what the draft cites was read all the same.
+          const cited = new Set(unreadText ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(ref, true).map(chunk => chunk.id)));
+          const known = new Map();
+          const isUnread = id => {
+            if (!known.has(id)) known.set(id, unreadText ? unreadText(indexedItem(id).text) : !cited.has(id));
+            return known.get(id);
+          };
+          const keep = row => metadata.has(row.id) && (!wanted || wanted(sourceOf(row))) && isUnread(row.id);
+          const listed = [];
+          for (const [i, { text, terms }] of searches.entries()) {
+            const lists = [await firstKept(count => index.anyTerm(terms, count), keep)];
+            if (near) lists.push(await firstKept(count => near(text, count, wanted), keep));
+            listed.push({ label: statements[i].label, ranked: joinRanks(lists.map(rows => rows.map(row => row.id))) });
+          }
+          const read = [...known.values()].filter(unread => !unread).length;
+          const notes = [unreadText ? `${read} passages that fit are left out: this session has read them.`
+            : 'Nothing is recorded of this session, so only the places the draft cites are left out.', coverageNote(wanted)].filter(Boolean).map(note => `[${note}]`);
+          return { ...renderUnread(listed, indexedItem, { limit, budget, tokens, notes }), notice: notice?.() };
         });
       },
       /**
@@ -1328,16 +1369,64 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return !!stat?.isFile() && stat.ctimeMs >= syncStartedAt;
     }
 
+    /**
+     * The search by meaning that joins a request's word search, or nothing in a folder without
+     * vectors and with --mode lexical. A model that fails costs the answer its search by meaning
+     * only, but hybrid promises both searches and fails with it.
+     * `texts` are all the texts the request may ask for, so that they are embedded together.
+     */
+    function meaning(mode, texts, failure) {
+      const strict = mode === 'hybrid';
+      if (!strict && (mode === 'lexical' || !index.semantic())) return {};
+      let notice, failed = false;
+      /** Embeds a few changed passages first, by throwing NEEDS_VECTORS to queryRead; many would keep an agent waiting. */
+      async function ready() {
+        if (!index.semantic()) throw new Error(SEMANTIC_MISSING);
+        if (failure && strict) throw failure;
+        const engine = await semanticEngine(), pending = engine.pending(index);
+        if (pending && !failure && (strict || pending <= EMBED_FIRST)) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
+        if (pending) notice = `${pending} changed passages are searched by their words only; run embed to add them to the search by meaning.`;
+        await engine.embedQueries(texts);
+        return engine;
+      }
+      const allowed = new Map();
+      const inScope = (row, wanted) => {
+        const source = sourceOf(row);
+        if (!allowed.has(source)) allowed.set(source, source !== undefined && (!wanted || wanted(source)));
+        return allowed.get(source);
+      };
+      return {
+        /** The `limit` pieces nearest in meaning to a text in the sources `wanted` accepts, as { id, pos }: a passage and the piece's first line in it. */
+        async near(text, limit, wanted) {
+          if (failed) return [];
+          try { return await (await ready()).nearest(index, text, limit, row => inScope(row, wanted)); }
+          catch (error) {
+            if (strict || error.code === 'NEEDS_VECTORS' || STORAGE_ERROR.test(error.code ?? '')) throw error;
+            failed = true;
+            notice = `Searched by words only: ${error.message}`;
+            return [];
+          }
+        },
+        /** What the search by meaning could not cover, to tell the reader. */
+        notice: () => notice,
+      };
+    }
+
+    /**
+     * The first 20 rows of a ranked search that pass `keep`. The index ranks all sources, so the
+     * search is asked for more rows until enough of them pass or the ranking ends.
+     */
+    async function firstKept(search, keep) {
+      for (let count = 20; ; count *= 2) {
+        const rows = await search(count);
+        const selected = keep ? rows.filter(keep) : rows;
+        if (!keep || selected.length >= 20 || rows.length < count || count >= metadata.size) return selected.slice(0, 20);
+      }
+    }
+
     /** Ranks scoped candidates before either the legacy or v1 evidence renderer runs. */
     async function rankCandidates(queries, mode, wanted, vectorFailure, stale = false) {
-      // The index ranks all sources. Expand until enough eligible hits survive or the ranking is exhausted.
-      const ranked = async search => {
-        for (let count = 20; ; count *= 2) {
-          const rows = await search(count);
-          const selected = rows.filter(row => !wanted || wanted(sourceOf(row)));
-          if (!wanted || selected.length >= 20 || rows.length < count || count >= metadata.size) return selected.slice(0, 20);
-        }
-      };
+      const ranked = search => firstKept(search, wanted && (row => wanted(sourceOf(row))));
       const lexical = query => ranked(count => index.lexical(query, count));
       const lists = [];
       for (const query of queries) lists.push(await lexical(query));
@@ -1381,7 +1470,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const partialToo = !typed && lists.some(list => !list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
       const semantic = (mode === 'hybrid' || (mode === 'auto' && !matched)) && index.semantic();
-      if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
+      if (mode === 'hybrid' && !semantic) throw new Error(SEMANTIC_MISSING);
       let pending;
       const vector = () => ranked(async count => {
         if (vectorFailure) throw vectorFailure;
@@ -1464,7 +1553,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
       // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
       const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
-      return { found, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+      return { found, matched, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
     }
 
     /**
@@ -2039,10 +2128,12 @@ async function main() {
     if (process.argv.length !== 3 && !semantic) throw new Error('Use install, or install semantic for the optional semantic search package, without a folder or options');
     return install(semantic ? path.join(skillDirectory(), 'semantic') : skillDirectory());
   }
-  if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
+  if (values.ask && (!['batch', 'unread'].includes(command) || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
+  if (command === 'unread') unreadOptions(values);
+  else if (values.draft !== undefined) throw new Error('--draft requires unread');
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
-    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
+    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|unread|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
   if (values.where && !['search', 'batch'].includes(command)) throw new Error('--where requires search or batch');
@@ -2053,7 +2144,7 @@ async function main() {
   if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
     throw new Error('Use batch ROOT --small without any other options');
   }
-  const input = command === 'batch' && !values.small ? await readBatchInput(values) : undefined;
+  const input = command === 'batch' && !values.small ? await readBatchInput(values) : values.draft === undefined ? undefined : await readDraft(values.draft);
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
@@ -2075,11 +2166,13 @@ async function main() {
       output = await project.readSmall() ?? '[Use normal v1 batch --requests for this folder. No evidence returned.]';
       console.log(output);
     } finally { await project.close(); }
+    await remember(index.root, sessionId(), output);
     await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions: 1 }));
     return;
   }
-  const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
-  const served = ['search', 'read', 'batch'].includes(command)
+  const session = sessionId();
+  const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...(command === 'unread' && { session }) }, input };
+  const served = SERVED_COMMANDS.includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
   if (served?.error !== undefined) throw new Error(served.error);
   const { output, notices } = served || await runInProcess(index.root, request);
@@ -2087,7 +2180,8 @@ async function main() {
   console.log(withoutControls(output));
   // Bytes, not tokens: counting tokens would load the tokenizer in this client even when the
   // search server answered, which costs more than the search.
-  if (['search', 'read', 'batch'].includes(command)) {
+  if (SERVED_COMMANDS.includes(command)) {
+    if (command !== 'unread') await remember(index.root, session, output);
     const questions = command === 'read' ? refs.length : values.questions?.length ?? (input === undefined ? 1 : (output.match(/^Q\d+\b/gm) ?? []).length || 1);
     await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions }));
   }
@@ -2136,9 +2230,9 @@ function parseCommandLine() {
   let parsed;
   try {
     parsed = parseArgs({ allowPositionals: true, tokens: true, options: {
-      query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' },
+      query: { type: 'string', multiple: true }, mode: { type: 'string' },
       next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
       strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
@@ -2188,7 +2282,7 @@ export async function execute(project, { command, refs: given = [], id, values: 
     } else {
       const retrieved = await project.retrieve(requests, {
         proseBatch: values.ask?.length > 1,
-        mode: values.mode ?? 'lexical', scope: values.scope, paths: values.path, exclude: values.exclude,
+        mode: values.mode, scope: values.scope, paths: values.path, exclude: values.exclude,
         budget: values.budget === undefined ? undefined : Number(values.budget), verify: values.verify, metrics: values.metrics,
       });
       result = renderRetrieval(retrieved);
@@ -2205,9 +2299,18 @@ export async function execute(project, { command, refs: given = [], id, values: 
         }
       }
       result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget), retrievalBytes(requests));
+      if (retrieved.notice) notices.push(`[${retrieved.notice}]`);
       if (values.metrics) notices.push(JSON.stringify({ ...retrieved.metrics, resultTokens: tokens(result) }));
       if (capNote(values)) notices.push(capNote(values));
     }
+  }
+  if (command === 'unread') {
+    const { session, scope, ...options } = values;
+    const statements = [...(values.ask ?? []).map((text, i) => ({ label: String(i + 1), text })), ...(input === undefined ? [] : statementsOf(input))];
+    if (!statements.length) throw new Error('The draft holds no statements');
+    const { output, notice } = await project.unread(statements, { ...unreadOptions(options), session, scope, mode: values.mode, paths: values.path, exclude: values.exclude });
+    if (notice) notices.push(`[${notice}]`);
+    result = output;
   }
   const lines = values.lines === undefined ? undefined : Number(values.lines);
   if (command === 'read' && refs.length === 1) {
@@ -2699,7 +2802,7 @@ async function serveFolder(directory) {
   const { version } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
   let opening, project, warming = null;
   await serve(root, await scriptPath(), version, async request => {
-    if (!['search', 'read', 'batch', 'warm'].includes(request.command)) throw new Error(`Unsupported server command: ${request.command}`);
+    if (![...SERVED_COMMANDS, 'warm'].includes(request.command)) throw new Error(`Unsupported server command: ${request.command}`);
     if (request.command === 'batch') parseBatch(request.input ?? request.values?.requests, request.values);
     // Requests run concurrently, so the first ones share one opening project.
     opening ??= openProject(root, { modelIdleMs: SERVER_MODEL_IDLE_MS, watch: true }).catch(error => { opening = null; throw error; });
@@ -2722,6 +2825,13 @@ async function readStdin() {
   return Buffer.concat(parts).toString('utf8').replace(/^\uFEFF/, '');
 }
 
+/** Reads the draft of `unread`. PowerShell 5.1 writes a redirected file as UTF-16. */
+async function readDraft(file) {
+  const raw = await fs.readFile(file).catch(error => { throw new Error(`Draft not readable: ${error.message}`); });
+  if (raw.length > 1024 * 1024) throw new Error('The draft exceeds 1 MB');
+  return new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(raw);
+}
+
 /** Canonical path of this script; the server records it so a different plugin version's server is ignored. */
 async function scriptPath() { return fs.realpath(fileURLToPath(import.meta.url)); }
 
@@ -2735,7 +2845,9 @@ const MAX_HINT_FIELDS = 8;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
-const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
+// The commands that a folder's background server answers.
+const SERVED_COMMANDS = ['search', 'read', 'batch', 'unread'];
+const CLI_COMMANDS = ['build', 'sync', ...SERVED_COMMANDS, 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
 const MAX_FOLDER_LABELS = 10;
 // A form label is words, numbers and light punctuation; code (`x.y(`, `if err !`) and links are not.
@@ -2752,6 +2864,8 @@ Commands:
   batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 40 in one call
   batch ROOT                 Run v1 searches, reads or record questions from --requests JSON or stdin
   batch ROOT --small         Read all eligible indexed text at the root within ${SMALL_INDEX_TOKENS} tokens and ${MAX_OUTPUT_BYTES} bytes
+  unread ROOT --ask TEXT     After a draft: list passages that fit each statement (the question and
+                             the answer so far) and that this session has not read; or --draft FILE
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
@@ -2769,6 +2883,7 @@ Commands:
 
 Options:
   --ask TERMS      batch: repeat for independent searches, e.g. --ask "delivery fee" --ask "return window"
+  --draft FILE     unread: take the statements from a text file, such as a plan
   --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
                    comparisons, joins and dated rules (files prints the template under field
                    labels); legacy [{"queries":["terms"]},...] arrays still work

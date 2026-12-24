@@ -599,13 +599,17 @@ class Index {
     return count;
   }
 
+  /** Changes whenever this connection or another one changed the database. */
+  version() { return `${this.sql('PRAGMA data_version').get().data_version}.${this.sql('SELECT total_changes() AS n').get().n}`; }
+
   /**
-   * Iterates the vectors of active chunks from `model`: chunk name, part position and embedding.
+   * Iterates the vectors of active chunks from `model` with `fingerprint`, in index order: chunk
+   * name, part position and embedding.
    * @returns {Iterable<{ id: string, pos: number, embedding: Float32Array }>}
    */
-  *vectors(model) {
+  *vectors(model, fingerprint) {
     for (const row of this.sql(`SELECT c.name AS id, v.pos AS pos, v.embedding AS embedding FROM chunks c
-      JOIN vectors v ON v.hash = c.hash WHERE c.active = 1 AND v.model = ?`).iterate(model)) {
+      JOIN vectors v ON v.hash = c.hash WHERE c.active = 1 AND v.model = ? AND v.fingerprint = ? ORDER BY c.id, v.seq`).iterate(model, fingerprint)) {
       const bytes = row.embedding;
       yield { id: row.id, pos: row.pos, embedding: new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) };
     }

@@ -325,6 +325,44 @@ test('only validated --ask batches in an existing index qualify for approval', a
   }
 });
 
+test('unread is approved with statements, or with a draft that is a file of the working or the indexed folder', async t => {
+  const { indexed, plain } = await folders(t);
+  const outside = path.join(path.dirname(plain), 'elsewhere.md');
+  for (const file of [outside, path.join(plain, 'plan.md'), path.join(plain, 'my plan ä.md'), path.join(indexed, 'sub', 'draft.md')]) await fs.writeFile(file, '- Port 22 is open.\n');
+  const links = await fs.symlink(outside, path.join(plain, 'link.md')).then(() => true, () => false);
+  for (const [tool_name, launcher] of [['Bash', 'doktimoi'], ['Bash', `node "${script}"`], ['PowerShell', `node "${script}"`]]) {
+    const approve = (command, cwd = plain) => allowed(decide({ tool_name, tool_input: { command: `${launcher} ${command}` }, cwd }, pluginRoot));
+    const base = `unread "${indexed}"`;
+    for (const args of [' --ask "Which port is open? Port 22 (R&D; > 1024)."', ' --ask a --ask b --limit 5 --budget 3000 --path sub --exclude old --mode lexical', ' --ask a --mode hybrid',
+      ' --draft plan.md', ' --draft "my plan ä.md"', ` --draft "${path.join(plain, 'plan.md')}"`, ` --draft "${path.join(indexed, 'sub', 'draft.md')}"`, ' --draft ./plan.md --ask a']) {
+      assert.ok(approve(base + args), args);
+    }
+    assert.ok(approve('unread sub --draft sub/draft.md', indexed));
+    for (const args of ['', ' --ask " "', ' --ask', ` --ask ${'x'.repeat(4001)}`, ' --ask a'.repeat(41), ' --ask a extra', ' --ask a --mode auto', ' --ask a --mode exact', ' --ask a --limit 0', ' --ask a --limit 21',
+      ' --ask a --budget 100', ' --ask a --budget 7000', ' --ask a --query x', ' --ask a --brief', ' --ask a --verify', ' --ask a --path ..', ' --ask a --path /etc', ' --ask "$(pwd)"', ' --ask "`pwd`"', ' --ask a; pwd', ' --ask a > out',
+      ' --draft', ' --draft ""', ' --draft missing.md', ' --draft .', ' --draft ../elsewhere.md', ` --draft "${outside}"`, ' --draft ~/plan.md', ' --draft $HOME/plan.md', ' --draft *.md', ' --draft plan.md | cat', ' --draft plan.md --draft ../elsewhere.md',
+      ...(links ? [' --draft link.md'] : [])]) {
+      assert.equal(approve(base + args), false, args);
+    }
+    assert.equal(approve(`unread "${plain}" --draft plan.md`), false, 'no index');
+    for (const command of ['batch', 'search', 'read', 'files', 'status', 'build']) assert.equal(approve(`${command} "${indexed}" --draft plan.md`), false, command);
+  }
+});
+
+test('a draft is approved in the Git Bash and the 8.3 form of its Windows path', { skip: process.platform !== 'win32' }, async t => {
+  const { indexed, plain } = await folders(t);
+  await fs.writeFile(path.join(plain, 'plan.md'), '- Port 22 is open.\n');
+  const gitBash = p => p.replace(/^([a-zA-Z]):\\/, (_, d) => `/${d.toLowerCase()}/`).replaceAll('\\', '/');
+  // The temporary folder of a Windows account with a long name is given in its 8.3 form already.
+  const long = await fs.realpath(plain);
+  for (const folder of new Set([plain, long])) {
+    assert.ok(allowed(decide(bash(`node "${script}" unread "${indexed}" --draft "${gitBash(folder)}/plan.md"`, plain), pluginRoot)), folder);
+    assert.ok(allowed(decide(bash(`node "${script}" unread "${indexed}" --draft "${folder}\\plan.md"`, long), pluginRoot)), folder);
+    assert.ok(allowed(decide({ tool_name: 'PowerShell', tool_input: { command: `node "${script}" unread "${indexed}" --draft "${folder}\\plan.md"` }, cwd: long }, pluginRoot)), folder);
+  }
+  assert.equal(decide(bash(`node "${script}" unread "${indexed}" --draft "/c/Windows/win.ini"`, plain), pluginRoot), null);
+});
+
 test('inline retrieval batches are approved but unknown operations or shell expansion are not', async t => {
   const { indexed } = await folders(t);
   const command = json => `node "${script}" batch "${indexed}" --requests '${json}'`;

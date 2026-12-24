@@ -8,6 +8,8 @@ import { asksForSetting, codeNames, settingNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
+// The pieces nearest in meaning that a question chooses from.
+const NEAR_PIECES = 10;
 // A name defined in more lines than this is common vocabulary, not a lookup worth pointing at.
 const MAX_DEFINITIONS = 3;
 // A section metadata comment: longer ones are not metadata, longer digests are cut.
@@ -170,7 +172,7 @@ export async function retrieveQuestions(request, options, project) {
    * tokens. Each piece is a run of whole source lines, so it reads back exactly; the pieces of one
    * chunk form one proof group and print in source order.
    */
-  async function selectPieces({ items, analysed, focused }, share, terms) {
+  async function selectPieces({ items, analysed, focused, near, byWords }, share, terms) {
     const contexts = [];
     for (const item of items) contexts.push(await headingOf(item));
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
@@ -187,7 +189,7 @@ export async function retrieveQuestions(request, options, project) {
         return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
       });
     });
-    const steps = plan(analysed, share);
+    const steps = plan(analysed.slice(0, byWords), share);
     // Offer spare candidates to the packer's second pass. Its first pass reserves each question's share.
     const bytes = Math.floor(maxBytes / request.questions.length);
     let selection;
@@ -205,7 +207,13 @@ export async function retrieveQuestions(request, options, project) {
           estimate(piecesOf(candidate), terms, bytes * 0.7) <= Math.min(share, allowance - overhead), selection);
       }
     }
-    if (!selection?.size) selection = applyPlan(steps, candidate => estimate(piecesOf(candidate), terms) <= share);
+    if (!selection?.size) {
+      const fits = candidate => estimate(piecesOf(candidate), terms) <= share;
+      // The piece nearest in meaning comes first: after the words' own plan no room was left for it.
+      selection = applyPlan(near.slice(0, 1), fits);
+      applyPlan(steps, fits, selection);
+      applyPlan(near, fits, selection);
+    }
     // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
     // answer shows evidence or reports output_cap instead of looking like no evidence.
     if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
@@ -265,6 +273,32 @@ export async function retrieveQuestions(request, options, project) {
         return true;
       }, selection);
     }
+  }
+
+  /**
+   * The pieces nearest in meaning to a question as steps of a plan: their lines, with the table
+   * header or list lead those need. A passage the word search did not find joins the candidates
+   * after the ones it found, unless another passage already holds the same text.
+   */
+  async function nearSteps(pieces, queries, { rows, items, analysed }, evidence) {
+    const { piecesOf: cut } = await import('../semantic/index.mjs');
+    const steps = [];
+    for (const { id, pos } of pieces) {
+      let chunk = rows.findIndex(row => row.id === id);
+      const item = items[chunk] ?? await evidence(id);
+      const { from, to } = cut(item.text).find(piece => piece.from === pos);
+      if (chunk < 0) {
+        const text = item.text.split('\n').slice(from, to + 1).join('\n');
+        if (items.some(other => other.text.includes(text))) continue;
+        rows.push({ id });
+        chunk = items.push(item) - 1;
+        analysed.push(...analyse([item], queries, project.tokens));
+      }
+      const shown = analysed[chunk].units.filter(unit => unit.start <= to && unit.end >= from && unit.kind !== 'comment' && unit.kind !== 'heading');
+      const lines = shown.flatMap(unit => [...unit.ctx, ...Array.from({ length: Math.min(unit.end, to) - Math.max(unit.start, from) + 1 }, (_, i) => Math.max(unit.start, from) + i)]);
+      if (lines.length) steps.push({ chunk, lines });
+    }
+    return steps;
   }
 
   /** Loads each question's ranked chunks once, even when a weak match cancels compact selection. */
@@ -429,17 +463,20 @@ export async function retrieveQuestions(request, options, project) {
       let candidates = prepared.get(q);
       if (!candidates) {
         const ranked = await project.rank(queries, wanted);
-        const items = [];
-        for (const row of ranked.found.slice(0, MAX_CHUNKS)) items.push(await evidence(row.id));
+        const rows = ranked.found.slice(0, MAX_CHUNKS), items = [];
+        for (const row of rows) items.push(await evidence(row.id));
         const analysed = analyse(items, queries, project.tokens);
-        candidates = { ...ranked, items, analysed, focused: preparing ? focusedSteps(analysed, queryTerms(queries)) : [] };
+        candidates = { ...ranked, rows, items, analysed, focused: preparing ? focusedSteps(analysed, queryTerms(queries)) : [], byWords: items.length };
+        // Hybrid always searches by meaning too, auto only where no passage has every term.
+        const byMeaning = project.near && (options.mode === 'hybrid' || !ranked.matched);
+        candidates.near = byMeaning ? await nearSteps(await project.near(q.ask, NEAR_PIECES, wanted), queries, candidates, evidence) : [];
         if (preparing) {
           prepared.set(q, candidates);
           return;
         }
       }
-      const { found, vector, note, signal, termless, items } = candidates;
-      const ranks = items.map((_, i) => i + 1);
+      const { found, rows, near, note, signal, termless } = candidates;
+      const ranks = rows.map((_, i) => i + 1);
       const share = shareFor();
       // The question line carries the term signal of the first shown chunk, usually the top one;
       // counting it keeps the packer from cutting the last selected piece.
@@ -474,16 +511,13 @@ export async function retrieveQuestions(request, options, project) {
         else answer.linked = (answer.linked ?? []).concat(linked.ref);
       }
       if (answer.linked && !answer.continuation) answer.continuation = 'read ' + answer.linked[0];
-      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note, termless };
-      if (note?.startsWith('Vector fallback failed')) {
-        answer.status = 'partial'; answer.reason = note; answer.continuation = 'retry semantic search';
-      }
+      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: near.length ? 'hybrid' : 'lexical', vector: !!near.length, fallback: note, termless };
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
       // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
       // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
       // The signal describes the first chunk the answer shows.
-      const terms = signal?.(chosen?.first !== undefined ? [found[ranks[chosen.first] - 1].id] : []);
+      const terms = signal?.(chosen?.first !== undefined ? [rows[chosen.first].id] : []);
       if (terms) answer.terms = terms;
       if (singleSearch && !project.stale && !coverage) chosen.fillContext(answer);
       delete answer.linked;

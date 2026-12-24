@@ -1,5 +1,6 @@
 // This module also runs in the synchronous permission hook. Keep it dependency-free.
-const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
+/** The file name extensions of the documents Doktimoi reads. */
+export const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
 /** The most questions one v1 request takes; more would leave each a share too small to answer from. */
 export const MAX_REQUEST_QUESTIONS = 40;
 const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];
@@ -185,6 +186,24 @@ export function proseRequest(options, { relativeFilters = false } = {}) {
   requireValue(options.ask.length <= MAX_REQUEST_QUESTIONS, `A batch takes at most ${MAX_REQUEST_QUESTIONS} --ask values (got ${options.ask.length}); send the first ${MAX_REQUEST_QUESTIONS} and the rest as a second batch in the same round`);
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
   return validateV1({ v: 1, questions }, options);
+}
+
+/**
+ * Checks the options of `unread`: statements from --ask, a --draft file or both, and what to list.
+ * With relativeFilters, restricts automatic approval to filters copied from index-relative paths.
+ * @returns {{ limit: number, budget: number }} titles a statement, and tokens in all
+ * @example unreadOptions({ ask: ['Which port is open? Port 22.'] }) // { limit: 3, budget: 2000 }
+ */
+export function unreadOptions({ ask, draft, mode, limit = '3', budget = '2000', path, exclude, ...others }, { relativeFilters = false } = {}) {
+  const other = Object.keys(others).find(key => others[key]);
+  requireValue(!other, `--${other} does not apply to unread`);
+  requireValue(ask || draft, 'Use unread ROOT --ask "question and answer so far", once per question, or --draft FILE');
+  if (ask) list(ask, '--ask', MAX_REQUEST_QUESTIONS, value => requireValue(value.trim() && value.length <= 4000, 'Each --ask of unread takes 1–4000 characters'));
+  requireValue([undefined, 'lexical', 'hybrid'].includes(mode), 'unread takes --mode lexical or hybrid');
+  requireValue(/^\d+$/.test(limit) && limit >= 1 && limit <= 20, '--limit of unread takes 1–20 titles per statement');
+  requireValue(/^\d+$/.test(budget) && budget >= 256 && budget <= 6000, '--budget of unread takes 256–6000 tokens');
+  if (relativeFilters) for (const filters of [path, exclude]) if (filters) list(filters, 'path', 20, prefix);
+  return { limit: Number(limit), budget: Number(budget) };
 }
 
 export function parseBatch(input, options = {}) {

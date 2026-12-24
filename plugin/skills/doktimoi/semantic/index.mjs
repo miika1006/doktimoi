@@ -1,12 +1,11 @@
 /**
  * Optional semantic search: embeds chunk texts with a local GGUF model through node-llama-cpp,
- * stores the vectors in the folder's index database and ranks chunks by cosine similarity to
- * an embedded query. It is a separate package because its runtime is large: install it with
- * `doktimoi install semantic` only after the user agrees to semantic search.
+ * stores the vectors in the folder's index database and ranks short pieces of the chunks by
+ * cosine similarity to an embedded query. It is a separate package because its runtime is large:
+ * install it with `doktimoi install semantic` only after the user agrees to semantic search.
  *
- * The pipeline reproduces QMD 2.9.0, which embedded the folders of Doktimoi 0.15.15 and earlier:
- * the same default model and model cache, prompt formats, fingerprint, token chunking
- * (900 tokens, 135 overlapping), context truncation, and nearest chunk per document.
+ * The default model, its cache and the prompt formats are those of QMD 2.9.0, which embedded the
+ * folders of Doktimoi 0.15.15 and earlier, so a downloaded model is not downloaded again.
  */
 import { createHash } from 'node:crypto';
 import { accessSync, closeSync, constants, mkdirSync, openSync, readSync, statSync, unlinkSync } from 'node:fs';
@@ -15,14 +14,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { missingPackages, resolvePackage } from '../scripts/dependencies.mjs';
 import { checkReachable } from '../scripts/network.mjs';
-import { extractTitle } from '../scripts/store.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // QMD's default; folders embedded by earlier doktimoi versions reuse the downloaded file.
 export const DEFAULT_MODEL = 'hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf';
-const CHUNK_TOKENS = 900;
-const OVERLAP_TOKENS = Math.floor(CHUNK_TOKENS * 0.15);
-const WINDOW_TOKENS = 200;
+// The length of an embedded piece, about 150 tokens. In replays of recorded questions pieces of
+// 900 tokens found fewer needed places than keyword search and these found more: a long piece
+// blurs the one sentence that answers (docs/meaning-search-plan.md).
+const PIECE_CHARS = 600;
 const DOCS_PER_BATCH = 64;
 const CHUNKS_PER_CALL = 32;
 const RETRY_AFTER_SUCCESSES = 64;
@@ -65,15 +64,14 @@ export function formatDocument(text, title, uri) {
 
 /**
  * Identifies what makes stored vectors comparable: the model, both prompt formats and the
- * chunk sizes. Vectors with another fingerprint count as missing and are embedded again.
+ * piece size. Vectors with another fingerprint count as missing and are embedded again.
  */
 export function fingerprint(uri) {
   const significant = [
     `model:${uri}`,
     `query:${formatQuery('__qmd_embedding_query_probe__', uri)}`,
     `doc:${formatDocument('__qmd_embedding_document_probe__', '__qmd_embedding_title_probe__', uri)}`,
-    `chunk_tokens:${CHUNK_TOKENS}`,
-    `chunk_overlap_tokens:${OVERLAP_TOKENS}`,
+    `piece_chars:${PIECE_CHARS}`,
   ].join('\n');
   return createHash('sha256').update(significant).digest('hex').slice(0, 6);
 }
@@ -82,8 +80,7 @@ export function fingerprint(uri) {
  * Opens semantic search for one folder's index. The model loads on first use and its
  * contexts unload after `idleMs` without calls.
  * @param {{ embedder?: object, idleMs?: number }} [options] `embedder`: a stand-in for the
- *   model with `model`, `embed`, `embedBatch`, `tokenize`, `detokenize`, `loaded` and `close`
- *   (tests use a deterministic one)
+ *   model with `model`, `embed`, `embedBatch`, `loaded` and `close` (tests use a deterministic one)
  */
 export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
   const model = embedder?.model ?? modelUri();
@@ -96,10 +93,10 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
    * Embeds a query, remembering recent ones: agents often repeat a query, and a search
    * expanding its candidate list embeds the same query again.
    */
-  function embedQuery(text) {
+  function embedQuery(text, embed = () => load().embed(text)) {
     const cached = queries.get(text);
     if (cached) { queries.delete(text); queries.set(text, cached); return cached; }
-    const result = load().embed(text);
+    const result = embed();
     queries.set(text, result);
     // A failed embedding must not stay cached.
     result.then(vector => { if (!vector) queries.delete(text); }, () => queries.delete(text));
@@ -107,30 +104,73 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
     return result;
   }
 
+  /** Embeds texts that nearest will be asked for soon, all at once, which is faster than one by one. */
+  async function embedQueries(texts) {
+    const fresh = [...new Set(texts.map(text => formatQuery(text, model)))].filter(text => !queries.has(text));
+    if (fresh.length < 2) return;
+    const vectors = load().embedBatch(fresh);
+    await Promise.allSettled(fresh.map((text, i) => embedQuery(text, async () => (await vectors)[i])));
+  }
+
+  let stored = {}, counted = {};
+  /**
+   * The folder's vectors in memory, each of length 1, read again only after the database changed.
+   * shortcut: about 3 KB a piece, 20 MB for a million tokens of documents, and 1 ms of scanning
+   * per question for 1,000 pieces; use sqlite-vec when folders pass ten million tokens.
+   */
+  function vectors(index) {
+    const version = index.version();
+    if (stored.version !== version) {
+      const rows = [];
+      for (const { id, pos, embedding } of index.vectors(model, print)) rows.push({ id, pos, vector: unit(embedding) });
+      stored = { version, rows };
+    }
+    return stored.rows;
+  }
+
+  /**
+   * The stored pieces nearest in meaning to a text, by cosine similarity, nearest first; equal ones
+   * keep the order of the index. Returns [] when the text cannot be embedded.
+   * @param {(piece: { id: string }) => boolean} [wanted] leaves out the pieces it rejects
+   * @returns {Promise<{ id: string, pos: number, score: number }[]>} `pos` is the piece's first line in its chunk
+   */
+  async function nearest(index, text, limit, wanted) {
+    const embedded = await embedQuery(formatQuery(text, model));
+    if (!embedded) return [];
+    const query = unit(embedded);
+    const rows = wanted ? vectors(index).filter(wanted) : vectors(index);
+    const scores = new Float32Array(rows.length);
+    for (const [at, { vector }] of rows.entries()) {
+      let score = 0;
+      for (let i = 0; i < query.length; i++) score += query[i] * vector[i];
+      scores[at] = score;
+    }
+    // Sorting the plain numbers first keeps a large folder from sorting an object per piece.
+    const least = scores.toSorted().at(-limit) ?? -Infinity;
+    const found = [];
+    for (const [at, score] of scores.entries()) if (score >= least) found.push({ id: rows[at].id, pos: rows[at].pos, score });
+    return found.sort((a, b) => b.score - a.score).slice(0, limit);
+  }
+
   return {
     model,
     fingerprint: print,
     /** Counts the active chunk texts that lack a complete set of vectors from this model. */
-    pending: index => index.pendingEmbeddings(model, print),
+    pending(index) {
+      const version = index.version();
+      if (counted.version !== version) counted = { version, count: index.pendingEmbeddings(model, print) };
+      return counted.count;
+    },
     embedPending: (index, options) => embedPending(index, load(), model, print, options),
+    embedQueries,
+    nearest,
     /**
-     * Ranks active chunks by the cosine distance of their nearest piece to the query; equal
-     * distances go to the smaller chunk name. Returns [] when the query cannot be embedded.
+     * Ranks active chunks by their piece nearest to the query. Returns [] when it cannot be embedded.
      * @returns {Promise<{ id: string }[]>}
      */
     async search(index, query, limit) {
-      const vector = await embedQuery(formatQuery(query, model));
-      if (!vector) return [];
-      // shortcut: scans every vector (about 10 ms per 10,000 chunks); past ~100,000 chunks
-      // load sqlite-vec with DatabaseSync's loadExtension and query a vec0 table instead.
-      const nearest = new Map();
-      for (const { id, embedding } of index.vectors(model)) {
-        // A zero vector has no direction; rank it last instead of letting NaN scramble the order.
-        const distance = cosineDistance(vector, embedding);
-        const value = Number.isNaN(distance) ? Infinity : distance;
-        if (!nearest.has(id) || value < nearest.get(id)) nearest.set(id, value);
-      }
-      return [...nearest].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).slice(0, limit).map(([id]) => ({ id }));
+      const found = await nearest(index, query, Infinity);
+      return [...new Set(found.map(piece => piece.id))].slice(0, limit).map(id => ({ id }));
     },
     /** Loads the model and its contexts so the next search does not wait for them. */
     async warm() { await embedQuery(formatQuery('warm', model)); },
@@ -139,18 +179,10 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
   };
 }
 
-/**
- * The cosine distance of two vectors in single precision, as sqlite-vec's vec0 computed it
- * for QMD, so that near ties order as they did.
- */
-export function cosineDistance(a, b) {
-  let dot = 0, aa = 0, bb = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot = Math.fround(dot + Math.fround(a[i] * b[i]));
-    aa = Math.fround(aa + Math.fround(a[i] * a[i]));
-    bb = Math.fround(bb + Math.fround(b[i] * b[i]));
-  }
-  return Math.fround(1 - dot / (Math.sqrt(aa) * Math.sqrt(bb)));
+/** Scales a vector to length 1, so that the dot product of two is their cosine similarity. */
+function unit(vector) {
+  const length = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0)) || 1;
+  return vector.map(value => value / length);
 }
 
 /**
@@ -158,10 +190,12 @@ export function cosineDistance(a, b) {
  * storing each call's vectors in one transaction so an interrupted run keeps its progress.
  * Failed pieces are retried up to three times; a text left with only some of its pieces
  * loses them, so it counts as pending until a later run completes it.
- * @param {{ maxDurationMs?: number }} [options] 0 for no limit; the default stops after 30 minutes
+ * @param {{ maxDurationMs?: number, titleOf?: (name: string) => string }} [options] `maxDurationMs`:
+ *   0 for no limit; the default stops after 30 minutes; `titleOf`: what a chunk is about, such as
+ *   its headings, embedded with each of its pieces
  * @returns {Promise<{ docsProcessed: number, chunksEmbedded: number, errors: number, durationMs: number, nothingToDo: boolean }>}
  */
-async function embedPending(index, backend, model, print, { maxDurationMs = DEFAULT_MAX_DURATION_MS } = {}) {
+async function embedPending(index, backend, model, print, { maxDurationMs = DEFAULT_MAX_DURATION_MS, titleOf = () => '' } = {}) {
   const started = Date.now();
   const docs = index.pendingDocuments(model, print);
   if (!docs.length) return { docsProcessed: 0, chunksEmbedded: 0, errors: 0, durationMs: 0, nothingToDo: true };
@@ -195,10 +229,9 @@ async function embedPending(index, backend, model, print, { maxDurationMs = DEFA
     const pieces = [], expected = new Map();
     for (const doc of docs.slice(at, at + DOCS_PER_BATCH)) {
       const body = index.bodyByHash(doc.hash) ?? '';
-      if (!body.trim()) continue;
-      const title = extractTitle(body, `${doc.name}.md`);
-      const parts = await chunkByTokens(body, backend);
-      parts.forEach((part, seq) => pieces.push({ hash: doc.hash, title, text: part.text, seq, pos: part.pos, total: parts.length }));
+      const title = titleOf(doc.name);
+      const parts = piecesOf(body.slice(body.indexOf('\n\n') + 2));
+      parts.forEach((part, seq) => pieces.push({ hash: doc.hash, title, text: part.text, seq, pos: part.from, total: parts.length }));
       expected.set(doc.hash, parts.length);
     }
     // A model that cannot embed the run's first piece is broken: fail with QMD's message rather
@@ -230,123 +263,37 @@ async function embedPending(index, backend, model, print, { maxDurationMs = DEFA
   return { docsProcessed: docs.length, chunksEmbedded: embedded, errors: failed.size, durationMs: Date.now() - started, nothingToDo: false };
 }
 
-// Markdown break points by quality: headings first, then code fences, rules, paragraphs, list items, lines.
-const BREAK_PATTERNS = [
-  [/\n#{1}(?!#)/g, 100], [/\n#{2}(?!#)/g, 90], [/\n#{3}(?!#)/g, 80], [/\n#{4}(?!#)/g, 70],
-  [/\n#{5}(?!#)/g, 60], [/\n#{6}(?!#)/g, 50], [/\n```/g, 80], [/\n(?:---|\*\*\*|___)\s*\n/g, 60],
-  [/\n\n+/g, 20], [/\n[-*]\s/g, 5], [/\n\d+\.\s/g, 5], [/\n/g, 1],
-];
-
-/** Lists the positions where a text may be cut, each with the best score of the patterns matching there. */
-function scanBreakPoints(text) {
-  const best = new Map();
-  for (const [pattern, score] of BREAK_PATTERNS) {
-    for (const match of text.matchAll(pattern)) if (!best.has(match.index) || score > best.get(match.index).score) best.set(match.index, { pos: match.index, score });
-  }
-  return [...best.values()].sort((a, b) => a.pos - b.pos);
-}
-
-/** Code fence regions, which are never cut; an unclosed fence runs to the end. */
-function findCodeFences(text) {
-  const regions = [];
-  let start = null;
-  for (const match of text.matchAll(/\n```/g)) {
-    if (start === null) start = match.index;
-    else { regions.push({ start, end: match.index + match[0].length }); start = null; }
-  }
-  if (start !== null) regions.push({ start, end: text.length });
-  return regions;
-}
-
-/** The best cut at or before `target`: break point scores fall with squared distance across the window. */
-function findBestCutoff(points, target, windowChars, fences) {
-  let bestScore = -1, bestPos = target;
-  for (const point of points) {
-    if (point.pos < target - windowChars) continue;
-    if (point.pos > target) break;
-    if (fences.some(fence => point.pos > fence.start && point.pos < fence.end)) continue;
-    const distance = (target - point.pos) / windowChars;
-    const score = point.score * (1 - distance * distance * 0.7);
-    if (score > bestScore) { bestScore = score; bestPos = point.pos; }
-  }
-  return bestPos;
-}
-
-/** Moves a cut off the middle of a surrogate pair: back by one unit when that stays above `floor`, else forward. */
-function adjustSurrogateBoundary(text, pos, floor) {
-  if (pos <= 0 || pos >= text.length) return pos;
-  const high = text.charCodeAt(pos - 1), low = text.charCodeAt(pos);
-  if (!(high >= 0xd800 && high <= 0xdbff && low >= 0xdc00 && low <= 0xdfff)) return pos;
-  return pos - 1 > floor ? pos - 1 : pos + 1;
-}
-
-/** Cuts text into pieces of at most `maxChars` at the best break points, each starting `overlapChars` before the previous end. */
-function chunkDocument(text, maxChars, overlapChars, windowChars) {
-  if (text.length <= maxChars) return [{ text, pos: 0 }];
-  const points = scanBreakPoints(text), fences = findCodeFences(text), pieces = [];
-  for (let pos = 0; pos < text.length;) {
-    const target = Math.min(pos + maxChars, text.length);
-    let end = target;
-    if (end < text.length) {
-      const cut = findBestCutoff(points, target, windowChars, fences);
-      if (cut > pos && cut <= target) end = cut;
-    }
-    if (end <= pos) end = Math.min(pos + maxChars, text.length);
-    end = adjustSurrogateBoundary(text, end, pos);
-    pieces.push({ text: text.slice(pos, end), pos });
-    if (end >= text.length) break;
-    const last = pieces.at(-1).pos;
-    pos = end - overlapChars;
-    if (pos <= last) pos = end;
-    pos = adjustSurrogateBoundary(text, pos, last);
-  }
-  return pieces;
-}
-
-/** Drops a lone surrogate at either end, which a cut or detokenized text can leave. */
-function stripUnpairedSurrogates(text) {
-  const isHigh = code => code >= 0xd800 && code <= 0xdbff, isLow = code => code >= 0xdc00 && code <= 0xdfff;
-  let start = 0, end = text.length;
-  if (end > 0 && (isLow(text.charCodeAt(0)) || (isHigh(text.charCodeAt(0)) && !(end > 1 && isLow(text.charCodeAt(1)))))) start = 1;
-  if (end > start) {
-    const last = text.charCodeAt(end - 1);
-    if (isHigh(last) || (isLow(last) && !(end - 1 > start && isHigh(text.charCodeAt(end - 2))))) end--;
-  }
-  return start === 0 && end === text.length ? text : text.slice(start, end);
-}
+// Parts of a line too long for one piece, cut at spaces; text without spaces, such as Chinese, anywhere.
+const LINE_PARTS = new RegExp(`.{1,${PIECE_CHARS}}(?:\\s|$)|\\S{${PIECE_CHARS}}`, 'gu');
+// A picture stored inside a document as base64 is not text.
+const ENCODED = /[A-Za-z0-9+/=]{200,}/g;
 
 /**
- * Splits a chunk text into pieces of at most 900 model tokens: first by characters at
- * 3 characters per token, then any piece still too long again at its measured ratio, by
- * halves when it has no usable break point, and as a last resort its first 900 tokens.
- * @returns {Promise<{ text: string, pos: number }[]>}
+ * Cuts a chunk's text into the pieces that are embedded: whole lines, together about 600
+ * characters, ending at a blank line when one is in the second half. The parts of a longer line
+ * all name that line, because an answer shows whole lines. Never returns an empty list, so a
+ * chunk without words still counts as embedded.
+ * @returns {{ from: number, to: number, text: string }[]} the first and last line of each piece, from 0
+ * @example piecesOf('Ferries run daily.\n\nBikes are free.') // [{ from: 0, to: 2, text: 'Ferries run daily.\n\nBikes are free.' }]
  */
-export async function chunkByTokens(text, tokenizer) {
-  const maxChars = CHUNK_TOKENS * 3, overlapChars = OVERLAP_TOKENS * 3, windowChars = WINDOW_TOKENS * 3;
-  const pieces = [];
-  async function push(part, pos) {
-    const tokens = await tokenizer.tokenize(part);
-    if (tokens.length <= CHUNK_TOKENS || part.length <= 1) {
-      const safe = stripUnpairedSurrogates(part);
-      if (safe) pieces.push({ text: safe, pos });
-      return;
+export function piecesOf(text) {
+  const lines = text.replace(ENCODED, '').split('\n'), pieces = [];
+  const blank = line => !lines[line].trim();
+  for (let from = 0; from < lines.length;) {
+    if (blank(from)) { from++; continue; }
+    let to = from, length = lines[from].length, pause;
+    while (to + 1 < lines.length && length + lines[to + 1].length < PIECE_CHARS) {
+      length += lines[++to].length + 1;
+      if (length > PIECE_CHARS / 2 && blank(to)) pause = to;
     }
-    const ratio = part.length / tokens.length;
-    let size = Math.floor(CHUNK_TOKENS * ratio * 0.95);
-    if (!Number.isFinite(size) || size < 1) size = Math.floor(part.length / 2);
-    size = Math.max(1, Math.min(part.length - 1, size));
-    const overlap = size <= 1 ? 0 : Math.max(0, Math.min(size - 1, Math.floor(overlapChars * ratio / 2)));
-    let parts = chunkDocument(part, size, overlap, Math.max(0, Math.floor(windowChars * ratio / 2)));
-    if (parts.length <= 1 || parts[0].text.length === part.length) parts = chunkDocument(part, Math.max(1, Math.floor(part.length / 2)), 0, 0);
-    if (parts.length <= 1 || parts[0].text.length === part.length) {
-      const safe = stripUnpairedSurrogates(await tokenizer.detokenize(tokens.slice(0, CHUNK_TOKENS)));
-      if (safe) pieces.push({ text: safe, pos });
-      return;
-    }
-    for (const sub of parts) await push(part.slice(sub.pos, sub.pos + sub.text.length), pos + sub.pos);
+    if (pause && to + 1 < lines.length) to = pause;
+    const next = to + 1;
+    while (blank(to)) to--;
+    const content = lines.slice(from, to + 1).join('\n');
+    for (const part of content.length > PIECE_CHARS ? content.match(LINE_PARTS) : [content]) pieces.push({ from, to, text: part });
+    from = next;
   }
-  for (const piece of chunkDocument(text, maxChars, overlapChars, windowChars)) await push(piece.text, piece.pos);
-  return pieces;
+  return pieces.length ? pieces : [{ from: 0, to: 0, text: '' }];
 }
 
 /**
@@ -415,7 +362,7 @@ function parallelismOverride(env = process.env) {
 /**
  * The embedding model through node-llama-cpp, loaded on first use: the llama.cpp runtime on
  * the best available backend (falling back to CPU), the model, and one embedding context per
- * share of GPU memory or of four CPU cores, used in parallel for batches.
+ * share of GPU memory or CPU core, used in parallel for batches.
  */
 function llamaEmbedder(uri, { idleMs }) {
   const contextSize = (() => { const value = parseInt(process.env.QMD_EMBED_CONTEXT_SIZE ?? '', 10); return Number.isFinite(value) && value > 0 ? value : 2048; })();
@@ -449,7 +396,11 @@ function llamaEmbedder(uri, { idleMs }) {
     return loaded;
   }
 
-  /** Contexts to create: by free GPU memory (a quarter of it, at most 8; one on Windows CUDA), else one per four CPU cores (1-4). */
+  /**
+   * Contexts to create: by free GPU memory (a quarter of it, at most 8; one on Windows CUDA), else
+   * one per CPU core (at most 8), because short pieces gain little from several cores each: on four
+   * cores 21 pieces a second one per core, 13 when all cores share each piece.
+   */
   async function parallelism() {
     const override = parallelismOverride();
     if (override) return override;
@@ -467,7 +418,7 @@ function llamaEmbedder(uri, { idleMs }) {
         return Math.max(1, Math.min(8, Math.floor(Math.max(0, freeMB - 1000) * 0.25 / perContextMB)));
       } catch { return 2; }
     }
-    return Math.max(1, Math.min(4, Math.floor((llama.cpuMathCores || 4) / 4)));
+    return Math.max(1, Math.min(8, llama.cpuMathCores || 4));
   }
 
   async function load() {
@@ -529,17 +480,14 @@ function llamaEmbedder(uri, { idleMs }) {
   embedder.embed = text => serial(async () => { await load(); return embedOn(contexts[0], text); });
   embedder.embedBatch = texts => serial(async () => {
     await load();
-    // Each context embeds an equal share of the batch in parallel.
-    const share = Math.ceil(texts.length / contexts.length);
-    const parts = await Promise.all(contexts.map(async (context, i) => {
-      const vectors = [];
-      for (const text of texts.slice(i * share, (i + 1) * share)) vectors.push(await embedOn(context, text));
-      return vectors;
+    const vectors = [];
+    let next = 0;
+    // Each context takes the next text, so that a few long ones do not keep the others waiting.
+    await Promise.all(contexts.map(async context => {
+      while (next < texts.length) { const at = next++; vectors[at] = await embedOn(context, texts[at]); }
     }));
-    return parts.flat();
+    return vectors;
   });
-  embedder.tokenize = text => serial(async () => { await load(); return model.tokenize(text); });
-  embedder.detokenize = tokens => serial(async () => { await load(); return model.detokenize(tokens); });
   embedder.loaded = () => !!model;
   embedder.close = async () => {
     clearTimeout(idle);
