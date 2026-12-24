@@ -114,8 +114,9 @@ reading the indicated reference or rerunning the question alone. `output_cap +N 
 were printed; read the next one only for a point they leave open.
 `partial unknown_field` lists the labels that exist. `partial obsolete_ref` needs fresh discovery. An unreadable
 operand requires its visual. `OCR operands confidence N` gives the lowest OCR
-confidence of the operands' pages and lines; below 95 or when unknown the line ends with
-`inspect` and that image, otherwise it ends with `no image check needed`.
+confidence of the operands' pages and lines, or of a line of their passage read with
+less than 80; below 95 or when unknown the line ends with `inspect` and that image,
+otherwise it ends with `no image check needed`.
 `partial missing_unit` names the `unit` to add to the request. `no_evidence` records an exhaustive miss and
 requires separate documentation before claiming a product gap. A well-formed
 request may exit zero with partial answers. Inspect every question line. A first

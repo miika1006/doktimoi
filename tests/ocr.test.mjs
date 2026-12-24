@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createExtraction } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { createExtraction, extractionConfig } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { readersFor, startReader, startRecognition } from '../plugin/skills/doktimoi/scripts/ocr.mjs';
 import { cellText, decode, letterWeights, readingOrder, textBoxes } from '../plugin/skills/doktimoi/scripts/ocr-reader.mjs';
 
@@ -21,6 +21,14 @@ test('each language setting names its readers and the letters to expect', () => 
   assert.throws(() => readersFor('eng+ara'), /^Error: no text recognition for ara; DOKTIMOI_OCR_LANGUAGES takes afr, aze, /);
   // The model lacks many of the Vietnamese letters, so reading it would lose them without a word.
   assert.throws(() => readersFor('vie'), /no text recognition for vie/);
+  // The setting takes every code that the message offers.
+  const saved = process.env.DOKTIMOI_OCR_LANGUAGES;
+  try {
+    process.env.DOKTIMOI_OCR_LANGUAGES = 'eng+chi_sim+srp_latn';
+    assert.equal(extractionConfig().languages, 'eng+chi_sim+srp_latn');
+    process.env.DOKTIMOI_OCR_LANGUAGES = 'eng+../fin';
+    assert.throws(extractionConfig, /OCR languages must be codes/);
+  } finally { if (saved === undefined) delete process.env.DOKTIMOI_OCR_LANGUAGES; else process.env.DOKTIMOI_OCR_LANGUAGES = saved; }
 });
 
 test('letters outside the chosen languages need a clearer picture; digits and signs do not', () => {
@@ -40,17 +48,19 @@ function steps(classes, list) {
   return [scores, 0, list.length, classes.length, classes];
 }
 
-test('a line is decoded without repeats, with doubled letters, faint spaces and the certainty of each word', () => {
+test('a line is decoded without repeats, with doubled letters, faint spaces and the certainty and place of each word', () => {
   const classes = ['', 'a', 'b', 'ä', 'ā', ' '];
   const line = decode(...steps(classes, [{ a: 1 }, { a: 1 }, {}, { a: 0.9 }, { ' ': 0.12 }, {}, { ' ': 0.12 }, { b: 0.8 }]), null);
   assert.equal(line.text, 'aa b');
-  assert.deepEqual(line.words.map(word => Math.round(100 * word)), [90, 80]);
+  // The letters stand at the steps 0, 3 and 7: about 2.3 steps for each character, half of them beyond the first and last letter.
+  assert.deepEqual(line.words.map(({ text, sure, from, to }) => [text, ...[100 * sure, 10 * from, 10 * to].map(Math.round)]), [['aa', 90, -7, 47], ['b', 80, 63, 87]]);
   assert.equal(Math.round(10 * line.said), 27);
   // A nearby Latin letter wins only when the picture is clear.
   const weights = letterWeights(classes, 'ä');
   assert.equal(decode(...steps(classes, [{ ä: 0.3, ā: 0.6 }]), weights).text, 'ä');
   assert.equal(decode(...steps(classes, [{ ä: 0.05, ā: 0.9 }]), weights).text, 'ā');
   assert.deepEqual(decode(...steps(classes, [{}, {}]), weights), { text: '', said: 0, score: 0, words: [] });
+  assert.equal(decode(...steps(['', '4', '°', '°C', ' '], [{ 4: 1 }, { ' ': 1 }, { '°': 0.6 }, { '°C': 0.9 }]), null).text, '4 °C');
 });
 
 test('text areas become widened rectangles with their angle; specks and faint marks are left out', () => {
@@ -76,7 +86,8 @@ test('text areas become widened rectangles with their angle; specks and faint ma
 });
 
 /** A read piece whose text starts at `left` on the line `row`; a character is 10 wide, a line 20 high. */
-const piece = (text, left, row, angle = 0) => ({ text, w: text.length * 10, h: 20, cx: left + text.length * 5, cy: 100 + row * 30, angle });
+const piece = (text, left, row, angle = 0) => ({ text, w: text.length * 10, h: 20, cx: left + text.length * 5, cy: 100 + row * 30, angle,
+  words: [...text.matchAll(/\S+/g)].map(({ 0: word, index }) => ({ text: word, sure: 1, from: index / text.length, to: (index + word.length) / text.length })) });
 const texts = pieces => readingOrder(pieces).map(cellText);
 
 test('labels keep their values and table rows stay whole, whatever the order the pieces were found in', () => {
@@ -90,6 +101,24 @@ test('labels keep their values and table rows stay whole, whatever the order the
   assert.deepEqual(texts([piece('Do not', 0, 0), piece('send', 65, 0)]), ['Do not send']);
 });
 
+test('cells close beside each other stay apart, also when they were found as one piece', () => {
+  // Eight units apart, as in a dense table: a letter is 10 wide. Joined, -3 and 787 784 would be one number.
+  assert.deepEqual(texts([piece('Huolto', 0, 0), piece('-3', 200, 0), piece('787 784', 236, 0), piece('-87 744', 400, 0)]), ['Huolto | -3 | 787 784 | -87 744']);
+  // The words of one piece with two letters between them.
+  const joined = piece('45,30  11,55', 0, 0);
+  assert.deepEqual(texts([piece('25,5', -200, 0), joined, piece('56,85', 300, 0)]), ['25,5 | 45,30 | 11,55 | 56,85']);
+  assert.deepEqual(texts([joined]), ['45,30 | 11,55']);
+  // Below a heading over two columns that was found as one piece.
+  assert.deepEqual(texts([piece('ALV %', 0, 0), piece('Veroton', 100, 0), piece('Vero Verollinen', 230, 0),
+    piece('25', 0, 1), piece('4 530', 120, 1), piece('1 155', 230, 1), piece('5 685', 320, 1)]).at(-1), '25 | 4 530 | 1 155 | 5 685');
+});
+
+test('an empty cell of a table keeps its place', () => {
+  const rows = [['Yksikkö', 'Budjetti', 'Toteuma', 'Ero'], ['Myynti', '1 250', '1 198', '-52'], ['Koulutus', '80', '', '-80'], ['Edustus', '', '15', '15'], ['Vuokrat', '300', '300', '0']];
+  assert.deepEqual(texts(rows.flatMap((row, y) => row.map((cell, x) => cell && piece(cell, x * 200, y)).filter(Boolean))),
+    ['Yksikkö | Budjetti | Toteuma | Ero', 'Myynti | 1 250 | 1 198 | -52', 'Koulutus | 80 | | -80', 'Edustus | | 15 | 15', 'Vuokrat | 300 | 300 | 0']);
+});
+
 test('columns of running text are read one after the other, also on a slightly turned scan', () => {
   const left = ['The deposit is returned', 'within thirty days, when', 'the room has been left', 'clean and the keys are', 'back at the desk.'];
   const right = ['Pets are allowed in the', 'rooms of the first floor', 'only. A fee of 20 euros', 'is charged for each', 'night and animal.'];
@@ -99,6 +128,14 @@ test('columns of running text are read one after the other, also on a slightly t
   const turned = angle => page.map(({ cx, cy, ...rest }) => ({ ...rest, cx: cx * Math.cos(angle) - cy * Math.sin(angle), cy: cx * Math.sin(angle) + cy * Math.cos(angle), angle }));
   assert.deepEqual(texts(turned(0.05)), expected);
   assert.deepEqual(texts([]), []);
+  // Short lines, as in a notice. A glossary has short lines too, but its rows belong together.
+  const notice = [['Sauna on auki', 'maanantaista per-', 'jantaihin kello', '17–21. Lauantaina', 'sauna lämmitetään', 'jo kello 14.'],
+    ['Pyykkitupa vara-', 'taan listasta,', 'joka on oven', 'vieressä. Yksi', 'vuoro kestää kaksi', 'tuntia ja maksaa'],
+    ['Pihan talkoot', 'pidetään 9. touko-', 'kuuta. Haravat ja', 'hanskat saa huolto-', 'yhtiöltä. Tarjolla', 'on makkaraa ja']];
+  const beside = columns => columns.flatMap((lines, x) => lines.map((text, y) => piece(text, x * 300, y)));
+  assert.deepEqual(texts(beside(notice)).filter(Boolean), notice.flat());
+  const glossary = [['bucket', 'object', 'access key', 'retention', 'versioning', 'lock mode'], ['folder in the store', 'file with metadata', 'name of an account', 'days to keep it', 'old copies are kept', 'who may delete it']];
+  assert.deepEqual(texts(beside(glossary)), glossary[0].map((term, row) => `${term} ${glossary[1][row]}`));
 });
 
 test('the words of stretched lines stay together and in their column, the cells of a narrow table apart', () => {
@@ -110,9 +147,9 @@ test('the words of stretched lines stay together and in their column, the cells 
   const left = ['The deposit is returned within thirty', 'days after the room has been left clean', 'and both keys have been brought back to', 'the desk. A fee is charged for each', 'missing key and for any broken window'];
   const right = ['Pets are allowed in the rooms of the', 'first floor only, on a leash and never', 'alone. The fee of twenty euros covers', 'one animal for one night and is paid', 'at the desk together with the room'];
   const lines = texts([...left.flatMap((text, row) => stretched(text, 0, row)), ...right.flatMap((text, row) => stretched(text, 460, row))]);
-  // A few word spaces stand above each other by chance and keep a separator.
+  // The first and last lines have rows on one side only: there a word space can be clear in all of them by chance.
   assert.deepEqual(lines.map(line => line.replaceAll(' | ', ' ')), [...left, '', ...right]);
-  assert.ok(lines.join('').split(' | ').length < 20, lines.join('\n'));
+  assert.ok(lines.join('').split(' | ').length < 5, lines.join('\n'));
   const settings = [['name', 'type', 'default'], ['max_connections', 'integer', '100'], ['work_mem', 'text', '4MB'], ['port', 'integer', '5432']];
   assert.deepEqual(texts(settings.flatMap((row, y) => row.map((cell, x) => piece(cell, [0, 180, 280][x], y)))), settings.map(row => row.join(' | ')));
 });
@@ -158,17 +195,36 @@ test('a crash of the reading process costs one picture, an error stops the file,
   await assert.rejects(startReader({}, path.join(dir, 'missing.mjs')), /^Error: text recognition stopped \(exit 1\)/);
 });
 
-/** A page as a program would print it: a heading, a form, a paragraph sign, a table and a signed amount. */
-async function printedPage() {
+test('a native runtime that crashes while it loads is replaced by the WebAssembly one', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-crash-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const script = path.join(dir, 'reader.mjs');
+  await fs.writeFile(script, `process.on('disconnect', () => process.exit());
+    process.on('message', ({ settings }) => { if (settings.runtime !== 'wasm' || settings.none) { console.error('illegal instruction'); process.exit(4); } process.send({ runtime: 'wasm' }); });`);
+  const reader = await startReader({}, script);
+  assert.equal(reader.runtime, 'wasm');
+  await reader.close();
+  // Without it, or when one runtime was asked for, the reason of the first crash is given.
+  await assert.rejects(startReader({ none: true }, script), /^Error: text recognition stopped \(exit 4\): illegal instruction$/);
+  await assert.rejects(startReader({ runtime: 'native' }, script), /\(exit 4\)/);
+});
+
+/** A white picture with something drawn on it, as PNG. */
+async function drawn(width, height, draw = () => {}) {
   const { createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
-  const canvas = createCanvas(1000, 560), context = canvas.getContext('2d');
-  context.fillStyle = 'white'; context.fillRect(0, 0, 1000, 560);
-  context.fillStyle = 'black'; context.font = '30px sans-serif';
+  const canvas = createCanvas(width, height), context = canvas.getContext('2d');
+  context.fillStyle = 'white'; context.fillRect(0, 0, width, height); context.fillStyle = 'black';
+  draw(context);
+  return canvas.toBuffer('image/png');
+}
+
+/** A page as a program would print it: a heading, a form, a paragraph sign, a table and a signed amount. */
+const printedPage = () => drawn(1000, 560, context => {
+  context.font = '30px sans-serif';
   const rows = [['Vastaanottokuitti'], ['Sinetti: 152512-080'], ['Enimmäismäärä', null, '8 400 €'], ['Älä hyväksy omaa pyyntöäsi (10 §).'],
     ['Tuote', 'Määrä', 'Hinta'], ['Kahvi', '12', '-252,52'], ['Öljy', '7', '25,5']];
   for (const [y, row] of rows.entries()) for (const [x, text] of row.entries()) if (text) context.fillText(text, 40 + x * 320, 60 + y * 72);
-  return canvas.toBuffer('image/png');
-}
+});
 
 for (const runtime of ['native', 'wasm']) {
   test(`a printed page is read whole with the ${runtime} runtime`, { skip, timeout: 180000 }, async t => {
@@ -185,10 +241,23 @@ for (const runtime of ['native', 'wasm']) {
       const [left, top, right, bottom] = lines.find(line => line.text.startsWith('Enimmäismäärä')).bbox;
       assert.ok(left > 20 && left < 45 && right > 700 && right < 850 && top > 160 && bottom < 230, [left, top, right, bottom].join(' '));
       // A picture without text is a result, not an error.
-      const { createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
-      for (const [width, height] of [[1, 1], [2000, 3], [300, 200]]) {
-        assert.deepEqual(await reader.read(createCanvas(width, height).toBuffer('image/png')), { confidence: 0, lines: [] });
-      }
+      for (const [width, height] of [[1, 1], [2000, 3], [300, 200]]) assert.deepEqual(await reader.read(await drawn(width, height)), { confidence: 0, lines: [] });
     } finally { await reader.close(); }
   });
 }
+
+test('single digits close above each other and the large letters of a photographed sign are read whole', { skip, timeout: 180000 }, async () => {
+  const reader = await startRecognition('eng+fin');
+  const read = async picture => (await reader.read(await picture)).lines.map(({ text }) => text).filter(Boolean);
+  try {
+    const rows = [['Kahvi', '2', '5', '7,95'], ['Tee', '1', '4', '4,20'], ['Mehu', '7', '3', '2,15'], ['Sokeri', '9', '1', '1,49'], ['Riisi', '3', '8', '2,99'], ['Suola', '4', '6', '0,89']];
+    assert.deepEqual(await read(drawn(1000, 270, context => {
+      context.font = '25px sans-serif';
+      for (const [y, row] of rows.entries()) for (const [x, cell] of row.entries()) context.fillText(cell, x ? 100 + 250 * x - context.measureText(cell).width : 60, 60 + y * 29);
+    })), rows.map(row => row.join(' | ')));
+    assert.deepEqual(await read(drawn(4032, 3024, context => {
+      context.font = 'bold 650px sans-serif'; context.fillText('400 V', 700, 1500);
+      context.font = 'bold 260px sans-serif'; context.fillText('Hengenvaara', 700, 2150);
+    })), ['400 V', 'Hengenvaara']);
+  } finally { await reader.close(); }
+});

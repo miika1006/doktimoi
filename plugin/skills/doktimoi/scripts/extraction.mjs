@@ -44,7 +44,7 @@ export async function atomicWrite(file, content) {
  * line, which can be a fragment that lost its qualifier.
  */
 export function additionalOcrLines(ocrText, nativeText) {
-  const normalize = text => text.trim().replace(/ \| /g, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const normalize = text => text.replace(/\|/g, ' ').trim().replace(/\s+/g, ' ').toLowerCase();
   const fold = text => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"').replace(/[\u2010-\u2015]/g, '-');
   // Words with their inner punctuation (10.00, 2018-23-51, a@b.gov) and a leading minus sign; single
   // letters are mostly misread bullets.
@@ -66,7 +66,7 @@ const LARGEST_PAGE = 39_900_000;
 export function extractionConfig() {
   const languages = process.env.DOKTIMOI_OCR_LANGUAGES ?? 'eng+fin';
   const mode = process.env.DOKTIMOI_OCR ?? 'auto';
-  if (!/^[a-z]{3}(?:\+[a-z]{3})*$/.test(languages)) throw new Error('OCR languages must be codes such as eng+fin');
+  if (!/^[a-z]{3}(?:_[a-z]+)?(?:\+[a-z]{3}(?:_[a-z]+)?)*$/.test(languages)) throw new Error('OCR languages must be codes such as eng+fin');
   if (!['auto', 'always', 'off'].includes(mode)) throw new Error('DOKTIMOI_OCR must be auto, always or off');
   return { languages, mode };
 }
@@ -192,7 +192,7 @@ export function createExtraction(assetDir, ocrCache, start) {
               const extra = additionalOcrLines(result.text, text);
               if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
                 location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
-              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
+              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text or miss ticks in boxes; check the page for critical facts.`);
             }
           } finally { doc.canvasFactory.destroy(surface); }
         } else if (hasImages || !text) {

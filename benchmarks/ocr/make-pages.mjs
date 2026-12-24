@@ -2,7 +2,7 @@
  * Makes test pages whose text is known, printed from this repository's corpora and scanned in the browser.
  *
  *   node benchmarks/ocr/make-pages.mjs scans <output> <seed>    26 pages as PDF, each as an office scan and a poor scan
- *   node benchmarks/ocr/make-pages.mjs layouts <output> <seed>  29 pages as JPEG: columns, forms, tables, turned and skewed
+ *   node benchmarks/ocr/make-pages.mjs layouts <output> <seed>  41 pages as JPEG: columns, forms, tables, turned and skewed
  *
  * Needs Playwright with Chromium. Pages depend on the installed fonts (Liberation, Carlito, Caladea, DejaVu), so
  * compare readers on pages made on one computer. A new seed gives pages no reader was adjusted to.
@@ -176,6 +176,24 @@ function printedLines() {
   return lines;
 }
 
+/** A table of names, amounts, dates and words with what makes cells hard to tell apart: narrow gaps, empty cells, close lines, headings over several columns. */
+function randomTable(random) {
+  const pick = list => list[random(list.length)], between = (a, b) => a + random(b - a + 1);
+  const names = ['Myynti', 'Hallinto', 'Tuotekehitys', 'Muut kulut', 'Korjaukset', 'Sähkö', 'Travel and lodging', 'Office supplies', 'Security', 'Cleaning services'];
+  const heads = { number: ['2024', '2025', 'Budjetti', 'Toteuma', 'Ero', 'Kpl', 'Hinta', 'Total', 'Q1', 'Q2'], text: ['Tila', 'Owner', 'Yksikkö'], date: ['Eräpäivä', 'Due'] };
+  const amount = () => String(random(10 ** between(1, 6))).replace(/\B(?=(\d{3})+$)/g, ' ') + (random(5) < 2 ? `,${between(10, 99)}` : '');
+  const value = { name: () => pick(names), number: () => (random(7) ? '' : '-') + amount(), date: () => `${between(1, 28)}.${between(1, 12)}.202${between(3, 7)}`, text: () => pick(['valmis', 'kesken', 'Open', 'in review', 'Maija Virtanen', 'n/a', 'ei']) };
+  const kinds = ['name', ...Array.from({ length: between(2, 6) }, () => ['number', 'number', 'number', 'text', 'date'][random(5)])];
+  const empty = pick([0, 0, 10, 25]), rows = Array.from({ length: between(3, 12) }, () => kinds.map(kind => kind !== 'name' && random(100) < empty ? '' : value[kind]()));
+  if (random(6)) rows.unshift(kinds.map(kind => kind === 'name' ? 'Erä' : pick(heads[kind])));
+  if (!random(4)) rows.push(kinds.map(kind => kind === 'name' ? 'Yhteensä' : kind === 'number' && random(3) ? value.number() : ''));
+  const align = kinds.map(kind => kind === 'number' && random(5) ? 'right' : random(6) ? 'left' : 'center'), over = kinds.length > 3 && random(3) ? between(1, kinds.length - 3) : 0;
+  const line = (cells, style = '') => `<tr>${cells.map((cell, x) => `<td style="padding:0;white-space:nowrap;text-align:${align[x]};${style}">${cell}</td>`).join('')}</tr>`;
+  const heading = over ? `<tr>${'<td></td>'.repeat(over)}<td colspan=2 style="padding:0;text-align:center">${pick(['Budjetti 2024', 'Toteuma 1–6/2025', 'Actual spending'])}</td></tr>` : '';
+  const html = `<table style="border-collapse:separate;border-spacing:${between(9, 32) / 10}em 0;line-height:${between(10, 20) / 10};font-size:${between(8, 11) * 150 / 72}px;margin:0 0 48px">${heading}${rows.map(row => line(row, random(3) ? '' : 'border-bottom:1px solid #777')).join('')}</table>`;
+  return { rows, html };
+}
+
 /** Pages whose order of reading or rows can go wrong. truth.json keeps the lines or rows of each. */
 async function layouts(browser) {
   const random = randomNumbers(seed, 8);
@@ -202,17 +220,19 @@ async function layouts(browser) {
     [`${k + 1}.${random(9)}`, capital(text.slice(0, 60 + random(80)).replace(/\s\S*$/, '')), `${random(90) + 1},${random(9)} %`, ['Hallinto', 'Tuotanto', 'Turvallisuus'][random(3)]])] });
   for (const [name, turn] of [['right', 90], ['over', 180], ['left', 270]]) for (let i = 0; i < 3; i++) pages.push({ id: `${name}-${i}`, columns: 1, text: running(i).slice(0, 12), title: 'Liite 3', turn, angle: [0, 0.6, -0.8][i] });
   for (let i = 0; i < 4; i++) pages.push({ id: `skew-${i}`, columns: 1, text: running(i).slice(0, 12), title: 'Muistio', angle: [2, -2.5, 3, -3][i] });
+  for (let i = 0; i < 12; i++) pages.push({ id: `cells-${i}`, grids: Array.from({ length: 3 }, () => randomTable(random)), angle: [0, 0.4, -0.7, 1.1][i % 4] });
 
   fs.mkdirSync(path.join(output, 'pages'), { recursive: true });
   const truth = {};
-  for (const [k, { id, columns, text, title, form, labelWidth, table, lined, turn = 0, angle }] of pages.entries()) {
+  for (const [k, { id, columns, text, title, form, labelWidth, table, lined, grids, turn = 0, angle }] of pages.entries()) {
     const page = await browser.newPage({ viewport: SHEET, deviceScaleFactor: 2 });
     const size = (columns === 3 ? 8.5 : columns === 2 ? 9.5 : 10.5) * 150 / 72;
     const body = text ? `<h1 style="font-size:1.5em;margin:0 0 18px">${title}</h1><div id=c style="column-count:${columns};column-gap:34px;column-fill:auto;height:1400px;overflow:hidden;text-align:${columns > 1 ? 'justify' : 'left'}">${text.map(part => `<p style="margin:0 0 9px">${escaped(part)}</p>`).join('')}</div>`
       : form ? `<h1 style="font-size:1.4em">Hakemuslomake</h1>${form.map(([label, value]) => `<div style="margin:0 0 16px;white-space:nowrap"><span style="display:inline-block;width:${labelWidth}px">${label}</span><span>${escaped(value)}</span></div>`).join('')}`
+      : grids ? grids.map(({ html }) => html).join('')
         : `<table style="border-collapse:collapse;width:100%">${table.map(row => `<tr>${row.map((cell, j) => `<td style="padding:7px 12px;vertical-align:top;${lined ? 'border:1px solid #666;' : ''}${j === 1 ? 'width:52%' : ''}">${escaped(cell)}</td>`).join('')}</tr>`).join('')}</table>`;
     await page.setContent(`<body style="margin:0;background:#fff;font:${size}px/1.32 '${FONTS[(k + 2) % 5]}';color:#111"><div id=p style="width:1000px;padding:110px 120px">${body}</div></body>`);
-    truth[id] = text ? await page.evaluate(printedLines) : form ? form.map(row => row.join(' ')) : table;
+    truth[id] = text ? await page.evaluate(printedLines) : form ? form.map(row => row.join(' ')) : grids ? grids.flatMap(({ rows }) => rows) : table;
     const data = (await page.screenshot({ clip: { x: 0, y: 0, ...SHEET } })).toString('base64');
     await page.close();
     const url = await scanned(browser, data, { width: 1488, height: 2105, blur: 0.6, contrast: 0.93, noise: 16, quality: 0.75, paper: '#fbfaf7', angle, turn, noiseSeed: 5 });

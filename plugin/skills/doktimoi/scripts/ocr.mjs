@@ -98,7 +98,8 @@ export async function startRecognition(languages) {
 
 /**
  * Starts the reading process (`script`, see ocr-reader.mjs) and waits until its models are loaded. `running` turns
- * false when it has crashed.
+ * false when it has crashed. A native runtime that crashes while it loads is replaced by the WebAssembly one, which
+ * `install` adds on such a computer.
  * @returns {Promise<{ runtime: string, running: boolean, read: (picture: Buffer) => Promise<{ lines: { text: string, bbox?: number[], confidence?: number }[], confidence: number }>, close: () => Promise<void> }>}
  */
 export async function startReader(settings, script = fileURLToPath(new URL('./ocr-reader.mjs', import.meta.url))) {
@@ -125,5 +126,10 @@ export async function startReader(settings, script = fileURLToPath(new URL('./oc
   try {
     const { runtime } = await ask({ settings });
     return { runtime, read: async picture => (await ask({ picture })).result, close, get running() { return child.connected; } };
-  } catch (error) { await close(); throw error; }
+  } catch (error) {
+    const crashed = !child.connected;
+    await close();
+    if (!crashed || settings.runtime) throw error;
+    return startReader({ ...settings, runtime: 'wasm' }, script).catch(() => { throw error; });
+  }
 }

@@ -13,8 +13,12 @@ import { packageHome, registerPackageResolution, requirePackage, resolvePackage 
 const TEXT_PIXEL = 0.2, TEXT_BOX = 0.4, WIDEN = 1.4, LINE_HEIGHT = 48, LONGEST_LINE = 3200;
 /** Pixels the finder gets at most: more would need over a gigabyte of memory. Lines are read from the picture in full size. */
 const MOST_PIXELS = 7_000_000;
+/** Height in the finder's copy from which it takes letters apart or does not see them; it finds them in a copy a quarter as large. */
+const LARGE = 150;
 /** Pieces read with less certainty than this are specks and drawings, not text. */
 const READABLE = 0.5;
+/** Signs that are one character for the models but not for anyone who searches. */
+const SPELLED = { '\u2103': '°C', '\u2109': '°F', '\u212B': 'Å' };
 /** The share of a found line's height that is read: the reader was trained on lines cut closer than the finder marks them. */
 const CLOSE_CUT = 0.92;
 /** Lines read at a time. More need memory, not less time. */
@@ -24,8 +28,8 @@ const BATCH = 4;
  * it (Dvořák), a poor one does not turn ä into ā.
  */
 const FOREIGN_LETTER = 0.2;
-/** Widest space between the words of a stretched line, in heights of a piece. Wider gaps are always between cells. */
-const WORD_SPACE = 3;
+/** Widest space between two words of a cell, in letters. A wider one parts two cells, or its line is stretched. */
+const WORD_SPACE = 1.5;
 /** How much a sign of a space counts where the reader sees no character: it is unsure of the wide ones in justified text. */
 const SPACE = 10;
 
@@ -67,13 +71,20 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
   const recognizers = [];
   for (const { model, characters, letters } of readers) {
     // Class 0 is "no character", the last one the space. The failsafe schema keeps `0` and `~` as text.
-    const classes = ['', ...parse(await fs.readFile(characters, 'utf8'), { schema: 'failsafe' }).PostProcess.character_dict, ' '];
+    const known = parse(await fs.readFile(characters, 'utf8'), { schema: 'failsafe' }).PostProcess.character_dict;
+    const classes = ['', ...known.map(character => SPELLED[character] ?? character), ' '];
     recognizers.push({ session: await session(model), classes, weights: letterWeights(classes, letters) });
   }
 
-  /** The text lines of a picture as rectangles: centre, size and angle. */
+  /** The text lines of a picture as rectangles: centre, size and angle. Those of large letters may lie over parts of them. */
   async function boxesIn(image) {
     const shrink = Math.min(1, Math.sqrt(MOST_PIXELS / (image.width * image.height)));
+    const large = (await boxesAt(image, shrink / 4)).filter(({ w, h }) => Math.min(w, h) * shrink > LARGE);
+    return [...await boxesAt(image, shrink), ...large.map(box => ({ ...box, large: true }))];
+  }
+
+  /** The text areas that the finder sees in a copy of the picture. */
+  async function boxesAt(image, shrink) {
     const [width, height] = [image.width, image.height].map(side => Math.max(32, Math.round(side * shrink / 32) * 32));
     const pixels = drawn(createCanvas, width, height, context => context.drawImage(image, 0, 0, width, height));
     const size = width * height, input = new Float32Array(3 * size);
@@ -114,7 +125,8 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
         if (count !== classes.length) throw new Error('the reader and its list of characters do not match');
         for (const [n, piece] of group.entries()) {
           const reading = decode(result.data, n * steps * count, steps, count, classes, weights);
-          if (reading.said > piece.said) Object.assign(piece, reading);
+          const share = step => step * 8 / widths[n];
+          if (reading.said > piece.said) Object.assign(piece, reading, { words: reading.words.map(word => ({ ...word, from: share(word.from), to: share(word.to) })) });
         }
       }
     }
@@ -145,19 +157,34 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
       boxes = await boxesIn(image);
       pieces = await readBoxes(image, boxes);
     }
-    // Upright text on a level page (a margin note, a table's turned headings) is read both ways.
-    const usual = median(pieces.filter(({ w, h }) => w > h).map(({ h }) => h)) || Infinity;
-    const upright = pieces.filter(({ w, h }) => h > 1.5 * w && h > 2 * usual);
-    const [down, up] = [Math.PI / 2, -Math.PI / 2].map(turn => upright.map(box => ({ ...box, w: box.h, h: box.w, angle: box.angle + turn })));
-    const [readDown, readUp] = [await readBoxes(image, down), await readBoxes(image, up)];
-    const level = pieces.filter(piece => !upright.includes(piece));
-    const readable = list => list.filter(piece => piece.score >= READABLE && piece.text.trim());
-    const lines = [...readingOrder(readable(level)), ...readable(readDown.map((piece, k) => piece.score >= readUp[k].score ? piece : readUp[k]))
-      .flatMap(piece => [[], [piece]])];
+    // An area of the small copy holds large letters, or lines of small ones melted together, which read as nothing. The large
+    // copy often shows a part of the letters ("400" of "400 V"): the surer reading counts. Other text inside the area stays.
+    for (const whole of pieces.filter(({ large }) => large)) {
+      const inside = pieces.filter(piece => !piece.large && offset(whole, piece).every((distance, i) => distance < [whole.w, whole.h][i] / 2));
+      const parts = inside.filter(piece => piece.h > whole.h / 3 && offset(whole, piece)[1] < whole.h / 4);
+      const dropped = whole.score < (parts.length ? mean(parts) - 0.02 : mean(inside) - 0.1) ? [whole]
+        : inside.filter(piece => parts.includes(piece) || piece.score < whole.score - 0.1);
+      pieces = pieces.filter(piece => !dropped.includes(piece));
+    }
+    // A tall area is upright text on a level page (a margin note, a table's turned headings), or short cells close above
+    // each other, such as single digits. The lines beside it tell where to cut those. The way that reads best counts.
+    const usual = median(pieces.filter(({ w, h }) => w > h).map(({ h }) => h)) || Infinity, slope = Math.tan(skewOf(pieces)), level = [], upright = [];
+    for (const piece of pieces) {
+      const { w, h, cx, cy, angle } = piece, rows = [], ways = [[piece]];
+      if (h > 1.5 * usual) {
+        const beside = pieces.filter(other => other.w > other.h && other.h < 1.5 * usual).map(other => other.cy + (cx - other.cx) * slope);
+        for (const y of beside.sort((a, b) => a - b)) if (Math.abs(y - cy) < h / 2 && !(y - rows.at(-1) < usual / 2)) rows.push(y);
+        if (rows.length > 1) ways.push(await readBoxes(image, rows.map(y => ({ ...piece, cx: cx - (y - cy) * slope, cy: y, h: usual }))));
+      }
+      const turned = h > 1.5 * w && h > 2 * usual ? await readBoxes(image, [1, -1].map(turn => ({ ...piece, w: h, h: w, angle: angle + turn * Math.PI / 2 }))) : [];
+      const best = [...ways, ...turned.map(one => [one])].reduce((best, way) => worth(way) > worth(best) ? way : best);
+      (turned.includes(best[0]) ? upright : level).push(...best.filter(({ score, text }) => score >= READABLE && text.trim()));
+    }
+    const lines = [...readingOrder(level), ...upright.flatMap(piece => [[], [piece]])];
     // A page is as sure as its words on average, a line as sure as its worst word.
-    const words = cells => cells.flatMap(piece => piece.words), all = words(lines.flat());
+    const sure = cells => cells.flatMap(piece => piece.words.map(word => word.sure)), all = sure(lines.flat());
     return { confidence: all.length ? 100 * all.reduce((sum, word) => sum + word, 0) / all.length : 0, lines: lines.map(cells => ({
-      text: cellText(cells), ...(cells.length && { bbox: around(cells, quarters % 4, width, height), confidence: Math.round(100 * Math.min(...words(cells))) }) })) };
+      text: cellText(cells), ...(cells.length && { bbox: around(cells, quarters % 4, width, height), confidence: Math.round(100 * Math.min(...sure(cells))) }) })) };
   }
   return { runtime: name, read };
 }
@@ -182,7 +209,14 @@ function turned(createCanvas, image, quarters) {
 
 /** Certainty of the pieces, each counted by its length. */
 const mean = pieces => pieces.reduce((sum, { text, score }) => sum + score * text.length, 0) / (pieces.reduce((sum, { text }) => sum + text.length, 0) || 1);
+/** How far the middle of a piece is from the middle of a box, along the box and across it. */
+const offset = ({ cx, cy, angle }, piece) => [[Math.cos(angle), Math.sin(angle)], [-Math.sin(angle), Math.cos(angle)]]
+  .map(([x, y]) => Math.abs((piece.cx - cx) * x + (piece.cy - cy) * y));
+/** How much of a text was read, and how surely: the measure between several readings of one place. */
+const worth = pieces => mean(pieces) * pieces.reduce((sum, { said }) => sum + said, 0);
 const median = values => values.toSorted((a, b) => a - b)[values.length >> 1];
+/** The angle of a page's lines: that of its longest third, because short pieces have uncertain angles. */
+const skewOf = pieces => median(pieces.toSorted((a, b) => b.w - a.w).slice(0, Math.ceil(pieces.length / 3)).map(({ angle }) => angle));
 
 /** 1 for each character the chosen languages use, less for letters they do not; null when any letter is as likely. */
 export function letterWeights(classes, letters) {
@@ -193,12 +227,12 @@ export function letterWeights(classes, letters) {
 
 /**
  * The text in the reader's output for one line: the likeliest character at each step, with repeats and
- * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean and
- * `words` holds the certainty of each word: that of its least sure letter, the best sign of a misread one.
+ * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean. Each of
+ * `words` has the steps it reaches over and its certainty: that of its least sure letter, the best sign of a misread one.
  * @param {Float32Array} scores a probability for every class at every step, from offset `from`; the last class is the space
  */
 export function decode(scores, from, steps, count, classes, weights) {
-  let text = '', said = 0, letters = 0, last = 0, word;
+  let said = 0, letters = 0, last = 0, word;
   const words = [];
   for (let step = 0, base = from; step < steps; step++, base += count) {
     let best = 0, value = scores[base];
@@ -208,14 +242,20 @@ export function decode(scores, from, steps, count, classes, weights) {
       if (weighted > value) { value = weighted; best = c; if (value > 0.5) break; }
     }
     if (!best && scores[base + count - 1] * SPACE > value) best = count - 1;
-    if (best && best !== last && !(best === count - 1 && text.endsWith(' '))) {
-      text += classes[best];
-      if (best < count - 1) { said += scores[base + best]; letters++; word = Math.min(word ?? 1, scores[base + best]); }
-      else if (word !== undefined) { words.push(word); word = undefined; }
+    if (best === count - 1) word = undefined;
+    else if (best && best !== last) {
+      if (!word) words.push(word = { text: '', sure: 1, from: step });
+      word.text += classes[best]; word.to = step; word.sure = Math.min(word.sure, scores[base + best]);
+      said += scores[base + best]; letters++;
     }
     last = best;
   }
-  if (word !== undefined) words.push(word);
+  // The degree sign can be seen once more before the sign that holds it.
+  for (const word of words) word.text = word.text.replace('°°', '°');
+  const text = words.map(word => word.text).join(' ');
+  // A letter is seen at one step, about its middle: a word reaches half a letter further on both sides.
+  const half = text.length > 1 ? (words.at(-1).to - words[0].from) / (text.length - 1) / 2 : 1;
+  for (const word of words) { word.from += 0.5 - half; word.to += 0.5 + half; }
   return { text, said, score: letters ? said / letters : 0, words };
 }
 
@@ -304,18 +344,19 @@ function meanInside(map, width, height, { cx, cy, w, h, angle }) {
  * empty line between paragraphs. Pieces at the same height make one line, so a label keeps its value and
  * a table row stays whole. Only where both sides of a free strip are running text does the left column
  * come before the right one.
- * @param {{ cx: number, cy: number, w: number, h: number, angle: number, text: string }[]} pieces
+ * @param {{ cx: number, cy: number, w: number, h: number, angle: number, text: string, words: { text: string, from: number, to: number }[] }[]} pieces
+ *   `from` and `to` say where on the piece a word is, as shares of its width.
  */
 export function readingOrder(pieces) {
   if (!pieces.length) return [];
   // Heights are compared along the page's own lines, or a slightly turned scan would mix its rows.
-  const longest = pieces.toSorted((a, b) => b.w - a.w), skew = median(longest.slice(0, Math.ceil(longest.length / 3)).map(({ angle }) => angle));
-  const [cos, sin] = [Math.cos(skew), Math.sin(skew)];
+  const skew = skewOf(pieces), [cos, sin] = [Math.cos(skew), Math.sin(skew)];
   const level = pieces.map(piece => {
-    const x = piece.cx * cos + piece.cy * sin;
-    return { ...piece, y: piece.cy * cos - piece.cx * sin, left: x - piece.w / 2, right: x + piece.w / 2 };
+    const left = piece.cx * cos + piece.cy * sin - piece.w / 2;
+    return { ...piece, y: piece.cy * cos - piece.cx * sin, left, right: left + piece.w,
+      words: piece.words.map(word => ({ ...word, left: left + word.from * piece.w, right: left + word.to * piece.w })) };
   });
-  return paragraphs(inColumns(joinWords(rowsOf(level))));
+  return markEmptyCells(paragraphs(inColumns(joinWords(cutCells(rowsOf(level))))));
 }
 
 /** Rows of pieces whose middles are at the same height, from the top. */
@@ -334,19 +375,47 @@ function rowsOf(pieces) {
 }
 
 /**
- * Marks the pieces that go on the line of the piece before them. The finder cuts a line with wide word spaces, as in
- * a narrow justified column, into words. Those spaces fall elsewhere on every row, while the gaps between the cells
- * of a table or between columns stand above each other: they are clear in most of the two rows above and two below.
+ * Cuts each row at its wide spaces, and joins pieces with less than one between them: the finder takes two cells for one
+ * piece when they are closer than about a letter and a half, and now and then cuts a cell in two.
+ */
+function cutCells(rows) {
+  return rows.map(({ cells: pieces, ...row }) => {
+    const letter = median(pieces.map(({ words, text }) => (words.at(-1).right - words[0].left) / text.length)), cells = [];
+    for (const piece of pieces) for (const [i, word] of piece.words.entries()) {
+      const last = cells.at(-1), end = last?.words.at(-1).right, right = i < piece.words.length - 1 ? word.right : piece.right;
+      if (last && word.left - end < WORD_SPACE * letter) { last.words.push(word); last.right = Math.max(last.right, right); continue; }
+      const left = i ? (end + word.left) / 2 : piece.left;
+      if (i) last.right = left;
+      cells.push({ ...piece, words: [word], left, right, was: (piece.left + piece.right) / 2 });
+    }
+    return { ...row, letter, cells: cells.map(({ was, ...cell }) => {
+      const { words, left, right, cx, cy, angle } = cell, shift = (left + right) / 2 - was;
+      return { ...cell, text: words.map(({ text }) => text).join(' '), w: right - left, cx: cx + shift * Math.cos(angle), cy: cy + shift * Math.sin(angle) };
+    }) };
+  });
+}
+
+/**
+ * Marks the cells that go on the line of the cell before them. A stretched line, as in a narrow justified column, has
+ * word spaces as wide as the gaps of a table. Those fall elsewhere on every row, while the gaps between the cells of a
+ * table or between columns stand above each other: they are clear in the rows nearby. One of several alike spaces may be
+ * clear in most of those rows by chance; a space unlike the others of its line needs one more row against it.
  */
 function joinWords(rows) {
-  for (const [k, { cells }] of rows.entries()) for (const [c, cell] of cells.entries()) {
-    const from = cells[c - 1]?.right, to = cell.left;
-    if (from === undefined || to - from > WORD_SPACE * cell.h) continue;
-    const beside = row => row.cells.length > 1 && row.cells[0].left < from && row.cells.at(-1).right > to;
-    const near = [...rows.slice(Math.max(0, k - 5), k).filter(beside).slice(-2), ...rows.slice(k + 1, k + 6).filter(beside).slice(0, 2)];
-    const clear = x => near.filter(row => row.cells.every(({ left, right }) => right <= x || left > x)).length;
-    const places = [from, ...near.flatMap(row => row.cells.map(({ right }) => right)).filter(x => x > from && x < to)];
-    cell.goesOn = near.length > 0 && Math.max(...places.map(clear)) <= near.length / 2;
+  const wordsOf = ({ cells }) => cells.flatMap(({ words }) => words);
+  for (const [k, row] of rows.entries()) {
+    const line = wordsOf(row), space = i => line[i]?.left - line[i - 1]?.right;
+    let at = 0;
+    for (const cell of row.cells) {
+      const from = line[at - 1]?.right, to = line[at].left;
+      const alike = [space(at - 1), space(at + 1)].some(other => Math.abs(other - space(at)) <= row.letter);
+      const beside = ({ cells }) => cells.length > 1 && cells[0].left < from && cells.at(-1).right > to;
+      const near = [...rows.slice(Math.max(0, k - 5), k).filter(beside).slice(-2), ...rows.slice(k + 1, k + 6).filter(beside).slice(0, 2)].map(wordsOf);
+      const clear = x => near.filter(words => words.every(({ left, right }) => right <= x || left > x)).length;
+      const places = [from, ...near.flat().map(({ right }) => right).filter(x => x > from && x < to)];
+      cell.goesOn = near.length > 0 && Math.max(...places.map(clear)) <= near.length * 0.75 - (alike ? 0 : 1);
+      at += cell.words.length;
+    }
   }
   return rows;
 }
@@ -363,8 +432,8 @@ function inColumns(rows) {
         const side = keep => rows.slice(start, end).map(row => ({ ...row, cells: row.cells.filter(keep) })).filter(({ cells }) => cells.length);
         const [before, after] = [side(({ left }) => left < edge - 1), side(({ left }) => left >= edge - 1)];
         // Word spaces that happen to stand above each other are no column: the rows at both ends show it.
-        const across = rows.slice(start, end).map(({ cells }) => cells.find(({ left }, c) => c && left >= edge - 1)).filter(Boolean);
-        if (across.filter(({ goesOn }) => goesOn).length <= across.length / 4 && runningText(before) && runningText(after)) best = { start, end, before, after };
+        const across = rows.slice(start, end).flatMap(({ cells }) => cells.filter(({ left }, c) => c && left >= edge - 1 && cells[c - 1].left < edge - 1));
+        if (across.filter(({ goesOn }) => goesOn).length <= across.length / 4 && runningText(before, after)) best = { start, end, before, after };
       }
       start = end;
     }
@@ -376,12 +445,21 @@ function inColumns(rows) {
 /** Marks where a column starts or ends. */
 const COLUMN = { column: true };
 
-/** Lines of text that go on from one to the next: long, and often starting in lower case, unlike the cells of a table. */
-function runningText(rows) {
-  // In stretched lines most gaps are word spaces; the few that stand above each other by chance are too.
-  const gaps = rows.flatMap(({ cells }) => cells.slice(1)), stretched = gaps.filter(({ goesOn }) => goesOn).length > gaps.length / 2;
-  const texts = rows.map(({ cells }) => stretched ? cells.map(({ text }) => text).join(' ') : phrases(cells).reduce((long, text) => text.length > long.length ? text : long, ''));
-  return texts.length >= 4 && median(texts.map(text => text.length)) >= 20 && texts.filter(text => /^\p{Ll}/u.test(text)).length >= texts.length / 3;
+/**
+ * Whether each side holds lines of text that go on from one to the next: they often start in lower case, unlike the
+ * cells of a table. Short lines must also have several words and punctuation, or a glossary would be read as columns, and
+ * be six at least: word spaces stand above each other in fewer rows by chance.
+ */
+function runningText(...sides) {
+  const texts = sides.map(rows => {
+    // In stretched lines most gaps are word spaces; the few that stand above each other by chance are too.
+    const gaps = rows.flatMap(({ cells }) => cells.slice(1)), stretched = gaps.filter(({ goesOn }) => goesOn).length > gaps.length / 2;
+    return rows.map(({ cells }) => stretched ? cells.map(({ text }) => text).join(' ') : cellsOf(cells).reduce((long, { text }) => text.length > long.length ? text : long, ''));
+  });
+  const share = (lines, sign) => lines.filter(line => sign.test(line)).length / lines.length;
+  const letters = Math.min(...texts.map(lines => median(lines.map(line => line.length))));
+  return texts.every(lines => lines.length >= (letters < 20 ? 6 : 4) && share(lines, /^\p{Ll}/u) >= 1 / 3)
+    && (letters >= 20 || letters >= 10 && share(texts.flat(), / /) >= 1 / 2 && share(texts.flat(), /[-,.;:]$|[,.;:] /) >= 1 / 5);
 }
 
 /** Puts an empty line between columns and where the step to the next line is clearly longer than those around it. */
@@ -397,25 +475,43 @@ function paragraphs(rows) {
   return lines;
 }
 
-/**
- * The texts of a row's cells. Pieces no further apart than a usual word space belong together (a piece is about one
- * and a half letters high), and so do the words of a stretched line.
- */
-function phrases(cells) {
-  const texts = [];
-  let previous;
-  for (const cell of cells) {
-    if (previous && (cell.goesOn || cell.left - previous.right < Math.min(cell.h, previous.h) / 2)) texts.push(`${texts.pop()} ${cell.text.trim()}`);
-    else texts.push(cell.text.trim());
-    previous = cell;
+/** The cells of a line: a piece that goes on the line of the piece before it is one cell with it. */
+function cellsOf(pieces) {
+  const cells = [];
+  for (const { text, left, right, h, goesOn, empty } of pieces) {
+    if (goesOn && cells.length) { cells.at(-1).text += ` ${text}`; cells.at(-1).right = right; }
+    else cells.push({ text, left, right, h, empty });
   }
-  return texts;
+  return cells;
 }
 
+/**
+ * Counts the empty cells before each cell of a table, or a value would seem to stand under another heading: as many as
+ * the most cells that another row has at that gap. A row of two cells is part of a table only between longer rows.
+ */
+function markEmptyCells(lines) {
+  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.3 * Math.min(a.h, b.h);
+  for (let start = 0, end; start < lines.length; start = end + 1) {
+    for (end = start; lines[end]?.length; end++);
+    const table = lines.slice(start, end).map(cellsOf), long = table.map(row => row.length > 2);
+    const [from, to] = [long.indexOf(true), long.lastIndexOf(true)];
+    // The place of the only cell of a row that stands over or under this one.
+    const place = (cell, row) => { const at = row.findIndex(other => over(cell, other)); return at < 0 || row[at + 1] && over(cell, row[at + 1]) ? NaN : at; };
+    for (const [k, row] of table.entries()) if (long[k] || row.length === 2 && k > from && k < to) {
+      const first = lines[start + k].filter(({ goesOn }, c) => !c || !goesOn);
+      for (const [c, cell] of row.entries()) first[c].empty = Math.max(0, ...table.map(other => place(cell, other) - (c ? place(row[c - 1], other) : -1) - 1 || 0));
+    }
+  }
+  return lines;
+}
+
+/** Whether only a space between two texts would make one number of two. */
+const numbers = (before, after) => /\d$/.test(before) && /^[\p{Pd}\u2212+]?\d/u.test(after);
+
 /** One line of text. Three or more cells are a table row and get separators, unless they start with a label (`Weight: 12 kg`). */
-export function cellText(cells) {
-  const texts = phrases(cells);
-  return texts.join(texts.length > 2 && !/[:=]$/.test(texts[0]) ? ' | ' : ' ');
+export function cellText(pieces) {
+  const cells = cellsOf(pieces), row = cells.length + cells.reduce((sum, { empty = 0 }) => sum + empty, 0) > 2 && !/[:=]$/.test(cells[0].text);
+  return cells.map(({ text, empty = 0 }, c) => (!c ? '' : row || numbers(cells[c - 1].text, text) ? ' | ' : ' ') + (row ? '| '.repeat(empty) : '') + text).join('');
 }
 
 /** The upright rectangle around the cells in the picture as given, before it was turned by quarters. */

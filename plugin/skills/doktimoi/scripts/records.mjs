@@ -21,6 +21,8 @@ const rank = { complete: 0, no_evidence: 0, evidence: 1, ambiguous: 2, partial: 
 // shortcut: one limit for every language, from 48 made scans in Finnish and English: each page with under 97 % of its words
 // right was below it. Calibrate per language if misreads above it appear.
 const LOW_OCR_CONFIDENCE = 95;
+// A passage always holds some line below that: from this limit on, a misread word in it is as rare (7 % of passages of 30 words).
+const HARD_TO_READ = 80;
 
 function issue(answer, status, reason, continuation) {
   if (rank[status] < rank[answer.status]) return;
@@ -34,13 +36,14 @@ function issue(answer, status, reason, continuation) {
 /**
  * Marks an answer that rests on OCR text, reporting the lowest recognition confidence among its
  * operands. Both the operand's line and its page count: a sure-looking line on a hard page is wrong
- * more often than on a clear one. Only an unknown or low confidence asks the reader to inspect the image; a confident
+ * more often than on a clear one. So does a line of the same passage that was hard to read, because
+ * the answer may be read from it. Only an unknown or low confidence asks the reader to inspect the image; a confident
  * reading keeps its visual citation and says outright that no image check is needed, because agents
  * otherwise open every cited image after reading the generic OCR warning.
  * @example ocrOperand(answer, { confidence: 98 }, { confidence: 96 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 96'
  */
 function ocrOperand(answer, record, field, ref) {
-  const confidence = Math.min(Number.isFinite(record.confidence) ? record.confidence : -1, field.confidence ?? 100);
+  const confidence = Math.min(Number.isFinite(record.confidence) ? record.confidence : -1, field.confidence ?? 100, record.hardest < HARD_TO_READ ? record.hardest : 100);
   if (answer.ocrConfidence === undefined || confidence < answer.ocrConfidence) { answer.ocrConfidence = confidence; answer.ocrRef = ref; }
   issue(answer, 'evidence', 'OCR operands', '');
   if (!answer.reason.startsWith('OCR operands')) return;

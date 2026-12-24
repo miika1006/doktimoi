@@ -8,6 +8,8 @@ export const FRONT_MATTER = /^---[ \t]*\r?\n(?=[A-Za-z_][\w-]*:)[\s\S]*?\r?\n(?:
 export function textRecords(chunk) {
   const records = [];
   const ocr = /(?:^|:)ocr-lines:/.test(chunk.location);
+  // The certainty of the least sure line, for answers that print the whole passage.
+  let hardest = 100;
   const base = { location: chunk.location, ...(ocr && { ocr: true }), ...(ocr && Number.isFinite(chunk.confidence) && { confidence: chunk.confidence }),
     ...(chunk.visual && { visual: chunk.visual }) };
   const first = Number(/^lines:(\d+)/.exec(chunk.location)?.[1]);
@@ -53,6 +55,7 @@ export function textRecords(chunk) {
     let lineDateCount = 0;
     // OCR column boundaries cannot be inferred from runs of whitespace.
     const regions = chunk.regions?.filter(region => region.text === line.trim()) ?? [];
+    hardest = Math.min(hardest, ...regions.map(region => region.confidence ?? 100));
     const multipleColumns = ocr && /\S\s{3,}\S|\s\|\s/.test(line);
     if (multipleColumns) continue;
     const cells = [];
@@ -74,7 +77,7 @@ export function textRecords(chunk) {
       if (whitespace) pair = /^([\p{L}][\p{L}\p{N}_-]*)\s+(.+)$/u.exec(text);
       if (!pair) continue;
       // A checkbox or two OCR labels on one printed line require visual interpretation.
-      const uncertain = ocr && (/[☐☑☒✓✔]|\[[ xX]\]/u.test(text) || /\s[\p{L}][\p{L}\d_-]*:\s/u.test(pair[2]));
+      const uncertain = ocr && (/[☐-☒✓-✘□■▢○◉●◻◼⬜⬛√✅❌❎]|\[[ xX]\]/u.test(text) || /\s[\p{L}][\p{L}\d_-]*:\s/u.test(pair[2]));
       const at = start + text.length - pair[2].length;
       fields.push({ label: pair[1].trim(), value: uncertain ? null : pair[2], ...(whitespace && { segment: text }), span: [at, at + pair[2].length],
         ...(ocr && { ocr: true }), ...(regions.length === 1 && { region: regions[0].bbox }),
@@ -97,6 +100,7 @@ export function textRecords(chunk) {
   }
   flush();
   if (!records.length && ocr) records.push({ ...base, fields: [] });
+  if (hardest < 100) for (const record of records) record.hardest = hardest;
   return records;
 }
 

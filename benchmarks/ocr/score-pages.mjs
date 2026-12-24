@@ -40,11 +40,13 @@ function scoreWords(folder, truth) {
 
 /**
  * Running text: the share of neighbouring printed lines that follow each other in the result. Forms: rows whose
- * label and exact value share a line. Tables: rows whose number, limit, owner and first words share a line.
+ * label and exact value share a line. Tables: rows whose number, limit, owner and first words share a line. Random
+ * tables: rows with every value on one line, and those where each value is also a cell of its own in its own column.
  */
 function scoreOrder(folder, truth) {
-  const words = text => text.replace(/ \| /g, ' ').match(/[\p{L}\p{N}§€%]+/gu) ?? [];
-  const plain = text => text.replace(/[\u2010-\u2015]/g, '-').replace(/m²/g, 'm2').replace(/ \| /g, ' ').replace(/\s+/g, ' ').trim();
+  const words = text => text.match(/[\p{L}\p{N}§€%]+/gu) ?? [];
+  const tidy = text => text.replace(/[\u2010-\u2015]/g, '-').replace(/m²/g, 'm2').replace(/\s+/g, ' ').trim();
+  const plain = text => tidy(text.replaceAll('|', ' '));
   const alike = (a, b) => {
     const left = [...b];
     const same = a.filter(word => { const at = left.indexOf(word); if (at >= 0) left.splice(at, 1); return at >= 0; }).length;
@@ -54,10 +56,24 @@ function scoreOrder(folder, truth) {
   for (const [id, rows] of Object.entries(truth)) {
     const group = id.split('-')[0], lines = textOf(folder, id).split('\n').map(plain).filter(Boolean);
     let good;
+    const count = (name, results) => {
+      const sum = groups[name] ??= { good: 0, all: 0 }, right = results.filter(Boolean).length;
+      sum.good += right;
+      sum.all += results.length;
+      detail.push(`${id} ${name} ${right}/${results.length}`);
+    };
     if (group === 'form') good = rows.map(row => lines.some(line => line.includes(plain(row))));
     else if (group === 'table') {
       good = rows.map(([number, text, limit, owner]) => lines.some(line => line.startsWith(number) && line.includes(limit) && line.includes(owner)
         && words(text).slice(0, 3).every(word => words(line).includes(word))));
+    } else if (group === 'cells') {
+      const cells = new Set(textOf(folder, id).split('\n').map(tidy));
+      count('whole rows', rows.map(row => lines.includes(plain(row.join(' ')))));
+      // Empty cells at the end show nowhere. Without them a row can have two cells, which stand side by side.
+      good = rows.map(row => {
+        const filled = row.slice(0, row.findLastIndex(Boolean) + 1);
+        return cells.has(tidy(filled.join(' | '))) || filled.length === 2 && cells.has(tidy(filled.join(' ')));
+      });
     } else {
       const read = lines.map(words);
       const places = rows.map(row => {
@@ -66,17 +82,14 @@ function scoreOrder(folder, truth) {
       });
       good = places.slice(1).map((place, k) => place !== undefined && place === places[k] + 1);
     }
-    const sum = groups[group] ??= { good: 0, all: 0 }, count = good.filter(Boolean).length;
-    sum.good += count;
-    sum.all += good.length;
-    detail.push(`${id} ${count}/${good.length}`);
+    count(group, good);
   }
   return [Object.entries(groups).map(([group, { good, all }]) => `${group} ${share(good, all)}`).join('   '), detail];
 }
 
 /** Exact strings, and rows whose parts share a line. */
 function scoreKnown(folder, truth) {
-  const plain = text => text.replace(/ \| /g, ' ').replace(/\s+/g, ' ').trim();
+  const plain = text => text.replace(/[|\s]+/g, ' ').trim();
   const sum = { strings: 0, stringsFound: 0, rows: 0, rowsFound: 0 }, detail = [];
   for (const [id, { strings = [], rows = [] }] of Object.entries(truth)) {
     const text = textOf(folder, id), lines = text.split('\n').map(plain);

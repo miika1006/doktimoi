@@ -325,7 +325,7 @@ async function convertFile(source, buffer, extraction) {
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
-      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.',
+      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text or miss ticks in boxes; diagrams require visual inspection.',
         ...(extension === '.gif' ? ['GIF: only the first frame is OCRed.'] : [])] };
   }
   // Scanned TIFF pages become PDF page images with the scan's own compressed data, rendered and OCRed page by page.
@@ -387,7 +387,7 @@ async function convertFile(source, buffer, extraction) {
       ...withSkippedImages(skippedImages, ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.find(image => image.unavailable) ? [`Word image OCR unavailable; ${images.find(image => image.unavailable).unavailable}.`] : []),
-        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
+        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text or miss ticks in boxes; inspect images for critical facts and diagram meaning.'] : []),
         ...(/m$/.test(extension) ? [MACROS] : []),
         // Mammoth's note that a format would not show in web browsers is about HTML output, never shown here.
         ...result.messages.map(m => m.message).filter(message => !/unlikely to display in web browsers/.test(message))]) };

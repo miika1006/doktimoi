@@ -41,8 +41,8 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
 - **A process of its own.** The recognizer needs about 0.5 GB while it works; the memory returns to the system when it
   ends, searches in the background server keep their pace, and a crash in native code costs one picture instead of the build.
 - **Fallback runtime.** The native library has no build for Intel Macs and musl Linux, and on Windows it needs the Microsoft
-  Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load installs
-  the WebAssembly build. Same models, same text, about three times slower.
+  Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load or crashes
+  while loading, the WebAssembly build takes its place. Same models, same text, about three times slower.
 - **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
   Files for other platforms are deleted after the install.
 - **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
@@ -50,11 +50,19 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
   Thai each use a reader of the same family next to the main one. Other languages are refused with a message. So is Arabic
   script: the family's reader for it leaves out numbers written with 0-9.
 - **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
-  regions where both sides are running text are read column by column. Three or more cells in a row are separated by ` | `.
-  The finder cuts the stretched lines of a narrow justified column into words. They are joined again, because word spaces
-  fall elsewhere on every line, while the gaps between cells or columns stand above each other.
+  regions where both sides are running text are read column by column.
+- **Cells.** The finder takes two cells for one box when they are closer than about a letter and a half, and cuts the stretched
+  lines of a narrow justified column into words. So a line is cut at every wide space first. A cut stays where the gap goes on
+  through the rows nearby, as between cells and columns; word spaces fall elsewhere on every line and are joined again. Three or
+  more cells in a row are separated by ` | `, two numbers always, and an empty cell keeps its place: `Travel |  | 15 | 15`.
+- **Tall and large areas.** Short cells close above each other, such as a column of single digits, come from the finder as one
+  tall area. It is read as upright text and cut at the lines beside it, and the reading that says most counts. Letters that
+  are too large for the finder, as on a photographed sign, are found in a copy of the picture a quarter as large.
 - **Turned pages** are recognized by the shape of the lines (a quarter turn) and by how well a few lines read (upside down).
-- **Certainty.** A line is as sure as its least sure word. Below 95 the answer asks for a look at the picture.
+- **Certainty.** A line is as sure as its least sure word. An answer about a value asks for a look at the picture when the
+  value's line or its page is below 95, or a line of the same passage below 80.
+- **Ticks in boxes** are lost now and then, as before. The warning of a scan says so now, and a line that holds a box sign never
+  answers a question about a value by itself.
 - **Very large sheets.** A page over 40 megapixels at 180 dpi is drawn smaller. It used to fail the whole file.
 
 ## Rules, fixed before the results
