@@ -22,15 +22,16 @@ const TOPICS = {
   puppies: 1, canines: 1, bark: 1,
   engines: 2, pistons: 2, crankshaft: 2, chase: 2,
   parrot: 3, parrots: 3, squawk: 3,
+  trout: 4, salmon: 4,
 };
 
 /** A deterministic stand-in for the embedding model, with the interface the semantic engine calls. */
 function standIn() {
   let loaded = false, broken;
   const vector = text => {
-    const values = new Float32Array(5);
+    const values = new Float32Array(6);
     for (const word of text.toLowerCase().match(/\p{L}+/gu) ?? []) if (word in TOPICS) values[TOPICS[word]] += 1;
-    values[4] = 0.01;
+    values[5] = 0.01;
     return values;
   };
   return {
@@ -176,6 +177,28 @@ test('a batch searches by words unless a mode asks for meaning, which then bring
   // The scope holds for the search by meaning too.
   assert.doesNotMatch((await command(project, 'batch', { ask: ['chase'], mode: 'hybrid', path: ['cats.md'] })).output, /Pistons/);
   assert.deepEqual([auto.notices, hybrid.notices], [[], []]);
+});
+
+test('the nearest piece gets room before the words, as whole rows with their header, once where two files hold it, and is cut where it has none', async t => {
+  const { root, project } = await folder(t, { embedder: standIn() });
+  const lines = note => Array.from({ length: 31 }, (_, i) => i === 15 ? note : `Row ${i} of the page has the numbers ${i * 7919}, ${i * 104729} and ${i * 65537}.`);
+  await fs.writeFile(path.join(root, 'birds.md'), `# Birds\n\n| Note |\n| --- |\n${lines('Parrots wake up at dawn.').map(line => `| ${line} |`).join('\n')}\n`);
+  for (const name of ['river.md', 'copy.md']) await fs.writeFile(path.join(root, name), `# River\n\n${lines('Trout swim upstream.').join('\n')}\n`);
+  await project.sync();
+  await project.embed();
+  const show = async (ask, budget) => (await command(project, 'batch', { ask: [ask], mode: 'hybrid', budget })).output;
+  // The words of this question alone would fill the answer with other rows.
+  const table = await show('squawk numbers of the page', '500');
+  assert.match(table, /\n\| Note \|\n\| --- \|\n[^]*\n\| Parrots wake up at dawn\. \|\n/);
+  const paragraph = await show('salmon', '500');
+  assert.match(paragraph, /\nTrout swim upstream\.\n/);
+  assert.doesNotMatch(table + paragraph, /^Row 29 of|^\| Row 19 of/m, 'only the lines of the piece');
+  // Less near pieces follow where there is room.
+  const roomy = await show('salmon', '4000');
+  assert.equal(roomy.match(/Trout swim upstream/g).length, 1);
+  assert.match(roomy, /\| Row 0 of/);
+  // An answer without evidence would say that the documents hold nothing.
+  assert.match(await show('salmon', '256'), /^Q1 partial output_cap [^]*\nRow 9 of the page/);
 });
 
 test('a search by meaning that is not ready costs a batch only that search, says so, and stops hybrid', async t => {

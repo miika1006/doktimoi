@@ -212,11 +212,12 @@ export async function retrieveQuestions(request, options, project) {
       // The piece nearest in meaning comes first: after the words' own plan no room was left for it.
       selection = applyPlan(near.slice(0, 1), fits);
       applyPlan(steps, fits, selection);
+      // A share too small for the best unit still gets it: the packer cuts it to fit, so the
+      // answer shows evidence or reports output_cap instead of looking like no evidence.
+      const best = steps[0] ?? near[0];
+      if (!selection.size && best) selection.set(best.chunk, new Set(best.lines));
       applyPlan(near, fits, selection);
     }
-    // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
-    // answer shows evidence or reports output_cap instead of looking like no evidence.
-    if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
     const csvRows = singleSearch && [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
     if (csvRows) {
       // Keep every selected row before spending the space saved by positional cells.
