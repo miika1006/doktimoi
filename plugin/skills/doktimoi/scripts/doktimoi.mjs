@@ -1278,7 +1278,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const once = api[name];
       api[name] = (...args) => retryOnSourceChange(() => indexWrite(() => once(...args)));
     }
-    for (const name of ['search', 'read', 'readAll', 'retrieve']) {
+    for (const name of ['search', 'read', 'readAll', 'retrieve', 'unread']) {
       const once = api[name];
       // A retry follows a source or index change that a lock-free query ran into; sync before it.
       api[name] = (...args) => retryOnSourceChange(attempt => {

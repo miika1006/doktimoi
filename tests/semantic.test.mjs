@@ -227,6 +227,23 @@ test('the unread list also names passages near in meaning in a folder with vecto
   await assert.rejects(command(project, 'unread', { ask: ['Do puppies bark?'], mode: 'hybrid' }), /no model here/);
 });
 
+test('an unread list that meets an index update of another process starts again', async t => {
+  const embedder = standIn(), embedBatch = embedder.embedBatch;
+  const { root, project } = await folder(t, { embedder });
+  await project.sync();
+  await project.embed();
+  const other = await openProject(root);
+  t.after(() => other.close());
+  // The passage found by its words is replaced while the model reads the statement.
+  embedder.embedBatch = async function (texts) {
+    embedder.embedBatch = embedBatch;
+    await fs.writeFile(path.join(root, 'cats.md'), '# Felines\n\nKittens purr and chase string at night.');
+    await other.sync();
+    return embedBatch.call(this, texts);
+  };
+  assert.match((await command(project, 'unread', { ask: ['Who will chase string?'] })).output, /\ncats\.md\n1-3 — Felines \[1\]/);
+});
+
 test('a session is asked to check its drafts only in a folder with vectors', async t => {
   const { root, project } = await folder(t, { embedder: standIn() });
   const plugin = fileURLToPath(new URL('../plugin', import.meta.url));
