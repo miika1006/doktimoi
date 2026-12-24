@@ -4,6 +4,7 @@
  *   node benchmarks/ocr/score-pages.mjs <scans of make-pages.mjs>/office <result folder>...   words, and words with a digit
  *   node benchmarks/ocr/score-pages.mjs <layouts of make-pages.mjs> <result folder>...        order of lines, whole rows
  *   node benchmarks/ocr/score-pages.mjs benchmarks/ocr/2026-12-24/known.json <result folder>...   listed strings and rows
+ *   node benchmarks/ocr/score-pages.mjs <signs of make-pages.mjs>/lines.json <result folder>...
  *
  * DETAIL=1 adds the score of each page.
  */
@@ -16,9 +17,12 @@ const read = file => fs.readFileSync(file, 'utf8');
 const textOf = (folder, id) => read(path.join(folder, `${id}.txt`));
 const share = (part, whole) => `${(100 * part / whole).toFixed(2)} %`;
 
-/** Words found, each as often as it is printed; wherever on the page. Quotes and dashes count as their plain forms. */
+/** Quotes, dashes and raised numbers in their plain forms. */
+const simple = text => text.normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, '-');
+
+/** Words found, each as often as it is printed; wherever on the page. */
 function scoreWords(folder, truth) {
-  const words = text => text.normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015]/g, '-')
+  const words = text => simple(text)
     .match(/[\p{L}\p{N}](?:[\p{L}\p{N}.,:/'@%-]*[\p{L}\p{N}%])?/gu) ?? [];
   const sum = { words: 0, found: 0, numbers: 0, numbersFound: 0, wrong: 0 }, detail = [];
   for (const [id, text] of Object.entries(truth)) {
@@ -90,11 +94,11 @@ function scoreOrder(folder, truth) {
 
 /** Exact strings, and rows whose parts share a line. */
 function scoreKnown(folder, truth) {
-  const plain = text => text.replace(/[|\s]+/g, ' ').trim();
+  const plain = text => simple(text).replace(/[|\s]+/g, ' ').trim();
   const sum = { strings: 0, stringsFound: 0, rows: 0, rowsFound: 0 }, detail = [];
   for (const [id, { strings = [], rows = [] }] of Object.entries(truth)) {
     const text = textOf(folder, id), lines = text.split('\n').map(plain);
-    const noString = strings.filter(string => !plain(text).includes(string));
+    const noString = strings.filter(string => !plain(text).includes(plain(string)));
     const noRow = rows.filter(row => !lines.some(line => row.every(part => line.includes(part))));
     sum.strings += strings.length;
     sum.stringsFound += strings.length - noString.length;

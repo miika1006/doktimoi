@@ -3,6 +3,7 @@
  *
  *   node benchmarks/ocr/make-pages.mjs scans <output> <seed>    26 pages as PDF, each as an office scan and a poor scan
  *   node benchmarks/ocr/make-pages.mjs layouts <output> <seed>  41 pages as JPEG: columns, forms, tables, turned and skewed
+ *   node benchmarks/ocr/make-pages.mjs signs <output>           20 pages as JPEG: signs, code, numbers and names in five fonts
  *
  * Needs Playwright with Chromium. Pages depend on the installed fonts (Liberation, Carlito, Caladea, DejaVu), so
  * compare readers on pages made on one computer. A new seed gives pages no reader was adjusted to.
@@ -15,12 +16,14 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [kind, output, seedText] = process.argv.slice(2);
 const seed = Number(seedText);
-if (!['scans', 'layouts'].includes(kind) || !output || !Number.isInteger(seed)) throw new Error('Usage: node make-pages.mjs scans|layouts <output> <seed>');
+if (!['scans', 'layouts', 'signs'].includes(kind) || !output || kind !== 'signs' && !Number.isInteger(seed)) throw new Error('Usage: node make-pages.mjs scans|layouts|signs <output> <seed>');
 
 const CORPORA = fileURLToPath(new URL('../corpora/', import.meta.url));
 const FONTS = ['Liberation Serif', 'Carlito', 'Liberation Sans', 'Caladea', 'DejaVu Sans'];
 /** A4 at 150 dpi, as the browser lays it out. */
 const SHEET = { width: 1240, height: 1754 };
+/** An ordinary scan at 180 dpi. */
+const SCAN = { width: 1488, height: 2105, blur: 0.6, contrast: 0.93, noise: 16, quality: 0.75, paper: '#fbfaf7', noiseSeed: 5 };
 
 /** Repeatable whole numbers below n. The lowest bits of this generator repeat soon, so a caller may drop some. */
 function randomNumbers(state, dropBits) {
@@ -236,12 +239,43 @@ async function layouts(browser) {
     truth[id] = text ? await page.evaluate(printedLines) : form ? form.map(row => row.join(' ')) : grids ? grids.flatMap(({ rows }) => rows) : table;
     const data = (await page.screenshot({ clip: { x: 0, y: 0, ...SHEET } })).toString('base64');
     await page.close();
-    const url = await scanned(browser, data, { width: 1488, height: 2105, blur: 0.6, contrast: 0.93, noise: 16, quality: 0.75, paper: '#fbfaf7', angle, turn, noiseSeed: 5 });
+    const url = await scanned(browser, data, { ...SCAN, angle, turn });
     fs.writeFileSync(path.join(output, 'pages', `${id}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
   }
   fs.writeFileSync(path.join(output, 'truth.json'), `${JSON.stringify(truth, null, 1)}\n`);
   return pages.length;
 }
 
+/** Lines that a search must find as they are printed. */
+const SIGNS = {
+  signs: ['Hinta 1 234 567,89 € (sis. alv 25,5 %)', 'Lämpötila -12,5 °C … +40 °C, ±0,5 °C', 'Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg', 'Pinta-ala 120 m² ja tilavuus 45 m³', '© 2026 Yritys Oy, Tuote® ja Merkki™',
+    'Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V', 'Alennus £50, $20 tai 15 %', '• ensimmäinen kohta', '– toinen kohta', 'A → B → C', 'Koko 10 × 15 cm, ½ litraa', 'Katso kohta 3.2.1 & liite *', '"Lainaus" ja \'toinen\' sekä ”kolmas”',
+    'Osuus 3/4 eli 75 %', 'nro 12345-B, tunnus #4711', '§ 12 ja 14 §, lain 7 §:n mukaan', 'Raja 10 mg/l tai 0,1 mol/l', '1) ensin 2) sitten'],
+  code: ['const total = items.length;', 'if (a != b && c >= 10) { return x; }', 'SELECT id, name FROM users WHERE age > 18;', 'C:\\Users\\Matti\\Documents\\raportti.docx', '/etc/nginx/conf.d/default.conf', 'https://example.com/api/v2/items?id=42&lang=fi',
+    'matti.virtanen@example.com', 'MAX_RETRY_COUNT=5', '--output-dir ./build', '<div class="main">', '"timeout": 30000,', 'user_name, first-name, lastName', 'npm install --save-dev typescript', 'kubectl get pods -n kube-system',
+    'The API and its APIs use ASCII, a CLI and a GUI', 'KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV'],
+  numbers: ['24.12.2026 klo 16.30', '2026-12-24T16:30:00Z', '1.1.–31.12.2026', '+358 40 123 4567', 'FI21 1234 5600 0007 85', 'Y-tunnus 1234567-8', '-252,52 € ja (1 200,00)', '0,001 – 0,010 mm', '12 000 000 kWh', 'versio 10.0.26100.4652',
+    'IP 192.168.1.254/24', 'klo 8.00–16.15', '5 l/min, 200 l ja 1,5 l', '99,95 %', 'ISO 9001:2015, EN 13501-1', '10-15 kpl, 3-5 vrk', 'B2B, 4G, H2O, CO2', 'M8x40, Ø 12 mm'],
+  names: ['Åke Öhman, Älvsbyn', 'Žižek, Škoda, Dvořák', 'Müller, Groß, Café', 'Søren Kierkegaard, Bjørk', 'Jõgeva, Tõnis', 'François, naïve, São Paulo', 'O\'Brien, McDonald', 'Anna-Liisa Mäki-Petäjä', 'KÄYTTÖOHJE JA TAKUU', 'Oy Yhtiö Ab, Ltd., GmbH',
+    'WiFi, iPhone, eBay, macOS', 'YouTube, PostgreSQL, Node.js', 'Hyvää yötä, älä sano', 'Lisätietoja: ks. liite 2', 'www.yritys.fi'],
+};
+
+/** The lines above under a letter-spaced heading, a page for each group and font. lines.json lists them for score-pages.mjs. */
+async function signs(browser) {
+  fs.mkdirSync(path.join(output, 'pages'), { recursive: true });
+  const truth = {};
+  for (const [group, lines] of Object.entries(SIGNS)) for (const [k, font] of FONTS.entries()) {
+    const page = await browser.newPage({ viewport: SHEET, deviceScaleFactor: 2 });
+    await page.setContent(`<body style="margin:0;background:#fff;font:22px/1.3 '${font}';color:#111"><div style="padding:110px 120px"><h1 style="font-size:1.3em;letter-spacing:.4em">PÖYTÄKIRJA</h1>${lines.map(line => `<p style="margin:0 0 34px">${escaped(line)}</p>`).join('')}</div></body>`);
+    const data = (await page.screenshot({ clip: { x: 0, y: 0, ...SHEET } })).toString('base64');
+    await page.close();
+    const url = await scanned(browser, data, { ...SCAN, angle: [0, 0.5, -0.4, 0.8, -0.7][k] });
+    fs.writeFileSync(path.join(output, 'pages', `${group}-${k}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
+    truth[`${group}-${k}`] = { strings: ['PÖYTÄKIRJA', ...lines] };
+  }
+  fs.writeFileSync(path.join(output, 'lines.json'), `${JSON.stringify(truth, null, 1)}\n`);
+  return Object.keys(truth).length;
+}
+
 const browser = await chromium.launch();
-try { console.log(`${await (kind === 'scans' ? scans : layouts)(browser)} pages in ${output}`); } finally { await browser.close(); }
+try { console.log(`${await { scans, layouts, signs }[kind](browser)} pages in ${output}`); } finally { await browser.close(); }
