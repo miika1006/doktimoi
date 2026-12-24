@@ -214,9 +214,10 @@ test('unread refuses what it cannot answer and leaves other commands as they wer
   const { base, root } = await folder(t);
   await fs.writeFile(path.join(base, 'empty.md'), '\n');
   await fs.writeFile(path.join(base, 'plan.docx'), Buffer.from('PK\x03\x04\x00\x00 ferry leaves'));
+  await fs.writeFile(path.join(base, 'ansi.md'), Buffer.from('Päivän lautta lähtee.\n', 'latin1'));
   for (const [args, message] of [
     [['unread', root], /Use unread ROOT --ask/], [['unread', root, '--draft', path.join(base, 'none.md')], /Draft not readable/], [['unread', root, '--draft', path.join(base, 'empty.md')], /holds no statements/],
-    [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a text file/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
+    [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a UTF-8 text file/], [['unread', root, '--draft', path.join(base, 'ansi.md')], /not a UTF-8 text file; save it as UTF-8/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
     [['unread', root, '--ask', 'a', '--query', 'b'], /--query does not apply to unread/], [['unread', root, '--ask', 'a', '--mode', 'exact'], /--mode lexical or hybrid/], [['unread', root, '--ask', 'a', '--limit', '0'], /1–20 titles/],
     [['unread', root, '--ask', 'a', '--path', 'nowhere'], /No indexed source under --path/], [['unread', base, '--ask', 'a'], /No doktimoi index/], [['batch', root, '--draft', 'x'], /--draft requires unread/],
   ]) {

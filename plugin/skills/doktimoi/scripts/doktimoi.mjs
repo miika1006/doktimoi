@@ -2834,8 +2834,10 @@ async function readStdin() {
 async function readDraft(file) {
   const raw = await fs.readFile(file).catch(error => { throw new Error(`Draft not readable: ${error.message}`); });
   if (raw.length > 1024 * 1024) throw new Error('The draft exceeds 1 MB');
-  const text = new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(raw);
-  if (text.includes('\0')) throw new Error('The draft is not a text file; save it as text or Markdown, or give its statements with --ask');
+  // An ANSI file read as UTF-8 would lose its ä and é, and with them the words the search needs.
+  let text = '\0';
+  try { text = new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8', { fatal: true }).decode(raw); } catch { /* reported below */ }
+  if (text.includes('\0')) throw new Error('The draft is not a UTF-8 text file; save it as UTF-8, or give its statements with --ask');
   return text;
 }
 
