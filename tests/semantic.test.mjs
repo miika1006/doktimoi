@@ -204,6 +204,23 @@ test('a search by meaning that is not ready costs a batch only that search, says
   assert.match((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' })).output, /cats\.md/);
 });
 
+test('a model that returns no vector, as after an inference error, is reported like one that fails', async t => {
+  const embedder = standIn();
+  const { project } = await folder(t, { embedder });
+  await project.sync();
+  await project.embed();
+  embedder.embedBatch = async texts => texts.map(() => null);
+  const broken = /returned no vector; check model\/GPU availability/;
+  for (const [name, mode] of [['batch', 'auto'], ['unread']]) {
+    const { notices: [notice] } = await command(project, name, { ask: ['Which animal is a kitty?', 'Do puppies bark?'], mode });
+    assert.match(notice ?? '', /^\[Searched by words only: /, name);
+    assert.match(notice, broken);
+    await assert.rejects(command(project, name, { ask: ['Do puppies bark?'], mode: 'hybrid' }), broken, name);
+  }
+  await assert.rejects(project.search(['kitty'], { mode: 'hybrid' }), broken);
+  assert.match((await project.search(['kitty'], { mode: 'auto' })).payload.note, /^Vector fallback failed: /);
+});
+
 test('the unread list also names passages near in meaning in a folder with vectors', async t => {
   const embedder = standIn();
   const { root, project } = await folder(t, { embedder });

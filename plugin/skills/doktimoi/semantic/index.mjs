@@ -130,13 +130,13 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
 
   /**
    * The stored pieces nearest in meaning to a text, by cosine similarity, nearest first; equal ones
-   * keep the order of the index. Returns [] when the text cannot be embedded.
+   * keep the order of the index.
    * @param {(piece: { id: string }) => boolean} [wanted] leaves out the pieces it rejects
    * @returns {Promise<{ id: string, pos: number, score: number }[]>} `pos` is the piece's first line in its chunk
    */
   async function nearest(index, text, limit, wanted) {
     const embedded = await embedQuery(formatQuery(text, model));
-    if (!embedded) return [];
+    if (!embedded) throw new Error('The embedding model returned no vector; check model/GPU availability');
     const query = unit(embedded);
     const rows = wanted ? vectors(index).filter(wanted) : vectors(index);
     const scores = new Float32Array(rows.length);
@@ -165,7 +165,7 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
     embedQueries,
     nearest,
     /**
-     * Ranks active chunks by their piece nearest to the query. Returns [] when it cannot be embedded.
+     * Ranks active chunks by their piece nearest to the query.
      * @returns {Promise<{ id: string }[]>}
      */
     async search(index, query, limit) {

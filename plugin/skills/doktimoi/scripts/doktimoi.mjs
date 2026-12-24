@@ -1483,10 +1483,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const engine = await semanticEngine();
         pending ??= engine.pending(index);
         if (pending) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
-        const rows = await engine.search(index, queries[0], count);
-        // A query the model failed to embed yields []; do not label that a successful hybrid search.
-        if (!rows.length && metadata.size) throw new Error('Semantic search returned no candidates; check model/GPU availability');
-        return rows;
+        return engine.search(index, queries[0], count);
       });
       let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
