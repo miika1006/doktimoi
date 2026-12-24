@@ -1003,6 +1003,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const embeddings = await semantic.embedPending(index, { titleOf, ...(fullBuild && { maxDurationMs: 0 }) });
       const pending = semantic.pending(index);
       if (embeddings.errors || pending) throw new Error(`${failure}: ${embeddings.errors} failure(s), ${pending} document(s) pending. Run embed again to resume.`);
+      await setHint('semantic-v1', true);
       return embeddings;
     }
 
@@ -1255,9 +1256,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       },
       async embed() {
         const update = await sync();
-        const embeddings = await embed('Embedding failed; semantic index is incomplete', true);
-        await setHint('semantic-v1', true);
-        return { update, embeddings };
+        return { update, embeddings: await embed('Embedding failed; semantic index is incomplete', true) };
       },
       /**
        * Loads the embedding model when the folder has a semantic index, without the index lock,

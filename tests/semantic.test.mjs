@@ -300,6 +300,11 @@ test('a session is asked to check its drafts only in a folder with vectors', asy
   assert.equal(asked(root), true);
   await project.disableSemantic();
   assert.equal(asked(root), false);
+  // A folder embedded by an earlier version gets its new vectors from a sync or a search, without a new `embed`.
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  try { index.enableSemantic(); } finally { index.close(); }
+  await project.refresh();
+  assert.equal(asked(root), true);
 });
 
 test('without its optional package, semantic search names the install that needs the user\'s consent, and keyword search keeps working', {
