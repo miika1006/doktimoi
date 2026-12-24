@@ -1211,7 +1211,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * The sources in scope whose front matter satisfies `where`, and how many sources in scope
        * lack one of its keys, so a filter on a key only some files carry says what it skipped.
        */
-      whereSources(where, scope) {
+      async whereSources(where, scope) {
+        // The search that follows is limited to these sources, so its own sync would miss a document that is new or changed.
+        await prepare();
         const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
         const keys = Object.keys(where);
         return { sources: inScope.filter(([, file]) => matchesWhere(file.meta, where)).map(([source]) => source),
@@ -1282,7 +1284,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const once = api[name];
       api[name] = (...args) => retryOnSourceChange(() => indexWrite(() => once(...args)));
     }
-    for (const name of ['search', 'read', 'readAll', 'retrieve', 'unread']) {
+    for (const name of ['search', 'read', 'readAll', 'retrieve', 'unread', 'whereSources']) {
       const once = api[name];
       // A retry follows a source or index change that a lock-free query ran into; sync before it.
       api[name] = (...args) => retryOnSourceChange(attempt => {
@@ -2278,7 +2280,7 @@ export async function execute(project, { command, refs: given = [], id, values: 
   // A client from before multi-reference reads sends one `id`.
   const refs = given.length || id === undefined ? given : [id];
   const notices = [];
-  const filtered = requested.where?.length && project.whereSources ? whereFilter(project, requested) : null;
+  const filtered = requested.where?.length && project.whereSources ? await whereFilter(project, requested) : null;
   if (filtered?.empty) return { output: filtered.empty, notices };
   const values = filtered?.values ?? requested;
   let result;
@@ -2366,9 +2368,9 @@ export async function execute(project, { command, refs: given = [], id, values: 
  * only under the call's --path folders. Returns the narrowed values and a note naming how many
  * sources in scope lack a filtered key, or `empty` when no source matches.
  */
-function whereFilter(project, values) {
+async function whereFilter(project, values) {
   const where = parseWhere(values.where);
-  const { sources, lacking } = project.whereSources(where, values.scope);
+  const { sources, lacking } = await project.whereSources(where, values.scope);
   const kept = sources.filter(source => (!values.path?.length || values.path.some(prefix => under(source, prefix)))
     && !(values.exclude ?? []).some(prefix => under(source, prefix)));
   const label = values.where.map(option => JSON.stringify(option)).join(' ');

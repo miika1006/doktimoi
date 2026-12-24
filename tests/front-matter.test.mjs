@@ -71,4 +71,10 @@ test('search and batch --where limit the sources and say how many lack the key; 
   assert.match(run('search', dir, '--query', 'x', '--where', 'a b=c').stderr, /--where takes key=value/);
   assert.doesNotMatch(run('files', dir).stdout, /Front-matter/);
   assert.match(run('files', dir, '--fields').stdout, /Front-matter fields \(search or batch --where key=value\):\n {2}status: "Accepted" 1, "Superseded" 1\n {2}tags: "billing" 1/);
+  // A document that is new or changed since the last search counts as it is now.
+  const added = path.join(dir, 'adr', '2.md');
+  await fs.writeFile(added, '---\nstatus: Proposed\n---\n# ADR 2\n\nUse a ledger for billing.\n');
+  assert.match(run('search', dir, '--query', 'billing', '--where', 'status=proposed').stdout, /ledger/);
+  await fs.writeFile(added, '---\nstatus: Rejected\n---\n# ADR 2\n\nUse a ledger for billing.\n');
+  assert.match(run('batch', dir, '--ask', 'billing', '--where', 'status=proposed').stdout, /^No indexed source in scope matches/);
 });
