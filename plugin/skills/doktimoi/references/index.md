@@ -187,9 +187,9 @@ above all in words the documents may not use; with many questions in one batch i
 out precise keyword matches. Without `--mode` a search or batch stays keyword search,
 while [`unread`](retrieve.md#unread-passages-that-fit-a-draft) uses the embeddings on
 its own, and from the next session on the session note asks for it before a plan is
-final. After a change in the documents, `unread` and `batch --mode auto` first embed up to 50
-passages; with more they say how many they searched by their words only, and `embed` adds them.
-`hybrid` and `search --mode auto` embed all of them before they answer. Documents are
+final. After a change in the documents, `unread` and `--mode auto` first embed up to 50
+passages; with more they search those by their words only and say so, and `embed` adds
+them. `hybrid` embeds all of them before it answers. Documents are
 never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
 doktimoi versions (`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
 report the actual backend when benchmarking.

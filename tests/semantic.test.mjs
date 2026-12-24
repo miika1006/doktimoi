@@ -230,6 +230,7 @@ test('a search by meaning that is not ready costs a batch only that search, says
   const many = await command(project, 'batch', { ask: ['puppies kitty'], mode: 'auto' });
   assert.deepEqual(many.notices, ['[60 changed passages are searched by their words only; run embed to add them to the search by meaning.]']);
   assert.match(many.output, /cats\.md|dogs\.md/);
+  assert.equal((await project.search(['puppies kitty'], { mode: 'auto' })).payload.note, 'Vector fallback failed: 60 changed passages are not embedded yet; run embed');
   // The vectors that an earlier version made of its own pieces do not stand in for them.
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
   try {

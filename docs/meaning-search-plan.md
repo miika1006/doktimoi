@@ -33,9 +33,9 @@ A simulation missed the real share by up to 8 points, so only effects of about 1
   arrangement passed its rule (see [Results](#results)), so without `--mode` a batch is today's search in every folder.
 - With `--mode hybrid` a question in a batch makes room for the piece nearest in meaning first, then for what today's plan chooses,
   then for other near pieces. `--mode auto` does the same only for a question whose words no passage holds together.
-- A change in the documents never makes the unread list or `batch --mode auto` wait for long: up to 50 changed passages are embedded
-  first, more of them are left for `embed`, and the answer says so. `hybrid`, and `search --mode auto`, embed all of them first, as
-  before. If the model fails, `auto` answers by words and says so; `hybrid` stops.
+- A change in the documents never makes the unread list or `--mode auto` wait for long: up to 50 changed passages are embedded first,
+  more of them are left for `embed`, and the answer says so. `hybrid` embeds all of them first, as before. If the model fails,
+  `auto` answers by words and says so; `hybrid` stops.
 - `search` keeps its ranking; its `hybrid` and `auto` use the short pieces too.
 
 ## 2. The unread list

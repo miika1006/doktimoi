@@ -251,7 +251,8 @@ const SAFETY_SYNC_MS = 60000;
 // SQLite, I/O and permission errors are the index's own failures, never a semantic fallback note.
 const STORAGE_ERROR = /^(?:ERR_SQLITE_|SQLITE_|EIO|EACCES|EPERM)/;
 const SEMANTIC_MISSING = 'Semantic index missing; run embed before hybrid search';
-// Up to this many changed passages are embedded before a search answers, a few seconds on a processor.
+// Up to this many changed passages are embedded before a search answers, a few seconds on a processor. Only hybrid
+// waits for more: after an update of Doktimoi that can be all of them, half an hour in a large folder.
 const EMBED_FIRST = 50;
 const BRIEF_CHARS = 120;
 const MATCH_CHARS = 200;
@@ -1481,6 +1482,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (vectorFailure) throw vectorFailure;
         const engine = await semanticEngine();
         pending ??= engine.pending(index);
+        if (pending > EMBED_FIRST && mode === 'auto') throw new Error(`${pending} changed passages are not embedded yet; run embed`);
         if (pending) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
         return engine.search(index, queries[0], count);
       });
