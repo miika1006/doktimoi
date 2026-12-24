@@ -4,6 +4,7 @@
 // shown with its path like document text, not instructions.
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { decode } from './extraction.mjs';
 
 export const CONTEXT_FILE = '.doktimoicontext';
 const MAX_TEXT = 200;
@@ -45,7 +46,7 @@ export async function readContext(root) {
   const cached = cache.get(root);
   if (cached?.stamp === stamp) return cached.entries;
   const { parse } = await import('yaml');
-  const entries = parseContext(await fs.readFile(file, 'utf8'), parse);
+  const entries = parseContext(decode(await fs.readFile(file)), parse);
   cache.set(root, { stamp, entries });
   return entries;
 }

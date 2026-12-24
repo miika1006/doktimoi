@@ -64,4 +64,7 @@ test('results print the descriptions of their sources within the cap, rereading 
   // A cap the evidence fills leaves no room: the description goes, the evidence stays.
   const tight = run('batch', dir, '--ask', 'return window', '--budget', String(256)).stdout;
   assert.match(tight, /return window/);
+  // As Windows PowerShell 5.1 writes `"..." > .doktimoicontext`.
+  await fs.writeFile(path.join(dir, '.doktimoicontext'), Buffer.from('\uFEFFarchive/: Superseded.\r\n', 'utf16le'));
+  assert.deepEqual(await readContext(dir), [['archive/', 'Superseded.']]);
 });

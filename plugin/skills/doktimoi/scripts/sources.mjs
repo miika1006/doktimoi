@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
+import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
 
@@ -59,13 +59,12 @@ export async function safePath(root, relative, { existingOnly = false } = {}) {
 /** Treats missing ignore files as empty, including files removed after the path check. */
 async function readIgnoreFile(root, relative) {
   const file = await safePath(root, relative, { existingOnly: true });
-  return file ? ifMissing(fs.readFile(file, 'utf8'), '') : '';
+  return file ? decode(await ifMissing(fs.readFile(file), Buffer.alloc(0))) : '';
 }
 
-/** Parses the root's additional exclusion rules, stripping a leading byte order mark. */
+/** Parses the root's additional exclusion rules. */
 async function readUserIgnore(root) {
-  const text = await readIgnoreFile(root, '.doktimoiignore');
-  return ignore().add(text.replace(/^\uFEFF/, ''));
+  return ignore().add(await readIgnoreFile(root, '.doktimoiignore'));
 }
 
 /** Reads the first 4 KiB of a file, enough for an XML declaration, comments, a document type and the root element. */

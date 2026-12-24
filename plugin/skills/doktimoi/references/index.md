@@ -110,8 +110,10 @@ Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.
 `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`,
 `.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
 `.dbk`/`.docbook`, and `.xml` whose root is DocBook, DITA, JATS or Akoma Ntoso (other
-XML is unsupported). Symlinks, hidden paths, dependency/build directories and ignored files are
-skipped; in Git repositories only tracked or non-ignored files are used. A
+XML is unsupported). Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
+PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8.
+Symlinks, hidden paths, dependency/build directories and ignored files are skipped; in Git
+repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that
 folder) also excludes paths, even tracked ones, without touching `.gitignore`; edits
 take effect at the next index update. An optional `.doktimoicontext` file there (YAML,

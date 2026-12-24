@@ -56,8 +56,7 @@ const hasText = node => Array.from(node.childNodes ?? []).some(child => (child.n
  */
 export async function xmldoc(source, buffer, kind) {
   const [{ parseXml }, { utf8 }] = await Promise.all([import('./archive.mjs'), import('./extraction.mjs')]);
-  const text = buffer[0] === 0xff && buffer[1] === 0xfe ? new TextDecoder('utf-16le', { fatal: true }).decode(buffer)
-    : buffer[0] === 0xfe && buffer[1] === 0xff ? new TextDecoder('utf-16be', { fatal: true }).decode(buffer) : utf8(buffer);
+  const text = utf8(buffer);
   // Documents written against a DTD use its common character entities; only these are known without it.
   const doc = parseXml(text.replace(/&([a-z]+);/g, (match, name) => ENTITIES[name] ? `&#${ENTITIES[name]};` : match));
   const skip = SKIP[kind], includes = [];

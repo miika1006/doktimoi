@@ -18,8 +18,11 @@ export const unreadableImage = (message, cause) => Object.assign(new Error(messa
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
 export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
+const UTF16 = { fffe: 'utf-16le', feff: 'utf-16be' };
+/** The text of a file in UTF-8, or in UTF-16 with a byte order mark, as Windows PowerShell 5.1 writes for `>`; `fatal`: throws on any other. */
+export const decode = (buffer, fatal) => new TextDecoder(UTF16[buffer.subarray(0, 2).toString('hex')] ?? 'utf-8', { fatal }).decode(buffer);
 // A lone CR (classic Mac) ends a line like LF, so it becomes LF; every other consumer splits on LF only.
-export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/\r(?!\n)/g, '\n');
+export const utf8 = buffer => decode(buffer, true).replace(/\r(?!\n)/g, '\n');
 /**
  * Escapes a pipe-table cell: each pipe, and a backslash directly before a pipe, which would
  * otherwise read as the escape itself and drop out of the cell. Other backslashes stay as written.

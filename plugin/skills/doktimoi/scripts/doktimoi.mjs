@@ -17,7 +17,7 @@ import { STEM_LANGUAGES } from './stem.mjs';
 import { codeNames, queryTokens, settingNames } from './terms.mjs';
 import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
-import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing, utf8 } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
 import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
@@ -673,7 +673,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (hash(index.record(recordsHash)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
           } else newRecords.set(recordsHash, Buffer.from(bytes));
         }
-        const meta = FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(raw.toString('utf8'), requirePackage(skillDirectory(), 'yaml').parse) : undefined;
+        const meta = !result.outcome && FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(utf8(raw), requirePackage(skillDirectory(), 'yaml').parse) : undefined;
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
@@ -1073,7 +1073,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             async hasLine(source, line) {
               const bytes = await fs.readFile(await safePath(root, source)).catch(vanished(source));
               if (hash(bytes) !== manifest.files[source].hash) throw sourceChanged('Source changed during request: ' + source);
-              return line <= bytes.toString('utf8').split(/\r\n?|\n/).length;
+              return line <= utf8(bytes).split('\n').length;
             },
             rank: (queries, wanted) => rankCandidates(queries, 'lexical', wanted, vectorFailure, update.stale),
             near,
@@ -2837,13 +2837,13 @@ async function readStdin() {
   return Buffer.concat(parts).toString('utf8').replace(/^\uFEFF/, '');
 }
 
-/** Reads the draft of `unread`. PowerShell 5.1 writes a redirected file as UTF-16. */
+/** Reads the draft of `unread`. */
 async function readDraft(file) {
   const raw = await fs.readFile(file).catch(error => { throw new Error(`Draft not readable: ${error.message}`); });
   if (raw.length > 1024 * 1024) throw new Error('The draft exceeds 1 MB');
   // An ANSI file read as UTF-8 would lose its ä and é, and with them the words the search needs.
   let text = '\0';
-  try { text = new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8', { fatal: true }).decode(raw); } catch { /* reported below */ }
+  try { text = utf8(raw); } catch { /* reported below */ }
   if (text.includes('\0')) throw new Error('The draft is not a UTF-8 text file; save it as UTF-8, or give its statements with --ask');
   return text;
 }
