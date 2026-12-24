@@ -2249,6 +2249,8 @@ function parseCommandLine() {
       help: { type: 'boolean', short: 'h', default: false },
     } });
   } catch (error) { throw new Error(`${error.message.replace(/\. To specify a positional argument.*$/s, '')}; run with --help for usage`, { cause: error }); }
+  // The last of two would win without a word, and the other plan stay unchecked.
+  if (parsed.tokens.filter(token => token.name === 'draft').length > 1) throw new Error('unread takes one --draft; run it once for each file');
   const { next, ...values } = parsed.values;
   if (next) values.questions = questionGroups(parsed.tokens);
   return { values, positionals: parsed.positionals };

@@ -233,6 +233,8 @@ test('unread refuses what it cannot answer and leaves other commands as they wer
     [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a UTF-8 text file/], [['unread', root, '--draft', path.join(base, 'ansi.md')], /not a UTF-8 text file; save it as UTF-8/], [['unread', root, '--draft', path.join(base, 'huge.md')], /exceeds 1 MB/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
     [['unread', root, '--ask', 'a', '--query', 'b'], /--query does not apply to unread/], [['unread', root, '--ask', 'a', '--mode', 'exact'], /--mode lexical or hybrid/], [['unread', root, '--ask', 'a', '--limit', '0'], /1–20 titles/],
     [['unread', root, '--ask', 'a', '--path', 'nowhere'], /No indexed source under --path/], [['unread', base, '--ask', 'a'], /No doktimoi index/], [['batch', root, '--draft', 'x'], /--draft requires unread/],
+    // The last of two would win without a word, and the first plan stay unchecked.
+    [['unread', root, '--draft', path.join(root, 'guide', 'ferry.md'), '--draft', path.join(root, 'guide', 'ferry.md')], /takes one --draft/],
   ]) {
     const { code, errors } = run(args);
     assert.equal(code, 1, args.join(' '));

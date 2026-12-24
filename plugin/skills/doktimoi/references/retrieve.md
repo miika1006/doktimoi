@@ -135,11 +135,12 @@ words, which is better for many questions in one call.
 
 ## Unread passages that fit a draft
 
-`unread ROOT --ask "question and answer so far"` (up to 40) or `--draft FILE`
+`unread ROOT --ask "question and answer so far"` (up to 40) or one `--draft FILE`
 (text or Markdown, up to 1 MB) lists passages that fit each statement and hold lines this session was not shown.
 A draft file is searched heading by heading, in parts of about 600
 characters. The numbers in brackets name the statement: the n-th `--ask`, or
-`L12` for the part that starts on line 12 of the draft.
+`L12` for the part that starts on line 12 of the draft. A draft kept in the folder does not
+list itself; leave out its older versions with `--exclude`, or they fit best of all.
 
 ```text
 Unread passages that fit the statements in brackets. Read those that could change them, e.g. "guide/pool.md:88-120".
