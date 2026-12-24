@@ -55,6 +55,12 @@ test('a line is decoded without repeats, with doubled letters, faint spaces and 
   // The letters stand at the steps 0, 3 and 7: about 2.3 steps for each character, half of them beyond the first and last letter.
   assert.deepEqual(line.words.map(({ text, sure, from, to }) => [text, ...[100 * sure, 10 * from, 10 * to].map(Math.round)]), [['aa', 90, -7, 47], ['b', 80, 63, 87]]);
   assert.equal(Math.round(10 * line.said), 27);
+  // Letters that stand further apart than the line is high are of two words, also when no space is seen.
+  assert.deepEqual([7, 8].map(blank => decode(...steps(classes, [{ a: 1 }, ...Array(blank).fill({}), { b: 1 }]), null).text), ['ab', 'a b']);
+  // The letters of a letter-spaced heading are joined to words. Cells that hold a letter stand further apart.
+  const spread = (...gaps) => decode(...steps(classes, [{ a: 1 }, ...gaps.flatMap((gap, i) => [...Array(gap - 2).fill({}), { ' ': 1 }, { [i % 2 ? 'a' : 'b']: 1 }])]), null).words.map(({ text }) => text);
+  assert.deepEqual(spread(5, 4, 5, 9, 5, 6), ['abab', 'aba']);
+  assert.deepEqual([spread(5, 5), spread(9, 10, 9, 9)].map(({ length }) => length), [3, 5]);
   // A nearby Latin letter wins only when the picture is clear.
   const weights = letterWeights(classes, 'ä');
   assert.equal(decode(...steps(classes, [{ ä: 0.3, ā: 0.6 }]), weights).text, 'ä');
@@ -120,9 +126,16 @@ test('labels keep their values and table rows stay whole, whatever the order the
   assert.deepEqual(texts([piece('Do not', 0, 0), piece('send', 65, 0)]), ['Do not send']);
 });
 
-test('an S with a case ending after a number is a section sign', () => {
-  assert.deepEqual(['Lain 7 S:n mukaan', '10 a S:ssä', 'Koko S: suuri', '3 b S:n 2 momentti', 'USB 3 S'].map(text => cellText([{ ...piece(text, 0, 0), words: [] }])),
+test('letters that look alike are read as what the word around them allows', () => {
+  const read = list => list.map(text => cellText([{ ...piece(text, 0, 0), words: [] }]));
+  // An S with a case ending after a number is a section sign.
+  assert.deepEqual(read(['Lain 7 S:n mukaan', '10 a S:ssä', 'Koko S: suuri', '3 b S:n 2 momentti', 'USB 3 S']),
     ['Lain 7 §:n mukaan', '10 a §:ssä', 'Koko S: suuri', '3 b §:n 2 momentti', 'USB 3 S']);
+  // An l at the end of a word of capitals is an I, but for chlorine.
+  assert.deepEqual(read(['APl:n OpenAPls', 'non-ASCll', 'HCl', 'PCl5', 'Al, Il', "WE'll", 'XMLlist']),
+    ['API:n OpenAPIs', 'non-ASCII', 'HCl', 'PCl5', 'Al, Il', "WE'll", 'XMLlist']);
+  // A lone I after a unit and a slash is a litre.
+  assert.deepEqual(read(['10 mg/I, 5 kWh/I', 'I/O', 'liite/II', 'A/I']), ['10 mg/l, 5 kWh/l', 'I/O', 'liite/II', 'A/I']);
 });
 
 test('cells close beside each other stay apart, also when they were found as one piece', () => {

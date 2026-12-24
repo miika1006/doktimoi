@@ -37,6 +37,17 @@ const LOOK_ALIKE = 0.1;
 const WORD_SPACE = 1.5;
 /** How much a sign of a space counts where the reader sees no character: it is unsure of the wide ones in justified text. */
 const SPACE = 10;
+/** From this many steps on, two letters are not of one word: one and a half times the height of the line. */
+const APART = 9;
+/**
+ * Signs that look alike in many typefaces, and the surroundings that tell which one it is: the section sign of "7 §:n",
+ * the I of API (HCl and KCl do end in an l) and the litre of mg/l.
+ */
+const SURROUNDED = [
+  [/(?<=\d(?: [a-z])? )S(?=:\p{Ll})/gu, '§'],
+  [/(?<!\p{Lu})(?![HK]Cl(?!\p{L}))\p{Lu}{2,}l+(?=s?(?![\p{L}\d]))/gu, word => word.replaceAll('l', 'I')],
+  [/(?<=\p{Ll}\/)I(?!\p{L})/gu, 'l'],
+];
 
 const skillDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -238,6 +249,20 @@ export function lookAlikes(classes, letters) {
     : own.filter(letter => plain(letter) === plain(character)).map(letter => classes.indexOf(letter)).filter(index => index > 0));
 }
 
+/** Joins letter-spaced words, as in a heading (S O P I M U S): most words of the line are single letters, and the spaces between words are wider. */
+function unspaced(words) {
+  const letters = words.filter(({ text }) => /^[\p{Lu}\p{Ll}]$/u.test(text)).length;
+  const spaces = words.slice(1).map((word, i) => word.from - words[i].to), usual = median(spaces);
+  if (letters < 4 || letters < words.length / 2 || usual >= APART) return words;
+  return words.reduce((joined, word, i) => {
+    const before = joined.at(-1);
+    if (before && spaces[i - 1] < 1.4 * usual && /^[\p{Lu}\p{Ll}]+ [\p{Lu}\p{Ll}]+$/u.test(`${before.text} ${word.text}`)) {
+      Object.assign(before, { text: before.text + word.text, to: word.to, sure: Math.min(before.sure, word.sure) });
+    } else joined.push(word);
+    return joined;
+  }, []);
+}
+
 /**
  * The text in the reader's output for one line: the likeliest character at each step, with repeats and
  * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean. Each of
@@ -245,8 +270,8 @@ export function lookAlikes(classes, letters) {
  * @param {Float32Array} scores a probability for every class at every step, from offset `from`; the last class is the space
  */
 export function decode(scores, from, steps, count, classes, weights, alike) {
-  let said = 0, letters = 0, last = 0, word;
-  const words = [], [point, comma] = ['.', ','].map(sign => classes.indexOf(sign));
+  let said = 0, letters = 0, last = 0, word, words = [];
+  const [point, comma] = ['.', ','].map(sign => classes.indexOf(sign));
   for (let step = 0, base = from; step < steps; step++, base += count) {
     let best = 0, value = scores[base];
     // The probabilities of a step add up to 1, so nothing beats more than a half.
@@ -260,7 +285,8 @@ export function decode(scores, from, steps, count, classes, weights, alike) {
     if (own && scores[base + own] > seen * LOOK_ALIKE) best = own;
     if (best === count - 1) word = undefined;
     else if (best && best !== last) {
-      if (!word) words.push(word = { text: '', sure: 1, from: step });
+      // The reader can miss a wide space altogether.
+      if (!word || step - word.to >= APART) words.push(word = { text: '', sure: 1, from: step });
       word.text += classes[best]; word.to = step; word.sure = Math.min(word.sure, scores[base + best]);
       if (best === point) word.point ??= base;
       said += seen; letters++;
@@ -276,6 +302,7 @@ export function decode(scores, from, steps, count, classes, weights, alike) {
       word.sure = Math.min(word.sure, scores[word.point + comma]);
     }
   }
+  words = unspaced(words);
   const text = words.map(word => word.text).join(' ');
   // A letter is seen at one step, about its middle: a word reaches half a letter further on both sides.
   const half = text.length > 1 ? (words.at(-1).to - words[0].from) / (text.length - 1) / 2 : 1;
@@ -537,8 +564,7 @@ const numbers = (before, after) => /\d$/.test(before) && /^[\p{Pd}\u2212+]?\d/u.
 export function cellText(pieces) {
   const cells = cellsOf(pieces), row = cells.length + cells.reduce((sum, { empty = 0 }) => sum + empty, 0) > 2 && !/[:=]$/.test(cells[0].text);
   const line = cells.map(({ text, empty = 0 }, c) => (!c ? '' : row || numbers(cells[c - 1].text, text) ? ' | ' : ' ') + (row ? '| '.repeat(empty) : '') + text).join('');
-  // In some typefaces the section sign of "7 §:n" reads as an S.
-  return line.replace(/(?<=\d(?: [a-z])? )S(?=:\p{Ll})/gu, '§');
+  return SURROUNDED.reduce((text, [sign, right]) => text.replace(sign, right), line);
 }
 
 /** The upright rectangle around the cells in the picture as given, before it was turned by quarters. */
