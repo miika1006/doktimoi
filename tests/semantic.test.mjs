@@ -262,13 +262,12 @@ test('an unread list that meets an index update of another process starts again'
   const { root, project } = await folder(t, { embedder });
   await project.sync();
   await project.embed();
-  const other = await openProject(root);
-  t.after(() => other.close());
   // The passage found by its words is replaced while the model reads the statement.
   embedder.embedBatch = async function (texts) {
     embedder.embedBatch = embedBatch;
     await fs.writeFile(path.join(root, 'cats.md'), '# Felines\n\nKittens purr and chase string at night.');
-    await other.sync();
+    const other = await openProject(root);
+    try { await other.sync(); } finally { await other.close(); }
     return embedBatch.call(this, texts);
   };
   assert.match((await command(project, 'unread', { ask: ['Who will chase string?'] })).output, /\ncats\.md\n1-3 — Felines \[1\]/);
