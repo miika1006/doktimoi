@@ -191,8 +191,9 @@ final. After a change in the documents, `unread` and `--mode auto` first embed u
 passages; with more they search those by their words only and say so, and `embed` adds
 them. `hybrid` embeds all of them before it answers. In a folder with embeddings on a
 computer without the model, `unread` and `--mode auto` answer by words and say so, and
-`hybrid` stops: ask the user before you run `embed` there. Documents are never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
-doktimoi versions (`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
+`hybrid` stops: ask the user before you run `embed` there. Documents are never uploaded.
+Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier doktimoi versions
+(`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
 report the actual backend when benchmarking.
 
 On Apple Silicon, the packaged backend includes Metal. With node-llama-cpp 3.20.0

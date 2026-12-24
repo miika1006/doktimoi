@@ -135,6 +135,12 @@ test('only a caller with the user\'s consent downloads a missing model; the file
   }
   // A path names a file of the user, which embed cannot fetch either.
   for (const uri of ['/none/model.gguf', 'C:\\none\\model.gguf']) for (const download of [false, true]) await assert.rejects(find(uri, download), /^Error: No model file found at/, uri);
+  // Nor is it deleted when it is no model, unlike a web page that a proxy answered with.
+  const own = path.join(dir, 'own.safetensors'), page = path.join(dir, 'page.gguf');
+  await Promise.all([own, page].map(file => fs.writeFile(file, '<html>')));
+  await assert.rejects(modelFile(own, async () => own), /^Error: QMD_EMBED_MODEL names .*own\.safetensors, which is not a GGUF model/);
+  await assert.rejects(modelFile('hf:a/b/page.gguf', async () => page), /^Error: The downloaded model hf:a\/b\/page\.gguf is not a GGUF file .* removed /);
+  assert.deepEqual((await fs.readdir(dir)).sort(), ['here.gguf', 'own.safetensors']);
   // A repository that does not exist answers 401/404 online and fails to connect offline: either way no download starts.
   await assert.rejects(find('hf:doktimoi-test-missing/none/none.gguf', true), /^Error: Cannot download the semantic search model: could not reach huggingface\.co \(.+\)\. Allow huggingface\.co/);
   assert.deepEqual(downloads, []);

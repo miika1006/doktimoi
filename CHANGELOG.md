@@ -37,6 +37,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   more: run `embed` after the update. Searches without `--mode` are unchanged.
 - Only `embed` downloads the embedding model. In a folder with embeddings, a search by meaning, `sync` or the start of
   a session fetched a missing model file (334 MB) without asking. Now they do without it and name `embed`.
+- A file that `QMD_EMBED_MODEL` names is no longer deleted when it is not a GGUF model.
 
 ## 0.21.0
 

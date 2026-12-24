@@ -325,7 +325,7 @@ export async function modelFile(uri, resolve, { directory = modelCacheDir(), dow
     mkdirSync(directory, { recursive: true });
     file = await resolve(uri, { directory, cli: false });
   }
-  checkGguf(file, uri);
+  checkGguf(file, uri, address);
   return file;
 }
 
@@ -492,14 +492,18 @@ function llamaEmbedder(uri, { idleMs }) {
   return embedder;
 }
 
-/** Throws when a downloaded model is not a GGUF file, such as a proxy's web page, removing it so the next `embed` downloads again. */
-function checkGguf(file, uri) {
+/**
+ * Throws when the model is not a GGUF file. A downloaded one, such as a proxy's web page, is removed so that the next
+ * `embed` downloads again; a file that QMD_EMBED_MODEL names is the user's and stays.
+ */
+function checkGguf(file, uri, downloaded) {
   const header = Buffer.alloc(4);
   try {
     const fd = openSync(file, 'r');
     try { readSync(fd, header, 0, 4, 0); } finally { closeSync(fd); }
   } catch { return; }
   if (header.toString('latin1') === 'GGUF') return;
+  if (!downloaded) throw new Error(`QMD_EMBED_MODEL names ${file}, which is not a GGUF model; keyword search keeps working`);
   try { unlinkSync(file); } catch { /* reported below */ }
   throw new Error(`The downloaded model ${uri} is not a GGUF file (a proxy or firewall may have answered instead of huggingface.co); removed ${file}. Run embed again where huggingface.co is reachable; keyword search keeps working`);
 }
