@@ -344,13 +344,23 @@ test('unread is approved with statements, or with a draft that is a file of the 
     assert.ok(approve('unread sub --draft sub/draft.md', indexed));
     for (const args of ['', ' --ask " "', ' --ask', ` --ask ${'x'.repeat(4001)}`, ' --ask a'.repeat(41), ' --ask a extra', ' --ask a --mode auto', ' --ask a --mode exact', ' --ask a --limit 0', ' --ask a --limit 21',
       ' --ask a --budget 100', ' --ask a --budget 7000', ' --ask a --query x', ' --ask a --brief', ' --ask a --verify', ' --ask a --path ..', ' --ask a --path /etc', ' --ask "$(pwd)"', ' --ask "`pwd`"', ' --ask a; pwd', ' --ask a > out',
-      ' --draft', ' --draft ""', ' --draft missing.md', ' --draft .', ' --draft ../elsewhere.md', ` --draft "${outside}"`, ' --draft ~/plan.md', ' --draft $HOME/plan.md', ' --draft *.md', ' --draft plan.md | cat', ' --draft plan.md --draft ../elsewhere.md',
+      ' --draft', ' --draft ""', ' --draft missing.md', ' --draft NUL', ' --draft CON', ' --draft .', ' --draft ../elsewhere.md', ` --draft "${outside}"`, ' --draft ~/plan.md', ' --draft $HOME/plan.md', ' --draft *.md', ' --draft plan.md | cat', ' --draft plan.md --draft ../elsewhere.md',
       ...(links ? [' --draft link.md'] : [])]) {
       assert.equal(approve(base + args), false, args);
     }
     assert.equal(approve(`unread "${plain}" --draft plan.md`), false, 'no index');
     for (const command of ['batch', 'search', 'read', 'files', 'status', 'build']) assert.equal(approve(`${command} "${indexed}" --draft plan.md`), false, command);
   }
+});
+
+test('in PowerShell, unread is approved only in words that reach the program as the hook reads them', async t => {
+  const { indexed, plain } = await folders(t);
+  for (const name of ['plan.md', 'my plan.md', 'its.md', '../elsewhere.md']) await fs.writeFile(path.join(plain, name), '- Port 22 is open.\n');
+  const approve = args => allowed(decide({ tool_name: 'PowerShell', tool_input: { command: `node "${script}" unread "${indexed}"${args}` }, cwd: plain }, pluginRoot));
+  // A word ends at its closing quote, a doubled quote stays in the text, and version 5.1 passes on `"` and a last `\` without escaping them.
+  for (const args of [` --draft "../elsewhere.md"--ask=/../${path.basename(plain)}/plan.md`, " --draft 'it''s.md'", ' --ask "say ""hi"" --draft x"',
+    ` --ask 'a b" --draft ../elsewhere.md --ask "a b'`, " --ask 'a b\\' --ask 'c --draft ../elsewhere.md'"]) assert.equal(approve(args), false, args);
+  for (const args of [' --draft "my plan.md"', ' --draft="my plan.md"', " --draft 'my plan.md' --limit 5", ' --ask "What\'s open? (R&D; > 5)"', " --ask 'a, b' --path sub"]) assert.ok(approve(args), args);
 });
 
 test('a draft is approved in the Git Bash and the 8.3 form of its Windows path', { skip: process.platform !== 'win32' }, async t => {

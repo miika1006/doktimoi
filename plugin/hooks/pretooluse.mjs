@@ -79,6 +79,9 @@ function approveDoktimoiCommand(input, pluginRoot) {
   const references = options.positionals.length;
   if (command === 'read' ? references < 1 || references > MAX_REFS : references) return null;
   if (command === 'unread') {
+    // PowerShell may pass on other words than those judged here, and with them a draft from elsewhere: it ends
+    // a word at its closing quote, and version 5.1 does not escape a double quote or a last backslash.
+    if (input.tool_name === 'PowerShell' && !PLAIN_WORDS.test(line)) return null;
     try { unreadOptions(options.values, { relativeFilters: true }); } catch { return null; }
     if (options.values.draft !== undefined && !ownFile(options.values.draft, resolvePath(root, input.cwd), input.cwd)) return null;
   } else if (options.values.draft !== undefined) return null;
@@ -375,6 +378,8 @@ const SHELL_READER = /^(cat|Get-Content|gc)$/i;
 const PARTIAL_READ_OPTION = /^-(to|he|ta)\w*(:|$)/i;
 const CLI_COMMANDS = ['search', 'read', 'batch', 'unread', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
+// Unquoted words, and quoted ones, also as --option="...", without a double quote or a last backslash inside.
+const PLAIN_WORDS = /^(?:(?:[^\s"']+|(?:--\w+=)?(?:"[^"]*"|'[^'"]*(?<!\\)'))(?:\s+|$))+$/;
 // Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
 const DOCUMENT_FILE = /\.(?:pdf|doc[xm]?|dot[xm]|xls[xmb]?|xlt[xm]|ppt[xm]?|pot[xm]|pps[xm]|od[tsp]|rtf|epub)$/i;
 const LARGE_FILE_BYTES = 50_000;
