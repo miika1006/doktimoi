@@ -91,7 +91,7 @@ async function decodeImage(buffer) {
  * citation and `ocrCache` ({ get(key), put(key, text) }, the index's OCR table) keeps results by
  * image hash and languages, so an unchanged image is never recognized again.
  */
-export function createExtraction(assetDir, ocrCache) {
+export function createExtraction(assetDir, ocrCache, start) {
   const { languages, mode } = extractionConfig();
   let recognition, unavailable;
   let queue = Promise.resolve();
@@ -127,8 +127,8 @@ export function createExtraction(assetDir, ocrCache) {
     // One failed download makes OCR unavailable for the rest of this run instead of retrying per image.
     if (unavailable) return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
     if (!recognition?.running) {
-      const { startRecognition } = await import('./ocr.mjs');
-      try { recognition = await startRecognition(languages); }
+      start ??= (await import('./ocr.mjs')).startRecognition;
+      try { recognition = await start(languages); }
       catch (error) {
         unavailable = `${error.message}, or DOKTIMOI_OCR=off; build retries it`;
         return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };

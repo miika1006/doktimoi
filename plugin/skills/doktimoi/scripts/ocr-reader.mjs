@@ -204,7 +204,7 @@ export function decode(scores, from, steps, count, classes, weights) {
       if (weighted > value) { value = weighted; best = c; if (value > 0.5) break; }
     }
     if (!best && scores[base + count - 1] * SPACE > value) best = count - 1;
-    if (best && best !== last) {
+    if (best && best !== last && !(best === count - 1 && text.endsWith(' '))) {
       text += classes[best];
       if (best < count - 1) { said += scores[base + best]; letters++; word = Math.min(word ?? 1, scores[base + best]); }
       else if (word !== undefined) { words.push(word); word = undefined; }

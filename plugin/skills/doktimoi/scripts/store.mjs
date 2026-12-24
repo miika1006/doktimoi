@@ -179,9 +179,9 @@ export async function hasLegacyFiles(cache) {
 
 /**
  * Opens a folder's index for writing, first replacing an index of doktimoi 0.15.15 and earlier
- * (QMD's database beside chunk, record and OCR files). Its OCR results move into the new
- * database and semantic search stays on if it was; the next sync rebuilds everything else from
- * the sources, and embeddings are created again. Call it holding the index lock.
+ * (QMD's database beside chunk, record and OCR files). Semantic search stays on if it was; the
+ * next sync rebuilds everything else from the sources, and embeddings are created again. Call it
+ * holding the index lock.
  * shortcut: QMD's vectors live in sqlite-vec shadow tables and are not carried over; read them
  * from `vectors_vec_vector_chunks00` if re-embedding after the upgrade costs users too much.
  */
@@ -200,21 +200,9 @@ export async function openIndexReplacingLegacy(cache) {
   const index = openIndex(file);
   try {
     if (semantic) index.enableSemantic();
-    if (await exists(path.join(cache, 'ocr'))) index.putOcr(await legacyOcr(path.join(cache, 'ocr')));
     for (const name of LEGACY_ENTRIES) await removeLegacy(path.join(cache, name));
     return index;
   } catch (error) { index.close(); throw error; }
-}
-
-/** Reads the OCR results an earlier version cached as `<image hash>-<languages>.json` files. */
-async function legacyOcr(dir) {
-  const entries = [];
-  for (const name of await fs.readdir(dir)) {
-    if (!/^[a-f0-9]{64}-[a-z+]+\.json$/.test(name) || !(await fs.lstat(path.join(dir, name))).isFile()) continue;
-    const text = await fs.readFile(path.join(dir, name), 'utf8');
-    try { if (JSON.parse(text).version === 3) entries.push([name.slice(0, -'.json'.length), text]); } catch { /* a torn file is just not reused */ }
-  }
-  return entries;
 }
 
 /** Deletes a legacy file or folder, retrying while another process (such as an old server) briefly holds it. */

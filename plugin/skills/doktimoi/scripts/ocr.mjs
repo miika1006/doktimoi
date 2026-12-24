@@ -82,18 +82,22 @@ async function modelFile({ name, commit, ...hashes }, kind) {
   return file;
 }
 
-/**
- * Starts text recognition for the languages. Rejects with a reason when the models cannot be fetched or no
- * recognition runtime loads.
- * @returns {Promise<{ runtime: string, read: (picture: Buffer) => Promise<{ lines: { text: string, bbox?: number[], confidence?: number }[], confidence: number }>, close: () => Promise<void> }>}
- */
+/** Starts text recognition for the languages, fetching its models first when they are not here yet. Rejects with a reason. */
 export async function startRecognition(languages) {
   const finder = await modelFile(FINDER, 'onnx');
   const readers = [];
   for (const reader of readersFor(languages)) readers.push({ model: await modelFile(reader, 'onnx'), characters: await modelFile(reader, 'yml'), letters: reader.letters });
   // Half the processors, at most four: more gain little, and the computer is in use.
-  const settings = { finder, readers, threads: Math.max(1, Math.min(4, os.availableParallelism() >> 1)), runtime: process.env.DOKTIMOI_OCR_RUNTIME };
-  const child = spawn(process.execPath, [fileURLToPath(new URL('./ocr-reader.mjs', import.meta.url)), 'read-pictures'],
+  return startReader({ finder, readers, threads: Math.max(1, Math.min(4, os.availableParallelism() >> 1)), runtime: process.env.DOKTIMOI_OCR_RUNTIME });
+}
+
+/**
+ * Starts the reading process (`script`, see ocr-reader.mjs) and waits until its models are loaded. `running` turns
+ * false when it has crashed.
+ * @returns {Promise<{ runtime: string, running: boolean, read: (picture: Buffer) => Promise<{ lines: { text: string, bbox?: number[], confidence?: number }[], confidence: number }>, close: () => Promise<void> }>}
+ */
+export async function startReader(settings, script = fileURLToPath(new URL('./ocr-reader.mjs', import.meta.url))) {
+  const child = spawn(process.execPath, [script, 'read-pictures'],
     { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced', windowsHide: true });
   let errors = '', waiting;
   child.stderr.on('data', data => { errors = `${errors}${data}`.slice(-2000); });

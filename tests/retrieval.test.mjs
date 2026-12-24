@@ -8,7 +8,6 @@ import childProcess, { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, inventory, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
-import { hash } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { openDatabase, openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
@@ -537,7 +536,7 @@ test('empty search output retains incomplete-extraction warnings', () => {
   assert.match(render({ results: [], more: true, note: 'OCR is disabled.' }), /OCR is disabled/);
 });
 
-test('an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on', async t => {
+test('an index of an earlier version is replaced: everything is read again and semantic search stays on', async t => {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-legacy-')));
   const cache = path.join(root, '.doktimoi');
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -549,20 +548,12 @@ test('an index of an earlier version is replaced: its OCR results move into the 
   const legacy = openDatabase(path.join(cache, 'index.sqlite'));
   legacy.exec('CREATE TABLE documents (id INTEGER PRIMARY KEY, path TEXT); CREATE TABLE vectors_by_collection (id TEXT)');
   legacy.close();
-  // The OCR cache is keyed by the hash of the image as re-encoded to PNG for the visuals folder.
-  const { createCanvas, loadImage } = require('@napi-rs/canvas');
-  const decoded = await loadImage(image);
-  const canvas = createCanvas(decoded.width, decoded.height);
-  canvas.getContext('2d').drawImage(decoded, 0, 0);
-  const key = `${hash(canvas.toBuffer('image/png'))}-eng`;
-  const cached = JSON.stringify({ version: 3, regions: [], text: 'CACHED_OCR_MARKER approval limit', confidence: 91 });
-  await fs.writeFile(path.join(cache, 'ocr', `${key}.json`), cached);
+  await fs.writeFile(path.join(cache, 'ocr', `${'c'.repeat(64)}-eng.json`), JSON.stringify({ version: 3, regions: [], text: 'approval limit', confidence: 91 }));
   await fs.writeFile(path.join(cache, 'chunks', `${'a'.repeat(32)}.md`), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
   await fs.writeFile(path.join(cache, 'records', `${'b'.repeat(64)}.json`), '{}');
   await fs.writeFile(path.join(cache, 'manifest.json'), JSON.stringify({ version: 2, converter: '{"version":25}', files: {} }));
   await fs.writeFile(path.join(cache, 'dirty'), 'updating\n');
-  // Without the cached result OCR would be unavailable: no language data is reachable here.
-  const env = { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_LANG_PATH: path.join(root, 'no-data'), DOKTIMOI_OCR_CACHE: path.join(root, 'no-cache') };
+  const env = { DOKTIMOI_OCR: 'off' };
   const saved = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
   Object.assign(process.env, env);
   t.after(() => { for (const [name, value] of Object.entries(saved)) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
@@ -570,15 +561,14 @@ test('an index of an earlier version is replaced: its OCR results move into the 
   try {
     assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
     const update = await project.sync();
-    assert.deepEqual([update.index, update.ocrCalls, update.ocrCacheHits], ['full', 0, 1]);
-    assert.equal((await project.search(['CACHED_OCR_MARKER'])).payload.results[0].source, 'approval.png');
+    assert.equal(update.index, 'full');
     assert.equal((await project.search(['LEGACY_GUIDE_MARKER'])).payload.results[0].source, 'guide.md');
   } finally { await project.close(); }
   const index = openIndex(path.join(cache, 'index.sqlite'));
   try {
     assert.equal(index.semantic(), true);
     assert.equal(index.unembedded(), index.activeNames().size);
-    assert.equal(index.ocr(key), cached);
+    assert.deepEqual(index.ocrKeys(), []);
   } finally { index.close(); }
   assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
 });

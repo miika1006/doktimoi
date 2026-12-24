@@ -7,7 +7,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkReachable, download } from '../plugin/skills/doktimoi/scripts/network.mjs';
-import { createExtraction, TESSDATA_URL } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
+import { createExtraction } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { guardModelDownload } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
@@ -40,7 +40,7 @@ test('a download that stops sending data fails after the stall time, naming the 
   withEnv(t, { DOKTIMOI_NETWORK_TIMEOUT: '1' });
   const { url } = await server(t, (request, response) => { response.writeHead(200); response.write('partial'); });
   const started = Date.now();
-  await assert.rejects(download(`${url}/eng.traineddata.gz`), error => {
+  await assert.rejects(download(`${url}/inference.onnx`), error => {
     assert.match(error.message, /^could not reach 127\.0\.0\.1:\d+ \(no data for 1s\)$/);
     return true;
   });
@@ -59,14 +59,14 @@ test('HTTP errors, HTML pages and bad timeout settings are reported plainly', as
   await assert.rejects(download(`${url}/missing`), /DOKTIMOI_NETWORK_TIMEOUT must be 1-3600 seconds/);
 });
 
-test('unreachable OCR language data leaves images unOCRed with a warning instead of hanging', async t => {
+test('unreachable text recognition models leave images unread with a warning instead of hanging', async t => {
   const dir = await tempDir(t);
   const { url, requests } = await server(t, (request, response) => { response.writeHead(503); response.end(); });
-  withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: url });
+  withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_MODELS: url });
   const extraction = createExtraction(path.join(dir, 'visuals'));
   const image = await fs.readFile(path.join(root, '..', 'examples', 'formats', 'approval.png'));
   const first = await extraction.ocr(image);
-  assert.match(first.unavailable, /^could not reach 127\.0\.0\.1:\d+ \(HTTP 503\); set DOKTIMOI_OCR_LANG_PATH/);
+  assert.match(first.unavailable, /^could not reach 127\.0\.0\.1:\d+ \(HTTP 503\); set DOKTIMOI_OCR_MODELS to a mirror or folder with <model>\/inference\.onnx, or DOKTIMOI_OCR=off; build retries it$/);
   assert.match(first.text, /OCR was unavailable/);
   assert.equal(first.confidence, null);
   assert.ok(first.visual, 'the image is still saved for inspection');
@@ -75,16 +75,16 @@ test('unreachable OCR language data leaves images unOCRed with a warning instead
   await extraction.close();
 });
 
-test('a local language folder is read without the network and invalid data is refused', async t => {
+test('a local model folder is read without the network and another file than the pinned one is refused', async t => {
   const dir = await tempDir(t);
-  const data = path.join(dir, 'tessdata');
-  await fs.mkdir(data);
-  await fs.writeFile(path.join(data, 'eng.traineddata'), '<html>captive portal</html>');
-  withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: data });
+  const models = path.join(dir, 'models');
+  await fs.mkdir(path.join(models, 'PP-OCRv6_tiny_det_onnx'), { recursive: true });
+  await fs.writeFile(path.join(models, 'PP-OCRv6_tiny_det_onnx', 'inference.onnx'), '<html>captive portal</html>');
+  withEnv(t, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_MODELS: models });
   const extraction = createExtraction(path.join(dir, 'visuals'));
   const result = await extraction.ocr(await fs.readFile(path.join(root, '..', 'examples', 'formats', 'approval.png')));
-  assert.match(result.unavailable, /^OCR language data for eng from .+ is not a traineddata file/);
-  await assert.rejects(fs.stat(path.join(dir, 'cache', 'eng.traineddata')), { code: 'ENOENT' });
+  assert.match(result.unavailable, /^PP-OCRv6_tiny_det_onnx\/inference\.onnx from .+ is not the expected file; set DOKTIMOI_OCR_MODELS/);
+  assert.deepEqual(await fs.readdir(path.join(dir, 'cache')), []);
   await extraction.close();
 });
 
@@ -95,7 +95,7 @@ test('build reports unavailable OCR in status and retries those files, while sea
   await fs.copyFile(path.join(root, '..', 'examples', 'formats', 'approval.png'), path.join(docs, 'approval.png'));
   await fs.writeFile(path.join(docs, 'guide.md'), '# Guide\n\nThe approval limit is described here.\n');
   const { url, requests } = await server(t, (request, response) => { response.writeHead(503); response.end(); });
-  const env = { ...process.env, DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_LANG_PATH: url, DOKTIMOI_NO_SERVER: '1' };
+  const env = { ...process.env, DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_CACHE: path.join(dir, 'cache'), DOKTIMOI_OCR_MODELS: url, DOKTIMOI_NO_SERVER: '1' };
   // Asynchronous, so this process's test server can answer the CLI.
   const run = (...args) => new Promise(resolve => execFile(process.execPath, [cli, ...args], { env, encoding: 'utf8', timeout: 120000, windowsHide: true },
     (error, stdout, stderr) => resolve({ status: error ? error.code ?? 1 : 0, stdout, stderr })));
@@ -108,11 +108,6 @@ test('build reports unavailable OCR in status and retries those files, while sea
   const before = requests.length;
   assert.equal((await run('build', docs)).status, 0);
   assert.ok(requests.length > before, 'build retried the file whose images were not OCRed');
-});
-
-test('the default OCR data URL still matches the bundled tesseract.js', async () => {
-  const worker = await fs.readFile(path.join(root, 'skills', 'doktimoi', 'node_modules', 'tesseract.js', 'src', 'worker-script', 'index.js'), 'utf8');
-  assert.ok(worker.includes(`${TESSDATA_URL}/\${lang}/4.0.0_best_int`), 'tesseract.js changed its language data URL; update ensureLanguageData');
 });
 
 test('an unreachable model host fails embed quickly; other model URIs pass through', async t => {
