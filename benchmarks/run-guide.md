@@ -80,9 +80,9 @@ same command with `--resume` (it continues only when every hash matches).
    python3 -m zipfile -e benchmarks/finnish-dispatch/corpus.zip "$DISPATCH"   # docs/ and sources.json; "python" on Windows
    ```
 
-4. **OCR language data.** The finnish-dispatch build OCRs its receipt scans (`eng+fin`), and the
-   receipts answer key needs them. On first use tesseract.js data is downloaded from
-   `cdn.jsdelivr.net` into `~/.cache/doktimoi/ocr` (or `DOKTIMOI_OCR_CACHE`). Warm it once and
+4. **OCR models.** The finnish-dispatch build OCRs its receipt scans (`eng+fin`), and the
+   receipts answer key needs them. On first use the models are downloaded from
+   `huggingface.co` into `~/.cache/doktimoi/ocr` (or `DOKTIMOI_OCR_CACHE`). Warm them once and
    check for OCR warnings:
 
    ```sh
@@ -92,11 +92,11 @@ same command with `--resume` (it continues only when every hash matches).
    ```
 
    The exact search must list `kuitit/L-51.png` (the seal number is on that scan); "OCR
-   was unavailable" in the output means the language data is missing.
+   was unavailable" in the output means a model is missing.
 
-   Where the host is blocked, set `DOKTIMOI_OCR_LANG_PATH` to a folder with
-   `eng.traineddata.gz` and `fin.traineddata.gz`. Kubernetes tasks need no OCR. After each
-   receipts run, the run's `*.build.log` must show no OCR warning.
+   Where the host is blocked, set `DOKTIMOI_OCR_MODELS` to a folder with
+   `<model>/inference.onnx` and `<model>/inference.yml`, as in the setup guide. Kubernetes tasks
+   need no OCR. After each receipts run, the run's `*.build.log` must show no OCR warning.
 5. **Logins, on the subscription and not an API key:**
    - Claude Code: `claude --version`, then `claude` once and `/login` with your Claude account.
      Unset `ANTHROPIC_API_KEY` in the shell you run from (the runner passes the environment on,
@@ -560,7 +560,7 @@ for N in go-docs open-records pdf-office fi-law mixed-notes node-api; do
 done
 ```
 
-pdf-office needs the OCR data from the prerequisites (44 OCR calls per build); its `*.build.log`
+pdf-office needs the OCR models from the prerequisites (44 OCR calls per build); its `*.build.log`
 must show no OCR warning. Each task holds 20–26 questions, so a run is longer than the memo
 tasks; expect 2–5 min per run (not measured yet).
 

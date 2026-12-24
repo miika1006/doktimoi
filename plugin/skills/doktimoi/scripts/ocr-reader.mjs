@@ -24,6 +24,8 @@ const BATCH = 4;
  * it (Dvořák), a poor one does not turn ä into ā.
  */
 const FOREIGN_LETTER = 0.2;
+/** Widest space between the words of a stretched line, in heights of a piece. Wider gaps are always between cells. */
+const WORD_SPACE = 3;
 /** How much a sign of a space counts where the reader sees no character: it is unsure of the wide ones in justified text. */
 const SPACE = 10;
 
@@ -313,7 +315,7 @@ export function readingOrder(pieces) {
     const x = piece.cx * cos + piece.cy * sin;
     return { ...piece, y: piece.cy * cos - piece.cx * sin, left: x - piece.w / 2, right: x + piece.w / 2 };
   });
-  return paragraphs(inColumns(rowsOf(level)));
+  return paragraphs(inColumns(joinWords(rowsOf(level))));
 }
 
 /** Rows of pieces whose middles are at the same height, from the top. */
@@ -331,6 +333,24 @@ function rowsOf(pieces) {
   return rows;
 }
 
+/**
+ * Marks the pieces that go on the line of the piece before them. The finder cuts a line with wide word spaces, as in
+ * a narrow justified column, into words. Those spaces fall elsewhere on every row, while the gaps between the cells
+ * of a table or between columns stand above each other: they are clear in most of the two rows above and two below.
+ */
+function joinWords(rows) {
+  for (const [k, { cells }] of rows.entries()) for (const [c, cell] of cells.entries()) {
+    const from = cells[c - 1]?.right, to = cell.left;
+    if (from === undefined || to - from > WORD_SPACE * cell.h) continue;
+    const beside = row => row.cells.length > 1 && row.cells[0].left < from && row.cells.at(-1).right > to;
+    const near = [...rows.slice(Math.max(0, k - 5), k).filter(beside).slice(-2), ...rows.slice(k + 1, k + 6).filter(beside).slice(0, 2)];
+    const clear = x => near.filter(row => row.cells.every(({ left, right }) => right <= x || left > x)).length;
+    const places = [from, ...near.flatMap(row => row.cells.map(({ right }) => right)).filter(x => x > from && x < to)];
+    cell.goesOn = near.length > 0 && Math.max(...places.map(clear)) <= near.length / 2;
+  }
+  return rows;
+}
+
 /** Splits the longest stretch of rows set in columns of running text, then looks again above, below and inside it. */
 function inColumns(rows) {
   let best;
@@ -342,7 +362,9 @@ function inColumns(rows) {
       if (end - start > (best ? best.end - best.start : 0)) {
         const side = keep => rows.slice(start, end).map(row => ({ ...row, cells: row.cells.filter(keep) })).filter(({ cells }) => cells.length);
         const [before, after] = [side(({ left }) => left < edge - 1), side(({ left }) => left >= edge - 1)];
-        if (runningText(before) && runningText(after)) best = { start, end, before, after };
+        // Word spaces that happen to stand above each other are no column: the rows at both ends show it.
+        const across = rows.slice(start, end).map(({ cells }) => cells.find(({ left }, c) => c && left >= edge - 1)).filter(Boolean);
+        if (across.filter(({ goesOn }) => goesOn).length <= across.length / 4 && runningText(before) && runningText(after)) best = { start, end, before, after };
       }
       start = end;
     }
@@ -356,7 +378,9 @@ const COLUMN = { column: true };
 
 /** Lines of text that go on from one to the next: long, and often starting in lower case, unlike the cells of a table. */
 function runningText(rows) {
-  const texts = rows.map(({ cells }) => cells.reduce((long, { text }) => text.length > long.length ? text : long, ''));
+  // In stretched lines most gaps are word spaces; the few that stand above each other by chance are too.
+  const gaps = rows.flatMap(({ cells }) => cells.slice(1)), stretched = gaps.filter(({ goesOn }) => goesOn).length > gaps.length / 2;
+  const texts = rows.map(({ cells }) => stretched ? cells.map(({ text }) => text).join(' ') : phrases(cells).reduce((long, text) => text.length > long.length ? text : long, ''));
   return texts.length >= 4 && median(texts.map(text => text.length)) >= 20 && texts.filter(text => /^\p{Ll}/u.test(text)).length >= texts.length / 3;
 }
 
@@ -374,17 +398,23 @@ function paragraphs(rows) {
 }
 
 /**
- * One line of text from its cells. Pieces no further apart than a wide word space belong together: a piece is
- * about one and a half letters high. Three or more cells are a table row and get separators, unless they start with a label (`Weight: 12 kg`).
+ * The texts of a row's cells. Pieces no further apart than a usual word space belong together (a piece is about one
+ * and a half letters high), and so do the words of a stretched line.
  */
-export function cellText(cells) {
+function phrases(cells) {
   const texts = [];
   let previous;
   for (const cell of cells) {
-    if (previous && cell.left - previous.right < Math.min(cell.h, previous.h) / 2) texts.push(`${texts.pop()} ${cell.text.trim()}`);
+    if (previous && (cell.goesOn || cell.left - previous.right < Math.min(cell.h, previous.h) / 2)) texts.push(`${texts.pop()} ${cell.text.trim()}`);
     else texts.push(cell.text.trim());
     previous = cell;
   }
+  return texts;
+}
+
+/** One line of text. Three or more cells are a table row and get separators, unless they start with a label (`Weight: 12 kg`). */
+export function cellText(cells) {
+  const texts = phrases(cells);
   return texts.join(texts.length > 2 && !/[:=]$/.test(texts[0]) ? ' | ' : ' ');
 }
 

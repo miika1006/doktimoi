@@ -99,6 +99,22 @@ test('columns of running text are read one after the other, also on a slightly t
   assert.deepEqual(texts([]), []);
 });
 
+test('the words of stretched lines stay together and in their column, the cells of a narrow table apart', () => {
+  // A justified column: every line but the last of a paragraph fills the width, found as single words.
+  const stretched = (text, left, row, width = 420) => {
+    const words = text.split(' '), space = (width - words.join('').length * 10) / (words.length - 1);
+    return words.map((word, k) => piece(word, left + words.slice(0, k).join('').length * 10 + k * space, row));
+  };
+  const left = ['The deposit is returned within thirty', 'days after the room has been left clean', 'and both keys have been brought back to', 'the desk. A fee is charged for each', 'missing key and for any broken window'];
+  const right = ['Pets are allowed in the rooms of the', 'first floor only, on a leash and never', 'alone. The fee of twenty euros covers', 'one animal for one night and is paid', 'at the desk together with the room'];
+  const lines = texts([...left.flatMap((text, row) => stretched(text, 0, row)), ...right.flatMap((text, row) => stretched(text, 460, row))]);
+  // A few word spaces stand above each other by chance and keep a separator.
+  assert.deepEqual(lines.map(line => line.replaceAll(' | ', ' ')), [...left, '', ...right]);
+  assert.ok(lines.join('').split(' | ').length < 20, lines.join('\n'));
+  const settings = [['name', 'type', 'default'], ['max_connections', 'integer', '100'], ['work_mem', 'text', '4MB'], ['port', 'integer', '5432']];
+  assert.deepEqual(texts(settings.flatMap((row, y) => row.map((cell, x) => piece(cell, [0, 180, 280][x], y)))), settings.map(row => row.join(' | ')));
+});
+
 /** Stands in for ocr-reader.mjs: answers with the picture's bytes as text, unless they tell it to fail. */
 const FAKE_READER = `
 process.on('disconnect', () => process.exit());
