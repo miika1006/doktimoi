@@ -38,6 +38,8 @@ as usual.
   force on a date, answered from the fields with citations.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
+- **A check of drafts**: `unread` lists the passages that fit a plan or design and that the assistant has not
+  read in this session. Ask for it; in a folder with semantic search the assistant is told to run it by itself.
 
 Against six other document search tools, Doktimoi used the fewest tokens on every task
 compared; no tool answered more than one item better, and several answered up to three fewer
@@ -187,6 +189,7 @@ Open your documentation folder and ask:
 - “In this meeting: does approval routing support this exception, and under what conditions?”
 - “Plan offline approvals in `suunnitelma.md`, including requirements, components,
   source repositories, dependencies and unresolved questions.”
+- “Check `suunnitelma.md` for passages you have not read, and correct it.”
 - “Compare these customer notes and pricing sheets with the product docs, separating
   supported features from missing evidence.”
 - “doktimoi status” shows the index, semantic search and background server state.
@@ -323,7 +326,7 @@ The hooks check for the index on every call, so they start working in the same s
 | After the build | Starts |
 | --- | --- |
 | Retrieval guidance with each prompt (`UserPromptSubmit`, before Claude sees it) | next prompt |
-| Automatic approval of eligible `batch`, `search`, `read`, `files`, `status` calls | next tool call |
+| Automatic approval of eligible `batch`, `search`, `read`, `unread`, `files`, `status` calls | next tool call |
 | Reminders on folder-wide Grep and whole reads of large files | next tool call |
 | Background refresh after Claude edits a file | next edit |
 | Fuller session note with a v1 `batch` example | next session, resume, `/clear` or compaction |
@@ -335,7 +338,7 @@ folder.
 
 ### Plugin hooks
 
-- `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`,
+- `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`, `unread`,
   `files`, `status` and `help` commands, run as a single command on an already indexed folder,
   either as `node "<skill>/scripts/doktimoi.mjs" …` or as `doktimoi …`. Claude Code puts the
   plugin's `bin/doktimoi` on the Bash tool's PATH in recent versions (Git Bash on Windows too; the
@@ -377,14 +380,16 @@ OCR and model downloads fail within 30 seconds with the host named instead of wa
 without OCR data the text is still indexed and images are marked for the next `build`. The
 [setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
-status counts, output size, time); it holds no question text. `DOKTIMOI_USAGE=0` turns it off.
+status counts, output size, time); it holds no question text. To know what a session has read, the command
+also keeps salted hashes of the lines it printed in `.doktimoi/` for two days, without text or
+file names. `DOKTIMOI_USAGE=0` turns both off.
 
 ### Security model
 
 The hooks approve a command without asking only if it is a single `help`, `search`,
-`batch`, `read`, `files` or `status` call of this plugin on an already indexed folder, every
+`batch`, `read`, `unread`, `files` or `status` call of this plugin on an already indexed folder, every
 option is one the hook parses strictly, and nothing in it could be expanded, chained or
-redirected by a shell. Everything else, including `build`, `sync`, `install`, `embed`,
+redirected by a shell. A draft for `unread` must be a file inside the working folder or the indexed folder. Everything else, including `build`, `sync`, `install`, `embed`,
 `disable-semantic`, `mcp`, pipes, `;`, `&&`, redirection and substitutions, goes through the
 normal permission prompt. The approval rules are tested case by case in
 [tests/hook.test.mjs](tests/hook.test.mjs).
@@ -474,7 +479,9 @@ each. Doktimoi returns cited passages for many questions in one call. On a few s
 grep and reading are cheaper ([when not to use it](#when-not-to-use-it)).
 
 **Why is semantic search off by default?** It needs a package and a model download of
-several hundred MB each, and in the benchmarks it made no answer more accurate.
+several hundred MB each, and in the benchmarks it made no answer more accurate. Replayed on recorded
+runs it does improve the check of a draft: the list named 83% of the passages an agent had missed,
+with keywords alone 69% ([results](docs/meaning-search-plan.md#results)). No agent run has tested that yet.
 
 **How large a folder?** A synthetic [scale test](benchmarks/scale/README.md) built 10,000
 files (20 MB) in 12 s; background-server searches took 13.9 ms (median) and every planted

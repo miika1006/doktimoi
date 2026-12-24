@@ -54,6 +54,12 @@ test('recorded runs are replayed with the code of this checkout', async t => {
   assert.deepEqual(first.rows.map(row => row.mode), Array.from({ length: count }, () => ['recorded', 'lexical']).flat());
   for (const { places, tokens } of first.rows) assert.ok(tokens > 1000 && places.some(place => place.shown.includes(true)), first.stdout);
 
+  // Only batches of one to four questions after the first answer; what was already on screen does not count again.
+  const later = await replay('later');
+  assert.match(later.stdout, /^new places shown +calls +lexical +tokens/);
+  assert.match(later.stdout, new RegExp(`^all +${later.rows.length} `, 'm'));
+  for (const { places, tokens } of later.rows) assert.ok(tokens > 0 && places.length === 20 && places.every(place => Array.isArray(place.shown)));
+
   // Runs that saw every needed place are left out.
   const unread = await replay('unread');
   assert.match(unread.stdout, /^places never on screen +runs +places +named lexical/);

@@ -3,7 +3,7 @@
  * Free test bench: what would a change have shown the agents of recorded runs? It runs the product's
  * own code on their questions and answers, without an agent and without a paid model. See README.md.
  *
- * node benchmarks/replay/replay.mjs law|first|reworded|unread [--runs FOLDER]... [--corpus NAME]...
+ * node benchmarks/replay/replay.mjs law|first|later|reworded|unread [--runs FOLDER]... [--corpus NAME]...
  *   [--mode lexical|default|hybrid|auto]... [--cli PATH] [--work FOLDER] [--save FILE]
  */
 import fs from 'node:fs/promises';
@@ -219,6 +219,50 @@ function law(runs) {
   return rows;
 }
 
+/** The arguments of a recorded batch for the replayed folder, or nothing when it searched another one. */
+function replayed(run, opened, { doktimoi: { args, rootIndex } }) {
+  const root = run.docs && mapRoot(args[rootIndex], run.docs, opened.root);
+  const scope = root && path.relative(opened.root, root).split(path.sep).join('/');
+  return root && [...args.filter((_, i) => i && i !== rootIndex), ...(scope ? ['--scope', scope] : [])];
+}
+
+/**
+ * How many of the needed places not yet on screen would each later batch of one to four questions
+ * show? Agents ask those for what the first answer lacked, and each question has room for more.
+ */
+async function later(runs, options) {
+  const rows = [];
+  for (const [corpus, list] of Map.groupBy(runs, run => run.corpus)) {
+    const opened = await openCorpus(corpus, { ...options, vectors: options.modes.some(mode => mode !== 'lexical') });
+    try {
+      for (const run of list) {
+        const first = new Set(firstRetrievalRound(run.calls).calls);
+        for (const [i, call] of run.calls.entries()) {
+          const asked = call.doktimoi?.command === 'batch' && !call.error && !first.has(call) ? call.doktimoi.args.filter(arg => arg === '--ask').length : 0;
+          const args = asked >= 1 && asked <= 4 && replayed(run, opened, call);
+          if (!args) continue;
+          const before = run.calls.slice(0, i).map(({ output }) => output), open = corpus.positives.map(question => onScreen(question, before));
+          for (const mode of options.modes) {
+            const started = performance.now(), output = await opened.batch(args, mode);
+            rows.push({ run: run.name, call: i, corpus: corpus.name, mode, ms: performance.now() - started, tokens: countTokens(output), outputs: [output],
+              places: corpus.positives.map((question, k) => ({ question: question.id, shown: onScreen(question, [output]).filter((_, at) => !open[k][at]) })) });
+          }
+        }
+      }
+    } finally { await opened.close(); }
+  }
+  const [base, ...others] = options.modes, shown = list => list.flatMap(row => row.places.flatMap(place => place.shown));
+  const line = (name, list) => {
+    const of = mode => list.filter(row => row.mode === mode), words = shown(of(base)), tokens = mode => Math.round(mean(of(mode).map(row => row.tokens)));
+    return [name, of(base).length, words.filter(Boolean).length, tokens(base), ...others.flatMap(mode => {
+      const now = shown(of(mode));
+      return [now.filter(Boolean).length, now.filter((value, i) => value && !words[i]).length, words.filter((value, i) => value && !now[i]).length, tokens(mode)];
+    })];
+  };
+  table(['new places shown', 'calls', base, 'tokens', ...others.flatMap(mode => [mode, 'added', 'lost', 'tokens'])], [...[...Map.groupBy(rows, row => row.corpus)].map(([name, list]) => line(name, list)), line('all', rows)]);
+  return rows;
+}
+
 /** What would the first answer of each run show now, in each mode, against what the agent saw then? */
 async function first(runs, options) {
   const rows = [], skipped = [];
@@ -227,11 +271,7 @@ async function first(runs, options) {
     try {
       for (const run of list) {
         const calls = firstRetrievalRound(run.calls).calls.filter(call => call.doktimoi.command === 'batch' && !call.error);
-        const mapped = calls.map(({ doktimoi: { args, rootIndex } }) => {
-          const root = run.docs && mapRoot(args[rootIndex], run.docs, opened.root);
-          const scope = root && path.relative(opened.root, root).split(path.sep).join('/');
-          return root && [...args.filter((_, i) => i && i !== rootIndex), ...(scope ? ['--scope', scope] : [])];
-        });
+        const mapped = calls.map(call => replayed(run, opened, call));
         if (!calls.length || !mapped.every(Boolean)) { skipped.push(run.name); continue; }
         const record = (mode, outputs, ms) => rows.push({ run: run.name, corpus: corpus.name, mode, ms, tokens: outputs.reduce((sum, output) => sum + countTokens(output), 0),
           places: corpus.positives.map(question => ({ question: question.id, shown: onScreen(question, outputs) })), outputs });
@@ -249,17 +289,17 @@ async function first(runs, options) {
   return rows;
 }
 
-/** One question per call, as the documents word it and in other words (reworded.json). */
+/** One question per call: those of reworded.json as the documents word them and in other words, and all other questions as written. */
 async function reworded(sets, options) {
   const { questions } = JSON.parse(await fs.readFile(path.join(here, 'reworded.json'), 'utf8')), rows = [];
   for (const corpus of sets) {
-    const asked = corpus.positives.filter(q => questions[q.id]);
-    if (!asked.length) continue;
+    if (corpus.task) continue;
     const opened = await openCorpus(corpus, { ...options, vectors: options.modes.some(mode => mode !== 'lexical') });
     try {
-      for (const question of asked) for (const [wording, ask] of [['as written', question.ask], ['other words', questions[question.id]]]) for (const mode of options.modes) {
+      const wordings = ({ id, ask }) => questions[id] ? [['as written', ask], ['other words', questions[id]]] : [['other questions', ask]];
+      for (const question of corpus.positives) for (const [wording, ask] of wordings(question)) for (const mode of options.modes) {
         const started = performance.now(), output = await opened.batch(['--ask', ask], mode);
-        rows.push({ run: question.id, corpus: wording, mode, ms: performance.now() - started, tokens: countTokens(output), places: [{ question: question.id, shown: onScreen(question, [output]) }], outputs: [output] });
+        rows.push({ run: `${corpus.name} ${question.id}`, corpus: wording, documents: corpus.name, mode, ms: performance.now() - started, tokens: countTokens(output), places: [{ question: question.id, shown: onScreen(question, [output]) }], outputs: [output] });
       }
     } finally { await opened.close(); }
   }
@@ -288,7 +328,7 @@ async function main() {
   } });
   const answered = async () => (await recordedRuns(values.runs, sets)).filter(run => !run.plan);
   const tests = {
-    law: async () => law(await answered()), first: async () => first(await answered(), options),
+    law: async () => law(await answered()), first: async () => first(await answered(), options), later: async () => later(await answered(), options),
     reworded: () => reworded(sets, options), unread: async () => unread(await recordedRuns(values.runs, sets), options),
   };
   if (!Object.hasOwn(tests, test ?? '')) throw new Error(`Name one test: ${Object.keys(tests).join(', ')}`);

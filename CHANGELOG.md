@@ -26,6 +26,15 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   the answer also shows the text that opens the setting's own section, where its default value usually stands.
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
+- `doktimoi unread` checks a draft: it lists the passages that fit a plan (`--draft plan.md`) or a question with
+  its answer so far (`--ask`), and that this session has not been shown. The skill runs it when asked for a check. In a
+  folder with semantic search the session note asks for it once before a plan, design or decision is final. To know
+  what a session has read, the command keeps salted hashes of the lines it printed for two days, no text and no
+  file names; `DOKTIMOI_USAGE=0` turns that off.
+- Semantic search compares short pieces of about 600 characters instead of 900 tokens. In a `batch`, `--mode hybrid`
+  shows the piece nearest in meaning first, and `--mode auto` does so for questions whose words no passage holds
+  together. If the model fails, `auto` answers by words and says so. Folders with semantic search are embedded once
+  more: run `embed` after the update. Searches without `--mode` are unchanged.
 
 ## 0.21.0
 

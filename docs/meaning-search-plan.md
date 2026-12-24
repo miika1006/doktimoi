@@ -1,6 +1,10 @@
 # Meaning search and the unread list
 
-Written on 24 December 2026, before the code and before any new result. **Status: being built in `claude/meaning-search`.**
+Written on 24 December 2026, before the code and before any new result. **Status: built in `claude/meaning-search` and tested
+on recorded runs ([Results](#results)). No agent has used it yet, and it is not released.**
+
+In short: the unread list passed its rule in folders with vectors, so the session note asks for it there. Searching by meaning
+passed for one question at a time and failed for a whole batch, so a batch stays today's word search.
 
 The owner wants no detail to get lost when something important is planned from hundreds of long documents, and wants ideas
 tested without running agents all the time. Two ideas did well in free tests on recorded runs. This branch builds both, and
@@ -27,7 +31,7 @@ A simulation missed the real share by up to 8 points, so only effects of about 1
   This replaces the 900-token pieces, so vectors are made again once.
 - **Changed after the test.** The plan was that a `batch` without `--mode` mixes both searches in a folder with vectors. No
   arrangement passed its rule (see [Results](#results)), so without `--mode` a batch is today's search in every folder.
-- With `--mode hybrid` a question first shows the piece nearest in meaning, then what today's plan chooses, then other near
+- With `--mode hybrid` a question in a batch first shows the piece nearest in meaning, then what today's plan chooses, then other near
   pieces while there is room. `--mode auto` does the same only for a question whose words no passage holds together.
 - A change in the documents never makes a search wait for long: up to 50 changed passages are embedded first, more of them are
   left for `embed`, and the search says so. If the model fails, `auto` answers by words and says so; `hybrid` stops.
@@ -45,6 +49,8 @@ tokens each and at most 2,000 in all. The agent opens the ones that could change
   the lines it printed in `.doktimoi/`, per session, for two days. They hold no text and no paths. If the session is unknown, only
   what the draft cites counts as read: naming a passage twice costs a few tokens, hiding an unread one can cost a detail.
 - **Ranking** joins the word search and, if the folder has vectors, the pieces nearest in meaning.
+- **When it runs.** In a folder with vectors the session note asks for it once before a plan, design or decision is final.
+  Elsewhere the skill describes it for a user who asks for a check, because words alone missed its rule narrowly.
 - **Approval.** It is read-only like `batch`. The hook approves it under the same strict parsing, and `--draft` only for a file
   inside the working folder or the indexed folder.
 
@@ -90,6 +96,39 @@ Both features pass if all of this holds:
 4. A run costs at most 1.25 times today's mean, and every Kubernetes run uses fewer tokens than the ordinary-file runs.
 
 If a rule does not hold, the result is written here as plainly as a good one, and nothing is tuned on the same runs.
+
+## Results
+
+Free tests of 24 December on the recordings in `benchmarks/claude`, with EmbeddingGemma 300M (Q8) on four processor cores.
+
+| What | Result | Rule |
+| --- | --- | --- |
+| No vectors | 346 of 346 outputs are byte for byte those of `e3770d6` (173 runs, each with `--mode lexical` and without a mode) | held |
+| First answer, 80 newest runs on five text folders | Words show 54.7% of the needed places. Nearest piece first 59.2% (+4.5), but Go 13.7 and Node 5.3 points lower. Words first in half of the room 53.8%, nearest pieces last 54.8% | **failed**, all three |
+| Questions in other words, one a call | Words 6.2%, nearest piece first 18.5% | held |
+| Unread list, 262 runs that did not suggest it, 1,032 places never on screen | With vectors it names the section of 82.8%, with words alone of 69.1%; 26 tokens per title, 1,400 in all | held with vectors, **failed narrowly** without |
+| Time of 25 questions, warm server, Kubernetes documents (2.2 million tokens) | Words 1.1 s; nearest piece first 2.4 s, or 3.5 s for questions it has not embedded before | **failed** |
+| One question a call, 85 questions not looked at before | Words 48.9%, nearest piece first 64.0%: 21 places added, none lost, no folder lower, 6.6% more tokens | held |
+| Later batches of one to four questions, 337 recorded calls | Places not yet on screen: 388 with words, 420 (+8%) nearest piece first, 45 added and 13 lost, 15.3% more tokens | **failed** |
+
+The 85 questions are 89 without the four of the `poisoned` folder, which tests security and is not in the bench.
+
+What follows from them:
+
+- **A batch without `--mode` searches by words, in every folder.** With 25 questions there is room for about one excerpt each,
+  and the piece nearest in meaning often takes the place of one that the words had right. The later batches have more room;
+  that they gain so little is probably because agents ask them in the documents' own words by then.
+- **`--mode hybrid` pays for one question at a time**, most of all when the question may use other words than the documents.
+- `--mode auto`, which was not named beforehand, showed 59.4% in the first answers with no folder more than 4 points lower. That is
+  still short of the rule.
+- **The unread list differs from folder to folder.** With vectors and by words: Go 65 and 54%, PDF and Office 77 and 65%, tables of
+  public records 85 and 52%, Node 100 and 93%, mixed notes 99 and 100%. The laws had only five such places.
+- The statement about the same question named 75.6% of the places (62.7% by words), a statement about something else the
+  other 7.2%. So a draft that leaves a topic out altogether may not lead to it.
+- The list takes 0.7 s on the SQLAlchemy documents and 3 s on Kubernetes, by words 0.4 and 1.3 s.
+
+**Still unknown:** whether an agent opens the right titles, whether its answer gets better, and what that costs. Only the agent
+runs above can tell.
 
 ## Not in this branch
 

@@ -1,5 +1,5 @@
 {
-  "about": "Every fourth question in words that the documents do not use, written from the question alone before any result was seen. The two versions share about 5% of their words.",
+  "about": "Every other question of five folders in words that the documents do not use, written from the question alone before any result was seen. The two versions share about 5% of their words.",
   "questions": {
     "sa-01": "When the library checks that a reused database link is still alive and it isn't, how often will it attempt again before giving up with a failure?",
     "sa-06": "I switched on verbose output in a live program but the statements sent to the database are still not displayed for work already under way. From what moment will they appear?",

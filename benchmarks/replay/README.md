@@ -11,6 +11,7 @@ It needs Node and the skill's packages, on Linux, macOS or Windows (PowerShell o
 ```sh
 node benchmarks/replay/replay.mjs law
 node benchmarks/replay/replay.mjs first --mode lexical --mode hybrid
+node benchmarks/replay/replay.mjs later --mode lexical --mode hybrid
 node benchmarks/replay/replay.mjs reworded --mode lexical --mode hybrid
 node benchmarks/replay/replay.mjs unread --mode lexical --mode default
 ```
@@ -19,7 +20,8 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
 | --- | --- |
 | `law` | Does "everything on screen, so almost never wrong" still hold? It checks the bench, not the product. Run it after new recordings. |
 | `first` | How many needed places would the first `batch` of each run show now, and with how many tokens? |
-| `reworded` | The same for one question a call, as the documents word it and in words they do not use |
+| `later` | How many needed places not yet on screen would the later batches of one to four questions show? |
+| `reworded` | How many needed places does one question a call show: as the documents word it, in words they do not use, and for the questions that have no such wording? |
 | `unread` | Would the [unread list](../../docs/meaning-search-plan.md#2-the-unread-list) have named the passages that hold what the run never saw? |
 
 | Option | Meaning |
@@ -56,5 +58,6 @@ So a change goes through these steps, and stops at the first one it fails:
   `benchmarks/claude`.
 - `judged.json`: answers of 105 runs judged by hand without knowing which search the run had. Other runs are graded by
   [`check-answers.mjs`](../corpora/check-answers.mjs), which finds wrong values and false absences only.
-- `reworded.json`: every fourth question in words the documents do not use, written from the question alone before any result.
+- `reworded.json`: every other question of five folders in words the documents do not use, written from the question alone before
+  any result.
 - `plans.json`: seven conditions a sound plan for the [Kubernetes task](../task.md) states, with the place that states each.

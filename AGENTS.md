@@ -21,7 +21,8 @@ still comes first.
 - `plugin/skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
   read, batch). `store.mjs` is the index database (chunk text, full-text search,
   records, manifest, OCR cache, vectors), `output.mjs` is the after-selection output pass
-  (markup cleanup, tabular display, within-call pointers), `server.mjs` runs the per-folder background
+  (markup cleanup, tabular display, within-call pointers), `unread.mjs` lists passages that fit a
+  draft and that the session was not shown, `server.mjs` runs the per-folder background
   search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
 - `plugin/skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
   (node-llama-cpp), installed only with the user's consent, like the model download.
@@ -36,7 +37,7 @@ still comes first.
 - `plugin/.claude-plugin/plugin.json` is the Claude Code manifest and `plugin/plugin.json` the
   Codex manifest. Bump the version in both and `plugin/skills/doktimoi/package.json` together.
 - `tests/` – `node:test` suites. `benchmarks/` – agent benchmark runner, the
-  retrieval validator and recorded evidence.
+  retrieval validator, the free test bench (`replay/`) and recorded evidence.
 - `examples/kubernetes/` – a pinned corpus with SHA-256 hashes. Never edit it.
 
 ## Commands
@@ -45,6 +46,7 @@ still comes first.
 npm ci --prefix plugin/skills/doktimoi # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
 node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1
 node benchmarks/validate-retrieval.mjs # 20 expected passages against the pinned corpus
+node benchmarks/replay/replay.mjs first # what a change would have shown recorded runs, without an agent
 node benchmarks/plugin-smoke.mjs       # real Claude Code with the plugin: hooks, skill, bin/, approval, a slash command
 ```
 
@@ -58,7 +60,7 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   in `pretooluse.mjs`, never create an index, and on error write to stderr and let the
   tool proceed. Anything slow belongs in the async `sync.mjs` hook.
 - Auto-approval is a security boundary. Approve only a single doktimoi `help`/`search`/
-  `batch`/`read`/`files`/`status` command in an indexed folder, with strictly parsed options
+  `batch`/`read`/`unread`/`files`/`status` command in an indexed folder, with strictly parsed options
   and nothing a shell could expand, chain or redirect. Add a test for every widened case.
 - Never download or enable an embedding model without the user's consent.
 - When chunking or ranking changes, bump `converterVersion` in `openProject` so
@@ -92,6 +94,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   under the same conditions and test unaffected scenarios. Use multiple corpora
   and budgets for retrieval changes and paired agent runs for agent-facing
   performance claims. Report regressions, uncertainty and untested cases.
+- Try a retrieval idea on the [free test bench](benchmarks/replay/README.md) before any agent run, against
+  a rule written down first. Run agents only for what passes it.
 
 - **Accuracy comes first.** Doktimoi must find the evidence at least as well as the
   same agent without it; a token saving with less accurate answers is a regression, not a
