@@ -248,14 +248,19 @@ test('a search by meaning that is not ready costs a batch only that search, says
   assert.match((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' })).output, /cats\.md/);
 });
 
-test('a model that returns no vector, as after an inference error, is reported like one that fails', async t => {
-  const embedder = standIn();
-  const { project } = await folder(t, { embedder });
-  await project.sync();
-  await project.embed();
+// A model file with one damaged sector answers every text with numbers that are none, and nothing is near those.
+for (const [name, nothing] of [['no vector, as after an inference error,', null], ['no numbers, as with a damaged file,', new Float32Array(6).fill(NaN)]]) test(`a model that returns ${name} is reported like one that fails`, async t => {
+  const embedder = standIn(), { embedBatch } = embedder;
+  const { root, project } = await folder(t, { embedder });
   let calls;
-  embedder.embedBatch = async texts => { calls++; return texts.map(() => null); };
+  const fail = async texts => { calls++; return texts.map(() => nothing); };
   const broken = /returned no vector; check model\/GPU availability/;
+  embedder.embedBatch = fail;
+  await assert.rejects(project.embed(), broken);
+  assert.equal(semanticLine(root), 'Semantic search: off (keyword only)');
+  embedder.embedBatch = embedBatch;
+  await project.embed();
+  embedder.embedBatch = fail;
   for (const [name, mode] of [['batch', 'auto'], ['unread']]) {
     calls = 0;
     const { notices: [notice] } = await command(project, name, { ask: ['Which animal is a kitty?', 'Do puppies bark?', 'What is a parrot?'], mode });

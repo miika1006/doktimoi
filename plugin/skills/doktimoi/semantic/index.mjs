@@ -29,6 +29,7 @@ const MAX_ATTEMPTS = 3;
 const QUERY_CACHE_SIZE = 200;
 export const DEFAULT_MAX_DURATION_MS = 30 * 60 * 1000;
 const DEFAULT_IDLE_MS = 5 * 60 * 1000;
+const NO_VECTOR = 'The embedding model returned no vector; check model/GPU availability';
 
 /** Tells whether this package's dependencies are installed, without loading them. */
 export function installed() { return !missingPackages(here).length; }
@@ -87,13 +88,17 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
   const print = fingerprint(model);
   let backend = embedder ?? null;
   const load = () => (backend ??= llamaEmbedder(model, { idleMs }));
+  // A damaged model file or a faulty graphics driver answers with NaN: every text counted as embedded, and nothing was near a query.
+  const usable = vector => vector?.every(Number.isFinite) ? vector : null;
+  const embedText = async text => usable(await load().embed(text));
+  const embedTexts = async texts => (await load().embedBatch(texts)).map(usable);
   const queries = new Map();
 
   /**
    * Embeds a query, remembering recent ones: agents often repeat a query, and a search
    * expanding its candidate list embeds the same query again.
    */
-  function embedQuery(text, embed = () => load().embed(text)) {
+  function embedQuery(text, embed = () => embedText(text)) {
     const cached = queries.get(text);
     if (cached) { queries.delete(text); queries.set(text, cached); return cached; }
     const result = embed();
@@ -108,7 +113,7 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
   async function embedQueries(texts) {
     const fresh = [...new Set(texts.map(text => formatQuery(text, model)))].filter(text => !queries.has(text));
     if (fresh.length < 2) return;
-    const vectors = load().embedBatch(fresh);
+    const vectors = embedTexts(fresh);
     await Promise.allSettled(fresh.map((text, i) => embedQuery(text, async () => (await vectors)[i])));
   }
 
@@ -136,7 +141,7 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
    */
   async function nearest(index, text, limit, wanted) {
     const embedded = await embedQuery(formatQuery(text, model));
-    if (!embedded) throw new Error('The embedding model returned no vector; check model/GPU availability');
+    if (!embedded) throw new Error(NO_VECTOR);
     const query = unit(embedded);
     const rows = wanted ? vectors(index).filter(wanted) : vectors(index);
     const scores = new Float32Array(rows.length);
@@ -161,7 +166,7 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
       if (counted.version !== version) counted = { version, count: index.pendingEmbeddings(model, print) };
       return counted.count;
     },
-    embedPending: (index, options) => embedPending(index, load(), model, print, options),
+    embedPending: (index, options) => embedPending(index, { embed: embedText, embedBatch: embedTexts }, model, print, options),
     embedQueries,
     nearest,
     /**
@@ -236,10 +241,9 @@ async function embedPending(index, backend, model, print, { maxDurationMs = DEFA
       parts.forEach((part, seq) => pieces.push({ hash: doc.hash, title, text: part.text, seq, pos: part.from, total: parts.length }));
       expected.set(doc.hash, parts.length);
     }
-    // A model that cannot embed the run's first piece is broken: fail with the reason it does not load, or QMD's
-    // message, rather than record every piece as an error (QMD embedded it first to size its vector table).
+    // A model that cannot embed the run's first piece is broken: fail with the reason rather than record every piece as an error.
     if (pieces.length && !probed) {
-      if (!await backend.embed(formatDocument(pieces[0].text, pieces[0].title, model))) throw new Error('Failed to get embedding dimensions from first chunk');
+      if (!await backend.embed(formatDocument(pieces[0].text, pieces[0].title, model))) throw new Error(NO_VECTOR);
       probed = true;
     }
     for (let start = 0; start < pieces.length; start += CHUNKS_PER_CALL) {
