@@ -151,9 +151,10 @@ guide/pool.md
   (256–6,000, default 2,000), `--path` and `--exclude` as in a batch.
 - In a folder with embeddings it also searches by meaning; `--mode lexical` turns
   that off.
-- “Read” means printed by Doktimoi in this session, also to a subagent. The command line
-  keeps salted hashes of the lines it printed in `.doktimoi/`, no text and no paths;
-  `DOKTIMOI_USAGE=0` turns this off. Without a session ID from the host only the places
-  that the draft cites count as read, and the output says so.
+- “Read” means printed by Doktimoi in this session, also to a subagent or before the
+  conversation was compacted. The command line keeps salted hashes of the lines it printed
+  in `.doktimoi/`, no text and no paths; `DOKTIMOI_USAGE=0` turns this off. Without a
+  session ID from the host only the places that the draft cites count as read, and the
+  output says so.
 - It names passages, it does not judge the draft: an error in a passage already
   read, or a condition no passage states, stays unnoticed.
