@@ -274,6 +274,18 @@ test('an unread list that meets an index update of another process starts again'
   assert.match((await command(project, 'unread', { ask: ['Who will chase string?'] })).output, /\ncats\.md\n1-3 — Felines \[1\]/);
 });
 
+test('a text that an earlier version embedded in more parts is embedded at once', async t => {
+  const { root, project } = await folder(t, { embedder: standIn() });
+  await project.sync();
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  try {
+    const parts = hash => [0, 1, 2].map(seq => ({ hash, seq, pos: 0, total: 3, model: 'stand-in-embedder', fingerprint: 'earlier', embedding: new Float32Array(5) }));
+    for (const { hash } of index.pendingDocuments('stand-in-embedder', 'any')) index.putVectors(parts(hash));
+  } finally { index.close(); }
+  assert.equal((await project.embed()).embeddings.docsProcessed, 3);
+  assert.deepEqual(sources(await project.search(['kitty'], { mode: 'hybrid', limit: 1 })), ['cats.md']);
+});
+
 test('a session is asked to check its drafts only in a folder with vectors', async t => {
   const { root, project } = await folder(t, { embedder: standIn() });
   const plugin = fileURLToPath(new URL('../plugin', import.meta.url));

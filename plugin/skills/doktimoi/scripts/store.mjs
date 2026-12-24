@@ -593,6 +593,8 @@ class Index {
 
   /** Deletes the vectors of a text whose stored parts do not match its expected count, so it is embedded again. */
   removeIncompleteVectors(digest, model, expected) {
+    // An earlier version may have cut the text into more parts than this one.
+    this.sql('DELETE FROM vectors WHERE hash = ? AND seq >= ?').run(digest, expected);
     const count = this.sql('SELECT COUNT(*) AS n FROM vectors WHERE hash = ? AND model = ?').get(digest, model).n;
     if (count === 0 || count === expected) return 0;
     this.sql('DELETE FROM vectors WHERE hash = ? AND model = ?').run(digest, model);
