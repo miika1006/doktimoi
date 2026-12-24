@@ -7,12 +7,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { registerPackageResolution, requirePackage, resolvePackage } from './dependencies.mjs';
+import { packageHome, registerPackageResolution, requirePackage, resolvePackage } from './dependencies.mjs';
 
 // The models' own settings, from the configuration files published with them.
 const TEXT_PIXEL = 0.2, TEXT_BOX = 0.4, WIDEN = 1.4, LARGEST_SIDE = 4000, LINE_HEIGHT = 48, LONGEST_LINE = 3200;
 /** Pieces read with less certainty than this are specks and drawings, not text. */
 const READABLE = 0.5;
+/** The share of a found line's height that is read: the reader was trained on lines cut closer than the finder marks them. */
+const CLOSE_CUT = 0.92;
 /** Lines read at a time. More need memory, not less time. */
 const BATCH = 4;
 /**
@@ -20,6 +22,8 @@ const BATCH = 4;
  * it (Dvořák), a poor one does not turn ä into ā.
  */
 const FOREIGN_LETTER = 0.2;
+/** How much a sign of a space counts where the reader sees no character: it is unsure of the wide ones in justified text. */
+const SPACE = 10;
 
 const skillDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -39,7 +43,7 @@ async function loadRuntime(wanted, threads) {
       return { name: 'wasm', ort };
     } catch (error) { reasons.push(error); }
   }
-  throw new Error(`text recognition does not load here (${reasons.map(error => error.message.split('\n')[0]).join('; ')}); run doktimoi install again`);
+  throw new Error(`text recognition does not load here (${reasons.map(error => error.message.split('\n')[0]).join('; ')}); delete ${packageHome(skillDir)} and run doktimoi install again`);
 }
 
 /**
@@ -53,7 +57,7 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
   const { parse } = await import('yaml');
   const { name, ort } = await loadRuntime(wanted, threads);
   // Without its memory arena and patterns the runtime needs less than half the memory at the same speed.
-  const options = { intraOpNumThreads: threads, graphOptimizationLevel: 'all', enableCpuMemArena: false, enableMemPattern: false };
+  const options = { intraOpNumThreads: threads, graphOptimizationLevel: 'all', enableCpuMemArena: false, enableMemPattern: false, logSeverityLevel: 3 };
   const session = async file => ort.InferenceSession.create(new Uint8Array(await fs.readFile(file)), options);
   const find = await session(finder);
   const recognizers = [];
@@ -79,19 +83,20 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
     return textBoxes(map.data, width, height).map(box => ({ ...box, cx: box.cx * sx, cy: box.cy * sy, w: box.w * sx, h: box.h * sy }));
   }
 
-  /** Reads each rectangle, cut out level; with several readers the surest one counts. */
+  /** Reads each rectangle, cut out level. With several readers the one that says most counts: a letter it does not know is left out. */
   async function readBoxes(image, boxes) {
-    const pieces = boxes.map(box => ({ ...box, text: '', score: 0 }));
-    const order = pieces.map((_, index) => index).sort((a, b) => pieces[a].w / pieces[a].h - pieces[b].w / pieces[b].h);
+    const pieces = boxes.map(box => ({ ...box, text: '', score: 0, said: 0 }));
+    const wide = ({ w, h }) => w / (h * CLOSE_CUT);
+    const order = pieces.map((_, index) => index).sort((a, b) => wide(pieces[a]) - wide(pieces[b]));
     for (let start = 0; start < order.length; start += BATCH) {
       const group = order.slice(start, start + BATCH).map(index => pieces[index]);
-      const widths = group.map(box => Math.max(16, Math.min(LONGEST_LINE, Math.ceil(LINE_HEIGHT * box.w / box.h))));
+      const widths = group.map(box => Math.max(16, Math.min(LONGEST_LINE, Math.ceil(LINE_HEIGHT * wide(box)))));
       const width = Math.ceil(Math.max(LINE_HEIGHT, ...widths) / 8) * 8, size = LINE_HEIGHT * width;
       const input = new Float32Array(group.length * 3 * size);
       for (const [n, { cx, cy, w, h, angle }] of group.entries()) {
         const pixels = drawn(createCanvas, widths[n], LINE_HEIGHT, context => {
-          context.scale(widths[n] / w, LINE_HEIGHT / h);
-          context.translate(w / 2, h / 2); context.rotate(-angle); context.translate(-cx, -cy);
+          context.scale(widths[n] / w, LINE_HEIGHT / (h * CLOSE_CUT));
+          context.translate(w / 2, h * CLOSE_CUT / 2); context.rotate(-angle); context.translate(-cx, -cy);
           context.drawImage(image, 0, 0);
         });
         for (let y = 0, p = 0; y < LINE_HEIGHT; y++) for (let x = 0; x < widths[n]; x++, p += 4) {
@@ -104,8 +109,8 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
         const [, steps, count] = result.dims;
         if (count !== classes.length) throw new Error('the reader and its list of characters do not match');
         for (const [n, piece] of group.entries()) {
-          const found = decode(result.data, n * steps * count, steps, count, classes, weights);
-          if (found.score > piece.score) Object.assign(piece, found);
+          const reading = decode(result.data, n * steps * count, steps, count, classes, weights);
+          if (reading.said > piece.said) Object.assign(piece, reading);
         }
       }
     }
@@ -183,11 +188,11 @@ export function letterWeights(classes, letters) {
 
 /**
  * The text in the reader's output for one line: the likeliest character at each step, with repeats and
- * "no character" (class 0) left out.
- * @param {Float32Array} scores a probability for every class at every step, from offset `from`
+ * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean.
+ * @param {Float32Array} scores a probability for every class at every step, from offset `from`; the last class is the space
  */
 export function decode(scores, from, steps, count, classes, weights) {
-  let text = '', sum = 0, characters = 0, last = 0;
+  let text = '', said = 0, letters = 0, last = 0;
   for (let step = 0, base = from; step < steps; step++, base += count) {
     let best = 0, value = scores[base];
     // The probabilities of a step add up to 1, so nothing beats more than a half.
@@ -195,10 +200,14 @@ export function decode(scores, from, steps, count, classes, weights) {
       const weighted = weights ? scores[base + c] * weights[c] : scores[base + c];
       if (weighted > value) { value = weighted; best = c; if (value > 0.5) break; }
     }
-    if (best && best !== last) { text += classes[best]; sum += scores[base + best]; characters++; }
+    if (!best && scores[base + count - 1] * SPACE > value) best = count - 1;
+    if (best && best !== last) {
+      text += classes[best];
+      if (best < count - 1) { said += scores[base + best]; letters++; }
+    }
     last = best;
   }
-  return { text, score: characters ? sum / characters : 0 };
+  return { text, said, score: letters ? said / letters : 0 };
 }
 
 /**

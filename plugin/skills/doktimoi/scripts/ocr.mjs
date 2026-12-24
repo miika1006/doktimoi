@@ -16,15 +16,18 @@ export const MODELS_URL = 'https://huggingface.co/PaddlePaddle';
 // Each model with the commit it is pinned to and the SHA-256 of its files. The .yml holds a reader's characters.
 const FINDER = { name: 'PP-OCRv6_tiny_det_onnx', commit: '2ba1506c0380b8f0b03dd142459aac66d4421f6c',
   onnx: '193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8' };
-/** Reads every Latin alphabet, Greek, Chinese and Japanese. */
+/** Reads every Latin alphabet, Chinese and Japanese. */
 const READER = { name: 'PP-OCRv6_small_rec_onnx', commit: 'b8f84f0b80c529de40b4fbb3544b84fa7233a513',
   onnx: '5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634', yml: 'ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1' };
-/** Readers for the scripts it does not know, used next to it when one of their languages is chosen. */
+/**
+ * Readers for the scripts it does not know, used next to it when one of their languages is chosen. PaddleOCR's Arabic
+ * one is not among them: it leaves out numbers written with 0-9.
+ */
 const SCRIPT_READERS = [
   { languages: 'rus ukr bel bul mkd srp kaz kir mon tgk tat', name: 'cyrillic_PP-OCRv5_mobile_rec_onnx', commit: '2cef88145434beb8afa9dd82d77d799eb1ad7b29',
     onnx: '5371ee1ddaa7983cc62d0818d99e982b6804638c85e4f960d59a574094e172e5', yml: '5c76cc91fa98410178a09f498db10050d0ec1634a660053d3005ab7be581f501' },
-  { languages: 'ara fas urd uig pus', name: 'arabic_PP-OCRv5_mobile_rec_onnx', commit: '14aaedcd75825982689ecf5cd64ab33ee083215a',
-    onnx: '799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110', yml: '21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6' },
+  { languages: 'ell', name: 'el_PP-OCRv5_mobile_rec_onnx', commit: '8152b89d2ee0e1d4c92decab75fe75e5e3d836b6',
+    onnx: '2acf17fcaea2bc81b878e311e6263b8885f48bb03796f75f9f30ed3242bbaa6d', yml: '17d85b2fe2d2f24cd4ab07bcbc33e0c126859b956ced36e281dc65e2d0c1f0bf' },
   { languages: 'kor', name: 'korean_PP-OCRv5_mobile_rec_onnx', commit: '5c6f574b8e2230adf4287b33e736d71b9fabd28e',
     onnx: '92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08', yml: 'f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998' },
   { languages: 'hin mar nep san', name: 'devanagari_PP-OCRv5_mobile_rec_onnx', commit: '251aec19e36739540d35e2cc943f6aa7503b98e5',
@@ -41,8 +44,7 @@ const LETTERS = { eng: '', ind: '', msa: '', swa: '', tgl: '', fin: 'åäöšž'
   sme: 'áčđŋšŧž', est: 'äõöüšž', lav: 'āčēģīķļņšūž', lit: 'ąčęėįšųūž', deu: 'äöüß', nld: 'éèëïóöü', ltz: 'äéëöü', fra: 'àâæçéèêëîïôœùûüÿ',
   ita: 'àèéìíîòóùú', spa: 'áéíñóúü', por: 'áâãàçéêíóôõúü', cat: 'àçéèíïóòúü', glg: 'áéíñóúü', eus: 'ñç', ron: 'ăâîșțşţ', sqi: 'çë', mlt: 'ċġħżàèìòù',
   hun: 'áéíóöőúüű', pol: 'ąćęłńóśźż', ces: 'áčďéěíňóřšťúůýž', slk: 'áäčďéíĺľňóôŕšťúýž', slv: 'čšž', hrv: 'čćđšž', bos: 'čćđšž',
-  tur: 'çğıİöşüâîû', aze: 'çəğıİöşü', cym: 'âêîôûŵŷäëïöü', gle: 'áéíóú', gla: 'àèìòù', afr: 'áéèêëíîïóôöúû', epo: 'ĉĝĥĵŝŭ', lat: 'æœ',
-  ell: 'αβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰ', jpn: 'any', chi: 'any' };
+  tur: 'çğıİöşüâîû', aze: 'çəğıİöşü', cym: 'âêîôûŵŷäëïöü', gle: 'áéíóú', gla: 'àèìòù', afr: 'áéèêëíîïóôöúû', epo: 'ĉĝĥĵŝŭ', lat: 'æœ', jpn: 'any', chi: 'any' };
 
 /**
  * The readers a language setting needs, and the letters to expect.
@@ -52,7 +54,7 @@ export function readersFor(languages) {
   const codes = languages.split('+');
   const scripts = SCRIPT_READERS.filter(reader => reader.languages.split(' ').some(code => codes.includes(code)));
   const unknown = codes.filter(code => !(code in LETTERS) && !SCRIPT_READERS.some(reader => reader.languages.split(' ').includes(code)));
-  if (unknown.length) throw new Error(`no text recognition for ${unknown.join(', ')}; set DOKTIMOI_OCR_LANGUAGES to ${[...Object.keys(LETTERS), ...SCRIPT_READERS.map(reader => reader.languages)].join(' ').split(' ').sort().join(', ')}`);
+  if (unknown.length) throw new Error(`no text recognition for ${unknown.join(', ')}; DOKTIMOI_OCR_LANGUAGES takes ${[...Object.keys(LETTERS), ...SCRIPT_READERS.map(reader => reader.languages)].join(' ').split(' ').sort().join(', ')}`);
   const letters = codes.map(code => LETTERS[code] ?? '');
   return [{ ...READER, letters: letters.includes('any') ? null : letters.join('') }, ...scripts.map(reader => ({ ...reader, letters: null }))];
 }
@@ -97,8 +99,11 @@ export async function startRecognition(languages) {
   child.stderr.on('data', data => { errors = `${errors}${data}`.slice(-2000); });
   const settle = (action, value) => { const job = waiting; waiting = undefined; job?.[action](value); };
   child.on('message', message => 'error' in message ? settle('reject', new Error(message.error)) : settle('resolve', message));
-  child.on('error', error => settle('reject', error));
-  const exited = new Promise(resolve => child.on('exit', resolve));
+  const exited = new Promise(resolve => {
+    child.on('exit', resolve);
+    // A process that never started has no exit.
+    child.on('error', error => { settle('reject', error); if (!child.pid) resolve(); });
+  });
   // After a crash "close" follows once stderr is read; it never comes after an own disconnect().
   child.on('close', (code, signal) => settle('reject',
     new Error(`text recognition stopped (${signal ?? `exit ${code}`})${errors.trim() ? `: ${errors.trim().split('\n').at(-1)}` : ''}`)));

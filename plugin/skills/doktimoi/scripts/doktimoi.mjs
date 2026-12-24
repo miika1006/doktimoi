@@ -2851,7 +2851,11 @@ async function install(packageDir, { run = spawnSync } = {}) {
   const staging = `${home}.partial-${process.pid}`;
   try {
     await stagePackageFiles(packageDir, staging);
-    const result = runNpmCi(staging, run);
+    let result = runNpmCi(staging, run, '--omit=dev');
+    if (result.status === 0 && !textRecognitionLoads(staging)) {
+      console.log('The native text recognition runtime does not load on this computer; adding its slower WebAssembly build.');
+      result = runNpmCi(staging, run, '--include=dev');
+    }
     // cmd reports a missing npm.cmd as a failed command (exit 1 or 9009), not an ENOENT error.
     if (process.platform === 'win32' && result.status !== 0 && !onPath('npm.cmd')) result.error = { code: 'ENOENT' };
     if (result.error?.code === 'ENOENT') throw new Error('npm was not found. Install Node.js with npm, then run install again');
@@ -2860,6 +2864,7 @@ async function install(packageDir, { run = spawnSync } = {}) {
       process.exitCode = 1;
       return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, then run install again.`);
     }
+    await dropOtherPlatforms(staging);
     await moveIntoPlace(staging, home, packageDir);
   } finally { await fs.rm(staging, { recursive: true, force: true }); }
   console.log('Doktimoi is ready: all npm packages are installed.');
@@ -2875,11 +2880,29 @@ async function stagePackageFiles(packageDir, staging) {
 }
 
 /** Runs `npm ci` in a folder. npm is npm.cmd on Windows, which only cmd runs; the folder is quoted because a profile path can hold spaces. */
-function runNpmCi(folder, run) {
-  const args = ['ci', '--prefix', folder, '--no-audit', '--no-fund'];
+function runNpmCi(folder, run, dev) {
+  const args = ['ci', '--prefix', folder, '--no-audit', '--no-fund', dev];
   return process.platform === 'win32'
     ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === folder ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
     : run('npm', args, { stdio: 'inherit' });
+}
+
+/**
+ * Whether a folder's native text recognition runtime loads, tried in a process of its own. It does not on Windows
+ * without the Visual C++ runtime, on Intel Macs and on musl Linux. npm cannot choose a package by that, so
+ * package.json lists the WebAssembly build as a development dependency, which only those computers install.
+ */
+function textRecognitionLoads(folder) {
+  if (!existsSync(path.join(folder, 'node_modules', 'onnxruntime-node'))) return true;
+  return spawnSync(process.execPath, ["-e", "import(\"onnxruntime-node\")"], { cwd: folder, windowsHide: true }).status === 0;
+}
+
+/** Deletes the runtime's files for other systems, 250 of its 300 MB. */
+async function dropOtherPlatforms(folder) {
+  const binaries = path.join(folder, 'node_modules', 'onnxruntime-node', 'bin', 'napi-v6');
+  for (const platform of await ifMissing(fs.readdir(binaries), [])) for (const arch of await fs.readdir(path.join(binaries, platform))) {
+    if (platform !== process.platform || arch !== process.arch) await fs.rm(path.join(binaries, platform, arch), { recursive: true, force: true });
+  }
 }
 
 /**

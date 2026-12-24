@@ -118,6 +118,43 @@ test('install replaces a package home that lacks packages and leaves a complete 
   assert.ok(await fs.stat(installed));
 });
 
+test('install keeps only this system\'s text recognition files and adds the WebAssembly build where the native one does not load', async t => {
+  const { spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-runtime-')));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const copy = path.join(base, 'plugin', 'skills', 'fake');
+  await fs.cp(path.join(root, 'skills', 'doktimoi', 'scripts'), path.join(copy, 'scripts'), { recursive: true });
+  await fs.writeFile(path.join(copy, 'package.json'), JSON.stringify({ name: 'fake-skill', dependencies: { 'onnxruntime-node': '1.0.0' }, devDependencies: { 'onnxruntime-web': '1.0.0' } }));
+  await fs.writeFile(path.join(copy, 'package-lock.json'), '{\n  "lockfileVersion": 3\n}\n');
+  // A fake npm: the native package has files for this system and another one, and loads unless BROKEN is set.
+  const bin = path.join(base, 'bin');
+  await fs.mkdir(bin);
+  await fs.writeFile(path.join(bin, 'fake-npm.mjs'), [
+    `import fs from 'node:fs';`, `import path from 'node:path';`,
+    `const prefix = process.argv[process.argv.indexOf('--prefix') + 1];`,
+    `const add = (name, file, text) => { const at = path.join(prefix, 'node_modules', name, file); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); };`,
+    `for (const name of process.argv.includes('--omit=dev') ? ['onnxruntime-node'] : ['onnxruntime-node', 'onnxruntime-web']) add(name, 'package.json', JSON.stringify({ name }));`,
+    `add('onnxruntime-node', 'index.js', process.env.BROKEN ? 'throw new Error("missing library")' : '');`,
+    `for (const system of [path.join(process.platform, process.arch), path.join('other', 'x64')]) add('onnxruntime-node', path.join('bin', 'napi-v6', system, 'runtime.node'), '');`,
+  ].join('\n'));
+  await fs.writeFile(path.join(bin, 'npm'), '#!/bin/sh\nexec node "$(dirname "$0")/fake-npm.mjs" "$@"\n', { mode: 0o755 });
+  await fs.writeFile(path.join(bin, 'npm.cmd'), '@node "%~dp0fake-npm.mjs" %*\r\n');
+  const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH');
+  const { packageHome } = await import('../plugin/skills/doktimoi/scripts/dependencies.mjs');
+  for (const [broken, expected] of [['', ['onnxruntime-node']], ['1', ['onnxruntime-node', 'onnxruntime-web']]]) {
+    const env = { ...process.env, [pathKey]: [bin, path.dirname(process.execPath), process.env[pathKey]].join(path.delimiter), DOKTIMOI_PACKAGES: path.join(base, `packages${broken}`), BROKEN: broken };
+    const run = spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env });
+    assert.equal(run.status, 0, run.stderr);
+    const modules = path.join(packageHome(copy, env), 'node_modules');
+    assert.deepEqual((await fs.readdir(modules)).sort(), expected);
+    assert.equal(/WebAssembly build/.test(run.stdout), broken !== '');
+    const binaries = path.join(modules, 'onnxruntime-node', 'bin', 'napi-v6');
+    assert.deepEqual(await fs.readdir(path.join(binaries, process.platform)), [process.arch]);
+    assert.deepEqual(await fs.readdir(path.join(binaries, 'other')), []);
+  }
+});
+
 test('the SheetJS dependency resolves from the vendored tarball, not its CDN', async () => {
   const skill = path.join(root, 'skills', 'doktimoi');
   const pkg = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));

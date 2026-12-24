@@ -1,5 +1,5 @@
 /**
- * The CLI's only network access: OCR language data and a reachability check before the
+ * The CLI's only network access: the text recognition models and a reachability check before the
  * optional semantic package downloads its embedding model. Each call fails within a bounded
  * time with an error that names the host, so a firewall or offline machine never leaves a
  * build or `embed` waiting.
