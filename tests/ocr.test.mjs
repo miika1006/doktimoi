@@ -227,12 +227,13 @@ test('a native runtime that crashes while it loads is replaced by the WebAssembl
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const script = path.join(dir, 'reader.mjs');
   await fs.writeFile(script, `process.on('disconnect', () => process.exit());
-    process.on('message', ({ settings }) => { if (settings.runtime !== 'wasm' || settings.none) { console.error('illegal instruction'); process.exit(4); } process.send({ runtime: 'wasm' }); });`);
+    process.on('message', ({ settings }) => { if (settings.runtime !== 'wasm') { console.error('illegal instruction'); process.exit(4); }
+      process.send(settings.none ? { error: 'run doktimoi install again' } : { runtime: 'wasm' }); });`);
   const reader = await startReader({}, script);
   assert.equal(reader.runtime, 'wasm');
   await reader.close();
-  // Without it, or when one runtime was asked for, the reason of the first crash is given.
-  await assert.rejects(startReader({ none: true }, script), /^Error: text recognition stopped \(exit 4\): illegal instruction$/);
+  // Without it both reasons are given: the second says what to do. A runtime that was asked for is not replaced.
+  await assert.rejects(startReader({ none: true }, script), /^Error: text recognition stopped \(exit 4\): illegal instruction; run doktimoi install again$/);
   await assert.rejects(startReader({ runtime: 'native' }, script), /\(exit 4\)/);
 });
 

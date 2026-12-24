@@ -130,6 +130,6 @@ export async function startReader(settings, script = fileURLToPath(new URL('./oc
     const crashed = !child.connected;
     await close();
     if (!crashed || settings.runtime) throw error;
-    return startReader({ ...settings, runtime: 'wasm' }, script).catch(() => { throw error; });
+    return startReader({ ...settings, runtime: 'wasm' }, script).catch(second => { throw new Error(`${error.message}; ${second.message}`, { cause: error }); });
   }
 }
