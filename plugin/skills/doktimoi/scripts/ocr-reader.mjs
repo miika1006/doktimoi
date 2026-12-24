@@ -230,12 +230,12 @@ export function letterWeights(classes, letters) {
   return Float32Array.from(classes, character => /^\p{L}/u.test(character) && !known.has(character) ? FOREIGN_LETTER : 1);
 }
 
-/** For each character, the ones of the chosen languages that it may be a misread form of: ä for a and ã, a comma for a point. */
+/** For each character, the letters of the chosen languages that it may be a misread form of: ä and å for a and ã. */
 export function lookAlikes(classes, letters) {
   const plain = character => character.normalize('NFD')[0];
   const own = [...letters, ...letters.toUpperCase()].filter(letter => plain(letter) !== letter);
   return classes.map(character => own.includes(character) ? []
-    : (character === '.' ? [','] : own.filter(letter => plain(letter) === plain(character))).map(letter => classes.indexOf(letter)).filter(index => index > 0));
+    : own.filter(letter => plain(letter) === plain(character)).map(letter => classes.indexOf(letter)).filter(index => index > 0));
 }
 
 /**
@@ -246,7 +246,7 @@ export function lookAlikes(classes, letters) {
  */
 export function decode(scores, from, steps, count, classes, weights, alike) {
   let said = 0, letters = 0, last = 0, word;
-  const words = [];
+  const words = [], [point, comma] = ['.', ','].map(sign => classes.indexOf(sign));
   for (let step = 0, base = from; step < steps; step++, base += count) {
     let best = 0, value = scores[base];
     // The probabilities of a step add up to 1, so nothing beats more than a half.
@@ -262,12 +262,20 @@ export function decode(scores, from, steps, count, classes, weights, alike) {
     else if (best && best !== last) {
       if (!word) words.push(word = { text: '', sure: 1, from: step });
       word.text += classes[best]; word.to = step; word.sure = Math.min(word.sure, scores[base + best]);
+      if (best === point) word.point ??= base;
       said += seen; letters++;
     }
     last = best;
   }
-  // The degree sign can be seen once more before the sign that holds it.
-  for (const word of words) word.text = word.text.replace('°°', '°');
+  for (const word of words) {
+    // The degree sign can be seen once more before the sign that holds it.
+    word.text = word.text.replace('°°', '°');
+    // A decimal comma. Dates, versions, addresses and file names have more points, or letters beside them.
+    if (/^[^.,]*\d\.\d[^.,]*[.,]?$/.test(word.text) && scores[word.point + comma] > scores[word.point + point] * LOOK_ALIKE) {
+      word.text = word.text.replace('.', ',');
+      word.sure = Math.min(word.sure, scores[word.point + comma]);
+    }
+  }
   const text = words.map(word => word.text).join(' ');
   // A letter is seen at one step, about its middle: a word reaches half a letter further on both sides.
   const half = text.length > 1 ? (words.at(-1).to - words[0].from) / (text.length - 1) / 2 : 1;

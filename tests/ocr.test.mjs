@@ -68,9 +68,13 @@ test('where poor print leaves a doubt, the letter of the chosen languages and th
   const read = (list, letters = alike) => decode(...steps(classes, list), null, letters);
   assert.equal(read([{ a: 0.7, ä: 0.2, å: 0.1 }]).text, 'ä');
   assert.equal(read([{ ã: 0.7, å: 0.2, ä: 0.1 }]).text, 'å');
-  assert.equal(read([{ 5: 1 }, { '.': 0.8, ',': 0.1 }, { 5: 1 }]).text, '5,5');
   // A clear picture outweighs it, and a letter of the chosen languages is never changed.
-  assert.equal(read([{ a: 0.9, ä: 0.05 }, {}, { ã: 0.9, ä: 0.05 }, { ä: 0.6, å: 0.3 }, { '.': 0.9, ',': 0.05 }]).text, 'aãä.');
+  assert.equal(read([{ a: 0.9, ä: 0.05 }, {}, { ã: 0.9, ä: 0.05 }, { ä: 0.6, å: 0.3 }]).text, 'aãä');
+  // Only a point that parts one number can be a comma: not one of a date or version, of a file name or after a word.
+  const five = { 5: 1 }, faint = { '.': 0.8, ',': 0.1 };
+  const number = read([five, faint, five, {}, five, { '.': 1 }]);
+  assert.deepEqual([number.text, Math.round(100 * number.words[0].sure)], ['5,55.', 10]);
+  assert.deepEqual([[five, { '.': 0.9, ',': 0.05 }, five], [five, faint, five, faint, five], [five, faint, { a: 1 }], [five, faint]].map(list => read(list).text), ['5.5', '5.5.5', '5.a', '5.']);
   // Languages without marked letters keep the plain ones.
   assert.equal(read([{ a: 0.7, ä: 0.2 }], lookAlikes(classes, '')).text, 'a');
   // That text is there stays certain, so the piece is kept; its word is not, so the line asks for an image check.
