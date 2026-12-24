@@ -1,0 +1,153 @@
+{
+  "corpus": "kubernetes",
+  "role": "dev",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-24",
+  "location": "examples/kubernetes",
+  "task": "benchmarks/task.md",
+  "note": "Conditions a sound answer to benchmarks/task.md states: the six of benchmarks/claude/qualifier-check.mjs, and the zone rule that most recorded answers leave out. `stated` matches a plan that states the condition; the unread test counts a place only when the plan does not.",
+  "questions": [
+    {
+      "id": "plan-gate",
+      "ask": "Which feature gate does the PVC retention policy of a StatefulSet need?",
+      "lang": "en",
+      "queries": [
+        "Which feature gate does the PVC retention policy of a StatefulSet need?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/workloads/controllers/statefulset.md",
+          "phrase": "`StatefulSetAutoDeletePVC` [feature gate]"
+        }
+      ],
+      "answer": "`StatefulSetAutoDeletePVC` [feature gate]",
+      "tags": [
+        "plan"
+      ],
+      "stated": "StatefulSetAutoDeletePVC|feature gate"
+    },
+    {
+      "id": "plan-zone",
+      "ask": "What does topology spread count as the global minimum when a whole zone is missing?",
+      "lang": "en",
+      "queries": [
+        "What does topology spread count as the global minimum when a whole zone is missing?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/scheduling-eviction/topology-spread-constraints.md",
+          "phrase": "Pod topology spread treats global minimum as 0"
+        }
+      ],
+      "answer": "Pod topology spread treats global minimum as 0",
+      "tags": [
+        "plan"
+      ],
+      "stated": "(?:global minimum|eligible domains?)[^.]{0,120}\\b(?:0|zero)\\b|\\b(?:0|zero)\\b[^.]{0,80}global minimum"
+    },
+    {
+      "id": "plan-etcd",
+      "ask": "Are Secrets encrypted in the data store by default?",
+      "lang": "en",
+      "queries": [
+        "Are Secrets encrypted in the data store by default?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/secret.md",
+          "phrase": "stored unencrypted in the API server's underlying data store"
+        }
+      ],
+      "answer": "stored unencrypted in the API server's underlying data store",
+      "tags": [
+        "plan"
+      ],
+      "stated": "(?:not |un)encrypted|plain ?text|without encryption"
+    },
+    {
+      "id": "plan-hpa",
+      "ask": "What does the HPA assume of Pods that are not ready yet?",
+      "lang": "en",
+      "queries": [
+        "What does the HPA assume of Pods that are not ready yet?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tasks/run-application/horizontal-pod-autoscale.md",
+          "phrase": "conservatively assumes that the not-yet-ready pods are consuming 0%"
+        }
+      ],
+      "answer": "conservatively assumes that the not-yet-ready pods are consuming 0%",
+      "tags": [
+        "plan"
+      ],
+      "stated": "not[- ]yet[- ]ready|not ready"
+    },
+    {
+      "id": "plan-clock",
+      "ask": "When does the termination grace period start against the preStop hook?",
+      "lang": "en",
+      "queries": [
+        "When does the termination grace period start against the preStop hook?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "reference/kubernetes-api/workload-resources/pod-v1.md",
+          "phrase": "grace period countdown begins before the PreStop hook is executed"
+        }
+      ],
+      "answer": "grace period countdown begins before the PreStop hook is executed",
+      "tags": [
+        "plan"
+      ],
+      "stated": "(?:countdown|grace)[^.]{0,160}preStop|preStop[^.]{0,160}(?:countdown|grace)"
+    },
+    {
+      "id": "plan-cni",
+      "ask": "What must the cluster network support for NetworkPolicies to have an effect?",
+      "lang": "en",
+      "queries": [
+        "What must the cluster network support for NetworkPolicies to have an effect?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/services-networking/network-policies.md",
+          "phrase": "networking solution which supports NetworkPolicy"
+        }
+      ],
+      "answer": "networking solution which supports NetworkPolicy",
+      "tags": [
+        "plan"
+      ],
+      "stated": "network plugin|CNI|networking solution"
+    },
+    {
+      "id": "plan-create",
+      "ask": "What can somebody who may create Pods do with the Secrets of the namespace?",
+      "lang": "en",
+      "queries": [
+        "What can somebody who may create Pods do with the Secrets of the namespace?"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "concepts/configuration/secret.md",
+          "phrase": "anyone who is authorized to create a Pod in a namespace can use that access to read"
+        }
+      ],
+      "answer": "anyone who is authorized to create a Pod in a namespace can use that access to read",
+      "tags": [
+        "plan"
+      ],
+      "stated": "creat(?:e|ing) (?:a )?Pods?|Pod[- ]creation permissions?"
+    }
+  ]
+}
