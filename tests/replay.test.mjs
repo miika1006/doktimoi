@@ -33,18 +33,27 @@ test('the reworded questions and the conditions of a plan name what the document
   }
 });
 
-test('recorded runs are replayed with the code of this checkout', async t => {
+/** A function that runs the bench on the latest recordings of one question set, whose folder is looked up because only those are kept. */
+async function bencher(t, corpus, arm) {
   const work = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-replay-'));
   t.after(() => fs.rm(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
-  // Only the latest recording of a task is kept, so its folder is looked up.
   const claude = path.join(repo, 'benchmarks', 'claude');
-  const runs = path.join(claude, (await fs.readdir(claude)).filter(name => /^mixed-notes-.+-linux$/.test(name)).sort().at(-1), 'plugin');
-  const replay = async (name, ...options) => {
+  const runs = path.join(claude, (await fs.readdir(claude)).filter(name => name.startsWith(`${corpus}-`) && name.endsWith('-linux')).sort().at(-1), arm);
+  return async name => {
     const saved = path.join(work, `${name}.json`);
-    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(bench, 'replay.mjs'), name, '--runs', runs, '--corpus', 'mixed-notes', '--work', work, '--save', saved, ...options], { encoding: 'utf8' });
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path.join(bench, 'replay.mjs'), name, '--runs', runs, '--corpus', corpus, '--work', work, '--save', saved], { encoding: 'utf8' });
     assert.equal(status, 0, stderr);
     return { stdout, rows: await readJson(saved) };
   };
+}
+
+test('a right answer does not count as wrong for lacking a number that its question does not ask for', async t => {
+  const { rows } = await (await bencher(t, 'go-docs', 'files'))('law');
+  assert.deepEqual(rows.filter(row => row.wrong), []);
+});
+
+test('recorded runs are replayed with the code of this checkout', async t => {
+  const replay = await bencher(t, 'mixed-notes', 'plugin');
   const law = await replay('law');
   const count = new Set(law.rows.map(row => row.run)).size;
   assert.equal(law.rows.length, count * 20);

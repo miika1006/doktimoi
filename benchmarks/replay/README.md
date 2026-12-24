@@ -4,7 +4,7 @@ What would a change have shown the agents of recorded runs? The bench runs the p
 answers and tool output. No agent runs and no paid model is called, so a variant is measured in minutes and costs nothing.
 
 It rests on one regularity of the recorded runs: an agent that had everything it needed on screen almost never answered
-wrong, and one that had not was wrong about one time in ten (`law`). So the bench counts what was on screen.
+wrong, and one that had not was wrong about one time in fifteen (`law`). So the bench counts what was on screen.
 
 It needs Node and the skill's packages, on Linux, macOS or Windows (PowerShell or Git Bash):
 
@@ -56,8 +56,10 @@ So a change goes through these steps, and stops at the first one it fails:
 
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
-- `judged.json`: answers of 105 runs judged by hand without knowing which search the run had. Other runs are graded by
-  [`check-answers.mjs`](../corpora/check-answers.mjs), which finds wrong values and false absences only.
+- `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 95 of them are recorded on the branch
+  `claude/coverage-search` only. Other runs are graded by [`check-answers.mjs`](../corpora/check-answers.mjs), which finds wrong
+  values and false absences only. Read every answer it calls wrong after new recordings: a question whose right answers lack a
+  number that it does not ask for belongs in `falseAlarms`.
 - `reworded.json`: every other question of five folders in words the documents do not use, written from the question alone before
   any result.
 - `plans.json`: seven conditions a sound plan for the [Kubernetes task](../task.md) states, with the place that states each.

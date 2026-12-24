@@ -17,6 +17,10 @@ prints the same bytes as before.
 
 - **Everything needed was on screen: 1 of 6,012 answers is wrong. Something needed never was: 86 of 864.** So the thing to
   improve is what the agent has seen before it answers.
+- **Corrected after the build:** about a third of those 86 answers are right. They lack only a release number that the question
+  does not ask for, and the script that grades answers calls that wrong. With every answer read that it calls wrong, the bench
+  counts 1 of 6,297 and 67 of 995 in 372 runs, so one in fifteen, not one in ten. Of the 67, SQLAlchemy has 33 (of 108), and 25 are
+  about Excel files that the run's own tools could not open. In all other cases a place the agent never saw cost 9 of 862 answers.
 - **Short pieces, words and meaning in turns:** the first answer of 100 questions showed 71% of the needed places, words alone
   63% (95% interval of the difference +3 to +14). For questions reworded without the documents' own words, 35% against 11%.
   Vectors of 900 tokens, the size used until now, did worse than words.
@@ -101,7 +105,9 @@ If a rule does not hold, the result is written here as plainly as a good one, an
 
 ## Results
 
-Free tests of 24 December on the recordings in `benchmarks/claude`, with EmbeddingGemma 300M (Q8) on four processor cores.
+Free tests of 24 December with EmbeddingGemma 300M (Q8) on four processor cores. The recordings are those in `benchmarks/claude` of
+the branch `claude/coverage-search`: this branch's own and two series of 23 December. To repeat a test with them, run
+`git worktree add ../recordings origin/claude/coverage-search` and add `--runs ../recordings/benchmarks/claude`.
 
 | What | Result | Rule |
 | --- | --- | --- |

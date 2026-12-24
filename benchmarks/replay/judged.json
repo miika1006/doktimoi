@@ -1,6 +1,6 @@
 {
-  "about": "Answers judged by hand, without seeing which search the run had. A run lists its wrong answers, none if the list is empty. Runs that are not here are graded by benchmarks/corpora/check-answers.mjs, whose false alarms are named here too.",
-  "falseAlarms": {"mixed-notes": ["mn-06"]},
+  "about": "Answers judged by hand, without seeing which search the run had. A run lists its wrong answers, none if the list is empty. Runs that are not here are graded by benchmarks/corpora/check-answers.mjs, whose false alarms are named here too: every answer it calls wrong was read, and those to these questions lack only a number or a date form that the question does not ask for.",
+  "falseAlarms": {"mixed-notes": ["mn-06"], "go-docs": ["go-10", "go-11"], "open-records": ["or-03"]},
   "wrong": {
     "coverage-search-2026-12-23-linux/node-api/1-plugin": [],
     "coverage-search-2026-12-23-linux/node-api/2-plugin": [],
