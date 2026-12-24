@@ -25,24 +25,26 @@ A simulation missed the real share by up to 8 points, so only effects of about 1
 
 - A stored passage is cut to pieces of whole lines, about 600 characters each. The model reads a piece with its heading path.
   This replaces the 900-token pieces, so vectors are made again once.
-- The folder's own setup decides. After `embed`, a `batch` without `--mode` mixes both searches. In a folder without vectors,
-  or with `--mode lexical`, it is today's search. Agents never picked `--mode auto` when they were offered it.
-- Words keep today's plan and today's read hints, within half of the question's room. The pieces nearest in meaning take the
-  other half. What is left goes back to the words.
-- A change in the documents never makes a search wait for long: a few changed passages are embedded first, more of them are
-  left for `sync` or `embed`, and the search says so.
-- `search` keeps its ranking; `hybrid` and `auto` use the short pieces too.
+- **Changed after the test.** The plan was that a `batch` without `--mode` mixes both searches in a folder with vectors. No
+  arrangement passed its rule (see [Results](#results)), so without `--mode` a batch is today's search in every folder.
+- With `--mode hybrid` a question first shows the piece nearest in meaning, then what today's plan chooses, then other near
+  pieces while there is room. `--mode auto` does the same only for a question whose words no passage holds together.
+- A change in the documents never makes a search wait for long: up to 50 changed passages are embedded first, more of them are
+  left for `embed`, and the search says so. If the model fails, `auto` answers by words and says so; `hybrid` stops.
+- `search` keeps its ranking; its `hybrid` and `auto` use the short pieces too.
 
 ## 2. The unread list
 
 `doktimoi unread "<folder>" --ask "the question and the answer so far"` (repeatable), or `--draft plan.md`. After a draft, it
-names the sections that fit each statement and that this session has not shown: three per statement, grouped by file, about 26
-tokens each. The agent opens the ones that could change its answer and corrects the draft.
+names the passages that fit each statement and that this session has not been shown: three per statement, grouped by file, about 27
+tokens each and at most 2,000 in all. The agent opens the ones that could change its answer and corrects the draft.
 
-- **Read** means printed by Doktimoi in this session, or cited in the draft. The command line keeps salted 8-byte hashes of
+- **A statement** is one `--ask`, or a part of the draft file: the text under each heading, cut into parts of about 600 characters
+  between paragraphs, list items or table rows.
+- **Read** means printed by Doktimoi in this session. The command line keeps salted 8-byte hashes of
   the lines it printed in `.doktimoi/`, per session, for two days. They hold no text and no paths. If the session is unknown, only
-  citations count: naming a section twice costs a few tokens, hiding an unread one can cost a detail.
-- **Ranking** joins the word search and, if the folder has vectors, the nearest unread pieces.
+  what the draft cites counts as read: naming a passage twice costs a few tokens, hiding an unread one can cost a detail.
+- **Ranking** joins the word search and, if the folder has vectors, the pieces nearest in meaning.
 - **Approval.** It is read-only like `batch`. The hook approves it under the same strict parsing, and `--draft` only for a file
   inside the working folder or the indexed folder.
 
@@ -66,6 +68,17 @@ what a first answer would show, and what the unread list would name. It needs No
 Three arrangements of the mix are compared, named here so that nobody can add a better one later: words first in half of the
 room (above), nearest piece first, and nearest pieces only after the words are done. The best mean is kept, and no
 number is adjusted afterwards.
+
+**Added on 24 December, after the first results and before the test it names.** With one question a call, searching by meaning
+as well (`hybrid`) added 21 needed places and lost none, on the 50 questions of `reworded.json` in both wordings. With 25
+questions it had no room. Agents send 25 questions first, but 489 of their 829 later batches hold one to four, each with 1,500
+tokens of room. So a batch of at most four questions without `--mode` searches both ways in a folder with vectors if both
+of these hold on data that did not suggest it:
+
+| What | Rule |
+| --- | --- |
+| The 89 questions not in `reworded.json`, as written, one a call | At least 8 points more needed places than words alone, at most 10% more tokens, no folder more than 5 points lower |
+| Recorded later batches of one to four questions | Of the needed places not yet on screen, shows at least 10% more than words alone and adds at least twice as many as it loses, with at most 5% more tokens |
 
 **Agent runs.** Only if the owner agrees: ten runs, five on SQLAlchemy and five on the Kubernetes review, where today's
 search loses most details. The other side is today's ten recorded runs of each, with the same agent version, model and effort.
