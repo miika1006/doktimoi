@@ -1,8 +1,8 @@
 /**
  * Reads the text of a picture with PaddleOCR's open models: a finder marks the text lines, a reader
  * turns each into characters. ocr.mjs runs this file as a process of its own, because recognition needs
- * about half a gigabyte while it works, and native code that crashes must cost one picture, not the
- * build or the search server.
+ * half a gigabyte for a page and one for the largest pictures, and native code that crashes must cost
+ * one picture, not the build or the search server.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -10,7 +10,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageHome, registerPackageResolution, requirePackage, resolvePackage } from './dependencies.mjs';
 
 // The models' own settings, from the configuration files published with them.
-const TEXT_PIXEL = 0.2, TEXT_BOX = 0.4, WIDEN = 1.4, LARGEST_SIDE = 4000, LINE_HEIGHT = 48, LONGEST_LINE = 3200;
+const TEXT_PIXEL = 0.2, TEXT_BOX = 0.4, WIDEN = 1.4, LINE_HEIGHT = 48, LONGEST_LINE = 3200;
+/** Pixels the finder gets at most: more would need over a gigabyte of memory. Lines are read from the picture in full size. */
+const MOST_PIXELS = 7_000_000;
 /** Pieces read with less certainty than this are specks and drawings, not text. */
 const READABLE = 0.5;
 /** The share of a found line's height that is read: the reader was trained on lines cut closer than the finder marks them. */
@@ -69,7 +71,7 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
 
   /** The text lines of a picture as rectangles: centre, size and angle. */
   async function boxesIn(image) {
-    const shrink = Math.min(1, LARGEST_SIDE / Math.max(image.width, image.height));
+    const shrink = Math.min(1, Math.sqrt(MOST_PIXELS / (image.width * image.height)));
     const [width, height] = [image.width, image.height].map(side => Math.max(32, Math.round(side * shrink / 32) * 32));
     const pixels = drawn(createCanvas, width, height, context => context.drawImage(image, 0, 0, width, height));
     const size = width * height, input = new Float32Array(3 * size);
