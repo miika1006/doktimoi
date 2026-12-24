@@ -19,8 +19,8 @@ command or document that reproduces it. Expect a first answer within a week.
 Doktimoi's hooks auto-approve some shell commands, so these matter most:
 
 - a command the `PreToolUse` hook approves that is not a single read-only doktimoi
-  `help`/`search`/`batch`/`read`/`files`/`status` call, or that a shell could expand,
-  chain or redirect;
+  `help`/`search`/`batch`/`read`/`unread`/`files`/`status` call, that reads a draft outside
+  the working folder and the indexed folder, or that a shell could expand, chain or redirect;
 - a document in an indexed folder that makes Doktimoi write, execute or send data
   outside its index and cache;
 - an embedding model or semantic dependency downloaded without the user's consent.

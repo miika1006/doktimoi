@@ -31,10 +31,11 @@ A simulation missed the real share by up to 8 points, so only effects of about 1
   This replaces the 900-token pieces, so vectors are made again once.
 - **Changed after the test.** The plan was that a `batch` without `--mode` mixes both searches in a folder with vectors. No
   arrangement passed its rule (see [Results](#results)), so without `--mode` a batch is today's search in every folder.
-- With `--mode hybrid` a question in a batch first shows the piece nearest in meaning, then what today's plan chooses, then other near
-  pieces while there is room. `--mode auto` does the same only for a question whose words no passage holds together.
-- A change in the documents never makes a search wait for long: up to 50 changed passages are embedded first, more of them are
-  left for `embed`, and the search says so. If the model fails, `auto` answers by words and says so; `hybrid` stops.
+- With `--mode hybrid` a question in a batch makes room for the piece nearest in meaning first, then for what today's plan chooses,
+  then for other near pieces. `--mode auto` does the same only for a question whose words no passage holds together.
+- A change in the documents never makes the unread list or `batch --mode auto` wait for long: up to 50 changed passages are embedded
+  first, more of them are left for `embed`, and the answer says so. `hybrid`, and `search --mode auto`, embed all of them first, as
+  before. If the model fails, `auto` answers by words and says so; `hybrid` stops.
 - `search` keeps its ranking; its `hybrid` and `auto` use the short pieces too.
 
 ## 2. The unread list
@@ -45,9 +46,10 @@ tokens each and at most 2,000 in all. The agent opens the ones that could change
 
 - **A statement** is one `--ask`, or a part of the draft file: the text under each heading, cut into parts of about 600 characters
   between paragraphs, list items or table rows.
-- **Read** means printed by Doktimoi in this session. The command line keeps salted 8-byte hashes of
-  the lines it printed in `.doktimoi/`, per session, for two days. They hold no text and no paths. If the session is unknown, only
-  what the draft cites counts as read: naming a passage twice costs a few tokens, hiding an unread one can cost a detail.
+- **Read** means printed by Doktimoi in this session. The command line keeps salted 8-byte hashes of the lines it printed in
+  `.doktimoi/`, per session, until a session that starts over two days later removes them. They hold no text and no paths. If the
+  session is unknown, only what the draft cites counts as read: naming a passage twice costs a few tokens, hiding an unread one can
+  cost a detail.
 - **Ranking** joins the word search and, if the folder has vectors, the pieces nearest in meaning.
 - **When it runs.** In a folder with vectors the session note asks for it once before a plan, design or decision is final.
   Elsewhere the skill describes it for a user who asks for a check, because words alone missed its rule narrowly.

@@ -1,5 +1,5 @@
 // A local log of what doktimoi's retrieval calls returned, so a user can see whether it pays off
-// in their folder (`status --usage`). One JSON line per search, batch or read call in
+// in their folder (`status --usage`). One JSON line per search, batch, read or unread call in
 // .doktimoi/usage.jsonl. A line holds counts and sizes only: never query text or paths, because
 // the file sits next to the documents and may be shared or backed up.
 import fs from 'node:fs/promises';

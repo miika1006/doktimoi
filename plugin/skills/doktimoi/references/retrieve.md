@@ -128,8 +128,8 @@ and 20,000 UTF-8 bytes. `--budget` accepts at least 256 tokens. `--metrics`
 reports per-question diagnostics on stderr. V1 accepts `--path`, `--exclude`,
 `--verify` and `--mode lexical|auto|hybrid`. Literal record matching and
 comparisons use the eligible record set in all three modes. In a folder with
-embeddings `hybrid` shows the piece nearest in meaning to the question first,
-then the matching words; `auto` does so only for a question whose words no
+embeddings `hybrid` makes room for the piece nearest in meaning to the question first,
+then for the matching words; `auto` does so only for a question whose words no
 passage holds together. Both need `embed`; without `--mode` a batch searches by
 words, which is better for many questions in one call.
 
@@ -151,9 +151,9 @@ guide/pool.md
   (256–6,000, default 2,000), `--path` and `--exclude` as in a batch.
 - In a folder with embeddings it also searches by meaning; `--mode lexical` turns
   that off.
-- “Read” means printed by Doktimoi in this session. The command line keeps salted
-  hashes of the lines it printed in `.doktimoi/` for two days, no text and no
-  paths; `DOKTIMOI_USAGE=0` turns this off. Without a session ID from the host only the places
+- “Read” means printed by Doktimoi in this session, also to a subagent. The command line
+  keeps salted hashes of the lines it printed in `.doktimoi/`, no text and no paths;
+  `DOKTIMOI_USAGE=0` turns this off. Without a session ID from the host only the places
   that the draft cites count as read, and the output says so.
 - It names passages, it does not judge the draft: an error in a passage already
   read, or a condition no passage states, stays unnoticed.

@@ -381,8 +381,8 @@ without OCR data the text is still indexed and images are marked for the next `b
 [setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
 status counts, output size, time); it holds no question text. To know what a session has read, the command
-also keeps salted hashes of the lines it printed in `.doktimoi/` for two days, without text or
-file names. `DOKTIMOI_USAGE=0` turns both off.
+also keeps salted hashes of the lines it printed in `.doktimoi/`, without text or file names, until a
+session that starts over two days later removes them. `DOKTIMOI_USAGE=0` turns both off.
 
 ### Security model
 

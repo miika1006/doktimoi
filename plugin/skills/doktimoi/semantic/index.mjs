@@ -115,7 +115,7 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
   let stored = {}, counted = {};
   /**
    * The folder's vectors in memory, each of length 1, read again only after the database changed.
-   * shortcut: about 3 KB a piece, 20 MB for a million tokens of documents, and 1 ms of scanning
+   * shortcut: about 3 KB a piece, 30 MB for a million tokens of documents, and 1.5 ms of scanning
    * per question for 1,000 pieces; use sqlite-vec when folders pass ten million tokens.
    */
   function vectors(index) {

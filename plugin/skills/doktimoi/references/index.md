@@ -182,13 +182,14 @@ Record semantic search as enabled only after it completes. On failure, report it
 keyword search and record enablement as pending; never present lexical results as
 semantic. Afterwards use `--mode auto`: it answers by keywords while a passage holds
 every term and adds matches by meaning only when none does. `--mode hybrid` always uses
-both, in a `batch` with the piece nearest in meaning first. That suits one question,
+both, in a `batch` with room for the piece nearest in meaning first. That suits one question,
 above all in words the documents may not use; with many questions in one batch it leaves
 out precise keyword matches. Without `--mode` a search or batch stays keyword search,
 while [`unread`](retrieve.md#unread-passages-that-fit-a-draft) uses the embeddings on
 its own, and from the next session on the session note asks for it before a plan is
-final. Up to 50 changed passages are embedded before such a search answers. With more it
-says how many it searched by their words only, and `embed` adds them. Documents are
+final. After a change in the documents, `unread` and `batch --mode auto` first embed up to 50
+passages; with more they say how many they searched by their words only, and `embed` adds them.
+`hybrid` and `search --mode auto` embed all of them before they answer. Documents are
 never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
 doktimoi versions (`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
 report the actual backend when benchmarking.
@@ -297,8 +298,9 @@ No agent benchmark covers MCP hosts yet.
 `.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
 text, the full-text index, source hashes, locations and conversion outcomes,
 hash-verified record fields, cached OCR results and, when enabled, embeddings),
-`visuals/` (normalized images and rendered PDF pages) and, for two days, a `shown-*` file per
-agent session with salted hashes of the lines it was shown (see `unread`); it costs disk, not context,
+`visuals/` (normalized images and rendered PDF pages) and a `shown-*` file per
+agent session with salted hashes of the lines it was shown (see `unread`), which a session that
+starts over two days later removes; it costs disk, not context,
 and keeps no text copies for Grep or Glob to find. Searches rescan metadata, reconvert only changed
 files, update embeddings when a semantic index exists and never return evidence that does not match its source:
 while another update holds the per-folder lock for over a second, a search answers
