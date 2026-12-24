@@ -301,6 +301,20 @@ for (const runtime of ['native', 'wasm']) {
   });
 }
 
+test('reading leaves no usage report of the native runtime behind', { skip, timeout: 180000 }, async t => {
+  // It keeps them here until they are sent, and writes none on a build machine, which it knows by these variables.
+  const reports = () => Promise.all([process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), path.join(os.homedir(), 'Library', 'Application Support'), path.join(os.homedir(), 'AppData', 'Local')]
+    .map(folder => fs.stat(path.join(folder, 'Microsoft', 'DeveloperTools', '.onnxruntime', 'onnxruntime.db')).then(({ mtimeMs }) => mtimeMs, () => 'none')));
+  const saved = Object.entries(process.env).filter(([name]) => ['ORT_DISABLE_TELEMETRY', 'DOKTIMOI_OCR_RUNTIME', 'CI', 'GITHUB_ACTIONS', 'TF_BUILD'].includes(name));
+  for (const [name] of saved) delete process.env[name];
+  process.env.DOKTIMOI_OCR_RUNTIME = 'native';
+  t.after(() => { delete process.env.DOKTIMOI_OCR_RUNTIME; for (const [name, value] of saved) process.env[name] = value; });
+  const before = await reports();
+  const reader = await startRecognition('eng+fin');
+  try { assert.equal((await reader.read(await printedPage())).lines[0].text, 'Vastaanottokuitti'); } finally { await reader.close(); }
+  assert.deepEqual(await reports(), before);
+});
+
 test('single digits close above each other and the large letters of a photographed sign are read whole', { skip, timeout: 180000 }, async () => {
   const reader = await startRecognition('eng+fin');
   const read = async picture => (await reader.read(await picture)).lines.map(({ text }) => text).filter(Boolean);
