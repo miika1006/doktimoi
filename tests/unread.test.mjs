@@ -145,10 +145,11 @@ test('a passage counts as read without the heading that a batch joins with other
 });
 
 test('a passage that says little is unread until something of it was shown', async t => {
-  const { root, project } = await folder(t, { 'backup.md': '# Backup\n\n## Retention\n\nKept for 30 days.\n\n## Ports\n\n| 22 | SSH |\n| 80 | web |\n\n## Contact\n\n---\n' });
-  const passages = await Promise.all(['backup.md:3-5', 'backup.md:7-10', 'backup.md:12-14'].map(ref => project.read(ref)));
-  await remember(root, 's', '## Retention\nAnother text that this session was shown.', {});
-  assert.deepEqual(passages.map(await unreadBy(root, 's')), [true, true, false], 'a short sentence, short lines, only a heading');
+  const { root, project } = await folder(t, { 'backup.md': '# Backup\n\n## Retention\n\nKept for 30 days.\n\n## Ports\n\n| 22 | SSH |\n| 80 | web |\n\n## Contact\n\n---\n\n## Place\n\nThe copies are stored in the cellar.\nBox number 7.\n' });
+  const passages = await Promise.all(['backup.md:3-5', 'backup.md:7-10', 'backup.md:12-14', 'backup.md:16-19'].map(ref => project.read(ref)));
+  // `| 22 | SSH |` stands in many places, so it does not show that this passage was read.
+  await remember(root, 's', '## Retention\nAnother text of this session.\n| 22 | SSH |\nThe copies are stored in the cellar.', {});
+  assert.deepEqual(passages.map(await unreadBy(root, 's')), [true, true, false, false], 'a short sentence, short lines, only a heading, all but a few words');
   await remember(root, 's', (await execute(project, { command: 'read', refs: ['backup.md:3-5'], values: {} })).output, {});
   assert.equal((await unreadBy(root, 's'))(passages[0]), false);
 });
