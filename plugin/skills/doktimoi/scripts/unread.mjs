@@ -22,7 +22,9 @@ const LINE_CHARS = 8;
 const UNREAD_CHARS = 20;
 // The text under one heading of a draft is searched in parts of about this size.
 const STATEMENT_CHARS = 600;
-// A longer draft joins neighbouring statements, so that one call stays within seconds.
+// A longer draft joins neighbouring statements, so that one search by words stays within seconds.
+// shortcut: with vectors the model reads all of the draft, which took a minute for 100 KB on a busy
+// four-core machine; embed the start of each statement only when longer drafts are common.
 const MAX_STATEMENTS = 100;
 const TITLE_CHARS = 100;
 // A place a draft cites, such as guide/pods.md:12-40 or report.pdf:page:4:extracted-lines:2-9. Tried only

@@ -152,7 +152,7 @@ guide/pool.md
   (256–6,000, default 2,000), `--path` and `--exclude` as in a batch. A long draft can need a
   larger budget: the output says when nothing is listed for some of its statements.
 - In a folder with embeddings it also searches by meaning; `--mode lexical` turns
-  that off.
+  that off. The model reads the whole draft, up to a minute for one of 100 KB.
 - “Read” means printed by Doktimoi in this session, also to a subagent or before the
   conversation was compacted. The command line keeps salted hashes of the lines it printed
   in `.doktimoi/`, no text and no paths; `DOKTIMOI_USAGE=0` turns this off. Without a
