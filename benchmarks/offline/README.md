@@ -581,8 +581,8 @@ only). Extraction and chunking change, so the converter version is 33.
 
 ```sh
 npm ci --prefix plugin/skills/doktimoi
-# finnish-dispatch and pdf-office need OCR language data (fin, eng). Where the default download
-# host is blocked, point DOKTIMOI_OCR_LANG_PATH at a folder with <lang>.traineddata.gz files.
+# finnish-dispatch and pdf-office need the text recognition models. Where huggingface.co is blocked,
+# point DOKTIMOI_OCR_MODELS at a mirror or a folder with the models (references/index.md of the skill).
 node benchmarks/offline-metric.mjs --output report.json
 node benchmarks/offline-metric.mjs --cli /path/to/other/checkout/skills/doktimoi/scripts/doktimoi.mjs --output other.json
 ```

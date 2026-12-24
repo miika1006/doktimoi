@@ -28,6 +28,11 @@ const BATCH = 4;
  * it (Dvořák), a poor one does not turn ä into ā.
  */
 const FOREIGN_LETTER = 0.2;
+/**
+ * Poor print hides the dots of an ä and the tail of a comma, and the reader then prefers a, ã or a point. The
+ * character of the chosen languages is read when it is at least this likely against the one that resembles it.
+ */
+const LOOK_ALIKE = 0.1;
 /** Widest space between two words of a cell, in letters. A wider one parts two cells, or its line is stretched. */
 const WORD_SPACE = 1.5;
 /** How much a sign of a space counts where the reader sees no character: it is unsure of the wide ones in justified text. */
@@ -73,7 +78,7 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
     // Class 0 is "no character", the last one the space. The failsafe schema keeps `0` and `~` as text.
     const known = parse(await fs.readFile(characters, 'utf8'), { schema: 'failsafe' }).PostProcess.character_dict;
     const classes = ['', ...known.map(character => SPELLED[character] ?? character), ' '];
-    recognizers.push({ session: await session(model), classes, weights: letterWeights(classes, letters) });
+    recognizers.push({ session: await session(model), classes, weights: letterWeights(classes, letters), alike: lookAlikes(classes, letters ?? '') });
   }
 
   /** The text lines of a picture as rectangles: centre, size and angle. Those of large letters may lie over parts of them. */
@@ -119,12 +124,12 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
           input[at] = pixels[p + 2] / 127.5 - 1; input[at + size] = pixels[p + 1] / 127.5 - 1; input[at + 2 * size] = pixels[p] / 127.5 - 1;
         }
       }
-      for (const { session, classes, weights } of recognizers) {
+      for (const { session, classes, weights, alike } of recognizers) {
         const { [session.outputNames[0]]: result } = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', input, [group.length, 3, LINE_HEIGHT, width]) });
         const [, steps, count] = result.dims;
         if (count !== classes.length) throw new Error('the reader and its list of characters do not match');
         for (const [n, piece] of group.entries()) {
-          const reading = decode(result.data, n * steps * count, steps, count, classes, weights);
+          const reading = decode(result.data, n * steps * count, steps, count, classes, weights, alike);
           const share = step => step * 8 / widths[n];
           if (reading.said > piece.said) Object.assign(piece, reading, { words: reading.words.map(word => ({ ...word, from: share(word.from), to: share(word.to) })) });
         }
@@ -225,13 +230,21 @@ export function letterWeights(classes, letters) {
   return Float32Array.from(classes, character => /^\p{L}/u.test(character) && !known.has(character) ? FOREIGN_LETTER : 1);
 }
 
+/** For each character, the ones of the chosen languages that it may be a misread form of: ä for a and ã, a comma for a point. */
+export function lookAlikes(classes, letters) {
+  const plain = character => character.normalize('NFD')[0];
+  const own = [...letters, ...letters.toUpperCase()].filter(letter => plain(letter) !== letter);
+  return classes.map(character => own.includes(character) ? []
+    : (character === '.' ? [','] : own.filter(letter => plain(letter) === plain(character))).map(letter => classes.indexOf(letter)).filter(index => index > 0));
+}
+
 /**
  * The text in the reader's output for one line: the likeliest character at each step, with repeats and
  * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean. Each of
  * `words` has the steps it reaches over and its certainty: that of its least sure letter, the best sign of a misread one.
  * @param {Float32Array} scores a probability for every class at every step, from offset `from`; the last class is the space
  */
-export function decode(scores, from, steps, count, classes, weights) {
+export function decode(scores, from, steps, count, classes, weights, alike) {
   let said = 0, letters = 0, last = 0, word;
   const words = [];
   for (let step = 0, base = from; step < steps; step++, base += count) {
@@ -242,11 +255,14 @@ export function decode(scores, from, steps, count, classes, weights) {
       if (weighted > value) { value = weighted; best = c; if (value > 0.5) break; }
     }
     if (!best && scores[base + count - 1] * SPACE > value) best = count - 1;
+    // The text stays as surely seen as before; only the word is less sure.
+    const seen = scores[base + best], own = alike?.[best].reduce((a, b) => scores[base + b] > scores[base + a] ? b : a, alike[best][0]);
+    if (own && scores[base + own] > seen * LOOK_ALIKE) best = own;
     if (best === count - 1) word = undefined;
     else if (best && best !== last) {
       if (!word) words.push(word = { text: '', sure: 1, from: step });
       word.text += classes[best]; word.to = step; word.sure = Math.min(word.sure, scores[base + best]);
-      said += scores[base + best]; letters++;
+      said += seen; letters++;
     }
     last = best;
   }
@@ -487,7 +503,8 @@ function cellsOf(pieces) {
 
 /**
  * Counts the empty cells before each cell of a table, or a value would seem to stand under another heading: as many as
- * the most cells that another row has at that gap. A row of two cells is part of a table only between longer rows.
+ * the most cells that another row has at that gap. A row of two cells is part of a table between longer rows and right
+ * below them, where the total stands.
  */
 function markEmptyCells(lines) {
   const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.3 * Math.min(a.h, b.h);
@@ -497,7 +514,7 @@ function markEmptyCells(lines) {
     const [from, to] = [long.indexOf(true), long.lastIndexOf(true)];
     // The place of the only cell of a row that stands over or under this one.
     const place = (cell, row) => { const at = row.findIndex(other => over(cell, other)); return at < 0 || row[at + 1] && over(cell, row[at + 1]) ? NaN : at; };
-    for (const [k, row] of table.entries()) if (long[k] || row.length === 2 && k > from && k < to) {
+    for (const [k, row] of table.entries()) if (long[k] || row.length === 2 && k > from && k <= to + 1) {
       const first = lines[start + k].filter(({ goesOn }, c) => !c || !goesOn);
       for (const [c, cell] of row.entries()) first[c].empty = Math.max(0, ...table.map(other => place(cell, other) - (c ? place(row[c - 1], other) : -1) - 1 || 0));
     }
@@ -511,7 +528,9 @@ const numbers = (before, after) => /\d$/.test(before) && /^[\p{Pd}\u2212+]?\d/u.
 /** One line of text. Three or more cells are a table row and get separators, unless they start with a label (`Weight: 12 kg`). */
 export function cellText(pieces) {
   const cells = cellsOf(pieces), row = cells.length + cells.reduce((sum, { empty = 0 }) => sum + empty, 0) > 2 && !/[:=]$/.test(cells[0].text);
-  return cells.map(({ text, empty = 0 }, c) => (!c ? '' : row || numbers(cells[c - 1].text, text) ? ' | ' : ' ') + (row ? '| '.repeat(empty) : '') + text).join('');
+  const line = cells.map(({ text, empty = 0 }, c) => (!c ? '' : row || numbers(cells[c - 1].text, text) ? ' | ' : ' ') + (row ? '| '.repeat(empty) : '') + text).join('');
+  // In some typefaces the section sign of "7 §:n" reads as an S.
+  return line.replace(/(?<=\d(?: [a-z])? )S(?=:\p{Ll})/gu, '§');
 }
 
 /** The upright rectangle around the cells in the picture as given, before it was turned by quarters. */

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createExtraction, extractionConfig } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { readersFor, startReader, startRecognition } from '../plugin/skills/doktimoi/scripts/ocr.mjs';
-import { cellText, decode, letterWeights, readingOrder, textBoxes } from '../plugin/skills/doktimoi/scripts/ocr-reader.mjs';
+import { cellText, decode, letterWeights, lookAlikes, readingOrder, textBoxes } from '../plugin/skills/doktimoi/scripts/ocr-reader.mjs';
 
 // 1 also needs LibreOffice in other files; `pictures` runs only the tests that read pictures with the real models.
 const skip = !['1', 'pictures'].includes(process.env.DOKTIMOI_TEST_OCR) && 'Set DOKTIMOI_TEST_OCR=pictures with OCR model access';
@@ -63,6 +63,21 @@ test('a line is decoded without repeats, with doubled letters, faint spaces and 
   assert.equal(decode(...steps(['', '4', '°', '°C', ' '], [{ 4: 1 }, { ' ': 1 }, { '°': 0.6 }, { '°C': 0.9 }]), null).text, '4 °C');
 });
 
+test('where poor print leaves a doubt, the letter of the chosen languages and the comma are read', () => {
+  const classes = ['', 'a', 'ä', 'å', 'ã', 'A', '.', ',', '5', ' '], alike = lookAlikes(classes, 'åäö');
+  const read = (list, letters = alike) => decode(...steps(classes, list), null, letters);
+  assert.equal(read([{ a: 0.7, ä: 0.2, å: 0.1 }]).text, 'ä');
+  assert.equal(read([{ ã: 0.7, å: 0.2, ä: 0.1 }]).text, 'å');
+  assert.equal(read([{ 5: 1 }, { '.': 0.8, ',': 0.1 }, { 5: 1 }]).text, '5,5');
+  // A clear picture outweighs it, and a letter of the chosen languages is never changed.
+  assert.equal(read([{ a: 0.9, ä: 0.05 }, {}, { ã: 0.9, ä: 0.05 }, { ä: 0.6, å: 0.3 }, { '.': 0.9, ',': 0.05 }]).text, 'aãä.');
+  // Languages without marked letters keep the plain ones.
+  assert.equal(read([{ a: 0.7, ä: 0.2 }], lookAlikes(classes, '')).text, 'a');
+  // That text is there stays certain, so the piece is kept; its word is not, so the line asks for an image check.
+  const { score, words: [word] } = read([{ a: 0.8, ä: 0.15 }]);
+  assert.deepEqual([score, word.sure].map(value => Math.round(100 * value)), [80, 15]);
+});
+
 test('text areas become widened rectangles with their angle; specks and faint marks are left out', () => {
   const width = 160, height = 120, map = new Float32Array(width * height);
   const paint = (cx, cy, w, h, angle, value) => {
@@ -101,6 +116,11 @@ test('labels keep their values and table rows stay whole, whatever the order the
   assert.deepEqual(texts([piece('Do not', 0, 0), piece('send', 65, 0)]), ['Do not send']);
 });
 
+test('an S with a case ending after a number is a section sign', () => {
+  assert.deepEqual(['Lain 7 S:n mukaan', '10 a S:ssä', 'Koko S: suuri', '3 b S:n 2 momentti', 'USB 3 S'].map(text => cellText([{ ...piece(text, 0, 0), words: [] }])),
+    ['Lain 7 §:n mukaan', '10 a §:ssä', 'Koko S: suuri', '3 b §:n 2 momentti', 'USB 3 S']);
+});
+
 test('cells close beside each other stay apart, also when they were found as one piece', () => {
   // Eight units apart, as in a dense table: a letter is 10 wide. Joined, -3 and 787 784 would be one number.
   assert.deepEqual(texts([piece('Huolto', 0, 0), piece('-3', 200, 0), piece('787 784', 236, 0), piece('-87 744', 400, 0)]), ['Huolto | -3 | 787 784 | -87 744']);
@@ -117,6 +137,9 @@ test('an empty cell of a table keeps its place', () => {
   const rows = [['Yksikkö', 'Budjetti', 'Toteuma', 'Ero'], ['Myynti', '1 250', '1 198', '-52'], ['Koulutus', '80', '', '-80'], ['Edustus', '', '15', '15'], ['Vuokrat', '300', '300', '0']];
   assert.deepEqual(texts(rows.flatMap((row, y) => row.map((cell, x) => cell && piece(cell, x * 200, y)).filter(Boolean))),
     ['Yksikkö | Budjetti | Toteuma | Ero', 'Myynti | 1 250 | 1 198 | -52', 'Koulutus | 80 | | -80', 'Edustus | | 15 | 15', 'Vuokrat | 300 | 300 | 0']);
+  // The only total of the last row stands under its column; a label with its value above the table stays one line.
+  assert.deepEqual(texts([piece('Päiväys', 0, -1), piece('24.12.2026', 200, -1), ...rows.flatMap((row, y) => row.map((cell, x) => cell && piece(cell, x * 200, y)).filter(Boolean)),
+    piece('Yhteensä', 0, 5), piece('-117', 600, 5)]).filter((_, y) => !y || y > 5), ['Päiväys 24.12.2026', 'Yhteensä | | | -117']);
 });
 
 test('columns of running text are read one after the other, also on a slightly turned scan', () => {

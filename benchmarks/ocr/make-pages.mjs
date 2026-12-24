@@ -232,6 +232,7 @@ async function layouts(browser) {
       : grids ? grids.map(({ html }) => html).join('')
         : `<table style="border-collapse:collapse;width:100%">${table.map(row => `<tr>${row.map((cell, j) => `<td style="padding:7px 12px;vertical-align:top;${lined ? 'border:1px solid #666;' : ''}${j === 1 ? 'width:52%' : ''}">${escaped(cell)}</td>`).join('')}</tr>`).join('')}</table>`;
     await page.setContent(`<body style="margin:0;background:#fff;font:${size}px/1.32 '${FONTS[(k + 2) % 5]}';color:#111"><div id=p style="width:1000px;padding:110px 120px">${body}</div></body>`);
+    if (grids) await page.evaluate(() => { for (const table of document.querySelectorAll('table')) table.style.zoom = Math.min(1, 1000 / table.offsetWidth); });
     truth[id] = text ? await page.evaluate(printedLines) : form ? form.map(row => row.join(' ')) : grids ? grids.flatMap(({ rows }) => rows) : table;
     const data = (await page.screenshot({ clip: { x: 0, y: 0, ...SHEET } })).toString('base64');
     await page.close();
