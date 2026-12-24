@@ -66,6 +66,19 @@ test('citations must name corpus sources with ranges inside Markdown files', () 
   assert.deepEqual(citations('see https://example.com/page.html', sources).invalid, [], 'web links are not corpus citations');
 });
 
+test('citations of reStructuredText and AsciiDoc sources count, and their line ranges are checked', async t => {
+  const { cited, invalid, ranges } = citations('Sources: docs/core/pools.rst:10-20, guide/setup.adoc#L3-L5, core/missing.rst:1-2', ['core/pools.rst', 'guide/setup.adoc']);
+  assert.deepEqual([cited, invalid], [['core/pools.rst', 'guide/setup.adoc'], ['core/missing.rst']]);
+  assert.deepEqual(ranges, [{ source: 'core/pools.rst', first: 10, last: 20 }, { source: 'guide/setup.adoc', first: 3, last: 5 }]);
+  const corpus = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-corpus-rst-'));
+  t.after(() => fs.rm(corpus, { recursive: true, force: true }));
+  await fs.mkdir(path.join(corpus, 'docs'));
+  await fs.writeFile(path.join(corpus, 'docs', 'pools.rst'), 'Pools\n=====\n\nTen connections.');
+  await fs.writeFile(path.join(corpus, 'sources.json'), JSON.stringify([{ local: 'docs/pools.rst', sha256: '0'.repeat(64) }]));
+  await fs.writeFile(path.join(corpus, 'questions.json'), JSON.stringify({ questions: [] }));
+  assert.equal((await loadCorpus(corpus)).lines('pools.rst'), 4);
+});
+
 test('numbers agree across separators, decimal commas and number words; sections split by question id', () => {
   assert.deepEqual(numbers('Ten, 5,619,911, 5 619 911, 2,5 %, kaksi, v13.13.0'), ['10', '5619911', '5619911', '2.5', '2', '13.13.0']);
   const split = sections('intro\n**sy-02** answer two\n### sy-01\nanswer one\nsy-01: duplicate', ['sy-01', 'sy-02']);
@@ -74,7 +87,7 @@ test('numbers agree across separators, decimal commas and number words; sections
 });
 
 test('every held-out corpus loads with its manifest and its committed task matches questions.json', async () => {
-  for (const name of ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office']) {
+  for (const name of ['fi-law', 'go-docs', 'mixed-notes', 'node-api', 'open-records', 'pdf-office', 'sqlalchemy']) {
     const corpus = await loadCorpus(path.join(corpora, name));
     for (const question of corpus.questionFile.questions) {
       for (const { source } of question.expected) assert.ok(corpus.sources.includes(source), `${name} ${question.id}: ${source}`);

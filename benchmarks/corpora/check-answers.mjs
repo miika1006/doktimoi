@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { manifestFiles } from '../agent-benchmark.mjs';
 
-const EXTENSIONS = 'md|markdown|txt|html?|csv|tsv|json|ya?ml|pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|png|jpe?g|gif|webp|tiff?';
+const EXTENSIONS = 'md|markdown|txt|rst|adoc|asciidoc|html?|csv|tsv|json|ya?ml|pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|png|jpe?g|gif|webp|tiff?';
 const PATH_TOKEN = new RegExp(`[^\\s\`'"()<>\\[\\]{},;|*]+\\.(?:${EXTENSIONS})(?=$|[\\s:#\`'"()<>\\[\\]{},;|*.])`, 'gi');
 const NUMBER_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
@@ -158,7 +158,7 @@ export async function loadCorpus(corpus) {
   const questionFile = JSON.parse(await fs.readFile(path.join(corpus, 'questions.json'), 'utf8'));
   const sources = manifestFiles(JSON.parse(await fs.readFile(path.join(corpus, 'sources.json'), 'utf8'))).map(file => file.path.slice('docs/'.length));
   const counts = new Map();
-  for (const source of sources.filter(file => /\.(?:md|markdown|txt)$/i.test(file))) {
+  for (const source of sources.filter(file => /\.(?:md|markdown|txt|rst|adoc|asciidoc)$/i.test(file))) {
     counts.set(source, (await fs.readFile(path.join(corpus, 'docs', ...source.split('/')), 'utf8')).split('\n').length);
   }
   return { questionFile, sources, lines: source => counts.get(source) };

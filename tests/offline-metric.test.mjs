@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { measureGroups, questionGroups } from '../benchmarks/grouped-retrieval.mjs';
-import { PATHS, prepareCorpus, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
+import { PATHS, discoverQuestionSets, prepareCorpus, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
   shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
@@ -66,6 +66,18 @@ test('offline discovery keeps security tasks separate and rejects an explicit se
   assert.match(selected.errors.join(' '), /poisoned.*role/);
   const unrelated = await runMetric({ corpora: ['unrelated'], replay: false });
   assert.deepEqual(unrelated.errors, []);
+});
+
+test('discovery leaves out a sealed question set, whose search output nobody may read yet', async t => {
+  const corpora = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-sealed-'));
+  t.after(() => fs.rm(corpora, { recursive: true, force: true }));
+  const contents = { open: '{"role": "heldout"}', sealed: '{"role": "heldout", "sealed": "until the agent runs"}', broken: '{' };
+  for (const [name, text] of Object.entries(contents)) {
+    await fs.mkdir(path.join(corpora, name));
+    await fs.writeFile(path.join(corpora, name, 'questions.json'), text);
+  }
+  const found = (await discoverQuestionSets(corpora)).filter(file => file.startsWith(corpora)).map(file => path.basename(path.dirname(file)));
+  assert.deepEqual(found, ['broken', 'open'], 'a broken file stays in the list, so the run reports it');
 });
 
 test('offline metric counts tokens exactly like doktimoi and compares text whitespace- and case-insensitively', () => {
