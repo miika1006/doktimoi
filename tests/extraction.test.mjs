@@ -80,6 +80,36 @@ test('Word image evidence has its own citation and does not replace native text'
   assert.ok(result.chunks.some(c => c.location.startsWith('image:1:ocr-lines:') && /Do not approve/.test(c.text)));
 });
 
+/** A PDF file with the given objects, the first of them its catalog. */
+function pdfOf(objects) {
+  const parts = [Buffer.from('%PDF-1.7\n')], offsets = [];
+  for (const [index, body] of objects.entries()) {
+    offsets.push(Buffer.concat(parts).length);
+    parts.push(Buffer.from(`${index + 1} 0 obj\n`), Buffer.from(body), Buffer.from('\nendobj\n'));
+  }
+  const xref = Buffer.concat(parts).length;
+  parts.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  return Buffer.concat(parts);
+}
+
+test('a PDF page on a very large sheet is drawn smaller instead of failing the file', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-sheet-'));
+  const saved = { ...process.env };
+  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // A0 with a unit of 1/36 inch: 100 megapixels at 180 dpi.
+  const content = '0 0 200 200 re f';
+  const sheet = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 2384 1685] /UserUnit 2 /Contents 4 0 R >>', `<< /Length ${content.length} >>\nstream\n${content}\nendstream`]);
+  const extraction = createExtraction(path.join(dir, 'visuals'));
+  let result;
+  try { result = await extraction.pdf(sheet); } finally { await extraction.close(); }
+  const { loadImage } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const { width, height } = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(result.segments[0].visual))));
+  assert.ok(width * height > 39_000_000 && width * height <= 40_000_000, `${width} x ${height}`);
+  assert.ok(Math.abs(width / height - 2384 / 1685) < 0.01, `${width} x ${height}`);
+});
+
 test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-jpx-'));
   const saved = { ...process.env };
@@ -89,20 +119,13 @@ test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', 
   // An 8x8 white JPEG 2000 codestream with a black 4x4 centre, drawn 400 points wide.
   const jpx = Buffer.from('/0//UQApAAAAAAAIAAAACAAAAAAAAAAAAAAACAAAAAgAAAAAAAAAAAABBwEB/1IADAAAAAEAAwQEAAH/XAANQEBISFBISFBISFD/ZAAlAAFDcmVhdGVkIGJ5IE9wZW5KUEVHIHZlcnNpb24gMi41LjT/kAAKAAAAAABkAAH/k8+0CARxx9oFH2gU/MCACb8JvwdPz8AWfgDR+AKAD07BF94PjkpxWn8QMlkAHc/AMn4BkPtCAAnj+/updMbJsSxOHxz9f+G5FEZpfW4w7xF6/g9Qj8TL/9k=', 'base64');
   const content = 'q 400 0 0 400 100 200 cm /Im1 Do Q';
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  const scan = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>',
     `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /Filter /JPXDecode /Length ${jpx.length} >>\nstream\n`), jpx, Buffer.from('\nendstream')])];
-  const parts = [Buffer.from('%PDF-1.7\n')], offsets = [];
-  for (const [index, body] of objects.entries()) {
-    offsets.push(Buffer.concat(parts).length);
-    parts.push(Buffer.from(`${index + 1} 0 obj\n`), Buffer.from(body), Buffer.from('\nendobj\n'));
-  }
-  const xref = Buffer.concat(parts).length;
-  parts.push(Buffer.from(`xref\n0 6\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /Filter /JPXDecode /Length ${jpx.length} >>\nstream\n`), jpx, Buffer.from('\nendstream')])]);
   const extraction = createExtraction(path.join(dir, 'visuals'));
   let result;
-  try { result = await extraction.pdf(Buffer.concat(parts)); } finally { await extraction.close(); }
+  try { result = await extraction.pdf(scan); } finally { await extraction.close(); }
   const page = result.segments.find(segment => segment.visual);
   const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(page.visual))));

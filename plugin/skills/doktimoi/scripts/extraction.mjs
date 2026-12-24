@@ -61,6 +61,8 @@ export function additionalOcrLines(ocrText, nativeText) {
     return !covered.every(Boolean);
   }).join('\n');
 }
+/** Pixels of a drawn PDF page at most, a little under the limit for pictures: rounding up adds a row and a column. */
+const LARGEST_PAGE = 39_900_000;
 export function extractionConfig() {
   const languages = process.env.DOKTIMOI_OCR_LANGUAGES ?? 'eng+fin';
   const mode = process.env.DOKTIMOI_OCR ?? 'auto';
@@ -174,8 +176,9 @@ export function createExtraction(assetDir, ocrCache, start) {
         pages.push(entry);
         const hasImages = operations.fnArray.some(op => [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject].includes(op));
         if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
-          const viewport = page.getViewport({ scale: 2.5 });
-          if (viewport.width * viewport.height > 40_000_000) throw new Error(`PDF page ${number} exceeds render size limit`);
+          // A drawing on a large sheet, or a scan whose every pixel counts as a point, is drawn at less than 180 dpi.
+          const wanted = page.getViewport({ scale: 2.5 });
+          const viewport = page.getViewport({ scale: 2.5 * Math.min(1, Math.sqrt(LARGEST_PAGE / (wanted.width * wanted.height))) });
           const surface = doc.canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
