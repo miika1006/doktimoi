@@ -1101,7 +1101,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const searches = statements.map(({ text }) => searchText(text));
           const { near, notice } = meaning(mode, searches.map(search => search.text), vectorFailure);
           // Nothing is recorded of an unknown session; what the draft cites was read all the same.
-          const cited = new Set(unreadItem ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(ref, true).map(chunk => chunk.id)));
+          const cited = new Set(unreadItem ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(rootRelative(ref), true).map(chunk => chunk.id)));
           const known = new Map();
           const isUnread = id => {
             if (!known.has(id)) known.set(id, unreadItem ? unreadItem(indexedItem(id)) : !cited.has(id));

@@ -188,9 +188,9 @@ test('without a session, or with the log turned off, nothing is recorded and wha
   await remember(path.join(root, 'missing'), 'x', 'A line that cannot be recorded anywhere.', {});
   assert.deepEqual(await records(root), []);
   // The list itself shows titles, no text, so a second one is the same.
-  for (const session of [undefined, 'new', 'new']) {
-    const { output } = run(['unread', root, '--ask', 'The ferry leaves daily at seven (guide/ferry.md:5-7).'], { session });
-    assert.deepEqual(new Set(listed(output)), new Set(['1-3', '9-11']));
+  for (const [session, ferry] of [[undefined, 'guide/ferry.md'], ['new', 'guide\\ferry.md'], ['new', './guide/ferry.md'], ['new', path.join(root, 'guide', 'ferry.md')]]) {
+    const { output } = run(['unread', root, '--ask', `The ferry leaves daily at seven (${ferry}:5-7).`], { session });
+    assert.deepEqual(new Set(listed(output)), new Set(['1-3', '9-11']), ferry);
     assert.match(output, /Nothing is recorded of this session/);
   }
   assert.equal(sessionId({ CODEX_THREAD_ID: 'codex' }), 'codex');
