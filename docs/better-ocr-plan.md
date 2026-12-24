@@ -1,0 +1,75 @@
+# More accurate text recognition
+
+Written on 24 December 2026, before the new reader was built. The rules below were fixed before its results; the
+results are at the end.
+
+## Why
+
+Doktimoi reads scanned PDF pages and pictures with Tesseract (`tesseract.js`). On 26 made pages printed and scanned like
+an ordinary office scan, it got 96.2 % of the words and only 89.7 % of the words that hold a digit. The mistakes are the
+kind nobody notices in a search result: `7 §:n` became `7 8:n`, `10°` became `10"`, two of 52 amounts lost their minus
+sign and `25,5` became `255`. The open PaddleOCR models (PP-OCRv6) got 99.6 % of the same words with digits, in Node as
+well as in a Rust trial.
+
+**Expected benefit:** amounts, dates, section numbers and signs in scans are right far more often. **Possible
+regressions:** rows of a table or form no longer joined, columns read in the wrong order, turned pages, a language lost,
+a larger install, a platform without the new runtime, slower indexing, more memory. Each has a rule below.
+
+## What changes, and what does not
+
+| | Today | New |
+| --- | --- | --- |
+| Reader | Tesseract 5, `eng+fin` | PP-OCRv6: *tiny* finder (1.8 MB) finds the lines, *small* reader (21 MB) reads them |
+| Runs on | WebAssembly in a worker thread | ONNX Runtime, native, in a process of its own; its WebAssembly build where the native one does not load |
+| Data | downloaded at the first picture from `cdn.jsdelivr.net` | downloaded at the first picture from the model makers' own `huggingface.co/PaddlePaddle`, pinned to a commit and checked by SHA-256 |
+| Letters | those of the chosen languages | all Latin alphabets, Greek, Chinese and Japanese in one model; the chosen languages decide between look-alikes |
+
+Unchanged: which pages and pictures are read, the 180 dpi of a PDF page, what a search result shows and cites, the cache of
+readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's computer. The search is not touched.
+
+### Decisions
+
+- **Own small reader in JavaScript** (`scripts/ocr-reader.mjs`) instead of a package around the models. The packages bring
+  OpenCV builds, their own downloads and their own reading order. The steps are few and published: scale the picture, run
+  the finder, take each connected area's smallest rectangle, cut the line out level, run the reader, pick the best letter at
+  each step. All settings are the ones in the models' own configuration files.
+- **Models:** tiny finder with small reader. The small finder is no more accurate and takes 2.4 times as long, the tiny
+  reader misses three times as many words. *Indra OCR* (Datalab) would be a candidate too, but its licence excludes
+  companies with more than USD 5 million of revenue, so it cannot be a default.
+- **A process of its own.** The recognizer needs about 0.5 GB while it works; the memory returns to the system when it
+  ends, searches in the background server keep their pace, and a crash in native code costs one picture instead of the build.
+- **Fallback runtime.** The native library has no build for Intel Macs and musl Linux, and on Windows it needs the Microsoft
+  Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load installs
+  the WebAssembly build. Same models, same text, about three times slower.
+- **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
+  Files for other platforms are deleted after the install.
+- **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
+  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Scripts the model does not know (Cyrillic, Arabic,
+  Korean, Thai, Indic) use a reader of the same family; a language nobody in the family reads gets a clear warning.
+- **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
+  regions where both sides are running text are read column by column. Three or more cells in a row are separated by ` | `.
+- **Turned pages** are recognized by the shape of the lines (a quarter turn) and by how well a few lines read (upside down).
+
+## Rules, fixed before the results
+
+The new reader replaces Tesseract only if all of these hold. "Today" is commit `e3770d6` on the same machine.
+
+1. **Made scans** (26 ordinary, 26 poor; through the PDF path): words and words with digits at least as good as today in
+   both groups, and at least 99 % of the words with digits on the ordinary ones.
+2. **The four recorded pictures** ([2026-11-15](../benchmarks/ocr/2026-11-15/README.md)): no picture with fewer exact
+   strings or fewer joined rows than today.
+3. **Receipts** of the finnish-dispatch corpus: no fewer correct label and value pairs than today.
+4. **Layouts** made after the reader is finished: two and three columns, forms, tables, pages turned by 90, 180 and 270
+   degrees, skewed pages. No group worse than today.
+5. **Real scans:** pages of the public [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) that were not
+   looked at while building (old scans, tiny print, several columns, tables). No group with a lower pass rate than today.
+6. **Time and memory** with default settings on an idle machine: a page takes no longer than today, and the process stays
+   under 1 GB.
+7. **Platforms:** GitHub's Linux, Windows and macOS machines read a picture with the native runtime and with the fallback.
+8. **Languages:** every language that works today is read, or refused with a message that says so.
+
+A rule that fails is reported here as failed. A general fix may follow; a setting chosen to pass one test set may not.
+
+## Results
+
+Not measured yet.
