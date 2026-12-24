@@ -10,6 +10,7 @@ import { checkRuntime, excerpt, execute, openProject, tokens, render, reference,
 import { chunkMarkdown, inventory, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { hash } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { openDatabase, openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { fingerprint } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const XLSX = require('xlsx');
@@ -577,7 +578,7 @@ test('an index of an earlier version is replaced: its OCR results move into the 
   const index = openIndex(path.join(cache, 'index.sqlite'));
   try {
     assert.equal(index.semantic(), true);
-    assert.equal(index.unembedded(), index.activeNames().size);
+    assert.equal(index.unembedded(fingerprint), index.activeNames().size);
     assert.equal(index.ocr(key), cached);
   } finally { index.close(); }
   assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);

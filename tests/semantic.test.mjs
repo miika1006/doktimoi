@@ -274,7 +274,7 @@ test('an unread list that meets an index update of another process starts again'
   assert.match((await command(project, 'unread', { ask: ['Who will chase string?'] })).output, /\ncats\.md\n1-3 — Felines \[1\]/);
 });
 
-test('a text that an earlier version embedded in more parts is embedded at once', async t => {
+test('a folder that an earlier version embedded awaits its vectors, and one embed makes them', async t => {
   const { root, project } = await folder(t, { embedder: standIn() });
   await project.sync();
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
@@ -282,7 +282,9 @@ test('a text that an earlier version embedded in more parts is embedded at once'
     const parts = hash => [0, 1, 2].map(seq => ({ hash, seq, pos: 0, total: 3, model: 'stand-in-embedder', fingerprint: 'earlier', embedding: new Float32Array(5) }));
     for (const { hash } of index.pendingDocuments('stand-in-embedder', 'any')) index.putVectors(parts(hash));
   } finally { index.close(); }
+  assert.match(semanticLine(root), /^Semantic search: on, 3 chunks not embedded yet/);
   assert.equal((await project.embed()).embeddings.docsProcessed, 3);
+  assert.match(semanticLine(root), /^Semantic search: on(?:;|$)/);
   assert.deepEqual(sources(await project.search(['kitty'], { mode: 'hybrid', limit: 1 })), ['cats.md']);
 });
 
@@ -315,7 +317,7 @@ test('without its optional package, semantic search names the install that needs
   // A folder whose semantic search was turned on elsewhere, e.g. where the package is installed.
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
   try { index.enableSemantic(); } finally { index.close(); }
-  assert.equal(semanticLine(root), `Semantic search: on, 3 chunks not embedded yet (changed since the last hybrid search; the next hybrid search or sync embeds them); its optional package is not installed (with the user's consent: ${installCommand()})`);
+  assert.equal(semanticLine(root), `Semantic search: on, 3 chunks not embedded yet (changed since the last hybrid search or embedded by an earlier version; the next hybrid search or sync embeds them); its optional package is not installed (with the user's consent: ${installCommand()})`);
   await assert.rejects(project.search(['kitty'], { mode: 'hybrid' }), error => error.code === 'SEMANTIC_PACKAGE_MISSING' && error.message.startsWith(MISSING));
   assert.deepEqual(sources(await project.search(['chase'], { mode: 'auto' })), ['cats.md']);
   const fallback = await project.search(['kitty'], { mode: 'auto' });

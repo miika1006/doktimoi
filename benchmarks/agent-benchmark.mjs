@@ -13,6 +13,7 @@ import { createHash } from 'node:crypto';
 import { checkRuntime, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { fingerprint } from '../plugin/skills/doktimoi/semantic/index.mjs';
 import { decide } from '../plugin/hooks/pretooluse.mjs';
 import { debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
 import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
@@ -523,7 +524,7 @@ export function semanticIndexState(docs) {
   const index = existsSync(file) ? openIndex(file, { readOnly: true }) : null;
   if (!index || index.manifest() === undefined) { index?.close(); return { semantic: false, unembedded: null, models: [] }; }
   try {
-    return { semantic: index.semantic(), unembedded: index.unembedded(),
+    return { semantic: index.semantic(), unembedded: index.unembedded(fingerprint),
       models: index.db.prepare('SELECT DISTINCT model FROM vectors ORDER BY model').all().map(row => row.model) };
   } finally { index.close(); }
 }
@@ -822,7 +823,7 @@ async function main() {
       const prepared = JSON.parse(index.manifest());
       const expected = manifestFiles(JSON.parse(await fs.readFile(path.join(values.corpus, 'sources.json'), 'utf8')));
       if (Object.keys(prepared.files).length !== corpus.files || expected.some(file => prepared.files[file.path.slice('docs/'.length)]?.hash !== file.sha256)) throw new Error('Prepared index does not match the pinned corpus');
-      if (!index.semantic() || index.unembedded() !== 0) throw new Error('Prepared semantic index is incomplete');
+      if (!index.semantic() || index.unembedded(fingerprint) !== 0) throw new Error('Prepared semantic index is incomplete');
     } finally { index.close(); }
   }
   const task = await loadBenchmarkTask(values.task);

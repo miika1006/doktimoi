@@ -617,10 +617,14 @@ class Index {
     }
   }
 
-  /** Counts active chunks whose text lacks a complete set of vectors from any model. */
-  unembedded() {
+  /**
+   * Counts active chunks whose text lacks a complete set of vectors from any model.
+   * @param {(model: string) => string} fingerprint of a model's vectors in this version; a search ignores all others
+   */
+  unembedded(fingerprint) {
+    const usable = this.sql('SELECT DISTINCT model, fingerprint FROM vectors').all().filter(row => row.fingerprint === fingerprint(row.model)).map(row => row.fingerprint);
     return this.sql(`SELECT COUNT(*) AS n FROM chunks c WHERE c.active = 1 AND NOT EXISTS (
-      SELECT 1 FROM vectors v WHERE v.hash = c.hash GROUP BY v.hash HAVING COUNT(*) >= MAX(v.total))`).get().n;
+      SELECT 1 FROM vectors v WHERE v.hash = c.hash AND v.fingerprint IN (${usable.map(() => '?')}) GROUP BY v.hash HAVING COUNT(*) >= MAX(v.total))`).get(...usable).n;
   }
 
   close() { if (this.db.isOpen) this.db.close(); }

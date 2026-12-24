@@ -2723,7 +2723,7 @@ async function readIndexState(root) {
   const manifest = index?.manifest();
   if (manifest === undefined) { index?.close(); return null; }
   const semantic = index.semantic();
-  return { manifest: JSON.parse(manifest), updated: new Date(index.updated()), semantic, unembedded: semantic ? index.unembedded() : 0,
+  return { manifest: JSON.parse(manifest), updated: new Date(index.updated()), semantic, unembedded: semantic ? index.unembedded((await import('../semantic/index.mjs')).fingerprint) : 0,
     record: async digest => index.record(digest)?.toString('utf8'), close: () => index.close() };
 }
 
@@ -2733,7 +2733,7 @@ async function readIndexState(root) {
  */
 async function semanticLine({ semantic, unembedded }) {
   if (!semantic) return 'Semantic search: off (keyword only)';
-  const line = `Semantic search: on${unembedded ? `, ${unembedded} chunks not embedded yet (changed since the last hybrid search; the next hybrid search or sync embeds them)` : ''}`;
+  const line = `Semantic search: on${unembedded ? `, ${unembedded} chunks not embedded yet (changed since the last hybrid search or embedded by an earlier version; the next hybrid search or sync embeds them)` : ''}`;
   const { installed, installCommand } = await import('../semantic/index.mjs');
   return installed() ? line : `${line}; its optional package is not installed (with the user's consent: ${installCommand()})`;
 }
