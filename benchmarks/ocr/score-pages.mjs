@@ -76,11 +76,12 @@ function scoreOrder(folder, truth) {
       });
     } else {
       const read = lines.map(words);
+      // Every place of the most similar line: a page can print the same line twice.
       const places = rows.map(row => {
-        const scores = read.map(line => alike(words(row), line)), best = Math.max(0.6, ...scores);
-        return best > 0.6 ? scores.indexOf(best) : undefined;
+        const scores = read.map(line => alike(words(row), line)), best = Math.max(...scores);
+        return new Set(best > 0.6 ? scores.keys().filter(at => scores[at] === best) : []);
       });
-      good = places.slice(1).map((place, k) => place !== undefined && place === places[k] + 1);
+      good = places.slice(1).map((next, k) => places[k].values().some(at => next.has(at + 1)));
     }
     count(group, good);
   }
