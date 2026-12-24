@@ -919,19 +919,23 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (!eligible && present) await fs.unlink(marker);
     }
 
+    /** An empty file that tells the session hook, which never opens the index, what suits this folder. Only advice, never an approval. */
+    async function setHint(name, wanted) {
+      const marker = path.join(cache, name);
+      const present = await ifMissing(fs.lstat(marker));
+      if (wanted && !present) await fs.writeFile(marker, '', { flag: 'wx' });
+      if (!wanted && present?.isFile()) await fs.unlink(marker);
+    }
+
     /**
      * Marks a folder whose indexed sources are mostly tables, so the session hook can start with
      * `files`: the v1 record request is built from its field labels, and a prose batch first
-     * costs a round (every open-records debrief named it). Only advice, never an approval.
+     * costs a round (every open-records debrief named it).
      */
     async function updateRecordsHint() {
-      const marker = path.join(cache, 'records-v1');
       const sources = Object.keys(manifest.files);
       const tabular = sources.filter(source => tabularFormats.has(path.extname(source).toLowerCase())).length;
-      const eligible = sources.length > 0 && tabular * 2 > sources.length;
-      const present = await ifMissing(fs.lstat(marker));
-      if (eligible && !present) await fs.writeFile(marker, '', { flag: 'wx' });
-      if (!eligible && present?.isFile()) await fs.unlink(marker);
+      await setHint('records-v1', sources.length > 0 && tabular * 2 > sources.length);
     }
 
     /** Rechecks the selected source list, file identities and index revision before claiming coverage. */
@@ -1251,7 +1255,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       },
       async embed() {
         const update = await sync();
-        return { update, embeddings: await embed('Embedding failed; semantic index is incomplete', true) };
+        const embeddings = await embed('Embedding failed; semantic index is incomplete', true);
+        await setHint('semantic-v1', true);
+        return { update, embeddings };
       },
       /**
        * Loads the embedding model when the folder has a semantic index, without the index lock,
@@ -1264,7 +1270,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (semantic) await gate.read(() => semantic.warm());
       },
       /** Removes all embeddings and turns semantic search off; the keyword index stays as it is. */
-      async disableSemantic() { index.disableSemantic(); },
+      async disableSemantic() { index.disableSemantic(); await setHint('semantic-v1', false); },
       modelLoaded: () => !!engine?.loaded(),
       async close() { changes?.close(); await engine?.close(); index.close(); },
     };

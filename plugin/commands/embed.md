@@ -14,4 +14,4 @@ In PowerShell, or if `doktimoi` is not found, run `node "${CLAUDE_PLUGIN_ROOT}/s
 
 If it reports that the optional package is not installed, run the install command it names (`node "${CLAUDE_PLUGIN_ROOT}/skills/doktimoi/scripts/doktimoi.mjs" install semantic`), then the same embed command again.
 
-A large folder can take over 30 minutes; if it is interrupted, run the same command again. Afterwards explain that `--mode auto` adds semantic matches when keyword hits lack a full match.
+A large folder can take over 30 minutes; if it is interrupted, run the same command again. Afterwards explain that `--mode auto` adds semantic matches when keyword hits lack a full match, and that from the next session on the assistant checks a plan with `unread`, which uses them on its own.

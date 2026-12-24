@@ -127,4 +127,33 @@ The shared output budget defaults to 1,600 tokens per question up to 6,000
 and 20,000 UTF-8 bytes. `--budget` accepts at least 256 tokens. `--metrics`
 reports per-question diagnostics on stderr. V1 accepts `--path`, `--exclude`,
 `--verify` and `--mode lexical|auto|hybrid`. Literal record matching and
-comparisons use the eligible record set in all three modes.
+comparisons use the eligible record set in all three modes. In a folder with
+embeddings `hybrid` shows the piece nearest in meaning to the question first,
+then the matching words; `auto` does so only for a question whose words no
+passage holds together. Both need `embed`; without `--mode` a batch searches by
+words, which is better for many questions in one call.
+
+## Unread passages that fit a draft
+
+`unread ROOT --ask "question and answer so far"` (up to 40) or `--draft FILE`
+(text or Markdown, up to 1 MB) lists passages that fit each statement and hold lines this session was not shown.
+A draft file is searched heading by heading, in parts of about 600
+characters. The numbers in brackets name the statement: the n-th `--ask`, or
+`L12` for the part that starts on line 12 of the draft.
+
+```text
+Unread passages that fit the statements in brackets. Read those that could change them, e.g. "guide/pool.md:88-120".
+guide/pool.md
+88-120 — Pool > Timeouts [1 3]
+```
+
+- `--limit N` titles per statement (1–20, default 3), `--budget N` tokens in all
+  (256–6,000, default 2,000), `--path` and `--exclude` as in a batch.
+- In a folder with embeddings it also searches by meaning; `--mode lexical` turns
+  that off.
+- “Read” means printed by Doktimoi in this session. The command line keeps salted
+  hashes of the lines it printed in `.doktimoi/` for two days, no text and no
+  paths; `DOKTIMOI_USAGE=0` turns this off. Without a session ID from the host only the places
+  that the draft cites count as read, and the output says so.
+- It names passages, it does not judge the draft: an error in a passage already
+  read, or a condition no passage states, stays unnoticed.

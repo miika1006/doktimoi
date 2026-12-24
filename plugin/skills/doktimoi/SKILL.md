@@ -51,6 +51,17 @@ with a single `read` only for paths copied from E1, E2 or other evidence
 headers. A link is not an indexed path. Search its topic with `--ask`.
 Stop when covered.
 
+To check a plan or other draft, `unread` lists passages that fit it and that you have not
+seen. Run it when asked for a check, and when the session context says so, once before you finish:
+
+```sh
+<doktimoi> unread "<folder>" --draft "plan.md"
+<doktimoi> unread "<folder>" --ask "question and your answer so far" --ask "next question and answer"
+```
+
+Leave `$`, backticks and quotes out of `--ask`. Read the passages whose titles could add, limit
+or change something, all in one `read`, and correct the draft.
+
 ## Reading and correctness
 
 Markdown/text `file.md:N-M` reads original lines; for Office, PDFs and images read

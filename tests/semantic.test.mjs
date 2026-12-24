@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decide } from '../plugin/hooks/pretooluse.mjs';
 import { execute, openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { installCommand, installed, piecesOf } from '../plugin/skills/doktimoi/semantic/index.mjs';
@@ -224,6 +225,20 @@ test('the unread list also names passages near in meaning in a folder with vecto
   embedder.fail('no model here');
   assert.deepEqual((await command(project, 'unread', { ask: ['Do puppies bark?'] })).notices, ['[Searched by words only: no model here]']);
   await assert.rejects(command(project, 'unread', { ask: ['Do puppies bark?'], mode: 'hybrid' }), /no model here/);
+});
+
+test('a session is asked to check its drafts only in a folder with vectors', async t => {
+  const { root, project } = await folder(t, { embedder: standIn() });
+  const plugin = fileURLToPath(new URL('../plugin', import.meta.url));
+  const asked = cwd => decide({ hook_event_name: 'SessionStart', cwd }, plugin).hookSpecificOutput.additionalContext.includes(` unread "${root}" --draft "plan.md" once`);
+  // Too long for the one call that reads a small folder whole, which leaves nothing unread.
+  await fs.writeFile(path.join(root, 'log.md'), '# Log\n\n' + 'The mail carrier came at nine and left at ten.\n'.repeat(1000));
+  await project.sync();
+  assert.deepEqual([asked(root), asked(path.dirname(root))], [false, false]);
+  await project.embed();
+  assert.equal(asked(root), true);
+  await project.disableSemantic();
+  assert.equal(asked(root), false);
 });
 
 test('without its optional package, semantic search names the install that needs the user\'s consent, and keyword search keeps working', {

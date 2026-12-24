@@ -178,14 +178,20 @@ node "<skill>/scripts/doktimoi.mjs" install semantic
 node "<skill>/scripts/doktimoi.mjs" embed "<folder>"
 ```
 
-Record semantic search as enabled only after it completes. On failure, report it,
-keep keyword search and record enablement as pending; never present lexical
-results as semantic. Afterwards use `--mode auto`: it answers by keywords while a
-passage holds every term and adds matches by meaning only when none does. `--mode
-hybrid` always fuses both and can rank a precise keyword match lower. Documents are never uploaded. Models
-are cached in `~/.cache/qmd/models`, shared with QMD and earlier doktimoi versions
-(`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution; report the
-actual backend when benchmarking.
+Record semantic search as enabled only after it completes. On failure, report it, keep
+keyword search and record enablement as pending; never present lexical results as
+semantic. Afterwards use `--mode auto`: it answers by keywords while a passage holds
+every term and adds matches by meaning only when none does. `--mode hybrid` always uses
+both, in a `batch` with the piece nearest in meaning first. That suits one question,
+above all in words the documents may not use; with many questions in one batch it leaves
+out precise keyword matches. Without `--mode` a search or batch stays keyword search,
+while [`unread`](retrieve.md#unread-passages-that-fit-a-draft) uses the embeddings on
+its own, and from the next session on the session note asks for it before a plan is
+final. Up to 50 changed passages are embedded before such a search answers. With more it
+says how many it searched by their words only, and `embed` adds them. Documents are
+never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
+doktimoi versions (`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
+report the actual backend when benchmarking.
 
 On Apple Silicon, the packaged backend includes Metal. With node-llama-cpp 3.20.0
 (not rechecked with 3.22.3), CPU mode can still initialize Metal when no CPU binary is
@@ -290,8 +296,9 @@ No agent benchmark covers MCP hosts yet.
 
 `.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
 text, the full-text index, source hashes, locations and conversion outcomes,
-hash-verified record fields, cached OCR results and, when enabled, embeddings) and
-`visuals/` (normalized images and rendered PDF pages); it costs disk, not context,
+hash-verified record fields, cached OCR results and, when enabled, embeddings),
+`visuals/` (normalized images and rendered PDF pages) and, for two days, a `shown-*` file per
+agent session with salted hashes of the lines it was shown (see `unread`); it costs disk, not context,
 and keeps no text copies for Grep or Glob to find. Searches rescan metadata, reconvert only changed
 files, update embeddings when a semantic index exists and never return evidence that does not match its source:
 while another update holds the per-folder lock for over a second, a search answers
@@ -320,7 +327,9 @@ Versions after 0.15.15 keep the index in their own SQLite format instead of QMD'
 the first search or sync after the upgrade replaces an earlier index, keeping its
 OCR results and semantic search choice, and rebuilds it from the sources. A semantic
 folder then embeds every passage again once its package is installed; the earlier
-vectors are not carried over. If an outdated background server holds the earlier
+vectors are not carried over. Versions after 0.21.0 embed pieces of about 600 characters instead of
+900 tokens, so a semantic folder is embedded once more: run `embed` after the update. Searches by words are not
+affected meanwhile. If an outdated background server holds the earlier
 index, the replacement fails and names the `stop` command: run it, then retry. An
 older version cannot read the new index: after a rollback delete the folder's
 `.doktimoi`, run `build` and, with consent, `embed`.

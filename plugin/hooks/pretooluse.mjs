@@ -228,7 +228,16 @@ function smallInstruction(root, pluginRoot) {
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. Add no codes, names or synonyms you remember; they lead to a neighbouring passage. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. Add no codes, names or synonyms you remember; they lead to a neighbouring passage. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
+}
+
+/**
+ * Asks for the check of a draft where embeddings make its list good enough: replayed on recorded runs it named
+ * 83% of the places they had missed, by words alone 69%.
+ */
+function draftCheck(root, pluginRoot) {
+  const hint = fs.lstatSync(path.join(root, '.doktimoi', 'semantic-v1'), { throwIfNoEntry: false });
+  return hint?.isFile() ? ` Before a plan, design or decision is final, run ${invocation(pluginRoot)} unread "${root}" --draft "plan.md" once and read what could change it.` : '';
 }
 
 /**
