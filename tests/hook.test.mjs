@@ -90,6 +90,10 @@ test('a mostly tabular folder starts the session with an approved files call, an
     assert.ok(text.includes(files));
     assert.match(text, /lookup plus "where"/);
     assert.ok(allowed(decide(bash(files, indexed), pluginRoot)));
+    // With vectors it asks for the check of a draft as in any other folder.
+    assert.doesNotMatch(text, / unread /);
+    await fs.writeFile(path.join(root, '.doktimoi', 'semantic-v1'), '');
+    assert.ok(start().includes(` unread "${root}" --draft "plan.md" once`));
     // A session opened in the parent folder gets the same start.
     const parent = decide({ cwd: path.dirname(indexed), hook_event_name: 'SessionStart' }, pluginRoot).hookSpecificOutput.additionalContext;
     assert.match(parent, /mostly tables/);

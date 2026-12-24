@@ -47,7 +47,7 @@ export function decide(input, pluginRoot) {
 }
 
 /**
- * Returns an allow decision when the command is a single safe doktimoi help, search, batch, read, files or status.
+ * Returns an allow decision when the command is a single safe doktimoi help, search, batch, read, unread, files or status.
  * In Git Bash it also rewrites unquoted Windows paths, whose backslashes Bash would
  * strip (C:\Users -> C:Users), so the approved command does not fail with MODULE_NOT_FOUND.
  */
@@ -212,7 +212,7 @@ function recordsIndex(root) {
  * first returned capped rows from the wrong years and cost every debriefed open-records run a round.
  */
 function recordsFirst(root, pluginRoot) {
-  return `${runtimeNote()}For questions its documents may answer, load the doktimoi skill and in the same turn run ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)}, before Grep, Glob or file reads. Then send one v1 batch request with every question: record questions as lookup or compare built from the fields: labels (one exact row is lookup plus "where" on its other keys), prose questions with "ask" and "queries". Use only Doktimoi to search, list and verify; the answer excerpts are the evidence.`;
+  return `${runtimeNote()}For questions its documents may answer, load the doktimoi skill and in the same turn run ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)}, before Grep, Glob or file reads. Then send one v1 batch request with every question: record questions as lookup or compare built from the fields: labels (one exact row is lookup plus "where" on its other keys), prose questions with "ask" and "queries". Use only Doktimoi to search, list and verify; the answer excerpts are the evidence.${draftCheck(root, pluginRoot)}`;
 }
 
 /** Allows a single complete read for a whole-folder question while preserving narrower scopes. */
