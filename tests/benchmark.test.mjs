@@ -662,6 +662,8 @@ test('plugin arm audit counts Skill loads and hook-approved launcher commands, a
   assert.deepEqual([refused.passed, refused.deniedAttempts.length, refused.launcherCommands], [true, 1, 1], 'a refused launcher call is an attempt, not an approval');
   const help = auditRun(encode([use('i', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" help' }), result('i', 'Usage'), ...search]), 'doktimoi', null, '/w');
   assert.deepEqual([help.passed, help.referenceReads], [true, 1], 'usage text shows no document content');
+  const unread = auditRun(encode([...search, use('j', 'Bash', { command: 'doktimoi unread "/w/docs" --ask "Which pods? All."' }), result('j', 'pods.md\n5-9 — Pods [1]')]), 'plugin', null, '/w');
+  assert.deepEqual([unread.passed, unread.doktimoiCommands], [true, 2]);
   assert.deepEqual(doktimoiArgs(['C:\\repo\\bin\\doktimoi', 'read', 'C:/w/docs', 'a.md:1-2']), ['read', 'C:/w/docs', 'a.md:1-2']);
   assert.equal(doktimoiArgs(['node', 'other.mjs', 'search']), null);
 });

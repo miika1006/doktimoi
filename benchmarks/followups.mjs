@@ -18,7 +18,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-const COMMAND = /doktimoi(?:\.mjs)?["']?\s+(batch|search|read|files|status|build|sync|embed|help)\b/;
+const COMMAND = /doktimoi(?:\.mjs)?["']?\s+(batch|search|read|unread|files|status|build|sync|embed|help)\b/;
 const STATUS = /^Q\d+ (complete|partial|evidence|ambiguous|no_evidence)(?: (\S+))?[^\n]*/gm;
 const CONTINUATION = / read (\S+)$/;
 

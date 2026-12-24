@@ -307,7 +307,7 @@ function savedToolOutput(file, workspace) {
 
 /** Recognizes standalone usage requests without counting them as searches. */
 function isUsage(args) {
-  return /^(?:help|-h|--help|(?:batch|read|search)[ \t]+--help)$/.test(args);
+  return /^(?:help|-h|--help|(?:batch|read|search|unread)[ \t]+--help)$/.test(args);
 }
 
 /** Classifies single literal PowerShell metadata commands without counting them as retrieval. */
@@ -439,7 +439,7 @@ function auditItems(events, mode, competitor, workspace) {
     if (launcher) audit.launcherCommands++;
     const invocation = launcher ?? /[\\/]scripts[\\/]+doktimoi\.mjs(?:\\?"|')?\s+/.exec(command);
     const args = invocation ? command.slice(invocation.index + invocation[0].length) : '';
-    const doktimoi = /^(?:search|read|batch)\s/.test(args) && !/(?:^|\s)(?:--help|-h)(?=\s|["']?$)/.test(args);
+    const doktimoi = /^(?:search|read|batch|unread)\s/.test(args) && !/(?:^|\s)(?:--help|-h)(?=\s|["']?$)/.test(args);
     // Conservative trace audit, not a shell security boundary: mixed commands need manual review.
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
