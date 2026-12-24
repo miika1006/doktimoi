@@ -106,6 +106,8 @@ test('what search, batch and read print counts as read in that session only', as
     assert.ok(!unread.includes('5-7'), command);
     for (const [place, line] of [['1-3', 'north pier'], ['9-11', 'thinner than twenty']]) assert.equal(unread.includes(place), !output.includes(line), `${command} ${place}`);
   }
+  run(['batch', root, '--small'], { session: 'whole folder' });
+  assert.deepEqual(listed(run(['unread', root, ...ask], { session: 'whole folder' }).output), []);
   assert.deepEqual(new Set(listed(run(['unread', root, ...ask], { session: 'another' }).output)), new Set(all));
 });
 
@@ -181,9 +183,12 @@ test('without a session, or with the log turned off, nothing is recorded and wha
   run(['read', root, 'guide/ferry.md:9-11'], { session: 'off', env: { DOKTIMOI_USAGE: '0' } });
   await remember(path.join(root, 'missing'), 'x', 'A line that cannot be recorded anywhere.', {});
   assert.deepEqual(await records(root), []);
-  const { output } = run(['unread', root, '--ask', 'The ferry leaves daily at seven (guide/ferry.md:5-7).']);
-  assert.deepEqual(new Set(listed(output)), new Set(['1-3', '9-11']));
-  assert.match(output, /Nothing is recorded of this session/);
+  // The list itself shows titles, no text, so a second one is the same.
+  for (const session of [undefined, 'new', 'new']) {
+    const { output } = run(['unread', root, '--ask', 'The ferry leaves daily at seven (guide/ferry.md:5-7).'], { session });
+    assert.deepEqual(new Set(listed(output)), new Set(['1-3', '9-11']));
+    assert.match(output, /Nothing is recorded of this session/);
+  }
   assert.equal(sessionId({ CODEX_THREAD_ID: 'codex' }), 'codex');
   assert.equal(sessionId({ CLAUDE_CODE_SESSION_ID: 'claude', CODEX_THREAD_ID: 'codex' }), 'claude');
   assert.equal(sessionId({}), undefined);
@@ -218,9 +223,10 @@ test('unread refuses what it cannot answer and leaves other commands as they wer
   await fs.writeFile(path.join(base, 'empty.md'), '\n');
   await fs.writeFile(path.join(base, 'plan.docx'), Buffer.from('PK\x03\x04\x00\x00 ferry leaves'));
   await fs.writeFile(path.join(base, 'ansi.md'), Buffer.from('Päivän lautta lähtee.\n', 'latin1'));
+  await fs.writeFile(path.join(base, 'huge.md'), 'Ferry. '.repeat(150000));
   for (const [args, message] of [
     [['unread', root], /Use unread ROOT --ask/], [['unread', root, '--draft', path.join(base, 'none.md')], /Draft not readable/], [['unread', root, '--draft', path.join(base, 'empty.md')], /holds no statements/],
-    [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a UTF-8 text file/], [['unread', root, '--draft', path.join(base, 'ansi.md')], /not a UTF-8 text file; save it as UTF-8/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
+    [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a UTF-8 text file/], [['unread', root, '--draft', path.join(base, 'ansi.md')], /not a UTF-8 text file; save it as UTF-8/], [['unread', root, '--draft', path.join(base, 'huge.md')], /exceeds 1 MB/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
     [['unread', root, '--ask', 'a', '--query', 'b'], /--query does not apply to unread/], [['unread', root, '--ask', 'a', '--mode', 'exact'], /--mode lexical or hybrid/], [['unread', root, '--ask', 'a', '--limit', '0'], /1–20 titles/],
     [['unread', root, '--ask', 'a', '--path', 'nowhere'], /No indexed source under --path/], [['unread', base, '--ask', 'a'], /No doktimoi index/], [['batch', root, '--draft', 'x'], /--draft requires unread/],
   ]) {

@@ -9,7 +9,7 @@ import { decide } from '../plugin/hooks/pretooluse.mjs';
 import { execute, openProject, render } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { remember } from '../plugin/skills/doktimoi/scripts/unread.mjs';
-import { installCommand, installed, piecesOf } from '../plugin/skills/doktimoi/semantic/index.mjs';
+import { createEngine, fingerprint, installCommand, installed, piecesOf } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const run = args => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1' }, timeout: 120000, windowsHide: true });
@@ -35,11 +35,11 @@ function standIn() {
     return values;
   };
   return {
-    model: 'stand-in-embedder', texts: 0,
+    model: 'stand-in-embedder', texts: 0, last: [],
     /** Makes every later call fail, or work again without a message. */
     fail(message) { broken = message; },
     async embed(text) { return (await this.embedBatch([text]))[0]; },
-    async embedBatch(texts) { if (broken) throw new Error(broken); loaded = true; this.texts += texts.length; return texts.map(vector); },
+    async embedBatch(texts) { if (broken) throw new Error(broken); loaded = true; this.texts += texts.length; this.last = texts; return texts.map(vector); },
     loaded: () => loaded,
     async close() { loaded = false; },
   };
@@ -78,6 +78,17 @@ test('text is embedded in pieces of whole lines of about 600 characters', () => 
   assert.deepEqual(piecesOf('\n\n'), [{ from: 0, to: 0, text: '' }]);
 });
 
+test('pieces are ranked by the direction of their vectors, equal ones in index order, and read again after a change', async () => {
+  const index = { rows: [], version: () => index.rows, vectors: () => index.rows };
+  const { nearest } = createEngine({ embedder: { model: 'stand-in-embedder', embed: async () => [2, 0] } });
+  const near = async wanted => (await nearest(index, 'text', 2, wanted)).map(({ id, pos }) => `${id}:${pos}`);
+  index.rows = [{ id: 'long', pos: 0, embedding: [3, 4] }, { id: 'short', pos: 0, embedding: [0.5, 0] }, { id: 'short', pos: 9, embedding: [1, 0] }];
+  assert.deepEqual(await near(), ['short:0', 'short:9']);
+  assert.deepEqual(await near(({ id }) => id === 'long'), ['long:0']);
+  index.rows = index.rows.slice(0, 1);
+  assert.deepEqual(await near(), ['long:0']);
+});
+
 test('a stand-in model embeds chunks, hybrid search fuses vector and keyword ranks, auto falls back to meaning, and changes are embedded', async t => {
   const embedder = standIn();
   const { root, project } = await folder(t, { embedder });
@@ -87,6 +98,7 @@ test('a stand-in model embeds chunks, hybrid search fuses vector and keyword ran
 
   const { embeddings } = await project.embed();
   assert.deepEqual([embeddings.docsProcessed, embeddings.chunksEmbedded, embeddings.errors], [3, 3, 0]);
+  assert.ok(embedder.last.includes('title: Felines | text: # Felines\n\nKittens purr and chase string.'), 'each piece with its headings');
   assert.equal(project.modelLoaded(), true);
   assert.match(semanticLine(root), /^Semantic search: on(?:;|$)/);
 
@@ -218,6 +230,13 @@ test('a search by meaning that is not ready costs a batch only that search, says
   const many = await command(project, 'batch', { ask: ['puppies kitty'], mode: 'auto' });
   assert.deepEqual(many.notices, ['[60 changed passages are searched by their words only; run embed to add them to the search by meaning.]']);
   assert.match(many.output, /cats\.md|dogs\.md/);
+  // The vectors that an earlier version made of its own pieces do not stand in for them.
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
+  try {
+    const old = { seq: 0, pos: 9, total: 1, model: embedder.model, fingerprint: 'earlier', embedding: new Float32Array([1, 1, 0, 0, 0, 0]) };
+    index.putVectors(index.pendingDocuments(embedder.model, fingerprint(embedder.model)).map(({ hash }) => ({ ...old, hash })));
+  } finally { index.close(); }
+  assert.deepEqual(await command(project, 'batch', { ask: ['puppies kitty'], mode: 'auto' }), many);
 
   embedder.fail('no model here');
   const failed = await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'auto' });
@@ -233,10 +252,13 @@ test('a model that returns no vector, as after an inference error, is reported l
   const { project } = await folder(t, { embedder });
   await project.sync();
   await project.embed();
-  embedder.embedBatch = async texts => texts.map(() => null);
+  let calls;
+  embedder.embedBatch = async texts => { calls++; return texts.map(() => null); };
   const broken = /returned no vector; check model\/GPU availability/;
   for (const [name, mode] of [['batch', 'auto'], ['unread']]) {
-    const { notices: [notice] } = await command(project, name, { ask: ['Which animal is a kitty?', 'Do puppies bark?'], mode });
+    calls = 0;
+    const { notices: [notice] } = await command(project, name, { ask: ['Which animal is a kitty?', 'Do puppies bark?', 'What is a parrot?'], mode });
+    assert.equal(calls, 2, 'all texts at once and one alone, not every text');
     assert.match(notice ?? '', /^\[Searched by words only: /, name);
     assert.match(notice, broken);
     await assert.rejects(command(project, name, { ask: ['Do puppies bark?'], mode: 'hybrid' }), broken, name);
