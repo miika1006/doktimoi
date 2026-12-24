@@ -145,8 +145,8 @@ The recognition data comes from `cdn.jsdelivr.net`. Behind a firewall, set
 `<lang>.traineddata.gz` (or `.traineddata`). If the data cannot be fetched, indexing
 continues without OCR: images are marked `OCR unavailable` in `status` and
 coverage, and the next `build` retries them. Downloads stop after 30 seconds without
-data; `DOKTIMOI_NETWORK_TIMEOUT` (seconds) changes that. `embed` checks that
-`huggingface.co` answers before it downloads the model, and otherwise fails within
+data; `DOKTIMOI_NETWORK_TIMEOUT` (seconds) changes that. Only `embed` downloads the
+embedding model. It checks first that `huggingface.co` answers, and otherwise fails within
 that time, naming the host; keyword search keeps working.
 
 ## Ask about the local AI option
@@ -189,8 +189,9 @@ while [`unread`](retrieve.md#unread-passages-that-fit-a-draft) uses the embeddin
 its own, and from the next session on the session note asks for it before a plan is
 final. After a change in the documents, `unread` and `--mode auto` first embed up to 50
 passages; with more they search those by their words only and say so, and `embed` adds
-them. `hybrid` embeds all of them before it answers. Documents are
-never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
+them. `hybrid` embeds all of them before it answers. In a folder with embeddings on a
+computer without the model, `unread` and `--mode auto` answer by words and say so, and
+`hybrid` stops: ask the user before you run `embed` there. Documents are never uploaded. Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier
 doktimoi versions (`XDG_CACHE_HOME` moves it). `QMD_FORCE_CPU=1` requests CPU execution;
 report the actual backend when benchmarking.
 

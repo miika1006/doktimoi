@@ -172,6 +172,8 @@ export function createEngine({ embedder, idleMs = DEFAULT_IDLE_MS } = {}) {
       const found = await nearest(index, query, Infinity);
       return [...new Set(found.map(piece => piece.id))].slice(0, limit).map(id => ({ id }));
     },
+    /** Downloads the model unless it is on this computer. Only for `embed`, which the user agreed to. */
+    async fetchModel() { await load().fetchModel?.(); },
     /** Loads the model and its contexts so the next search does not wait for them. */
     async warm() { await embedQuery(formatQuery('warm', model)); },
     loaded: () => !!backend?.loaded(),
@@ -234,10 +236,10 @@ async function embedPending(index, backend, model, print, { maxDurationMs = DEFA
       parts.forEach((part, seq) => pieces.push({ hash: doc.hash, title, text: part.text, seq, pos: part.from, total: parts.length }));
       expected.set(doc.hash, parts.length);
     }
-    // A model that cannot embed the run's first piece is broken: fail with QMD's message rather
-    // than record every piece as an error (QMD embedded it first to size its vector table).
+    // A model that cannot embed the run's first piece is broken: fail with the reason it does not load, or QMD's
+    // message, rather than record every piece as an error (QMD embedded it first to size its vector table).
     if (pieces.length && !probed) {
-      if (!await backend.embed(formatDocument(pieces[0].text, pieces[0].title, model)).catch(() => null)) throw new Error('Failed to get embedding dimensions from first chunk');
+      if (!await backend.embed(formatDocument(pieces[0].text, pieces[0].title, model))) throw new Error('Failed to get embedding dimensions from first chunk');
       probed = true;
     }
     for (let start = 0; start < pieces.length; start += CHUNKS_PER_CALL) {
@@ -297,35 +299,34 @@ export function piecesOf(text) {
 }
 
 /**
- * Makes an unreachable model host fail `embed` within seconds: node-llama-cpp keeps retrying a
- * blocked Hugging Face connection and ignores its abort signal until a download starts.
+ * Finds the model's file on this computer. Only `embed`, which the user agreed to, passes `download` to fetch a missing
+ * one: a session start, a search or the unread list must never fetch hundreds of megabytes.
+ * An unreachable model host fails within seconds: node-llama-cpp keeps retrying a blocked Hugging Face connection and
+ * ignores its abort signal until a download starts.
  * shortcut: checks reachability only; a download that stalls after starting still waits on
  * node-llama-cpp's own retries, upgrade if users report hangs mid-download.
+ * @param {(uri: string, options: object) => Promise<string>} resolve node-llama-cpp's resolveModelFile
  */
-export function guardModelDownload(llm) {
-  if (typeof llm?.resolveModel !== 'function' || llm.resolveModel.guarded) return;
-  const resolve = llm.resolveModel.bind(llm);
-  const guarded = async uri => {
-    const hf = /^hf:([^/]+)\/([^/]+)\/(.+)$/.exec(String(uri));
-    if (hf && !await modelCached(uri, llm.modelCacheDir)) {
+export async function modelFile(uri, resolve, { directory = modelCacheDir(), download = false } = {}) {
+  // An address has a scheme, which is longer than a Windows drive letter; anything else is a file of the user's own.
+  const address = /^(?:[a-z]{2,}:|hf\.co\/)/i.test(uri);
+  let file;
+  try { file = await resolve(uri, { directory, download: false, cli: false }); }
+  catch (missing) {
+    if (!address) throw missing;
+    if (!download) throw new Error("The embedding model is not on this computer. With the user's consent, run embed to download it; keyword search keeps working", { cause: missing });
+    const hf = /^hf:([^/]+)\/([^/]+)\/(.+)$/.exec(uri);
+    if (hf) {
       try { await checkReachable(`https://huggingface.co/${hf[1]}/${hf[2]}/resolve/main/${hf[3]}`); }
       catch (error) {
         throw new Error(`Cannot download the semantic search model: ${error.message}. Allow huggingface.co and its file hosts, or run embed where they are reachable; keyword search keeps working`, { cause: error });
       }
     }
-    return resolve(uri);
-  };
-  guarded.guarded = true;
-  llm.resolveModel = guarded;
-}
-
-/** Tells whether node-llama-cpp already has the model file, without touching the network. */
-async function modelCached(uri, directory) {
-  try {
-    const { resolveModelFile } = await import('node-llama-cpp');
-    await resolveModelFile(uri, { directory, download: false, cli: false });
-    return true;
-  } catch { return false; }
+    mkdirSync(directory, { recursive: true });
+    file = await resolve(uri, { directory, cli: false });
+  }
+  checkGguf(file, uri);
+  return file;
 }
 
 /**
@@ -367,7 +368,7 @@ function parallelismOverride(env = process.env) {
 function llamaEmbedder(uri, { idleMs }) {
   const contextSize = (() => { const value = parseInt(process.env.QMD_EMBED_CONTEXT_SIZE ?? '', 10); return Number.isFinite(value) && value > 0 ? value : 2048; })();
   let module, llama, model, modelPath, contexts = [], loading = null, idle = null, chain = Promise.resolve();
-  const embedder = { model: uri, modelCacheDir: modelCacheDir() };
+  const embedder = { model: uri };
 
   const nodeLlamaCpp = () => (module ??= quietStdout(() => import('node-llama-cpp')));
 
@@ -424,11 +425,10 @@ function llamaEmbedder(uri, { idleMs }) {
   async function load() {
     if (contexts.length) return;
     loading ??= (async () => {
+      // The file first: without it there is nothing to start the runtime for.
+      if (!model) modelPath = await modelFile(uri, (await nodeLlamaCpp()).resolveModelFile);
       llama ??= await runtime();
-      if (!model) {
-        modelPath = await embedder.resolveModel(uri);
-        model = await llama.loadModel({ modelPath, ...(gpuMode() === false ? { gpuLayers: 0 } : {}) });
-      }
+      if (!model) model = await llama.loadModel({ modelPath, ...(gpuMode() === false ? { gpuLayers: 0 } : {}) });
       const count = await parallelism();
       const threads = gpuMode() !== false && llama.gpu ? 0 : Math.max(1, Math.floor((llama.cpuMathCores || 4) / count));
       for (let i = 0; i < count; i++) {
@@ -468,15 +468,7 @@ function llamaEmbedder(uri, { idleMs }) {
     catch { return null; }
   };
 
-  /** Resolves the model URI to a local file, downloading it to the cache, and rejects a web page saved in its place. */
-  embedder.resolveModel = async modelUri => {
-    mkdirSync(embedder.modelCacheDir, { recursive: true });
-    const { resolveModelFile } = await nodeLlamaCpp();
-    const file = await resolveModelFile(modelUri, { directory: embedder.modelCacheDir, cli: false });
-    checkGguf(file, modelUri);
-    return file;
-  };
-  guardModelDownload(embedder);
+  embedder.fetchModel = async () => { await modelFile(uri, (await nodeLlamaCpp()).resolveModelFile, { download: true }); };
   embedder.embed = text => serial(async () => { await load(); return embedOn(contexts[0], text); });
   embedder.embedBatch = texts => serial(async () => {
     await load();
@@ -500,7 +492,7 @@ function llamaEmbedder(uri, { idleMs }) {
   return embedder;
 }
 
-/** Throws when a downloaded model is not a GGUF file, such as a proxy's web page, removing it so the next run downloads again. */
+/** Throws when a downloaded model is not a GGUF file, such as a proxy's web page, removing it so the next `embed` downloads again. */
 function checkGguf(file, uri) {
   const header = Buffer.alloc(4);
   try {

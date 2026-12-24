@@ -230,7 +230,7 @@ test('a search by meaning that is not ready costs a batch only that search, says
   const many = await command(project, 'batch', { ask: ['puppies kitty'], mode: 'auto' });
   assert.deepEqual(many.notices, ['[60 changed passages are searched by their words only; run embed to add them to the search by meaning.]']);
   assert.match(many.output, /cats\.md|dogs\.md/);
-  assert.equal((await project.search(['puppies kitty'], { mode: 'auto' })).payload.note, 'Vector fallback failed: 60 changed passages are not embedded yet; run embed');
+  assert.equal((await project.search(['puppies kitty'], { mode: 'auto' })).payload.note, 'Vector fallback failed: 60 changed passages are not embedded yet; run embed.');
   // The vectors that an earlier version made of its own pieces do not stand in for them.
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'));
   try {
@@ -243,7 +243,7 @@ test('a search by meaning that is not ready costs a batch only that search, says
   const failed = await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'auto' });
   assert.deepEqual(failed.notices, ['[Searched by words only: no model here]']);
   assert.match(failed.output, /cats\.md/);
-  await assert.rejects(command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' }), /embedding/);
+  await assert.rejects(command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' }), /no model here/);
   embedder.fail();
   assert.match((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' })).output, /cats\.md/);
 });
@@ -266,6 +266,38 @@ test('a model that returns no vector, as after an inference error, is reported l
   }
   await assert.rejects(project.search(['kitty'], { mode: 'hybrid' }), broken);
   assert.match((await project.search(['kitty'], { mode: 'auto' })).payload.note, /^Vector fallback failed: /);
+});
+
+test('only embed fetches a missing model, also when nothing is left to embed; everything else goes on without it and names embed', async t => {
+  const embedder = standIn(), missing = 'The embedding model is not on this computer';
+  const { root, project } = await folder(t, { embedder });
+  // Why the model does not load must reach the reader, not only that the first piece has no vector.
+  embedder.fail('Failed to create any embedding context');
+  await assert.rejects(project.embed(), /^Error: Failed to create any embedding context$/);
+  let fetched = 0;
+  embedder.fetchModel = async () => { fetched++; embedder.fail(); };
+  await project.embed();
+  assert.equal(fetched, 1);
+
+  // The same folder on another computer: the vectors are here, the model is not.
+  embedder.fail(missing);
+  await project.warm().catch(() => {});
+  const byWords = `[Searched by words only: ${missing}]`;
+  assert.deepEqual((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'auto' })).notices, [byWords]);
+  assert.deepEqual((await command(project, 'unread', { ask: ['Do puppies bark?'] })).notices, [byWords]);
+  assert.match((await project.search(['felines loudly'], { mode: 'auto' })).payload.note, new RegExp(`^Vector fallback failed: ${missing}`));
+  await assert.rejects(command(project, 'batch', { ask: ['purr felines loudly'], mode: 'hybrid' }), new RegExp(`^Error: ${missing}`));
+  await fs.writeFile(path.join(root, 'birds.md'), '# Birds\n\nParrots squawk at dawn.');
+  await assert.rejects(project.refresh(), new RegExp(`^Error: Keyword index updated; ${missing}`));
+  assert.deepEqual(sources(await project.search(['parrots'])), ['birds.md']);
+  await fs.rm(path.join(root, 'birds.md'));
+  await project.refresh();
+  assert.equal(fetched, 1);
+
+  // Nothing is left to embed, yet embed is what every message names: it fetches the model.
+  assert.equal((await project.embed()).embeddings.nothingToDo, true);
+  assert.equal(fetched, 2);
+  assert.deepEqual((await command(project, 'batch', { ask: ['purr felines loudly'], mode: 'auto' })).notices, []);
 });
 
 test('the unread list also names passages near in meaning in a folder with vectors', async t => {

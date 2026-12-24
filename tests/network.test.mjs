@@ -8,7 +8,7 @@ import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkReachable, download } from '../plugin/skills/doktimoi/scripts/network.mjs';
 import { createExtraction, TESSDATA_URL } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
-import { guardModelDownload } from '../plugin/skills/doktimoi/semantic/index.mjs';
+import { modelFile } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
 const cli = path.join(root, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
@@ -115,14 +115,29 @@ test('the default OCR data URL still matches the bundled tesseract.js', async ()
   assert.ok(worker.includes(`${TESSDATA_URL}/\${lang}/4.0.0_best_int`), 'tesseract.js changed its language data URL; update ensureLanguageData');
 });
 
-test('an unreachable model host fails embed quickly; other model URIs pass through', async t => {
+test('only a caller with the user\'s consent downloads a missing model; the file host must answer first', async t => {
   withEnv(t, { DOKTIMOI_NETWORK_TIMEOUT: '10' });
-  const calls = [];
-  const llm = { modelCacheDir: await tempDir(t), resolveModel: async uri => { calls.push(uri); return '/model.gguf'; } };
-  guardModelDownload(llm);
-  guardModelDownload(llm);
-  assert.equal(await llm.resolveModel('/local/model.gguf'), '/model.gguf');
+  const dir = await tempDir(t), here = path.join(dir, 'here.gguf'), downloads = [];
+  await fs.writeFile(here, 'GGUF and more');
+  // Stands in for node-llama-cpp, which knows the models on this computer and downloads the others.
+  const resolve = async (uri, { directory, download }) => {
+    assert.equal(directory, dir);
+    if (uri === here || uri === 'hf:a/b/here.gguf') return here;
+    if (download === false) throw new Error(`No model file found at "${uri}"`);
+    downloads.push(uri);
+    return here;
+  };
+  const find = (uri, download) => modelFile(uri, resolve, { directory: dir, download });
+  for (const uri of [here, 'hf:a/b/here.gguf']) assert.equal(await find(uri), here);
+  // A search, the unread list, a sync or a session start: nothing is fetched, whatever form the address has.
+  for (const uri of ['hf:a/b/c.gguf', 'hf:a/b:Q8_0', 'https://huggingface.co/a/b/resolve/main/c.gguf', 'hf.co/a/b:Q8_0']) {
+    await assert.rejects(find(uri), /^Error: The embedding model is not on this computer\. With the user's consent, run embed to download it/, uri);
+  }
+  // A path names a file of the user, which embed cannot fetch either.
+  for (const uri of ['/none/model.gguf', 'C:\\none\\model.gguf']) for (const download of [false, true]) await assert.rejects(find(uri, download), /^Error: No model file found at/, uri);
   // A repository that does not exist answers 401/404 online and fails to connect offline: either way no download starts.
-  await assert.rejects(llm.resolveModel('hf:doktimoi-test-missing/none/none.gguf'), /^Error: Cannot download the semantic search model: could not reach huggingface\.co \(.+\)\. Allow huggingface\.co/);
-  assert.deepEqual(calls, ['/local/model.gguf']);
+  await assert.rejects(find('hf:doktimoi-test-missing/none/none.gguf', true), /^Error: Cannot download the semantic search model: could not reach huggingface\.co \(.+\)\. Allow huggingface\.co/);
+  assert.deepEqual(downloads, []);
+  assert.equal(await find('https://models.example/c.gguf', true), here);
+  assert.deepEqual(downloads, ['https://models.example/c.gguf']);
 });

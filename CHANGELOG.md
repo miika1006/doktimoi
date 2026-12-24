@@ -35,6 +35,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   makes room for the piece nearest in meaning first, and `--mode auto` does so for questions whose words no passage
   holds together. If the model fails, `auto` answers by words and says so. Folders with semantic search are embedded once
   more: run `embed` after the update. Searches without `--mode` are unchanged.
+- Only `embed` downloads the embedding model. In a folder with embeddings, a search by meaning, `sync` or the start of
+  a session fetched a missing model file (334 MB) without asking. Now they do without it and name `embed`.
 
 ## 0.21.0
 

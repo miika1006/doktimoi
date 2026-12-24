@@ -1251,12 +1251,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       async refresh(options) {
         const update = await sync({ explicit: true, ...options });
         if (!index.semantic()) return { update };
-        const semantic = await semanticEngine().catch(error => { throw Object.assign(new Error(`Keyword index updated; ${error.message}`, { cause: error }), { code: error.code }); });
-        if (!semantic.pending(index)) return { update };
-        return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
+        try {
+          if (!(await semanticEngine()).pending(index)) return { update };
+          return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
+        } catch (error) { throw Object.assign(new Error(`Keyword index updated; ${error.message}`, { cause: error }), { code: error.code }); }
       },
       async embed() {
         const update = await sync();
+        // Also with nothing left to embed: the folder's vectors may come from another computer.
+        await (await semanticEngine()).fetchModel();
         return { update, embeddings: await embed('Embedding failed; semantic index is incomplete', true) };
       },
       /**
@@ -1512,7 +1515,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             meaningOnly = new Set(lists.at(-1).map(row => row.id).filter(id => !keyword.has(id)));
           } catch (error) {
             if (error.code === 'NEEDS_VECTORS' || STORAGE_ERROR.test(error.code ?? '')) throw error;
-            note = 'Vector fallback failed: ' + error.message;
+            note = `Vector fallback failed: ${error.message}.`;
           }
         }
       }
