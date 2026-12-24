@@ -174,7 +174,7 @@ export function renderUnread(statements, item, { limit, budget, tokens, notes })
     }
   }
   const titles = [...chosen.values()].map(title => ({ ...title, ref: `${title.source}:${title.place}` }));
-  const lines = [titles.length ? lead(titles[0].ref) : 'Nothing unread fits the statements.'];
+  const lines = titles.length ? [lead(titles[0].ref)] : cut ? [] : ['Nothing unread fits the statements.'];
   for (const [source, own] of Map.groupBy(titles, title => title.source)) lines.push(source, ...own.map(title => `${title.line} [${title.labels.join(' ')}]`));
   if (cut) lines.push(more);
   return { titles: titles.map(({ ref, labels }) => ({ ref, labels })), output: [...lines, ...notes].join('\n') };

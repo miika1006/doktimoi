@@ -89,6 +89,8 @@ test('the best title of every statement comes before any second one, within the 
   const many = Array.from({ length: 40 }, (_, i) => ({ label: `L${i}`, ranked: [`a${i % 9}`, `b${i % 7}`, `c${i}`] }));
   for (const budget of [256, 500, 900]) assert.ok(tokens(renderUnread(many, item, { ...options, budget }).output) <= budget, String(budget));
   assert.equal(renderUnread([{ label: '1', ranked: [] }], item, options).output, 'Nothing unread fits the statements.\n[note]');
+  // Where not even one title has room, as with long folder names, passages fit all the same.
+  assert.equal(renderUnread(statements, id => ({ ...item(id), source: `${'käyttöönotto/'.repeat(18)}${id}.md` }), { ...options, budget: 256 }).output, '[Output cap reached; more passages fit.]\n[note]');
 });
 
 test('what search, batch and read print counts as read in that session only', async t => {
