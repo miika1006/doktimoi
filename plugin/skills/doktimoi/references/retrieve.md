@@ -148,7 +148,8 @@ guide/pool.md
 ```
 
 - `--limit N` titles per statement (1–20, default 3), `--budget N` tokens in all
-  (256–6,000, default 2,000), `--path` and `--exclude` as in a batch.
+  (256–6,000, default 2,000), `--path` and `--exclude` as in a batch. A long draft can need a
+  larger budget: the output says when nothing is listed for some of its statements.
 - In a folder with embeddings it also searches by meaning; `--mode lexical` turns
   that off.
 - “Read” means printed by Doktimoi in this session, also to a subagent or before the

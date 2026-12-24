@@ -149,8 +149,8 @@ export function joinRanks(lists) {
 export function renderUnread(statements, item, { limit, budget, tokens, notes }) {
   const chosen = new Map();
   const lead = ref => `Unread passages that fit the statements in brackets. Read those that could change them, e.g. "${ref}".`;
-  const more = '[Output cap reached; more passages fit.]';
-  let used = tokens([lead(''), more, ...notes].join('\n')), cut = false;
+  const more = unlisted => `[Output cap reached${unlisted.length ? `: nothing is listed for ${unlisted.length} statements, the first is ${unlisted[0].label}. Raise --budget` : '; more passages fit'}.]`;
+  let used = tokens([lead(''), more(statements), ...notes].join('\n')), cut = false;
   for (let turn = 0; turn < limit; turn++) {
     for (const { label, ranked } of statements) {
       const id = ranked[turn];
@@ -174,6 +174,6 @@ export function renderUnread(statements, item, { limit, budget, tokens, notes })
   const titles = [...chosen.values()].map(title => ({ ...title, ref: `${title.source}:${title.place}` }));
   const lines = titles.length ? [lead(titles[0].ref)] : cut ? [] : ['Nothing unread fits the statements.'];
   for (const [source, own] of Map.groupBy(titles, title => title.source)) lines.push(source, ...own.map(title => `${title.line} [${title.labels.join(' ')}]`));
-  if (cut) lines.push(more);
+  if (cut) lines.push(more(statements.filter(({ label, ranked }) => ranked.length && !titles.some(title => title.labels.includes(label)))));
   return { titles: titles.map(({ ref, labels }) => ({ ref, labels })), output: [...lines, ...notes].join('\n') };
 }

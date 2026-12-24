@@ -81,16 +81,20 @@ test('the best title of every statement comes before any second one, within the 
   const statements = [{ label: '1', ranked: ['a1', 'a2'] }, { label: '2', ranked: ['b1', 'a1'] }];
   const options = { limit: 3, budget: 1000, tokens, notes: ['[note]'] };
   assert.deepEqual(renderUnread(statements, item, options).titles, [{ ref: 'a.md:1-9', labels: ['1', '2'] }, { ref: 'b.md:1-9', labels: ['2'] }, { ref: 'a.md:2-9', labels: ['1'] }]);
-  const budget = tokens(renderUnread(statements, item, { ...options, limit: 1 }).output) + tokens('[Output cap reached; more passages fit.]\n') + 2;
+  const budget = tokens(renderUnread(statements, item, { ...options, limit: 1 }).output) + tokens('[Output cap reached: nothing is listed for 2 statements, the first is 1. Raise --budget.]\n') + 2;
   const { titles, output } = renderUnread(statements, item, { ...options, budget });
   assert.deepEqual(titles.map(title => title.ref), ['a.md:1-9', 'b.md:1-9']);
   assert.match(output, /"a\.md:1-9"[^]*\na\.md\n1-9 — Top > a1 \[1 2\]\nb\.md\n1-9 — Top > b1 \[2\]\n\[Output cap reached; more passages fit\.\]\n\[note\]$/);
   // Labels, file names and notes count as well.
   const many = Array.from({ length: 40 }, (_, i) => ({ label: `L${i}`, ranked: [`a${i % 9}`, `b${i % 7}`, `c${i}`] }));
   for (const budget of [256, 500, 900]) assert.ok(tokens(renderUnread(many, item, { ...options, budget }).output) <= budget, String(budget));
+  // A long draft: the writer must learn that its last statements were not checked, not only that more fits.
+  const long = renderUnread([...many.map(({ label }, i) => ({ label, ranked: [`c${i}`] })), { label: 'L90', ranked: [] }], item, { ...options, budget: 500 });
+  const checked = new Set(long.titles.flatMap(title => title.labels)), first = many.find(({ label }) => !checked.has(label)).label;
+  assert.ok(long.output.includes(`\n[Output cap reached: nothing is listed for ${40 - checked.size} statements, the first is ${first}. Raise --budget.]\n`), long.output);
   assert.equal(renderUnread([{ label: '1', ranked: [] }], item, options).output, 'Nothing unread fits the statements.\n[note]');
   // Where not even one title has room, as with long folder names, passages fit all the same.
-  assert.equal(renderUnread(statements, id => ({ ...item(id), source: `${'käyttöönotto/'.repeat(18)}${id}.md` }), { ...options, budget: 256 }).output, '[Output cap reached; more passages fit.]\n[note]');
+  assert.equal(renderUnread(statements, id => ({ ...item(id), source: `${'käyttöönotto/'.repeat(18)}${id}.md` }), { ...options, budget: 256 }).output, '[Output cap reached: nothing is listed for 2 statements, the first is 1. Raise --budget.]\n[note]');
 });
 
 test('what search, batch and read print counts as read in that session only', async t => {
