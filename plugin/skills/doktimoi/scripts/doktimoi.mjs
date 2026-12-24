@@ -1838,24 +1838,21 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         result.text = truncate(result.text, available, maxBytes - 500 - Buffer.byteLength(empty));
       }
       if (chunks.rows) return clippedRows(result, item, cut);
+      // The lines of a text file have numbers; those of a converted passage count from its start.
       const span = /^lines:(\d+)-(\d+)$/.exec(item.location);
-      if (!span) {
-        if (nextPassage) result.continuation = nextPassage;
-        return result;
-      }
       // A cut last line is only partly shown: the location includes it and the continuation repeats it.
-      const first = Number(span[1]) + from - 1;
+      const first = span ? Number(span[1]) + from - 1 : from;
       const shownLines = result.text.split('\n').length;
       const complete = shownLines - (cut ? 1 : 0);
-      result.location = `lines:${first}-${first + shownLines - 1}`;
+      if (span) result.location = `lines:${first}-${first + shownLines - 1}`;
       if (from + complete <= all.length) {
         const next = first + complete;
-        const continueFrom = line => `Continue: read "${item.source}:${line}-${span[2]}"`;
+        const continueFrom = line => span ? `Continue: read "${item.source}:${line}-${span[2]}"` : `Continue: read "${ref}" --from ${line}`;
         if (complete) result.continuation = continueFrom(next);
         else if (budget < MAX_BUDGET) result.continuation = 'Line exceeds budget; increase --budget';
-        else result.continuation = `Line ${next} exceeds the per-call output cap and is cut.${next < Number(span[2]) ? ` ${continueFrom(next + 1)}` : ''}`;
+        else result.continuation = `Line ${next} exceeds the per-call output cap and is cut.${next < (span ? Number(span[2]) : all.length) ? ` ${continueFrom(next + 1)}` : ''}`;
       }
-      if (nextPassage) result.continuation ??= nextPassage;
+      if (nextPassage) result.continuation = span ? result.continuation ?? nextPassage : [nextPassage, result.continuation].filter(Boolean).join(' ');
       return result;
     }
 
@@ -2943,8 +2940,9 @@ References:
   file.md:N        Markdown, text: the chunk containing line N (or the next one)
   file.md:N-M      Markdown, text: source lines N-M (within indexed chunks), cut to --budget
   Read output starts with the source lines it shows, e.g. file.md:20-64. A cut read ends
-  with [Continue: read "file.md:65-120"], the range that reads on. References that did not
-  fit a multi-reference read are named in [Output cap reached; not read: ...].
+  with [Continue: read "file.md:65-120"], the range that reads on, or for a converted file
+  with [Continue: read "file.pdf:page:3:extracted-lines:1-60" --from 41]. References that did
+  not fit a multi-reference read are named in [Output cap reached; not read: ...].
   For converted files use a returned reference. A bare indexed filename gives its first passage.
   CSV/TSV csv-lines:N-M names the original physical lines; its field text is normalized.`;
 

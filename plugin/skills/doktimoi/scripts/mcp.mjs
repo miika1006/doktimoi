@@ -35,6 +35,7 @@ export const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false, required: ['folder', 'refs'], properties: {
       folder: { type: 'string', description: 'The indexed folder' },
       refs: strings('References to read in order, 1-20'),
+      from: { type: 'integer', minimum: 1, maximum: 1e6, description: 'The line of each text to start at, when a Continue note says --from' },
     } },
     annotations: { readOnlyHint: true },
   },
@@ -61,7 +62,7 @@ export function toolArgs(name, args, cwd = process.cwd()) {
     }
   }
   const folder = path.resolve(cwd, args.folder);
-  if (name === 'doktimoi_read') return ['read', folder, ...args.refs];
+  if (name === 'doktimoi_read') return ['read', folder, ...args.refs, ...(args.from ? ['--from', String(args.from)] : [])];
   return ['batch', folder, ...args.asks.flatMap(ask => ['--ask', ask]), ...(args.budget ? ['--budget', String(args.budget)] : []),
     ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).flatMap(value => [`--${key}`, value]))];
 }

@@ -1116,6 +1116,27 @@ test('a read of several references returns each in order within one shared outpu
   await assert.rejects(read(Array(21).fill('small.md:1-3')), /read takes 1–20 references/);
 });
 
+test('a cut read of a converted passage names the read that goes on, until its last line', async t => {
+  const { root, project } = await fixture(t);
+  const lines = Array.from({ length: 90 }, (_, i) => `Item ${i + 1} is due.`);
+  await fs.writeFile(path.join(root, 'list.eml'), `From: a@example.com\nSubject: Due items\n\n${lines.join('\n')}\n`);
+  const ref = reference((await project.search(['item due'])).payload.results.find(item => item.source === 'list.eml'));
+  // A bare file name shows the first passage; a small budget cuts in the middle of a line, which the next read repeats.
+  for (const [given, values] of [[ref, {}], ['list.eml', {}], [ref, { budget: '300' }]]) {
+    const shown = [];
+    let from = '1';
+    for (let calls = 0; from; calls++) {
+      assert.ok(calls < 20);
+      const { output } = await execute(project, { command: 'read', refs: [given], values: { ...values, from } });
+      shown.push(...output.match(/^Item \d+ is due\.$/gm) ?? []);
+      const [, next, line] = /Continue: read "(.+)" --from (\d+)\]$/.exec(output) ?? [];
+      assert.equal(next, line && given);
+      from = line;
+    }
+    assert.deepEqual(shown, lines, `${given} ${JSON.stringify(values)}`);
+  }
+});
+
 /** Renders a single read the way the CLI prints it. */
 function renderSingle(item) { return render({ results: [item], note: item.continuation }); }
 

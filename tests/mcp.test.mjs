@@ -63,6 +63,9 @@ test('the MCP server lists two read-only tools and answers like the CLI, byte fo
 test('tool arguments are validated and passed as separate arguments, never through a shell', () => {
   assert.deepEqual(toolArgs('doktimoi_batch', { folder: 'docs', asks: ['a; rm -rf /', '$(id)'], path: ['x y'], where: ['k=v'] }, path.resolve('/base')),
     ['batch', path.resolve('/base', 'docs'), '--ask', 'a; rm -rf /', '--ask', '$(id)', '--path', 'x y', '--where', 'k=v']);
+  // A cut read of a converted passage ends with `Continue: read "a.pdf:page:1:extracted-lines:1-60" --from 41`.
+  assert.deepEqual(toolArgs('doktimoi_read', { folder: 'docs', refs: ['a.pdf:page:1:extracted-lines:1-60'], from: 41 }, path.resolve('/base')),
+    ['read', path.resolve('/base', 'docs'), 'a.pdf:page:1:extracted-lines:1-60', '--from', '41']);
   for (const [args, message] of [
     [{ folder: 'd', asks: ['a'], budget: 100 }, /budget must be an integer from 256 to 6000/],
     [{ folder: 'd', asks: Array(41).fill('a') }, /asks must list 1-40/],

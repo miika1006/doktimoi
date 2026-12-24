@@ -17,6 +17,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - An excerpt of a PDF, Office or other converted document cites its own lines (`page:3:extracted-lines:12-18`)
   instead of the whole passage, so two excerpts of one passage no longer share a reference. Reading
   such a reference returns the passage around it.
+- A `read` that ends before the last line of a passage from a PDF, Office or other converted document says how to go
+  on, as it does for text files: `[Continue: read "report.pdf:page:3:extracted-lines:1-60" --from 41]`. Until now the
+  rest was easy to miss. The MCP tool `doktimoi_read` takes `from` for it.
 - Agents build each search from the question's own words, the guide it names first, instead of codes or
   synonyms they remember. They follow a read hint to another file when the answer is a date, limit or
   price, and search once for a missing fact alone before calling it missing.

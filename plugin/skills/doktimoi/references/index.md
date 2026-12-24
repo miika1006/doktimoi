@@ -286,8 +286,8 @@ repositories during setup.
 
 Hosts without skills or hooks (VS Code, Cursor, Zed and others) can run doktimoi as a
 stdio MCP server with two read-only tools, `doktimoi_batch` (`folder`, `asks`, optional
-`budget`, `path`, `exclude`, `where`) and `doktimoi_read` (`folder`, `refs`). Their output
-is the CLI's. The server never builds or installs: build the folder first.
+`budget`, `path`, `exclude`, `where`) and `doktimoi_read` (`folder`, `refs`, optional `from`).
+Their output is the CLI's. The server never builds or installs: build the folder first.
 
 ```json
 { "mcpServers": { "doktimoi": { "command": "node", "args": ["<skill>/scripts/doktimoi.mjs", "mcp"] } } }
