@@ -63,6 +63,10 @@ test('a statement is searched without the places it cites and without short word
   const { text, terms } = searchText('The ferry is at 7. Sources: guide/ferry.md:12-40');
   assert.equal(text, 'The ferry is at 7. Sources:');
   assert.deepEqual(terms, ['the', 'ferry', '7', 'sources']);
+  // A picture stored in a plan as base64 is one very long word.
+  const started = performance.now();
+  assert.deepEqual(citations(`![map](data:image/png;base64,${'iVBORw0K'.repeat(25000)}) guide/ferry.md:3`), ['guide/ferry.md:3']);
+  assert.ok(performance.now() - started < 5000, 'in milliseconds, not half a minute');
 });
 
 test('a passage high in either ranking comes early, one in both earlier', () => {

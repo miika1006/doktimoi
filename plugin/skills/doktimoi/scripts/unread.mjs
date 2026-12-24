@@ -25,8 +25,9 @@ const STATEMENT_CHARS = 600;
 // A longer draft joins neighbouring statements, so that one call stays within seconds.
 const MAX_STATEMENTS = 100;
 const TITLE_CHARS = 100;
-// A place a draft cites, such as guide/pods.md:12-40 or report.pdf:page:4:extracted-lines:2-9.
-const CITATION = new RegExp(`[^\\s()[\\]<>"'\`,;]+\\.(?:${[...formats].join('|')}):(?:[\\w-]+:)*\\d+(?:-\\d+)?`, 'gi');
+// A place a draft cites, such as guide/pods.md:12-40 or report.pdf:page:4:extracted-lines:2-9. Tried only
+// where a word starts: at each letter of a picture stored in a plan as base64 it took minutes.
+const CITATION = new RegExp(`(?<![^\\s()[\\]<>"'\`,;])[^\\s()[\\]<>"'\`,;]+\\.(?:${[...formats].join('|')}):(?:[\\w-]+:)*\\d+(?:-\\d+)?`, 'gi');
 
 /**
  * The agent session this command runs in, as its host names it, or undefined.
