@@ -16,6 +16,7 @@ import { STEM_LANGUAGES } from './stem.mjs';
 import { codeNames, queryTokens, settingNames } from './terms.mjs';
 import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
+import { NO_TELEMETRY } from './network.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
 import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
@@ -2894,7 +2895,7 @@ function runNpmCi(folder, run, dev) {
  */
 function textRecognitionLoads(folder) {
   if (!existsSync(path.join(folder, 'node_modules', 'onnxruntime-node'))) return true;
-  return spawnSync(process.execPath, ["-e", "import(\"onnxruntime-node\")"], { cwd: folder, windowsHide: true }).status === 0;
+  return spawnSync(process.execPath, ["-e", "import(\"onnxruntime-node\")"], { cwd: folder, windowsHide: true, env: { ...process.env, ...NO_TELEMETRY } }).status === 0;
 }
 
 /** Deletes the runtime's files for other systems, 250 of its 300 MB. */

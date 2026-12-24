@@ -235,6 +235,20 @@ test('a crash of the reading process costs one picture, an error stops the file,
   await assert.rejects(startReader({}, path.join(dir, 'missing.mjs')), /^Error: text recognition stopped \(exit 1\)/);
 });
 
+test('the recognition runtime is told not to report its use to Microsoft', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-reports-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const saved = process.env.ORT_DISABLE_TELEMETRY;
+  delete process.env.ORT_DISABLE_TELEMETRY;
+  t.after(() => { if (saved !== undefined) process.env.ORT_DISABLE_TELEMETRY = saved; });
+  const script = path.join(dir, 'reader.mjs');
+  await fs.writeFile(script, `process.on('disconnect', () => process.exit());
+    process.on('message', () => process.send({ runtime: process.env.ORT_DISABLE_TELEMETRY }));`);
+  const reader = await startReader({}, script);
+  assert.equal(reader.runtime, '1');
+  await reader.close();
+});
+
 test('a native runtime that crashes while it loads is replaced by the WebAssembly one', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-crash-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));

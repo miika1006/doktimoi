@@ -44,11 +44,19 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
   Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load or crashes
   while loading, the WebAssembly build takes its place. Same models, same text, about three times slower.
 - **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
+- **No usage reports.** The official builds of ONNX Runtime send some to Microsoft by default. Left alone, the native one
+  asked for `mobile.events.data.microsoft.com` three times in 30 seconds and stored a device number; a report held the
+  system, the processor and the library's version, no file name and no text. Every process that loads it gets
+  `ORT_DISABLE_TELEMETRY=1`; with that it asked for nothing and stored nothing. The WebAssembly build has none.
   Files for other platforms are deleted after the install.
 - **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
-  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and
-  Thai each use a reader of the same family next to the main one. Other languages are refused with a message. So is Arabic
-  script: the family's reader for it leaves out numbers written with 0-9.
+  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Where poor print leaves a doubt, `ä` also wins over
+  a plain `a`, and inside a number a comma over a point, from a tenth of the other's probability on. Cyrillic, Greek, Korean,
+  Devanagari, Tamil, Telugu and Thai each use a reader of the same family next to the main one. Other languages are refused
+  with a message. So is Arabic script: the family's reader for it leaves out numbers written with 0-9.
+- **Look-alikes and spaces.** In many typefaces `I` and `l`, or `§` and `S`, look the same, so the word around them decides:
+  `API` (but `HCl`), `mg/l`, `7 §:n`. Two letters further apart than one and a half times the height of the line are of two
+  words, and the letters of a letter-spaced heading are joined.
 - **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
   regions where both sides are running text are read column by column.
 - **Cells.** The finder takes two cells for one box when they are closer than about a letter and a half, and cuts the stretched

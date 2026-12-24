@@ -369,7 +369,8 @@ creates an index or enables a model.
 
 ### Privacy
 
-Indexing and search run locally and send no telemetry. Network access is limited to
+Indexing and search run locally and send no telemetry; the usage reports that the text recognition
+runtime (ONNX Runtime) would send to Microsoft are turned off. Network access is limited to
 `doktimoi install` (the npm registry), the text recognition models (`huggingface.co`, about
 23 MB with the first picture) and the optional semantic model (`huggingface.co`, `embed` only,
 after you agree). Model downloads fail within 30 seconds with the host named instead of waiting:

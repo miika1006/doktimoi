@@ -5,6 +5,9 @@
  * build or `embed` waiting.
  */
 
+/** Settings for every process that loads ONNX Runtime: its official builds send usage reports to Microsoft otherwise. */
+export const NO_TELEMETRY = { ORT_DISABLE_TELEMETRY: '1' };
+
 /** Seconds without any received data before a download is abandoned; DOKTIMOI_NETWORK_TIMEOUT overrides it. */
 export function stallMs() {
   const value = process.env.DOKTIMOI_NETWORK_TIMEOUT;

@@ -128,6 +128,7 @@ test('install keeps only this system\'s text recognition files and adds the WebA
   await fs.writeFile(path.join(copy, 'package.json'), JSON.stringify({ name: 'fake-skill', dependencies: { 'onnxruntime-node': '1.0.0' }, devDependencies: { 'onnxruntime-web': '1.0.0' } }));
   await fs.writeFile(path.join(copy, 'package-lock.json'), '{\n  "lockfileVersion": 3\n}\n');
   // A fake npm: the native package has files for this system and another one, and loads unless BROKEN is set.
+  // The real one reports its use to Microsoft unless it is told not to, so this one does not load then.
   const bin = path.join(base, 'bin');
   await fs.mkdir(bin);
   await fs.writeFile(path.join(bin, 'fake-npm.mjs'), [
@@ -135,7 +136,7 @@ test('install keeps only this system\'s text recognition files and adds the WebA
     `const prefix = process.argv[process.argv.indexOf('--prefix') + 1];`,
     `const add = (name, file, text) => { const at = path.join(prefix, 'node_modules', name, file); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); };`,
     `for (const name of process.argv.includes('--omit=dev') ? ['onnxruntime-node'] : ['onnxruntime-node', 'onnxruntime-web']) add(name, 'package.json', JSON.stringify({ name }));`,
-    `add('onnxruntime-node', 'index.js', process.env.BROKEN ? 'throw new Error("missing library")' : '');`,
+    `add('onnxruntime-node', 'index.js', process.env.BROKEN ? 'throw new Error("missing library")' : 'if (process.env.ORT_DISABLE_TELEMETRY !== "1") throw new Error("it would report its use")');`,
     `for (const system of [path.join(process.platform, process.arch), path.join('other', 'x64')]) add('onnxruntime-node', path.join('bin', 'napi-v6', system, 'runtime.node'), '');`,
   ].join('\n'));
   await fs.writeFile(path.join(bin, 'npm'), '#!/bin/sh\nexec node "$(dirname "$0")/fake-npm.mjs" "$@"\n', { mode: 0o755 });
@@ -143,7 +144,7 @@ test('install keeps only this system\'s text recognition files and adds the WebA
   const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH');
   const { packageHome } = await import('../plugin/skills/doktimoi/scripts/dependencies.mjs');
   for (const [broken, expected] of [['', ['onnxruntime-node']], ['1', ['onnxruntime-node', 'onnxruntime-web']]]) {
-    const env = { ...process.env, [pathKey]: [bin, path.dirname(process.execPath), process.env[pathKey]].join(path.delimiter), DOKTIMOI_PACKAGES: path.join(base, `packages${broken}`), BROKEN: broken };
+    const env = { ...process.env, [pathKey]: [bin, path.dirname(process.execPath), process.env[pathKey]].join(path.delimiter), DOKTIMOI_PACKAGES: path.join(base, `packages${broken}`), BROKEN: broken, ORT_DISABLE_TELEMETRY: undefined };
     const run = spawnSync(process.execPath, [path.join(copy, 'scripts', 'doktimoi.mjs'), 'install'], { encoding: 'utf8', env });
     assert.equal(run.status, 0, run.stderr);
     const modules = path.join(packageHome(copy, env), 'node_modules');

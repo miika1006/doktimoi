@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWrite, hash, ifMissing } from './extraction.mjs';
-import { download } from './network.mjs';
+import { download, NO_TELEMETRY } from './network.mjs';
 
 /** Where the models are published by their makers; DOKTIMOI_OCR_MODELS names a mirror or folder instead. */
 export const MODELS_URL = 'https://huggingface.co/PaddlePaddle';
@@ -104,7 +104,7 @@ export async function startRecognition(languages) {
  */
 export async function startReader(settings, script = fileURLToPath(new URL('./ocr-reader.mjs', import.meta.url))) {
   const child = spawn(process.execPath, [script, 'read-pictures'],
-    { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced', windowsHide: true });
+    { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], serialization: 'advanced', windowsHide: true, env: { ...process.env, ...NO_TELEMETRY } });
   let errors = '', waiting;
   child.stderr.on('data', data => { errors = `${errors}${data}`.slice(-2000); });
   const settle = (action, value) => { const job = waiting; waiting = undefined; job?.[action](value); };
