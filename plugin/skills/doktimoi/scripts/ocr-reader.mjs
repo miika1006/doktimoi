@@ -47,7 +47,7 @@ async function loadRuntime(wanted, threads) {
 }
 
 /**
- * Loads the models and returns `read`, which gives the text lines of one picture.
+ * Loads the models and returns `read`, which gives the text lines of one picture and how sure they are, from 0 to 100.
  * @param {{ finder: string, readers: { model: string, characters: string, letters: string | null }[], threads: number, runtime?: string }} settings
  *   Files of the models; `characters` is the .yml that lists a reader's characters, `letters` the letters beyond a-z
  *   to expect, or null when any is as likely.
@@ -150,9 +150,10 @@ export async function createReader({ finder, readers, threads, runtime: wanted }
     const readable = list => list.filter(piece => piece.score >= READABLE && piece.text.trim());
     const lines = [...readingOrder(readable(level)), ...readable(readDown.map((piece, k) => piece.score >= readUp[k].score ? piece : readUp[k]))
       .flatMap(piece => [[], [piece]])];
-    const kept = lines.flat();
-    return { confidence: kept.length ? 100 * mean(kept) : 0, lines: lines.map(cells => ({
-      text: cellText(cells), ...(cells.length && { bbox: around(cells, quarters % 4, width, height) }) })) };
+    // A page is as sure as its words on average, a line as sure as its worst word.
+    const words = cells => cells.flatMap(piece => piece.words), all = words(lines.flat());
+    return { confidence: all.length ? 100 * all.reduce((sum, word) => sum + word, 0) / all.length : 0, lines: lines.map(cells => ({
+      text: cellText(cells), ...(cells.length && { bbox: around(cells, quarters % 4, width, height), confidence: Math.round(100 * Math.min(...words(cells))) }) })) };
   }
   return { runtime: name, read };
 }
@@ -188,11 +189,13 @@ export function letterWeights(classes, letters) {
 
 /**
  * The text in the reader's output for one line: the likeliest character at each step, with repeats and
- * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean.
+ * "no character" (class 0) left out. `said` adds up the certainty of its letters, `score` is their mean and
+ * `words` holds the certainty of each word: that of its least sure letter, the best sign of a misread one.
  * @param {Float32Array} scores a probability for every class at every step, from offset `from`; the last class is the space
  */
 export function decode(scores, from, steps, count, classes, weights) {
-  let text = '', said = 0, letters = 0, last = 0;
+  let text = '', said = 0, letters = 0, last = 0, word;
+  const words = [];
   for (let step = 0, base = from; step < steps; step++, base += count) {
     let best = 0, value = scores[base];
     // The probabilities of a step add up to 1, so nothing beats more than a half.
@@ -203,11 +206,13 @@ export function decode(scores, from, steps, count, classes, weights) {
     if (!best && scores[base + count - 1] * SPACE > value) best = count - 1;
     if (best && best !== last) {
       text += classes[best];
-      if (best < count - 1) { said += scores[base + best]; letters++; }
+      if (best < count - 1) { said += scores[base + best]; letters++; word = Math.min(word ?? 1, scores[base + best]); }
+      else if (word !== undefined) { words.push(word); word = undefined; }
     }
     last = best;
   }
-  return { text, said, score: letters ? said / letters : 0 };
+  if (word !== undefined) words.push(word);
+  return { text, said, score: letters ? said / letters : 0, words };
 }
 
 /**

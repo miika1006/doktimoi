@@ -77,7 +77,8 @@ export function textRecords(chunk) {
       const uncertain = ocr && (/[☐☑☒✓✔]|\[[ xX]\]/u.test(text) || /\s[\p{L}][\p{L}\d_-]*:\s/u.test(pair[2]));
       const at = start + text.length - pair[2].length;
       fields.push({ label: pair[1].trim(), value: uncertain ? null : pair[2], ...(whitespace && { segment: text }), span: [at, at + pair[2].length],
-        ...(ocr && { ocr: true }), ...(regions.length === 1 && { region: regions[0].bbox }) });
+        ...(ocr && { ocr: true }), ...(regions.length === 1 && { region: regions[0].bbox }),
+        ...(regions.length && { confidence: Math.min(...regions.map(region => region.confidence ?? 100)) }) });
     }
     if (delimited) {
       flush();

@@ -85,7 +85,7 @@ async function modelFile({ name, commit, ...hashes }, kind) {
 /**
  * Starts text recognition for the languages. Rejects with a reason when the models cannot be fetched or no
  * recognition runtime loads.
- * @returns {Promise<{ runtime: string, read: (picture: Buffer) => Promise<{ lines: { text: string, bbox?: number[] }[], confidence: number }>, close: () => Promise<void> }>}
+ * @returns {Promise<{ runtime: string, read: (picture: Buffer) => Promise<{ lines: { text: string, bbox?: number[], confidence?: number }[], confidence: number }>, close: () => Promise<void> }>}
  */
 export async function startRecognition(languages) {
   const finder = await modelFile(FINDER, 'onnx');

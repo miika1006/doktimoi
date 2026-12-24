@@ -18,8 +18,9 @@ function fieldsFor(record, label) {
 }
 const distinct = values => [...new Set(values)];
 const rank = { complete: 0, no_evidence: 0, evidence: 1, ambiguous: 2, partial: 3 };
-// shortcut: one fixed threshold for Tesseract's mean page confidence, calibrate per language if misreads above it appear.
-const LOW_OCR_CONFIDENCE = 85;
+// shortcut: one limit for every language, from 48 made scans in Finnish and English: each page with under 97 % of its words
+// right was below it. Calibrate per language if misreads above it appear.
+const LOW_OCR_CONFIDENCE = 95;
 
 function issue(answer, status, reason, continuation) {
   if (rank[status] < rank[answer.status]) return;
@@ -32,13 +33,14 @@ function issue(answer, status, reason, continuation) {
 
 /**
  * Marks an answer that rests on OCR text, reporting the lowest recognition confidence among its
- * operands. Only an unknown or low confidence asks the reader to inspect the image; a confident
+ * operands. Both the operand's line and its page count: a sure-looking line on a hard page is wrong
+ * more often than on a clear one. Only an unknown or low confidence asks the reader to inspect the image; a confident
  * reading keeps its visual citation and says outright that no image check is needed, because agents
  * otherwise open every cited image after reading the generic OCR warning.
- * @example ocrOperand(answer, { confidence: 93 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 93'
+ * @example ocrOperand(answer, { confidence: 98 }, { confidence: 96 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 96'
  */
-function ocrOperand(answer, record, ref) {
-  const confidence = Number.isFinite(record.confidence) ? record.confidence : -1;
+function ocrOperand(answer, record, field, ref) {
+  const confidence = Math.min(Number.isFinite(record.confidence) ? record.confidence : -1, field.confidence ?? 100);
   if (answer.ocrConfidence === undefined || confidence < answer.ocrConfidence) { answer.ocrConfidence = confidence; answer.ocrRef = ref; }
   issue(answer, 'evidence', 'OCR operands', '');
   if (!answer.reason.startsWith('OCR operands')) return;
@@ -111,7 +113,7 @@ export async function recordQuestion(q, ctx) {
       return;
     }
     for (const x of found) await cite(x.record);
-    for (const x of found) if (x.record.ocr || x.field.ocr) ocrOperand(answer, x.record, at(found[0].record));
+    for (const x of found) if (x.record.ocr || x.field.ocr) ocrOperand(answer, x.record, x.field, at(found[0].record));
     return found[0].field;
   };
 
@@ -193,7 +195,7 @@ export async function recordQuestion(q, ctx) {
           if (String(field.value).trim() === needle) {
             if (record.line && !locations.has(at(record))) throw new Error('Record disagrees with indexed evidence: ' + at(record));
             winners.push(record);
-            if (record.ocr || field.ocr) ocrOperand(answer, record, at(record));
+            if (record.ocr || field.ocr) ocrOperand(answer, record, field, at(record));
           } else if (folded(field.value) === folded(needle)) caseless.push(record);
           continue;
         }
@@ -206,7 +208,7 @@ export async function recordQuestion(q, ctx) {
         }
         const val = decimal(field.numeric ?? parts?.[1] ?? field.value, separators.get(source));
         if (!val) { fail(record.ocr ? 'needs_visual ' + source : 'invalid_quantity ' + field.value, at(record)); continue; }
-        if (record.ocr || field.ocr) ocrOperand(answer, record, record.visual ?? at(record));
+        if (record.ocr || field.ocr) ocrOperand(answer, record, field, record.visual ?? at(record));
         const order = best ? compare(val, best) : 0;
         if (best && order && (operation.op === 'max' ? order < 0 : order > 0)) continue;
         if (order) winners.length = 0;
