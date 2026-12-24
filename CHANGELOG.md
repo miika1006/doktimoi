@@ -27,9 +27,10 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
 - Text in pictures and scanned pages is read with PaddleOCR's open models instead of Tesseract. On ordinary office scans
-  RESULT_SCANS. Rows of forms and tables stay whole, and pages that lie on their side or upside down are read. It still
-  runs on your computer only. The first picture downloads about 23 MB from `huggingface.co/PaddlePaddle`, and pictures
-  already indexed are read again once. ([Measurements](benchmarks/ocr/2026-12-24/README.md))
+  99.9% of the words that hold a digit are right (88.5% before). Rows of forms and tables stay whole, and pages that lie on
+  their side or upside down are read. It still runs on your computer only. The first picture downloads about 23 MB from
+  `huggingface.co/PaddlePaddle`, and pictures already indexed are read again once.
+  ([Measurements](benchmarks/ocr/2026-12-24/README.md))
 - `DOKTIMOI_OCR_MODELS` (a mirror or a folder) replaces `DOKTIMOI_OCR_LANG_PATH`. Of the 102 language codes of the earlier
   reader 65 still work. The others, among them Arabic, Hebrew and Vietnamese, are refused with a list of the codes to use.
 - `doktimoi install` runs no install script of any package. Where the native recognition library does not load (Intel Macs, musl

@@ -44,11 +44,11 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
   Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load or crashes
   while loading, the WebAssembly build takes its place. Same models, same text, about three times slower.
 - **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
+  Files for other platforms are deleted after the install.
 - **No usage reports.** The official builds of ONNX Runtime send some to Microsoft by default. Left alone, the native one
   asked for `mobile.events.data.microsoft.com` three times in 30 seconds and stored a device number; a report held the
   system, the processor and the library's version, no file name and no text. Every process that loads it gets
   `ORT_DISABLE_TELEMETRY=1`; with that it asked for nothing and stored nothing. The WebAssembly build has none.
-  Files for other platforms are deleted after the install.
 - **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
   back into `ä` on a poor scan and still reads `Dvořák` on a good one. Where poor print leaves a doubt, `ä` also wins over
   a plain `a`, and inside a number a comma over a point, from a tenth of the other's probability on. Cyrillic, Greek, Korean,
