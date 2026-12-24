@@ -317,7 +317,8 @@ search shows only those of returned sources. Most are routine OCR notes, one per
 image or scanned page, saying recognized text may contain errors. `status` reports them
 separately; tell the user they are not indexing failures.
 The cache is disposable: if it is incompatible or incomplete, rebuild it while
-preserving unrelated user files. A searched folder may have a
+preserving unrelated user files. `index.sqlite` also keeps the unused text of changed and deleted documents, also
+after `build`; only deleting the cache removes it. A searched folder may have a
 background search server holding `index.sqlite` open; run
 `node "<skill>/scripts/doktimoi.mjs" stop "<folder>"` before deleting the cache
 (`build` stops it itself). Old v1 `matrix.json`/`.ai` files are ignored.

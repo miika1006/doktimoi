@@ -382,7 +382,8 @@ without OCR data the text is still indexed and images are marked for the next `b
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
 status counts, output size, time); it holds no question text. To know what a session has read, the command
 also keeps salted hashes of the lines it printed in `.doktimoi/`, without text or file names, until a
-session that starts over two days later removes them. `DOKTIMOI_USAGE=0` turns both off.
+session that starts over two days later removes them. Setting the environment variable `DOKTIMOI_USAGE` to `0` turns both off.
+The index database also keeps the text of documents you changed or deleted, unused, until you delete `.doktimoi/`.
 
 ### Security model
 

@@ -999,6 +999,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     async function embed(failure, fullBuild = false) {
       const semantic = await semanticEngine();
       // What a piece is about, embedded with it: its nearest headings, or the file name where there are none.
+      // shortcut: a text without headings keeps the name it was first embedded with, also in a renamed file or a copy; hash the name with the text if such files are missed.
       const titleOf = name => { const { heading, source } = metadata.get(name); return heading ? heading.split(' > ').slice(-3).join(' > ') : source; };
       // Explicit full builds can take hours; other updates stop after 30 minutes and resume later.
       const embeddings = await semantic.embedPending(index, { titleOf, ...(fullBuild && { maxDurationMs: 0 }) });
