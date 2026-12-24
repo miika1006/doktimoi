@@ -1,7 +1,7 @@
 # More accurate text recognition
 
-Written on 24 December 2026, before the new reader was built. The rules below were fixed before its results; the
-results are at the end.
+Written on 24 December 2026, before the new reader was built. The [rules](#rules-fixed-before-the-results) stand as they
+were fixed before its results; the [results](#results) are at the end. The design below is described as it was built.
 
 ## Why
 
@@ -17,12 +17,14 @@ a larger install, a platform without the new runtime, slower indexing, more memo
 
 ## What changes, and what does not
 
+"Today" is the reader of commit `e3770d6`.
+
 | | Today | New |
 | --- | --- | --- |
 | Reader | Tesseract 5, `eng+fin` | PP-OCRv6: *tiny* finder (1.8 MB) finds the lines, *small* reader (21 MB) reads them |
 | Runs on | WebAssembly in a worker thread | ONNX Runtime, native, in a process of its own; its WebAssembly build where the native one does not load |
 | Data | downloaded at the first picture from `cdn.jsdelivr.net` | downloaded at the first picture from the model makers' own `huggingface.co/PaddlePaddle`, pinned to a commit and checked by SHA-256 |
-| Letters | those of the chosen languages | all Latin alphabets, Greek, Chinese and Japanese in one model; the chosen languages decide between look-alikes |
+| Letters | those of the chosen languages | Latin letters, Chinese and Japanese in one model; the chosen languages decide between look-alikes |
 
 Unchanged: which pages and pictures are read, the 180 dpi of a PDF page, what a search result shows and cites, the cache of
 readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's computer. The search is not touched.
@@ -44,11 +46,16 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
 - **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
   Files for other platforms are deleted after the install.
 - **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
-  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Scripts the model does not know (Cyrillic, Arabic,
-  Korean, Thai, Indic) use a reader of the same family; a language nobody in the family reads gets a clear warning.
+  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and
+  Thai each use a reader of the same family next to the main one. Other languages are refused with a message. So is Arabic
+  script: the family's reader for it leaves out numbers written with 0-9.
 - **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
   regions where both sides are running text are read column by column. Three or more cells in a row are separated by ` | `.
+  The finder cuts the stretched lines of a narrow justified column into words. They are joined again, because word spaces
+  fall elsewhere on every line, while the gaps between cells or columns stand above each other.
 - **Turned pages** are recognized by the shape of the lines (a quarter turn) and by how well a few lines read (upside down).
+- **Certainty.** A line is as sure as its least sure word. Below 95 the answer asks for a look at the picture.
+- **Very large sheets.** A page over 40 megapixels at 180 dpi is drawn smaller. It used to fail the whole file.
 
 ## Rules, fixed before the results
 
@@ -56,7 +63,7 @@ The new reader replaces Tesseract only if all of these hold. "Today" is commit `
 
 1. **Made scans** (26 ordinary, 26 poor; through the PDF path): words and words with digits at least as good as today in
    both groups, and at least 99 % of the words with digits on the ordinary ones.
-2. **The four recorded pictures** ([2026-11-15](../benchmarks/ocr/2026-11-15/README.md)): no picture with fewer exact
+2. **The four recorded pictures** ([pictures](../benchmarks/ocr/2026-12-24/README.md)): no picture with fewer exact
    strings or fewer joined rows than today.
 3. **Receipts** of the finnish-dispatch corpus: no fewer correct label and value pairs than today.
 4. **Layouts** made after the reader is finished: two and three columns, forms, tables, pages turned by 90, 180 and 270

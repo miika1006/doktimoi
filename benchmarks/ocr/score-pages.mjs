@@ -1,8 +1,9 @@
 /**
- * Scores the texts of read-pages.mjs against the known text of pages from make-pages.mjs.
+ * Scores the texts of read-pages.mjs against what the pages say.
  *
- *   node benchmarks/ocr/score-pages.mjs <output of make-pages>/office <result folder>...   words, and words with a digit
- *   node benchmarks/ocr/score-pages.mjs <output of make-pages, layouts> <result folder>...   order of lines and whole rows
+ *   node benchmarks/ocr/score-pages.mjs <scans of make-pages.mjs>/office <result folder>...   words, and words with a digit
+ *   node benchmarks/ocr/score-pages.mjs <layouts of make-pages.mjs> <result folder>...        order of lines, whole rows
+ *   node benchmarks/ocr/score-pages.mjs benchmarks/ocr/2026-12-24/known.json <result folder>...   listed strings and rows
  *
  * DETAIL=1 adds the score of each page.
  */
@@ -10,8 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const [made, ...results] = process.argv.slice(2);
-if (!results.length) throw new Error('Usage: node score-pages.mjs <pages> <result folder>...');
-const textOf = (folder, id) => fs.readFileSync(path.join(folder, `${id}.txt`), 'utf8');
+if (!results.length) throw new Error('Usage: node score-pages.mjs <pages or list> <result folder>...');
+const read = file => fs.readFileSync(file, 'utf8');
+const textOf = (folder, id) => read(path.join(folder, `${id}.txt`));
 const share = (part, whole) => `${(100 * part / whole).toFixed(2)} %`;
 
 /** Words found, each as often as it is printed; wherever on the page. Quotes and dashes count as their plain forms. */
@@ -72,11 +74,29 @@ function scoreOrder(folder, truth) {
   return [Object.entries(groups).map(([group, { good, all }]) => `${group} ${share(good, all)}`).join('   '), detail];
 }
 
+/** Exact strings, and rows whose parts share a line. */
+function scoreKnown(folder, truth) {
+  const plain = text => text.replace(/ \| /g, ' ').replace(/\s+/g, ' ').trim();
+  const sum = { strings: 0, stringsFound: 0, rows: 0, rowsFound: 0 }, detail = [];
+  for (const [id, { strings = [], rows = [] }] of Object.entries(truth)) {
+    const text = textOf(folder, id), lines = text.split('\n').map(plain);
+    const noString = strings.filter(string => !plain(text).includes(string));
+    const noRow = rows.filter(row => !lines.some(line => row.every(part => line.includes(part))));
+    sum.strings += strings.length;
+    sum.stringsFound += strings.length - noString.length;
+    sum.rows += rows.length;
+    sum.rowsFound += rows.length - noRow.length;
+    detail.push(`${id} strings ${strings.length - noString.length}/${strings.length}, rows ${rows.length - noRow.length}/${rows.length}${[...noString, ...noRow.map(row => row.join(' '))].map(missing => `; no "${missing}"`).join('')}`);
+  }
+  return [`strings ${sum.stringsFound}/${sum.strings}   rows ${sum.rowsFound}/${sum.rows}`, detail];
+}
+
 const layouts = path.join(made, 'truth.json');
-const truth = fs.existsSync(layouts) ? JSON.parse(fs.readFileSync(layouts, 'utf8'))
-  : Object.fromEntries(fs.readdirSync(path.join(made, 'truth')).sort().map(name => [path.basename(name, '.txt'), fs.readFileSync(path.join(made, 'truth', name), 'utf8')]));
+const [scorer, truth] = made.endsWith('.json') ? [scoreKnown, JSON.parse(read(made))]
+  : fs.existsSync(layouts) ? [scoreOrder, JSON.parse(read(layouts))]
+    : [scoreWords, Object.fromEntries(fs.readdirSync(path.join(made, 'truth')).sort().map(name => [path.basename(name, '.txt'), read(path.join(made, 'truth', name))]))];
 for (const folder of results) {
-  const [summary, detail] = (fs.existsSync(layouts) ? scoreOrder : scoreWords)(folder, truth);
+  const [summary, detail] = scorer(folder, truth);
   console.log(`${path.basename(folder)}: ${summary}`);
   if (process.env.DETAIL) console.log(detail.map(line => `  ${line}`).join('\n'));
 }

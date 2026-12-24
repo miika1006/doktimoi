@@ -44,7 +44,7 @@ export async function atomicWrite(file, content) {
  * line, which can be a fragment that lost its qualifier.
  */
 export function additionalOcrLines(ocrText, nativeText) {
-  const normalize = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  const normalize = text => text.trim().replace(/ \| /g, ' ').replace(/\s+/g, ' ').toLowerCase();
   const fold = text => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"').replace(/[\u2010-\u2015]/g, '-');
   // Words with their inner punctuation (10.00, 2018-23-51, a@b.gov) and a leading minus sign; single
   // letters are mostly misread bullets.

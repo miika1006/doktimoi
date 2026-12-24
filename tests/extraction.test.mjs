@@ -26,6 +26,8 @@ test('PDF OCR deduplication preserves decimal amounts, signs and partial-line qu
   const native = 'Approval limit: 1000 EUR.\nBalance: 20 EUR.\nDo not approve.';
   const ocr = 'Approval limit: 10.00 EUR.\nBalance: -20 EUR.\napprove.\n  DO NOT   APPROVE.  ';
   assert.equal(additionalOcrLines(ocr, native), 'Approval limit: 10.00 EUR.\nBalance: -20 EUR.\napprove.');
+  // The separators of a recognized table row are not new text.
+  assert.equal(additionalOcrLines('A | 2 | 7\nB | 3 | 7', 'A 2 7\nB 3 1'), 'B | 3 | 7');
 });
 
 test('OCR reads rotated UI labels and refreshes results of an earlier reader', {
