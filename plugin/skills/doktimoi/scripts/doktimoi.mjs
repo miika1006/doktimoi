@@ -1088,16 +1088,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        * @returns {Promise<{ output: string, titles: { ref: string, labels: string[] }[], notice?: string }>}
        */
       async unread(statements, { session, mode, limit, budget, scope, paths = [], exclude = [] }) {
-        const unreadText = await unreadBy(root, session);
+        const unreadItem = await unreadBy(root, session);
         return queryRead(await prepare(), async vectorFailure => {
           const wanted = sourceFilter(scope, paths, exclude);
           const searches = statements.map(({ text }) => searchText(text));
           const { near, notice } = meaning(mode, searches.map(search => search.text), vectorFailure);
           // Nothing is recorded of an unknown session; what the draft cites was read all the same.
-          const cited = new Set(unreadText ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(ref, true).map(chunk => chunk.id)));
+          const cited = new Set(unreadItem ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(ref, true).map(chunk => chunk.id)));
           const known = new Map();
           const isUnread = id => {
-            if (!known.has(id)) known.set(id, unreadText ? unreadText(indexedItem(id).text) : !cited.has(id));
+            if (!known.has(id)) known.set(id, unreadItem ? unreadItem(indexedItem(id)) : !cited.has(id));
             return known.get(id);
           };
           const keep = row => metadata.has(row.id) && (!wanted || wanted(sourceOf(row))) && isUnread(row.id);
@@ -1108,7 +1108,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             listed.push({ label: statements[i].label, ranked: joinRanks(lists.map(rows => rows.map(row => row.id))) });
           }
           const read = [...known.values()].filter(unread => !unread).length;
-          const notes = [unreadText ? `${read} passages that fit are left out: this session has read them.`
+          const notes = [unreadItem ? `${read} passages that fit are left out: this session has read them.`
             : 'Nothing is recorded of this session, so only the places the draft cites are left out.', coverageNote(wanted)].filter(Boolean).map(note => `[${note}]`);
           return { ...renderUnread(listed, indexedItem, { limit, budget, tokens, notes }), notice: notice?.() };
         });
@@ -2128,9 +2128,11 @@ async function main() {
     if (process.argv.length !== 3 && !semantic) throw new Error('Use install, or install semantic for the optional semantic search package, without a folder or options');
     return install(semantic ? path.join(skillDirectory(), 'semantic') : skillDirectory());
   }
-  if (values.ask && (!['batch', 'unread'].includes(command) || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
-  if (command === 'unread') unreadOptions(values);
-  else if (values.draft !== undefined) throw new Error('--draft requires unread');
+  if (command === 'unread') {
+    if (refs.length) throw new Error('unread takes no references, only --ask or --draft');
+    unreadOptions(values);
+  } else if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
+  if (values.draft !== undefined && command !== 'unread') throw new Error('--draft requires unread');
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|unread|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
@@ -2171,7 +2173,8 @@ async function main() {
     return;
   }
   const session = sessionId();
-  const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...(command === 'unread' && { session }) }, input };
+  const own = command === 'unread' && { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] };
+  const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...own }, input };
   const served = SERVED_COMMANDS.includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
   if (served?.error !== undefined) throw new Error(served.error);
@@ -2829,7 +2832,15 @@ async function readStdin() {
 async function readDraft(file) {
   const raw = await fs.readFile(file).catch(error => { throw new Error(`Draft not readable: ${error.message}`); });
   if (raw.length > 1024 * 1024) throw new Error('The draft exceeds 1 MB');
-  return new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(raw);
+  const text = new TextDecoder(raw[0] === 0xff && raw[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(raw);
+  if (text.includes('\0')) throw new Error('The draft is not a text file; save it as text or Markdown, or give its statements with --ask');
+  return text;
+}
+
+/** A draft kept among the documents, as a path to leave out: it would fit its own statements best. */
+async function ownDraft(file, root) {
+  const relative = file === undefined ? '' : path.relative(root, await fs.realpath(file));
+  return !relative || /^\.\.(?:[\\/]|$)/.test(relative) || path.isAbsolute(relative) ? [] : [relative];
 }
 
 /** Canonical path of this script; the server records it so a different plugin version's server is ignored. */
@@ -2894,7 +2905,7 @@ Options:
                    a share of the output cap; other options apply to every question
   --mode MODE      lexical (default); auto (lexical, adding semantic matches of the first query
                    only when no passage holds every term; plain lexical if embed was never
-                   run); hybrid (needs embed; always fuses lexical and semantic);
+                   run); hybrid (needs embed; always uses lexical and semantic);
                    or exact: list every line holding the phrase, ignoring case, as FILE then
                    "  N: line" (Markdown/text source line N; read FILE:N) or "  LOCATION: line"
                    (Office, PDF, OCR; read FILE:LOCATION); repeated --query are alternatives
@@ -2904,10 +2915,11 @@ Options:
   --path PREFIX    search, batch: only sources under this folder or file (repeatable), relative
                    to the indexed folder like references
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)
-  --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, read ${MAX_BUDGET}); larger
+  --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, unread 2000, read ${MAX_BUDGET}); larger
                    values are capped so one call's output stays inline; batch and --next split
                    ${MAX_BUDGET} across their searches; a read of several references shares it in order
-  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget
+  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget;
+                   unread: passages per statement (default 3)
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
   --from N         read: start at line N of the returned text, where line 1 is the first

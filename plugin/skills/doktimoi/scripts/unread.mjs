@@ -35,15 +35,17 @@ const CITATION = new RegExp(`[^\\s()[\\]<>"'\`,;]+\\.(?:${[...formats].join('|')
  */
 export const sessionId = (env = process.env) => env.CLAUDE_CODE_SESSION_ID || env.CODEX_THREAD_ID || undefined;
 
+const lettersOf = line => line.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
 /**
- * A key and a size for each recognizable line of a text. Only letters and digits count, after the
- * display's own changes, so a line has the same key in the index and in the printed output.
+ * The letters and digits of each recognizable line of a text, and their key. They are taken after
+ * the display's own changes, so a line has the same key in the index and in the printed output.
  */
 function* lineKeys(text, session) {
   for (const line of cleanMarkup(text).split('\n')) {
-    const letters = (positionalRow(line, true) ?? line).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const letters = lettersOf(positionalRow(line, true) ?? line);
     if (letters.length < LINE_CHARS) continue;
-    yield { size: letters.length, key: createHash('sha256').update(`${session}\n${letters}`).digest('latin1').slice(0, KEY_CHARS) };
+    yield { letters, key: createHash('sha256').update(`${session}\n${letters}`).digest('latin1').slice(0, KEY_CHARS) };
   }
 }
 
@@ -74,13 +76,19 @@ async function forgetOld(folder) {
   }
 }
 
-/** Tells for a text whether the session was not shown a part of it worth reading, or returns undefined when nothing is recorded of the session. */
+/** Tells for a passage whether the session was not shown a part of it worth reading, or returns undefined when nothing is recorded of the session. */
 export async function unreadBy(root, session) {
   const record = session && await fs.readFile(recordFile(root, session), 'latin1').catch(() => null);
   if (!record) return undefined;
   const shown = new Set();
   for (let at = 0; at < record.length; at += KEY_CHARS) shown.add(record.slice(at, at + KEY_CHARS));
-  return text => [...lineKeys(text, session)].reduce((sum, line) => sum + (shown.has(line.key) ? 0 : line.size), 0) >= UNREAD_CHARS;
+  return ({ text, heading = '' }) => {
+    // Headings do not count: a batch prints them joined on one line, and the list names them itself.
+    const headings = new Set(heading.split(' > ').map(title => lettersOf(cleanMarkup(`# ${title}`))));
+    let unshown = 0;
+    for (const { letters, key } of lineKeys(text, session)) if (!shown.has(key) && !headings.has(letters)) unshown += letters.length;
+    return unshown >= UNREAD_CHARS;
+  };
 }
 
 /** The places a text cites, as references. */

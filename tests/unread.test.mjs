@@ -123,8 +123,19 @@ test('a reformatted table, a cleaned shortcode and a CSV row are recognized as r
   const session = 'tables';
   for (const ref of ['table.md:1-13', 'pods.md:1-3', 'prices.csv:csv-lines:1-3']) await remember(root, session, (await execute(project, { command: 'read', refs: [ref], values: {} })).output, {});
   const unread = await unreadBy(root, session);
-  for (const ref of ['table.md:1-13', 'pods.md:1-3', 'prices.csv:csv-lines:1-3']) assert.equal(unread((await project.read(ref)).text), false, ref);
-  assert.equal(unread('A line that nobody has printed in this session so far.'), true);
+  for (const ref of ['table.md:1-13', 'pods.md:1-3', 'prices.csv:csv-lines:1-3']) assert.equal(unread(await project.read(ref)), false, ref);
+  assert.equal(unread({ text: 'A line that nobody has printed in this session so far.' }), true);
+});
+
+test('a passage counts as read without the heading that a batch joins with others or leaves out', async t => {
+  const { root, project } = await folder(t, { 'harbour.md': '# Harbour rules\n\n## Speed limits near the northern pier {#speed}\n\nBoats go at most four knots.\n\n## Mooring at the southern pier\n\nA boat may stay for two nights. Longer stays need a permit from the harbour office.\n' });
+  const { output } = run(['batch', root, '--ask', 'speed limits knots', '--ask', 'blueberry soup'], { session: 'batch' });
+  assert.match(output, /Boats go at most four knots\./);
+  assert.doesNotMatch(output, /^## Speed limits|two nights/m);
+  const unread = await unreadBy(root, 'batch'), [speed, mooring] = await Promise.all(['harbour.md:3-5', 'harbour.md:7-9'].map(ref => project.read(ref)));
+  assert.equal(unread(speed), false);
+  assert.equal(unread({ text: speed.text }), true, 'the heading line alone would make it unread');
+  assert.equal(unread(mooring), true);
 });
 
 test('the record holds no text, path or session name, is written whole by concurrent calls and goes away with old sessions', async t => {
@@ -136,7 +147,7 @@ test('the record holds no text, path or session name, is written whole by concur
   assert.equal(raw.length, 30 * 8);
   assert.doesNotMatch(name + raw.toString('latin1'), /secret|ferry|Printed/);
   const unread = await unreadBy(root, 'secret-session');
-  for (let i = 0; i < 30; i++) assert.equal(unread(line(i).repeat(1)), false);
+  for (let i = 0; i < 30; i++) assert.equal(unread({ text: line(i) }), false);
   // The same lines have other keys in another session, so records cannot be compared.
   await remember(root, 'other', line(1), {});
   const other = (await records(root)).find(file => file !== name);
@@ -177,11 +188,22 @@ test('a draft file is read in UTF-8 and UTF-16, its statements are named by line
   assert.equal(listed(run(['unread', root, '--draft', path.join(base, 'plan ä.md'), '--limit', '1']).output).length, 2);
 });
 
+test('a draft kept among the documents does not list itself', async t => {
+  const { base, root } = await folder(t, { ...DOCS, 'plans/trip.md': '# Trip\n\nThe ferry leaves daily at seven in the morning.\n', 'plans/older.md': '# Older trip\n\nThe ferry leaves daily at eight in the morning.\n' });
+  for (const args of [[root, '--draft', path.join('docs', 'plans', 'trip.md')], [path.join(root, 'plans'), '--draft', path.join(root, 'plans', 'trip.md'), '--exclude', 'guide']]) {
+    const { output, errors } = run(['unread', ...args], { cwd: base });
+    assert.match(output, /^plans\/older\.md$/m, errors);
+    assert.doesNotMatch(output, /plans\/trip\.md/);
+  }
+});
+
 test('unread refuses what it cannot answer and leaves other commands as they were', async t => {
   const { base, root } = await folder(t);
   await fs.writeFile(path.join(base, 'empty.md'), '\n');
+  await fs.writeFile(path.join(base, 'plan.docx'), Buffer.from('PK\x03\x04\x00\x00 ferry leaves'));
   for (const [args, message] of [
     [['unread', root], /Use unread ROOT --ask/], [['unread', root, '--draft', path.join(base, 'none.md')], /Draft not readable/], [['unread', root, '--draft', path.join(base, 'empty.md')], /holds no statements/],
+    [['unread', root, '--draft', path.join(base, 'plan.docx')], /not a text file/], [['unread', root, 'notes.md', '--ask', 'a'], /takes no references/], [['search', root, '--ask', 'a'], /Use batch ROOT --ask/],
     [['unread', root, '--ask', 'a', '--query', 'b'], /--query does not apply to unread/], [['unread', root, '--ask', 'a', '--mode', 'exact'], /--mode lexical or hybrid/], [['unread', root, '--ask', 'a', '--limit', '0'], /1–20 titles/],
     [['unread', root, '--ask', 'a', '--path', 'nowhere'], /No indexed source under --path/], [['unread', base, '--ask', 'a'], /No doktimoi index/], [['batch', root, '--draft', 'x'], /--draft requires unread/],
   ]) {
