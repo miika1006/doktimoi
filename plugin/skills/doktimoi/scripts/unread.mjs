@@ -38,14 +38,13 @@ export const sessionId = (env = process.env) => env.CLAUDE_CODE_SESSION_ID || en
 const lettersOf = line => line.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 /**
- * The letters and digits of each recognizable line of a text, and their key. They are taken after
- * the display's own changes, so a line has the same key in the index and in the printed output.
+ * The letters and digits of each line of a text, and a key where they tell the line from others. They are
+ * taken after the display's own changes, so a line has the same key in the index and in the printed output.
  */
 function* lineKeys(text, session) {
   for (const line of cleanMarkup(text).split('\n')) {
     const letters = lettersOf(positionalRow(line, true) ?? line);
-    if (letters.length < LINE_CHARS) continue;
-    yield { letters, key: createHash('sha256').update(`${session}\n${letters}`).digest('latin1').slice(0, KEY_CHARS) };
+    yield { letters, key: letters.length < LINE_CHARS ? '' : createHash('sha256').update(`${session}\n${letters}`).digest('latin1').slice(0, KEY_CHARS) };
   }
 }
 
@@ -85,9 +84,15 @@ export async function unreadBy(root, session) {
   return ({ text, heading = '' }) => {
     // Headings do not count: a batch prints them joined on one line, and the list names them itself.
     const headings = new Set(heading.split(' > ').map(title => lettersOf(cleanMarkup(`# ${title}`))));
-    let unshown = 0;
-    for (const { letters, key } of lineKeys(text, session)) if (!shown.has(key) && !headings.has(letters)) unshown += letters.length;
-    return unshown >= UNREAD_CHARS;
+    let own = 0, unshown = 0, seen = false;
+    for (const { letters, key } of lineKeys(text, session)) {
+      if (headings.has(letters)) continue;
+      own += letters.length;
+      if (shown.has(key)) seen = true;
+      else if (key) unshown += letters.length;
+    }
+    // A passage may say less than that, such as "Kept for 30 days.": it is unread when nothing of it was shown.
+    return unshown >= UNREAD_CHARS || !seen && own >= LINE_CHARS;
   };
 }
 

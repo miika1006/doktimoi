@@ -138,6 +138,15 @@ test('a passage counts as read without the heading that a batch joins with other
   assert.equal(unread(mooring), true);
 });
 
+test('a passage that says little is unread until something of it was shown', async t => {
+  const { root, project } = await folder(t, { 'backup.md': '# Backup\n\n## Retention\n\nKept for 30 days.\n\n## Ports\n\n| 22 | SSH |\n| 80 | web |\n\n## Contact\n\n---\n' });
+  const passages = await Promise.all(['backup.md:3-5', 'backup.md:7-10', 'backup.md:12-14'].map(ref => project.read(ref)));
+  await remember(root, 's', '## Retention\nAnother text that this session was shown.', {});
+  assert.deepEqual(passages.map(await unreadBy(root, 's')), [true, true, false], 'a short sentence, short lines, only a heading');
+  await remember(root, 's', (await execute(project, { command: 'read', refs: ['backup.md:3-5'], values: {} })).output, {});
+  assert.equal((await unreadBy(root, 's'))(passages[0]), false);
+});
+
 test('the record holds no text, path or session name, is written whole by concurrent calls and goes away with old sessions', async t => {
   const { root } = await folder(t);
   const line = i => `Printed line number ${i} of guide/ferry.md`;
