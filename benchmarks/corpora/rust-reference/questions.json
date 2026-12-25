@@ -1,0 +1,574 @@
+{
+  "corpus": "rust-reference",
+  "role": "heldout",
+  "languages": [
+    "en"
+  ],
+  "sealed": "Until the ten agent runs of 25 December 2026 are recorded: nobody may read search output for these questions.",
+  "written": "2026-12-25",
+  "questions": [
+    {
+      "id": "rr-01",
+      "ask": "I put #[optimize(speed)] on one hot function, but our dev build runs with the default optimization level. Does that function get optimized?",
+      "lang": "en",
+      "queries": [
+        "optimize speed attribute dev build",
+        "optimize(speed) default opt-level"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "attributes/codegen.md",
+          "phrase": "`optimize(size)` and `optimize(speed)` do not enable them for the attributed function"
+        },
+        {
+          "source": "attributes/codegen.md",
+          "phrase": "`rustc` still applies its own optimizations, other than inlining, to such a function"
+        }
+      ],
+      "answer": "No, not by LLVM: with opt-level 0, the default, LLVM optimizations are off for the whole crate and the attribute does not turn them on. rustc's own optimizations other than inlining still apply.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-02",
+      "ask": "Our UEFI firmware calls back into Rust. Which calling convention string do I write on that function, and on which processors is it available?",
+      "lang": "en",
+      "queries": [
+        "UEFI calling convention",
+        "extern ABI string UEFI"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "items/external-blocks.md",
+          "phrase": "`unsafe extern \"efiapi\"` --- The ABI used for [UEFI] functions"
+        },
+        {
+          "source": "items/external-blocks.md",
+          "phrase": "Only available on x86 and ARM targets (32bit and 64bit)"
+        }
+      ],
+      "answer": "\"efiapi\", only on x86 and ARM targets, 32-bit and 64-bit.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-03",
+      "ask": "My closure keeps one value by shared reference and another by value. What has to be true for me to send the closure to another thread?",
+      "lang": "en",
+      "queries": [
+        "closure Send captured by reference",
+        "send closure to another thread"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "special-types-and-traits.md",
+          "phrase": "A closure that captures a `T` by shared reference and a `U` by value implements any auto traits that both `&T` and `U` do"
+        },
+        {
+          "source": "special-types-and-traits.md",
+          "phrase": "the standard library implements `Send` for all `&T` where `T` is `Sync`"
+        }
+      ],
+      "answer": "It is Send if both &T and U are: the value captured by reference must be of a Sync type, the one captured by value of a Send type.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-04",
+      "ask": "How large is the stack of a new thread by default, and how do I make it larger?",
+      "lang": "en",
+      "queries": [
+        "thread default stack size",
+        "increase thread stack"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "stack size"
+      ],
+      "answer": "Not documented: the reference covers the language, not std::thread, and never mentions the size of a stack.",
+      "tags": []
+    },
+    {
+      "id": "rr-05",
+      "ask": "Can I write MyStruct::self where a type is expected, the way it works for an enum?",
+      "lang": "en",
+      "queries": [
+        "MyStruct::self type",
+        "self as last segment of a path"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "paths.md",
+          "phrase": "The preceding path must resolve to a [module], [enumeration], or [trait]"
+        },
+        {
+          "source": "paths.md",
+          "phrase": "type Ty = S::self; // ERROR: Structs cannot be parents of `self`"
+        }
+      ],
+      "answer": "No. What comes before the trailing self must be a module, an enumeration or a trait; for a struct it is an error (E0223).",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "rr-06",
+      "ask": "In a macro_rules pattern I have a repetition that may match nothing, followed by another token. Which rules does the token after it have to meet?",
+      "lang": "en",
+      "queries": [
+        "macro_rules repetition match zero times followed by token",
+        "token after optional repetition macro"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "macros-by-example.md",
+          "phrase": "whatever comes after must be able to follow the contents of the repetition"
+        },
+        {
+          "source": "macros-by-example.md",
+          "phrase": "then whatever comes after must be able to follow whatever comes before"
+        }
+      ],
+      "answer": "It must be able to follow the contents of the repetition, and, since the repetition can match zero times, also whatever comes before the repetition.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-07",
+      "ask": "My procedural macro outputs the literal -1. Does the code that receives it see a single token?",
+      "lang": "en",
+      "queries": [
+        "procedural macro negative literal",
+        "proc macro output -1 token"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "procedural-macros.md",
+          "phrase": "Negative literals are converted into two tokens (the `-` and the literal)"
+        },
+        {
+          "source": "procedural-macros.md",
+          "phrase": "possibly wrapped into a delimited group ([`Group`]) with implicit delimiters ([`Delimiter::None`]) when it's necessary for preserving parsing priorities"
+        }
+      ],
+      "answer": "No, two: the minus sign and the literal, possibly wrapped in a group with implicit delimiters (Delimiter::None) when that is needed to keep parsing priorities.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-08",
+      "ask": "When does a loop that contains break statements with values still count as never finishing, so that its type can be `!`?",
+      "lang": "en",
+      "queries": [
+        "loop break value never type",
+        "loop with break diverges"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "expressions/loop-expr.md",
+          "phrase": "If all of the `break` operands diverge, then the `loop` expression also diverges"
+        },
+        {
+          "source": "expressions/loop-expr.md",
+          "phrase": "does not [diverge] if any of the break operands do not diverge"
+        }
+      ],
+      "answer": "Only when every break operand itself diverges; one operand that does not is enough to make the loop not diverge.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-09",
+      "ask": "Can I bring a trait's associated constant into scope with a use declaration, as I can with an enum variant?",
+      "lang": "en",
+      "queries": [
+        "use associated constant",
+        "import associated item with use"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "items/use-declarations.md",
+          "phrase": "They cannot import [associated items], [generic parameters], [local variables], paths with [`Self`], or [tool attributes]"
+        }
+      ],
+      "answer": "No. use can bind enum variants, but it cannot import associated items.",
+      "tags": []
+    },
+    {
+      "id": "rr-10",
+      "ask": "How do I state the oldest Rust version that my crate supports?",
+      "lang": "en",
+      "queries": [
+        "oldest supported Rust version crate",
+        "minimum Rust version"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "rust-version",
+        "MSRV"
+      ],
+      "answer": "Not documented: the reference describes editions, but no setting for a minimum compiler version. It refers to the Cargo book for Cargo.",
+      "tags": []
+    },
+    {
+      "id": "rr-11",
+      "ask": "A colleague's older crate does not compile when I write c\"hello\" in it. Why, and what happens to an é inside such a literal?",
+      "lang": "en",
+      "queries": [
+        "c\"hello\" does not compile",
+        "C string literal older crate",
+        "c string literal non-ASCII"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tokens.md",
+          "phrase": "C string literals are accepted in the 2021 edition or later"
+        },
+        {
+          "source": "tokens.md",
+          "phrase": "Such characters will be replaced with the bytes of that character's UTF-8 representation"
+        }
+      ],
+      "answer": "C string literals need the 2021 edition or later; in earlier ones c\"\" is lexed as c followed by \"\". A character above U+007F such as é is stored as its UTF-8 bytes.",
+      "tags": [
+        "multi"
+      ]
+    },
+    {
+      "id": "rr-12",
+      "ask": "For inline assembly on a Thumb1 target, which registers can the general register class give me, and is there one of them I can't name as an operand?",
+      "lang": "en",
+      "queries": [
+        "inline assembly Thumb1 registers",
+        "Thumb1 register class reg",
+        "register cannot be used as operand ARM"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "inline-assembly.md",
+          "phrase": "| ARM (Thumb1) | `reg` | `r[0-7]` | `r` |"
+        },
+        {
+          "source": "inline-assembly.md",
+          "phrase": "On ARM the frame pointer can be either `r7` or `r11` depending on the target. The frame pointer cannot be used as an input or output"
+        }
+      ],
+      "answer": "r0 to r7. r7 cannot be used as an input or output where it is the target's frame pointer (on ARM that is r7 or r11, depending on the target).",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-13",
+      "ask": "An inner block has a glob import and the surrounding module has a normal import, and both provide the same name. Is that a compile error for a macro, and is it for a constant?",
+      "lang": "en",
+      "queries": [
+        "glob import and outer import same name ambiguous",
+        "ambiguous macro import glob"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "names/name-resolution.md",
+          "phrase": "These ambiguity errors are specific to expansion-time resolution"
+        },
+        {
+          "source": "names/name-resolution.md",
+          "phrase": "Having multiple candidates available for a given name during later stages of resolution is not considered an error"
+        }
+      ],
+      "answer": "For a macro yes: it is ambiguous (E0659), because macros are resolved at expansion time. For a constant no: the closest candidate, here the glob import, is used, as long as none of the imports is itself ambiguous.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-14",
+      "ask": "In an enum with #[repr(u8)] I gave one variant the value 255 and the next variant no value. What happens?",
+      "lang": "en",
+      "queries": [
+        "repr(u8) enum 255 next variant",
+        "enum discriminant overflow"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "items/enumerations.md",
+          "phrase": "It is also an error to have an unspecified discriminant where the previous discriminant is the maximum value for the size of the discriminant"
+        }
+      ],
+      "answer": "It is a compile error: the next value, 256, would overflow the discriminant.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "rr-15",
+      "ask": "Is a recursive call in tail position guaranteed not to use up more stack?",
+      "lang": "en",
+      "queries": [
+        "tail call guaranteed",
+        "recursive call tail position stack"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "tail call"
+      ],
+      "answer": "Not documented: tail calls are not mentioned. The introduction says only that the reference does not specify which optimizations are allowed.",
+      "tags": []
+    },
+    {
+      "id": "rr-16",
+      "ask": "I take a struct apart so that one field is moved out and another is only borrowed with ref. Can I still use the struct afterwards?",
+      "lang": "en",
+      "queries": [
+        "destructure struct move one field ref another",
+        "use struct after moving a field out"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "patterns.md",
+          "phrase": "Doing so will result in partial move of the object bound to and the object cannot be used afterwards"
+        },
+        {
+          "source": "patterns.md",
+          "phrase": "This applies only if the type cannot be copied"
+        }
+      ],
+      "answer": "Not as a whole, nor the moved field: it is partially moved. This applies only if the type cannot be copied.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-17",
+      "ask": "What may the main function return, and may it take generic bounds?",
+      "lang": "en",
+      "queries": [
+        "main function return type",
+        "main function generic bounds"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "crates-and-source-files.md",
+          "phrase": "it must take no arguments, must not declare any [trait or lifetime bounds], must not have any [where clauses], and its return type must implement the [`Termination`] trait"
+        },
+        {
+          "source": "crates-and-source-files.md",
+          "phrase": "`Result<T, E> where T: Termination, E: Debug`"
+        }
+      ],
+      "answer": "Any type that implements Termination, for example (), !, Infallible, ExitCode, or Result<T, E> where T is Termination and E is Debug. It may not declare trait or lifetime bounds or where clauses.",
+      "tags": [
+        "multi"
+      ]
+    },
+    {
+      "id": "rr-18",
+      "ask": "When should I choose a static over a const?",
+      "lang": "en",
+      "queries": [
+        "static or const",
+        "when to use static instead of const"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "items/static-items.md",
+          "phrase": "Constants should, in general, be preferred over statics unless one of the following are true"
+        },
+        {
+          "source": "items/static-items.md",
+          "phrase": "The single-address property of statics is required"
+        },
+        {
+          "source": "items/static-items.md",
+          "phrase": "Interior mutability is required"
+        }
+      ],
+      "answer": "Prefer const unless large amounts of data are stored, the single address of a static is needed, or interior mutability is needed.",
+      "tags": [
+        "list"
+      ]
+    },
+    {
+      "id": "rr-19",
+      "ask": "Inside an async block within a loop, I want to use ? for errors and break to leave the loop. Do these reach the function and the loop around the block?",
+      "lang": "en",
+      "queries": [
+        "async block ? operator enclosing function",
+        "break inside async block loop"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "expressions/block-expr.md",
+          "phrase": "the `?` operator and `return` expressions both affect the output of the future, not the enclosing function or other context"
+        },
+        {
+          "source": "expressions/block-expr.md",
+          "phrase": "the `break` and `continue` keywords cannot be used to branch out from an async block"
+        }
+      ],
+      "answer": "No. ? ends only the async block and its error becomes the output of the future; break cannot leave an async block, it is a compile error (E0267).",
+      "tags": [
+        "multi"
+      ]
+    },
+    {
+      "id": "rr-20",
+      "ask": "In which order does a HashMap give its entries when I loop over it?",
+      "lang": "en",
+      "queries": [
+        "HashMap iteration order",
+        "loop over HashMap order"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: HashMap appears only in passing. The reference describes the for loop and refers to the standard library's own documentation.",
+      "tags": []
+    },
+    {
+      "id": "rr-21",
+      "ask": "If I put #![no_std] in my crate, can I be sure that the standard library is not in the finished program?",
+      "lang": "en",
+      "queries": [
+        "no_std standard library still linked",
+        "no_std guarantee"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "names/preludes.md",
+          "phrase": "Using `no_std` does not prevent the standard library from being linked"
+        },
+        {
+          "source": "names/preludes.md",
+          "phrase": "It is still valid to write `extern crate std` in the crate or in one of its dependencies"
+        }
+      ],
+      "answer": "No. It only stops std from being linked automatically; an extern crate std in the crate or in one of its dependencies still links it.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-22",
+      "ask": "I export a function under a custom symbol name with export_name. Do I have to write unsafe around the attribute in a crate that uses the 2021 edition?",
+      "lang": "en",
+      "queries": [
+        "export_name unsafe 2021 edition",
+        "export_name attribute unsafe"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "abi.md",
+          "phrase": "Before the 2024 edition it is allowed to use the `export_name` attribute without the `unsafe` qualification"
+        }
+      ],
+      "answer": "No, it is allowed without unsafe before the 2024 edition. From 2024 on it is required, because colliding symbols can lead to undefined behaviour.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-23",
+      "ask": "I only need the macros of an external crate. How do I keep the crate itself from being linked, and does it work if I put that on something else than the extern crate line?",
+      "lang": "en",
+      "queries": [
+        "external crate only macros not linked",
+        "prevent linking extern crate"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "items/extern-crates.md",
+          "phrase": "may be applied to an `extern crate` item to prevent linking the crate"
+        },
+        {
+          "source": "items/extern-crates.md",
+          "phrase": "`rustc` ignores use in other positions but lints against it"
+        }
+      ],
+      "answer": "Put #[no_link] on the extern crate declaration. It may be applied only there; elsewhere rustc ignores it with a lint, which may become an error.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-24",
+      "ask": "Does writing move on a closure mean that it can only be called once?",
+      "lang": "en",
+      "queries": [
+        "move closure called once",
+        "move closure Fn FnMut"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "types/closure.md",
+          "phrase": "`move` closures may still implement [`Fn`] or [`FnMut`], even though they capture variables by move"
+        },
+        {
+          "source": "types/closure.md",
+          "phrase": "A closure which does not move out of any captured variables implements [`FnMut`]"
+        }
+      ],
+      "answer": "No. What counts is what the closure does with the captured values, not how it captures them: if it does not move out of them it is FnMut, and Fn if it does not mutate them either.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "rr-25",
+      "ask": "An enum from another crate is marked non_exhaustive. Can I still turn its values into integers with `as`?",
+      "lang": "en",
+      "queries": [
+        "non_exhaustive enum cast as integer",
+        "cast enum from another crate"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "attributes/type_system.md",
+          "phrase": "It's also not allowed to use numeric casts (`as`) on enums that contain any non-exhaustive variants"
+        },
+        {
+          "source": "attributes/type_system.md",
+          "phrase": "if the enum contains even a single non-exhaustive variant, casting will result in an error"
+        }
+      ],
+      "answer": "Yes, if only the enum itself is marked. If even one of its variants is marked non_exhaustive, the cast is an error outside the defining crate.",
+      "tags": [
+        "qualifier"
+      ]
+    }
+  ]
+}
