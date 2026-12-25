@@ -1,4 +1,4 @@
-Scores of each page. earlier = commit e3770d6, present = commit 60d27e1. Made by score-pages.mjs and olmocr-bench.mjs.
+Scores of each page. earlier = commit e3770d6, present = commit 3548c82. Made by score-pages.mjs and olmocr-bench.mjs.
 
 ## scans, office, seed 20261401
 earlier: words 96.63 % of 8161   with a digit 88.49 % of 1572   words not on the page 180
@@ -332,6 +332,132 @@ present: two 100.00 %   three 100.00 %   form 100.00 %   table 100.00 %   right 
   cells-11 whole rows 27/29
   cells-11 cells 25/29
 
+## layouts, seed 20261406
+earlier: two 98.50 %   three 97.23 %   form 41.67 %   table 30.00 %   right 98.35 %   over 0.00 %   left 0.00 %   skew 100.00 %   whole rows 53.41 %   cells 1.79 %   close 98.47 %   list 97.78 %
+  two-0 two 95/99
+  three-0 three 156/170
+  two-1 two 101/101
+  three-1 three 169/169
+  two-2 two 100/101
+  three-2 three 137/139
+  two-3 two 97/98
+  three-3 three 170/172
+  form-0 form 10/12
+  form-1 form 0/12
+  form-2 form 0/12
+  form-3 form 10/12
+  table-0 table 7/10
+  table-1 table 5/10
+  table-2 table 0/10
+  table-3 table 0/10
+  right-0 right 41/43
+  right-1 right 44/44
+  right-2 right 34/34
+  over-0 over 0/43
+  over-1 over 0/37
+  over-2 over 0/44
+  left-0 left 0/43
+  left-1 left 0/31
+  left-2 left 0/30
+  skew-0 skew 43/43
+  skew-1 skew 35/35
+  skew-2 skew 40/40
+  skew-3 skew 41/41
+  cells-0 whole rows 13/32
+  cells-0 cells 1/32
+  cells-1 whole rows 8/19
+  cells-1 cells 0/19
+  cells-2 whole rows 10/22
+  cells-2 cells 0/22
+  cells-3 whole rows 7/21
+  cells-3 cells 0/21
+  cells-4 whole rows 21/26
+  cells-4 cells 2/26
+  cells-5 whole rows 22/29
+  cells-5 cells 0/29
+  cells-6 whole rows 9/17
+  cells-6 cells 0/17
+  cells-7 whole rows 4/20
+  cells-7 cells 0/20
+  cells-8 whole rows 20/28
+  cells-8 cells 2/28
+  cells-9 whole rows 8/21
+  cells-9 cells 0/21
+  cells-10 whole rows 11/20
+  cells-10 cells 0/20
+  cells-11 whole rows 16/24
+  cells-11 cells 0/24
+  close-0 close 98/101
+  close-1 close 93/93
+  close-2 close 98/101
+  close-3 close 98/98
+  list-0 list 96/101
+  list-1 list 101/101
+  list-2 list 101/103
+  list-3 list 98/100
+present: two 100.00 %   three 99.08 %   form 100.00 %   table 100.00 %   right 100.00 %   over 100.00 %   left 100.00 %   skew 100.00 %   whole rows 97.85 %   cells 93.55 %   close 100.00 %   list 99.51 %
+  two-0 two 99/99
+  three-0 three 170/170
+  two-1 two 101/101
+  three-1 three 169/169
+  two-2 two 101/101
+  three-2 three 133/139
+  two-3 two 98/98
+  three-3 three 172/172
+  form-0 form 12/12
+  form-1 form 12/12
+  form-2 form 12/12
+  form-3 form 12/12
+  table-0 table 10/10
+  table-1 table 10/10
+  table-2 table 10/10
+  table-3 table 10/10
+  right-0 right 43/43
+  right-1 right 44/44
+  right-2 right 34/34
+  over-0 over 43/43
+  over-1 over 37/37
+  over-2 over 44/44
+  left-0 left 43/43
+  left-1 left 31/31
+  left-2 left 30/30
+  skew-0 skew 43/43
+  skew-1 skew 35/35
+  skew-2 skew 40/40
+  skew-3 skew 41/41
+  cells-0 whole rows 28/32
+  cells-0 cells 28/32
+  cells-1 whole rows 19/19
+  cells-1 cells 19/19
+  cells-2 whole rows 22/22
+  cells-2 cells 20/22
+  cells-3 whole rows 21/21
+  cells-3 cells 19/21
+  cells-4 whole rows 26/26
+  cells-4 cells 25/26
+  cells-5 whole rows 29/29
+  cells-5 cells 29/29
+  cells-6 whole rows 16/17
+  cells-6 cells 14/17
+  cells-7 whole rows 20/20
+  cells-7 cells 20/20
+  cells-8 whole rows 28/28
+  cells-8 cells 26/28
+  cells-9 whole rows 21/21
+  cells-9 cells 18/21
+  cells-10 whole rows 19/20
+  cells-10 cells 19/20
+  cells-11 whole rows 24/24
+  cells-11 cells 24/24
+  close-0 close 101/101
+  close-1 close 93/93
+  close-2 close 101/101
+  close-3 close 98/98
+  list-0 list 101/101
+  list-1 list 101/101
+  list-2 list 101/103
+  list-3 list 100/100
+
 ## recorded pictures and receipts
 earlier: strings 38/40   rows 22/24
   normal strings 10/10, rows 3/3
@@ -393,3 +519,17 @@ present: strings 318/355   rows 0/0
   names-2 strings 14/16, rows 0/0; no "PÖYTÄKIRJA"; no "François, naïve, São Paulo"
   names-3 strings 13/16, rows 0/0; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"
   names-4 strings 13/16, rows 0/0; no "PÖYTÄKIRJA"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"
+
+## olmOCR-bench, 300 pages (checks passed)
+old_scans, present         earlier 12.9 % (36/279)   present 17.9 % (50/279)
+old_scans, absent          earlier 77.1 % (54/70)   present 62.9 % (44/70)
+old_scans, order           earlier 10.7 % (19/177)   present 16.4 % (29/177)
+long_tiny_text, present    earlier 58.8 % (260/442)   present 76.5 % (338/442)
+multi_column, order        earlier 50.0 % (144/288)   present 62.2 % (179/288)
+table_tests, row           earlier 61.4 % (105/171)   present 80.7 % (138/171)
+table_tests, cell          earlier 75.5 % (148/196)   present 89.3 % (175/196)
+
+## olmOCR-bench, part 1, 140 pages (checks passed)
+multi_column, order        earlier 57.2 % (178/311)   present 66.2 % (206/311)
+table_tests, cell          earlier 78.4 % (145/185)   present 92.4 % (171/185)
+table_tests, row           earlier 57.6 % (95/165)   present 84.2 % (139/165)

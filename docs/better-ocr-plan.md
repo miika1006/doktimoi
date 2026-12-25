@@ -100,4 +100,23 @@ A rule that fails is reported here as failed. A general fix may follow; a settin
 
 ## Results
 
-Not measured yet.
+Measured on 24 and 25 December 2026; the figures, the pages and what is left are in the
+[record](../benchmarks/ocr/2026-12-24/README.md). "Before" is commit `e3770d6`.
+
+| Rule | Holds | |
+| --- | --- | --- |
+| 1. Made scans | yes | Words with a digit on ordinary scans: 99.9 % right (88.5 % before); on poor ones 87.2 % (44.2 %) |
+| 2. Recorded pictures | yes | 40 of 40 strings and 12 of 12 rows (38 and 10) |
+| 3. Receipts | yes | 12 of 12 pairs, as before |
+| 4. Layouts | **not at first** | On the first new pages three narrow columns were in order in 77.9 % of the lines (95.2 % before). A later change lost three lines in two columns. Both are fixed, and on new pages no group is worse than before |
+| 5. Real scans | yes | 953 of 1,623 public checks pass (766 before), more in each of the four groups. One kind of check in the old scans is worse: page numbers and stamps that the benchmark wants left out are kept more often |
+| 6. Time and memory | **memory not for very large scans** | An ordinary page takes 2.8 s (3.8 s before) and at most 0.68 GB. A scan of 28 million pixels takes 1.06 GB (1.07 GB before), the largest real page took 1.29 GB |
+| 7. Platforms | yes | Native and WebAssembly on GitHub's Linux, Windows and macOS machines |
+| 8. Languages | yes | 65 of 102 codes are read; the other 37 are refused with a message, Arabic, Hebrew and Vietnamese among them |
+
+Two faults were found beside the rules. The recognition library sent usage reports to its maker by default, which is turned off
+([decisions](#decisions)). And books and reference lists with close columns were read across both columns, although rule 5
+held. The first repair of that failed on new made pages; the second one passed on pages that nobody had looked at.
+
+No agent was run with the new reader: whether an assistant's answers get better was not measured. The searches of the recorded
+runs are not touched by it, apart from the corpora with scans.
