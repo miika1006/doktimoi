@@ -66,19 +66,15 @@ try {
   fail(`build failed: ${error.stderr || error.message}`);
 }
 
-// 3-4. Converted text per source, from the converter the index uses.
-const { convert } = await import(pathToFileURL(path.join(scripts, 'sources.mjs')).href);
-const { createExtraction } = await import(pathToFileURL(path.join(scripts, 'extraction.mjs')).href);
-const extraction = createExtraction();
+// 3-4. Converted text per source, as the index just built holds it.
+const { openIndex } = await import(pathToFileURL(path.join(scripts, 'store.mjs')).href);
+const index = openIndex(path.join(copy, '.doktimoi', 'index.sqlite'));
+const indexed = index ? JSON.parse(index.manifest()).files : {};
 const converted = new Map();
-async function textOf(source) {
-  if (!converted.has(source)) {
-    const file = path.join(copy, source);
-    if (!fs.existsSync(file)) { converted.set(source, null); return null; }
-    const result = await convert(source, fs.readFileSync(file), extraction);
-    // Joining chunks with a newline lets a phrase that straddles a chunk boundary still match.
-    converted.set(source, normalize(result.chunks.map(chunk => chunk.text).join('\n')));
-  }
+function textOf(source) {
+  if (!Object.hasOwn(indexed, source)) return null;
+  // Joining chunks with a newline lets a phrase that straddles a chunk boundary still match.
+  if (!converted.has(source)) converted.set(source, normalize(indexed[source].chunks.map(chunk => index.body(chunk.id)).join('\n')));
   return converted.get(source);
 }
 
@@ -102,7 +98,7 @@ for (const q of questions) {
   }
   for (const item of q.expected ?? []) {
     phrases++;
-    const text = await textOf(item.source);
+    const text = textOf(item.source);
     if (text === null) { fail(`${where}: source not found: ${item.source}`); continue; }
     if (!text.includes(normalize(item.phrase))) fail(`${where}: phrase not in converted ${item.source}: "${item.phrase}"`);
   }
@@ -110,11 +106,11 @@ for (const q of questions) {
 
 const absent = questions.filter(q => q.absentTerms?.length);
 if (absent.length) {
-  // Absent terms must be absent from every source, so convert them all once.
+  // Absent terms must be absent from every source, so read them all once.
   const all = [];
   for (const file of onDisk) {
-    const source = file.replace(/^docs\//, '');
-    try { const text = await textOf(source); if (text !== null) all.push([source, text]); } catch (error) { fail(`conversion failed for ${source}: ${error.message}`); }
+    const source = file.replace(/^docs\//, ''), text = textOf(source);
+    if (text !== null) all.push([source, text]);
   }
   for (const q of absent) for (const term of q.absentTerms) {
     terms++;
@@ -123,7 +119,7 @@ if (absent.length) {
     if (hit) fail(`${q.id}: absent term "${term}" occurs in ${hit[0]}`);
   }
 }
-await extraction.close();
+index?.close();
 if (!flags.includes('--keep')) fs.rmSync(temp, { recursive: true, force: true });
 
 const positive = questions.filter(q => q.kind === 'positive').length;

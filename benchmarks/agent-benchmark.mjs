@@ -818,7 +818,6 @@ async function main() {
   if (values.retrieval === 'auto' && competitor) throw new Error('--retrieval auto is a Doktimoi mode; competitors take lexical or hybrid');
   if (competitor && values.retrieval !== (competitor.retrieval ?? 'lexical')) throw new Error('--retrieval must match competitor config retrieval');
   if (competitor && values.prepared) throw new Error('--prepared is for Doktimoi indexes only');
-  if (values.prepared && !semanticRun) throw new Error('--prepared is only for a prebuilt semantic index (--retrieval auto or hybrid)');
   // Embedding downloads a model, so auto runs only on a folder the user embedded with consent beforehand.
   if (values.retrieval === 'auto' && !values.prepared) throw new Error('--retrieval auto needs --prepared FOLDER: a copy of the corpus docs that you built and embedded yourself after consenting to the model download (see benchmarks/run-guide.md, R5); the runner never embeds for auto');
   if (!values.output || !Number.isInteger(pairs) || pairs < 1 || pairs > 10) throw new Error('Use --output NEW_DIRECTORY --pairs 1..10');
@@ -832,7 +831,8 @@ async function main() {
       const prepared = JSON.parse(index.manifest());
       const expected = manifestFiles(JSON.parse(await fs.readFile(path.join(values.corpus, 'sources.json'), 'utf8')));
       if (Object.keys(prepared.files).length !== corpus.files || expected.some(file => prepared.files[file.path.slice('docs/'.length)]?.hash !== file.sha256)) throw new Error('Prepared index does not match the pinned corpus');
-      if (!index.semantic() || index.unembedded(fingerprint) !== 0) throw new Error('Prepared semantic index is incomplete');
+      // Without vectors a copy saves only time, as when a folder of scanned pages takes long to read.
+      if (semanticRun && (!index.semantic() || index.unembedded(fingerprint) !== 0)) throw new Error('Prepared semantic index is incomplete');
     } finally { index.close(); }
   }
   const task = await loadBenchmarkTask(values.task);

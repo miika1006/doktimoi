@@ -1,0 +1,344 @@
+[
+  {
+    "local": "docs/0/osa0.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/0/fi/osa0.md",
+    "sha256": "5dcc47757cd38f69cf72460950526d0cd90a8676d63549887a59f0e2680e3e0f",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/0/osa0a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/0/fi/osa0a.md",
+    "sha256": "f8fdccc811cc5ee884cb7ca5005b6913381bd09bdf6e122224941b4a99121beb",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/0/osa0b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/0/fi/osa0b.md",
+    "sha256": "7ce7800935693dd34ce06f70bd0ca8816ce6256f650f3423cdee46730e469c50",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/1/osa1.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/1/fi/osa1.md",
+    "sha256": "6ffe04774382a09dc4c617a3a562752dfd2397183e04aad8a53ab2db01f44446",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/1/osa1a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/1/fi/osa1a.md",
+    "sha256": "2d9ac8420ee19e04bd9b4a9f57f832f44993ed82cef52793a853a24085782659",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/1/osa1b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/1/fi/osa1b.md",
+    "sha256": "0df3a87483e09828221c5fafffe627c0860a11d0a5ed1cbe7bc6d0cbaa69efde",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/1/osa1c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/1/fi/osa1c.md",
+    "sha256": "444ab7dc3b47e39957ef368b8a3c1657559f8c5e53eb1c43a8630c352d478890",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/1/osa1d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/1/fi/osa1d.md",
+    "sha256": "b60719bb05b9968e2717e23d71e5a5e792ca932b133335d60fb15fb419d66fd4",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/10/osa10.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/10/fi/osa10.md",
+    "sha256": "ad91ddf7b443ea41d645c25666fa4f403ff8604e41e76e634f654e993607f199",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/11/osa11.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/fi/osa11.md",
+    "sha256": "a0e51bd1aaf0350159ce9cd03a749ebb57d117a01e7b57393c837e4bd683c1bd",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/12/osa12.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/12/fi/osa12.md",
+    "sha256": "b5359f75d10036f5002e45df390731b7a6c11d95929ef43e8ff71462d81db6bd",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/13/osa13.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/13/fi/osa13.md",
+    "sha256": "974538d81df5c1f1b4ae097fc3747cb6bcd693f698cfef9c43695901e55945a7",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/13/osa13a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/13/fi/osa13a.md",
+    "sha256": "b8f18f1bf604c7ea6261f8f23c36655009259b18b67d1e581b7e6a3cdf50cf11",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/13/osa13b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/13/fi/osa13b.md",
+    "sha256": "223b6401cbef7e8989b47f5e108015aa80996e326bd7cf01c660f1221f6285e3",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/13/osa13c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/13/fi/osa13c.md",
+    "sha256": "ed5ec33451c55ff338abfd552bad0a0a438ae641751c5633481d0102a86a408a",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/14/osa14.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/14/fi/osa14.md",
+    "sha256": "3d60043b0c7465161df38abcd443950ee649abb54f963fb48a597f1686a1b297",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2.md",
+    "sha256": "a14710e8ac5f66347bde36c0ed74113cd9a7d64bc57380786f01c9491c86ad06",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2a.md",
+    "sha256": "154855988352ebb5f0d020b6013feaf4580a7842f93c64a38b1ab7b1fba924ab",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2b.md",
+    "sha256": "d97863d87c6ef2da7030cee90e297a3891685d1d4dc47a5fed3c4c8a32a7fc2f",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2c.md",
+    "sha256": "cfa3e0cd1c9c6fe62e328ab5aa83cd47881ca08a1a5f5188ec0ec88b1bac2fb7",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2d.md",
+    "sha256": "4c7520bc8a9dfaac9cb89d31264a3476ded7d6c56210acd725c4e0e3f54a1762",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/2/osa2e.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/2/fi/osa2e.md",
+    "sha256": "021edc120e127dedbb541681aa28d8b7a01b0673ee5c32d98d3de4f86ef0f41d",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/3/osa3.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/3/fi/osa3.md",
+    "sha256": "a7988404d8320529cb0321448356415c42b78d4af1c24981f0ae8fe4faaf5407",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/3/osa3a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/3/fi/osa3a.md",
+    "sha256": "b39b456459fef10203e90e3b467bcbe4c920e2d4a2a9eeaab0968c9f875fa9b6",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/3/osa3b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/3/fi/osa3b.md",
+    "sha256": "6729d0c8d6ca3c42cde5e3f803081c9acbf0ac734a60e028b3ad21919041e450",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/3/osa3c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/3/fi/osa3c.md",
+    "sha256": "03301142048b7a5c22785f698b16754aee10b57c96be525085f3613ba3317f71",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/3/osa3d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/3/fi/osa3d.md",
+    "sha256": "2601f1ea19154ccc5f1a61e4f8f52bc1b04ad455e9d74d2cd7b91d68131a521c",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/4/osa4.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/4/fi/osa4.md",
+    "sha256": "bd94f167056a56b1e5ccb2c561b5a6affa9fea1c0480e7be533197011f770b1c",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/4/osa4a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/4/fi/osa4a.md",
+    "sha256": "e558059c928757b72597ca4e49196c30f42a7d9b02c83a22d65c2f605297e4df",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/4/osa4b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/4/fi/osa4b.md",
+    "sha256": "cab6cfc1116bb3e73c75329a9ab4679c24368707f3c45a5ff604ec9e5d9e912b",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/4/osa4c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/4/fi/osa4c.md",
+    "sha256": "fa30cb91cf1c1409365c974ba5f63bd80fe07aec9df3ee9ec72ed17ff21a9a4d",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/4/osa4d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/4/fi/osa4d.md",
+    "sha256": "59415d7cf2febaaa87fd8e4a01ea5375b1d5c1540f711c7f67f373c882568331",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5.md",
+    "sha256": "18b127f67cad75c0113cdb2aeab9a33f3783e110bae7d269beee2dd2029a828b",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5a.md",
+    "sha256": "5e80934242615526eec6b3f0b7862540ac4f8f395524d9af4570c14bc5d8d4ba",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5b.md",
+    "sha256": "ffde759ccd50b47f81b65b0ab6f5a6a3b69756bb398ac3c155aad72936ebd826",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5c.md",
+    "sha256": "9131ffb692e30955d3ff939a03f9186f538d70a9a522248461757ac0f027aa81",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5d.md",
+    "sha256": "f4b36ab85dfdd5676b4e59254b6b6911b80a106e9b2a509c43d8f33e9cf37b91",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/5/osa5e.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/5/fi/osa5e.md",
+    "sha256": "33058705c994bb531c391fec47c13167b097d99d7313a73417ee3c10670ab8ef",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/6/osa6.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/6/fi/osa6.md",
+    "sha256": "df8704c8c8b299e25f3bcd2600a19fac15541bee3698c004187627d7b46413b2",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/6/osa6a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/6/fi/osa6a.md",
+    "sha256": "8d212016647aff05befcb87865dcb23ab869a77aba9335168d2247ff42396348",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/6/osa6b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/6/fi/osa6b.md",
+    "sha256": "38e1906bc738ae2caa7bf212422bfc8f80698d560cc6cbab4975c5d246fc6d7e",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/6/osa6c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/6/fi/osa6c.md",
+    "sha256": "d388a9f18ca7ecd1932008531e4d4d5d170d5fff7ec11914449f9559e2949f4d",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/6/osa6d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/6/fi/osa6d.md",
+    "sha256": "335a3b2efd1ec18a7cced153db391d38bf6dee46b0bb63432b9cf4bb2112fc09",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7.md",
+    "sha256": "9fcc167ce82f0861e8a9bbd17dc9bdb8297b2d16b3b1edd541a54d95a1c0064f",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7a.md",
+    "sha256": "ff9219d29937ef98c23e45d408d45e615771f3c38f6387c490c7bcd561a93847",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7b.md",
+    "sha256": "a555e1540cf5d79b265a981a82e7215f5a1b9eab37c8eaf6decf407e05ccf19c",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7c.md",
+    "sha256": "0bb6ee72732c571d615c7deaa90294a5c38053d9eb5fe714e159a518e443923e",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7d.md",
+    "sha256": "050623c13dca7fb9d5f80d20f1812afe3f03fd278251f0bea0aaf4f3fec694d0",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7e.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7e.md",
+    "sha256": "6d99337b8bedbd75e7783935eef5d21ca7a1c2da97de30d31f8797d778699c6c",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/7/osa7f.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/7/fi/osa7f.md",
+    "sha256": "239e98ad5d2120a1f2748ec072369c966ec802a508e62d5b27ee11c044376a80",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8.md",
+    "sha256": "f50ba6e62ebde27a475c5b4ef512e60fc672d483434f729b34bfc3e1eb3000ec",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8a.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8a.md",
+    "sha256": "97f6885e91d51ac62d5f460a6c91cdb4cb990e12687320ac8b40bb50d2e920a0",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8b.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8b.md",
+    "sha256": "067803be71fa4c21538b22f100e412ad35b8f0f2bd9753840c848e0c48d424bc",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8c.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8c.md",
+    "sha256": "ea7551e06d7aabb4fc2f4fcf57f3e094882862023186c68bfd1d6394f01829af",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8d.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8d.md",
+    "sha256": "23fe6eba0435616f49e1b5a2b2af70bb4ca59e78f248b6ca2d43bd11d6c811bb",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/8/osa8e.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/8/fi/osa8e.md",
+    "sha256": "ee6257f8fdaee70be50e32a81a93af89f4bba490885248892bdae54d9df14e21",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  },
+  {
+    "local": "docs/9/osa9.md",
+    "url": "https://raw.githubusercontent.com/fullstack-hy2020/fullstack-hy2020.github.io/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/9/fi/osa9.md",
+    "sha256": "395c944cfee0bc7151c04624fdc69048cf44224c2a60ca59279801d8b516d141",
+    "license": "CC BY-NC-SA 3.0; not kept in this repository"
+  }
+]

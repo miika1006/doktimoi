@@ -1,0 +1,1184 @@
+[
+  {
+    "local": "docs/2024 Childcare Statement.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d90786a64afd7f9fb3e85be0b5e111c5/2024%20Childcare%20Statement.pdf",
+    "sha256": "d90786a64afd7f9fb3e85be0b5e111c568f78348bae9fa31706fd19413387d0f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/AR_Accrual-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9b3ff362d6764c61c29298ab132685ab/AR_Accrual-1.xlsx",
+    "sha256": "9b3ff362d6764c61c29298ab132685ab67835d84088751d09f9ea2c0686b695c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Accr2011-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ec5e2b463297b0ddfb074a036ed58b8b/Accr2011-1.xlsx",
+    "sha256": "ec5e2b463297b0ddfb074a036ed58b8bb79bcbecc255f33308cc5a74e32da2d3",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/AccrBonus-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d66ebb3cc6c362e11462625f9808cf36/AccrBonus-1.xlsx",
+    "sha256": "d66ebb3cc6c362e11462625f9808cf3666b07991c1b83539cbdc3089b5abf321",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/AccrMisc-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/719bfd265bf5d3da69da4d7864672b60/AccrMisc-1.xlsx",
+    "sha256": "719bfd265bf5d3da69da4d7864672b60d5c02977964321d312a84556e847de8a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Acquisition Criteria (2).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/901e943a97328a661f9e704ae43eeea1/Acquisition%20Criteria%20%282%29.pdf",
+    "sha256": "901e943a97328a661f9e704ae43eeea167e7805385a99322f1c24f8e159125c4",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Anemia MANAGEMENT Protocol- ARANESP.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ef7c618b55ad387e28f47e3bebfb1f46/Anemia%20MANAGEMENT%20Protocol-%20ARANESP.docx",
+    "sha256": "ef7c618b55ad387e28f47e3bebfb1f46e861377ca4fce3ceb3a34a37c83afc20",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Anemia Management Protocol- Venofer.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9e08102f47e983aa2c38cb8c02d532e7/Anemia%20Management%20Protocol-%20Venofer.docx",
+    "sha256": "9e08102f47e983aa2c38cb8c02d532e7696fd05fd8150f3d62e55c841e23b42a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Anne Smith, Useful Technologies.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/8e89d2cb425fe8c051f9198110c98b84/Anne%20Smith%2C%20Useful%20Technologies.docx",
+    "sha256": "8e89d2cb425fe8c051f9198110c98b849440d53fa1c4c0071d6f1373f4bdf262",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Anti foam COA_MR.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d4b383f877a2619cbc570dc276377ff1/Anti%20foam%20COA_MR.pdf",
+    "sha256": "d4b383f877a2619cbc570dc276377ff1ac90347b5700c29663aa46e984bf0287",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Arena table layout-v3.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/aa4c414a1cc862720134505c3922d1e5/Arena%20table%20layout-v3.pdf",
+    "sha256": "aa4c414a1cc862720134505c3922d1e55742ace1e463e55aff9315598ca0c91b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Corp_Payrolls_April_2025-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/3f82469796cc673a356823a06278838c/Aurisic_Corp_Payrolls_April_2025-1.xlsx",
+    "sha256": "3f82469796cc673a356823a06278838cad6271a87b78130e68a6d1f5c80a7d98",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Financials_3-25-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/21d59a3e152d568eff768dd9947d9254/Aurisic_Financials_3-25-1.xlsx",
+    "sha256": "21d59a3e152d568eff768dd9947d925415eb0cb83a39e9d75dbaa41077bf4022",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Expenses_4-25-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f41836df23874e5e027be27fd10ae305/Aurisic_Prepaid_Expenses_4-25-1.xlsx",
+    "sha256": "f41836df23874e5e027be27fd10ae30582d45d12b4a6513bfba0671c80fd44d2",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Expenses_Apr25.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2f0f77ed28ec98110006c77c286558fc/Aurisic_Prepaid_Expenses_Apr25.pdf",
+    "sha256": "2f0f77ed28ec98110006c77c286558fcf4e6ad7f2613c340e8310acacd879966",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Expenses_Feb25.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0d96c101001bcad1d8cc0c2d6de5df74/Aurisic_Prepaid_Expenses_Feb25.pdf",
+    "sha256": "0d96c101001bcad1d8cc0c2d6de5df74d8c6984521a60fdf75e9a038a2df3e20",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Expenses_Jan25.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6f09f2533df11e713008a96372fea9bf/Aurisic_Prepaid_Expenses_Jan25.pdf",
+    "sha256": "6f09f2533df11e713008a96372fea9bfa03d3f9cecbc600bcbd929db7ef8423d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Expenses_Mar25.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/7ed8b041310d72169ceb6595819b84a0/Aurisic_Prepaid_Expenses_Mar25.pdf",
+    "sha256": "7ed8b041310d72169ceb6595819b84a07a43bcfcf4f0131946b381233bba1e1d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Aurisic_Prepaid_Insurance.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2f82ff213ec2ae28a3d84baaee2f5e5a/Aurisic_Prepaid_Insurance.pdf",
+    "sha256": "2f82ff213ec2ae28a3d84baaee2f5e5a0fb9fa761a57a0c9c367c032289f3011",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Avail 6.27.25.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/1559b2d559683cb8e3c9f88220815bf4/Avail%206.27.25.pdf",
+    "sha256": "1559b2d559683cb8e3c9f88220815bf4ff23535b10bb82c7ec5806cd2d8af7f2",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Award Data Report.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c13889e954f4ce8d032fcb426dbbb707/Award%20Data%20Report.xlsx",
+    "sha256": "c13889e954f4ce8d032fcb426dbbb70721d4bd1825dcc177d624d7e9a8994369",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/BOB 1099-B edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d7cbc50f1ecaa6cde65a056265d55b9a/BOB%201099-B%20edit.pdf",
+    "sha256": "d7cbc50f1ecaa6cde65a056265d55b9af19c85148babd08310bad82673424298",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/BOB 1099-INT Rose Edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/82025a6c7590c8b8335acdb85503ff26/BOB%201099-INT%20Rose%20Edit.pdf",
+    "sha256": "82025a6c7590c8b8335acdb85503ff26caf26d29426c752ac1a99d3bd6533630",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/BOB W2 COMPANY X edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/de2375f30dc2f1a6155cda663e6f48fa/BOB%20W2%20COMPANY%20X%20edit.pdf",
+    "sha256": "de2375f30dc2f1a6155cda663e6f48fa2729c2dbe4d326dbc8a2dbcf4b19fb1b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/BOB W2 COMPANY Z edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/5afd4a8c335623509907c1455aed00cf/BOB%20W2%20COMPANY%20Z%20edit.pdf",
+    "sha256": "5afd4a8c335623509907c1455aed00cfad19ef4c174e32bb04ac806dc119213c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Bass Edit Spots.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/5940a94634a27388fbbcebb96df50f03/Bass%20Edit%20Spots.docx",
+    "sha256": "5940a94634a27388fbbcebb96df50f0327533d8860327b5b57d9f6623b411768",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Blank Daily Shipment Manifest.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/aa5b2c0f19996b0927ee429972fcfb93/Blank%20Daily%20Shipment%20Manifest.xlsx",
+    "sha256": "aa5b2c0f19996b0927ee429972fcfb93b6d7beece74dc4ae79f468148d0de5a3",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Blank Location Report.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d70a1af75325679ac81143f10492350e/Blank%20Location%20Report.xlsx",
+    "sha256": "d70a1af75325679ac81143f10492350ee0d4d4c30aea8ce430a5a6bf2be53b8a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Budget Planning Principles.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d460ca9c47e44fbd248a60a92bba8c75/Budget%20Planning%20Principles.pdf",
+    "sha256": "d460ca9c47e44fbd248a60a92bba8c75805eb91fa2053d8fb423ffffabe48d1c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/CBA excerpt.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4e2deede441818560dc6da2a5a98bd1d/CBA%20excerpt.docx",
+    "sha256": "4e2deede441818560dc6da2a5a98bd1da4cc7fe54fa4590a97418622d560f478",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/COA.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6498264b7ee431a71a604675222584eb/COA.xlsx",
+    "sha256": "6498264b7ee431a71a604675222584ebb50146a46bd545feff3fbc7e8c774522",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/COMPLETED 2024 Client Intake Form - Bob and Lisa Smith.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/cd65ec41e28fd163af154c2361285d5f/COMPLETED%202024%20Client%20Intake%20Form%20-%20Bob%20and%20Lisa%20Smith.pdf",
+    "sha256": "cd65ec41e28fd163af154c2361285d5f75ec99e288e4efb7e209b0c9823793bc",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/COVER PLATE.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/7f750b6578152bd05432da98ee183afa/COVER%20PLATE.PDF",
+    "sha256": "7f750b6578152bd05432da98ee183afa78607b993e0444a2337a1face06b6674",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Cadaver Budget.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9be06106acf0ff3002fa17addb379048/Cadaver%20Budget.xlsx",
+    "sha256": "9be06106acf0ff3002fa17addb3790481a894aedea24eea755439f129f13d084",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/CareNotCutbacks_Script.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/601577415f0cbb1292ca65f9992ab792/CareNotCutbacks_Script.pdf",
+    "sha256": "601577415f0cbb1292ca65f9992ab792659fa9b724c3b54ef76a65ddf10167ba",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Case Creation Guide for Michael Reynolds (Case PT-2025-1782).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/7bd7f89afe2ea208b44e1b5942bfa4c9/Case%20Creation%20Guide%20for%20Michael%20Reynolds%20%28Case%20PT-2025-1782%29.pdf",
+    "sha256": "7bd7f89afe2ea208b44e1b5942bfa4c96da16d8ec4fc56351f9086408c47796b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Case Detail Summary for Michael Reynolds (Case PT-2025-1782).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/5ec3ba1a57dd92417f235a95bb7bbd03/Case%20Detail%20Summary%20for%20Michael%20Reynolds%20%28Case%20PT-2025-1782%29.pdf",
+    "sha256": "5ec3ba1a57dd92417f235a95bb7bbd038ada94af5a278f8a084c2ba300946b49",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Case One.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4712900d4bda3ef442818af676ed7fdc/Case%20One.docx",
+    "sha256": "4712900d4bda3ef442818af676ed7fdc52c30ca46e67781bc8c855e13a79c948",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Case Three.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/69b8a9055881ed0f9d3a53428bbb96df/Case%20Three.docx",
+    "sha256": "69b8a9055881ed0f9d3a53428bbb96dfccd65cd61a10896f363e92bb463b1ca3",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Case Two.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/23f24ecc2551ea538181d7e7b424ead5/Case%20Two.docx",
+    "sha256": "23f24ecc2551ea538181d7e7b424ead52f454408a773093ca1331cb990dbdc33",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Change Control Form.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/cdd2a8a216946f04ecb01de7f1650f02/Change%20Control%20Form.pdf",
+    "sha256": "cdd2a8a216946f04ecb01de7f1650f021e4e0a0fb07881999abda8e440dbcf3e",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Change Control SOP Working Session Internal Input Summary.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6823215b962a3565ad4516b7e1b005f4/Change%20Control%20SOP%20Working%20Session%20Internal%20Input%20Summary.docx",
+    "sha256": "6823215b962a3565ad4516b7e1b005f47c36fad32e100c09485df5b58674f056",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Clauses Sheet.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d491d8466b25b61ec8d03a19ffe782c9/Clauses%20Sheet%20.pdf",
+    "sha256": "d491d8466b25b61ec8d03a19ffe782c92c0d23b106d999ddeda1fb9ccb513e47",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Clinic Logo 2(1).docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/07977d46f3e810d188b65de1a0e4e783/Clinic%20Logo%202%281%29.docx",
+    "sha256": "07977d46f3e810d188b65de1a0e4e78362bf8ddf674504f038eadc42483843a4",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Closed Rental Agreements- June 27, 2025.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ce62841ec25ee0ab1874df6d1bb383e0/Closed%20Rental%20Agreements-%20June%2027%2C%202025.xlsx",
+    "sha256": "ce62841ec25ee0ab1874df6d1bb383e025fd573b3fbfb25cb5356912cad20d8a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Company objectives and time log.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0a23637b48915aaf06a8a7694314dbff/Company%20objectives%20and%20time%20log.docx",
+    "sha256": "0a23637b48915aaf06a8a7694314dbff961fa8edbae3e00fce2eeec9979c86be",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Compensation Model Ideas.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0608371b74fb5d30da16ce261aede297/Compensation%20Model%20Ideas.docx",
+    "sha256": "0608371b74fb5d30da16ce261aede2979cd32dda8050ebb0cd9e2c1060ff3ef5",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Confidentiality Statement.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d043f245a0a1b62e99370d0bf4b66725/Confidentiality%20Statement.docx",
+    "sha256": "d043f245a0a1b62e99370d0bf4b66725a9654748acf9df2dc25a0a0702e3aece",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Copy of Capacity sheet.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4e38b04e8edcb5875cd36e58ee7f821c/Copy%20of%20Capacity%20sheet.xlsx",
+    "sha256": "4e38b04e8edcb5875cd36e58ee7f821ca90d99ec3e9202df2994d4a49215c98b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Critical Components List Updated.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c8ee668e1a545d3824c7adb90ff2287b/Critical%20Components%20List%20Updated.xlsx",
+    "sha256": "c8ee668e1a545d3824c7adb90ff2287b398482cb44485273a96c4bb8a28a2e45",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Current Class Evaluation Form.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/cccea9199916ff3540f7672879993284/Current%20Class%20Evaluation%20Form.docx",
+    "sha256": "cccea9199916ff3540f7672879993284c73784c5c2e425bf2652ec3ca702bb55",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Current Product Price List.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/062f057c961cefe89513e32097df802b/Current%20Product%20Price%20List.xlsx",
+    "sha256": "062f057c961cefe89513e32097df802bdeb40a25ef4927a0630b01c95d331cd7",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Current Renewal Letter.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0ed2a7ea01432e01078397f8eac2df90/Current%20Renewal%20Letter.docx",
+    "sha256": "0ed2a7ea01432e01078397f8eac2df90aed9ee6d096631dce7b049c9e75ce36f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Current_Architecture_Summary.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9b8edc7cc58c7c301316b8cf8adca302/Current_Architecture_Summary.docx",
+    "sha256": "9b8edc7cc58c7c301316b8cf8adca302c84ac8f6c16c6d7f985facfa66ae0adf",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/DATA XR MU 2023 Final (2).xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/83cd6e2233b76f20b6a6643217f9ebb3/DATA%20XR%20MU%202023%20Final%20%282%29.xlsx",
+    "sha256": "83cd6e2233b76f20b6a6643217f9ebb3f60f7d50909a4bcb4719d70e2c3dd26f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/DATA-Beutist Set Selling-v2.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/7aef029e58a67b9ce3b8fd6110d8160b/DATA-Beutist%20Set%20Selling-v2.xlsx",
+    "sha256": "7aef029e58a67b9ce3b8fd6110d8160b636ac3a49d4b20a4b09b278b29430a8d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Daily Receiving Log 062425.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/671950d3fca5fbfff3d1866bb5c47aaf/Daily%20Receiving%20Log%20062425.xlsx",
+    "sha256": "671950d3fca5fbfff3d1866bb5c47aaf9fba1f0e04fae2a99091bb5ca88ce307",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Daily Tasks.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a19ff917a5f84ec4b136400cec4a5e1f/Daily%20Tasks.docx",
+    "sha256": "a19ff917a5f84ec4b136400cec4a5e1f478dd2dfb53abeb78462912563cdf73f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Damage list.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/dc3d2aa5643d1f222c13b2cc132bd1a3/Damage%20list.xlsx",
+    "sha256": "dc3d2aa5643d1f222c13b2cc132bd1a348ebbbbb2948e39bb58c7de4281e94c4",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Dashboard output week 1 data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d1086763fe7970c9a8f1b1ac53dfd269/Dashboard%20output%20week%201%20data.xlsx",
+    "sha256": "d1086763fe7970c9a8f1b1ac53dfd269383bc1e81f2c8343e27c6e0ea837816d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/93dfbabef1f9fbdec5ab6890c94333e9/Data.xlsx",
+    "sha256": "93dfbabef1f9fbdec5ab6890c94333e9e1f39c1e04be70878ad043a7144fe9a3",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Document A - Email Thread Task 8 Veterans.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/690bb18c0e997a066e08866074744414/Document%20A%20-%20Email%20Thread%20Task%208%20Veterans.pdf",
+    "sha256": "690bb18c0e997a066e08866074744414301c60389307c4811821e4487cac81c5",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Document B - PACT Act Links.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6fe3866dfe71efe2605ae7ffc6e14911/Document%20B%20-%20PACT%20Act%20Links.pdf",
+    "sha256": "6fe3866dfe71efe2605ae7ffc6e14911c744de6030d0e79b16aa5e3094c632f1",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/ECID Constituent Feedback Tracking Log.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/816a92c72c00a231c92e85f79391d002/ECID%20Constituent%20Feedback%20Tracking%20Log.xlsx",
+    "sha256": "816a92c72c00a231c92e85f79391d0026eed08a948a36026b5f947f691e7ae3f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Educational video series.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/86c9321e8b99a5207e367dd216f224ad/Educational%20video%20series.pdf",
+    "sha256": "86c9321e8b99a5207e367dd216f224ad995f7dd4074c75004b097ef53dd8c469",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Email Trail Floorstands.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0d79e0cdd2e811609e73dcadc34d682f/Email%20Trail%20Floorstands.docx",
+    "sha256": "0d79e0cdd2e811609e73dcadc34d682f6d27c38b712de4824385e98f52e3b347",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Evaluation_stocking.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/011093da681a3aeb5d442fc8c4f29942/Evaluation_stocking.xlsx",
+    "sha256": "011093da681a3aeb5d442fc8c4f29942a5ccedcf25fa6b8b4375bb212e1aa291",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Exit Survey Feedback.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ef991a800b19839204fe74a4dd41205a/Exit%20Survey%20Feedback.xlsx",
+    "sha256": "ef991a800b19839204fe74a4dd41205a32b8ca7a965b6f1305cb55996f2b0b2f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/FG BOM Requirement.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/991a189304f6edfd7c91c426becc81ad/FG%20BOM%20Requirement.xlsx",
+    "sha256": "991a189304f6edfd7c91c426becc81ad3af8403c27fc7fcb5ea33bf2f373fcbe",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Fair Farm press release.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ccc83ac0b01a6b13a27e62ebd5792f70/Fair%20Farm%20press%20release.docx",
+    "sha256": "ccc83ac0b01a6b13a27e62ebd5792f7086d19d3ec5e4ef0d8ae19e75dedd605c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Fall Music Tour Ref File.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4e6e2b8d17f751e483aad52c109813b4/Fall%20Music%20Tour%20Ref%20File.xlsx",
+    "sha256": "4e6e2b8d17f751e483aad52c109813b492f01d9d8c6ef982ad77ebead06e18cf",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Field Investigator_s notes.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f04efc8231eda5332544e83161dd4eab/Field%20Investigator_s%20notes.docx",
+    "sha256": "f04efc8231eda5332544e83161dd4eab6864817bc0e7d485efd429c080ae7eca",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Field investigator A.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/39e66e0812071bbee3079f25d4c5e50d/Field%20investigator%20A.docx",
+    "sha256": "39e66e0812071bbee3079f25d4c5e50dc2573888c9bc718e724dc3dd9fdddeba",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Field investigator B.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9d504ee569fe60c6cd7f2a4f3fe6a6ee/Field%20investigator%20B.docx",
+    "sha256": "9d504ee569fe60c6cd7f2a4f3fe6a6eedc6eca77c2738418c0aa096ae3a0c845",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Field investigator report-v2.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/cdd39ea8407931e72003194adf2a7fbc/Field%20investigator%20report-v2.docx",
+    "sha256": "cdd39ea8407931e72003194adf2a7fbcdbefd65454225db027034eca3acae4a0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/FulltimeEquivalentReport-AdministrativeSupportServices.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/202a877b18bc077c55777e6a65faae79/FulltimeEquivalentReport-AdministrativeSupportServices.xlsx",
+    "sha256": "202a877b18bc077c55777e6a65faae798552e00bf6b662139707e04774f292e8",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Gasper Olafsen.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/74d8130643a228c9c739feaf89e28dca/Gasper%20Olafsen.docx",
+    "sha256": "74d8130643a228c9c739feaf89e28dca9e0fd8869ed0151b2c02ada613f023e0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Good Insurance Co - Loan II.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ddfdb3a18fcfe34c7adc18c2134ec689/Good%20Insurance%20Co%20-%20Loan%20II.xlsx",
+    "sha256": "ddfdb3a18fcfe34c7adc18c2134ec6895a528065304c2feb6ebc55579eebc804",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Good Insurance Co - Loan.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c04d9809419a98ed20dbeb77e6d8320d/Good%20Insurance%20Co%20-%20Loan.xlsx",
+    "sha256": "c04d9809419a98ed20dbeb77e6d8320d6c3b76a513a53c1967c656ebbd0efa55",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Grand Rounds Template.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2f471613fd5a1f94d12e0674df9d7c47/Grand%20Rounds%20Template.xlsx",
+    "sha256": "2f471613fd5a1f94d12e0674df9d7c4798b0d5a8c598010f2ceaea743bc99277",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/GreenEnergy-30_Script.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f2515f5b4d7cc98a322442ceb553f705/GreenEnergy-30_Script.pdf",
+    "sha256": "f2515f5b4d7cc98a322442ceb553f70558c810abbd9c21d1dd09eebb7efca135",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Heat Shield Request.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c037d7c3ad5619ff64346a7da5c75502/Heat%20Shield%20Request.pdf",
+    "sha256": "c037d7c3ad5619ff64346a7da5c7550204fcf05255296fd6328d7f5a27c91912",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Holiday Floorstand Store List Original.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/123c0b1cf9e9b6ecfccc06501a205384/Holiday%20Floorstand%20Store%20List%20Original.xlsx",
+    "sha256": "123c0b1cf9e9b6ecfccc06501a205384c58366059d70c74b82fc476d2b6d21cf",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Holiday Matrix final count.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/8548106161db37c37ff079eb0eec6ff9/Holiday%20Matrix%20final%20count.xlsx",
+    "sha256": "8548106161db37c37ff079eb0eec6ff98625da4ce565d96ccfb0403d7703be1d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Holiday-Conference-Event-Dates.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/1aaeb0f483548968cc03e863cf76501a/Holiday-Conference-Event-Dates.docx",
+    "sha256": "1aaeb0f483548968cc03e863cf76501a9d336f843ba354d63e376a723611ef21",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/ID Theft Policy-v2.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/af8ff59d8cea2eb467c759064aaa51bd/ID%20Theft%20Policy-v2.docx",
+    "sha256": "af8ff59d8cea2eb467c759064aaa51bdbe71eb53937fe91e263dbf24a74a36bd",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/INPUT 1 ZenAI Project Summary.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6b2e32a90c004850a89be4cb8627f9f5/INPUT%201%20ZenAI%20Project%20Summary.docx",
+    "sha256": "6b2e32a90c004850a89be4cb8627f9f5c7a159450036b31143657e0312bc1ca4",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/INPUT 2 ZenAI POC Project spend profile for month 2.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/1aebde5da9ee225623ea1d56728a6b0e/INPUT%202%20ZenAI%20POC%20Project%20spend%20profile%20for%20month%202.xlsx",
+    "sha256": "1aebde5da9ee225623ea1d56728a6b0e45b8e300e3972d9e1cff065318d9a51d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/INPUT 3 ZenAI POC Project deployment Risk Register.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a9bca1c5ab1aef2aadeae44aa9789d9f/INPUT%203%20ZenAI%20POC%20Project%20deployment%20Risk%20Register.xlsx",
+    "sha256": "a9bca1c5ab1aef2aadeae44aa9789d9f2d3f9cb049c6a6b565fe86415a5727f0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Inspection Report.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d68647bdab80e638d984dd96a7754896/Inspection%20Report.pdf",
+    "sha256": "d68647bdab80e638d984dd96a77548960b54a966de9147460e287e27d2028d31",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Internal Price & Lead Time - Sterilization C kits (1).xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2aa685f8c79c4c7bb77d4803d7288e4a/Internal%20Price%20%26%20Lead%20Time%20-%20Sterilization%20C%20kits%20%281%29.xlsx",
+    "sha256": "2aa685f8c79c4c7bb77d4803d7288e4a5bd21979ee971a2d522cc4d6910401bc",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Internal_Pricing_and_Lead_time_IEHK.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ca6328d2e3f9eac513d24a545162f958/Internal_Pricing_and_Lead_time_IEHK.xlsx",
+    "sha256": "ca6328d2e3f9eac513d24a545162f95864ff7029030aa00878648bf41b47c5d6",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Inv on line.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/63f481f2381208a6f2af5d89d2b3e5bc/Inv%20on%20line.xlsx",
+    "sha256": "63f481f2381208a6f2af5d89d2b3e5bcca08e3ee9a314be06408e2b090ec5fc5",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Inventory Incident Report FINAL.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/767092c37fd1c2f618371d1fc4f4d620/Inventory%20Incident%20Report%20FINAL.xlsx",
+    "sha256": "767092c37fd1c2f618371d1fc4f4d62024546c2f546089f8f8800323dcc444cf",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Inventory_and_Shipments Latest.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/915c72afa404c96174d69e03b74c6454/Inventory_and_Shipments%20Latest.xlsx",
+    "sha256": "915c72afa404c96174d69e03b74c6454c8dbdf9619622bad109c37c023e2d1fd",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Jim Dalton.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ec6c0724eb5dee99313a4de591d06fef/Jim%20Dalton.docx",
+    "sha256": "ec6c0724eb5dee99313a4de591d06fef12e09948939ca82708e2ae8a168249e1",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/July 2025 - Bulk Form Needed.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/770ea5e60952d111e5403a1ea116646b/July%202025%20-%20Bulk%20Form%20Needed.xlsx",
+    "sha256": "770ea5e60952d111e5403a1ea116646bab04d96ca5e87ae832141e5ece1e66ae",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Key Indicators.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/95026b9c5d38cf965691155efed8828d/Key%20Indicators.xlsx",
+    "sha256": "95026b9c5d38cf965691155efed8828d95d053c2240f54e2cd80b02b69a7d597",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LISA 1099-B edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/aeb4899708d6d6db2a471e79048bfd63/LISA%201099-B%20edit.pdf",
+    "sha256": "aeb4899708d6d6db2a471e79048bfd63c7c2ff908c07f3391a63898a7487061f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LISA 1099-DIV edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/800a32d8b7fe4b172239532bcc193b1b/LISA%201099-DIV%20edit.pdf",
+    "sha256": "800a32d8b7fe4b172239532bcc193b1b6c9ad1f845e14496e110c72f338528b2",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LISA 1099-INT Rose edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/17ae59711e82153e5a4231d02a452eb2/LISA%201099-INT%20Rose%20edit.pdf",
+    "sha256": "17ae59711e82153e5a4231d02a452eb21b0c3f922c13d1171b05d48f1ea3d2c0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LISA STUDENT LOAN INTEREST edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6cc99749ed5bed4887184afa367bf58d/LISA%20STUDENT%20LOAN%20INTEREST%20edit.pdf",
+    "sha256": "6cc99749ed5bed4887184afa367bf58d68b9a0de2986441d85182e8096d0db15",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LISA W2 COMPRESS MIDDLE SCHOOL edit.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/3d8d8f43489024751906178db52e6972/LISA%20W2%20COMPRESS%20MIDDLE%20SCHOOL%20edit.pdf",
+    "sha256": "3d8d8f43489024751906178db52e697259b95219fa6842bf851957ed667d1923",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/LY May Sales by Store and STD Sales $ by Store final.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c136ada0524ff0ec9870548683d1612e/LY%20May%20Sales%20by%20Store%20and%20STD%20Sales%20%24%20by%20Store%20final.xlsx",
+    "sha256": "c136ada0524ff0ec9870548683d1612e39ae549c47d136612ae2c1817a4f4e5f",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Lars Andersen.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/592a6817833978ff8bb2f9791f1ec660/Lars%20Andersen.docx",
+    "sha256": "592a6817833978ff8bb2f9791f1ec660d18d6636cba9e2f6bf06d2bca7d41a61",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Lease Comps.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c9e1b4047dd6527b9e08bd56b708bd48/Lease%20Comps.pdf",
+    "sha256": "c9e1b4047dd6527b9e08bd56b708bd48b2c8867f844d11abf93cb82a9e23d782",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Lease_Rate_Analysis_Template.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f8394eaa7b577e02d77de8d35b52f66d/Lease_Rate_Analysis_Template.docx",
+    "sha256": "f8394eaa7b577e02d77de8d35b52f66d4f4e85213c47db6ec7af6af14b26ac6c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Legal_Dump-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/328e0d3d319142a5d652972cf6e9cc6a/Legal_Dump-1.xlsx",
+    "sha256": "328e0d3d319142a5d652972cf6e9cc6aa43728727147dc09d6a1b2e7f5da4e63",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Letter Template Sheet.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c4cf3b59f54d0c639f7e65693063fe4a/Letter%20Template%20Sheet.pdf",
+    "sha256": "c4cf3b59f54d0c639f7e65693063fe4a4ed52e39858422d5e01d279ccf050a79",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/MEETING NOTES.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/871a1927c192dfac4e419d22cce4dfa0/MEETING%20NOTES.pdf",
+    "sha256": "871a1927c192dfac4e419d22cce4dfa0afdabc20737a9e245405c2009dc3d695",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/MOVE_OUT RPT.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9d7f1abe63d543a65cab63fa1dcc09fc/MOVE_OUT%20RPT.pdf",
+    "sha256": "9d7f1abe63d543a65cab63fa1dcc09fccaf83ac105cf2121765f8da633e8b0bb",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/MarchBudget.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d1035b4983f75c6e25420e720565a1f9/MarchBudget.xlsx",
+    "sha256": "d1035b4983f75c6e25420e720565a1f9ab54f72ff67a38b755d90598cae993b9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Material Spec_MR.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/81df0e569f4dd130e12e49d5e13e15a3/Material%20Spec_MR.docx",
+    "sha256": "81df0e569f4dd130e12e49d5e13e15a3a540ec7283f93ae26076c384800ff533",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Menopause Formulary template.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f9fdcb0f25bfa8fa49bd09c04414f739/Menopause%20Formulary%20template.xlsx",
+    "sha256": "f9fdcb0f25bfa8fa49bd09c04414f739ef70d0897e8e70c3cec322403905ff19",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Model A HL quotes_1.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c41747c5d1641a515ac32263e9a697d6/Model%20A%20HL%20quotes_1.docx",
+    "sha256": "c41747c5d1641a515ac32263e9a697d601ed029d46110764218771ed2f58efb9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Monthly Tracker- Patient Lab Results.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/56af989d8a04c76502b4d1f159f06d12/Monthly%20Tracker-%20Patient%20Lab%20Results.xlsx",
+    "sha256": "56af989d8a04c76502b4d1f159f06d1252c6e542e5f7d33a3b13e52dabab3cc0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/NAMC Applicants and Interviewers.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6becf4b2c733f26d7b947de7e4689d20/NAMC%20Applicants%20and%20Interviewers.docx",
+    "sha256": "6becf4b2c733f26d7b947de7e4689d205747f694bd31b45c4243b8a0c5b9a29d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/NEW CMA template.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/5bfd664e938b20a2bbde66d2fb2932ee/NEW%20CMA%20template.docx",
+    "sha256": "5bfd664e938b20a2bbde66d2fb2932eef3fe8ab26269e61e0e81bb32b18f1ed9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Nature Doc - Key Info and VO.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/865b7ee9a3922d7d4addb814d33a4e5f/Nature%20Doc%20-%20Key%20Info%20and%20VO.docx",
+    "sha256": "865b7ee9a3922d7d4addb814d33a4e5fe2708dd51b19fdefed884208f945eecc",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Notes for Terry Hartsdale.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/acea1b8e3879d4432def0e232d576224/Notes%20for%20Terry%20Hartsdale.docx",
+    "sha256": "acea1b8e3879d4432def0e232d576224b8effc01b3863b9c389f6dd8dc11187d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/OIIDP Mentorship Guide Background Information and NIPHS logo.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0b50c365f4096f36fefad1e80091802a/OIIDP%20Mentorship%20Guide%20Background%20Information%20and%20NIPHS%20logo.docx",
+    "sha256": "0b50c365f4096f36fefad1e80091802ad60de3b14234e77239dfbb1172e4e916",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Open Purchase Orders Listing.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a4c80d328b4344f2aff2e2c1b0f0e44c/Open%20Purchase%20Orders%20Listing.xlsx",
+    "sha256": "a4c80d328b4344f2aff2e2c1b0f0e44cf396809e491ff241866519eafd97bc03",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Orchestra assumptions and roster.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/179cdf46f7d3ab23a063831a3e680793/Orchestra%20assumptions%20and%20roster.xlsx",
+    "sha256": "179cdf46f7d3ab23a063831a3e680793737ec232db7da303238aecd35532a138",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Order Types & Challenges.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6ab5f734adc7b9d0aa2c892ccf3250fc/Order%20Types%20%26%20Challenges.docx",
+    "sha256": "6ab5f734adc7b9d0aa2c892ccf3250fc72d017143e6715822b896e00118762eb",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Order of Child Support for Michael Reynolds (Case PT-2025-1782).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/e81944488c9ceebac52552098e35f3b7/Order%20of%20Child%20Support%20for%20Michael%20Reynolds%20%28Case%20PT-2025-1782%29.pdf",
+    "sha256": "e81944488c9ceebac52552098e35f3b711e7ab4f58d95a6a7540c367b2effa33",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Organizational Chart - Administrative Support Services Branch.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/8887843882662217efdb473a6d5d664c/Organizational%20Chart%20-%20Administrative%20Support%20Services%20Branch.pdf",
+    "sha256": "8887843882662217efdb473a6d5d664c78e301752a3b4ae4735c1c78376066d6",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Outstanding_CKs_4-30-25-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/8fa9dfa255bef3b2cbf09baa7c0ee36d/Outstanding_CKs_4-30-25-1.xlsx",
+    "sha256": "8fa9dfa255bef3b2cbf09baa7c0ee36d7c6a33f3df9e4fbe91ac39dddc2ecf81",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/PATIENT NUTRITIONAL MANAGEMENT PROTOCOL.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/be86177a9d387cdfbe061350415382bd/PATIENT%20NUTRITIONAL%20MANAGEMENT%20PROTOCOL.docx",
+    "sha256": "be86177a9d387cdfbe061350415382bdee1cb2951152a7ec43c1a1a4b63c3672",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/PM Duties (1).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9633ae95869c5e80584dfc63d719714e/PM%20Duties%20%281%29.pdf",
+    "sha256": "9633ae95869c5e80584dfc63d719714e67d3a104629993a4275b8364818005c3",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/PPD1250-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2af9eb7c1c58c6042e1c028a9674612c/PPD1250-1.xlsx",
+    "sha256": "2af9eb7c1c58c6042e1c028a9674612ca014d85c9ff5ec037d8b0bc402de6b4c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/PPD1251-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2f01d8a61124af63743d4bcefd39258e/PPD1251-1.xlsx",
+    "sha256": "2f01d8a61124af63743d4bcefd39258e37580af6b4a7dc70887698310390e943",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/PURCHASE ORDER-v2.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/42aec374386759e021639ae3a2915327/PURCHASE%20ORDER-v2.xlsx",
+    "sha256": "42aec374386759e021639ae3a29153279c3468f0bd01d32c36ae3ae11dac786a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Paternity Test Results for Michael Reynolds (Case PT-2025-1782).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/018aa1c14ee1d037b18e55d1b38b4efa/Paternity%20Test%20Results%20for%20Michael%20Reynolds%20%28Case%20PT-2025-1782%29.pdf",
+    "sha256": "018aa1c14ee1d037b18e55d1b38b4efa2f915c87c1fe6638030f065fe1d37989",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Patient Information Document.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/43655dce408c177b8455507998432d43/Patient%20Information%20Document.docx",
+    "sha256": "43655dce408c177b8455507998432d43d16ee8d0413662f0c91a24fd7e49fb16",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Patient Information Sheet.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/541d0a3ec10422b4ebe5371d750c02f0/Patient%20Information%20Sheet.pdf",
+    "sha256": "541d0a3ec10422b4ebe5371d750c02f08554dc153e427e6d7ea2a3e7428db638",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Patient Lab Reports.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d8af41147f60e964f7b433908b023260/Patient%20Lab%20Reports.docx",
+    "sha256": "d8af41147f60e964f7b433908b023260506ab4c98c7289f4b0f75ee6e8f5aca9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Payroll-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a6efe49467e050a76777d74a94b17ae7/Payroll-1.xlsx",
+    "sha256": "a6efe49467e050a76777d74a94b17ae7fb44ccf5d43d8e0fd0ebbe3bcd29c1a9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Pick Tickets 062525.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/0c9d7139ad82b8101a10705716fde830/Pick%20Tickets%20062525.xlsx",
+    "sha256": "0c9d7139ad82b8101a10705716fde8300b80400b6231022442ae37dada780f8d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Plan & Establish Reference.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/25b873b9a13da23168a31a26d5532951/Plan%20%26%20Establish%20Reference%20.docx",
+    "sha256": "25b873b9a13da23168a31a26d5532951e31dd251bef486b9288ed848bc06cca1",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Policy Reimbursement Account Sample-v2.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9133c3acec23f35927f1f00a633c8682/Policy%20Reimbursement%20Account%20Sample-v2.xlsx",
+    "sha256": "9133c3acec23f35927f1f00a633c8682beca3d99e6f540be5d4b51e9c7ccea5e",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Population (4).xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/b4b6f98cfda65510720c346302e148f4/Population%20%284%29.xlsx",
+    "sha256": "b4b6f98cfda65510720c346302e148f41b474061f4555a5ebc1e90306f1771d7",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Pricing email.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/fc8f738160ce7e1cd864ca69d5700bb6/Pricing%20email.docx",
+    "sha256": "fc8f738160ce7e1cd864ca69d5700bb6c7e9de26e8eb61d6b64df69b9431e02b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Priorities and Conditions for Scheduling Grand Rounds.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/fc23517e215f68ad2e6b555d61cc390c/Priorities%20and%20Conditions%20for%20Scheduling%20Grand%20Rounds.docx",
+    "sha256": "fc23517e215f68ad2e6b555d61cc390c0228678a2e8456dcac7c6094e8ac2084",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Process Capability Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d30017e5b972bf15a12511fc0dd6b8c7/Process%20Capability%20Data.xlsx",
+    "sha256": "d30017e5b972bf15a12511fc0dd6b8c78e138cd772dbb9041aa993462bbee726",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Processing Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d18f030de4c4854185daf04838324857/Processing%20Data.xlsx",
+    "sha256": "d18f030de4c4854185daf048383248572ce003d8baef31cb27dd76f68c4f7ab0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Product Specification Reference.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/28cb3ff9528f74dc28e653142b962cb9/Product%20Specification%20Reference.docx",
+    "sha256": "28cb3ff9528f74dc28e653142b962cb9c5bb9a138fcdf4dbd6364df73307cb2a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Prof_Fee_Dump-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2704c6315098ee0960cb2500370ff607/Prof_Fee_Dump-1.xlsx",
+    "sha256": "2704c6315098ee0960cb2500370ff607f69849271bc30803bca11486668922ad",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Q9749821 Danish Wholesale & Co. Quotation.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/915b365bc4f90265af6cd2930594a15f/Q9749821%20Danish%20Wholesale%20%26%20Co.%20Quotation.xlsx",
+    "sha256": "915b365bc4f90265af6cd2930594a15fccf6c4592504ad05330d23b006b4b1a1",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Quotations and volume projection for model I headlamp.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/787218a67c75e5c2f6dc405027a2f07c/Quotations%20and%20volume%20projection%20for%20model%20I%20headlamp.docx",
+    "sha256": "787218a67c75e5c2f6dc405027a2f07c087f1c1260cdba6c2adc4465085adbb6",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Raw Data - Branch Profitability (Redacted).xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/e3b2f2466b8a0dfa76718919413b74ab/Raw%20Data%20-%20Branch%20Profitability%20%28Redacted%29.xlsx",
+    "sha256": "e3b2f2466b8a0dfa76718919413b74ab4c10ed1544560c75f75319989886df6e",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Raw Material,Purchased Parts and Tooling.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/36a071038d791960277f8594414c8f8c/Raw%20Material%2CPurchased%20Parts%20and%20Tooling.xlsx",
+    "sha256": "36a071038d791960277f8594414c8f8c6e8d8bb1aee7979b0ae1bb6027f9f24b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Rebates-1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a58d05097055f3a607bc186a54c371dd/Rebates-1.xlsx",
+    "sha256": "a58d05097055f3a607bc186a54c371dd3ea14c8ae75b8b0cca0387815ec7b37a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Recommendation Bank T.H.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/cfcab91338102d918b3bc80cf58653a3/Recommendation%20Bank%20T.H..docx",
+    "sha256": "cfcab91338102d918b3bc80cf58653a3cac18a0caf00352014fe7d9af1595d52",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Recreare_Official_Contract_Language.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/8c6c4dc7856ed9cebb1e7b35e1a71255/Recreare_Official_Contract_Language.docx",
+    "sha256": "8c6c4dc7856ed9cebb1e7b35e1a71255b87ccffeef04042abfbd083813cf794a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Reference Inventory - Redacted.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/fa68778ba8f6078dbc1e777afbf1d801/Reference%20Inventory%20-%20Redacted.xlsx",
+    "sha256": "fa68778ba8f6078dbc1e777afbf1d8017098ecc26fcf653a76798717a4e86f7a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Reference_PO Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ce8f43c8d80b536f0b12e1b7ed0285b1/Reference_PO%20Data.xlsx",
+    "sha256": "ce8f43c8d80b536f0b12e1b7ed0285b1313055f836815bac4586a2cc7343726e",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Reference_PO Log.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ab708964e5685500d0d2a685ece016ed/Reference_PO%20Log.xlsx",
+    "sha256": "ab708964e5685500d0d2a685ece016eda03c78523694227d56dfa6c4b086b451",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Request for Indicative Pricing - IEHK 2017 - BO-757820.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/51ffc3e291f1029b855fd535b9b11404/Request%20for%20Indicative%20Pricing%20-%20IEHK%202017%20-%20BO-757820.pdf",
+    "sha256": "51ffc3e291f1029b855fd535b9b114041bce30d3419937c8b82943b5685d2212",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Resident Complaint Log.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4d987d08c97426ce3ea11ba3ee413275/Resident%20Complaint%20Log.docx",
+    "sha256": "4d987d08c97426ce3ea11ba3ee413275fae64a71caeba5ef4ca4c67ff71c68eb",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Return Issues.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a11726ae784885c387f7b42756e08667/Return%20Issues.docx",
+    "sha256": "a11726ae784885c387f7b42756e086674c0c46217e03dde108b763845e2b30d5",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Robert Palen Chart.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/692e1fc7609f75334a28d33e69d9f6eb/Robert%20Palen%20Chart.docx",
+    "sha256": "692e1fc7609f75334a28d33e69d9f6eb52fc2dd793b00545efaacd6669348e46",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Room Availability.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4740505fcb4c9fd9d6bf4f962498fea5/Room%20Availability.xlsx",
+    "sha256": "4740505fcb4c9fd9d6bf4f962498fea5c1a4ca7ae89b875b6102514b86e6314b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/SAINTLINESS_StoryBreakdownCharacterDescriptions.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/ac088f41d1d947eab0464ecb59ae2e02/SAINTLINESS_StoryBreakdownCharacterDescriptions.pdf",
+    "sha256": "ac088f41d1d947eab0464ecb59ae2e022bbfe36151f133e3cf14f3e5aa47872b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/SERVICESV5.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/55d67dd93beba9f9d6d2d400ecd18afa/SERVICESV5.docx",
+    "sha256": "55d67dd93beba9f9d6d2d400ecd18afab0dd3daff47b8f1d38b2916a9b8c8423",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Sales & Stock Last Year Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6570e63a5703b1f4901dd3e0fb61cfbe/Sales%20%26%20Stock%20Last%20Year%20Data.xlsx",
+    "sha256": "6570e63a5703b1f4901dd3e0fb61cfbe8919ea8271bedf403fdddea9562e649a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Sales and Shipment $ Proj New CosmoGenics.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c1bb630ada55e9cb8ca86e098bffeea1/Sales%20and%20Shipment%20%24%20Proj%20New%20CosmoGenics.xlsx",
+    "sha256": "c1bb630ada55e9cb8ca86e098bffeea143f5e94650bab183fea40aab879b3912",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Sample roster and schedule.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4d6d96f2061fc75357419dba98993b90/Sample%20roster%20and%20schedule.xlsx",
+    "sha256": "4d6d96f2061fc75357419dba98993b9081c5cb41b803c3bad638028dfcd358fe",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Scheduled Meetings.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/c2de137bd05465b7d60443c4b3522803/Scheduled%20Meetings.docx",
+    "sha256": "c2de137bd05465b7d60443c4b3522803a261dab46bac529a80a8bf74a73f02d1",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Service Fees.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/aa3e7d946d6bec54eee1952222273e0f/Service%20Fees.pdf",
+    "sha256": "aa3e7d946d6bec54eee1952222273e0f2491d3e9097242d3cfcc15bff1cc2e56",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Shipping parameters.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/63edd16ae28e50b012347ea841b03c64/Shipping%20parameters.xlsx",
+    "sha256": "63edd16ae28e50b012347ea841b03c64efd5d3f76e3564f2630068e9ba0e41bd",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Social Developmental History Template.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/53db233f12fd4a2b9a9cf7fa12b5bcc4/Social%20Developmental%20History%20Template.docx",
+    "sha256": "53db233f12fd4a2b9a9cf7fa12b5bcc43480bb87669b6b90e60c6e7d75caaaaa",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Spring Bazaar 2025 Vendors List-v2.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d7917d91b02ecce291abb41486b37909/Spring%20Bazaar%202025%20Vendors%20List-v2.xlsx",
+    "sha256": "d7917d91b02ecce291abb41486b3790954cd6584f72229b2c5a1a2e5d82cc65c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Stanton Capital Sub Asset Classes.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/9f6f0f17b5219718e792c08bf2140e01/Stanton%20Capital%20Sub%20Asset%20Classes.pdf",
+    "sha256": "9f6f0f17b5219718e792c08bf2140e016b0c34ee74471a6003daedfd3ad1edb9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Store Matrix final.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2b2ac74e0d0539fc220e99836692693f/Store%20Matrix%20final.xlsx",
+    "sha256": "2b2ac74e0d0539fc220e99836692693f7b60491329e82d27de0f77028c50f64b",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Supervisor submission to senior investigator.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/a798b4fa01ab60b5e9b9860593a7eaac/Supervisor%20submission%20to%20senior%20investigator.pdf",
+    "sha256": "a798b4fa01ab60b5e9b9860593a7eaac887e671a0d366652c463d878f3efc411",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/T9 Market analysis b.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/fa1d022a0122450ab088daf4a30bf037/T9%20Market%20analysis%20b.pdf",
+    "sha256": "fa1d022a0122450ab088daf4a30bf0375111b1d78abbc474dcfaffb1b2c05829",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/TENTATIVE CLEANUP SCHEDULE.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/909eb6688d89bc67287d523a9fa2d2e9/TENTATIVE%20CLEANUP%20SCHEDULE.pdf",
+    "sha256": "909eb6688d89bc67287d523a9fa2d2e91db84f30e016d1ce050d2b25546d10ac",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Team Member Roster and Ranking.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/fb0e48e1d5436aef7daf7aa4e3873cdc/Team%20Member%20Roster%20and%20Ranking.xlsx",
+    "sha256": "fb0e48e1d5436aef7daf7aa4e3873cdc117791350dcedff190e58711c1bc7de9",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Telehealth with Doxy.me.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/b49a208f6f0e9dd3dc94dc2820b89489/Telehealth%20with%20Doxy.me.docx",
+    "sha256": "b49a208f6f0e9dd3dc94dc2820b89489eb574b4563825c53611a116c53327eb0",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Territory Fit Report REF (3).xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/e8b11b0e86450c84177c4a77b2666746/Territory%20Fit%20Report%20REF%20%283%29.xlsx",
+    "sha256": "e8b11b0e86450c84177c4a77b2666746f74826e4f23fb88fd97c2840ab528eab",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Tiny-Rod Hit Inc. Reference.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6923349e6e409935ed6b5afe16066c52/Tiny-Rod%20Hit%20Inc.%20Reference.pdf",
+    "sha256": "6923349e6e409935ed6b5afe16066c524724b1bf4de1971123509d84f4b44657",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Tooling Change-Over Times.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/4dbe3c24bbb5ed85d47fff59696f58c8/Tooling%20Change-Over%20Times.xlsx",
+    "sha256": "4dbe3c24bbb5ed85d47fff59696f58c8c4a9bcaf1df4d137ce073bee536d9825",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Transactions Final.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2cde5d02ed0fe7a61037c0a1bed6dee3/Transactions%20Final.xlsx",
+    "sha256": "2cde5d02ed0fe7a61037c0a1bed6dee362597d788b3eb4e97f05886bdf0a763a",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/UAT Plan - Template.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/834f529b7fc225ceec030a6f59475f18/UAT%20Plan%20-%20Template.xlsx",
+    "sha256": "834f529b7fc225ceec030a6f59475f18a3319a8d21886b6ed0dff67455f52b26",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Useful Fair Farm CattleWatch FINAL.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/21f02e0f7259697d7f0ea9ab51c0d313/Useful%20Fair%20Farm%20CattleWatch%20FINAL.docx",
+    "sha256": "21f02e0f7259697d7f0ea9ab51c0d3132068706e657ad01bfd83dbb9e57e0246",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/VENDOR SCHEDULES.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/d8027a77868f6aaeba3c7abd3b6ccb8b/VENDOR%20SCHEDULES%20.pdf",
+    "sha256": "d8027a77868f6aaeba3c7abd3b6ccb8bdb6bb2a80a9a9768a10d1d121899efd6",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/WDTStakeholderRegistry.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/f27321058df020d263e13f2df3405742/WDTStakeholderRegistry.xlsx",
+    "sha256": "f27321058df020d263e13f2df3405742b443f4c0d00c0d720122ab2e97e45012",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/WDTTimekeepingExport_1.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2d3c529d2f8ece6a2d0834de35ebfc69/WDTTimekeepingExport_1.xlsx",
+    "sha256": "2d3c529d2f8ece6a2d0834de35ebfc69a7365bef57b7b79ab8786b30a66fffd2",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Week One Test Plan.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6513fe052d2430c0c93687e29a1cc272/Week%20One%20Test%20Plan.xlsx",
+    "sha256": "6513fe052d2430c0c93687e29a1cc2721eefaa3821ca078b147783eb03354ce8",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Weekly Sales Data.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/60e80dd2cb7d73c3e4845c5399fb95ce/Weekly%20Sales%20Data.xlsx",
+    "sha256": "60e80dd2cb7d73c3e4845c5399fb95ce5560628f16e2b18a29ec16b84ab3bb53",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/What Is RTLS (Real-Time Location Systems).docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/6cc33dc8b0cf0d51d1cbf3516e0aca9e/What%20Is%20RTLS%20%28Real-Time%20Location%20Systems%29.docx",
+    "sha256": "6cc33dc8b0cf0d51d1cbf3516e0aca9e6b3224ad26c0d25421883e375b9b004d",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Wholesale Price (1).pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/b25664c54666812c6fe739f9c7f188e8/Wholesale%20Price%20%281%29.pdf",
+    "sha256": "b25664c54666812c6fe739f9c7f188e8565280f9740390d4e4ba6c4e7f24984c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/WordDoc_ResearchFormatReferenceSheet.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/11e1dde7e3ff8cf75bd338a876d39f2e/WordDoc_ResearchFormatReferenceSheet.docx",
+    "sha256": "11e1dde7e3ff8cf75bd338a876d39f2e358101041dff8ab77a2c063f725d2c98",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Work Order Log.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/812c387423660609cfd6c157ed226fb8/Work%20Order%20Log.xlsx",
+    "sha256": "812c387423660609cfd6c157ed226fb84640939817b374e17d578295f51d196c",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Work Request MATL LAB.pdf",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/2234bbb34f0ed69bb4423f05d514fe82/Work%20Request%20MATL%20LAB.pdf",
+    "sha256": "2234bbb34f0ed69bb4423f05d514fe8247d2340d30219efe3131e78026d44a42",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Work Time Study - Source.xlsx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/bb09ca2a9999b404d7fced9202b42949/Work%20Time%20Study%20-%20Source.xlsx",
+    "sha256": "bb09ca2a9999b404d7fced9202b42949cd9f142f39554e254bac77b3686dae9e",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  },
+  {
+    "local": "docs/Workflow steps.docx",
+    "url": "https://huggingface.co/datasets/burtenshaw/gdpval-excel/resolve/a075bde77bfd499aec79ef5e084171dee3122c00/reference_files/08bf400a23c97eaccd8b56f35ae99892/Workflow%20steps.docx",
+    "sha256": "08bf400a23c97eaccd8b56f35ae9989264b1c1d81c7dc5b1ec7c4d6e22495f61",
+    "license": "not stated (reference files of GDPval, OpenAI); not kept in this repository"
+  }
+]
