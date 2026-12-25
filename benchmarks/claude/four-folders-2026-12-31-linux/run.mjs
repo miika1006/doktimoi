@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Prepares and makes the 28 runs of this comparison (rules: README.md beside this file).
+//   node benchmarks/claude/four-folders-2026-12-31-linux/run.mjs prepare WORK   (checkouts, packages, documents, Claude Code, indexes; no agent)
+//   node benchmarks/claude/four-folders-2026-12-31-linux/run.mjs run WORK [--dry]
+// WORK is a folder outside the repository. Both commands go on where they stopped. A run cut off by a usage limit is
+// moved to WORK/stopped and made again; a recorded run is never repeated.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../..');
+// The measured code: the plugin folder of these two commits, both run by the runner of the first.
+export const VERSIONS = { algorithm: '4ed2997', development: '57d4d89' };
+export const FOLDERS = ['course-fi', 'ely-pdf', 'word-fi', 'business-office'];
+const CLAUDE = '2.1.353', ROUNDS = 3, AT_ONCE = 3;
+
+/** The runs in order: both versions side by side in every round, the first one alternating, ordinary files in the second round. */
+export function jobs() {
+  const list = [];
+  for (let round = 1; round <= ROUNDS; round++) {
+    FOLDERS.forEach((folder, i) => {
+      const pair = Object.keys(VERSIONS);
+      if ((round + i) % 2) pair.reverse();
+      for (const version of [...pair, ...(round === 2 ? ['files'] : [])]) list.push({ folder, version, round, name: `${folder}-${version}-${round}` });
+    });
+  }
+  return list;
+}
+
+function must(command, args, options = {}) {
+  const done = spawnSync(command, args, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
+  if (done.status !== 0) throw new Error(`${command} ${args.join(' ')}: ${done.error?.message ?? `exit ${done.status}`}`);
+}
+const npm = (args, options) => must('npm', args, { shell: process.platform === 'win32', ...options });
+const corpus = folder => path.join(repo, 'benchmarks/corpora', folder);
+const index = (work, version, folder) => path.join(work, 'index', version, folder);
+
+function prepare(work) {
+  fs.mkdirSync(work, { recursive: true });
+  if (!fs.existsSync(path.join(work, 'claude'))) npm(['install', '--no-audit', '--no-fund', '--prefix', path.join(work, 'claude'), `@anthropic-ai/claude-code@${CLAUDE}`]);
+  for (const folder of FOLDERS) must(process.execPath, [path.join(repo, 'benchmarks/corpora/fetch-docs.mjs'), corpus(folder)]);
+  for (const [version, commit] of Object.entries(VERSIONS)) {
+    const checkout = path.join(work, version);
+    if (!fs.existsSync(checkout)) {
+      must('git', ['-C', repo, 'worktree', 'add', '--detach', checkout, VERSIONS.algorithm]);
+      // Files that only one version has must not stay behind.
+      must('git', ['-C', checkout, 'rm', '-rq', 'plugin']);
+      must('git', ['-C', checkout, 'checkout', commit, '--', 'plugin']);
+    }
+    const skill = path.join(checkout, 'plugin/skills/doktimoi');
+    if (!fs.existsSync(path.join(skill, 'node_modules'))) npm(['ci', '--no-audit', '--no-fund', '--prefix', skill]);
+    for (const folder of FOLDERS) {
+      const copy = index(work, version, folder), ready = `${copy}.ready`;
+      if (fs.existsSync(ready)) continue;
+      fs.cpSync(path.join(corpus(folder), 'docs'), copy, { recursive: true });
+      const started = Date.now();
+      must(process.execPath, [path.join(skill, 'scripts/doktimoi.mjs'), 'build', copy], { stdio: ['ignore', 'ignore', 'ignore'] });
+      fs.writeFileSync(ready, `${Math.round((Date.now() - started) / 1000)} s\n`);
+      console.log(`${version} ${folder}: indexed in ${fs.readFileSync(ready, 'utf8').trim()}`);
+    }
+  }
+}
+
+/** True when the folder holds a finished run, passed or not. */
+function recorded(folder) {
+  try { return JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8')).runs.length === 1; } catch { return false; }
+}
+
+async function run(work, dry) {
+  const queue = jobs().filter(({ name }) => !recorded(path.join(here, name))), left = queue.length;
+  const env = { ...process.env, PATH: `${path.join(work, 'claude/node_modules/.bin')}${path.delimiter}${process.env.PATH}` };
+  let stopped = false;
+  async function worker() {
+    while (queue.length && !stopped) {
+      const { folder, version, name } = queue.shift(), output = path.join(here, name), checkout = path.join(work, version === 'files' ? 'algorithm' : version);
+      const args = [path.join(checkout, 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--arm', version === 'files' ? 'baseline' : 'plugin', '--pairs', '1',
+        '--offline-replay', 'exclude', '--corpus', corpus(folder), '--task', path.join(corpus(folder), 'task.md'), '--output', output,
+        ...(version === 'files' ? [] : ['--prepared', index(work, version, folder)])];
+      console.log(`${new Date().toISOString()} ${name}${dry ? `: node ${args.join(' ')}` : ''}`);
+      if (dry) continue;
+      if (fs.existsSync(output)) {
+        fs.mkdirSync(path.join(work, 'stopped'), { recursive: true });
+        fs.cpSync(output, path.join(work, 'stopped', `${name}-${Date.now()}`), { recursive: true });
+        fs.rmSync(output, { recursive: true });
+      }
+      const log = fs.openSync(path.join(work, `${name}.log`), 'a');
+      const code = await new Promise(done => spawn(process.execPath, args, { cwd: checkout, env, stdio: ['ignore', log, log] }).on('close', done));
+      fs.closeSync(log);
+      // A failed audit is a recorded run. Anything else, such as a usage limit, stops the rest.
+      if (!recorded(output)) { stopped = true; console.log(`${name}: stopped with exit ${code}, see ${path.join(work, `${name}.log`)}`); }
+    }
+  }
+  await Promise.all(Array.from({ length: dry ? 1 : AT_ONCE }, worker));
+  console.log(stopped ? 'stopped: run the same command again to go on' : `${left} runs ${dry ? 'to make' : 'made'}`);
+  if (stopped) process.exitCode = 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [command, work, flag] = process.argv.slice(2);
+  if (command === 'prepare' && work) prepare(path.resolve(work));
+  else if (command === 'run' && work) await run(path.resolve(work), flag === '--dry');
+  else throw new Error('Usage: run.mjs prepare WORK | run.mjs run WORK [--dry]');
+}

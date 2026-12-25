@@ -7,7 +7,7 @@ reviews with tables, target documents, a fishery newsletter and an annual report
   Drawn with seed 20261225 from 538; PDFs without a text layer or under 150 words were left out, and at most 14 are monthly employment reviews.
 - License: documents of public authorities, no licence stated in the collection. Officials are named in them as they published it; no question asks about a person.
 - Questions: 25 (20 positive, 5 absent by terms), 35 expected phrases; two questions need two documents, one crosses languages.
-- Building the index reads hundreds of pictures and takes long. Build it once for each version and give it to the runner with `--prepared`.
+- Building the index reads 600 pictures: 24 minutes on 4 processors, also in the check below. Build it once for each version and give it to the runner with `--prepared`.
 - The documents are **not in this repository**. `node benchmarks/corpora/fetch-docs.mjs benchmarks/corpora/ely-pdf` downloads them and checks every SHA-256 against `sources.json`.
 - Role: held out. Do not tune retrieval on it. Sealed: no search was run on these questions before the first agent runs (`sealed` in `questions.json` keeps the offline metric from printing search output).
 - Written on 2026-12-25 by the session that also wrote the session leftovers, from sections drawn at random and the documents around them, read as plain converted text. Skipped were
