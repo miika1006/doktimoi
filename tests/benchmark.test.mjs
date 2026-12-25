@@ -625,6 +625,12 @@ test('plugin arm adds this checkout as a Claude Code plugin and otherwise keeps 
   assert.ok(denied(plugin).includes('Grep') && denied(plugin).some(rule => /^Read\(.*\/guide\/\*\*\)$/.test(rule)) && !denied(plugin).some(rule => rule.includes('.doktimoi')));
   // Same model, limits, allow-list and denies: only the plugin directory and the Skill tool differ.
   assert.deepEqual(plugin.filter((arg, i) => i !== at && i !== at + 1), doktimoi.filter(arg => arg !== 'Skill'));
+  // With vectors the session note asks for a draft file; the documents themselves stay closed to edits.
+  const drafting = claudeArgs({ ...values, retrieval: 'auto' }, 'plugin', docs), edits = drafting.filter(arg => /^(?:Edit|Write)/.test(arg));
+  assert.equal(edits.length, 2);
+  assert.match(edits[0], /^Edit\(\/\/.*\/\*\.md\)$/);
+  assert.ok(drafting.indexOf(edits[0]) < drafting.indexOf('--disallowedTools') && denied(drafting).includes(edits[1]) && edits[1].endsWith(`${path.basename(docs)}/**)`));
+  assert.ok(claudeArgs({ ...values, retrieval: 'auto' }, 'doktimoi', docs).includes('Write'), 'every other arm keeps both tools denied');
 });
 
 test('plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged', () => {
@@ -664,6 +670,10 @@ test('plugin arm audit counts Skill loads and hook-approved launcher commands, a
   assert.deepEqual([help.passed, help.referenceReads], [true, 1], 'usage text shows no document content');
   const unread = auditRun(encode([...search, use('j', 'Bash', { command: 'doktimoi unread "/w/docs" --ask "Which pods? All."' }), result('j', 'pods.md\n5-9 — Pods [1]')]), 'plugin', null, '/w');
   assert.deepEqual([unread.passed, unread.doktimoiCommands], [true, 2]);
+  const write = (file, mode = 'plugin') => auditRun(encode([...search, use('k', 'Write', { file_path: file, content: 'x' }), result('k', 'File created')]), mode, null, '/w');
+  assert.deepEqual([write('/w/plan.md').passed, write('/w/plan.md').drafts], [true, 1], 'a draft beside the documents, for unread --draft');
+  for (const file of ['/w/docs/plan.md', '/w/plan.sh', '/elsewhere/plan.md', '/w/docs/../../plan.md']) assert.equal(write(file).passed, false, file);
+  assert.equal(write('/w/plan.md', 'doktimoi').passed, false, 'only the plugin arm drafts');
   assert.deepEqual(doktimoiArgs(['C:\\repo\\bin\\doktimoi', 'read', 'C:/w/docs', 'a.md:1-2']), ['read', 'C:/w/docs', 'a.md:1-2']);
   assert.equal(doktimoiArgs(['node', 'other.mjs', 'search']), null);
 });

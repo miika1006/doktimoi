@@ -369,6 +369,11 @@ function auditItems(events, mode, competitor, workspace) {
     const item = event.item;
     // The sub-agent arm delegates to its one defined retriever; any other sub-agent is a bypass.
     if (item.type === 'subagent' && mode === 'subagent' && item.subagent === SUBAGENT_NAME && !item.parent) { audit.subagentCalls++; continue; }
+    // A draft beside the documents, for `unread --draft` (see claudeArgs). A refused write changed nothing.
+    if (item.type === 'file_change' && item.path && mode === 'plugin' && workspace && sourcePath(paths.dirname(item.path)) === sourcePath('.') && item.path.endsWith('.md')) {
+      audit.drafts = (audit.drafts ?? 0) + 1;
+      continue;
+    }
     if (['web_search', 'mcp_tool_call', 'file_change', 'subagent'].includes(item.type)) audit.violations.push({ id: item.id, type: item.type, ...(item.subagent && { subagent: item.subagent }) });
     // The host refused the call, so nothing entered the context; keep the attempt for review.
     if (item.type === 'denied_tool') audit.deniedAttempts.push({ id: item.id, command: item.command });
@@ -698,7 +703,7 @@ function claudeItem({ name, input }) {
   if (name === 'Grep') return { type: 'command_execution', command: `rg ${JSON.stringify(input.pattern)} "${slash(input.path ?? '.')}"` };
   if (name === 'Glob') return { type: 'command_execution', command: `rg --files -g ${JSON.stringify(input.pattern)} "${slash(input.path ?? '.')}"` };
   if (['WebSearch', 'WebFetch'].includes(name)) return { type: 'web_search' };
-  if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)) return { type: 'file_change' };
+  if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)) return { type: 'file_change', path: input.file_path };
   if (name.startsWith('mcp__')) return { type: 'mcp_tool_call' };
   if (['Agent', 'Task'].includes(name)) return { type: 'subagent', subagent: String(input?.subagent_type ?? '') };
   if (name === 'Skill') return { type: 'skill', skill: String(input?.skill ?? '') };
@@ -1126,6 +1131,8 @@ export function armInstructions(mode, { agent, retrieval, skill, docs }) {
  * names; Grep and Read of the corpus are denied there, because read-only tools need no approval.
  * The plugin arm adds this checkout as a plugin (hooks, the Skill tool, the bin/ launcher) and
  * otherwise keeps the Doktimoi arm's allow-list and denies; its hook approves bare `doktimoi` commands.
+ * In a folder with vectors its session note asks for `unread --draft "plan.md"`, so there it may write
+ * Markdown files beside the documents, as any user's agent can.
  */
 export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 'skills', 'doktimoi'), subagentModel = 'haiku' } = {}) {
   if (mode === 'batched') mode = 'baseline';
@@ -1133,6 +1140,7 @@ export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 's
   if (plugin || subagent) mode = 'doktimoi';
   const absolute = `/${docs.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)}`;
   // Competitor commands vary in spelling, so Bash is open there and the trace audit enforces the allowed calls, as with Codex.
+  const drafts = plugin && (values.retrieval ?? 'lexical') !== 'lexical';
   // Office sources are zip archives that Read cannot open; tasks allow reading their XML with Python.
   const tools = { baseline: ['Read', 'Grep', 'Glob', 'Bash(python:*)', 'Bash(python3:*)', 'PowerShell(python:*)'], competitor: ['Read', 'Bash'] }[mode] ?? ['Read', 'Glob', 'Bash(node:*)', 'PowerShell(node:*)'];
   // Deny rules override allow rules, so deny each corpus entry and leave the index's returned visuals readable.
@@ -1143,7 +1151,7 @@ export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 's
     ...(plugin ? ['--plugin-dir', path.resolve(pluginDir)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(values.debrief ? [] : ['--no-session-persistence']),
     // Permission rules apply to the sub-agent too, so it keeps the Doktimoi arm's allow-list and denies; the audit holds the main agent to delegation.
     ...(subagent ? ['--agents', JSON.stringify(subagentDefinition({ skill, docs, model: subagentModel, retrieval: values.retrieval }))] : []),
-    '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), 'Edit', 'Write', 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];
+    '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, ...(drafts ? [`Edit(${path.posix.dirname(absolute)}/*.md)`] : []), '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), ...(drafts ? [`Edit(${absolute}/**)`] : ['Edit', 'Write']), 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

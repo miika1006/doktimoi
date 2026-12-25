@@ -103,6 +103,12 @@ Both features pass if all of this holds:
 
 If a rule does not hold, the result is written here as plainly as a good one, and nothing is tuned on the same runs.
 
+**How they run**, written before the first one (the owner agreed on 25 December): `--arm plugin --retrieval auto` in folders with
+vectors from EmbeddingGemma 300M, with nothing said of `unread` beyond the session note and the skill. The agent may write Markdown
+files beside the documents, because the note asks for a draft file; today's runs had no such file tool. The note speaks of a plan,
+design or decision. The Kubernetes memo is one, the 25 SQLAlchemy questions are not, so an agent may well skip the list there. How
+often it ran the list and what it read from it is reported with the result.
+
 ## Results
 
 Free tests of 24 December with EmbeddingGemma 300M (Q8) on four processor cores. The recordings are those in `benchmarks/claude` of
