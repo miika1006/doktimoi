@@ -482,7 +482,9 @@ grep and reading are cheaper ([when not to use it](#when-not-to-use-it)).
 **Why is semantic search off by default?** It needs a package and a model download of
 several hundred MB each, and in the benchmarks it made no answer more accurate. Replayed on recorded
 runs it does improve the check of a draft: the list named 83% of the passages an agent had missed,
-with keywords alone 69% ([results](docs/meaning-search-plan.md#results)). No agent run has tested that yet.
+with keywords alone 69% ([results](docs/meaning-search-plan.md#results)). In five design reviews by an agent
+the memos cited 25 of the 27 passages opened from the list, but a run cost 28% more and the memos were
+[not clearly more complete](benchmarks/claude/meaning-search-2026-12-25-linux/README.md).
 
 **How large a folder?** A synthetic [scale test](benchmarks/scale/README.md) built 10,000
 files (20 MB) in 12 s; background-server searches took 13.9 ms (median) and every planted

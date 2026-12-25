@@ -141,8 +141,22 @@ What follows from them:
   other 7.2%. So a draft that leaves a topic out altogether may not lead to it.
 - The list takes 0.7 s on the SQLAlchemy documents and 3 s on Kubernetes, by words 0.4 and 1.3 s.
 
-**Still unknown:** whether an agent opens the right titles, whether its answer gets better, and what that costs. Only the agent
-runs above can tell.
+### Agent runs of 25 December: not passed
+
+Ten runs ([record](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md)). One rule of four holds:
+
+1. Needed SQLAlchemy places on screen: 86.5%, at least 90% wanted. **No.**
+2. Wrong SQLAlchemy answers: 6 of 125, at most 5 allowed. **No.**
+3. Kubernetes conditions: 25 of 30, at least 24 wanted. **Yes.**
+4. Cost against today: 1.28 on Kubernetes and 0.96 on SQLAlchemy, at most 1.25 allowed. **No.** Every Kubernetes run stayed below the
+   ordinary-file runs in tokens.
+
+- **The SQLAlchemy runs say nothing about the features:** no agent used them there.
+- **The list works as meant in a design review:** every agent ran it, opened 27 listed passages in all and cited 25. Three conditions
+  were first shown that way. The gain over today is within the spread between runs, and tokens rise from 180,907 to 340,796.
+- **The hook refuses the place where agents keep drafts.** Four of five wrote theirs to Claude Code's scratch folder.
+
+Nothing was changed after the runs. **Still unknown:** whether search by meaning helps an agent with questions in its own words.
 
 ## Not in this branch
 

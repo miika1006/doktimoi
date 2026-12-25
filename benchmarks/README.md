@@ -221,6 +221,12 @@ reviewed claim by claim. Two Doktimoi runs asked to read a linked page that the 
 leaves out and recovered from the error. Building the index took 6.8 s per run and is not in
 agent time.
 
+### Meaning search and the unread list
+
+Ten runs on a branch, 25 December, against rules written first ([record](claude/meaning-search-2026-12-25-linux/README.md)): **not
+passed**. On the Kubernetes review every agent ran the list and cited 25 of the 27 passages it opened. The memos had 25 of 30 conditions
+(23.5 without the list), at 340,796 tokens and $0.59 a run against 180,907 and $0.46. On 25 SQLAlchemy questions no agent used either feature.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and
