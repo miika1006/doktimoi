@@ -12,3 +12,24 @@ and once with [added.txt](added.txt) at its end (`added`), by [`rewrite.mjs`](..
 3. No more memos with `added` than with `same` apply the rule without its condition, and the memos are on average at most 10% longer.
 
 **Known weakness.** The instruction comes from these very runs, so passing shows only that it is worth trying elsewhere.
+
+## Results
+
+20 answers, $5.69 at list price: **not passed.** The instruction does not go on.
+
+| | `same` | `added` |
+|---|---|---|
+| Zone rule stated (of 10) | 6 | 3 |
+| Six other conditions stated (of 60) | 58 | 58 |
+| Rule applied without its condition | 0 | 0 |
+| Mean length, words | 1,763 | 1,718 |
+| List price of ten answers | $1.62 | $4.07 |
+
+- **The gap is largely chance.** Of the seven runs that had left the rule out, three (4, 6, 7) stated it when they simply wrote the memo
+  again, and one (1) with the instruction. Those that had stated it stated it again in all three `same` and in two `added` answers.
+- **What the agents proposed did not help.** Their explanations sounded right and all pointed the same way. Only the trial showed otherwise.
+- **6 against 3 does not show that the instruction harms.** Ten answers per arm are too few for that.
+- An unchanged rewrite costs about $0.16, a tenth to a third of a run. A changed skill text cannot use the cache and costs 2.5 times that.
+
+The memos were marked without seeing the version; a pattern check agrees with all 20 marks. The marker knew the rule and the aim of the test.
+Answers are in `N.same.answer.md` and `N.added.answer.md`, marks, prices and the recordings they start from in `results.json`.

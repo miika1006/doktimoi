@@ -79,14 +79,16 @@ Follow these steps in order. The first two are free and decide what kind of faul
 4. **Check the replies against the recordings.** They are explanations after the fact, and round 2 makes agreement likely. Calls, quotes and
    lengths can be checked, reasons cannot. In the [first use](../claude/meaning-search-2026-12-25-linux/debrief/README.md) three agents blamed the word
    limit, and the memos showed that it was not the reason.
-5. **Try the remedy on the same evidence.** `sessions.mjs` rebuilds one run up to its last tool result and adds an instruction to the skill text it
-   had read, so that the agent writes only its answer again. **Not used yet.**
+5. **Try the remedy on the same evidence.** `rewrite.mjs` rebuilds runs up to their last tool result and has each agent write only its answer
+   again, once as it was and once with an instruction added to the skill text it had read. Without `--go` it only prepares the sessions.
 
    ```sh
-   node benchmarks/replay/sessions.mjs benchmarks/claude/<run folder>/1-plugin.events.jsonl --cwd /tmp/empty --before-answer --add-to-skill "..."
+   node benchmarks/replay/rewrite.mjs --add added.txt --output /tmp/rewrite --run benchmarks/claude/<run folder>/1-plugin.events.jsonl
    ```
 
-   - Let every session go on without the change as well: a run that failed may succeed by chance.
+   - **Several rewrites per run and arm, not one.** In the [first use](../claude/meaning-search-2026-12-25-linux/rewrite/README.md) three of seven
+     failed runs succeeded without any change. An unchanged rewrite costs about $0.16, one with an instruction $0.41 (Kubernetes).
+   - Unchanged rewrites alone tell how much of a gap is chance. Do them before looking for a cause.
    - Take the runs that succeeded too, or a change that breaks something goes unnoticed.
    - Try it on a task that did not suggest the change.
    - It cannot test a change of the search: other output would have led to other calls.
@@ -96,6 +98,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
 
 - `sessions.mjs`: rebuilds a recorded run as a session that Claude Code can resume.
 - `why.mjs`: asks the agents of recorded runs in two rounds.
+- `rewrite.mjs`: has the agents of recorded runs write their answer again, with and without one more instruction.
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
 - `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 95 of them are recorded on the branch
