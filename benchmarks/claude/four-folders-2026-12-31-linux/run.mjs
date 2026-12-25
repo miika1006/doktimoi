@@ -77,7 +77,7 @@ async function run(work, dry) {
   const env = { ...process.env, PATH: `${path.join(work, 'claude/node_modules/.bin')}${path.delimiter}${process.env.PATH}` };
   // As the runner starts it, so a wrong version is seen before any run.
   const claude = spawnSync('claude', ['--version'], { env, encoding: 'utf8', shell: process.platform === 'win32' }).stdout?.trim();
-  if (!claude?.startsWith(CLAUDE)) throw new Error(`Claude Code ${CLAUDE} expected, found ${claude}`);
+  if (!dry && !claude?.startsWith(CLAUDE)) throw new Error(`Claude Code ${CLAUDE} expected, found ${claude}`);
   let stopped = false;
   async function worker() {
     while (queue.length && !stopped) {
