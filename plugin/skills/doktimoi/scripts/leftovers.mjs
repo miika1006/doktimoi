@@ -21,7 +21,8 @@ const PASSAGE = 600;
 const RANKED = 100, KEPT = 40;
 // How fast the chance falls with the score: learned on seven folders of documents, 6.5 to 7.1 without any one of them.
 const SHARPNESS = 7;
-const ROOM_TOKENS = 3000;
+// Twice the room showed 15 to 25% more of the needed places on recorded runs, and no place less often (docs/search-experiments.md).
+const ROOM_TOKENS = 6000;
 // Claude Code shows about 30,000 characters of a command, the call's own answer included.
 const SHOWN_CHARS = 29500;
 // A longer passage is one line of data that would not fit, and slow to count.

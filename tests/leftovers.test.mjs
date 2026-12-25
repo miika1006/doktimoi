@@ -95,11 +95,12 @@ test('the scope of a question holds for its leftovers, and changed files bring n
 });
 
 test('leftovers stay within their room, and within what the host shows beside a long answer', async t => {
-  const docs = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`pier${i}.md`, `# Pier ${i}\n\n${`Pier number ${i} holds boats of length ${i} and more. `.repeat(8)}\n`]));
+  const docs = Object.fromEntries(['Pier', 'Shed'].flatMap(kind => Array.from({ length: 60 }, (_, i) =>
+    [`${kind}${i}.md`, `# ${kind} ${i}\n\n${`${kind} number ${i} holds boats of length ${i} and more. `.repeat(8)}\n`])));
   const { call } = await folder(t, docs);
-  await call(['pier boats length'], 'The first answer of this session.');
+  await call(['pier number', 'shed number'], 'The first answer of this session.');
   const text = await call([], 'A short answer.');
-  assert.ok(tokens(text) <= 3000 && tokens(text) > 2000, String(tokens(text)));
+  assert.ok(tokens(text) <= 6000 && tokens(text) > 5000, String(tokens(text)));
   const beside = 'A long answer. '.repeat(1850), rest = await call([], beside);
   assert.ok(rest && beside.length + rest.length <= 29500, String(rest.length));
   assert.equal(await call([], 'A long answer. '.repeat(1960)), '');

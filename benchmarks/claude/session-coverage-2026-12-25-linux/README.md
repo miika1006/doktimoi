@@ -28,7 +28,7 @@ If it does not pass, the search algorithm is not developed further. Nothing is t
 
 ## Result: not passed, by one answer
 
-The owner decided afterwards that development goes on all the same.
+The owner decided afterwards that development goes on all the same. These runs had 3,000 tokens of leftovers a call; the branch now prints up to 6,000.
 
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Linux with four processor cores. All ten audits passed. $5.98 at list prices.
 

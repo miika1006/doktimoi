@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+/**
+ * Free test for new ways to choose the leftovers of a session: plays recorded runs once per variant and counts the
+ * needed places they never saw that a variant would have shown. It chooses by itself, close to the product but
+ * not the same; confirm a winner with leftovers.mjs, which runs the product's code.
+ *
+ *   node benchmarks/replay/leftovers-variants.mjs --corpus NAME --runs FOLDER... --variants JSON [--work FOLDER]
+ *   node benchmarks/replay/leftovers-variants.mjs --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-22-linux/plugin \
+ *     --variants '{"before":{"room":3000},"now":{},"near":{"near":0.5}}'
+ *
+ * A variant sets any of: `room` tokens a call; `section` how much the score of a passage's section counts; `near` the share
+ * of a shown passage's chance lent to the passages beside it; `split` the share of the room chosen without `near`; `cover`
+ * how much a question's need falls with every likely passage shown (1 is all); `partly` the shown share up to which a passage counts as unread.
+ *
+ * A place counts once however many runs missed it: ten runs that miss the same place say one thing, not ten.
+ */
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { openIndex } from '../../plugin/skills/doktimoi/scripts/store.mjs';
+import { countTokens } from '../offline-metric.mjs';
+import { openCorpus, questionSets, recordedRuns, replayed, table, words } from './replay.mjs';
+
+const CLI = fileURLToPath(new URL('../../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const LINE_NUMBER = /^[^\S\n]*(?:[\w./\\: -]*?[:-])?\s*\d+(?:→|\t|:|-|: )/gm;
+// As in the product (leftovers.mjs). The reference and labels of a passage take about 25 tokens and 60 characters.
+const SHARPNESS = 7, RANKED = 100, KEPT = 40, ROOM = 6000, LEAD_TOKENS = 20, SHOWN_CHARS = 29400;
+const flat = text => ` ${words(text)} `;
+
+/** Every passage of an index, with its neighbours in the same section. */
+function passagesIn(index) {
+  const bodies = new Map(), all = new Map();
+  for (const { chunk, first, last } of index.db.prepare('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk ORDER BY p.id').all()) {
+    if (!bodies.has(chunk)) { const body = index.body(chunk); bodies.set(chunk, body.slice(body.indexOf('\n\n') + 2).split('\n')); }
+    const lines = bodies.get(chunk).slice(first, last + 1), text = lines.join('\n');
+    all.set(`${chunk}:${first}`, { chunk, first, lines: lines.map(flat).filter(line => line.trim()), flat: flat(text), chars: text.length + 60, text });
+  }
+  for (const list of Map.groupBy(all.values(), entry => entry.chunk).values()) {
+    list.sort((a, b) => a.first - b.first).forEach((entry, i) => { entry.beside = [list[i - 1], list[i + 1]].filter(Boolean); });
+  }
+  return all;
+}
+
+/** The chances of a question's passages; `section` adds that share of the mean score of the section's three best passages. */
+function chances(rows, all, section) {
+  if (section) {
+    const best = new Map();
+    for (const { chunk, score } of rows) if ((best.get(chunk) ?? best.set(chunk, []).get(chunk)).length < 3) best.get(chunk).push(score);
+    rows = rows.map(row => { const list = best.get(row.chunk); return { ...row, score: row.score + section * list.reduce((a, b) => a + b, 0) / list.length }; }).sort((a, b) => b.score - a.score);
+  }
+  const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(SHARPNESS * (score - top[0].score))), sum = weights.reduce((a, b) => a + b, 0);
+  return top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]);
+}
+
+function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5 }, { all, ranked }) {
+  const texts = [], asked = [], added = [];
+  let tokens = 0, resent = 0, first = true;
+  const cost = entry => entry.tokens ??= countTokens(entry.text) + 25;
+  for (const [at, call] of calls.entries()) {
+    texts.push(call.text);
+    for (const ask of call.asks) asked.push(chances(ranked(ask), all, section));
+    if (!call.follows) continue;
+    if (first) { first = !call.asks.length; continue; }
+    const shares = new Map(), out = [], need = new Map(asked.map(question => [question, 1]));
+    const shareIn = (entry, shown) => { let got = 0, length = 0; for (const line of entry.lines) { length += line.length; if (shown.some(text => text.includes(line))) got += line.length; } return length ? got / length : 1; };
+    const share = entry => { if (!shares.has(entry)) shares.set(entry, shareIn(entry, texts)); return shares.get(entry); };
+    if (cover) for (const question of asked) for (const [entry, chance] of question) if (share(entry) > partly) need.set(question, need.get(question) * (1 - cover * chance));
+    let room = size - LEAD_TOKENS, chars = SHOWN_CHARS - call.printed;
+    const pick = (lend, keep) => {
+      const pool = new Map(), add = (entry, question, chance) => { if (share(entry) <= partly) (pool.get(entry) ?? pool.set(entry, []).get(entry)).push([question, chance]); };
+      for (const question of asked) for (const [entry, chance] of question) {
+        add(entry, question, chance);
+        if (lend && share(entry) > 0.3) for (const other of entry.beside) add(other, question, lend * chance);
+      }
+      const rate = ([entry, list]) => list.reduce((sum, [question, chance]) => sum + chance * need.get(question), 0) * (partly > 0.5 ? 1 - share(entry) : 1) / cost(entry);
+      const items = [...pool].map(item => [item, rate(item)]).sort((a, b) => b[1] - a[1]);
+      while (items.length) {
+        // The worth of the rest only falls as questions are covered, so only the first needs counting again.
+        while (cover && items.length > 1) {
+          const now = rate(items[0][0]);
+          if (now >= items[1][1]) break;
+          const [item] = items.shift(), place = items.findIndex(([, worth]) => worth <= now);
+          items.splice(place < 0 ? items.length : place, 0, [item, now]);
+        }
+        const [[entry, list]] = items.shift();
+        if (cost(entry) > room - keep || entry.chars > chars || shareIn(entry, out) > 0.5) continue;
+        room -= cost(entry);
+        chars -= entry.chars;
+        out.push(entry.flat);
+        tokens += cost(entry);
+        resent += cost(entry) * Math.max(1, calls.length - at);
+        if (cover) for (const [question, chance] of list) need.set(question, need.get(question) * (1 - cover * Math.min(1, chance)));
+      }
+    };
+    if (split) pick(0, Math.round(split * room));
+    pick(near, 0);
+    if (out.length) { texts.push(out.join('')); added.push(...out); }
+  }
+  return { added, tokens, resent };
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { corpus: { type: 'string' }, runs: { type: 'string', multiple: true }, variants: { type: 'string', default: '{"now":{}}' },
+    work: { type: 'string', default: path.join(os.tmpdir(), 'doktimoi-leftovers') } } });
+  if (!values.corpus || !values.runs) throw new Error('Give --corpus and --runs, see the top of leftovers-variants.mjs');
+  const [corpus] = await questionSets([values.corpus]), runs = await recordedRuns(values.runs, [corpus]);
+  const opened = await openCorpus(corpus, { cli: CLI, work: path.resolve(values.work) });
+  const index = openIndex(path.join(opened.root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
+  const all = passagesIn(index), rankings = new Map();
+  const ranked = ask => { if (!rankings.has(ask)) rankings.set(ask, [...index.passages(ask, 400)]); return rankings.get(ask); };
+  const played = runs.map(run => ({ run, calls: run.calls.map(call => {
+    const command = call.doktimoi?.command, args = command === 'batch' && !call.error && replayed(run, opened, call);
+    return { follows: !call.error && (command === 'read' || !!args), asks: args ? args.filter((_, i) => args[i - 1] === '--ask') : [], text: flat(call.output.replace(LINE_NUMBER, '')), printed: call.output.length };
+  }) }));
+  const seen = (question, texts) => question.expected.map(({ phrase }) => texts.some(text => text.includes(flat(phrase))));
+  let before;
+  const rows = Object.entries(JSON.parse(values.variants)).map(([name, variant]) => {
+    const places = new Map();
+    let tokens = 0, share = 0;
+    for (const { run, calls } of played) {
+      const result = play(calls, variant, { all, ranked }), base = calls.map(call => call.text);
+      tokens += result.tokens / played.length;
+      share += result.resent / run.tokens / played.length;
+      for (const question of corpus.positives) {
+        const after = seen(question, [...base, ...result.added]);
+        seen(question, base).forEach((had, i) => { if (!had) { const key = `${question.id} ${i}`; places.set(key, [...places.get(key) ?? [], after[i]]); } });
+      }
+    }
+    const rates = new Map([...places].map(([key, list]) => [key, list.filter(Boolean).length / list.length]));
+    before ??= rates;
+    const changed = sign => [...rates].filter(([key, rate]) => sign * (rate - before.get(key)) > 0.2).length;
+    return [name, played.length, rates.size, [...rates.values()].reduce((a, b) => a + b, 0).toFixed(1), changed(1), changed(-1), Math.round(tokens), `+${(100 * share).toFixed(1)}%`];
+  });
+  table([values.corpus, 'runs', 'places', 'shown', 'more often than the first', 'less often', 'tokens added', 'run at most'], rows);
+  index.close();
+  await opened.close();
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

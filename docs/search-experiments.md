@@ -52,12 +52,12 @@ the 140 belong to questions the agent did not ask about again, so room in its la
 ## Leftovers of the whole session
 
 That reason led to this version. The coverage search knows for every question which passages it did not print and how likely each holds the
-answer. Every `batch` or `read` after the first batch also prints up to 3,000 tokens of the best unread passages, over **all**
+answer. Every `batch` or `read` after the first batch also prints up to 6,000 tokens (3,000 in the first version) of the best unread passages, over **all**
 questions asked so far. The first answer stays today's.
 
 Tested free of charge on recorded runs ([`leftovers.mjs`](../benchmarks/replay/leftovers.mjs)). "At most" counts an added passage again in every later call.
 
-The figures are those of the first test script (`83a9c5f`). The product's code was run on four of the rows and differs by at most four places.
+The figures are those of the first test script (`83a9c5f`) and of 3,000 tokens a call. The product's code was run on four of the rows and differs by at most four places.
 
 | Recorded runs | Needed places never seen | Now shown | Tokens of a run, at most |
 | --- | ---: | ---: | ---: |
@@ -82,6 +82,27 @@ The figures are those of the first test script (`83a9c5f`). The product's code w
 **With agents, 25 December: not passed by one answer.** Four of 125 SQLAlchemy answers were wrong, the rule allowed three, today's search has 5.5. It is the first
 change after which agents had seen more when they answered (91.2% of the needed places, today 84.9%), without more tokens. No gain in accuracy is
 shown. The rule written before the runs ended the development here; the owner decided the same day to go on with it until it is the best option.
+
+**Second round, free of charge, 25 December: more room.** Sums mislead less when a place counts once however many runs missed it, so the variants are
+compared on 49 distinct places in six folders ([`leftovers-variants.mjs`](../benchmarks/replay/leftovers-variants.mjs)). "Better" and "worse" are places shown in over 20% more or fewer of their runs.
+
+| Variant | Places shown, of 49 | Better | Worse | Tokens of a run, at most |
+| --- | ---: | ---: | ---: | ---: |
+| 3,000 tokens a call | 32.5 | – | – | +25% |
+| **6,000 tokens a call** | **37.4** | 9 | 0 | +39% |
+| 4,500 tokens a call | 34.5 | 5 | 0 | +31% |
+| 3,000, half by words and half by meaning (EmbeddingGemma) | 31.5 | 6 | 7 | +25% |
+| 3,000, by meaning only | 24.0 | 6 | 16 | +24% |
+| 6,000, half by words and half by meaning | 36.4 | 8 | 1 | +39% |
+| 3,000, a passage gains from the scores of its section | 28.2 | 2 | 9 | +25% |
+| 3,000, half the room also for the neighbours of shown passages | 31.8 | 3 | 7 | +24% |
+
+- **A better weighting was not found.** Section support and lending to neighbours together were chosen on three folders, where they showed 98 of 153 instead of 75 (each run counted),
+  and failed on the other recordings: more on go-docs, node-api and sqlalchemy, but 3 instead of 14 of 24 on Kubernetes and 6 instead of 19 of 19 on mixed-notes.
+- **More room passed** a rule written first, on 30 other recordings (sqlalchemy and kubernetes of 25 December, fi-law): 16.0 instead of 12.9 of 22 distinct places, six better,
+  none worse, at most +43% tokens in a folder. The questions of sqlalchemy and kubernetes are the same as before, only the runs are others.
+- **The product's code** shows 51 instead of 41 of 77 on those sqlalchemy runs and 5 of 9 on Kubernetes, with 34 and 29% more tokens at most.
+- The test cannot tell whether answers improve. That takes new agent runs, which have not been made with 6,000 tokens.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 
