@@ -5,14 +5,12 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## State on 25 December 2026
 
-- **Branches.** `main` is the released 0.21.0. `claude/nifty-knuth-l0fz2b` is the development branch, with the new text recognition. `claude/meaning-search` adds diagrams, code inside
-  documents, the free test tools and optional semantic search. `claude/session-coverage` adds the algorithm (passages the session was not shown) and holds everything of the others.
-- **Finished:** the algorithm against the development branch on four unused folders, 28 agent runs. [All four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). By the table written beforehand the algorithm is now
-  the first choice.
-- **Waiting for the owner:** merging `claude/session-coverage` into the development branch.
-- **Also waiting:** collecting the finished parts in one release branch, whether the reminder to run `unread` stays automatic, and the release itself. Before a release the
-  go-16 gap below must be fixed or accepted, and agent runs made on Windows.
-- One damaged Word file stops the indexing of a whole folder in 0.21.0 and on the development branch. It is corrected on `claude/session-coverage` only.
+- **Branches.** `main` is the released 0.21.0. `claude/nifty-knuth-l0fz2b` is the development branch and holds everything else: the new text recognition, diagrams, code inside documents, the free
+  test tools, optional semantic search and the algorithm (passages the session was not shown). `claude/meaning-search` and `claude/session-coverage` were merged into it and hold nothing of their own.
+- **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). A repeat has not been made.
+- **Waiting for the owner:** the release, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed or accepted, and agent runs made on Windows.
+- One damaged Word file stops the indexing of a whole folder in the released 0.21.0. It is corrected on the development branch.
+- The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison).
 
 ## Excerpts and read hints
 
