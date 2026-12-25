@@ -10,12 +10,11 @@
  */
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { onScreen, questionSets, recordedRuns } from './replay.mjs';
-import { rebuild } from './sessions.mjs';
+import { rebuild, resume } from './sessions.mjs';
 
 const HEAD = 'The task is over and your answer is recorded; nothing you say changes its result. This is a debrief to improve the search tool and its instructions, not a judgement of you. Do not call any tool.';
 // Agents readily invent a reason, so "I don't know" has to be a good answer.
@@ -43,26 +42,6 @@ export function secondPrompt({ stated }, others) {
   return `Here is what the other agents answered. All did the same task and all had the text on screen.\n\n## Agents that left it out\n\n${part(false)}\n\n## Agents that stated it\n\n${part(true)}\n\n## Questions to you\n\n${stated
     ? '1. You stated it, these others did not although they saw it. Having read their explanations, what did you do differently? Compare concrete steps: what you searched for, what you read, in which order, and what you had in mind.'
     : '1. Do the others\' explanations fit your case too? Which one fits best, and which do not? Correct your own first reply if you now see it differently.'}\n2. Which explanation here do you believe least, and why?\n3. If we could change exactly one thing in the search output or in the instructions, for any documents and any task, what would most likely make an agent state something like this? Give the exact wording or output, and say what it could make worse.\n\n${HONEST} At most 250 words.`;
-}
-
-/** Resumes one session with a message; resolves to the reply and what the session has cost so far. */
-function resume(session, prompt, { model, effort }) {
-  return new Promise((resolve, reject) => {
-    const args = ['-p', '--output-format', 'json', ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), '--setting-sources', 'project', '--strict-mcp-config', '--max-turns', '1',
-      '--disallowedTools', 'Bash', 'PowerShell', 'Edit', 'Write', 'Agent', 'WebSearch', 'WebFetch', 'Workflow', '--resume', session.id];
-    const child = spawn('claude', args, { cwd: session.cwd, stdio: ['pipe', 'pipe', 'inherit'] });
-    let out = '';
-    child.stdout.on('data', data => { out += data; });
-    child.on('error', reject);
-    child.on('close', code => {
-      try {
-        const parsed = JSON.parse(out), result = Array.isArray(parsed) ? parsed.findLast(event => event.type === 'result') : parsed;
-        if (code || result.is_error || !result.result) throw new Error(result.result);
-        resolve({ reply: result.result, cost: result.total_cost_usd ?? 0 });
-      } catch (error) { reject(new Error(`claude ended with ${code}: ${error.message}\n${out.slice(0, 500)}`)); }
-    });
-    child.stdin.end(prompt);
-  });
 }
 
 async function main() {
@@ -96,8 +75,9 @@ async function main() {
       await fs.writeFile(target, `${answer.reply.trim()}\n`);
       run.reply = answer.reply;
       // Claude Code reports what the whole session has cost, so the last figure holds both rounds.
-      cost += answer.cost - (run.cost ?? 0);
-      run.cost = answer.cost;
+      const price = answer.result.total_cost_usd ?? 0;
+      cost += price - (run.cost ?? 0);
+      run.cost = price;
       console.log(`Round ${round}, ${run.name}: done`);
     });
     if (round === 1) for (const run of asked) run.first = run.reply;

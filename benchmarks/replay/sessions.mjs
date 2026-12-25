@@ -11,6 +11,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -65,6 +66,26 @@ export async function rebuild(recording, folder, options = {}) {
   await fs.mkdir(target, { recursive: true });
   await fs.writeFile(path.join(target, `${id}.jsonl`), lines.map(line => JSON.stringify(line)).join('\n') + '\n', { flag: 'wx' });
   return { id, cwd };
+}
+
+/** Resumes a rebuilt session with one message and without tools; resolves to the reply and Claude Code's result. */
+export function resume(session, prompt, { model, effort }) {
+  return new Promise((resolve, reject) => {
+    const args = ['-p', '--output-format', 'json', ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), '--setting-sources', 'project', '--strict-mcp-config', '--max-turns', '1',
+      '--disallowedTools', 'Bash', 'PowerShell', 'Edit', 'Write', 'Agent', 'WebSearch', 'WebFetch', 'Workflow', '--resume', session.id];
+    const child = spawn('claude', args, { cwd: session.cwd, stdio: ['pipe', 'pipe', 'inherit'] });
+    let out = '';
+    child.stdout.on('data', data => { out += data; });
+    child.on('error', reject);
+    child.on('close', code => {
+      try {
+        const parsed = JSON.parse(out), result = Array.isArray(parsed) ? parsed.findLast(event => event.type === 'result') : parsed;
+        if (code || result.is_error || !result.result) throw new Error(result.result);
+        resolve({ reply: result.result, result });
+      } catch (error) { reject(new Error(`claude ended with ${code}: ${error.message}\n${out.slice(0, 500)}`)); }
+    });
+    child.stdin.end(prompt);
+  });
 }
 
 async function main() {
