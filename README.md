@@ -204,11 +204,10 @@ the length of the assistant's answer.
 Requires **Node.js 22.16+, 24+ or 26+** on the machine running the assistant; the latest
 patch release of your line is recommended. The index uses Node's built-in `node:sqlite`, so
 there is no native database package to compile; Node 22.13–22.15 bundle SQLite without the
-full-text module it needs. npm 12.2.1+ is recommended: it runs only the install script that
-the skill allows (tesseract.js). The bundled npm of older Node releases (10.9 or 11) installs
-the same packages, since that is the only install script in the lockfile. On first use the
-agent asks before it runs `doktimoi install` (the npm packages), and `/doktimoi:build` creates
-the index; plugin installation alone does neither.
+full-text module it needs. npm 12.2.1+ is recommended; the bundled npm of older Node releases
+(10.9 or 11) installs the same packages, and no install script of a package runs with any of them.
+On first use the agent asks before it runs `doktimoi install` (the npm packages), and
+`/doktimoi:build` creates the index; plugin installation alone does neither.
 
 Supported formats: Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and
 PowerPoint (including macro-enabled, template, binary and legacy files), OpenDocument, RTF,
@@ -375,11 +374,12 @@ creates an index or enables a model.
 
 ### Privacy
 
-Indexing and search run locally and send no telemetry. Network access is limited to
-`doktimoi install` (the npm registry), OCR recognition data (`cdn.jsdelivr.net`, first
-OCR) and the optional semantic model (`huggingface.co`, `embed` only, after you agree).
-OCR and model downloads fail within 30 seconds with the host named instead of waiting:
-without OCR data the text is still indexed and images are marked for the next `build`. The
+Indexing and search run locally and send no telemetry; the usage reports that the text recognition
+runtime (ONNX Runtime) would send to Microsoft are turned off. Network access is limited to
+`doktimoi install` (the npm registry), the text recognition models (`huggingface.co`, about
+23 MB with the first picture) and the optional semantic model (`huggingface.co`, `embed` only,
+after you agree). Model downloads fail within 30 seconds with the host named instead of waiting:
+without the recognition models the text is still indexed and images are marked for the next `build`. The
 [setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
 status counts, output size, time); it holds no question text. To know what a session has read, the command

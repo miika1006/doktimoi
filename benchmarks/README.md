@@ -571,7 +571,8 @@ decision and the English receipt comparison. The runs, answer review and version
 [codex/mac-2026-11-22](codex/mac-2026-11-22/README.md) and
 [codex/skill-comparison-2026-11-15](codex/skill-comparison-2026-11-15/README.md).
 
-OCR converter measurements are in [ocr/2026-11-15](ocr/2026-11-15/).
+Text in pictures and scanned pages: [the present reader against the earlier one](ocr/2026-12-24/README.md). An assessment
+of the document converters from November 2026 is in [ocr/converters.md](ocr/converters.md).
 
 Index and search cost at 1,000 and 10,000 files: [scale test](scale/README.md). Every planted fact stayed in the top three results; background-server searches took 1.9 ms and 13.9 ms (median).
 

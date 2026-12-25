@@ -44,7 +44,7 @@ still comes first.
 
 ```sh
 npm ci --prefix plugin/skills/doktimoi # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
-node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1
+node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1 (=pictures without LibreOffice)
 node benchmarks/validate-retrieval.mjs # 20 expected passages against the pinned corpus
 node benchmarks/replay/replay.mjs first # what a change would have shown recorded runs, without an agent
 node benchmarks/plugin-smoke.mjs       # real Claude Code with the plugin: hooks, skill, bin/, approval, a slash command

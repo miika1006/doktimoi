@@ -7,8 +7,8 @@
 //
 //   node benchmarks/golden-parity.mjs [--corpus k8s|dispatch]... [--capture] [--outputs DIR] [--keep]
 //
-// The Finnish corpus holds receipt images: its OCR needs the tesseract language data (set
-// DOKTIMOI_OCR_LANG_PATH to a folder of <lang>.traineddata.gz where jsDelivr is unreachable).
+// The Finnish corpus holds receipt images: its OCR needs the recognition models (set DOKTIMOI_OCR_MODELS
+// to a folder of <model>/inference.onnx and .yml where huggingface.co is unreachable).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

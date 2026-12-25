@@ -61,7 +61,7 @@ async function recognize(pkg, frames, extraction, report, locate) {
     }
     results.set(frame, { ...result, location });
     report.warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}`
-      : `Image OCR may misread text: ${location}; inspect visuals for critical facts.`);
+      : `Image OCR may misread text or miss ticks in boxes: ${location}; inspect visuals for critical facts.`);
   }
   return results;
 }

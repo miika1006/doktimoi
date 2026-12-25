@@ -319,21 +319,17 @@ test('an update indexes new text, skips unchanged text, replaces changed text an
   assert.equal(index.body('d'), 'broken � text');
 });
 
-test('replacing an earlier version\'s index keeps semantic search on, moves its OCR results and removes its files', async t => {
+test('replacing an earlier version\'s index keeps semantic search on and removes its files', async t => {
   const cache = path.join((await temp(t, 'doktimoi-store-')).dir, '.doktimoi');
   await fs.mkdir(cache);
   const db = openDatabase(path.join(cache, 'index.sqlite'));
   db.exec('CREATE TABLE documents (x); CREATE TABLE vectors_vec (x)');
   db.close();
   const image = 'a'.repeat(64);
-  const current = JSON.stringify({ version: 3, text: 'Status: Read only', confidence: 91 });
   const files = {
     [`chunks/${'b'.repeat(32)}.md`]: 'PodDisruptionBudget chunk copy',
     [`records/${'c'.repeat(64)}.json`]: '{"records":[]}',
-    [`ocr/${image}-eng.json`]: current,
-    [`ocr/${image}-fin.json`]: JSON.stringify({ version: 2, text: 'obsolete OCR' }),
-    [`ocr/${image}-eng+fin.json`]: '{"version":3,"te',
-    'ocr/notes.txt': 'not an OCR result',
+    [`ocr/${image}-eng.json`]: JSON.stringify({ version: 3, text: 'read by the text recognition of that time' }),
     'manifest.json': '{"version":2,"files":{}}',
     dirty: 'updating\n',
     [`visuals/${image}.png`]: 'image bytes',
@@ -348,9 +344,8 @@ test('replacing an earlier version\'s index keeps semantic search on, moves its 
   try {
     assert.deepEqual(indexFormat(index.db), { kind: 'doktimoi' });
     assert.equal(index.semantic(), true);
-    // Only current OCR results move; an outdated or torn one is recognized again when needed.
-    assert.deepEqual(index.ocrKeys(), [`${image}-eng`]);
-    assert.equal(index.ocr(`${image}-eng`), current);
+    // Pictures are read again: what an earlier text recognition saw is not carried over.
+    assert.deepEqual(index.ocrKeys(), []);
     assert.equal(index.manifest(), undefined);
     assert.deepEqual((await fs.readdir(cache)).sort(), ['index.sqlite', 'index.sqlite-shm', 'index.sqlite-wal', 'visuals']);
     assert.equal(await hasLegacyFiles(cache), false);

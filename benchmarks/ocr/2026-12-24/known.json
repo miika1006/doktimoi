@@ -1,0 +1,9 @@
+{
+ "normal": {"strings": ["Koivu Oy", "Vain luku", "15.11.2026", "Älä poista laskua", "Do not send", "8 400,50", "-20,00", "10.00", "8 390,50", "Älä muuta summaa"], "rows": [["A-001", "12", "8 400,50"], ["B-002", "3", "-20,00"], ["C-003", "7", "10.00"]]},
+ "small": {"strings": ["Koivu Oy", "Vain luku", "15.11.2026", "Älä poista laskua", "Do not send", "8 400,50", "-20,00", "10.00", "8 390,50", "Älä muuta summaa"], "rows": [["A-001", "12", "8 400,50"], ["B-002", "3", "-20,00"], ["C-003", "7", "10.00"]]},
+ "skew": {"strings": ["Koivu Oy", "Vain luku", "15.11.2026", "Älä poista laskua", "Do not send", "8 400,50", "-20,00", "10.00", "8 390,50", "Älä muuta summaa"], "rows": [["A-001", "12", "8 400,50"], ["B-002", "3", "-20,00"], ["C-003", "7", "10.00"]]},
+ "rotated": {"strings": ["Koivu Oy", "Vain luku", "15.11.2026", "Älä poista laskua", "Do not send", "8 400,50", "-20,00", "10.00", "8 390,50", "Älä muuta summaa"], "rows": [["A-001", "12", "8 400,50"], ["B-002", "3", "-20,00"], ["C-003", "7", "10.00"]]},
+ "L-49": {"rows": [["Sinetti:", "152510-080"], ["Purkupaikka:", "TAMMI 2"], ["Kolleja:", "4"], ["Kosteuskortti:", "VIOLETTI"]]},
+ "L-50": {"rows": [["Sinetti:", "152511-080"], ["Purkupaikka:", "PAJU 4"], ["Kolleja:", "7"], ["Kosteuskortti:", "VIOLETTI"]]},
+ "L-51": {"rows": [["Sinetti:", "152512-080"], ["Purkupaikka:", "KOIVU 6"], ["Kolleja:", "9"], ["Kosteuskortti:", "VIOLETTI"]]}
+}

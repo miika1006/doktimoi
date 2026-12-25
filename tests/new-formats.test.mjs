@@ -398,9 +398,9 @@ test('real PowerPoint and XLS/XLSX image evidence refreshes and remains source-b
   const project = await openProject(root);
   t.after(async () => { await project.close(); await fs.rm(root, { recursive: true, force: true }); });
   const built = await project.sync();
-  const result = await project.search(['8400'], { budget: 6000, limit: 20 });
   for (const source of ['image-policy.pptx', 'image-policy.xlsx', 'image-policy.xls']) {
-    const item = result.payload.results.find(r => r.source === source);
+    // Asked one by one: a search shows a passage that several files share only once.
+    const item = (await project.search(['8400'], { paths: [source] })).payload.results.find(r => /8400/.test(r.text));
     assert.ok(item, `${source} ${JSON.stringify(built.warnings.filter(w => w.file === source))}`);
     assert.match(item.text, /not approve your own request/i);
     assert.ok(item.visual);

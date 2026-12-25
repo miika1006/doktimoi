@@ -49,6 +49,17 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   indentation, and names such as `SHED_TOKEN` are no longer escaped in Word files. A code block longer than 4,800
   characters is indexed in parts that start at a function, service or other natural border. Existing indexes rebuild once.
 - `read` finds an absolute path also when the folder is named by a link to it, as every temporary folder is on macOS.
+- Text in pictures and scanned pages is read with PaddleOCR's open models instead of Tesseract. On ordinary office scans
+  99.9% of the words that hold a digit are right (88.5% before). Rows of forms and tables stay whole, and pages that lie on
+  their side or upside down are read. It still runs on your computer only. The first picture downloads about 23 MB from
+  `huggingface.co/PaddlePaddle`, and pictures already indexed are read again once.
+  ([Measurements](benchmarks/ocr/2026-12-24/README.md))
+- `DOKTIMOI_OCR_MODELS` (a mirror or a folder) replaces `DOKTIMOI_OCR_LANG_PATH`. Of the 102 language codes of the earlier
+  reader 65 still work. The others, among them Arabic, Hebrew and Vietnamese, are refused with a list of the codes to use.
+- `doktimoi install` runs no install script of any package. Where the native recognition library does not load (Intel Macs, musl
+  Linux, Windows without the Visual C++ runtime) it adds the WebAssembly build, which reads the same text about three
+  times slower.
+- A scanned page on a very large sheet no longer fails its whole PDF file: it is drawn smaller.
 
 ## 0.21.0
 

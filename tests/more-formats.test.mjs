@@ -638,8 +638,8 @@ test('scanned TIFF pages render and cite page by page; BMP and GIF images decode
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-tiff-'));
   const saved = { ...process.env };
   t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
-  // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
-  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // Render pages for OCR while OCR itself stays offline: the model folder is empty.
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
   const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   /** Counts dark pixels in the left and right halves of a page image the conversion saved. */
   const dark = async visual => {

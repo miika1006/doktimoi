@@ -1,0 +1,535 @@
+Scores of each page. earlier = commit e3770d6, present = commit 3548c82. Made by score-pages.mjs and olmocr-bench.mjs.
+
+## scans, office, seed 20261401
+earlier: words 96.63 % of 8161   with a digit 88.49 % of 1572   words not on the page 180
+  fi-law-00 350/350, digits 20/20
+  fi-law-01 231/241, digits 34/42
+  fi-law-02 493/496, digits 18/18
+  fi-law-03 363/366, digits 23/23
+  fi-law-04 377/385, digits 27/27
+  fi-law-05 422/429, digits 24/24
+  fi-law-06 392/396, digits 26/26
+  fi-law-07 444/447, digits 31/31
+  fi-law-08 341/349, digits 22/22
+  fi-law-09 531/550, digits 82/84
+  go-docs-00 245/245, digits 12/12
+  go-docs-01 333/335, digits 5/6
+  go-docs-02 353/355, digits 0/0
+  go-docs-03 203/205, digits 0/0
+  mixed-notes-00 139/140, digits 4/4
+  mixed-notes-01 361/361, digits 13/13
+  mixed-notes-02 156/167, digits 4/13
+  mixed-notes-03 254/254, digits 0/0
+  mixed-notes-04 138/147, digits 11/19
+  mixed-notes-05 442/447, digits 28/32
+  table-00 234/246, digits 187/193
+  table-01 195/245, digits 141/185
+  table-02 241/250, digits 191/196
+  table-03 196/251, digits 141/192
+  table-04 242/256, digits 186/195
+  table-05 210/248, digits 161/195
+present: words 99.83 % of 8161   with a digit 99.87 % of 1572   words not on the page 22
+  fi-law-00 350/350, digits 20/20
+  fi-law-01 241/241, digits 42/42
+  fi-law-02 496/496, digits 18/18
+  fi-law-03 365/366, digits 23/23
+  fi-law-04 381/385, digits 27/27
+  fi-law-05 429/429, digits 24/24
+  fi-law-06 396/396, digits 26/26
+  fi-law-07 447/447, digits 31/31
+  fi-law-08 348/349, digits 22/22
+  fi-law-09 550/550, digits 84/84
+  go-docs-00 245/245, digits 12/12
+  go-docs-01 331/335, digits 6/6
+  go-docs-02 355/355, digits 0/0
+  go-docs-03 205/205, digits 0/0
+  mixed-notes-00 140/140, digits 4/4
+  mixed-notes-01 361/361, digits 13/13
+  mixed-notes-02 167/167, digits 13/13
+  mixed-notes-03 254/254, digits 0/0
+  mixed-notes-04 146/147, digits 19/19
+  mixed-notes-05 447/447, digits 32/32
+  table-00 246/246, digits 193/193
+  table-01 243/245, digits 183/185
+  table-02 250/250, digits 196/196
+  table-03 251/251, digits 192/192
+  table-04 256/256, digits 195/195
+  table-05 247/248, digits 195/195
+
+## scans, poor, seed 20261401
+earlier: words 85.74 % of 8161   with a digit 44.21 % of 1572   words not on the page 768
+  fi-law-00 342/350, digits 19/20
+  fi-law-01 229/241, digits 32/42
+  fi-law-02 486/496, digits 15/18
+  fi-law-03 360/366, digits 22/23
+  fi-law-04 372/385, digits 26/27
+  fi-law-05 412/429, digits 24/24
+  fi-law-06 389/396, digits 26/26
+  fi-law-07 439/447, digits 30/31
+  fi-law-08 333/349, digits 22/22
+  fi-law-09 519/550, digits 77/84
+  go-docs-00 241/245, digits 11/12
+  go-docs-01 327/335, digits 6/6
+  go-docs-02 345/355, digits 0/0
+  go-docs-03 200/205, digits 0/0
+  mixed-notes-00 132/140, digits 2/4
+  mixed-notes-01 361/361, digits 13/13
+  mixed-notes-02 164/167, digits 13/13
+  mixed-notes-03 250/254, digits 0/0
+  mixed-notes-04 124/147, digits 4/19
+  mixed-notes-05 438/447, digits 29/32
+  table-00 34/246, digits 14/193
+  table-01 126/245, digits 77/185
+  table-02 71/250, digits 54/196
+  table-03 63/251, digits 19/192
+  table-04 131/256, digits 88/195
+  table-05 109/248, digits 72/195
+present: words 95.12 % of 8161   with a digit 87.15 % of 1572   words not on the page 412
+  fi-law-00 339/350, digits 20/20
+  fi-law-01 225/241, digits 26/42
+  fi-law-02 488/496, digits 18/18
+  fi-law-03 362/366, digits 23/23
+  fi-law-04 378/385, digits 27/27
+  fi-law-05 420/429, digits 24/24
+  fi-law-06 396/396, digits 26/26
+  fi-law-07 434/447, digits 31/31
+  fi-law-08 346/349, digits 22/22
+  fi-law-09 534/550, digits 83/84
+  go-docs-00 245/245, digits 12/12
+  go-docs-01 330/335, digits 5/6
+  go-docs-02 353/355, digits 0/0
+  go-docs-03 205/205, digits 0/0
+  mixed-notes-00 133/140, digits 4/4
+  mixed-notes-01 361/361, digits 13/13
+  mixed-notes-02 165/167, digits 13/13
+  mixed-notes-03 253/254, digits 0/0
+  mixed-notes-04 144/147, digits 17/19
+  mixed-notes-05 447/447, digits 32/32
+  table-00 203/246, digits 175/193
+  table-01 183/245, digits 134/185
+  table-02 196/250, digits 169/196
+  table-03 183/251, digits 146/192
+  table-04 230/256, digits 174/195
+  table-05 210/248, digits 176/195
+
+## layouts, seed 20261402
+earlier: two 97.78 %   three 98.30 %   form 22.92 %   table 30.00 %   right 99.20 %   over 0.00 %   left 0.00 %   skew 100.00 %   whole rows 57.04 %   cells 1.81 %
+  two-0 two 81/86
+  three-0 three 162/170
+  two-1 two 99/99
+  three-1 three 79/79
+  two-2 two 97/100
+  three-2 three 166/168
+  two-3 two 76/76
+  three-3 three 172/172
+  form-0 form 11/12
+  form-1 form 0/12
+  form-2 form 0/12
+  form-3 form 0/12
+  table-0 table 6/10
+  table-1 table 6/10
+  table-2 table 0/10
+  table-3 table 0/10
+  right-0 right 42/42
+  right-1 right 38/39
+  right-2 right 44/44
+  over-0 over 0/44
+  over-1 over 0/39
+  over-2 over 0/44
+  left-0 left 0/44
+  left-1 left 0/40
+  left-2 left 0/44
+  skew-0 skew 44/44
+  skew-1 skew 31/31
+  skew-2 skew 43/43
+  skew-3 skew 31/31
+  cells-0 whole rows 10/21
+  cells-0 cells 0/21
+  cells-1 whole rows 16/22
+  cells-1 cells 1/22
+  cells-2 whole rows 18/23
+  cells-2 cells 1/23
+  cells-3 whole rows 15/24
+  cells-3 cells 1/24
+  cells-4 whole rows 15/21
+  cells-4 cells 0/21
+  cells-5 whole rows 15/34
+  cells-5 cells 0/34
+  cells-6 whole rows 12/18
+  cells-6 cells 1/18
+  cells-7 whole rows 7/25
+  cells-7 cells 0/25
+  cells-8 whole rows 17/23
+  cells-8 cells 0/23
+  cells-9 whole rows 9/19
+  cells-9 cells 0/19
+  cells-10 whole rows 12/25
+  cells-10 cells 0/25
+  cells-11 whole rows 12/22
+  cells-11 cells 1/22
+present: two 100.00 %   three 100.00 %   form 100.00 %   table 100.00 %   right 100.00 %   over 100.00 %   left 100.00 %   skew 100.00 %   whole rows 99.28 %   cells 97.83 %
+  two-0 two 86/86
+  three-0 three 170/170
+  two-1 two 99/99
+  three-1 three 79/79
+  two-2 two 100/100
+  three-2 three 168/168
+  two-3 two 76/76
+  three-3 three 172/172
+  form-0 form 12/12
+  form-1 form 12/12
+  form-2 form 12/12
+  form-3 form 12/12
+  table-0 table 10/10
+  table-1 table 10/10
+  table-2 table 10/10
+  table-3 table 10/10
+  right-0 right 42/42
+  right-1 right 39/39
+  right-2 right 44/44
+  over-0 over 44/44
+  over-1 over 39/39
+  over-2 over 44/44
+  left-0 left 44/44
+  left-1 left 40/40
+  left-2 left 44/44
+  skew-0 skew 44/44
+  skew-1 skew 31/31
+  skew-2 skew 43/43
+  skew-3 skew 31/31
+  cells-0 whole rows 21/21
+  cells-0 cells 19/21
+  cells-1 whole rows 22/22
+  cells-1 cells 22/22
+  cells-2 whole rows 22/23
+  cells-2 cells 22/23
+  cells-3 whole rows 24/24
+  cells-3 cells 22/24
+  cells-4 whole rows 21/21
+  cells-4 cells 21/21
+  cells-5 whole rows 34/34
+  cells-5 cells 34/34
+  cells-6 whole rows 18/18
+  cells-6 cells 18/18
+  cells-7 whole rows 25/25
+  cells-7 cells 25/25
+  cells-8 whole rows 23/23
+  cells-8 cells 23/23
+  cells-9 whole rows 19/19
+  cells-9 cells 19/19
+  cells-10 whole rows 25/25
+  cells-10 cells 25/25
+  cells-11 whole rows 21/22
+  cells-11 cells 21/22
+
+## layouts, seed 20261403
+earlier: two 97.47 %   three 98.03 %   form 20.83 %   table 30.00 %   right 99.15 %   over 0.00 %   left 0.00 %   skew 100.00 %   whole rows 50.57 %   cells 2.84 %
+  two-0 two 93/100
+  three-0 three 162/171
+  two-1 two 98/98
+  three-1 three 103/103
+  two-2 two 97/97
+  three-2 three 168/171
+  two-3 two 97/100
+  three-3 three 164/164
+  form-0 form 10/12
+  form-1 form 0/12
+  form-2 form 0/12
+  form-3 form 0/12
+  table-0 table 7/10
+  table-1 table 5/10
+  table-2 table 0/10
+  table-3 table 0/10
+  right-0 right 44/44
+  right-1 right 36/36
+  right-2 right 36/37
+  over-0 over 0/40
+  over-1 over 0/33
+  over-2 over 0/42
+  left-0 left 0/44
+  left-1 left 0/38
+  left-2 left 0/43
+  skew-0 skew 42/42
+  skew-1 skew 37/37
+  skew-2 skew 37/37
+  skew-3 skew 33/33
+  cells-0 whole rows 15/35
+  cells-0 cells 0/35
+  cells-1 whole rows 21/34
+  cells-1 cells 0/34
+  cells-2 whole rows 12/37
+  cells-2 cells 0/37
+  cells-3 whole rows 10/16
+  cells-3 cells 0/16
+  cells-4 whole rows 15/32
+  cells-4 cells 1/32
+  cells-5 whole rows 15/28
+  cells-5 cells 2/28
+  cells-6 whole rows 15/24
+  cells-6 cells 0/24
+  cells-7 whole rows 13/27
+  cells-7 cells 0/27
+  cells-8 whole rows 20/24
+  cells-8 cells 6/24
+  cells-9 whole rows 12/30
+  cells-9 cells 1/30
+  cells-10 whole rows 9/36
+  cells-10 cells 0/36
+  cells-11 whole rows 21/29
+  cells-11 cells 0/29
+present: two 100.00 %   three 100.00 %   form 100.00 %   table 100.00 %   right 100.00 %   over 100.00 %   left 100.00 %   skew 100.00 %   whole rows 98.30 %   cells 94.89 %
+  two-0 two 100/100
+  three-0 three 171/171
+  two-1 two 98/98
+  three-1 three 103/103
+  two-2 two 97/97
+  three-2 three 171/171
+  two-3 two 100/100
+  three-3 three 164/164
+  form-0 form 12/12
+  form-1 form 12/12
+  form-2 form 12/12
+  form-3 form 12/12
+  table-0 table 10/10
+  table-1 table 10/10
+  table-2 table 10/10
+  table-3 table 10/10
+  right-0 right 44/44
+  right-1 right 36/36
+  right-2 right 37/37
+  over-0 over 40/40
+  over-1 over 33/33
+  over-2 over 42/42
+  left-0 left 44/44
+  left-1 left 38/38
+  left-2 left 43/43
+  skew-0 skew 42/42
+  skew-1 skew 37/37
+  skew-2 skew 37/37
+  skew-3 skew 33/33
+  cells-0 whole rows 35/35
+  cells-0 cells 35/35
+  cells-1 whole rows 34/34
+  cells-1 cells 34/34
+  cells-2 whole rows 36/37
+  cells-2 cells 36/37
+  cells-3 whole rows 16/16
+  cells-3 cells 14/16
+  cells-4 whole rows 32/32
+  cells-4 cells 32/32
+  cells-5 whole rows 28/28
+  cells-5 cells 27/28
+  cells-6 whole rows 24/24
+  cells-6 cells 24/24
+  cells-7 whole rows 27/27
+  cells-7 cells 27/27
+  cells-8 whole rows 22/24
+  cells-8 cells 20/24
+  cells-9 whole rows 30/30
+  cells-9 cells 30/30
+  cells-10 whole rows 35/36
+  cells-10 cells 30/36
+  cells-11 whole rows 27/29
+  cells-11 cells 25/29
+
+## layouts, seed 20261406
+earlier: two 98.50 %   three 97.23 %   form 41.67 %   table 30.00 %   right 98.35 %   over 0.00 %   left 0.00 %   skew 100.00 %   whole rows 53.41 %   cells 1.79 %   close 98.47 %   list 97.78 %
+  two-0 two 95/99
+  three-0 three 156/170
+  two-1 two 101/101
+  three-1 three 169/169
+  two-2 two 100/101
+  three-2 three 137/139
+  two-3 two 97/98
+  three-3 three 170/172
+  form-0 form 10/12
+  form-1 form 0/12
+  form-2 form 0/12
+  form-3 form 10/12
+  table-0 table 7/10
+  table-1 table 5/10
+  table-2 table 0/10
+  table-3 table 0/10
+  right-0 right 41/43
+  right-1 right 44/44
+  right-2 right 34/34
+  over-0 over 0/43
+  over-1 over 0/37
+  over-2 over 0/44
+  left-0 left 0/43
+  left-1 left 0/31
+  left-2 left 0/30
+  skew-0 skew 43/43
+  skew-1 skew 35/35
+  skew-2 skew 40/40
+  skew-3 skew 41/41
+  cells-0 whole rows 13/32
+  cells-0 cells 1/32
+  cells-1 whole rows 8/19
+  cells-1 cells 0/19
+  cells-2 whole rows 10/22
+  cells-2 cells 0/22
+  cells-3 whole rows 7/21
+  cells-3 cells 0/21
+  cells-4 whole rows 21/26
+  cells-4 cells 2/26
+  cells-5 whole rows 22/29
+  cells-5 cells 0/29
+  cells-6 whole rows 9/17
+  cells-6 cells 0/17
+  cells-7 whole rows 4/20
+  cells-7 cells 0/20
+  cells-8 whole rows 20/28
+  cells-8 cells 2/28
+  cells-9 whole rows 8/21
+  cells-9 cells 0/21
+  cells-10 whole rows 11/20
+  cells-10 cells 0/20
+  cells-11 whole rows 16/24
+  cells-11 cells 0/24
+  close-0 close 98/101
+  close-1 close 93/93
+  close-2 close 98/101
+  close-3 close 98/98
+  list-0 list 96/101
+  list-1 list 101/101
+  list-2 list 101/103
+  list-3 list 98/100
+present: two 100.00 %   three 99.08 %   form 100.00 %   table 100.00 %   right 100.00 %   over 100.00 %   left 100.00 %   skew 100.00 %   whole rows 97.85 %   cells 93.55 %   close 100.00 %   list 99.51 %
+  two-0 two 99/99
+  three-0 three 170/170
+  two-1 two 101/101
+  three-1 three 169/169
+  two-2 two 101/101
+  three-2 three 133/139
+  two-3 two 98/98
+  three-3 three 172/172
+  form-0 form 12/12
+  form-1 form 12/12
+  form-2 form 12/12
+  form-3 form 12/12
+  table-0 table 10/10
+  table-1 table 10/10
+  table-2 table 10/10
+  table-3 table 10/10
+  right-0 right 43/43
+  right-1 right 44/44
+  right-2 right 34/34
+  over-0 over 43/43
+  over-1 over 37/37
+  over-2 over 44/44
+  left-0 left 43/43
+  left-1 left 31/31
+  left-2 left 30/30
+  skew-0 skew 43/43
+  skew-1 skew 35/35
+  skew-2 skew 40/40
+  skew-3 skew 41/41
+  cells-0 whole rows 28/32
+  cells-0 cells 28/32
+  cells-1 whole rows 19/19
+  cells-1 cells 19/19
+  cells-2 whole rows 22/22
+  cells-2 cells 20/22
+  cells-3 whole rows 21/21
+  cells-3 cells 19/21
+  cells-4 whole rows 26/26
+  cells-4 cells 25/26
+  cells-5 whole rows 29/29
+  cells-5 cells 29/29
+  cells-6 whole rows 16/17
+  cells-6 cells 14/17
+  cells-7 whole rows 20/20
+  cells-7 cells 20/20
+  cells-8 whole rows 28/28
+  cells-8 cells 26/28
+  cells-9 whole rows 21/21
+  cells-9 cells 18/21
+  cells-10 whole rows 19/20
+  cells-10 cells 19/20
+  cells-11 whole rows 24/24
+  cells-11 cells 24/24
+  close-0 close 101/101
+  close-1 close 93/93
+  close-2 close 101/101
+  close-3 close 98/98
+  list-0 list 101/101
+  list-1 list 101/101
+  list-2 list 101/103
+  list-3 list 100/100
+
+## recorded pictures and receipts
+earlier: strings 38/40   rows 22/24
+  normal strings 10/10, rows 3/3
+  small strings 8/10, rows 1/3; no "8 400,50"; no "-20,00"; no "A-001 12 8 400,50"; no "B-002 3 -20,00"
+  skew strings 10/10, rows 3/3
+  rotated strings 10/10, rows 3/3
+  L-49 strings 0/0, rows 4/4
+  L-50 strings 0/0, rows 4/4
+  L-51 strings 0/0, rows 4/4
+present: strings 40/40   rows 24/24
+  normal strings 10/10, rows 3/3
+  small strings 10/10, rows 3/3
+  skew strings 10/10, rows 3/3
+  rotated strings 10/10, rows 3/3
+  L-49 strings 0/0, rows 4/4
+  L-50 strings 0/0, rows 4/4
+  L-51 strings 0/0, rows 4/4
+
+## signs, code, numbers and names
+earlier: strings 232/355   rows 0/0
+  signs-0 strings 9/19, rows 0/0; no "Lämpötila -12,5 °C … +40 °C, ±0,5 °C"; no "Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg"; no "Pinta-ala 120 m² ja tilavuus 45 m³"; no "Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V"; no "• ensimmäinen kohta"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "nro 12345-B, tunnus #4711"; no "§ 12 ja 14 §, lain 7 §:n mukaan"; no "Raja 10 mg/l tai 0,1 mol/l"
+  signs-1 strings 10/19, rows 0/0; no "Lämpötila -12,5 °C … +40 °C, ±0,5 °C"; no "Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg"; no "Pinta-ala 120 m² ja tilavuus 45 m³"; no "Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V"; no "• ensimmäinen kohta"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "nro 12345-B, tunnus #4711"; no "§ 12 ja 14 §, lain 7 §:n mukaan"
+  signs-2 strings 9/19, rows 0/0; no "PÖYTÄKIRJA"; no "Lämpötila -12,5 °C … +40 °C, ±0,5 °C"; no "Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg"; no "Pinta-ala 120 m² ja tilavuus 45 m³"; no "© 2026 Yritys Oy, Tuote® ja Merkki™"; no "Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V"; no "• ensimmäinen kohta"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "§ 12 ja 14 §, lain 7 §:n mukaan"
+  signs-3 strings 8/19, rows 0/0; no "Hinta 1 234 567,89 € (sis. alv 25,5 %)"; no "Lämpötila -12,5 °C … +40 °C, ±0,5 °C"; no "Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg"; no "Pinta-ala 120 m² ja tilavuus 45 m³"; no "© 2026 Yritys Oy, Tuote® ja Merkki™"; no "Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V"; no "• ensimmäinen kohta"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "nro 12345-B, tunnus #4711"; no "§ 12 ja 14 §, lain 7 §:n mukaan"
+  signs-4 strings 11/19, rows 0/0; no "Lämpötila -12,5 °C … +40 °C, ±0,5 °C"; no "Paino ≤ 25 kg ja ≥ 5 kg, noin ≈ 12 kg"; no "Pinta-ala 120 m² ja tilavuus 45 m³"; no "Vastus 4,7 kΩ, virta 250 µA, 3 × 400 V"; no "• ensimmäinen kohta"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "§ 12 ja 14 §, lain 7 §:n mukaan"
+  code-0 strings 15/17, rows 0/0; no "if (a != b && c >= 10) { return x; }"; no "KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV"
+  code-1 strings 14/17, rows 0/0; no "if (a != b && c >= 10) { return x; }"; no "user_name, first-name, lastName"; no "KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV"
+  code-2 strings 10/17, rows 0/0; no "PÖYTÄKIRJA"; no "if (a != b && c >= 10) { return x; }"; no "/etc/nginx/conf.d/default.conf"; no "matti.virtanen@example.com"; no "MAX_RETRY_COUNT=5"; no "user_name, first-name, lastName"; no "KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV"
+  code-3 strings 12/17, rows 0/0; no "if (a != b && c >= 10) { return x; }"; no "C:\Users\Matti\Documents\raportti.docx"; no "matti.virtanen@example.com"; no "MAX_RETRY_COUNT=5"; no "user_name, first-name, lastName"
+  code-4 strings 15/17, rows 0/0; no "if (a != b && c >= 10) { return x; }"; no "KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV"
+  numbers-0 strings 16/19, rows 0/0; no "5 l/min, 200 l ja 1,5 l"; no "B2B, 4G, H2O, CO2"; no "M8x40, Ø 12 mm"
+  numbers-1 strings 15/19, rows 0/0; no "2026-12-24T16:30:00Z"; no "5 l/min, 200 l ja 1,5 l"; no "B2B, 4G, H2O, CO2"; no "M8x40, Ø 12 mm"
+  numbers-2 strings 15/19, rows 0/0; no "PÖYTÄKIRJA"; no "5 l/min, 200 l ja 1,5 l"; no "B2B, 4G, H2O, CO2"; no "M8x40, Ø 12 mm"
+  numbers-3 strings 12/19, rows 0/0; no "1.1.–31.12.2026"; no "FI21 1234 5600 0007 85"; no "-252,52 € ja (1 200,00)"; no "IP 192.168.1.254/24"; no "5 l/min, 200 l ja 1,5 l"; no "B2B, 4G, H2O, CO2"; no "M8x40, Ø 12 mm"
+  numbers-4 strings 16/19, rows 0/0; no "5 l/min, 200 l ja 1,5 l"; no "B2B, 4G, H2O, CO2"; no "M8x40, Ø 12 mm"
+  names-0 strings 10/16, rows 0/0; no "Åke Öhman, Älvsbyn"; no "Žižek, Škoda, Dvořák"; no "Müller, Groß, Café"; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"
+  names-1 strings 9/16, rows 0/0; no "Åke Öhman, Älvsbyn"; no "Žižek, Škoda, Dvořák"; no "Müller, Groß, Café"; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"; no "YouTube, PostgreSQL, Node.js"
+  names-2 strings 8/16, rows 0/0; no "PÖYTÄKIRJA"; no "Åke Öhman, Älvsbyn"; no "Žižek, Škoda, Dvořák"; no "Müller, Groß, Café"; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"; no "YouTube, PostgreSQL, Node.js"
+  names-3 strings 9/16, rows 0/0; no "Åke Öhman, Älvsbyn"; no "Žižek, Škoda, Dvořák"; no "Müller, Groß, Café"; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"; no "YouTube, PostgreSQL, Node.js"
+  names-4 strings 9/16, rows 0/0; no "Åke Öhman, Älvsbyn"; no "Žižek, Škoda, Dvořák"; no "Müller, Groß, Café"; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"; no "YouTube, PostgreSQL, Node.js"
+present: strings 318/355   rows 0/0
+  signs-0 strings 19/19, rows 0/0
+  signs-1 strings 16/19, rows 0/0; no "PÖYTÄKIRJA"; no "A → B → C"; no "Katso kohta 3.2.1 & liite *"
+  signs-2 strings 18/19, rows 0/0; no "PÖYTÄKIRJA"
+  signs-3 strings 14/19, rows 0/0; no "© 2026 Yritys Oy, Tuote® ja Merkki™"; no "A → B → C"; no "Koko 10 × 15 cm, ½ litraa"; no "§ 12 ja 14 §, lain 7 §:n mukaan"; no "Raja 10 mg/l tai 0,1 mol/l"
+  signs-4 strings 17/19, rows 0/0; no "PÖYTÄKIRJA"; no "© 2026 Yritys Oy, Tuote® ja Merkki™"
+  code-0 strings 17/17, rows 0/0
+  code-1 strings 17/17, rows 0/0
+  code-2 strings 17/17, rows 0/0
+  code-3 strings 16/17, rows 0/0; no "KPI, AI, IT, ISO, IBAN, XII, VII, III, II ja IV"
+  code-4 strings 16/17, rows 0/0; no "PÖYTÄKIRJA"
+  numbers-0 strings 17/19, rows 0/0; no "5 l/min, 200 l ja 1,5 l"; no "M8x40, Ø 12 mm"
+  numbers-1 strings 16/19, rows 0/0; no "PÖYTÄKIRJA"; no "5 l/min, 200 l ja 1,5 l"; no "M8x40, Ø 12 mm"
+  numbers-2 strings 16/19, rows 0/0; no "PÖYTÄKIRJA"; no "5 l/min, 200 l ja 1,5 l"; no "M8x40, Ø 12 mm"
+  numbers-3 strings 17/19, rows 0/0; no "5 l/min, 200 l ja 1,5 l"; no "M8x40, Ø 12 mm"
+  numbers-4 strings 16/19, rows 0/0; no "PÖYTÄKIRJA"; no "5 l/min, 200 l ja 1,5 l"; no "M8x40, Ø 12 mm"
+  names-0 strings 14/16, rows 0/0; no "PÖYTÄKIRJA"; no "François, naïve, São Paulo"
+  names-1 strings 15/16, rows 0/0; no "PÖYTÄKIRJA"
+  names-2 strings 14/16, rows 0/0; no "PÖYTÄKIRJA"; no "François, naïve, São Paulo"
+  names-3 strings 13/16, rows 0/0; no "Søren Kierkegaard, Bjørk"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"
+  names-4 strings 13/16, rows 0/0; no "PÖYTÄKIRJA"; no "Jõgeva, Tõnis"; no "François, naïve, São Paulo"
+
+## olmOCR-bench, 300 pages (checks passed)
+old_scans, present         earlier 12.9 % (36/279)   present 17.9 % (50/279)
+old_scans, absent          earlier 77.1 % (54/70)   present 62.9 % (44/70)
+old_scans, order           earlier 10.7 % (19/177)   present 16.4 % (29/177)
+long_tiny_text, present    earlier 58.8 % (260/442)   present 76.5 % (338/442)
+multi_column, order        earlier 50.0 % (144/288)   present 62.2 % (179/288)
+table_tests, row           earlier 61.4 % (105/171)   present 80.7 % (138/171)
+table_tests, cell          earlier 75.5 % (148/196)   present 89.3 % (175/196)
+
+## olmOCR-bench, part 1, 140 pages (checks passed)
+multi_column, order        earlier 57.2 % (178/311)   present 66.2 % (206/311)
+table_tests, cell          earlier 78.4 % (145/185)   present 92.4 % (171/185)
+table_tests, row           earlier 57.6 % (95/165)   present 84.2 % (139/165)

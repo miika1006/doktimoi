@@ -12,24 +12,55 @@ test('OCR records keep the recognition confidence of their image', async () => {
   assert.deepEqual(result.records.map(record => [record.ocr, record.confidence]), [[true, 93]]);
 });
 
+test('a field read from a picture has the certainty of its own line', async () => {
+  const { records } = await convert('slips/a.png', Buffer.from('png'), { ocr: async () => ({ text: 'Packages: 9\nSeal: 0011', confidence: 98,
+    regions: [{ text: 'Packages: 9', bbox: [0, 0, 90, 20], confidence: 61 }, { text: 'Seal: 0011', bbox: [0, 30, 90, 50], confidence: 99 }] }) });
+  assert.deepEqual(records[0].fields.map(field => [field.label, field.confidence]), [['Packages', 61], ['Seal', 99]]);
+});
+
+test('a value beside a box counts as unknown, whatever sign the text recognition gives the box', async () => {
+  for (const text of ['Accepted: □ yes no', 'Accepted: yes □ no', 'Accepted: ■ yes □ no', 'Accepted: √ yes', 'Accepted: [x] yes']) {
+    const { records } = await convert('a.png', Buffer.from('png'), { ocr: async () => ({ text, confidence: 97, regions: [] }) });
+    assert.equal(records[0].fields[0].value, null, text);
+  }
+});
+
+test('a lookup asks for the picture when a line of the passage it prints was hard to read', async () => {
+  const answer = async confidence => {
+    const picture = { text: 'Number: A-2\nLargest load: 3 200 kg', confidence: 97,
+      regions: [{ text: 'Number: A-2', bbox: [0, 0, 90, 20], confidence: 100 }, { text: 'Largest load: 3 200 kg', bbox: [0, 30, 90, 50], confidence }] };
+    const { records } = await convert('a.png', Buffer.from('png'), { ocr: async () => picture });
+    const ctx = { sources: () => ['a.png'], records: async source => records.map(record => ({ ...record, source })), exactCandidates: () => new Set(), passages: async () => [],
+      recordEvidence: async record => ({ ref: `${record.source}:${record.location}`, text: picture.text }) };
+    const { reason, continuation } = await recordQuestion({ ask: 'What is the largest load of A-2?', lookup: { field: 'Number', value: 'A-2', in: { paths: ['a.png'] } } }, ctx);
+    return [reason, continuation.split(' ')[0]];
+  };
+  assert.deepEqual(await answer(41), ['OCR operands confidence 41', 'inspect']);
+  // Nearly every passage holds a line read with a little less than 95.
+  assert.deepEqual(await answer(88), ['OCR operands confidence 97', 'no']);
+});
+
 test('compared OCR operands report their lowest confidence and ask for inspection only when it is low', async () => {
-  const slips = { 'slips/a.png': ['4', 93], 'slips/b.png': ['9', 96] };
+  const slips = { 'slips/a.png': ['4', 97], 'slips/b.png': ['9', 98] };
   const ctx = {
     sources: () => Object.keys(slips),
     records: async source => [{ source, location: 'ocr-lines:1-2', ocr: true, confidence: slips[source][1],
-      visual: `.doktimoi/visuals/${source.slice(6, 7)}.png`, fields: [{ label: 'Packages', value: slips[source][0] }] }],
+      visual: `.doktimoi/visuals/${source.slice(6, 7)}.png`, fields: [{ label: 'Packages', value: slips[source][0], confidence: slips[source][2] }] }],
     recordEvidence: async record => ({ ref: `${record.source}:${record.location}`, text: `Packages: ${record.fields[0].value}` }),
     passages: async () => [],
   };
   const ask = { ask: 'Which slip has most packages?', compare: { op: 'max', in: { paths: ['slips'] }, field: 'Packages' } };
   const confident = await recordQuestion(ask, ctx);
-  assert.equal(confident.reason, 'OCR operands confidence 93');
+  assert.equal(confident.reason, 'OCR operands confidence 97');
   assert.equal(confident.continuation, 'no image check needed');
   assert.match(confident.value, /max 9/);
   slips['slips/a.png'][1] = 61;
   const uncertain = await recordQuestion(ask, ctx);
   assert.equal(uncertain.reason, 'OCR operands confidence 61');
   assert.equal(uncertain.continuation, 'inspect .doktimoi/visuals/a.png');
+  // One unsure line on a clear page asks for a look too.
+  Object.assign(slips['slips/a.png'], { 1: 98, 2: 72 });
+  assert.equal((await recordQuestion(ask, ctx)).reason, 'OCR operands confidence 72');
   ctx.records = async source => [{ source, location: 'ocr-lines:1-2', ocr: true, fields: [{ label: 'Packages', value: slips[source][0] }] }];
   assert.equal((await recordQuestion(ask, ctx)).reason, 'OCR operands confidence unknown');
 });

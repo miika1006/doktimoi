@@ -137,19 +137,25 @@ location, set `DOKTIMOI_SOFFICE` to the executable path (`soffice.exe` on Window
 Without it such files are skipped with a warning; run `build` after installing it.
 Microsoft Office is not used.
 
-OCR (`DOKTIMOI_OCR_LANGUAGES`, default `eng+fin`) downloads recognition data on
-first use, then runs locally; `DOKTIMOI_OCR_CACHE` selects its cache. `DOKTIMOI_OCR`
+OCR downloads its models on first use (about 23 MB, PaddleOCR), then runs locally in
+a process that takes about 0.7 GB while it reads, up to 1.3 GB for very large scans;
+`DOKTIMOI_OCR_CACHE` selects their folder. `DOKTIMOI_OCR_LANGUAGES` (default
+`eng+fin`) takes three-letter codes: languages in Latin letters, Chinese and Japanese
+share one model, Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and Thai add 8–14 MB
+each, and Arabic script is not read. `DOKTIMOI_OCR`
 is `auto` (images, embedded Office images and PDF pages with raster images or no
 text), `always` (also native-text PDF pages) or `off`. Each format's limits (OCR
 errors, charts, layout, unevaluated includes or aliases, extracted-line
 citations) are reported as extraction warnings with its results; do not claim
 complete coverage after one. Linked external resources are never fetched.
 
-The recognition data comes from `cdn.jsdelivr.net`. Behind a firewall, set
-`DOKTIMOI_OCR_LANG_PATH` to a mirror URL or a local folder holding
-`<lang>.traineddata.gz` (or `.traineddata`). If the data cannot be fetched, indexing
+The models come from `huggingface.co/PaddlePaddle`, which redirects to a download host
+under `hf.co`. Behind a firewall, set `DOKTIMOI_OCR_MODELS` to a mirror URL or a local
+folder holding `<model>/inference.onnx` and `<model>/inference.yml`; the warning names
+the missing file. If a model cannot be fetched, indexing
 continues without OCR: images are marked `OCR unavailable` in `status` and
-coverage, and the next `build` retries them. Downloads stop after 30 seconds without
+coverage, and the next `build` retries them. Where the native runtime does not start,
+`install` adds a WebAssembly one, about three times slower. Downloads stop after 30 seconds without
 data; `DOKTIMOI_NETWORK_TIMEOUT` (seconds) changes that. Only `embed` downloads the
 embedding model. It checks first that `huggingface.co` answers, and otherwise fails within
 that time, naming the host; keyword search keeps working.
@@ -336,7 +342,7 @@ Versions 0.15.0 and later rebuild an index from an earlier converter on its next
 earlier indexes rebuild once.
 Versions after 0.15.15 keep the index in their own SQLite format instead of QMD's:
 the first search or sync after the upgrade replaces an earlier index, keeping its
-OCR results and semantic search choice, and rebuilds it from the sources. A semantic
+semantic search choice, and rebuilds it from the sources. A semantic
 folder then embeds every passage again once its package is installed; the earlier
 vectors are not carried over. Versions after 0.21.0 embed pieces of about 600 characters instead of
 900 tokens, so a semantic folder is embedded once more: run `embed` after the update. Searches by words are not
@@ -357,8 +363,9 @@ missing npm packages run `doktimoi install` (in Codex `node "<skill>/scripts/dok
 optional semantic package installs separately, only with consent (above).
 For a runtime error, invoke the verified absolute Node path. For skipped legacy
 Office files, install LibreOffice or set `DOKTIMOI_SOFFICE`, then run `build`.
-OCR recognition data and optional semantic model consent have separate setup
-paths, described above.
+The OCR models and optional semantic model consent have separate setup
+paths, described above. Versions after 0.21.0 read pictures with other models and
+read them all again once; `*.traineddata` files left in the OCR folder can be deleted.
 
 To restore previous routing, use the legacy array example in the skill. To
 restore the previous binary, stop the server, restore the previous package and
