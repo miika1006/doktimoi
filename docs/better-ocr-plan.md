@@ -118,5 +118,6 @@ Two faults were found beside the rules. The recognition library sent usage repor
 ([decisions](#decisions)). And books and reference lists with close columns were read across both columns, although rule 5
 held. The first repair of that failed on new made pages; the second one passed on pages that nobody had looked at.
 
-No agent was run with the new reader: whether an assistant's answers get better was not measured. The searches of the recorded
-runs are not touched by it, apart from the corpora with scans.
+No agent was run with the new reader: whether an assistant's answers get better was not measured. Replayed without an agent, the
+first answers of recorded runs show slightly more of what their questions need in the one folder with scans (57.6 %, 55.6 %
+before) and are the same in all others.

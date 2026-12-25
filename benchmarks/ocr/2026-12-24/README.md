@@ -59,6 +59,10 @@ fourth. The numbers of each page are in [scores.txt](scores.txt).
   Polish, Turkish, Czech and French, and 95% in Tamil.
 - **Pictures inside documents:** the first recorded picture inside a Word, PDF, PowerPoint and Excel file (`ui.*`) was found by
   a search for each of its ten facts in each file.
+- **What a search shows:** with the new readings, the first answers of 20 recorded agent runs on the PDF and Office folder,
+  which holds scanned directives, show 57.6% of the places that their questions need (55.6% before) with as many tokens (7,051
+  and 7,137 a run). The questions were replayed without an agent. The other 153 recorded runs have no scans and get the same
+  answers as before, byte for byte.
 
 ### Real pages
 
