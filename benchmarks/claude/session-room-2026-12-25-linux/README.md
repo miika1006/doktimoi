@@ -7,7 +7,7 @@ passages the session was not shown. Chosen and confirmed on recorded runs ([seco
 
 **Setup.** The plugin of the branch `claude/session-coverage`, no embedding model, Claude Code 2.1.353, `claude-opus-5-5` at medium effort. Ten runs on the 25
 SQLAlchemy questions in two sets of five (`sqlalchemy`, `sqlalchemy-repeat`) and five on the 24 Go questions (`go-docs`). "Today" is the development branch: ten
-recorded SQLAlchemy runs at `e3770d6` and ten Go runs at `d55cd03`, two commits earlier. The Go runs were made on another computer (WSL 2), so times are not compared.
+recorded SQLAlchemy runs at `e3770d6` and ten Go runs at `d55cd03`, whose code is the same (one later commit records results). The Go runs were made on another computer (WSL 2), so times are not compared.
 
 **Expected from the free test,** with the product's code: 51 instead of 41 of 77 needed SQLAlchemy places that were never seen; 15 of 36 on Go, where the second
 clause of go-16 would be on screen in 8 of 10 runs instead of 6. For at most 31 to 34% more tokens. Possible regression: agents stop sooner or lose their thread.

@@ -1,0 +1,10 @@
+{
+ "../../corpora/sqlalchemy": {
+  "new": ["sqlalchemy", "sqlalchemy-repeat"],
+  "today": ["../simple-core-2026-12-23-linux/sqlalchemy-today-rerun"]
+ },
+ "../../corpora/go-docs": {
+  "new": ["go-docs"],
+  "today": ["../go-docs-2026-12-22-linux/plugin"]
+ }
+}
