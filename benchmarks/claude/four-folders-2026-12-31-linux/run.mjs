@@ -69,6 +69,8 @@ function prepare(work) {
 /** True when the folder holds a finished run, passed or not. An answer that is an error message, as at a usage limit, is none. */
 function recorded(folder) {
   try {
+    // A committed run, made on another computer, comes without its recording.
+    if (fs.existsSync(path.join(folder, 'evidence.json'))) return JSON.parse(fs.readFileSync(path.join(folder, 'evidence.json'), 'utf8')).finished;
     const { runs } = JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8')), events = fs.readFileSync(path.join(folder, `1-${runs[0].mode}.events.jsonl`), 'utf8');
     const last = events.trim().split('\n').map(line => JSON.parse(line)).findLast(({ type }) => type === 'result');
     return runs.length === 1 && last?.is_error === false;

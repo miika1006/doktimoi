@@ -3,6 +3,17 @@
 Open improvements, most useful first. Each one describes a general case. Check it offline
 first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md` requires.
 
+## In progress on 25 December 2026
+
+- **Branches.** `main` is the released 0.21.0. `claude/nifty-knuth-l0fz2b` is the development branch, with the new text recognition. `claude/meaning-search` adds diagrams, code inside
+  documents, the free test tools and optional semantic search. `claude/session-coverage` adds the algorithm (passages the session was not shown) and holds everything of the others.
+- **Running:** the algorithm against the development branch on four unused folders, 28 agent runs. Rules, state and commands, also for going on elsewhere:
+  [`four-folders-2026-12-31-linux`](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). Nothing may be tuned on those folders before the verdicts are in.
+- **After it:** record the result in [`search-experiments.md`](search-experiments.md). The algorithm stays in development whatever the outcome (the owner's decision).
+- **Waiting for the owner:** collecting the finished parts in one release branch, whether the reminder to run `unread` stays automatic, and the release itself. Before a release the
+  go-16 gap below must be fixed or accepted, and agent runs made on Windows.
+- One damaged Word file stops the indexing of a whole folder in 0.21.0 and on the development branch. It is corrected on `claude/session-coverage` only.
+
 ## Excerpts and read hints
 
 - An excerpt can start in the middle of a section, just below the sentence that states the default. The

@@ -68,8 +68,12 @@ opened the file with `sed`, which fails the audit. English folders cannot show t
 D=benchmarks/claude/four-folders-2026-12-31-linux
 node $D/run.mjs prepare WORK   # checkouts, packages, documents, Claude Code, indexes; no agent
 node $D/run.mjs run WORK       # the 28 runs; the same command goes on after a stop
+node $D/judge.mjs evidence     # what the rules need of each recording; then commit the run folders
 node $D/judge.mjs sheet        # then read review/sheet-*.md, fill review/verdicts.json, commit
 node $D/judge.mjs result
 ```
+
+**To go on elsewhere:** the same commands on a fresh checkout. `run` skips the committed runs and makes the rest. Do not run it in two places at once. Start `sheet` only when all 28 are there.
+The recordings (`*.events.jsonl`) are not committed, because this repository is public and they hold long excerpts of documents without a stated licence; `evidence.json` keeps what the rules need.
 
 `WORK` is a folder outside the repository. `judge.mjs` was tried on the ten recorded Rust runs and gave their recorded counts (2 and 4 wrong of 125).

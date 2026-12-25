@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Blind reading and the decision of this comparison (rules: README.md beside this file).
+//   node judge.mjs evidence       evidence.json for every finished run: what this script needs of a recording. The recordings themselves
+//                                 hold long excerpts of documents without a licence, so they are not committed
 //   node judge.mjs sheet          every answer, without its version, in review/sheet-FOLDER.md; verdicts and the closed key beside them
 //   node judge.mjs result         counts the verdicts and applies the rules
 // Another folder of runs with the same names (FOLDER-VERSION-ROUND) can be given as last argument.
@@ -27,20 +29,36 @@ function printed(file) {
   return out;
 }
 
+/** What the rules need of a recording: calls that printed added passages, and the needed places never printed, by question. */
+function evidence(folder, stem, questions) {
+  if (!fs.existsSync(`${stem}.events.jsonl`)) return JSON.parse(fs.readFileSync(path.join(folder, 'evidence.json'), 'utf8'));
+  const outputs = printed(`${stem}.events.jsonl`), seen = flat(outputs.join('\n'));
+  return { finished: true, added: outputs.filter(output => output.includes('Not shown to you before: ')).length,
+    unseen: Object.fromEntries(questions.map(({ id, expected }) => [id, expected.filter(({ phrase }) => !seen.includes(flat(phrase))).map(({ phrase }) => phrase)])) };
+}
+
 /** Every recorded run with its answers: [{ folder, version, round, run, added, answers: [{ question, section, status, unseen }] }] */
 async function load(root) {
   const runs = [];
   for (const name of fs.readdirSync(root).sort()) {
     const [, folder, version, round] = name.match(/^(.+)-(algorithm|development|files)-(\d+)$/) ?? [];
-    if (!folder) continue;
+    if (!folder || !fs.existsSync(path.join(root, name, 'summary.json'))) continue;
     const { runs: [run] } = JSON.parse(fs.readFileSync(path.join(root, name, 'summary.json'), 'utf8'));
     const { questionFile, sources, lines } = await loadCorpus(path.join(corpora, folder)), stem = path.join(root, name, `${run.pair}-${run.mode}`);
-    const text = fs.readFileSync(`${stem}.answer.md`, 'utf8'), outputs = printed(`${stem}.events.jsonl`), seen = flat(outputs.join('\n'));
+    const text = fs.readFileSync(`${stem}.answer.md`, 'utf8'), { added, unseen } = evidence(path.join(root, name), stem, questionFile.questions);
     const parts = sections(text, questionFile.questions.map(({ id }) => id)), grades = new Map(gradeAnswer(text, questionFile, sources, lines).questions.map(({ id, status }) => [id, status]));
-    runs.push({ name, folder, version, round, run, added: outputs.filter(output => output.includes('Not shown to you before: ')).length,
-      answers: questionFile.questions.map(question => ({ question, section: parts.get(question.id) ?? '', status: grades.get(question.id), unseen: question.expected.filter(({ phrase }) => !seen.includes(flat(phrase))).length })) });
+    runs.push({ name, folder, version, round, run, added,
+      answers: questionFile.questions.map(question => ({ question, section: parts.get(question.id) ?? '', status: grades.get(question.id), unseen: unseen[question.id].length })) });
   }
   return runs;
+}
+
+async function keep(root) {
+  for (const { name, folder, run } of await load(root)) {
+    const { questionFile } = await loadCorpus(path.join(corpora, folder)), own = path.join(root, name);
+    fs.writeFileSync(path.join(own, 'evidence.json'), `${JSON.stringify(evidence(own, path.join(own, `${run.pair}-${run.mode}`), questionFile.questions), null, 1)}\n`);
+    console.log(name);
+  }
 }
 
 async function sheet(root) {
@@ -116,7 +134,8 @@ async function result(root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, root = here] = process.argv.slice(2);
-  if (command === 'sheet') await sheet(path.resolve(root));
+  if (command === 'evidence') await keep(path.resolve(root));
+  else if (command === 'sheet') await sheet(path.resolve(root));
   else if (command === 'result') await result(path.resolve(root));
-  else throw new Error('Usage: judge.mjs sheet|result [FOLDER]');
+  else throw new Error('Usage: judge.mjs evidence|sheet|result [FOLDER]');
 }
