@@ -13,6 +13,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   `.doktimoi/` the command keeps which passages may answer each question, no text and no file names;
   `DOKTIMOI_USAGE=0` turns it off. The index grows (28 MB instead of 11 on the Kubernetes documents) and rebuilds
   once. ([Measurements](docs/search-experiments.md#leftovers-of-the-whole-session))
+- A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
+  such file stopped the indexing of the whole folder.
 - When space is tight, an excerpt also shows where its subject starts. A match deep in a section comes
   with the text that opens the section, where a default is usually stated, and a match in YAML front
   matter with the first text of the body. This applies to the two best passages of a question and

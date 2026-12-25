@@ -704,6 +704,8 @@ names no mode; the audit records each auto search's fallback; auto never embeds 
 `--subagent-model` (default `haiku`) and reports tokens per model. `--corpus
 benchmarks/corpora/NAME --task benchmarks/corpora/NAME/task.md` runs a held-out corpus, graded
 with `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR`.
+Some corpora keep only addresses and hashes: run `node benchmarks/corpora/fetch-docs.mjs benchmarks/corpora/NAME`
+first. `--prepared DIR` also takes a folder indexed without vectors, which saves reading scanned pages before each run.
 `--offline-replay exclude` keeps a folder out of the offline metric's replay. Output folders
 must be new; `--resume` continues only when every recorded hash matches. After a new run in the
 same environment, delete the older run and update these documents.
