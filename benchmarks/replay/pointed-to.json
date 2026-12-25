@@ -1,0 +1,68 @@
+{
+ "about": "Places that a passage points to by a footnote or a link, and plain places, drawn at random; each with a question written before any search was run. Texts: the documentation at `commit`, not stored here.",
+ "folders": {
+  "rust": {
+   "repository": "rust-lang/reference",
+   "commit": "e88e83147c199adbf35ebf3619278fb20d310037",
+   "docs": "src"
+  },
+  "peps": {
+   "repository": "python/peps",
+   "commit": "e003f7d714e00bf9432f4caffe9b7f8e3a69282d",
+   "docs": "peps",
+   "files": ["contents", "pep-0001", "pep-0002", "pep-0003", "pep-0004", "pep-0005", "pep-0006", "pep-0007", "pep-0008", "pep-0009", "pep-0012", "pep-0020", "pep-0042", "pep-0102", "pep-0200", "pep-0201", "pep-0203", "pep-0204", "pep-0206", "pep-0207", "pep-0208", "pep-0210", "pep-0212", "pep-0213", "pep-0215", "pep-0216", "pep-0217", "pep-0218", "pep-0219", "pep-0220", "pep-0222", "pep-0223", "pep-0224", "pep-0225", "pep-0227", "pep-0228", "pep-0233", "pep-0235", "pep-0237", "pep-0240", "pep-0243", "pep-0247", "pep-0248", "pep-0249", "pep-0250", "pep-0252", "pep-0253", "pep-0255", "pep-0256", "pep-0257", "pep-0258", "pep-0259", "pep-0260", "pep-0262", "pep-0265", "pep-0267", "pep-0274", "pep-0276", "pep-0277", "pep-0278", "pep-0280", "pep-0283", "pep-0285", "pep-0288", "pep-0292", "pep-0293", "pep-0294", "pep-0295", "pep-0297", "pep-0298", "pep-0299", "pep-0304", "pep-0307", "pep-0308", "pep-0309", "pep-0310", "pep-0313", "pep-0314", "pep-0316", "pep-0318", "pep-0319", "pep-0321", "pep-0322", "pep-0328", "pep-0329", "pep-0331", "pep-0332", "pep-0334", "pep-0336", "pep-0339", "pep-0441", "pep-0446", "pep-0449", "pep-0450", "pep-0456", "pep-0462", "pep-0486", "pep-0487", "pep-0505", "pep-0507", "pep-0536", "pep-0537", "pep-0539", "pep-0549", "pep-0563", "pep-0566", "pep-0574", "pep-0575", "pep-0577", "pep-0586", "pep-0588", "pep-0593", "pep-0603", "pep-0606", "pep-0609", "pep-0614", "pep-0622", "pep-0626", "pep-0630", "pep-0646", "pep-0651", "pep-0656", "pep-0672", "pep-0678", "pep-0680", "pep-0686", "pep-0693", "pep-0701", "pep-0704", "pep-0743", "pep-0745", "pep-0775", "pep-0806", "pep-0811", "pep-0820", "pep-0824", "pep-0828", "pep-0832", "pep-0843", "pep-0847", "pep-0852", "pep-0853", "pep-2026", "pep-3001", "pep-3002", "pep-3003", "pep-3099", "pep-3126", "pep-3133", "pep-3138", "pep-3143", "pep-3148", "pep-3153", "pep-8000", "pep-8010", "pep-8012", "pep-8015", "pep-8100", "pep-8105", "pep-8107"]
+  }
+ },
+ "cases": {
+  "rust": [
+   { "kind": "note", "ask": "fn extern block function qualifiers safe unsafe syntax allowed where", "text": "function qualifier is only allowed when the `extern` is qualified as `unsafe`" },
+   { "kind": "note", "ask": "pattern grammar obsolete range pattern", "text": "syntax is semantically invalid in the 2021 edition" },
+   { "kind": "note", "ask": "function grammar ItemSafety safe qualifier", "text": "qualifier is only allowed semantically within `extern` blocks" },
+   { "kind": "note", "ask": "raw string literal number of # sets", "text": "on each side of the same literal must be equivalent" },
+   { "kind": "note", "ask": "tuple types structural types heterogeneous list", "text": "Structural types are always equivalent if their internal types" },
+   { "kind": "note", "ask": "struct type heterogeneous product of fields", "text": "are analogous to `struct` types in C" },
+   { "kind": "note", "ask": "function parameter without pattern, only a type", "text": "only allowed in an associated function of a [trait item] in the 2015" },
+   { "kind": "note", "ask": "what is a crate, compilation unit produces library or executable", "text": "A crate is somewhat analogous to an *assembly*" },
+   { "kind": "note", "ask": "type cast expressions table array to pointer cast", "text": "Only when `m₁` is `mut` or `m₂` is `const`" },
+   { "kind": "link", "ask": "rest pattern .. where is it allowed", "text": "Slice patterns can match both arrays of fixed size and slices" },
+   { "kind": "link", "ask": "method call dynamically dispatched trait object", "text": "the lifetimes of those references need to be expressed as part of the trait object" },
+   { "kind": "link", "ask": "naked_asm! macro where can it be used", "text": "prevents the compiler from emitting a function prologue" },
+   { "kind": "link", "ask": "kinds of loop expressions in Rust", "text": "is a syntactic construct for looping over elements provided by" },
+   { "kind": "link", "ask": "&& in borrow expressions two borrows", "text": "operator denotes logical 'or', and the" },
+   { "kind": "link", "ask": "where can patterns be used", "text": "introduces a new set of [variables], given by a [pattern]" },
+   { "kind": "link", "ask": "break expression inside nested loops which loop is ended", "text": "A loop expression may optionally have a _label_" },
+   { "kind": "link", "ask": "name resolution what does it tie together", "text": "is a language construct that can be referred to in some way within the source" },
+   { "kind": "link", "ask": "characters and strings literals escapes table", "text": "7-bit character code (exactly 2 hex digits, up to 0x7F)" },
+   { "kind": "link", "ask": "fundamental type constructors & Box Pin", "text": "Any implementation where a type appears [uncovered]" },
+   { "kind": "plain", "ask": "macros $crate local_inner_macros older Rust versions", "text": "were unsupported. They were added alongside" },
+   { "kind": "plain", "ask": "undefined behavior inside unsafe blocks who is responsible", "text": "only means that avoiding undefined behavior is on the programmer" },
+   { "kind": "plain", "ask": "raw identifier r# prefix keyword", "text": "is like a normal identifier, but prefixed by" },
+   { "kind": "plain", "ask": "catching a C++ exception in Rust catch_unwind", "text": "will have one of two behaviors, and it is unspecified" },
+   { "kind": "plain", "ask": "integer to raw pointer cast", "text": "interprets the integer as a memory address" },
+   { "kind": "plain", "ask": "cast negative i8 to larger integer sign extension", "text": "assert_eq!(-17i8 as i16, -17i16)" },
+   { "kind": "plain", "ask": "where must procedural macros be defined", "text": "must be defined in the root of a crate with the [crate type]" }
+  ],
+  "peps": [
+   { "kind": "note", "ask": "DB-API paramstyle possible values", "text": "over the other formats because these offer more" },
+   { "kind": "note", "ask": "DB-API connect constructor parameters", "text": "As a guideline the connection constructor parameters" },
+   { "kind": "note", "ask": "DB-API Warning exception base class", "text": "for all DB-API exceptions. Since" },
+   { "kind": "note", "ask": "DB-API execute parameters sequence or mapping bound to variables", "text": "method of the parameters object to map either positions" },
+   { "kind": "note", "ask": "DB-API cursor rowcount attribute after update", "text": "interpretation for ``UPDATE``\\s and only return the number of rows" },
+   { "kind": "note", "ask": "shape of videos argument batch time height width channels", "text": "would select the second frame of the first video" },
+   { "kind": "note", "ask": "type annotation what shape of array should be passed", "text": "to refer to a matrix with an arbitrary number of dimensions" },
+   { "kind": "note", "ask": "steering council election 2026 voter roll who is eligible", "text": "This repository is private and accessible only to Python Core" },
+   { "kind": "note", "ask": "DB-API Warning class data truncation must be subclass of", "text": "will likely change to the builtin ``Warning`` class" },
+   { "kind": "note", "ask": "DB-API connection cursor method database without cursors", "text": "A database interface may choose to support named cursors" },
+   { "kind": "note", "ask": "2024 steering council election ballots distributed voters repository", "text": "This repository is private and accessible only to Python Core" },
+   { "kind": "note", "ask": "DB-API autocommit attribute change from False to True pending transactions", "text": "automatically commit any pending transaction and then enter" },
+   { "kind": "plain", "ask": "WeakAttribute __set_name__ tree parent example", "text": "where one wants to avoid cyclic references via the parent" },
+   { "kind": "plain", "ask": "subprocess file descriptor leak issues fixed in Python 3.2", "text": "subprocess wait() hangs when stdin is closed" },
+   { "kind": "plain", "ask": "zip rainfall weather csv example columns", "text": "rearranges columnar data so that each field is collected" },
+   { "kind": "plain", "ask": "core developer experts interest area assign themselves", "text": "have to unanimously agree" },
+   { "kind": "plain", "ask": "underscore prefix private names versus package public layout", "text": "Underscore-prefixing already marks a name private within a module" },
+   { "kind": "plain", "ask": "augmented assignment |= Target wrapper class inline assignment", "text": "operator by defining a ``Target`` wrapper type" },
+   { "kind": "plain", "ask": "DB-API IntegrityError foreign key", "text": "affected, e.g. a foreign key check fails" },
+   { "kind": "plain", "ask": "with statement lock acquire release try block mistake", "text": "which incorrectly releases the lock if the acquire fails" }
+  ]
+ }
+}

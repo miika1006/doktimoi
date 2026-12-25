@@ -14,7 +14,7 @@ import { folded } from './records.mjs';
 const NOTE = /^\s*(?:\.\. \[([^\]\s]+)\]\s|\[(\^[^\]\s]+)\]:)\s*/;
 // Where a note ends: at the next one, or at a link's address.
 const NEXT = /^\s*(?:\.\. |\[[^\]]+\]:)/;
-const NOTE_REFERENCE = /\[([^\]\s]+)\]_|\[(\^[^\]\s]+)\](?!:)/g;
+const NOTE_REFERENCE = /\[([^\]\s]{1,80})\]_|\[(\^[^\]\s]{1,80})\](?!:)/g;
 // Word notes: a number in escaped brackets, and a numbered list after the last paragraph.
 const WORD_REFERENCE = /\\\[(\d{1,3})\\\]/g, WORD_NOTE = /^(\d{1,3})\.\s+/;
 const LINK = /\]\(<?([^)\s>]+)>?(?:\s[^)]*)?\)/g;
@@ -22,6 +22,8 @@ const LINK = /\]\(<?([^)\s>]+)>?(?:\s[^)]*)?\)/g;
 const MOST_LINKS = 10;
 // A note with fewer words is only an address.
 const NOTE_WORDS = 3;
+// A longer passage is one line of data: it is never shown, and slow to look through.
+const LONGEST = 12000;
 
 const slug = heading => folded(heading).replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 
@@ -86,6 +88,7 @@ export function referenceFinder({ chunksOf, linesOf, opening }) {
   const headingsOf = source => remembered(headings, source, () => new Map((chunksOf(source) ?? []).flatMap(({ id, heading }) =>
     heading ? anchors(heading.split(' > ').at(-1)).map(name => [name, id]) : []).reverse()));
   return (source, chunk, text) => {
+    if (text.length > LONGEST) return [];
     const found = new Map(), add = place => { if (place) found.set(`${place.chunk}:${place.first}`, place); };
     for (const [, rst, markdown] of text.matchAll(isWord(source) ? WORD_REFERENCE : NOTE_REFERENCE)) add(notesOf(source).get(rst ?? markdown));
     const linked = new Set();

@@ -105,6 +105,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
 - `notes.mjs`: has a model write notes about every section of some pages; `rewrite.mjs --notes` puts them under the passages a run had read.
 - `leftovers.mjs`: what if every later call had also printed the best passages the session was not shown, for all questions so far? Results in [search experiments](../../docs/search-experiments.md).
 - `leftovers-variants.mjs`: compares other ways to choose them, and counts a place once however many runs missed it.
+- `pointed-to.mjs`, with `pointed-to.json`: does a session show the footnotes and sections that a relevant text points to? Needs no recordings; download the documents first.
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
 - `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 85 of them are in git history only, at

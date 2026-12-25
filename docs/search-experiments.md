@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). Now also follows footnotes and links: passed its free rule, not yet run with agents | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -107,7 +107,35 @@ compared on 49 distinct places in six folders ([`leftovers-variants.mjs`](../ben
 **With agents, 6,000 tokens: [not passed](../benchmarks/claude/session-room-2026-12-25-linux/README.md).** 93.0% of the needed SQLAlchemy places were on screen at the answer (today 84.9%),
 for 6% fewer tokens on SQLAlchemy and 18% fewer on Go. But 8 of 250 answers were wrong (limit 5, today 11), and go-16 was complete in 3 of 5 runs (limit 4). Every failed answer
 lacked a text that was never on screen, and every run that had it on screen answered right. The algorithm ranked those texts 9th or lower, or no question about them found them at all.
-Open ideas, not tested: follow what a shown text points to (footnotes, "see section X"), and link a question to the words the documents use.
+
+**Third round, free of charge: two ideas from those failures.** Compared on 51 distinct places in six folders, against 6,000 tokens (34.3 shown).
+
+| Variant | Places shown, of 51 | Better | Worse |
+| --- | ---: | ---: | ---: |
+| **Follow footnotes and links, a quarter of the chance** | **35.7** | 2 | 0 |
+| Follow footnotes only | 35.2 | 1 | 0 |
+| Also reStructuredText labels (`:ref:`), at 0.35 | 30.8 of 47 (before 30.3) | 2 | 1 |
+| The best passages' words added to the question | 32.3–33.7 | 0 | 2–6 |
+| Word map learned from the folder (LSA), mixed into the scores | 33.0–34.4 | 0 | 1–3 |
+| Word map as 15 to 50% of each question's chances, with references | 34.8–36.1 | 0–1 | 0–3 |
+
+- **Following what a likely passage points to is built** ([`references.mjs`](../plugin/skills/doktimoi/scripts/references.mjs)). A footnote is shown by itself. A passage with over ten links is
+  taken for a list of contents. The result hardly depends on the share: 0.15 to 0.5 gave 35.1 to 35.7. Nothing is added to the index.
+- **The words of the documents are not built.** On four public question sets (250 questions each) the word map put 0.1 to 2.3 points more of the right texts in the best ten, clearly only on one of them. On
+  the document folders it showed at most 0.4 more places of 51, for a map that every folder would have to learn.
+- **Confirmed once on two folders never used before**, the Rust reference and 160 random Python PEPs, by a rule written before the code was in the product. The places and the pointing texts were drawn at random, and
+  the questions written before any search ([`pointed-to.mjs`](../benchmarks/replay/pointed-to.mjs)). Notes that only name a work, a person or an address were left out.
+
+| After three calls of a session | Places | Before | Now |
+| --- | ---: | ---: | ---: |
+| In a footnote that the asked text points to | 21 | 10.6 | **18.6** |
+| In a section that the asked text links to | 10 | 0.8 | **2.8** |
+| Other places | 15 | 15 | 15 |
+
+- **On 40 other recorded runs** (sqlalchemy and kubernetes of 25 December, fi-law) 15.2 instead of 14.4 of 22 places. One Kubernetes place was shown in 3 instead of 4 of the 5 runs that had missed it, which is exactly the limit of the rule.
+- **Cost:** the tokens are the same, because the room is. A call takes about 0.05 s longer at most on the recorded runs, and 0.2 s for 20 to 26 questions at once.
+- These questions were written so that a reference leads to the answer. In ordinary work fewer do, so the gain there is smaller: 2 of 51 places in the six folders.
+- It is not made for go-16 and sa-20, which nothing points to. No agent has used it yet.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 

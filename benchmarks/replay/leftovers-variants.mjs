@@ -10,7 +10,8 @@
  *
  * A variant sets any of: `room` tokens a call; `section` how much the score of a passage's section counts; `near` the share
  * of a shown passage's chance lent to the passages beside it; `split` the share of the room chosen without `near`; `cover`
- * how much a question's need falls with every likely passage shown (1 is all); `partly` the shown share up to which a passage counts as unread.
+ * how much a question's need falls with every likely passage shown (1 is all); `partly` the shown share up to which a passage counts as unread;
+ * `follow` the share of a passage's chance lent to the footnotes and sections it points to (0.25 as in the product, 0 is off).
  *
  * A place counts once however many runs missed it: ten runs that miss the same place say one thing, not ten.
  */
@@ -18,6 +19,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { passagesOf } from '../../plugin/skills/doktimoi/scripts/leftovers.mjs';
+import { referenceFinder } from '../../plugin/skills/doktimoi/scripts/references.mjs';
 import { openIndex } from '../../plugin/skills/doktimoi/scripts/store.mjs';
 import { countTokens } from '../offline-metric.mjs';
 import { openCorpus, questionSets, recordedRuns, replayed, table, words } from './replay.mjs';
@@ -30,36 +33,54 @@ const flat = text => ` ${words(text)} `;
 
 /** Every passage of an index, with its neighbours in the same section. */
 function passagesIn(index) {
-  const bodies = new Map(), all = new Map();
-  for (const { chunk, first, last } of index.db.prepare('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk ORDER BY p.id').all()) {
+  const bodies = new Map(), all = new Map(), chunks = new Map(), sources = new Map();
+  for (const [source, file] of Object.entries(JSON.parse(index.manifest()).files)) {
+    chunks.set(source, file.chunks);
+    for (const { id } of file.chunks ?? []) sources.set(id, source);
+  }
+  const linesOf = chunk => {
     if (!bodies.has(chunk)) { const body = index.body(chunk); bodies.set(chunk, body.slice(body.indexOf('\n\n') + 2).split('\n')); }
-    const lines = bodies.get(chunk).slice(first, last + 1), text = lines.join('\n');
-    all.set(`${chunk}:${first}`, { chunk, first, lines: lines.map(flat).filter(line => line.trim()), flat: flat(text), chars: text.length + 60, text });
+    return bodies.get(chunk);
+  };
+  const entryOf = (chunk, first, last) => {
+    const lines = linesOf(chunk).slice(first, last + 1), text = lines.join('\n');
+    return { chunk, first, last, lines: lines.map(flat).filter(line => line.trim()), flat: flat(text), chars: text.length + 60, text };
+  };
+  for (const { chunk, first, last } of index.db.prepare('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk ORDER BY p.id').all()) {
+    all.set(`${chunk}:${first}`, entryOf(chunk, first, last));
   }
   for (const list of Map.groupBy(all.values(), entry => entry.chunk).values()) {
     list.sort((a, b) => a.first - b.first).forEach((entry, i) => { entry.beside = [list[i - 1], list[i + 1]].filter(Boolean); });
   }
+  const notes = new Map(), find = referenceFinder({ chunksOf: source => chunks.get(source), linesOf, opening: lines => passagesOf(lines)[0] });
+  /** What an entry points to; a note is not a passage of the index, so it gets an entry of its own. */
+  all.pointedTo = entry => entry.points ??= find(sources.get(entry.chunk), entry.chunk, entry.text).map(({ chunk, first, last }) => {
+    const passage = all.get(`${chunk}:${first}`), key = `${chunk}:${first}-${last}`;
+    return passage?.last === last ? passage : notes.get(key) ?? notes.set(key, { ...entryOf(chunk, first, last), beside: [] }).get(key);
+  });
   return all;
 }
 
 /** The chances of a question's passages; `section` adds that share of the mean score of the section's three best passages. */
-function chances(rows, all, section) {
+function chances(rows, all, section, follow) {
   if (section) {
     const best = new Map();
     for (const { chunk, score } of rows) if ((best.get(chunk) ?? best.set(chunk, []).get(chunk)).length < 3) best.get(chunk).push(score);
     rows = rows.map(row => { const list = best.get(row.chunk); return { ...row, score: row.score + section * list.reduce((a, b) => a + b, 0) / list.length }; }).sort((a, b) => b.score - a.score);
   }
   const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(SHARPNESS * (score - top[0].score))), sum = weights.reduce((a, b) => a + b, 0);
-  return top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]);
+  const list = top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]), lent = new Map();
+  if (follow) for (const [entry, chance] of list) for (const other of all.pointedTo(entry)) if (!lent.has(other)) lent.set(other, follow * chance);
+  return [...list, ...lent];
 }
 
-function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5 }, { all, ranked }) {
+function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25 }, { all, ranked }) {
   const texts = [], asked = [], added = [];
   let tokens = 0, resent = 0, first = true;
   const cost = entry => entry.tokens ??= countTokens(entry.text) + 25;
   for (const [at, call] of calls.entries()) {
     texts.push(call.text);
-    for (const ask of call.asks) asked.push(chances(ranked(ask), all, section));
+    for (const ask of call.asks) asked.push(chances(ranked(ask), all, section, follow));
     if (!call.follows) continue;
     if (first) { first = !call.asks.length; continue; }
     const shares = new Map(), out = [], need = new Map(asked.map(question => [question, 1]));
