@@ -57,7 +57,7 @@ questions asked so far. The first answer stays today's.
 
 Tested free of charge on recorded runs ([`leftovers.mjs`](../benchmarks/replay/leftovers.mjs)). "At most" counts an added passage again in every later call.
 
-The figures are those of the first test script (`83a9c5f`); the product's code gives the same within three places a row.
+The figures are those of the first test script (`83a9c5f`). The product's code was run on four of the rows and differs by at most four places.
 
 | Recorded runs | Needed places never seen | Now shown | Tokens of a run, at most |
 | --- | ---: | ---: | ---: |

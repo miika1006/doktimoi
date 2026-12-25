@@ -1,0 +1,10 @@
+{
+ "../../corpora/sqlalchemy": {
+  "new": [
+   "sqlalchemy"
+  ],
+  "today": [
+   "../simple-core-2026-12-23-linux/sqlalchemy-today-rerun"
+  ]
+ }
+}
