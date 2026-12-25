@@ -1,7 +1,7 @@
 # The algorithm against the development branch on four unused folders
 
 Written on 25 December 2026, before any run. The owner approved 28 agent runs, to be made after the weekly usage limit resets on 31 December 2026, 03:00 UTC.
-**State: prepared, no run made.**
+**State: prepared. No counted run made; see the note on a trial below.**
 
 **Question.** Is the search of `claude/session-coverage` (the first answer is today's; every later call also prints the best passages the session was not shown) at least as accurate as the
 development branch's search on folders like the owner's: long Finnish Markdown files, PDFs, Word and Excel?
@@ -15,12 +15,12 @@ development branch's search on folders like the owner's: long Finnish Markdown f
 | [`word-fi`](../../corpora/word-fi/README.md) | 52 Finnish Word documents | 25 | 34 |
 | [`business-office`](../../corpora/business-office/README.md) | 197 English files, mostly Excel and Word | 25 | 36 |
 
-- **Versions:** the plugin of `4ed2997` (`algorithm`) and of `57d4d89` (`development`), both run by the runner of `4ed2997`. Besides the added passages the first also reads code and
+- **Versions:** the plugin of `8b57d17` (`algorithm`) and of `57d4d89` (`development`), both run by the runner of `8b57d17`. Besides the added passages the first also reads code and
   diagrams in documents better, so a difference is a difference of the branches, not of the algorithm alone.
 - **Runs:** three of each version in each folder (24), and one a folder with the agent's ordinary file tools (`files`, 4). The versions stand side by side in every round and take turns to
   be first; three runs at a time. All 25 questions are one task. Claude Code 2.1.353, the runner's default model at medium effort, no embedding model.
 - **Indexes** are built beforehand, because reading the PDFs' pictures takes about 24 minutes. Each version indexes with its own code. Here both started from one set of picture readings,
-  which is allowed because the text reader is the same in both.
+  which is allowed because the text reader is the same in both: with it the second index took under 5 minutes.
 
 **Expected.** Fewer needed places never on screen, and as many or fewer wrong answers. Possible regressions: agents stop sooner because they trust the added passages, and more tokens
 where the first answer already holds everything, as on [`rust-reference`](../rust-reference-2026-12-25-linux/README.md).
@@ -49,6 +49,17 @@ checker accepts, and `key.json` stays closed until the verdicts are committed.
 
 **Known limits.** The judge is the session that wrote the code and the questions. Three runs a version and folder; one ordinary-file run a folder. One operating system. 25 questions in one
 task are more than most people ask at once. The documents are fetched, not kept here, and can disappear; the hashes tell.
+
+## Note: a trial that started real agents by mistake
+
+On 25 December, after the rules were committed (`157ae1f`), the start of a run was to be tried with a stand-in program instead of Claude Code. The runner puts the folder of its own Node first
+on `PATH`, where another `claude` was installed, so real agents (Claude Code 2.1.358) started on `course-fi`: one run with each version, and one with ordinary files that was stopped
+after seconds. About $1.20 at list prices, before the time the owner had approved. **None of them counts**, and they are not kept here. Seen from them: tokens and cost, the lengths of the outputs, and the
+algorithm's answer to cf-01.
+
+It led to two corrections before the versions were frozen. `run.mjs` now starts the pinned Claude Code beside its own copy of Node, checks its version first and refuses to run before the agreed time.
+And the algorithm (`8b57d17`) counts what Claude Code shows in bytes: Finnish text of 29,440 characters took 30,305 bytes and was moved to a file, so the agent got a file name and
+opened the file with `sed`, which fails the audit. English folders cannot show this fault. No answer or missing place played a part in the correction.
 
 ## To make the runs
 

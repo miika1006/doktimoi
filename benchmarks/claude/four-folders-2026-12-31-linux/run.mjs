@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../..');
 // The measured code: the plugin folder of these two commits, both run by the runner of the first.
-export const VERSIONS = { algorithm: '4ed2997', development: '57d4d89' };
+export const VERSIONS = { algorithm: '8b57d17', development: '57d4d89' };
 export const FOLDERS = ['course-fi', 'ely-pdf', 'word-fi', 'business-office'];
-const CLAUDE = '2.1.353', ROUNDS = 3, AT_ONCE = 3;
+const CLAUDE = '2.1.353', ROUNDS = 3, AT_ONCE = 3, NOT_BEFORE = Date.UTC(2026, 11, 31, 3);
 
 /** The runs in order: both versions side by side in every round, the first one alternating, ordinary files in the second round. */
 export function jobs() {
@@ -34,11 +34,15 @@ function must(command, args, options = {}) {
 }
 const npm = (args, options) => must('npm', args, { shell: process.platform === 'win32', ...options });
 const corpus = folder => path.join(repo, 'benchmarks/corpora', folder);
+const node = work => path.join(work, 'claude/node_modules/.bin', path.basename(process.execPath));
 const index = (work, version, folder) => path.join(work, 'index', version, folder);
 
 function prepare(work) {
   fs.mkdirSync(work, { recursive: true });
   if (!fs.existsSync(path.join(work, 'claude'))) npm(['install', '--no-audit', '--no-fund', '--prefix', path.join(work, 'claude'), `@anthropic-ai/claude-code@${CLAUDE}`]);
+  // The runner puts the folder of its own Node first on PATH, and another `claude` can sit beside that Node. A copy of Node
+  // beside the pinned one makes sure that it is the one started.
+  if (!fs.existsSync(node(work))) { fs.copyFileSync(process.execPath, node(work)); fs.chmodSync(node(work), 0o755); }
   for (const folder of FOLDERS) must(process.execPath, [path.join(repo, 'benchmarks/corpora/fetch-docs.mjs'), corpus(folder)]);
   for (const [version, commit] of Object.entries(VERSIONS)) {
     const checkout = path.join(work, version);
@@ -68,8 +72,12 @@ function recorded(folder) {
 }
 
 async function run(work, dry) {
+  if (!dry && Date.now() < NOT_BEFORE) throw new Error('No run before the usage limit resets: the owner approved them for after 31 December 2026, 03:00 UTC');
   const queue = jobs().filter(({ name }) => !recorded(path.join(here, name))), left = queue.length;
   const env = { ...process.env, PATH: `${path.join(work, 'claude/node_modules/.bin')}${path.delimiter}${process.env.PATH}` };
+  // As the runner starts it, so a wrong version is seen before any run.
+  const claude = spawnSync('claude', ['--version'], { env, encoding: 'utf8', shell: process.platform === 'win32' }).stdout?.trim();
+  if (!claude?.startsWith(CLAUDE)) throw new Error(`Claude Code ${CLAUDE} expected, found ${claude}`);
   let stopped = false;
   async function worker() {
     while (queue.length && !stopped) {
@@ -85,7 +93,7 @@ async function run(work, dry) {
         fs.rmSync(output, { recursive: true });
       }
       const log = fs.openSync(path.join(work, `${name}.log`), 'a');
-      const code = await new Promise(done => spawn(process.execPath, args, { cwd: checkout, env, stdio: ['ignore', log, log] }).on('close', done));
+      const code = await new Promise(done => spawn(node(work), args, { cwd: checkout, env, stdio: ['ignore', log, log] }).on('close', done));
       fs.closeSync(log);
       // A failed audit is a recorded run. Anything else, such as a usage limit, stops the rest.
       if (!recorded(output)) { stopped = true; console.log(`${name}: stopped with exit ${code}, see ${path.join(work, `${name}.log`)}`); }
