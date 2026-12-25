@@ -34,6 +34,13 @@ test('a finder follows notes and links, but not a list of contents', () => {
   assert.deepEqual(find('a.md', 'fees', 'An array[1] and [^none] and [gone](#gone) and [out](b.md)'), []);
 });
 
+test('notes of every Word format are followed, those of its last numbered list', () => {
+  const texts = { steps: '1.  Fill in the form first.', fees: 'A night costs 140 euros.\\[1\\]', end: '1.  In Helsinki 190 in July.' };
+  const find = referenceFinder({ chunksOf: () => Object.keys(texts).map(id => ({ id })), linesOf: id => texts[id].split('\n'), opening: () => undefined });
+  for (const source of ['a.docx', 'a.DOCM', 'a.dotx', 'a.dotm', 'a.doc', 'a.rtf']) assert.deepEqual(find(source, 'fees', texts.fees), [{ chunk: 'end', first: 0, last: 0 }], source);
+  assert.deepEqual(find('a.md', 'fees', texts.fees), []);
+});
+
 test('a place gets its share from the likeliest passage that points to it, inside the scope', () => {
   const passages = [['a', 0, 1, 0.8], ['b', 0, 1, 0.1], ['c', 0, 1, 0.1]];
   const places = { a: [{ chunk: 'n', first: 3, last: 3 }], b: [{ chunk: 'n', first: 3, last: 3 }, { chunk: 'out', first: 0, last: 0 }], c: [] };

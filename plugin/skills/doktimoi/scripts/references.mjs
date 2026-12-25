@@ -79,7 +79,7 @@ export function linkedSource(from, link, has) {
  */
 export function referenceFinder({ chunksOf, linesOf, opening }) {
   const notes = new Map(), headings = new Map(), remembered = (map, key, make) => map.get(key) ?? map.set(key, make()).get(key);
-  const isWord = source => /\.docx$/i.test(source);
+  const isWord = source => /\.(?:do[ct][xm]?|rtf)$/i.test(source);
   // Of a label used twice the first note counts; a Word file's notes are its last numbered list.
   const notesOf = source => remembered(notes, source, () => {
     const all = (chunksOf(source) ?? []).flatMap(({ id }) => notesIn(linesOf(id), isWord(source)).map(({ label, ...lines }) => [label, { chunk: id, ...lines }]));
