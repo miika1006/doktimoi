@@ -242,6 +242,21 @@ test('EPUB chapters follow the spine with XHTML headings, table-of-contents titl
   await assert.rejects(convert('bad.epub', Buffer.from('not a zip archive')), /end of central directory/);
 });
 
+test('a Word file whose link table is damaged fails alone', async t => {
+  const word = links => zipFile({
+    '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml': '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>WORD_MARKER</w:t></w:r></w:p></w:body></w:document>',
+    'word/_rels/document.xml.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${links}</Relationships>`,
+  });
+  const link = '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.invalid/" TargetMode="External"';
+  const { project } = await folder(t, { 'good.docx': await word(`${link}/>`), 'broken.docx': await word(link) });
+  const { payload } = await project.search(['WORD_MARKER']);
+  assert.match(JSON.stringify(payload), /good\.docx/);
+  assert.match(payload.note, /failed broken\.docx/);
+  await assert.rejects(project.read('broken.docx'), /failed/);
+});
+
 test('EPUB passages read back by reference, report skipped chapters and a corrupt book fails alone', async t => {
   const { project } = await folder(t, { 'handbook.epub': await epubFixture({ extra: true }), 'broken.epub': Buffer.from('PK\u0003\u0004 truncated') });
   const { payload } = await project.search(['EPUBEXCEPTIONMARKER']);
