@@ -71,6 +71,17 @@ test('a passage cites its own lines, rows and pages, under its headings and tabl
   assert.equal(passage({ source: 'r.pdf', location: 'page:3:extracted-lines:5-9', text: 'a\nb\nc\nd\ne' }, 1, 2, heading).ref, 'r.pdf:page:3:extracted-lines:6-7');
   const row = passage({ source: 'p.csv', location: 'csv-lines:2-3', text: 'columns: name, price\nrow 2: boat, 40\nrow 3: bike, 12' }, 2, 2, heading);
   assert.deepEqual([row.ref, row.labels], ['p.csv:csv-lines:3-3', ['[Table header: name, price]']]);
+  // The first row of a sheet is often its title, not the names of its columns.
+  const cell = passage({ source: 'r.xlsx', location: 'Risk!rows:1-8', text: 'A1="Task 3"\nA6="Data" | B6="Risk"\nA8="DA1" | B8=7' }, 2, 2, heading);
+  assert.deepEqual([cell.ref, cell.labels], ['r.xlsx:Risk!rows:8-8', ['[First row: A1="Task 3"]']]);
+});
+
+test('a passage of a CSV file cites the lines of the file, not the numbers of its rows', () => {
+  const lines = (location, text, first, last) => passage({ source: 'p.csv', location, text }, first, last, () => '').ref;
+  assert.equal(lines('csv-lines:9-10', 'columns: name\nrow 9: boat\nrow 10: bike', 2, 2), 'p.csv:csv-lines:10-10');
+  // Row 1 stands on line 2 when Excel wrote "sep=;" first, and a row with a line break in a field is longer than a line.
+  assert.equal(lines('csv-lines:2-4', 'row 1: name\nrow 2: boat\nrow 3: bike', 1, 1), 'p.csv:csv-lines:2-4');
+  assert.equal(lines('csv-lines:1-5', 'row 1: name\nrow 2: boat\nrow 3: bike', 1, 1), 'p.csv:csv-lines:1-5');
 });
 
 test('later calls bring what earlier questions left out, once, and never what was shown', async t => {

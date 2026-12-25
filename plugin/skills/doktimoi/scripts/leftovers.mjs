@@ -156,20 +156,23 @@ export function renderLeftovers(questions, section, seen, { printed, tokens, bre
 
 /**
  * One passage as evidence: its lines with their reference, under the section's headings and the
- * header row of a table that starts above it.
+ * header row of a table that starts above it, or the first row of a sheet, which can be its title.
  * @example passage({ source: 'a.md', location: 'lines:8-10', heading: 'Fees', text: '| Zone | Fee |\n| --- | --- |\n| A | 5 |' }, 2, 2, item => item.heading)
  *   // { source: 'a.md', ref: 'a.md:10-10', line: 10, heading: 'Fees', labels: ['[Section: Fees]', '[Table header: | Zone | Fee |]'], text: '| A | 5 |', warnings: [], visual: undefined }
  */
 export function passage({ source, location, heading, text, warning, visual }, first, last, breadcrumb) {
   const lines = text.split('\n'), shown = lines.slice(first, last + 1).join('\n');
-  const [, kind, start] = /^(.*(?:lines|!rows):)(\d+)-\d+$/.exec(location) ?? [];
-  // Rows of CSV files and sheets carry their own numbers, and a first line with the column names.
-  const tabular = /(?:csv-lines|!rows):$/.test(kind);
-  const numbers = tabular ? lines.slice(first, last + 1).map(line => /^(?:row |[A-Z]+)(\d+)[:=]/.exec(line)?.[1]).filter(Boolean) : [Number(start) + first, Number(start) + last];
+  const [, kind, start, end] = /^(.*(?:lines|!rows):)(\d+)-(\d+)$/.exec(location) ?? [];
+  const csv = /csv-lines:$/.test(kind), sheet = /!rows:$/.test(kind);
+  const numbers = csv || sheet ? lines.slice(first, last + 1).map(line => /^(?:row |[A-Z]+)(\d+)[:=]/.exec(line)?.[1]).filter(Boolean) : [Number(start) + first, Number(start) + last];
+  // Rows and lines of a CSV file differ after a field with a line break or a first line "sep=;". Its whole section is
+  // cited then, which `read` finds.
+  const names = csv && lines[0].startsWith('columns: ') ? 1 : 0;
+  if (csv && !(lines.length - names === end - start + 1 && lines[names].startsWith(`row ${start}: `))) numbers.length = 0;
   const ref = `${source}:${kind && numbers.length ? `${kind.replace(/^lines:$/, '')}${numbers[0]}-${numbers.at(-1)}` : location}`;
-  const header = !tabular ? tableHeader(lines, first) : first > 0 ? lines[0].replace(/^(?:columns|context|row \d+): /, '') : undefined;
+  const header = !csv && !sheet ? tableHeader(lines, first) : first > 0 ? lines[0].replace(/^(?:columns|context|row \d+): /, '') : undefined;
   const label = (name, value) => value && !ref.toLowerCase().includes(value.toLowerCase()) ? [`[${name}: ${value.replace(/\s+/g, ' ').trim()}]`] : [];
-  return { source, ref, line: Number(start ?? 0) + first, heading, labels: [...label('Section', breadcrumb({ heading, text: shown.replaceAll('\r', '') })), ...label('Table header', header)],
+  return { source, ref, line: Number(start ?? 0) + first, heading, labels: [...label('Section', breadcrumb({ heading, text: shown.replaceAll('\r', '') })), ...label(sheet ? 'First row' : 'Table header', header)],
     text: shown, warnings: warning ? [warning.replace(/^Extraction: /, '')] : [], visual };
 }
 
