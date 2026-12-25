@@ -205,14 +205,16 @@ export function linesOf(text, phrase) {
 
 /**
  * Where did the places stand that a run never saw, against the excerpts it did see? Text files only:
- * the line numbers of a converted document are not those of its text here.
+ * the line numbers of a converted document are not those of its text here. Runs without Doktimoi are
+ * left out, because the output of other tools does not name the lines it shows.
  */
-async function misses(runs) {
-  const rows = [], where = new Map();
+async function misses(all) {
+  const runs = all.filter(run => run.calls.some(call => call.doktimoi)), rows = [], where = new Map();
+  if (runs.length < all.length) console.log(`Left out, because they did not use Doktimoi: ${all.length - runs.length} runs`);
   for (const run of runs) {
-    const outputs = run.calls.map(call => call.output), all = outputs.join('\n');
+    const outputs = run.calls.map(call => call.output), printed = outputs.join('\n');
     const ranges = text => [...text.matchAll(/([\w./-]+\.\w+):(\d+)-(\d+)/g)].map(([, source, from, to]) => ({ source, from: +from, to: +to }));
-    const shown = ranges((all.match(/^(?:E\d+ )?[\w./-]+\.\w+:\d+-\d+/gm) ?? []).join('\n')), hints = ranges((all.match(/^Q\d+ .*$/gm) ?? []).join('\n'));
+    const shown = ranges((printed.match(/^(?:E\d+ )?[\w./-]+\.\w+:\d+-\d+/gm) ?? []).join('\n')), hints = ranges((printed.match(/^Q\d+ .*$/gm) ?? []).join('\n'));
     for (const question of run.corpus.positives) for (const [i, seen] of onScreen(question, outputs).entries()) {
       const { source, phrase } = question.expected[i], key = `${run.corpus.name} ${source} ${phrase}`;
       if (!where.has(key)) where.set(key, linesOf(await fs.readFile(path.join(run.corpus.documents, 'docs', source), 'utf8').catch(() => ''), phrase));

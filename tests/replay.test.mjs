@@ -48,8 +48,12 @@ async function bencher(t, corpus, arm) {
 }
 
 test('a right answer does not count as wrong for lacking a number that its question does not ask for', async t => {
-  const { rows } = await (await bencher(t, 'go-docs', 'files'))('law');
+  const replay = await bencher(t, 'go-docs', 'files'), { rows } = await replay('law');
   assert.deepEqual(rows.filter(row => row.wrong), []);
+  // Ordinary file tools name no line ranges, so a distance from what they showed would be wrong.
+  const misses = await replay('misses');
+  assert.deepEqual(misses.rows, []);
+  assert.match(misses.stdout, /^Left out, because they did not use Doktimoi: \d+ runs/);
 });
 
 test('recorded runs are replayed with the code of this checkout', async t => {

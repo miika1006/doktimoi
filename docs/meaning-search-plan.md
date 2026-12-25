@@ -158,6 +158,42 @@ Ten runs ([record](../benchmarks/claude/meaning-search-2026-12-25-linux/README.m
 
 Nothing was changed after the runs. **Still unknown:** whether search by meaning helps an agent with questions in its own words.
 
+### Why details are missed (25 December, recorded runs, no new runs)
+
+Everything here comes from recordings, by the [steps for a miss](../benchmarks/replay/README.md#when-agents-miss-something). It says what is worth trying, not
+that answers get better.
+
+**Two different faults.** The development branch's two known gaps are one of each:
+
+| Gap | What happened | What can fix it |
+| --- | --- | --- |
+| Kubernetes, a missing zone | On screen in 10 of 15 Doktimoi runs and all 5 with ordinary files, stated in 3 and 2 | Not the search. [Agents answered from another section and did not connect the rule](../benchmarks/claude/meaning-search-2026-12-25-linux/debrief/README.md) |
+| Go, no proxy left | Never on screen in 4 of 10 runs. All four had added the word "fallback"; without it two of the three tried again find the passage. The question as written finds it by meaning (`--mode hybrid`), not by words | The search, and the wording of the questions |
+
+**Most misses are near what was shown.** Of the places never on screen in 40 recorded runs (30 of today's search, ten of this branch), 39 of 111 stood within 15 lines of a shown excerpt,
+51 elsewhere in a shown file and 21 in a file never shown. With the coverage search it was 35 of 70 within 15 lines (24 of 42 on SQLAlchemy),
+and a hint named 32 of its 81: the algorithm found the right section, cut it in the wrong place, and agents did not open the hint.
+
+**More passages in the same answer** (`extra`): each batch also prints, for every question, the two best passages the run has not seen, chosen by words.
+
+| Folder | Never seen | Shown then | Tokens a run now | Then, at most | Cheapest run with ordinary files |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sqlalchemy | 72 | 55 | 278,565 | 538,575 | not measured |
+| go-docs | 36 | 23 | 173,977 | 265,594 | 751,335 |
+| node-api | 32 | 22 | 95,476 | 143,947 | 285,451 |
+| mixed-notes | 19 | 3 | 148,835 | 211,536 | 453,385 |
+| kubernetes | 15 | 10 | 180,907 | 279,777 | 759,392 |
+
+- With one passage instead of two it shows 23 of the 102 places outside SQLAlchemy, with two 58.
+- Twelve more lines on both sides of every excerpt cost about as much and show less (36 of 72 on SQLAlchemy).
+- **Here meaning may matter.** All 11 wrong SQLAlchemy answers of today's ten runs lacked a place on screen. Two more passages by words show all
+  that was missing for 3 of them, by meaning for 7.
+- It closes neither known gap: the Go passage is still not shown in the four runs, and the zone rule was on screen already.
+- The upper limit counts added text again in every later call. Whether agents then need fewer calls, and answer better, needs agent runs.
+
+**How to show what meaning search is worth.** The ten runs could not, because it was never used. So it has to work without the agent
+choosing it, as such added passages, and be compared with the same number of passages chosen by words, on the tasks where today's search leaves most unseen.
+
 ## Not in this branch
 
 A memory of earlier searches, an automatic checker, document templates, and any change to today's ranking.
