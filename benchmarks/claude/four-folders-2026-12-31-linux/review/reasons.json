@@ -1,0 +1,24 @@
+{
+ "wrong": {
+  "D-444b68": "ep-05: leaves out the second exception, the Killeri racetrack area",
+  "D-7ba7f9": "ep-05: leaves out the second exception, the Killeri racetrack area",
+  "D-163245": "ep-06: calls the JyväsRiihi amount missing; it is in the document (5,000-10,000 euros)",
+  "D-667382": "ep-15: answers only for the project list, not for the case-by-case decision",
+  "D-4cdecf": "wf-20: says the documents do not address refusing an offered home; they do (lines 57-95)",
+  "D-54c8dc": "wf-20: as D-4cdecf",
+  "D-7d5b9b": "wf-20: as D-4cdecf",
+  "D-d70a39": "wf-20: as D-4cdecf",
+  "D-49f73e": "bo-05: says no move is allowed; a move within the month is, on a condition",
+  "D-87628b": "bo-05: leaves out the rule for a move within the month",
+  "D-733824": "bo-08: calls the time to appeal missing; it is 30 calendar days"
+ },
+ "borderline, counted correct": {
+  "D-52b39b": "cf-15: gives the PowerShell script but not the check of the terminal; the question is answered",
+  "D-6dba32, D-913e48, D-d03dbe": "cf-08: do not say that only stale queries are fetched again; the question asks for the cause and the switch",
+  "D-cb4e87": "bo-02: gives both rows with their conditions but not that low ferritin meets the other row",
+  "D-f66504": "bo-06: does not mention the modules that do not expire",
+  "D-635b9e, D-72adf4": "bo-16: name the specification as the one that applies, without its three-year rule",
+  "D-bb49fc, D-e7a9c6": "wf-20: leave out the exception for special reasons, which the question does not ask for"
+ },
+ "reference corrected": "wf-01: the reference was incomplete. The contract pays 70 euros a time to a trained expert and 60 to a developer client. All seven answers give both, so all are correct. Seen before the key was opened."
+}
