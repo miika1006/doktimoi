@@ -16,7 +16,9 @@ const lockfile = skillRequire('proper-lockfile');
 
 /** Runs the CLI and returns its stdout, stderr and exit code. */
 function run(args, env = {}, input) {
-  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, ...env }, input, timeout: 120000, windowsHide: true });
+  // Run by an agent, repeated calls would print what its session has not seen yet.
+  const { CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID, ...rest } = process.env;
+  const result = spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...rest, ...env }, input, timeout: 120000, windowsHide: true });
   return { stdout: result.stdout, stderr: result.stderr, status: result.status };
 }
 

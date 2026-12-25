@@ -101,8 +101,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
 - `sessions.mjs`: rebuilds a recorded run as a session that Claude Code can resume.
 - `why.mjs`: asks the agents of recorded runs in two rounds.
 - `rewrite.mjs`: has the agents of recorded runs write their answer again, with and without one more instruction.
-- `leftovers.mjs`: what if every later call had also printed the best passages the session was not shown, for all questions so far? It needs
-  `coverage-search.patch`; how to apply it stands at the top of the file, results in [search experiments](../../docs/search-experiments.md).
+- `leftovers.mjs`: what if every later call had also printed the best passages the session was not shown, for all questions so far? Results in [search experiments](../../docs/search-experiments.md).
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
 - `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 85 of them are in git history only, at

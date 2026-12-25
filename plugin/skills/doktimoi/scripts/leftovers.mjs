@@ -1,0 +1,151 @@
+/**
+ * Leftovers of a session: from its second `batch` on, every `batch` and `read` also prints the best
+ * passages the session was not shown, for all questions asked so far. Wrong answers nearly always lack
+ * a place the agent never saw, mostly for a question it did not ask about again (docs/search-experiments.md).
+ *
+ * Sections are cut to short passages, ranked by BM25 over words and four-letter pieces (store.mjs), and a
+ * question's scores become chances to hold its answer. The passages with the most chance over all
+ * questions for their size are printed.
+ *
+ * What was asked is kept in .doktimoi/ as places and chances: never as text or paths, because the folder
+ * may be shared or backed up.
+ */
+import fs from 'node:fs/promises';
+import { renderRetrieval } from './pack-retrieval.mjs';
+import { sessionFile } from './unread.mjs';
+
+const PREFIX = 'asked-';
+// UTF-8 bytes, which follow the token count across scripts better than characters do.
+const PASSAGE = 600;
+// The passages that share a question's chances, and those kept for later calls.
+const RANKED = 100, KEPT = 40;
+// How fast the chance falls with the score: learned on seven folders of documents, 6.5 to 7.1 without any one of them.
+const SHARPNESS = 7;
+const ROOM_TOKENS = 3000;
+// Claude Code shows about 30,000 characters of a command, the call's own answer included.
+const SHOWN_CHARS = 29500;
+// A longer passage is one line of data that would not fit, and slow to count.
+const LONGEST = 12000;
+const LEAD = 'Not shown to you before: passages that may answer the questions asked so far.';
+
+/**
+ * Joins the text blocks of a section to passages of up to PASSAGE bytes, always whole lines, and
+ * starts a new one before a block that no longer fits. A longer line is a passage of its own, and a
+ * heading stays with the text below it.
+ * @param {string[]} lines the section's text
+ * @returns {{ first: number, last: number }[]} line indexes
+ * @example passagesOf(['First block.', '', 'Second block.']) // [{ first: 0, last: 2 }]
+ */
+export function passagesOf(lines) {
+  const passages = [], sizes = lines.map(line => line.trim() ? Buffer.byteLength(line) : 0);
+  const heading = i => /^#{1,6}\s/.test(lines[i]);
+  let first = -1, last = -1, size = 0;
+  for (const [i, length] of sizes.entries()) {
+    let block = length;
+    if (!length) for (let k = i + 1; sizes[k] || (k < lines.length && heading(k - 1)); k++) block += sizes[k];
+    if (first >= 0 && size + block > PASSAGE && !heading(last)) {
+      passages.push({ first, last });
+      first = -1;
+      size = 0;
+    }
+    if (!length) continue;
+    if (first < 0) first = i;
+    last = i;
+    size += length;
+  }
+  if (first >= 0) passages.push({ first, last });
+  return passages;
+}
+
+/**
+ * A question's best passages with the chance of each to hold the answer.
+ * @param {Iterable<{ chunk: string, first: number, last: number, score: number }>} rows best first
+ * @param {(chunk: string) => boolean} keep whether a chunk is in the question's scope
+ * @returns {[chunk: string, first: number, last: number, chance: number][]}
+ */
+export function likely(rows, keep) {
+  const ranked = [];
+  for (const row of rows) if (keep(row.chunk) && ranked.push(row) === RANKED) break;
+  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score - ranked[0].score))), all = weights.reduce((a, b) => a + b, 0);
+  return ranked.slice(0, KEPT).map(({ chunk, first, last }, i) => [chunk, first, last, Number((weights[i] / all).toPrecision(3))]);
+}
+
+/** The passages of every question the session asked in earlier calls, or undefined when it asked none. */
+export async function askedBefore(root, session) {
+  const text = await fs.readFile(sessionFile(root, session, PREFIX), 'utf8').catch(() => '');
+  // A line cut off by a full disk or a stopped process loses its own questions only.
+  const calls = text.split('\n').filter(Boolean).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
+  return calls.length ? calls.flat() : undefined;
+}
+
+/** Records the passages of a call's questions, in one write so that concurrent calls do not interleave. */
+export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `${JSON.stringify(questions)}\n`);
+
+/**
+ * Chooses and prints the unread passages with the most chance for their size, or gives '' when there are none.
+ * shortcut: batches sent at the same time do not know what the others print, so they can repeat each
+ * other; claim the passages in one file when agents often send later batches in parallel.
+ * @param {[chunk: string, first: number, last: number, chance: number][][]} questions
+ * @param {(chunk: string) => undefined | { source: string, text: string, heading?: string }} section undefined when it is gone
+ * @param {{ isUnread: Function, show: (text: string) => void }} seen the session's record (unread.mjs)
+ * @param {{ printed: string, tokens: (text: string) => number, breadcrumb: Function }} options `printed` is the call's own answer
+ */
+export function renderLeftovers(questions, section, seen, { printed, tokens, breadcrumb }) {
+  const pool = new Map();
+  for (const [chunk, first, last, chance] of questions.flat()) {
+    const key = `${chunk}:${first}`, entry = pool.get(key);
+    if (entry) entry.worth += chance; else pool.set(key, { chunk, first, last, worth: chance });
+  }
+  const items = [];
+  for (const { chunk, first, last, worth } of pool.values()) {
+    const from = section(chunk), item = from && passage(from, first, last, breadcrumb);
+    if (!item?.text || item.text.length > LONGEST || !seen.isUnread(item)) continue;
+    const evidence = { id: 'U1', ref: item.ref, text: [...item.labels, item.text].join('\n'), warnings: item.warnings, visual: item.visual };
+    const size = renderRetrieval({ questions: [], evidence: [evidence] });
+    items.push({ item, evidence, tokens: tokens(size) + 1, chars: size.length + 2, worth });
+  }
+  items.sort((a, b) => b.worth / b.tokens - a.worth / a.tokens);
+  let room = ROOM_TOKENS - tokens(LEAD) - 2, chars = SHOWN_CHARS - printed.length - LEAD.length - 4;
+  const chosen = [];
+  for (const entry of items) {
+    // A copy in another file was unread until its twin was chosen.
+    if (entry.tokens > room || entry.chars > chars || !seen.isUnread(entry.item)) continue;
+    room -= entry.tokens;
+    chars -= entry.chars;
+    chosen.push(entry);
+    seen.show(entry.item.text);
+  }
+  if (!chosen.length) return '';
+  // By place, so that neighbouring passages read on.
+  chosen.sort(({ item: a }, { item: b }) => a.source < b.source ? -1 : a.source > b.source ? 1 : a.line - b.line);
+  return `${LEAD}\n${renderRetrieval({ questions: [], evidence: chosen.map(({ evidence }, i) => ({ ...evidence, id: `U${i + 1}` })) }).trimStart()}`;
+}
+
+/**
+ * One passage as evidence: its lines with their reference, under the section's headings and the
+ * header row of a table that starts above it.
+ * @example passage({ source: 'a.md', location: 'lines:8-10', heading: 'Fees', text: '| Zone | Fee |\n| --- | --- |\n| A | 5 |' }, 2, 2, item => item.heading)
+ *   // { source: 'a.md', ref: 'a.md:10-10', line: 10, heading: 'Fees', labels: ['[Section: Fees]', '[Table header: | Zone | Fee |]'], text: '| A | 5 |', warnings: [], visual: undefined }
+ */
+export function passage({ source, location, heading, text, warning, visual }, first, last, breadcrumb) {
+  const lines = text.split('\n'), shown = lines.slice(first, last + 1).join('\n');
+  const [, kind, start] = /^(.*(?:lines|!rows):)(\d+)-\d+$/.exec(location) ?? [];
+  // Rows of CSV files and sheets carry their own numbers, and a first line with the column names.
+  const tabular = /(?:csv-lines|!rows):$/.test(kind);
+  const numbers = tabular ? lines.slice(first, last + 1).map(line => /^(?:row |[A-Z]+)(\d+)[:=]/.exec(line)?.[1]).filter(Boolean) : [Number(start) + first, Number(start) + last];
+  const ref = `${source}:${kind && numbers.length ? `${kind.replace(/^lines:$/, '')}${numbers[0]}-${numbers.at(-1)}` : location}`;
+  const header = !tabular ? tableHeader(lines, first) : first > 0 ? lines[0].replace(/^(?:columns|context|row \d+): /, '') : undefined;
+  const label = (name, value) => value && !ref.toLowerCase().includes(value.toLowerCase()) ? [`[${name}: ${value.replace(/\s+/g, ' ').trim()}]`] : [];
+  return { source, ref, line: Number(start ?? 0) + first, heading, labels: [...label('Section', breadcrumb({ heading, text: shown.replaceAll('\r', '') })), ...label('Table header', header)],
+    text: shown, warnings: warning ? [warning.replace(/^Extraction: /, '')] : [], visual };
+}
+
+/**
+ * The header row of the table that line `first` continues, if any.
+ * @example tableHeader(['| Zone | Fee |', '| --- | --- |', '| A | 5 |'], 2) // '| Zone | Fee |'
+ */
+function tableHeader(lines, first) {
+  let top = first;
+  while (top > 0 && lines[top].includes('|') && lines[top - 1].includes('|')) top--;
+  return top < first && /^(?=.*-)[\s|:-]+$/.test(lines[top + 1]) ? lines[top] : undefined;
+}

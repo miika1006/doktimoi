@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
+import { askedBefore, likely, passage, passagesOf } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
+import { remember, sessionFile } from '../plugin/skills/doktimoi/scripts/unread.mjs';
+
+const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+const LEAD = 'Not shown to you before: passages that may answer the questions asked so far.';
+
+const DOCS = {
+  'boats.md': '# Boats\n\nThe rent of a boat is 40 euros a day.\n\n## Returning\n\nReturn the boat before nine in the evening.\n',
+  'deposits.md': '# Deposits\n\nA deposit of 200 euros is held for every boat.\n\n## Refund\n\nThe deposit comes back within nine days.\n',
+  'soup.md': '# Soup\n\nBlueberry soup needs a litre of berries.\n',
+};
+
+async function folder(t, docs = DOCS) {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-leftovers-')), root = path.join(base, 'docs');
+  for (const [name, text] of Object.entries(docs)) {
+    await fs.mkdir(path.dirname(path.join(root, name)), { recursive: true });
+    await fs.writeFile(path.join(root, name), text);
+  }
+  const project = await openProject(root);
+  t.after(async () => { await project.close(); await fs.rm(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
+  await project.sync();
+  /** One call of a session: what it adds to `printed`, which is recorded as shown together with it. */
+  const call = async (asks, printed = '', options = {}) => {
+    const text = await project.leftovers(asks.map(ask => ({ text: ask })), { session: 's', printed, ...options });
+    await remember(project.root, 's', `${printed}\n${text}`, {});
+    return text;
+  };
+  return { root: project.root, project, call };
+}
+
+/** Runs the command line in a session, without the background server. */
+function run(args, session, env) {
+  const { CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID, DOKTIMOI_USAGE, ...rest } = process.env;
+  const { status, stdout, stderr } = spawnSync(process.execPath, ['--no-warnings', cli, ...args], { encoding: 'utf8', env: { ...rest, DOKTIMOI_NO_SERVER: '1', ...(session && { CLAUDE_CODE_SESSION_ID: session }), ...env } });
+  assert.equal(status, 0, stderr);
+  return stdout;
+}
+
+test('sections are cut to passages of whole blocks, with a heading beside its text', () => {
+  const block = 'x'.repeat(400);
+  assert.deepEqual(passagesOf(['# A', '', block, '', '## B', '', block]), [{ first: 0, last: 2 }, { first: 4, last: 6 }]);
+  assert.deepEqual(passagesOf(['', 'one', '', 'two', '']), [{ first: 1, last: 3 }]);
+  assert.deepEqual(passagesOf(['']), []);
+});
+
+test('chances fall with the score and count only passages in scope', () => {
+  const rows = [{ chunk: 'other', first: 0, last: 0, score: 2 }, { chunk: 'a', first: 0, last: 1, score: 1 }, { chunk: 'a', first: 3, last: 3, score: 0.5 }];
+  const [[chunk, first, last, best], [, , , next], ...none] = likely(rows, id => id === 'a');
+  assert.deepEqual([chunk, first, last, none], ['a', 0, 1, []]);
+  assert.ok(best > 0.9 && next < 0.1 && Math.abs(best + next - 1) < 0.01);
+  assert.deepEqual(likely([], () => true), []);
+});
+
+test('a passage cites its own lines, rows and pages, under its headings and table header', () => {
+  const heading = item => item.heading;
+  const fees = passage({ source: 'a.md', location: 'lines:8-10', heading: 'Fees', text: '| Zone | Fee |\n| --- | --- |\n| A | 5 |' }, 2, 2, heading);
+  assert.deepEqual([fees.ref, fees.labels, fees.text], ['a.md:10-10', ['[Section: Fees]', '[Table header: | Zone | Fee |]'], '| A | 5 |']);
+  assert.equal(passage({ source: 'r.pdf', location: 'page:3:extracted-lines:5-9', text: 'a\nb\nc\nd\ne' }, 1, 2, heading).ref, 'r.pdf:page:3:extracted-lines:6-7');
+  const row = passage({ source: 'p.csv', location: 'csv-lines:2-3', text: 'columns: name, price\nrow 2: boat, 40\nrow 3: bike, 12' }, 2, 2, heading);
+  assert.deepEqual([row.ref, row.labels], ['p.csv:csv-lines:3-3', ['[Table header: name, price]']]);
+});
+
+test('later calls bring what earlier questions left out, once, and never what was shown', async t => {
+  const { root, call } = await folder(t);
+  assert.equal(await call([]), '', 'a read before any question');
+  assert.equal(await call(['boat rent per day'], 'The rent of a boat is 40 euros a day.'), '', 'the first questions');
+  // The second call asks about something else, and the first question still gets its passages.
+  const second = await call(['blueberry soup'], 'Blueberry soup needs a litre of berries.');
+  assert.ok(second.startsWith(`${LEAD}\nU1 boats.md:5-7\n`), second);
+  assert.match(second, /^Return the boat before nine in the evening\.$/m);
+  assert.match(second, /^U2 deposits\.md:1-3$/m);
+  assert.doesNotMatch(second, /40 euros|litre/);
+  assert.equal(await call([]), '', 'a read when all is shown');
+  // Only places and chances are kept, never the words asked or the names of files.
+  const kept = await fs.readFile(sessionFile(root, 's', 'asked-'), 'utf8');
+  assert.equal((await askedBefore(root, 's')).length, 2);
+  assert.doesNotMatch(kept, /boat|rent|blueberry|\.md/);
+  assert.equal(await askedBefore(root, 'another session'), undefined);
+});
+
+test('the scope of a question holds for its leftovers, and changed files bring no stale text', async t => {
+  const { root, call } = await folder(t);
+  await call(['boat deposit euros'], 'Something else that was printed.', { paths: ['deposits.md'] });
+  await fs.writeFile(path.join(root, 'deposits.md'), '# Deposits\n\nThere is no deposit any more.\n');
+  const text = await call([], 'Another thing that was printed.');
+  assert.doesNotMatch(text, /boats\.md|200 euros/);
+});
+
+test('leftovers stay within their room, and within what the host shows beside a long answer', async t => {
+  const docs = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`pier${i}.md`, `# Pier ${i}\n\n${`Pier number ${i} holds boats of length ${i} and more. `.repeat(8)}\n`]));
+  const { call } = await folder(t, docs);
+  await call(['pier boats length'], 'The first answer of this session.');
+  const text = await call([], 'A short answer.');
+  assert.ok(tokens(text) <= 3000 && tokens(text) > 2000, String(tokens(text)));
+  const beside = 'A long answer. '.repeat(1850), rest = await call([], beside);
+  assert.ok(rest && beside.length + rest.length <= 29500, String(rest.length));
+  assert.equal(await call([], 'A long answer. '.repeat(1960)), '');
+});
+
+test('batch and read print them in a session only, also with a budget, and not when nothing is recorded', async t => {
+  const { root } = await folder(t);
+  const first = run(['batch', root, '--ask', 'boat rent', '--budget', '256'], 'a');
+  assert.doesNotMatch(first, new RegExp(LEAD));
+  assert.match(run(['read', root, 'soup.md'], 'a'), new RegExp(`litre of berries\\.[\\s\\S]*\\n\\n${LEAD}\\nU1 `));
+  assert.match(run(['batch', root, '--ask', 'boat rent', '--budget', '256'], 'b'), /^Q1 /);
+  assert.match(run(['batch', root, '--ask', 'berries', '--budget', '400'], 'b'), new RegExp(LEAD));
+  assert.doesNotMatch(run(['read', root, 'soup.md']), new RegExp(LEAD));
+  for (let i = 0; i < 2; i++) assert.doesNotMatch(run(['batch', root, '--ask', 'boat rent'], 'c', { DOKTIMOI_USAGE: '0' }), new RegExp(LEAD));
+  assert.ok(!(await fs.readdir(path.join(root, '.doktimoi'))).includes(path.basename(sessionFile(root, 'c', 'asked-'))));
+});

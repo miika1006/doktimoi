@@ -52,7 +52,8 @@ function* lineKeys(text, session) {
   }
 }
 
-const recordFile = (root, session) => path.join(root, '.doktimoi', PREFIX + createHash('sha256').update(session).digest('hex').slice(0, 16));
+/** The file in .doktimoi/ that keeps something about a session, named by the kind and a hash of the session's ID. */
+export const sessionFile = (root, session, prefix = PREFIX) => path.join(root, '.doktimoi', prefix + createHash('sha256').update(session).digest('hex').slice(0, 16));
 
 /**
  * Records the lines a command printed as shown to the session. Off with DOKTIMOI_USAGE=0, like the
@@ -61,7 +62,7 @@ const recordFile = (root, session) => path.join(root, '.doktimoi', PREFIX + crea
 export async function remember(root, session, output, env = process.env) {
   if (!session || env.DOKTIMOI_USAGE === '0') return;
   try {
-    const file = recordFile(root, session);
+    const file = sessionFile(root, session);
     const fresh = await fs.access(file).then(() => false, () => true);
     // One write per call, so concurrent calls of a session do not interleave.
     await fs.appendFile(file, Buffer.from([...new Set([...lineKeys(output, session)].map(line => line.key))].join(''), 'latin1'));
@@ -72,7 +73,7 @@ export async function remember(root, session, output, env = process.env) {
 /** Removes the records of sessions that ended long ago; one that another program holds open stays until the next time. */
 async function forgetOld(folder) {
   for (const name of await fs.readdir(folder)) {
-    if (!name.startsWith(PREFIX)) continue;
+    if (!/^(?:shown|asked)-[\da-f]{16}$/.test(name)) continue;
     const file = path.join(folder, name);
     const age = await fs.stat(file).then(stat => Date.now() - stat.mtimeMs, () => 0);
     if (age > KEEP_MS) await fs.rm(file, { force: true }).catch(() => {});
@@ -80,12 +81,19 @@ async function forgetOld(folder) {
 }
 
 /** Tells for a passage whether the session was not shown a part of it worth reading, or returns undefined when nothing is recorded of the session. */
-export async function unreadBy(root, session) {
-  const record = session && await fs.readFile(recordFile(root, session), 'latin1').catch(() => null);
+export const unreadBy = async (root, session) => (await seenBy(root, session))?.isUnread;
+
+/**
+ * What a session was shown: `isUnread` tells for a passage whether a part of it worth reading was not,
+ * `show` adds text that is about to be printed. Undefined when nothing is recorded of the session.
+ */
+export async function seenBy(root, session) {
+  const record = session && await fs.readFile(sessionFile(root, session), 'latin1').catch(() => null);
   if (!record) return undefined;
   const shown = new Set();
   for (let at = 0; at < record.length; at += KEY_CHARS) shown.add(record.slice(at, at + KEY_CHARS));
-  return ({ text, heading = '' }) => {
+  const show = text => { for (const { key } of lineKeys(text, session)) shown.add(key); };
+  const isUnread = ({ text, heading = '' }) => {
     // Headings do not count: a batch prints them joined on one line, and the list names them itself.
     const headings = new Set(heading.split(' > ').map(title => lettersOf(cleanMarkup(`# ${title}`))));
     const own = [...lineKeys(text, session)].filter(({ letters }) => !headings.has(letters));
@@ -95,6 +103,7 @@ export async function unreadBy(root, session) {
     // A passage may say less than a sentence, such as "Kept for 30 days.": it is unread when nothing of it was shown.
     return charsOf(unshown(long)) >= UNREAD_CHARS || unshown(long).length === long.length;
   };
+  return { isUnread, show };
 }
 
 /** The places a text cites, as references. */

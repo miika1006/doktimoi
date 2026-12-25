@@ -12,10 +12,9 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | **Passes its second free rule, not run with agents** | the patch below and `leftovers.mjs` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | Passes its second free rule; [agent runs](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
-[`coverage-search.patch`](../benchmarks/replay/coverage-search.patch) holds the coverage search as `leftovers.mjs` uses it, to apply on
-`e3770d6`.
+The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
 ## Simple search
 
@@ -58,6 +57,8 @@ questions asked so far. The first answer stays today's.
 
 Tested free of charge on recorded runs ([`leftovers.mjs`](../benchmarks/replay/leftovers.mjs)). "At most" counts an added passage again in every later call.
 
+The figures are those of the first test script (`83a9c5f`); the product's code gives the same within three places a row.
+
 | Recorded runs | Needed places never seen | Now shown | Tokens of a run, at most |
 | --- | ---: | ---: | ---: |
 | SQLAlchemy, 25 December | 77 | 37 (48%) | +29% |
@@ -81,8 +82,9 @@ Tested free of charge on recorded runs ([`leftovers.mjs`](../benchmarks/replay/l
 **What this cannot tell.** Whether agents use the added text, or search less because of it. That is what happened to the coverage search and to
 the questions in two calls: more on screen early, the same or less in the end. Only agent runs can show it.
 
-**Before it could be used:** build it into the plugin with the passage index, ten agent runs (SQLAlchemy and Kubernetes) against a rule written first, then five
-paired runs per task and their repeat. Tokens would rise, so AGENTS.md asks for a measured gain in accuracy.
+**Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
+
+**Before it could be used:** ten agent runs (SQLAlchemy and Kubernetes) against a rule written first, then five paired runs per task and their repeat. Tokens would rise, so AGENTS.md asks for a measured gain in accuracy.
 
 ## What the experiments taught
 

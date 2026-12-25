@@ -11,7 +11,8 @@ import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
 import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
-import { citations, joinRanks, remember, renderUnread, searchText, sessionId, statementsOf, unreadBy } from './unread.mjs';
+import { askedBefore, likely, noteAsked, renderLeftovers } from './leftovers.mjs';
+import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { codeNames, queryTokens, settingNames } from './terms.mjs';
@@ -510,7 +511,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 43, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 44, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -1119,6 +1120,31 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const notes = [unreadItem ? `${read} passages that fit are left out: this session has read them.`
             : 'Nothing is recorded of this session, so only the places the draft cites are left out.', coverageNote(wanted)].filter(Boolean).map(note => `[${note}]`);
           return { ...renderUnread(listed, indexedItem, { limit, budget, tokens, notes }), notice: notice?.() };
+        });
+      },
+      /**
+       * What the session was not shown yet and may answer its questions, to print after a call's own
+       * answer (see leftovers.mjs); '' for its first questions, and when nothing is recorded of it.
+       * @param {{ text: string, paths?: string[], exclude?: string[] }[]} questions those of this call
+       * @param {{ session: string, printed: string, scope?: string, paths?: string[], exclude?: string[] }} options
+       */
+      async leftovers(questions, { session, printed, scope, paths = [], exclude = [] }) {
+        return queryRead(await prepare(), async () => {
+          const asked = questions.map(question => {
+            const wanted = sourceFilter(scope, question.paths ?? [], [...exclude, ...question.exclude ?? []], paths);
+            // shortcut: a scoped question walks all matches in order, about a second for a sentence in
+            // 10,000 files; filter in the query when scoped questions in such folders are common.
+            return likely(index.passages(question.text, wanted ? -1 : 100), id => metadata.has(id) && (!wanted || wanted(sourceOf({ id }))));
+          });
+          const [before, seen] = await Promise.all([askedBefore(root, session), seenBy(root, session)]);
+          if (asked.length) await noteAsked(root, session, asked);
+          if (!before || !seen) return '';
+          seen.show(printed);
+          const sections = new Map(), section = id => {
+            if (!sections.has(id)) sections.set(id, metadata.has(id) ? indexedItem(id) : undefined);
+            return sections.get(id);
+          };
+          return renderLeftovers([...before, ...asked], section, seen, { printed, tokens, breadcrumb });
         });
       },
       /**
@@ -2182,7 +2208,9 @@ async function main() {
     return;
   }
   const session = sessionId();
-  const own = command === 'unread' && { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] };
+  const own = command === 'unread' ? { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] }
+    // Without a record of what was shown there is no telling what is left.
+    : process.env.DOKTIMOI_USAGE !== '0' && { session };
   const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...own }, input };
   const served = SERVED_COMMANDS.includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
@@ -2362,7 +2390,25 @@ export async function execute(project, { command, refs: given = [], id, values: 
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
   if (filtered?.note && typeof result === 'string') result += `\n${filtered.note}`;
+  if (values.session && ['batch', 'read'].includes(command)) result += await leftovers(project, command, values, input, result);
   return { output: typeof result === 'string' ? result : JSON.stringify(result), notices };
+}
+
+/**
+ * The session's unread passages to print after a batch or read, or ''. They come on top of a
+ * call's --budget, which agents set on most later searches. Never throws: the call's own answer must come through.
+ */
+async function leftovers(project, command, values, input, printed) {
+  try {
+    const request = command === 'batch' ? parseBatch(input ?? values.requests, values) : {};
+    const questions = (request.questions ?? []).filter(question => question.ask || question.queries)
+      .map(({ ask, queries, paths, exclude }) => ({ text: (queries ?? [ask]).join(' '), paths, exclude }));
+    const text = await project.leftovers(questions, { session: values.session, printed, scope: values.scope, paths: values.path, exclude: values.exclude });
+    return text && `\n\n${text}`;
+  } catch (error) {
+    process.stderr.write(`doktimoi: unread passages not added: ${error.message}\n`);
+    return '';
+  }
 }
 
 /**
