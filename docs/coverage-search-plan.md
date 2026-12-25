@@ -131,3 +131,30 @@ What it showed:
 
 An attempt that keeps today's excerpts and replaces only the ranking would be a new build with its own comparison. None is
 planned.
+
+## Second try: lending to neighbours (25 December, free, no new runs)
+
+The algorithm of `claude/coverage-search` found the right section and cut it in the wrong place: 35 of its 70 unseen places stood within 15
+lines of a shown one. So a passage now lends 0.3 of its chance to the passage before and after it, and an answer may have twice the room.
+Every batch the recorded runs of today's search had sent was sent again; reads are left out for all. The rule and the setting were fixed
+before the last three folders were run, once each.
+
+| Needed places shown, tokens | Today, double room | Algorithm, double room | Algorithm with lending, double room |
+|---|---|---|---|
+| go-docs (chosen on) | 88.0 %, 22,172 | 86.7 % | 90.0 %, 23,013 |
+| node-api (chosen on) | 89.3 %, 18,082 | 86.3 % | 85.3 %, 19,718 |
+| sqlalchemy (chosen on) | 70.0 %, 31,670 | 73.0 % | 78.0 %, 32,841 |
+| mixed-notes (confirming) | 83.4 %, 21,230 | 84.5 % | 91.7 %, 23,892 |
+| fi-law (confirming) | 80.8 %, 22,289 | 95.4 % | 93.1 %, 24,191 |
+| pdf-office (confirming) | 92.4 %, 19,157 | 91.2 % | 88.2 %, 23,214 |
+
+- **Not passed.** The three confirming folders together gain 5.6 points (the rule asked for 5), but PDF and Office files lose 4.2 (the rule
+  allowed 3 in any folder). It is not tuned further on these folders.
+- It prints 4 to 21 % more tokens in the same room, so part of the gain is bought.
+- **Room matters more than the algorithm.** Today's search shows 80.0, 84.0 and 53.6 % of the first three folders in its usual room and 88.0,
+  89.3 and 70.0 % in twice that, for 1.9 times the tokens of the searches.
+- Twice the room does not fit in one answer of a long batch: Claude Code shows about 30,000 characters of a command, and a long batch
+  already uses 28,000. It takes a second call, such as the same questions in two halves.
+- Shares on screen did not predict accuracy when the algorithm first ran with agents, so none of this shows better answers yet.
+The variant is kept as [coverage-lending.patch](coverage-lending.patch) (`git apply`), with the switches `ALG_NEAR=0.3` and `ALG_SCALE=2`; it is
+not part of the code of this branch.

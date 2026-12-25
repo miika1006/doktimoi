@@ -1,0 +1,63 @@
+--- a/plugin/skills/doktimoi/scripts/passages.mjs
++++ b/plugin/skills/doktimoi/scripts/passages.mjs
+@@ -123,6 +123,28 @@
+   }
+   const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score - ranked[0].score))), all = weights.reduce((a, b) => a + b, 0);
+   const chances = new Map();
++  const NEAR = Number(process.env.ALG_NEAR ?? 0), REACH = Number(process.env.ALG_REACH ?? 1), LIMIT = NEAR ? 3 * CANDIDATES : CANDIDATES;
++  if (NEAR && ranked.length) {
++    // A passage lends part of its chance to the ones before and after it in its section.
++    const all = new Map(ranked.map((row, i) => [`${row.chunk}:${row.first}`, { ...row, weight: weights[i], lent: 0 }])), cuts = new Map();
++    for (const [i, row] of ranked.slice(0, 30).entries()) {
++      if (!cuts.has(row.chunk)) cuts.set(row.chunk, passagesOf(project.section(row.chunk).text.split('\n')));
++      const list = cuts.get(row.chunk), at = list.findIndex(cut => cut.first === row.first);
++      for (let step = 1; step <= REACH; step++) for (const next of [list[at - step], list[at + step]]) {
++        if (at < 0 || !next) continue;
++        const key = `${row.chunk}:${next.first}`, entry = all.get(key) ?? { chunk: row.chunk, ...next, weight: 0, lent: 0 };
++        entry.lent += weights[i] * NEAR ** step;
++        all.set(key, entry);
++      }
++    }
++    const best = ranked[0], order = [...all.values()].sort((x, y) => (y.weight + y.lent) - (x.weight + x.lent));
++    // The best match itself stays first: a neighbour adds to it and never takes its place.
++    const lead = order.findIndex(row => row.chunk === best.chunk && row.first === best.first);
++    order.unshift(...order.splice(lead, 1));
++    ranked.length = 0;
++    weights.length = 0;
++    for (const row of order) { ranked.push(row); weights.push(row.weight + row.lent); }
++  }
+   for (const [i, { chunk, first, last }] of ranked.entries()) {
+     const section = project.section(chunk);
+     // A copy has the same headings too: two sections can say the same about different things.
+@@ -134,7 +156,7 @@
+       item.chunks.push(chunk);
+     }
+     chances.set(item, (chances.get(item) ?? 0) + weights[i] / all);
+-    if (chances.size === CANDIDATES) break;
++    if (chances.size === LIMIT) break;
+   }
+   const gap = project.available.find(source => (!wanted || wanted(source)) && !(project.manifest.files[source]?.outcome === 'indexed' && !project.manifest.files[source].unextracted));
+   const file = project.manifest.files[gap];
+--- a/plugin/skills/doktimoi/scripts/pack-retrieval.mjs
++++ b/plugin/skills/doktimoi/scripts/pack-retrieval.mjs
+@@ -91,7 +91,7 @@
+  * @example retrievalBytes({ questions: Array(25).fill({}) }) // 28000
+  */
+ export function retrievalBytes(request) {
+-  return request.questions.length > LONG_BATCH ? LONG_BATCH_BYTES : MAX_OUTPUT_BYTES;
++  return Number(process.env.ALG_SCALE ?? 1) * (request.questions.length > LONG_BATCH ? LONG_BATCH_BYTES : MAX_OUTPUT_BYTES);
+ }
+ 
+ /** Shares the per-call ceiling across questions, including any hints appended by the CLI. The
+@@ -99,8 +99,9 @@
+  * @example retrievalBudget({ questions: [{}, {}] }) // 3200
+  */
+ export function retrievalBudget(request, budget) {
+-  if (budget !== undefined) return Math.min(6000, budget);
+-  return Math.min(6000 * retrievalBytes(request) / MAX_OUTPUT_BYTES, 1600 * request.questions.length);
++  const scale = Number(process.env.ALG_SCALE ?? 1);
++  if (budget !== undefined) return scale * Math.min(6000, budget);
++  return Math.min(6000 * retrievalBytes(request) / MAX_OUTPUT_BYTES, scale * 1600 * request.questions.length);
+ }
+ 
+ /**
