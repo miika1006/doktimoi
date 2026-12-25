@@ -21,9 +21,10 @@ import { parseArgs } from 'node:util';
  * @param raw the recording (`N-arm.events.jsonl`)
  * @param prompt the task as given (`N-arm.prompt.txt`), which the recording does not hold
  * @param beforeAnswer ends after the last tool result, so that the agent writes its answer again
+ * @param changeOutput gets the text of every tool output and returns what the session holds instead
  * @param addToSkill text added to the end of the skill's instructions, as if the run had read it there
  */
-export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, addToSkill } = {}) {
+export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, addToSkill, changeOutput } = {}) {
   const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
   const version = events.find(event => event.type === 'system' && event.subtype === 'init')?.claude_code_version;
   let messages = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
@@ -44,6 +45,13 @@ export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer
         if (added || part.type !== 'text' || !part.text.includes('# Doktimoi')) return part;
         added = true;
         return { ...part, text: `${part.text.trimEnd()}\n\n${addToSkill}\n` };
+      }) };
+    }
+    if (changeOutput && Array.isArray(message.content)) {
+      message = { ...message, content: message.content.map(part => {
+        if (part.type !== 'tool_result') return part;
+        const content = Array.isArray(part.content) ? part.content.map(item => item.type === 'text' ? { ...item, text: changeOutput(item.text) } : item) : changeOutput(part.content);
+        return { ...part, content };
       }) };
     }
     lines.push(line(event.type, message, { timestamp: event.timestamp, requestId: event.request_id, isMeta: event.isSynthetic }));

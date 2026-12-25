@@ -81,7 +81,7 @@ The figures are those of the first test script (`83a9c5f`). The product's code w
 
 **With agents, 25 December: not passed by one answer.** Four of 125 SQLAlchemy answers were wrong, the rule allowed three, today's search has 5.5. It is the first
 change after which agents had seen more when they answered (91.2% of the needed places, today 84.9%), without more tokens. No gain in accuracy is
-shown, and by the rule the algorithm is not developed further.
+shown. The rule written before the runs ended the development here; the owner decided the same day to go on with it until it is the best option.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 

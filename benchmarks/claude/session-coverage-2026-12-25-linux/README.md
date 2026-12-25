@@ -28,6 +28,8 @@ If it does not pass, the search algorithm is not developed further. Nothing is t
 
 ## Result: not passed, by one answer
 
+The owner decided afterwards that development goes on all the same.
+
 Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Linux with four processor cores. All ten audits passed. $5.98 at list prices.
 
 | Rule | Limit | Result | Today | Holds |
