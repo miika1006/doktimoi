@@ -1,6 +1,6 @@
 // This module also runs in the synchronous permission hook. Keep it dependency-free.
 /** The file name extensions of the documents Doktimoi reads. */
-export const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
+export const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml dio sduml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
 /** The most questions one v1 request takes; more would leave each a share too small to answer from. */
 export const MAX_REQUEST_QUESTIONS = 40;
 const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];

@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { resolvePackage } from './dependencies.mjs';
 import { download } from './network.mjs';
-import { boldFont, documentText, pageLines } from './pdftext.mjs';
+import { boldFont, documentText, monospaced, pageLines } from './pdftext.mjs';
 
 const run = promisify(execFile);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
@@ -188,8 +188,8 @@ export function createExtraction(assetDir, ocrCache) {
         const content = await page.getTextContent();
         // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
-        const isBold = fontName => { try { return boldFont(page.commonObjs.get(fontName)); } catch { return false; } };
-        const lines = pageLines(content.items, isBold);
+        const ofFont = test => fontName => { try { return test(page.commonObjs.get(fontName)); } catch { return false; } };
+        const lines = pageLines(content.items, ofFont(boldFont), ofFont(monospaced));
         const text = lines.map(line => line.text).join('\n');
         const entry = { number, lines };
         pages.push(entry);

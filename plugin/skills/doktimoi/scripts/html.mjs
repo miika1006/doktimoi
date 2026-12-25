@@ -1,4 +1,5 @@
 import Turndown from 'turndown';
+import { codeBlock } from './code.mjs';
 import { utf8 } from './extraction.mjs';
 
 export function listLabel(number, type) {
@@ -18,6 +19,17 @@ export function listLabel(number, type) {
   return String(number);
 }
 
+/** The code of a table whose rows hold line numbers and code, or null for any other table. */
+function numberedCode(table) {
+  const rows = Array.from(table.querySelectorAll('tr'));
+  if (!rows.length || !table.querySelector('pre, code')) return null;
+  const parts = rows.map(row => {
+    const cells = Array.from(row.children);
+    return cells.length === 2 && /^[\d\s]*$/.test(cells[0].textContent) && cells[1].querySelector('pre, code') || cells[1]?.closest('pre, code') ? cells[1].textContent.replace(/\n$/, '') : null;
+  });
+  return parts.includes(null) || !/\d/.test(rows[0].children[0].textContent) ? null : parts.join('\n');
+}
+
 // Parse static HTML without running scripts or loading linked resources. `title: false` drops the
 // <title> element, which in EPUB chapters usually repeats the book title.
 export function html(buffer, { title = true } = {}) {
@@ -32,11 +44,7 @@ export function html(buffer, { title = true } = {}) {
   converter.addRule('math', { filter: 'math', replacement: (_, node) => node.outerHTML });
   converter.addRule('bare-pre', {
     filter: node => node.nodeName === 'PRE' && node.firstChild?.nodeName !== 'CODE',
-    replacement: (_, node) => {
-      const code = node.textContent;
-      const fence = '`'.repeat(Math.max(3, ...Array.from(code.matchAll(/`+/g), match => match[0].length + 1)));
-      return `\n\n${fence}\n${code.replace(/\n$/, '')}\n${fence}\n\n`;
-    },
+    replacement: (_, node) => codeBlock(node.textContent),
   });
   const ordinals = new WeakMap();
   const integer = value => /^[+-]?\d+$/.test(value?.trim() || '') ? BigInt(value.trim()) : null;
@@ -72,6 +80,11 @@ export function html(buffer, { title = true } = {}) {
   converter.addRule('row', { filter: 'tr', replacement: content => `\nrow:${content}\n` });
   converter.addRule('table-section', { filter: ['thead', 'tbody', 'tfoot'], replacement: content => content });
   converter.addRule('table', { filter: 'table', replacement: content => `\n\n${content.trim().replace(/\n+/g, '\n')}\n\n` });
+  // Highlighters set line numbers beside the code in a table of its own; the numbers are not text.
+  converter.addRule('numbered-code', {
+    filter: node => node.nodeName === 'TABLE' && !node.querySelector('table') && numberedCode(node) !== null,
+    replacement: (_, node) => codeBlock(numberedCode(node)),
+  });
   converter.addRule('image', {
     filter: 'img',
     replacement: (_, node) => {

@@ -3,6 +3,7 @@
 // block); the plan spends the budget first on the best unit of several chunks, then on more of the
 // top chunks. Every unit keeps whole source lines, so shown text still reads back with `read`.
 
+import { isContinued } from './code.mjs';
 import { FRONT_MATTER } from './source-records.mjs';
 import { identifierParts, isIdentifier, queryTokens } from './terms.mjs';
 
@@ -94,9 +95,10 @@ function holds(words, term) {
  * Splits chunk text into units. Each unit is a line range with the line indexes it needs as
  * context: the header row of a table, the line before a list, the parent of a nested item and the
  * nearest heading above it inside the chunk.
+ * `inCode` tells that the text starts in the middle of a code block.
  * @example units('Intro:\n\n- a\n- b').map(u => [u.start, u.end]) // [[0, 0], [2, 2], [3, 3]]
  */
-export function units(text, tokens) {
+export function units(text, tokens, inCode = false) {
   const lines = text.split('\n');
   const result = [];
   let heading = -1;
@@ -105,7 +107,13 @@ export function units(text, tokens) {
     result.push(unit);
     return unit;
   };
-  for (let i = 0; i < lines.length;) {
+  let i = 0;
+  if (inCode) {
+    const close = lines.findIndex(line => FENCE.test(line));
+    push(0, close < 0 ? lines.length - 1 : close, 'code');
+    i = result[0].end + 1;
+  }
+  while (i < lines.length) {
     if (BLANK.test(lines[i])) { i++; continue; }
     const fence = FENCE.exec(lines[i]);
     if (fence) {
@@ -196,7 +204,7 @@ export function analyse(chunks, queries, tokens) {
   });
   const analysed = chunks.map(chunk => {
     const lines = chunk.text.split('\n');
-    const list = units(chunk.text, tokens);
+    const list = units(chunk.text, tokens, isContinued(chunk.heading));
     for (const [k, unit] of list.entries()) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'), unit.kind !== 'code' && unit.kind !== 'code-line');
       unit.matched = terms.filter(term => holds(unit.words, term));

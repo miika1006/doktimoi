@@ -41,6 +41,13 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - Only `embed` downloads the embedding model. In a folder with embeddings, a search by meaning, `sync` or the start of
   a session fetched a missing model file (334 MB) without asking. Now they do without it and name `embed`.
 - A file that `QMD_EMBED_MODEL` names is no longer deleted when it is not a GGUF model.
+- SequenceDiagram.org diagrams are indexed: `.sduml` files, `.txt` files that hold one, and SVG exports, which carry
+  their source. Messages and notes show the names of the participants instead of their aliases.
+- draw.io diagrams are also read from `.dio` and `.xml` files, from PNG exports that include the diagram (no text
+  recognition needed) and from SVG exports with a URL-encoded one.
+- Code, scripts and configuration inside Word, OpenDocument, PDF, HTML and Excel files keep their lines and
+  indentation, and names such as `SHED_TOKEN` are no longer escaped in Word files. A code block longer than 4,800
+  characters is indexed in parts that start at a function, service or other natural border. Existing indexes rebuild once.
 - `read` finds an absolute path also when the folder is named by a link to it, as every temporary folder is on macOS.
 
 ## 0.21.0

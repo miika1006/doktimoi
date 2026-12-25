@@ -1,7 +1,41 @@
-import { inflateRawSync } from 'node:zlib';
+import { inflateRawSync, inflateSync } from 'node:zlib';
 import Turndown from 'turndown';
 import { xml, elements } from './office.mjs';
 import { utf8 } from './extraction.mjs';
+
+const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+
+/**
+ * The diagram a draw.io PNG export carries in a text chunk before its pixels, or undefined for any other image.
+ * The editor writes a `tEXt` chunk, the desktop application a compressed `zTXt` one; both are URL-encoded.
+ */
+export function embeddedDiagram(png) {
+  if (!png.subarray(0, 8).equals(PNG)) return;
+  for (let at = 8; at + 12 <= png.length;) {
+    const size = png.readUInt32BE(at), type = png.toString('latin1', at + 4, at + 8), data = png.subarray(at + 8, at + 8 + size);
+    if (type === 'IDAT' || data.length < size) return;
+    at += size + 12;
+    const end = data.indexOf(0);
+    if (!['tEXt', 'zTXt'].includes(type) || !['mxfile', 'mxGraphModel'].includes(data.toString('latin1', 0, end))) continue;
+    try {
+      const text = type === 'tEXt' ? data.toString('utf8', end + 1) : inflateSync(data.subarray(end + 2), { maxOutputLength: 32 * 1024 * 1024 }).toString('utf8');
+      const xml = plain(text);
+      if (isDiagram(xml)) return xml;
+    } catch { /* A damaged chunk: the picture itself can still be read. */ }
+  }
+}
+
+const isDiagram = text => /^\s*<(?:mxfile|mxGraphModel)[\s>]/.test(text ?? '');
+/** Undoes the URL encoding draw.io uses where XML stands inside another format. */
+const plain = text => /^\s*%3C/i.test(text) ? decodeURIComponent(text) : text;
+
+/** The diagram in an attribute of an SVG or HTML export, or undefined. */
+export function attributeDiagram(value) {
+  try {
+    const text = plain(value ?? '');
+    return isDiagram(text) ? text : undefined;
+  } catch { /* Not URL-encoded after all. */ }
+}
 
 export function drawio(source, buffer) {
   const doc = xml(utf8(buffer));

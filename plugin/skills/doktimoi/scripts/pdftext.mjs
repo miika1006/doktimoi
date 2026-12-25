@@ -5,12 +5,17 @@
 // marks paragraphs by vertical gaps, turns bold or large lines into Markdown headings, joins words
 // hyphenated at line ends and drops running headers and footers repeated across pages.
 
+import { FONT_SHARE, codeBlock, fixedFont } from './code.mjs';
+
 const BOLD_NAME = /bold|black|heavy|semibold|demibold|extrabold|ultrabold/i;
 const HYPHEN_END = /(\p{Ll})[-­‐]$/u;
 const PAGE_NUMBER = /^(?:page\s*)?[-–—]?\s*#\s*[-–—]?(?:\s*(?:of|\/)\s*#)?$/;
 
 /** Tells whether a pdf.js font object (loaded with `fontExtraProperties`) is bold. */
 export const boldFont = font => font?.bold === true || font?.black === true || BOLD_NAME.test(font?.name ?? '');
+
+/** Tells whether a pdf.js font object is a fixed-width one, which marks code in most documents. */
+export const monospaced = font => font?.isMonospace === true || fixedFont(font?.name?.replace(/^[A-Z]{6}\+/, ''));
 
 const quarter = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 const median = values => {
@@ -23,9 +28,10 @@ const median = values => {
  * Groups one page's text items into lines in reading order.
  * @param {{ str: string, transform: number[], width: number, fontName?: string }[]} items pdf.js text items
  * @param {(fontName: string) => boolean} isBold
- * @returns {{ text: string, perp: number, size: number, bold: boolean, chars: number }[]}
+ * @param {(fontName: string) => boolean} isFixed whether the font has one width for all characters
+ * @returns {{ text: string, perp: number, size: number, bold: boolean, chars: number, unit?: number }[]} `unit` is the character width of a line in such a font
  */
-export function pageLines(items, isBold = () => false) {
+export function pageLines(items, isBold = () => false, isFixed = () => false) {
   const groups = new Map();
   items.forEach((item, order) => {
     if (typeof item.str !== 'string' || !item.str.trim() || !Array.isArray(item.transform)) return;
@@ -35,10 +41,12 @@ export function pageLines(items, isBold = () => false) {
     // Text direction in quarter turns: landscape pages and table headers draw rotated text.
     const turn = ((Math.round(Math.atan2(b, a) / (Math.PI / 2)) % 4) + 4) % 4;
     const [cos, sin] = quarter[turn];
-    const str = item.str.replace(/\s+/g, ' ');
+    const fixed = isFixed(item.fontName) && Math.abs(item.width) > 0;
+    // Runs of spaces are layout, except in code.
+    const str = fixed ? item.str.replace(/\s/g, ' ') : item.str.replace(/\s+/g, ' ');
     const width = Math.abs(item.width) || str.length * size * 0.5;
     const along = x * cos + y * sin;
-    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: isBold(item.fontName), order };
+    const run = { str, size, along, end: along + width, perp: -x * sin + y * cos, bold: isBold(item.fontName), order, ...(fixed && { unit: width / item.str.length }) };
     if (!groups.has(turn)) groups.set(turn, []);
     groups.get(turn).push(run);
   });
@@ -165,9 +173,11 @@ function columns(lines) {
 function finish(line, column) {
   let text = '', end;
   let chars = 0, bold = 0, cells = 1;
+  const unit = line.runs.every(run => run.unit) ? median(line.runs.map(run => run.unit)) : undefined;
   const sizes = new Map();
   for (const run of line.runs) {
-    if (end !== undefined && run.along - end > 0.15 * run.size && !text.endsWith(' ') && !run.str.startsWith(' ')) text += ' ';
+    if (unit && end !== undefined) text += ' '.repeat(Math.min(200, Math.max(0, Math.round((run.along - end) / unit))));
+    else if (end !== undefined && run.along - end > 0.15 * run.size && !text.endsWith(' ') && !run.str.startsWith(' ')) text += ' ';
     if (end !== undefined && run.along - end > run.size) cells++;
     text += run.str;
     end = Math.max(end ?? -Infinity, run.end);
@@ -178,7 +188,9 @@ function finish(line, column) {
     sizes.set(key, (sizes.get(key) ?? 0) + count);
   }
   const size = [...sizes].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? line.size;
-  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left: line.runs[0].along, column };
+  // Spaces at the start of a line of code are drawn text in some files and an offset in others.
+  const left = line.runs[0].along + (unit ? unit * (text.length - text.trimStart().length) : 0);
+  return { text: text.trim(), perp: line.perp, size, bold: chars > 0 && bold === chars, chars, cells, left, column, unit };
 }
 
 const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
@@ -193,16 +205,20 @@ const normalize = text => text.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g
 export function documentText(pages) {
   const all = pages.flat();
   const total = all.reduce((sum, line) => sum + line.chars, 0);
+  // In a document typed in a fixed-width font throughout the font does not mark code.
+  const fixedIsCode = all.reduce((sum, line) => sum + (line.unit ? line.chars : 0), 0) <= FONT_SHARE * total;
   const sizes = new Map();
   let boldChars = 0;
   for (const line of all) {
+    if (fixedIsCode && line.unit) continue;
     sizes.set(line.size, (sizes.get(line.size) ?? 0) + line.chars);
     if (line.bold) boldChars += line.chars;
   }
   const body = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 10;
   // Bold lines are headings only where most text is not bold.
-  const boldHeadings = boldChars < 0.5 * total;
+  const boldHeadings = boldChars < 0.5 * [...sizes.values()].reduce((sum, chars) => sum + chars, 0);
   const isHeading = line => {
+    if (fixedIsCode && line.unit) return false;
     const letters = (line.text.match(/\p{L}/gu) ?? []).length;
     if (line.text.length > 150 || letters < 3 || letters < 0.5 * line.text.replace(/\s/g, '').length || /[,;]$/.test(line.text)) return false;
     return line.size >= 1.2 * body || boldHeadings && line.bold && line.size >= 0.95 * body;
@@ -228,8 +244,18 @@ export function documentText(pages) {
     }
     const margin = column => Number([...margins].filter(([key]) => key.startsWith(`${column}:`)).sort((a, b) => b[1] - a[1])[0]?.[0].split(':')[1]);
     const result = [];
+    const codeGaps = lines.map((line, k) => line.unit && lines[k - 1]?.unit ? lines[k - 1].perp - line.perp : 0).filter(gap => gap > 0);
+    const codeLead = codeGaps.length ? Math.max(median(codeGaps) * 0.5, Math.min(...codeGaps)) : lead;
     for (const [k, line] of lines.entries()) {
       const prior = lines[k - 1];
+      if (fixedIsCode && line.unit) {
+        const drop = prior ? prior.perp - line.perp : 0, blank = Math.round(drop / codeLead) - 1, open = result.at(-1);
+        // Two blank lines may separate parts of one script; more is another block.
+        if (!open?.code || drop <= 0 || blank > 2 || prior.column !== line.column) result.push({ code: [], lines: [] });
+        else for (let i = 0; i < blank; i++) result.at(-1).code.push(null);
+        result.at(-1).code.push(line);
+        continue;
+      }
       const heading = isHeading(line);
       const gap = prior ? prior.perp - line.perp : 0;
       // Some layouts justify columns vertically, so line gaps vary; a gap only counts when the
@@ -243,10 +269,15 @@ export function documentText(pages) {
       const continues = prior && gap <= 0 && !/[.!?:;]$/.test(prior.text) && /^\p{Ll}/u.test(line.text);
       const indent = prior && line.column === prior.column ? line.left - margin(line.column) : 0;
       const indented = !rows && indent > 0.7 * line.size && indent < 5 * line.size && prior.left - margin(prior.column) < 0.3 * prior.size;
-      const breaks = !prior || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
+      const breaks = !prior || result.at(-1).code || (gap <= 0 && !continues) || wide || indented || Math.abs(prior.size - line.size) > 0.15 * body
         || heading !== result.at(-1).heading || heading && level(line) !== level(prior);
       if (breaks) result.push({ heading, level: heading ? level(line) : 0, lines: [] });
       result.at(-1).lines.push(line.text);
+    }
+    for (const block of result) {
+      if (!block.code) continue;
+      const edge = Math.min(...block.code.filter(Boolean).map(line => line.left));
+      block.lines = block.code.map(line => line ? ' '.repeat(Math.min(200, Math.round((line.left - edge) / line.unit))) + line.text : '');
     }
     return result;
   });
@@ -279,6 +310,7 @@ export function documentText(pages) {
   const words = new Set(all.flatMap(line => line.text.toLowerCase().match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) ?? []));
   for (const page of blocks) {
     for (const block of page) {
+      if (block.code) continue;
       if (block.heading) { block.lines = [block.lines.join(' ')]; continue; }
       for (let k = 0; k + 1 < block.lines.length; k++) {
         const end = HYPHEN_END.exec(block.lines[k]);
@@ -294,5 +326,5 @@ export function documentText(pages) {
     }
   }
   return blocks.map(page => page.filter(block => block.lines.length)
-    .map(block => block.heading ? `${'#'.repeat(block.level)} ${block.lines.join(' ')}` : block.lines.join('\n')).join('\n\n'));
+    .map(block => block.code ? codeBlock(block.lines.join('\n')).trim() : block.heading ? `${'#'.repeat(block.level)} ${block.lines.join(' ')}` : block.lines.join('\n')).join('\n\n'));
 }

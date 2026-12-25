@@ -2,6 +2,7 @@ import { elements, xml } from './office.mjs';
 import { openZip, resolvePart } from './archive.mjs';
 import { listLabel } from './html.mjs';
 import { NO_TEXT, UNREADABLE_IMAGE, tableCell, unreadableImage } from './extraction.mjs';
+import { FONT_SHARE, codeBlock, codeStyle, fixedFont } from './code.mjs';
 
 const RASTER = /\.(?:png|jpe?g|gif|bmp|webp)$/i;
 // Generated tables of contents and indexes repeat headings; deleted tracked changes, comments and forms are not document text.
@@ -78,6 +79,36 @@ function numbering(level) {
     pattern: attribute(level, 'num-list-format'), start: integer(attribute(level, 'start-value'), 1) };
 }
 
+/** Tells for a paragraph whether it is code: by the name of its style or by a fixed-width font in all its text. */
+function codeTest(content, ...docs) {
+  const styles = new Map();
+  for (const doc of docs.filter(Boolean)) for (const style of elements(doc, 'style')) {
+    const properties = children(style).find(child => child.localName === 'text-properties');
+    styles.set(attribute(style, 'name'), { parent: attribute(style, 'parent-style-name'), font: attribute(properties, 'font-name') ?? attribute(properties, 'font-family') });
+  }
+  /** What the style or the nearest of its parents that sets a font says: true, false or undefined. */
+  const fixed = name => {
+    for (let depth = 0; name && depth < 8; depth++) {
+      if (codeStyle(name)) return 'style';
+      const style = styles.get(name);
+      if (style?.font) return fixedFont(style.font) ? 'font' : false;
+      name = style?.parent;
+    }
+  };
+  /** The parts of a paragraph with text, each with what its styles say. */
+  const parts = (node, inherited) => Array.from(node.childNodes ?? []).flatMap(child => child.nodeType === 3 ? child.data.trim() ? [{ length: child.data.length, kind: inherited }] : []
+    : child.nodeType === 1 && !SKIPPED.has(child.localName) ? parts(child, fixed(attribute(child, 'style-name')) ?? inherited) : []);
+  const paragraphParts = node => parts(node, fixed(attribute(node, 'style-name')));
+  let all = 0, inFont = 0;
+  for (const paragraph of elements(content, 'p')) for (const { length, kind } of paragraphParts(paragraph)) { all += length; if (kind === 'font') inFont += length; }
+  const byFont = inFont <= FONT_SHARE * all;
+  return node => {
+    if (node?.localName !== 'p' || elements(node, 'note').length || elements(node, 'frame').length) return false;
+    const found = paragraphParts(node);
+    return found.length > 0 && found.every(({ kind }) => kind === 'style' || byFont && kind === 'font');
+  };
+}
+
 /** Collects list styles, the heading outline style and the list style of each paragraph style from content.xml and styles.xml. */
 function numberingStyles(...docs) {
   const lists = new Map(), outline = new Map(), paragraphs = new Map();
@@ -105,7 +136,7 @@ function label(levels, counts, level) {
  * explicit spaces, tabs and line breaks, lists numbered as their styles show them, tables as
  * Markdown tables, footnotes after the block citing them, and image frames as placeholders.
  */
-function renderer({ lists, outline, paragraphs }, images) {
+function renderer({ lists, outline, paragraphs }, images, isCode = () => false) {
   const notes = [], chains = new Map(), headings = [];
   let tracked = false, objects = 0;
   function inline(node) {
@@ -195,7 +226,7 @@ function renderer({ lists, outline, paragraphs }, images) {
         if (child.localName === 'table-row') {
           const row = [];
           for (const cell of children(child).filter(item => item.localName === 'table-cell' || item.localName === 'covered-table-cell')) {
-            const text = cell.localName === 'covered-table-cell' ? '' : tableCell(blocks(cell).join('<br>').replace(/\n/g, '<br>'));
+            const text = cell.localName === 'covered-table-cell' ? '' : tableCell(blocks(cell).map(block => block.replace(/^(`{3,})\n([\s\S]*)\n\1$/, '$2')).join('<br>').replace(/\n/g, '<br>'));
             // Repeated cells are stored once; expanding them keeps later columns aligned.
             for (let i = Math.min(integer(attribute(cell, 'number-columns-repeated'), 1), 1024 - row.length); i > 0; i--) row.push(text);
           }
@@ -206,6 +237,9 @@ function renderer({ lists, outline, paragraphs }, images) {
       }
     })(node);
     while (rows.length && !rows.at(-1).length) rows.pop();
+    // A frame around code is often a table of one cell.
+    const cells = elements(node, 'table-cell');
+    if (cells.length === 1 && children(cells[0]).some(isCode)) return blocks(cells[0]);
     if (!rows.length) return [];
     const width = Math.max(...rows.map(row => row.length));
     const line = row => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
@@ -213,8 +247,14 @@ function renderer({ lists, outline, paragraphs }, images) {
   }
   function blocks(node, top = false) {
     const out = [];
-    for (const child of children(node)) {
+    let code = [];
+    const flush = () => { if (code.length) out.push(codeBlock(code.join('\n')).trim()); code = []; };
+    const all = children(node), codeAfter = i => { while (all[i]?.localName === 'p' && !all[i].textContent.trim()) i++; return isCode(all[i]); };
+    for (const [i, child] of all.entries()) {
       const name = child.localName;
+      // An empty paragraph between two lines of code is a blank line of it.
+      if (isCode(child) || code.length && name === 'p' && !child.textContent.trim() && codeAfter(i)) { code.push(inline(child).trimEnd()); continue; }
+      flush();
       if (name === 'tracked-changes') { tracked = true; continue; }
       if (SKIPPED.has(name) || name === 'notes') continue;
       if (name === 'h') out.push(heading(child));
@@ -229,6 +269,7 @@ function renderer({ lists, outline, paragraphs }, images) {
       else out.push(...blocks(child, top));
       if (top && notes.length) out.push(...notes.splice(0));
     }
+    flush();
     return out.filter(Boolean);
   }
   return { blocks, notes, warnings: () => [...(tracked ? ['OpenDocument: tracked changes are shown as accepted; deleted text is not indexed.'] : []),
@@ -242,7 +283,7 @@ export async function odt(buffer, extraction) {
   if (!body) throw new Error('Invalid OpenDocument: no text body');
   const report = { warnings: [], skippedImages: [] };
   const images = await recognize(pkg, imageFrames(body), extraction, report, (_, index) => `image:${index + 1}`);
-  const render = renderer(numberingStyles(styles, content), images);
+  const render = renderer(numberingStyles(styles, content), images, codeTest(body, styles, content));
   const text = [...render.blocks(body, true), ...render.notes].join('\n\n');
   return { text, segments: segments(images, result => result.location.replace('image:', 'Image ')), skippedImages: report.skippedImages,
     warnings: ['OpenDocument: layout, headers, footers and comments are not represented.', ...render.warnings(), ...report.warnings] };

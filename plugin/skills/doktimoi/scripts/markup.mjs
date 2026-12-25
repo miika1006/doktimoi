@@ -1,3 +1,4 @@
+import { OVERSIZED, cutCode } from './code.mjs';
 import { utf8 } from './extraction.mjs';
 
 // Line markup is indexed as its own source text: every chunk is an exact slice of the source cut
@@ -29,6 +30,11 @@ export function chunkBlocks(text, source, blocks, { location = 'lines', heading,
   const sizeOf = block => to(block.end) - from(block.start);
   const pieces = [];
   for (const block of blocks) {
+    if (!split && !block.depth && sizeOf(block) > OVERSIZED) {
+      const lines = text.slice(from(block.start), to(block.end)).split('\n');
+      pieces.push(...cutCode(lines).map(({ start, end }) => ({ start: block.start + start, end: block.start + end })));
+      continue;
+    }
     if (!split || block.depth || sizeOf(block) <= LIMIT) { pieces.push(block); continue; }
     let start = block.start;
     for (let line = block.start; line <= block.end; line++) {

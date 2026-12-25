@@ -8,6 +8,8 @@ import { fromMarkdown } from 'mdast-util-from-markdown';
 import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
+import { isSequence, sequence, sequenceFile } from './sequence.mjs';
+import { OVERSIZED, codeBlock, codeParagraphs, continued, cutCode } from './code.mjs';
 
 // Markdown variants whose embedded code or components are kept as source text.
 const markdownVariants = {
@@ -24,7 +26,9 @@ const MACROS = 'Macros are neither run nor indexed.';
 const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
 /** Formats read as records with field labels; a folder made mostly of these starts with `files`. */
 export const tabularFormats = new Set([...excelFormats, '.csv', '.tsv']);
-export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.dio', '.sduml', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+/** Tells whether XML is a draw.io diagram, by its root element. */
+const isDrawio = head => /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<(?:mxfile|mxGraphModel)[\s>]/.test(head);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Only recognized parser diagnostics are source-local. Runtime, dependency, storage
@@ -76,6 +80,8 @@ async function xmlHead(file) {
     return head[0] === 0xff && head[1] === 0xfe ? head.toString('utf16le') : head.toString('utf8');
   } finally { await handle.close(); }
 }
+
+const isDocumentXml = head => isDrawio(head) || !!vocabulary(head);
 
 /** Asks Git about tracked and untracked paths unless no enclosing repository can apply. */
 async function gitInventory(root) {
@@ -145,8 +151,8 @@ export async function inventory(root) {
       }
       else if (entry.isFile() && (!gitFiles || gitFiles.has(relative))) {
         if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
-        // XML is indexed only when its root names a document vocabulary, never configuration or data.
-        else if (path.extname(entry.name).toLowerCase() === '.xml' && vocabulary(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
+        // XML is indexed only when its root names a document vocabulary or a draw.io diagram, never configuration or data.
+        else if (path.extname(entry.name).toLowerCase() === '.xml' && isDocumentXml(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
         else unsupported.push(relative);
       }
     }
@@ -168,7 +174,7 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
     const last = pending.at(-1).position;
     const body = text.slice(first.start.offset, last.end.offset);
     const heading = headings.filter(Boolean).join(' > ');
-    chunks.push({ source, location: `${locationKind}:${first.start.line}-${last.end.line}`, heading, text: body });
+    chunks.push({ source, location: `${locationKind}:${first.start.line}-${last.end.line}`, heading: pending[0].part ? continued(heading) : heading, text: body });
     pending = [];
     length = 0;
   }
@@ -178,7 +184,8 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
   let front = FRONT_MATTER.exec(text)?.[0];
   const parsed = fromMarkdown(front ? front.replace(/[^\r\n]/g, ' ') + text.slice(front.length) : text);
   const blocks = parsed.children.flatMap(node => node.type === 'list' && sizeOf(node) > 2400 ? node.children
-    : node.type === 'html' && sizeOf(node) > OVERSIZED ? splitLines(text, node) : [node]);
+    : node.type === 'html' && sizeOf(node) > OVERSIZED ? splitLines(text, node)
+    : node.type === 'code' && sizeOf(node) > OVERSIZED ? codeParts(text, node) : [node]);
   if (front) {
     blocks.unshift({ type: 'frontMatter', position: { start: { line: 1, offset: 0 }, end: { line: front.split('\n').length, offset: front.length } } });
     headings[0] = /^title:[ \t]*["']?(.*?)["']?[ \t]*$/m.exec(front)?.[1];
@@ -191,7 +198,8 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
       headings[node.depth - 1] = text.slice(node.position.start.offset, node.position.end.offset).replace(/^#+\s*/, '');
     }
     const size = sizeOf(node);
-    if (length + size > 2400 && pending.some(block => block.type !== 'heading')) flush();
+    // A part of a long block stands alone: what follows it is no longer code.
+    if (node.part || pending.at(-1)?.part || length + size > 2400 && pending.some(block => block.type !== 'heading')) flush();
     pending.push(node);
     length += size;
   }
@@ -200,8 +208,14 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 }
 
 
-// A block this long holds the words of almost any question, so whole it would outrank the passage that answers.
-const OVERSIZED = 4800;
+/** Cuts a long code block at its natural borders; all parts but the first are marked as such. */
+function codeParts(text, node) {
+  const { line, offset } = node.position.start, lines = text.slice(offset, node.position.end.offset).split('\n');
+  const starts = [offset];
+  for (const content of lines) starts.push(starts.at(-1) + content.length + 1);
+  return cutCode(lines).map(({ start, end }) => ({ type: 'code', part: start > 0,
+    position: { start: { line: line + start, offset: starts[start] }, end: { line: line + end, offset: starts[end + 1] - 1 } } }));
+}
 
 /** Cuts a long HTML block, usually a table, at line ends into blocks of about 2400 characters.
  * @example splitLines(text, node) // [{ type: 'html', position: { start: { line: 4, offset: 90 }, end: { line: 40, offset: 2480 } } }, ...]
@@ -224,8 +238,9 @@ function splitLines(text, node) {
   return parts;
 }
 
-// Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
-const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
+// Cells are often padded with runs of spaces for layout; shown text keeps one. The indentation of a
+// cell's later lines is code or an outline and stays. Records keep the value.
+const spaced = value => value.replace(/(?<![\n \t\u00a0])[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
 
 /**
  * Renders Word tables as pipe tables, one row per line with the first row as header. The GFM
@@ -233,13 +248,17 @@ const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, 
  * Word tables have neither header markup nor single-paragraph cells.
  */
 function wordTables(converter) {
-  const cellText = content => tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
+  const cellText = (content, node) => {
+    const code = Array.from(node.childNodes).filter(child => child.textContent.trim());
+    return code.length && code.every(child => child.nodeName === 'PRE') ? tableCell(code.map(child => child.textContent.trimEnd()).join('\n').replace(/\n/g, '<br>'))
+      : tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
+  };
   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
     .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
   converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
     const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
-    return ` ${cellText(content)} |${' |'.repeat(span - 1)}`;
+    return ` ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
   } });
   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
     const table = tableOf(node);
@@ -249,6 +268,10 @@ function wordTables(converter) {
     return `\n${line}${rows[0] === node ? `\n|${' --- |'.repeat(columns)}` : ''}`;
   } });
   converter.addRule('word-table', { filter: 'table', replacement: content => `\n\n${content.replace(/\n{2,}/g, '\n').trim()}\n\n` });
+  // A frame around code is often a table of one cell. Turndown asks the rule added last first.
+  converter.addRule('word-frame', { filter: node => node.nodeName === 'TABLE' && node.querySelectorAll('td, th').length === 1 && !!node.querySelector('pre'),
+    replacement: (_, node) => Array.from(node.querySelector('td, th').childNodes).filter(child => child.textContent.trim())
+      .map(child => child.nodeName === 'PRE' ? codeBlock(child.textContent) : `\n\n${child.textContent.trim()}\n\n`).join('') });
 }
 
 // Images that could not be read lead the warnings, since a search result shows only their start,
@@ -283,10 +306,17 @@ export async function convert(source, buffer, extraction) {
 
 async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
+  if (extension === '.txt' || extension === '.text') {
+    const text = utf8(buffer);
+    // SequenceDiagram.org saves its diagrams as .txt.
+    if (isSequence(text)) return sequence(source, text);
+  }
   if (textFormats.has(extension)) return { chunks: chunkMarkdown(utf8(buffer), source), warnings: markdownVariants[extension] ? [markdownVariants[extension]] : [] };
   if (markupFormats.has(extension)) return markup(source, buffer, markupFormats.get(extension));
-  if (extension === '.xml' && !source.toLowerCase().endsWith('.drawio.xml') || xmlFormats.has(extension)) {
-    const kind = vocabulary((buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
+  const head = extension === '.xml' ? buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8') : '';
+  if (['.drawio', '.dio'].includes(extension) || source.toLowerCase().endsWith('.drawio.xml') || isDrawio(head)) return (await import('./drawio.mjs')).drawio(source, buffer);
+  if (extension === '.xml' || xmlFormats.has(extension)) {
+    const kind = vocabulary(head || (buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
     if (!kind) throw new Error('Invalid XML document: not DocBook, DITA, JATS or Akoma Ntoso');
     const result = await (await import('./xmldoc.mjs')).xmldoc(source, buffer, kind);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings, ...(result.unextracted && { unextracted: true }) };
@@ -304,7 +334,7 @@ async function convertFile(source, buffer, extraction) {
   }
   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
-  if (extension === '.drawio' || source.toLowerCase().endsWith('.drawio.xml')) return (await import('./drawio.mjs')).drawio(source, buffer);
+  if (extension === '.sduml') return sequenceFile(source, buffer);
   if (extension === '.mmd') return (await import('./structured.mjs')).mermaid(source, buffer);
   if (extension === '.svg') {
     const result = (await import('./svg.mjs')).svg(source, buffer);
@@ -321,6 +351,11 @@ async function convertFile(source, buffer, extraction) {
     return { chunks: [...chunkMarkdown(result.text, source, 'extracted-lines'), ...segmentChunks(source, result.segments)], ...withSkippedImages(result.skippedImages, result.warnings) };
   }
   if (imageFormats.has(extension)) {
+    const diagram = extension === '.png' && (await import('./drawio.mjs')).embeddedDiagram(buffer);
+    if (diagram) {
+      const result = (await import('./drawio.mjs')).drawio(source, Buffer.from(diagram));
+      return { chunks: result.chunks, warnings: ['PNG: draw.io export indexed from its embedded diagram.', ...result.warnings] };
+    }
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
@@ -346,7 +381,8 @@ async function convertFile(source, buffer, extraction) {
       includeEmbeddedStyleMap: false,
       // Word's built-in title styles are headings; comments are kept after the text, each marked
       // where it is anchored, since reviewers' remarks can qualify a passage.
-      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
+      transformDocument: codeParagraphs,
+      styleMap: ["p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
@@ -373,6 +409,7 @@ async function convertFile(source, buffer, extraction) {
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     wordTables(converter);
+    converter.addRule('code', { filter: 'pre', replacement: (_, node) => codeBlock(node.textContent) });
     // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
     converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
       replacement: content => content.replace(/\[(\\?\[[^\]]*\]?)\]\([^)]*\)/, '$1') });

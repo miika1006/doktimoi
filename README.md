@@ -214,7 +214,9 @@ Supported formats: Markdown (also MDX, Quarto, R Markdown), plain text, Word, Ex
 PowerPoint (including macro-enabled, template, binary and legacy files), OpenDocument, RTF,
 PDF, HTML, EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma
 Ntoso, Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io,
-Mermaid, SVG, CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search is BM25
+SequenceDiagram.org, Mermaid, SVG, CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images.
+Code, scripts and configuration inside a document are part of its text and keep their lines and
+indentation; source files of their own (`.py`, `.sh`, `.sql`) are not indexed. Search is BM25
 keyword search on SQLite's full-text index, with optional semantic search (not recommended
 for now, see step 2 of [first use](#first-use-in-a-folder)).
 

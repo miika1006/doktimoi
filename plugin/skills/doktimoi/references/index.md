@@ -107,10 +107,13 @@ Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.
 `.dotx`, `.dotm`, `.doc`, `.rtf`, `.odt`, `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlsb`,
 `.xls`, `.ods`, `.pptx`, `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm`, `.ppt`, `.odp`,
 `.pdf`, `.epub`, `.html`/`.htm`, `.ipynb`, `.eml`, `.mbox`, `.vtt`, `.srt`, `.png`,
-`.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`,
-`.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
-`.dbk`/`.docbook`, and `.xml` whose root is DocBook, DITA, JATS or Akoma Ntoso (other
-XML is unsupported). Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
+`.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`/`.dio`,
+`.sduml`, `.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
+`.dbk`/`.docbook`, and `.xml` whose root is draw.io, DocBook, DITA, JATS or Akoma Ntoso (other
+XML is unsupported). A `.txt` that is a SequenceDiagram.org diagram is read as one, and SVG and PNG
+exports that carry their draw.io diagram, or an SVG its SequenceDiagram.org source, are read from
+that. Code inside documents is indexed with its lines and indentation, in Word, OpenDocument and
+PDF where a fixed-width font or a style marks it; source files (`.py`, `.sh`) are not. Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
 PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8.
 Symlinks, hidden paths, dependency/build directories and ignored files are skipped; in Git
 repositories only tracked or non-ignored files are used. A
