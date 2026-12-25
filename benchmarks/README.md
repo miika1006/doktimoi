@@ -239,6 +239,9 @@ Fifteen more with 6,000 instead of 3,000 tokens of such passages a call ([record
 Wrong SQLAlchemy answers 8 of 250 (at most 5 allowed, today 11), go-16 complete in 3 of 5 runs (at least 4 required, today 6 of 10), no other Go answer wrong.
 Tokens a run: 6% fewer than today on SQLAlchemy, 18% fewer on Go. All ten failed answers lacked a text that was never on screen.
 
+Ten on a folder that had no part in it, the Rust reference, five with that version and five with today's search ([record](claude/rust-reference-2026-12-25-linux/README.md)): **not passed, two of four rules**.
+2 instead of 4 of 125 answers wrong, 95.0 instead of 92.0% of the needed places on screen, 45% more tokens.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and

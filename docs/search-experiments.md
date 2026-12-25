@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). Now also follows footnotes and links: passed its free rule, not yet run with agents | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -135,7 +135,11 @@ lacked a text that was never on screen, and every run that had it on screen answ
 - **On 40 other recorded runs** (sqlalchemy and kubernetes of 25 December, fi-law) 15.2 instead of 14.4 of 22 places. One Kubernetes place was shown in 3 instead of 4 of the 5 runs that had missed it, which is exactly the limit of the rule.
 - **Cost:** the tokens are the same, because the room is. A call takes about 0.05 s longer at most on the recorded runs, and 0.2 s for 20 to 26 questions at once.
 - These questions were written so that a reference leads to the answer. In ordinary work fewer do, so the gain there is smaller: 2 of 51 places in the six folders.
-- It is not made for go-16 and sa-20, which nothing points to. No agent has used it yet.
+- It is not made for go-16 and sa-20, which nothing points to.
+
+**With agents on the Rust reference: [not passed](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md), two of four rules.** 25 new questions on randomly drawn sections, five runs a version. More of the
+needed places were on screen (95.0%, today 92.0%), and 2 instead of 4 of 125 answers were wrong, which can be chance. But a run used 45% more tokens: today's search finds most here by itself, and every
+later call still fills its 6,000 tokens, however unlikely the best unread passage is. All six wrong answers lacked a place that was never on screen.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 
