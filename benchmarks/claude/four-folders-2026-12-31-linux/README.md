@@ -1,6 +1,7 @@
 # The algorithm against the development branch on four unused folders
 
-Written on 25 December 2026, before any run. The owner approved 28 agent runs, to be made after the weekly usage limit resets on 31 December 2026, 03:00 UTC.
+Written on 25 December 2026, before any run. The owner approved 28 agent runs, first for after the weekly usage limit resets on 31 December 2026,
+03:00 UTC, and later the same day, before any counted run, to be started at once and to go on until the limit is reached. The rest follows after the reset.
 **State: prepared. No counted run made; see the note on a trial below.**
 
 **Question.** Is the search of `claude/session-coverage` (the first answer is today's; every later call also prints the best passages the session was not shown) at least as accurate as the
@@ -57,7 +58,7 @@ on `PATH`, where another `claude` was installed, so real agents (Claude Code 2.1
 after seconds. About $1.20 at list prices, before the time the owner had approved. **None of them counts**, and they are not kept here. Seen from them: tokens and cost, the lengths of the outputs, and the
 algorithm's answer to cf-01.
 
-It led to two corrections before the versions were frozen. `run.mjs` now starts the pinned Claude Code beside its own copy of Node, checks its version first and refuses to run before the agreed time.
+It led to two corrections before the versions were frozen. `run.mjs` now starts the pinned Claude Code beside its own copy of Node and checks its version first.
 And the algorithm (`8b57d17`) counts what Claude Code shows in bytes: Finnish text of 29,440 characters took 30,305 bytes and was moved to a file, so the agent got a file name and
 opened the file with `sed`, which fails the audit. English folders cannot show this fault. No answer or missing place played a part in the correction.
 

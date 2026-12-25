@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(h
 // The measured code: the plugin folder of these two commits, both run by the runner of the first.
 export const VERSIONS = { algorithm: '8b57d17', development: '57d4d89' };
 export const FOLDERS = ['course-fi', 'ely-pdf', 'word-fi', 'business-office'];
-const CLAUDE = '2.1.353', ROUNDS = 3, AT_ONCE = 3, NOT_BEFORE = Date.UTC(2026, 11, 31, 3);
+const CLAUDE = '2.1.353', ROUNDS = 3, AT_ONCE = 3;
 
 /** The runs in order: both versions side by side in every round, the first one alternating, ordinary files in the second round. */
 export function jobs() {
@@ -66,13 +66,16 @@ function prepare(work) {
   }
 }
 
-/** True when the folder holds a finished run, passed or not. */
+/** True when the folder holds a finished run, passed or not. An answer that is an error message, as at a usage limit, is none. */
 function recorded(folder) {
-  try { return JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8')).runs.length === 1; } catch { return false; }
+  try {
+    const { runs } = JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8')), events = fs.readFileSync(path.join(folder, `1-${runs[0].mode}.events.jsonl`), 'utf8');
+    const last = events.trim().split('\n').map(line => JSON.parse(line)).findLast(({ type }) => type === 'result');
+    return runs.length === 1 && last?.is_error === false;
+  } catch { return false; }
 }
 
 async function run(work, dry) {
-  if (!dry && Date.now() < NOT_BEFORE) throw new Error('No run before the usage limit resets: the owner approved them for after 31 December 2026, 03:00 UTC');
   const queue = jobs().filter(({ name }) => !recorded(path.join(here, name))), left = queue.length;
   const env = { ...process.env, PATH: `${path.join(work, 'claude/node_modules/.bin')}${path.delimiter}${process.env.PATH}` };
   // As the runner starts it, so a wrong version is seen before any run.
