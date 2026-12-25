@@ -161,6 +161,16 @@ test('a long warning counts for what the host shows, and a copy in another file 
   for (let beside = 29500 - all.length - 40; beside < 29500; beside += 20) { const text = show(beside); assert.ok(!text || beside + 2 + text.length <= 29500, `${beside} ${text.length}`); }
 });
 
+test('what the host shows is counted in bytes, so text with other than English letters stays within it', () => {
+  // Bytes, not tokens, must be the limit here: few tokens, two bytes a letter, and a long answer beside.
+  const section = chunk => ({ source: `${chunk}.md`, location: 'lines:1-1', text: `${chunk} ${'ä'.repeat(500)}` }), places = Array.from({ length: 30 }, (_, i) => [`p${i}`, 0, 0, 0.3]);
+  const size = text => Buffer.byteLength(text);
+  for (const printed of ['x'.repeat(15000), 'ö'.repeat(7500)]) {
+    const text = renderLeftovers([places], section, { isUnread: () => true, show() {} }, { printed, tokens: () => 1, breadcrumb: () => undefined });
+    assert.ok(size(printed) + 2 + size(text) <= 29500 && size(text) > 13000, `${size(text)}`);
+  }
+});
+
 test('batch and read print them in a session only, also with a budget, and not when nothing is recorded', async t => {
   const { root } = await folder(t);
   const first = run(['batch', root, '--ask', 'boat rent', '--budget', '256'], 'a');

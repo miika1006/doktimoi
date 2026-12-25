@@ -151,7 +151,7 @@ to 5,000 tokens of short passages, `U1`, `U2` and so on, that this session was n
   row of a table above the passage, or the first row of its sheet, which can be a title. A CSV file whose rows
   are not single lines is cited by its whole section.
 - `--budget` limits the call's own answer only. The two together stay within the 30,000
-  characters that Claude Code shows, so a long answer leaves less room.
+  bytes that Claude Code shows, so a long answer leaves less room.
 - A subagent shares its parent's session: what one was shown is not added for the other. The
   same holds for text shown before the conversation was compacted; ask again for it.
 - `.doktimoi/` keeps which passages may answer each question and how likely, without text or

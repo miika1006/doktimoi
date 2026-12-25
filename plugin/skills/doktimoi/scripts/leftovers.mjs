@@ -30,8 +30,10 @@ const NOTHING = 0.4;
 const LENT = 0.25;
 // On recorded runs 6,000 showed no more of the needed places, and 3,000 clearly fewer (docs/search-experiments.md).
 const ROOM_TOKENS = 5000;
-// Claude Code shows about 30,000 characters of a command, the call's own answer included.
-const SHOWN_CHARS = 29500;
+// Claude Code shows up to 30,000 bytes of a command, the call's own answer included, and moves a longer output to a file.
+// Bytes, not characters: Finnish text of 29,440 characters took 30,305 bytes.
+const SHOWN_BYTES = 29500;
+const size = text => Buffer.byteLength(text);
 // A longer passage is one line of data that would not fit, and slow to count.
 const LONGEST = 12000;
 // Stands in for a warning whose full text is counted apart (onceWarning).
@@ -131,19 +133,19 @@ export function renderLeftovers(questions, section, seen, { printed, tokens, bre
     if (!item?.text || item.text.length > LONGEST || !seen.isUnread(item)) continue;
     const evidence = { id: 'U1', ref: item.ref, labels: item.labels, text: item.text, warnings: item.warnings, visual: item.visual };
     const text = renderRetrieval({ questions: [], evidence: [{ ...evidence, warnings: item.warnings.map(() => WARNED) }] });
-    items.push({ item, evidence, tokens: tokens(text) + 1, chars: text.length + 2, worth });
+    items.push({ item, evidence, tokens: tokens(text) + 1, bytes: size(text) + 2, worth });
   }
   items.sort((a, b) => b.worth - a.worth);
-  let room = ROOM_TOKENS - tokens(LEAD) - 2, chars = SHOWN_CHARS - printed.length - LEAD.length - 4;
+  let room = ROOM_TOKENS - tokens(LEAD) - 2, bytes = SHOWN_BYTES - size(printed) - size(LEAD) - 4;
   const chosen = [], warned = new Set();
   for (const entry of items) {
     // A warning is printed in full once and in short after that.
     const warnings = entry.item.warnings.filter(warning => !warned.has(warning)).join('\n');
-    const cost = entry.tokens + tokens(warnings), length = entry.chars + warnings.length;
+    const cost = entry.tokens + tokens(warnings), length = entry.bytes + size(warnings);
     // A copy in another file was unread until its twin was chosen.
-    if (cost > room || length > chars || !seen.isUnread(entry.item)) continue;
+    if (cost > room || length > bytes || !seen.isUnread(entry.item)) continue;
     room -= cost;
-    chars -= length;
+    bytes -= length;
     for (const warning of entry.item.warnings) warned.add(warning);
     chosen.push(entry);
     seen.show(entry.item.text);

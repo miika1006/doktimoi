@@ -221,7 +221,7 @@ before the last three folders were run, once each.
 - It prints 4 to 21 % more tokens in the same room, so part of the gain is bought.
 - **Room matters more than the algorithm.** Today's search shows 80.0, 84.0 and 53.6 % of the first three folders in its usual room and 88.0,
   89.3 and 70.0 % in twice that, for 1.9 times the tokens of the searches.
-- Twice the room does not fit in one answer of a long batch: Claude Code shows about 30,000 characters of a command, and a long batch
+- Twice the room does not fit in one answer of a long batch: Claude Code shows about 30,000 bytes of a command, and a long batch
   already uses 28,000. It takes a second call, such as the same questions in two halves.
 - Shares on screen did not predict accuracy when the algorithm first ran with agents, so none of this shows better answers yet.
 
