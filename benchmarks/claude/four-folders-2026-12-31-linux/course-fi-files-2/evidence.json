@@ -1,0 +1,37 @@
+{
+ "finished": true,
+ "added": 0,
+ "unseen": {
+  "cf-01": [],
+  "cf-02": [],
+  "cf-03": [],
+  "cf-04": [],
+  "cf-05": [
+   "etsii oletusarvoisesti elementtiä, joka sisältää ainoastaan <i> parametrina annetun tekstin</i>"
+  ],
+  "cf-06": [
+   "fullyParallel: false, // highlight-line workers: 1,"
+  ],
+  "cf-07": [],
+  "cf-08": [],
+  "cf-09": [],
+  "cf-10": [],
+  "cf-11": [],
+  "cf-12": [],
+  "cf-13": [],
+  "cf-14": [],
+  "cf-15": [
+   "tarkista, että terminaalisi sovelluskehitysympäristössäsi on Powershell eikä esimerkiksi Command Prompt"
+  ],
+  "cf-16": [],
+  "cf-17": [],
+  "cf-18": [],
+  "cf-19": [],
+  "cf-20": [],
+  "cf-21": [],
+  "cf-22": [],
+  "cf-23": [],
+  "cf-24": [],
+  "cf-25": []
+ }
+}
