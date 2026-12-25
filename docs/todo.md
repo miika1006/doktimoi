@@ -20,6 +20,8 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## Ranking
 
+- Let every call after the first batch also print the best unread passages for all questions asked so far. The only idea of the
+  [search experiments](search-experiments.md#leftovers-of-the-whole-session) that passed its free test; next is a build and ten agent runs.
 - When a question asks about a change history, rank the sibling section whose metadata has
   `changes:` higher.
 - Pages that exist in two languages take two places in the results.

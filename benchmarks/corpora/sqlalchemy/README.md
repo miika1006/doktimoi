@@ -6,8 +6,8 @@ tutorial, ORM, Core and dialect parts, FAQ, error list and glossary. 152 reStruc
 they pull in are not in the files, so many parameter defaults are absent.
 
 The set was sealed until 23 December 2026: nobody had read search output for these documents before the
-agent runs that compared three searches. Those runs are recorded in the branch `claude/coverage-search`
-(`benchmarks/claude/simple-core-2026-12-23-linux` and `coverage-search-2026-12-23-linux`). Since then the
+agent runs that compared three searches. Those runs and their results are listed in
+[search experiments](../../../docs/search-experiments.md). Since then the
 set is an ordinary held-out one. For a new one, a top-level `sealed` line in `questions.json` keeps
 `offline-metric.mjs` from printing its search output by default.
 

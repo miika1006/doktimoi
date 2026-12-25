@@ -1,7 +1,7 @@
 # Notes
 
 163 answers, 10 marked wrong. `sheet.md` mixes the five new runs with today's `sqlalchemy-today-rerun`, shuffled and without the version.
-It was made and counted with `blind-sheet.mjs` of `simple-core-2026-12-23-linux` (branch `claude/coverage-search`). All verdicts were
+It was made and counted with `blind-sheet.mjs` of `simple-core-2026-12-23-linux`. All verdicts were
 written before the key was opened. The author had seen the commands of the first two new runs, not their answers.
 
 **The judge is the session that built the features.** The 82 answers of today's runs that an earlier review had judged got the same

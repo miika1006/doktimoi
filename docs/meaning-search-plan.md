@@ -111,9 +111,9 @@ often it ran the list and what it read from it is reported with the result.
 
 ## Results
 
-Free tests of 24 December with EmbeddingGemma 300M (Q8) on four processor cores. The recordings are those in `benchmarks/claude` of
-the branch `claude/coverage-search`: this branch's own and two series of 23 December. To repeat a test with them, run
-`git worktree add ../recordings origin/claude/coverage-search` and add `--runs ../recordings/benchmarks/claude`.
+Free tests of 24 December with EmbeddingGemma 300M (Q8) on four processor cores. The recordings are those in `benchmarks/claude` at
+`55eef1e`: this branch's own and two series of 23 December. To repeat a test with them, run
+`git worktree add --detach ../recordings 55eef1e` and add `--runs ../recordings/benchmarks/claude`.
 
 | What | Result | Rule |
 | --- | --- | --- |
@@ -202,7 +202,7 @@ of 10 with it and in 6 of 10 without. Three of the seven runs that had left it o
 
 ### The coverage algorithm, second try (25 December, free, no new runs)
 
-The algorithm of `claude/coverage-search` found the right section and cut it in the wrong place: 35 of its 70 unseen places stood within 15
+The [coverage search](search-experiments.md#coverage-search) found the right section and cut it in the wrong place: 35 of its 70 unseen places stood within 15
 lines of a shown one. So a passage now lends 0.3 of its chance to the passage before and after it, and an answer may have twice the room.
 Every batch the recorded runs of today's search had sent was sent again; reads are left out for all. The rule and the setting were fixed
 before the last three folders were run, once each.

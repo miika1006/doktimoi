@@ -3,8 +3,8 @@
 Ten runs of the plugin at `862c6b6` in folders with vectors (EmbeddingGemma 300M, `--retrieval auto`), 25 December 2026: five on the
 25 SQLAlchemy questions, five on the Kubernetes review. Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Linux with four
 processor cores and no GPU. The rules and the setup were written first, in the [plan](../../../docs/meaning-search-plan.md).
-"Today" is the search at `e3770d6`, ten runs of each task with the same agent, recorded in `simple-core-2026-12-23-linux` on the branch
-`claude/coverage-search` (SQLAlchemy) and in [`kube-2026-12-22-linux`](../kube-2026-12-22-linux/README.md).
+"Today" is the search at `e3770d6`, ten runs of each task with the same agent, recorded in
+[`simple-core-2026-12-23-linux`](../simple-core-2026-12-23-linux/README.md) (SQLAlchemy) and in [`kube-2026-12-22-linux`](../kube-2026-12-22-linux/README.md).
 
 **The features do not pass: one rule of four holds.**
 

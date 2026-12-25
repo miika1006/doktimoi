@@ -111,7 +111,7 @@ export async function recordedRuns(folders, sets) {
  * Opens a question set's documents in the work folder with the measured code. The copy and its
  * index stay there, because vectors take minutes to make.
  */
-async function openCorpus(corpus, { cli, work, vectors }) {
+export async function openCorpus(corpus, { cli, work, vectors }) {
   const folder = path.join(work, `${corpus.name}-${corpus.manifest.slice(0, 8)}`), root = path.join(folder, 'docs'), done = path.join(folder, 'complete');
   if (!existsSync(done)) {
     await fs.rm(folder, { recursive: true, force: true });
@@ -281,7 +281,7 @@ const percent = list => list.length ? `${(100 * list.filter(Boolean).length / li
 const mean = list => list.reduce((sum, value) => sum + value, 0) / (list.length || 1);
 
 /** Prints rows as aligned columns, the first one left-aligned. */
-function table(head, rows) {
+export function table(head, rows) {
   const all = [head, ...rows].map(row => row.map(String));
   const widths = head.map((_, column) => Math.max(...all.map(row => row[column].length)));
   for (const row of all) console.log(row.map((cell, column) => column ? cell.padStart(widths[column]) : cell.padEnd(widths[column])).join('  '));
@@ -304,7 +304,7 @@ function law(runs) {
 }
 
 /** The arguments of a recorded batch for the replayed folder, or nothing when it searched another one. */
-function replayed(run, opened, { doktimoi: { args, rootIndex } }) {
+export function replayed(run, opened, { doktimoi: { args, rootIndex } }) {
   const root = run.docs && mapRoot(args[rootIndex], run.docs, opened.root);
   const scope = root && path.relative(opened.root, root).split(path.sep).join('/');
   return root && [...args.filter((_, i) => i && i !== rootIndex), ...(scope ? ['--scope', scope] : [])];

@@ -55,8 +55,8 @@ lesson applies: agents may then stop sooner here too.
 
 ### Accuracy
 
-`blind-sheet.mjs` (from `simple-core-2026-12-23-linux`) mixed these runs with today's `sqlalchemy-today-rerun`, both of the branch
-`claude/coverage-search`: 164 answers, shuffled, without the version. All verdicts were written before the key was opened; the 82 answers judged in
+`blind-sheet.mjs` (from `simple-core-2026-12-23-linux`) mixed these runs with today's `sqlalchemy-today-rerun`:
+164 answers, shuffled, without the version. All verdicts were written before the key was opened; the 82 answers judged in
 an earlier review got the same verdict again. The judge is the session that wrote the wording. Correct: 117 of 125, today 121 of 125 in the
 same five runs and 239 of 250 in all ten. Six of the eight are strict: sa-20 counts as wrong when an answer gives a conclusion only as an inference
 "not stated in the docs", although they state it (runs 1, 3 and 4), or draws none on one half (2 and 5); sa-02 names the dialect but not that it covers only 1.3.x.

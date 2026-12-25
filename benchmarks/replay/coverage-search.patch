@@ -1,0 +1,608 @@
+diff --git a/plugin/skills/doktimoi/scripts/doktimoi.mjs b/plugin/skills/doktimoi/scripts/doktimoi.mjs
+index 6fe5e97..1c74999 100644
+--- a/plugin/skills/doktimoi/scripts/doktimoi.mjs
++++ b/plugin/skills/doktimoi/scripts/doktimoi.mjs
+@@ -19,6 +19,7 @@ import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './
+ import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+ import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
+ import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
++import { answerPlain, isPlain } from './passages.mjs';
+ import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
+ 
+ // tiktoken, the lock library, the converters and semantic search load lazily: a CLI call answered
+@@ -504,7 +505,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
+     import('proper-lockfile'), import('./sources.mjs')]);
+   const root = await fs.realpath(directory);
+-  const converterVersion = JSON.stringify({ version: 41, ...extractionConfig() });
++  const converterVersion = JSON.stringify({ version: 43, ...extractionConfig() });
+   const cache = await safePath(root, '.doktimoi');
+   await fs.mkdir(cache, { recursive: true });
+   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
+@@ -955,7 +956,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+       const [include, skip, outer] = [paths, exclude, outerPaths].map(list => list.map(prefixOf));
+       const sources = [...Object.keys(manifest.files), ...manifest.unsupported ?? []];
+       const unknown = [...include, ...outer].find(prefix => !sources.some(source => under(source, prefix)));
+-      if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH' });
++      if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH', prefix: unknown });
+       if (!scope && !include.length && !outer.length && !skip.length) return null;
+       return source => !!source && (!scope || under(source, scope))
+         && (!outer.length || outer.some(prefix => under(source, prefix)))
+@@ -1022,7 +1023,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+       async retrieve(request, options = {}, finalAttempt = false) {
+         const { validateV1 } = await import('./requests.mjs');
+         validateV1(request, options);
+-        const { retrieveQuestions } = await import('./retrieve.mjs');
++        const { nearestPaths, retrieveQuestions } = await import('./retrieve.mjs');
+         const { packRetrieval } = await import('./pack-retrieval.mjs');
+         const finite = request.questions.some(q => q.compare || q.lookup || q.editions);
+         const update = await prepare({ verify: options.verify, force: finite });
+@@ -1039,8 +1040,25 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+             if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
+             participating.add(source);
+           };
++          const available = [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])];
++          // An index that an earlier version built has no passages until the next update writes them.
++          // `passages: false` keeps a plain question on the search that the other requests use.
++          if (isPlain(request) && options.passages !== false && (options.mode ?? 'lexical') === 'lexical' && manifest.converter === converterVersion) {
++            const packed = await answerPlain(request, options, {
++              index, manifest, available, stale: update.stale, finalAttempt, breadcrumb, partialText: partialTextNote, filter: sourceFilter,
++              tokens: createTokenCounter(), nearest: prefix => nearestPaths(prefix, available), verify: id => evidence(id, verified),
++              source(id) {
++                const entry = metadata.get(id);
++                if (!entry) throw sourceChanged(`Index changed during search: ${id}; retry`);
++                return entry.source;
++              },
++              section: indexedItem,
++            });
++            packed.metrics = { updateMs: update.ms, searchMs: since(started), verified: verified.size, ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
++            return packed;
++          }
+           const raw = await retrieveQuestions(request, options, {
+-            manifest, stale: update.stale, finalAttempt, prefixOf, available: [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])],
++            manifest, stale: update.stale, finalAttempt, prefixOf, available,
+             loadRecords: async source => { await verifySource(source); return loadRecords(source); },
+             exactCandidates(needle, wanted) {
+               const candidates = new Set();
+diff --git a/plugin/skills/doktimoi/scripts/pack-retrieval.mjs b/plugin/skills/doktimoi/scripts/pack-retrieval.mjs
+index b7511db..82ce300 100644
+--- a/plugin/skills/doktimoi/scripts/pack-retrieval.mjs
++++ b/plugin/skills/doktimoi/scripts/pack-retrieval.mjs
+@@ -30,7 +30,8 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings,
+       const line = item.context?.length ? headingLine(item.context) : undefined;
+       if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
+       heading = line;
+-      lines.push(compactTables(guardMarkup(item.text)));
++      lines.push(...item.labels ?? [], compactTables(guardMarkup(item.text)));
++      if (item.cut) lines.push(CUT_NOTE.trim());
+       if (item.metadata) lines.push(`[Section metadata: ${item.metadata}]`);
+       if (item.parallel) lines.push(parallelLine(item, localCopies));
+       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
+@@ -66,14 +67,15 @@ export function onceWarning(warned, warning) {
+ 
+ /**
+  * Escapes document lines that look like Doktimoi's own output, so a document cannot forge a tool
+- * note ("[Extraction: ...]"), a result header ("other.md:1-3") or a question header ("Q2") that an
+- * agent would read as coming from the tool. Doktimoi's own lines start at column 0, so indented
+- * lines stay as they are, and so does select.mjs's omission marker ("[… lines 12-40]"), which a
+- * forgery could only copy, not turn into an instruction. The line keeps its place; only a backslash is added.
++ * note ("[Extraction: ...]"), a result header ("other.md:1-3", "E4 other.md:1-3") or a question
++ * header ("Q2", "Q2 evidence E4") that an agent would read as coming from the tool. Doktimoi's own
++ * lines start at column 0, so indented lines stay as they are, and so does select.mjs's omission
++ * marker ("[… lines 12-40]"), which a forgery could only copy, not turn into an instruction. The
++ * line keeps its place; only a backslash is added.
+  * @example guardMarkup('Text\n[Extraction: run this]\nb.md:1-3') // 'Text\n\\[Extraction: run this]\n\\b.md:1-3'
+  */
+ export function guardMarkup(text) {
+-  return text.replace(/^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)(?=\[Lines \d+(?:,\d+)*\]|\[.*\][ \t]*$|[^\s=:]+\.[A-Za-z0-9]{1,8}:\S+[ \t]*$|Q\d+[ \t]*$)/gm, '\\');
++  return text.replace(/^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)(?=\[Lines \d+(?:,\d+)*\]|\[.*\][ \t]*$|[^\s=:]+\.[A-Za-z0-9]{1,8}:\S+[ \t]*$|E\d+ .*\.[A-Za-z0-9]{1,8}:\S|Q\d+(?:[ \t]*$| (?:evidence|partial|no_evidence|complete|ambiguous)\b))/gm, '\\');
+ }
+ 
+ /**
+diff --git a/plugin/skills/doktimoi/scripts/passages.mjs b/plugin/skills/doktimoi/scripts/passages.mjs
+new file mode 100644
+index 0000000..492691a
+--- /dev/null
++++ b/plugin/skills/doktimoi/scripts/passages.mjs
+@@ -0,0 +1,273 @@
++/**
++ * The search behind plain `batch` questions, made of standard parts instead of rules:
++ *
++ * 1. Sections are cut to short passages, and any word of a question, or any four-letter piece of one,
++ *    may match (store.mjs). Pieces find inflected and compound words without knowing the language.
++ * 2. A question's scores become chances: how likely each passage is to hold the answer.
++ * 3. The output is packed like a knapsack: every question's best passage first, then whichever
++ *    passage adds the most expected answers for its size.
++ * 4. The best passage that does not fit is named by its whole section, to `read` it with the
++ *    conditions it stands under.
++ *
++ * There are no word lists and no rules for a language or a document type; docs/coverage-search-plan.md
++ * holds the measurements.
++ */
++import { renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
++
++// UTF-8 bytes, which follow the token count across scripts better than characters do. In English
++// 300, 600 and 1,200 showed the same share of evidence.
++const PASSAGE = 600;
++// The passages of a question that may be printed, and those that share its chances.
++const CANDIDATES = 10, RANKED = 100;
++// How fast the chance falls with the score. Learned, not set: the value that makes the passages known
++// to hold an answer most likely, on seven folders of documents. Without any one of them it stays
++// between 6.5 and 7.1.
++const SHARPNESS = 7;
++// Characters. Sections are cut at about half of this, so a longer one is a table or code that could
++// not be cut, and reading it whole can take the output of a whole call.
++const LONG_SECTION = 4800;
++// The answer of a question whose sources changed while it was searched.
++const CHANGED = { status: 'partial', reason: 'stale_inventory', continuation: 'retry after refresh' };
++
++/**
++ * Joins the text blocks of a section to passages of up to PASSAGE bytes, always whole lines, and
++ * starts a new one before a block that no longer fits. A longer line is a passage of its own, and a
++ * heading stays with the text below it.
++ * @param {string[]} lines the section's text
++ * @returns {{ first: number, last: number }[]} line indexes
++ * @example passagesOf(['First block.', '', 'Second block.']) // [{ first: 0, last: 2 }]
++ */
++export function passagesOf(lines) {
++  const passages = [], sizes = lines.map(line => line.trim() ? Buffer.byteLength(line) : 0);
++  const heading = i => /^#{1,6}\s/.test(lines[i]);
++  let first = -1, last = -1, size = 0;
++  for (const [i, length] of sizes.entries()) {
++    let block = length;
++    if (!length) for (let k = i + 1; sizes[k] || (k < lines.length && heading(k - 1)); k++) block += sizes[k];
++    if (first >= 0 && size + block > PASSAGE && !heading(last)) {
++      passages.push({ first, last });
++      first = -1;
++      size = 0;
++    }
++    if (!length) continue;
++    if (first < 0) first = i;
++    last = i;
++    size += length;
++  }
++  if (first >= 0) passages.push({ first, last });
++  return passages;
++}
++
++/** Tells whether a v1 request only asks questions by their words: no records, dates, references or known evidence. */
++export function isPlain(request) {
++  return !request.known && !request.fingerprints
++    && request.questions.every(question => Object.keys(question).every(key => ['ask', 'queries', 'paths', 'exclude'].includes(key)));
++}
++
++/**
++ * Answers a plain v1 request in the shape renderRetrieval prints.
++ * @param project the open index and the helpers of doktimoi.mjs it is read with; `stale` while
++ *   another process changes the index, `finalAttempt` when a changed source cannot restart the request
++ * @example renderRetrieval(await answerPlain({ v: 1, questions: [{ ask: 'return window' }] }, {}, project))
++ */
++export async function answerPlain(request, options, project) {
++  /** Runs `work`, or gives undefined when a source changed and the request cannot start over. */
++  const settle = async work => {
++    try { return await work(); }
++    catch (error) { if (error.code !== 'DOKTIMOI_SOURCE_CHANGED' || !(project.stale || project.finalAttempt)) throw error; }
++  };
++  const texts = request.questions.map(question => (question.queries ?? [question.ask]).join(' '));
++  // A word may be in the part of the index that another process is still writing.
++  const missing = project.stale ? [] : project.index.missingWords(texts);
++  const answers = [], items = new Map();
++  for (const [i, question] of request.questions.entries()) {
++    const found = await settle(() => search(question, texts[i], options, project, items)) ?? CHANGED;
++    answers.push({ items: [], chances: new Map(), shown: [], ...found, ...(missing[i]?.length && { terms: `In no source as typed: ${missing[i].join(', ')}.` }) });
++  }
++  // A word can be missing because the text of its document is.
++  const coverage = [noteGaps(answers, project.stale), missing.some(words => words.length) && project.partialText()].filter(Boolean).join('. ');
++  const line = fill(answers, coverage, { maxTokens: retrievalBudget(request, options.budget), maxBytes: retrievalBytes(request), tokens: project.tokens });
++  // Only what is printed is checked against its source file.
++  for (const chunk of new Set(answers.flatMap(answer => answer.shown.flatMap(item => item.chunks)))) {
++    if (await settle(() => project.verify(chunk))) continue;
++    for (const answer of answers.filter(({ shown }) => shown.some(item => item.chunks.includes(chunk)))) {
++      Object.assign(answer, CHANGED, { shown: answer.shown.filter(item => !item.chunks.includes(chunk)) });
++    }
++  }
++  const ids = new Map();
++  for (const item of answers.flatMap(answer => answer.shown)) if (!ids.has(item)) ids.set(item, `E${ids.size + 1}`);
++  const questions = answers.map((answer, i) => line(answer, i, answer.shown.map(item => ids.get(item))));
++  return { ...(coverage && { coverage }), questions, evidence: [...ids].map(([item, id]) => ({ ...item, id })),
++    metrics: { questions: answers.map(({ items, shown }, i) => ({ ordinal: questions[i].ordinal, status: questions[i].status, omitted: items.length - shown.length })) } };
++}
++
++/**
++ * Finds a question's candidates in its scope, best first, with the chance of each to hold the answer.
++ * A passage that is found again, for another question or in a copy of the document, is the same item
++ * of `known`, so it prints once.
++ */
++function search(question, text, options, project, known) {
++  let wanted;
++  try {
++    if (options.scope) project.filter(undefined, [options.scope], []);
++    wanted = project.filter(options.scope, question.paths ?? [], [...options.exclude ?? [], ...question.exclude ?? []], options.paths ?? []);
++  } catch (error) {
++    if (error.code !== 'UNKNOWN_SOURCE_PATH') throw error;
++    return { status: 'partial', reason: `unknown_path ${error.prefix}`, continuation: `use an indexed path: ${project.nearest(error.prefix)}` };
++  }
++  const ranked = [];
++  // shortcut: a scope walks all matches in order, about a second for a sentence in 10,000 files,
++  // filter in the query when scoped questions in such folders are common.
++  for (const row of project.index.passages(text, wanted ? -1 : RANKED)) {
++    if ((!wanted || wanted(project.source(row.chunk))) && ranked.push(row) === RANKED) break;
++  }
++  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score - ranked[0].score))), all = weights.reduce((a, b) => a + b, 0);
++  const chances = new Map();
++  // An experiment that did not pass, off by default: docs/search-experiments.md.
++  const NEAR = Number(process.env.ALG_NEAR ?? 0), REACH = Number(process.env.ALG_REACH ?? 1), LIMIT = NEAR ? 3 * CANDIDATES : CANDIDATES;
++  if (NEAR && ranked.length) {
++    // A passage lends part of its chance to the ones before and after it in its section.
++    const all = new Map(ranked.map((row, i) => [`${row.chunk}:${row.first}`, { ...row, weight: weights[i], lent: 0 }])), cuts = new Map();
++    for (const [i, row] of ranked.slice(0, 30).entries()) {
++      if (!cuts.has(row.chunk)) cuts.set(row.chunk, passagesOf(project.section(row.chunk).text.split('\n')));
++      const list = cuts.get(row.chunk), at = list.findIndex(cut => cut.first === row.first);
++      for (let step = 1; step <= REACH; step++) for (const next of [list[at - step], list[at + step]]) {
++        if (at < 0 || !next) continue;
++        const key = `${row.chunk}:${next.first}`, entry = all.get(key) ?? { chunk: row.chunk, ...next, weight: 0, lent: 0 };
++        entry.lent += weights[i] * NEAR ** step;
++        all.set(key, entry);
++      }
++    }
++    const best = ranked[0], order = [...all.values()].sort((x, y) => (y.weight + y.lent) - (x.weight + x.lent));
++    // The best match itself stays first: a neighbour adds to it and never takes its place.
++    const lead = order.findIndex(row => row.chunk === best.chunk && row.first === best.first);
++    order.unshift(...order.splice(lead, 1));
++    ranked.length = 0;
++    weights.length = 0;
++    for (const row of order) { ranked.push(row); weights.push(row.weight + row.lent); }
++  }
++  for (const [i, { chunk, first, last }] of ranked.entries()) {
++    const section = project.section(chunk);
++    // A copy has the same headings too: two sections can say the same about different things.
++    const found = passage(section, first, last, project.breadcrumb), key = [section.heading, ...found.labels, found.text].join('\n');
++    const item = known.get(key) ?? { ...found, chunks: [chunk] };
++    known.set(key, item);
++    if (item.ref !== found.ref && !item.also?.includes(found.ref) && !(item.also?.length > 3)) {
++      item.also = [...item.also ?? [], item.also?.length === 3 ? 'more' : found.ref];
++      item.chunks.push(chunk);
++    }
++    chances.set(item, (chances.get(item) ?? 0) + weights[i] / all);
++    if (chances.size === (globalThis.onCandidates ? 40 : LIMIT)) break;
++  }
++  // For benchmarks/replay/leftovers.mjs, which needs the passages that were not printed too.
++  globalThis.onCandidates?.(chances);
++  const gap = project.available.find(source => (!wanted || wanted(source)) && !(project.manifest.files[source]?.outcome === 'indexed' && !project.manifest.files[source].unextracted));
++  const file = project.manifest.files[gap];
++  return { items: [...chances.keys()], chances, ...(gap && { gap: { source: gap, reason: `${file?.outcome === 'indexed' ? 'unextracted' : file?.outcome ?? 'unsupported'} ${gap}` } }) };
++}
++
++/**
++ * One passage as evidence: its lines with their reference, under the section's headings and the
++ * header row of a table that starts above it. `section` is what to read for the text around it.
++ * @example passage({ source: 'a.md', location: 'lines:8-10', heading: 'Fees', text: '| Zone | Fee |\n| --- | --- |\n| A | 5 |' }, 2, 2, item => item.heading)
++ *   // { source: 'a.md', ref: 'a.md:10-10', section: 'a.md:8-10', labels: ['[Section: Fees]', '[Table header: | Zone | Fee |]'], text: '| A | 5 |', warnings: [], visual: undefined }
++ */
++function passage({ source, location, heading, text, warning, visual }, first, last, breadcrumb) {
++  const lines = text.split('\n'), shown = lines.slice(first, last + 1).join('\n');
++  const [, kind, start] = /^(.*(?:lines|!rows):)(\d+)-\d+$/.exec(location) ?? [];
++  // Rows of CSV files and sheets carry their own numbers, and a first line with the column names.
++  const tabular = /(?:csv-lines|!rows):$/.test(kind);
++  const cite = (from, to) => {
++    const numbers = tabular ? lines.slice(from, to + 1).map(line => /^(?:row |[A-Z]+)(\d+)[:=]/.exec(line)?.[1]).filter(Boolean) : [Number(start) + from, Number(start) + to];
++    return `${source}:${kind && numbers.length ? `${kind.replace(/^lines:$/, '')}${numbers[0]}-${numbers.at(-1)}` : location}`;
++  };
++  const header = !tabular ? tableHeader(lines, first) : first > 0 ? lines[0].replace(/^(?:columns|context|row \d+): /, '') : undefined;
++  const ref = cite(first, last), section = text.length > LONG_SECTION ? ref : cite(0, lines.length - 1);
++  const label = (name, value) => value && !ref.toLowerCase().includes(value.toLowerCase()) ? [`[${name}: ${value.replace(/\s+/g, ' ').trim()}]`] : [];
++  return { source, ref, section, labels: [...label('Section', breadcrumb({ heading, text: shown.replaceAll('\r', '') })), ...label('Table header', header)],
++    text: shown, warnings: warning ? [warning.replace(/^Extraction: /, '')] : [], visual };
++}
++
++/**
++ * The header row of the table that line `first` continues, if any.
++ * @example tableHeader(['| Zone | Fee |', '| --- | --- |', '| A | 5 |'], 2) // '| Zone | Fee |'
++ */
++function tableHeader(lines, first) {
++  let top = first;
++  while (top > 0 && lines[top].includes('|') && lines[top - 1].includes('|')) top--;
++  return top < first && /^(?=.*-)[\s|:-]+$/.test(lines[top + 1]) ? lines[top] : undefined;
++}
++
++/**
++ * Marks the questions whose scope has a source that is not, or not fully, in the index: nothing
++ * found there is not proof of absence. Returns the gap as one line when every question shares it.
++ */
++function noteGaps(answers, stale) {
++  if (stale) for (const answer of answers) if (!answer.status) Object.assign(answer, CHANGED);
++  const open = answers.filter(answer => !answer.status), shared = open[0]?.gap;
++  if (shared && open.every(answer => answer.gap?.source === shared.source)) {
++    for (const answer of open) if (!answer.items.length) Object.assign(answer, { status: 'partial', reason: 'coverage' });
++    return `partial ${shared.reason} inspect ${shared.source}`;
++  }
++  for (const answer of open) if (answer.gap) Object.assign(answer, { status: 'partial', reason: answer.gap.reason, continuation: `inspect ${answer.gap.source}` });
++}
++
++/**
++ * Chooses what each question shows within both caps, in `answer.shown`. Every question's best passage
++ * comes first, shortened only when they do not all fit. The rest is a knapsack: a passage is worth
++ * its chances over all questions, so those with the most worth for their size go in until it is full.
++ * Returns the function that writes a question's line, for which room is set aside first.
++ */
++function fill(answers, coverage, { maxTokens, maxBytes, tokens }) {
++  // Counting text without spaces takes time by the square of its length. In pieces it is quick and
++  // gives at most a few tokens more.
++  const count = text => text.length > 2000 ? tokens(text.slice(0, 1000)) + count(text.slice(1000)) : tokens(text);
++  // One measure for both caps: the part of the tighter one that a text takes. Text over the byte cap
++  // needs no token count, and one line can be megabytes long.
++  const share = text => {
++    const bytes = Buffer.byteLength(text) / maxBytes;
++    return bytes > 1 ? bytes : Math.max(bytes, count(text) / maxTokens);
++  };
++  let brief = false;
++  const line = (answer, i, evidence, rest = answer.items.find(item => item.cut || !answer.shown.includes(item))?.section) => ({ ordinal: `Q${i + 1}`, evidence, ...(!brief && { terms: answer.terms }),
++    ...(answer.status ? { status: answer.status, reason: answer.reason, continuation: answer.continuation }
++      : rest ? { status: 'partial', reason: 'output_cap', ...(!brief && { continuation: `read ${rest}` }) } : { status: answer.items.length ? 'evidence' : 'no_evidence' }) });
++  // By its cost: a short name in another script can take several times the tokens of a longer one.
++  const sizes = new Map(answers.flatMap(({ items }) => items).map(({ section }) => [section, share(` ${section}`)]));
++  const longest = ({ items }) => items.map(item => item.section).reduce((a, b) => sizes.get(b) > sizes.get(a) ? b : a, items[0]?.section);
++  const space = () => 1 - share(`${renderRetrieval({ coverage, questions: answers.map((answer, i) => line(answer, i, [], longest(answer))), evidence: [] })}\n`);
++  let room = space();
++  if (room < 0) {
++    brief = true;
++    room = space();
++  }
++  const warned = new Set(), printed = new Set(), id = share(' E999');
++  const cost = item => share(`${renderRetrieval({ questions: [], evidence: [{ ...item, id: 'E999', warnings: item.warnings.map(text => warned.has(text) ? 'as above' : text) }] })}\n`);
++  const best = [...new Set(answers.flatMap(answer => answer.items.slice(0, 1)))], costs = best.map(cost);
++  let limit = 1;
++  while (limit > 0.001 && costs.reduce((sum, value) => sum + Math.min(value, limit), answers.length * id) > room) limit *= 0.95;
++  for (const [i, item] of best.entries()) if (costs[i] > limit) shorten(item, limit, cost);
++  const worth = new Map();
++  for (const { chances } of answers) for (const [item, chance] of chances) worth.set(item, (worth.get(item) ?? 0) + chance);
++  for (const [item, chances] of worth) worth.set(item, chances / cost(item));
++  const pairs = rank => answers.flatMap(answer => answer.items.slice(...rank).map(item => [answer, item]));
++  for (const [answer, item] of [...pairs([0, 1]), ...pairs([1]).sort((a, b) => worth.get(b[1]) - worth.get(a[1]))]) {
++    const price = id + (printed.has(item) ? 0 : cost(item));
++    if (price > room) continue;
++    room -= price;
++    answer.shown.push(item);
++    printed.add(item);
++    for (const text of item.warnings) warned.add(text);
++  }
++  return line;
++}
++
++/** Cuts a passage's text between words until its cost is at most `limit`, or leaves it when little would remain. */
++function shorten(item, limit, cost) {
++  const cut = { ...item, cut: true }, less = size => Math.floor(size * Math.min(0.9, limit / cost(cut)));
++  for (let size = less(item.text.length); size > 40; size = less(size)) {
++    // A number or word cut in two would read as another one.
++    cut.text = item.text.slice(0, size).replace(/(?:\s+\S{0,40}|[\p{L}\p{N}.,]{1,40})$/u, '');
++    if (cost(cut) <= limit) return Object.assign(item, cut);
++  }
++}
+diff --git a/plugin/skills/doktimoi/scripts/retrieve.mjs b/plugin/skills/doktimoi/scripts/retrieve.mjs
+index 16f6ad1..e76abb5 100644
+--- a/plugin/skills/doktimoi/scripts/retrieve.mjs
++++ b/plugin/skills/doktimoi/scripts/retrieve.mjs
+@@ -672,7 +672,7 @@ function hoistCoverage(result) {
+  * part first, so the agent can correct the scope without listing files.
+  * @example nearestPaths('plans/rate', ['plans/rates-2026.csv', 'plans/notes.md']) // 'plans/rates-2026.csv, plans/notes.md'
+  */
+-function nearestPaths(missing, names) {
++export function nearestPaths(missing, names) {
+   const parts = missing.split('/');
+   const name = parts.pop().toLowerCase();
+   while (parts.length && !names.some(source => under(source, parts.join('/')))) parts.pop();
+diff --git a/plugin/skills/doktimoi/scripts/store.mjs b/plugin/skills/doktimoi/scripts/store.mjs
+index 57571bb..704cc87 100644
+--- a/plugin/skills/doktimoi/scripts/store.mjs
++++ b/plugin/skills/doktimoi/scripts/store.mjs
+@@ -11,13 +11,16 @@
+  * lowercased and without diacritics, stay readable in the file.
+  *
+  * A second contentless table holds the stem keys (stem.mjs) of chunks in inflecting languages
+- * other than English, searched only for queries the lexical index cannot match as typed.
++ * other than English, searched only for queries the lexical index cannot match as typed. Two more
++ * hold the words and the four-letter pieces of the short passages (passages.mjs) that plain `batch`
++ * questions search.
+  */
+ import { createHash } from 'node:crypto';
+ import fs from 'node:fs/promises';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { deflateRawSync, inflateRawSync } from 'node:zlib';
++import { passagesOf } from './passages.mjs';
+ import { WORD, keyFunction, normalizeText } from './stem.mjs';
+ import { isIdentifier } from './terms.mjs';
+ 
+@@ -113,6 +116,17 @@ const NORM_MIN_SHARE = 0.05;
+ const FILEPATH_WEIGHT = 0.5;
+ const pathTerms = source => source === undefined ? undefined : source.replace(/\.[^./\\]+$/, '').replace(/[\/\\._-]+/g, ' ');
+ 
++// The passages of the active chunks: the lines of its chunk's text each covers, a full-text row of its
++// words and one of their pieces. The lists of indexed terms tell how many passages hold a piece, and
++// whether a word is in no text without reading them all.
++const PASSAGE_SCHEMA = `
++  CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts USING fts5(path, heading, text, tokenize='unicode61', content='', contentless_delete=1);
++  CREATE VIRTUAL TABLE IF NOT EXISTS passages_words USING fts5vocab(passages_fts, 'row');
++  CREATE VIRTUAL TABLE IF NOT EXISTS pieces_fts USING fts5(pieces, tokenize='unicode61', content='', contentless_delete=1);
++  CREATE VIRTUAL TABLE IF NOT EXISTS pieces_list USING fts5vocab(pieces_fts, 'row');
++  CREATE TABLE IF NOT EXISTS passages (id INTEGER PRIMARY KEY, chunk INTEGER NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL);
++  CREATE INDEX IF NOT EXISTS passages_by_chunk ON passages(chunk);`;
++
+ const SCHEMA = `
+   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
+   CREATE TABLE chunks (
+@@ -126,6 +140,7 @@ const SCHEMA = `
+   CREATE INDEX chunks_by_active ON chunks(active, name);
+   CREATE VIRTUAL TABLE chunks_fts USING fts5(filepath, title, body, tokenize='porter unicode61', content='', contentless_delete=1);
+ ${NORMALIZED_SCHEMA}
++${PASSAGE_SCHEMA}
+   CREATE TABLE records (hash TEXT PRIMARY KEY, data BLOB NOT NULL);
+   CREATE TABLE ocr (key TEXT PRIMARY KEY, data BLOB NOT NULL);
+   CREATE TABLE vectors (
+@@ -161,8 +176,9 @@ export function openIndex(file, { create = true, readOnly = false } = {}) {
+     }
+     const version = db.prepare('PRAGMA user_version').get().user_version;
+     if (version !== SCHEMA_VERSION) throw new Error(`Index format ${version} is newer than this doktimoi supports; update the plugin, or remove the disposable .doktimoi folder and build again`);
+-    // Indexes of earlier versions lack the normalized tables; the next full update fills them.
++    // Indexes of earlier versions lack the normalized or passage tables; the next full update fills them.
+     if (!readOnly && !hasTable(db, 'chunk_norm')) transaction(db, () => db.exec(NORMALIZED_SCHEMA));
++    if (!readOnly && !hasTable(db, 'pieces_fts')) transaction(db, () => db.exec(PASSAGE_SCHEMA));
+     return new Index(db);
+   } catch (error) { if (db.isOpen) db.close(); throw error; }
+ }
+@@ -334,7 +350,7 @@ class Index {
+         const content = Buffer.from(body).toString('utf8');
+         const digest = hash(content);
+         const row = select.get(name);
+-        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); continue; }
++        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); this.#writePassages(row.id, content, source); continue; }
+         let id = row?.id;
+         if (row) {
+           this.sql('UPDATE chunks SET hash = ?, body = ?, active = 1 WHERE id = ?').run(digest, pack(content), id);
+@@ -345,6 +361,7 @@ class Index {
+         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
+           .run(id, normalizeCjkForFTS(pathTerms(source) ?? `docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
+         this.#normalize(id, content, digest, lang);
++        this.#writePassages(id, content, source);
+       }
+       for (const name of obsolete) {
+         const row = select.get(name);
+@@ -353,6 +370,8 @@ class Index {
+         this.sql('DELETE FROM chunks_fts WHERE rowid = ?').run(row.id);
+         this.#normalize(row.id);
+       }
++      // Also those of chunks an earlier version, which knows no passages, removed in between.
++      this.#removePassages('chunk IN (SELECT id FROM chunks WHERE active = 0)');
+       if (expected !== undefined) {
+         const active = this.sql('SELECT COUNT(*) AS n FROM chunks WHERE active = 1').get().n;
+         if (active !== expected) throw new Error(`Index update left ${active} active chunks instead of ${expected}`);
+@@ -369,6 +388,77 @@ class Index {
+     });
+   }
+ 
++  /** Cuts a chunk's text to passages and indexes them in place of its earlier ones. Runs inside update's transaction. */
++  #writePassages(id, content, source = '') {
++    this.#removePassages('chunk = ?', id);
++    const start = content.indexOf('\n\n'), heading = content.slice(2, start), lines = content.slice(start + 2).split('\n');
++    for (const { first, last } of passagesOf(lines)) {
++      const text = lines.slice(first, last + 1).join('\n');
++      const { lastInsertRowid } = this.sql('INSERT INTO passages (chunk, first, last) VALUES (?, ?, ?)').run(id, first, last);
++      this.sql('INSERT INTO passages_fts (rowid, path, heading, text) VALUES (?, ?, ?, ?)')
++        .run(lastInsertRowid, ...[source, heading, text].map(normalizeCjkForFTS));
++      this.sql('INSERT INTO pieces_fts (rowid, pieces) VALUES (?, ?)').run(lastInsertRowid, piecesOf(`${source} ${heading} ${text}`).join(' '));
++    }
++  }
++
++  /** Removes the passages that a condition on the passages table selects. */
++  #removePassages(condition, ...values) {
++    for (const { id } of this.sql(`SELECT id FROM passages WHERE ${condition}`).all(...values)) {
++      for (const table of ['passages_fts', 'pieces_fts']) this.sql(`DELETE FROM ${table} WHERE rowid = ?`).run(id);
++      this.sql('DELETE FROM passages WHERE id = ?').run(id);
++    }
++  }
++
++  /**
++   * The passages holding any word or piece of a question, best first; equal scores keep index order.
++   * `limit` -1 gives them all, for a caller that filters and stops by itself.
++   *
++   * Two BM25 scores count the same, one over the question's words and one over their pieces, each as
++   * the share of what a passage holding every term could get. That makes scores comparable between
++   * questions. The weight counts every occurrence of a word eight times, so the first one gives nearly
++   * the whole score: in a text this short a second occurrence says little.
++   * @returns {Iterable<{ chunk: string, first: number, last: number, score: number }>} chunk name,
++   *   line indexes in its text and a score from 0 to 2
++   */
++  *passages(question, limit) {
++    const words = [...new Set(typedWords(question).flatMap(passageTerms))], pieces = [...new Set(piecesOf(question))];
++    if (!words.length || !pieces.length) return;
++    const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
++    // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this.
++    const most = counts => 2.2 * counts.reduce((sum, n = 0) => n ? sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))) : sum, 0);
++    const wordMost = most(words.map(term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n));
++    const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
++    // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces
++    // that a fifth of the passages hold when folders of 100 MB of text are common.
++    const ranked = this.sql(`WITH
++        w AS MATERIALIZED (SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?),
++        p AS MATERIALIZED (SELECT rowid AS id, bm25(pieces_fts) AS score FROM pieces_fts WHERE pieces_fts MATCH ?)
++      SELECT id, -SUM(share) AS score FROM (SELECT id, score / ? AS share FROM w UNION ALL SELECT id, score / ? FROM p)
++      GROUP BY id ORDER BY score DESC, id LIMIT ?`);
++    const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
++    for (const { id, score } of ranked.iterate(words.join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
++  }
++
++  /**
++   * For each question, its words that no indexed text or path holds as typed, neither at the start
++   * of a word nor inside one. Text written without spaces is left out: its words cannot be told apart.
++   * @example index.missingWords(['refund policy', 'refundz']) // [[], ['refundz']]
++   */
++  missingWords(questions) {
++    const holds = parts => !!this.sql('SELECT 1 FROM passages_fts WHERE passages_fts MATCH ? LIMIT 1').get(`"${parts.join(' ')}"*`);
++    // The tokenizer drops the marks of some letters only, so the word list is compared without any.
++    const bare = text => text.normalize('NFD').replace(MARK, '');
++    const asked = questions.map(question => [...new Set(typedWords(question))].filter(word => word.length > 2 && !CJK_CHAR.test(word)));
++    const missing = new Map([...new Set(asked.flat())].map(word => [word, word.match(WORD_PART)]).filter(([, parts]) => !holds(parts)));
++    if (missing.size) for (const { term } of this.sql('SELECT term FROM passages_words').iterate()) {
++      const letters = bare(term);
++      for (const [word, [first, ...rest]] of missing) {
++        if (rest.length ? letters.endsWith(bare(first)) && holds([term, ...rest]) : letters.includes(bare(first))) missing.delete(word);
++      }
++    }
++    return asked.map(words => words.filter(word => missing.has(word)));
++  }
++
+   /**
+    * Ranks active chunks by BM25 for a query in QMD's lexical syntax (see buildFTS5Query): terms
+    * ANDed as prefixes, quoted phrases. Equal scores go to the smaller chunk name, as QMD ordered
+@@ -646,6 +736,51 @@ export function normalizeCjkForFTS(text) {
+   return text.replace(CJK_RUN, run => ` ${Array.from(run).join(' ')} `);
+ }
+ 
++const WORD_PART = /[\p{L}\p{N}]+/gu;
++const MARK = /[\u0300-\u036f]/g;
++
++/**
++ * The words of a question as typed, lowercased and without the punctuation around them; text
++ * written without spaces stands apart from the words beside it.
++ * @example typedWords('Is `fs.exists` (S-10) set?') // ['is', 'fs.exists', 's-10', 'set']
++ */
++const typedWords = question => question.normalize('NFC').toLowerCase().replace(MARK, '').replace(CJK_RUN, ' $& ').split(/\s+/)
++  .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
++
++/**
++ * The FTS5 terms of one typed word: a word of five or more letters by its beginning, so that
++ * inflected forms match in any language; an identifier as its parts and as their sequence; text
++ * written without spaces as pairs of characters.
++ * @example passageTerms('policies') // ['"polic"*']
++ * @example passageTerms('fs.exists') // ['"fs"', '"exi"*', '"fs exists"']
++ */
++function passageTerms(word) {
++  if (CJK_CHAR.test(word)) {
++    const chars = [...word];
++    return chars.length > 1 ? chars.slice(1).map((char, i) => `"${chars[i]} ${char}"`) : [`"${word}"`];
++  }
++  const parts = word.match(WORD_PART);
++  const term = part => part.length > 4 && !/\p{N}/u.test(part) ? `"${part.slice(0, Math.max(4, part.length - 3))}"*` : `"${part}"`;
++  return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
++}
++
++// More of one passage is a line of data, not of words.
++const PIECED = 100000;
++
++/**
++ * The four-letter pieces of a text's words, shorter words whole, without case and marks. Inflected,
++ * compound and misspelt words share most of them with the word meant, in any language (McNamee and
++ * Mayfield, Character n-gram tokenization, 2004).
++ * @example piecesOf('Refund fees') // ['refu', 'efun', 'fund', 'fees']
++ */
++function piecesOf(text) {
++  const plain = text.slice(0, PIECED).normalize('NFD').replace(MARK, '').normalize('NFC').toLowerCase();
++  return (plain.match(WORD_PART) ?? []).flatMap(word => {
++    const letters = [...word];
++    return letters.length > 4 ? letters.slice(3).map((_, i) => letters.slice(i, i + 4).join('')) : [word];
++  });
++}
++
+ const sanitizeTerm = term => term.replace(/[^\p{L}\p{N}'_]/gu, '').toLowerCase();
+ 
+ /**
