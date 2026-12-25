@@ -34,6 +34,10 @@ as usual.
 - **Token-budgeted output**: 1,600 tokens per question, at most 6,000 tokens and
   20,000 bytes per response, shared between the questions of one call. A call with more than
   20 questions may return up to 8,400 tokens and 28,000 bytes.
+- **What earlier searches left out**: after a session's first search, each `batch` and `read` adds up to 5,000
+  tokens under "Not shown to you before", on top of these limits: the best passages for all questions so far that
+  the session was not shown
+  ([how it works and how to turn it off](plugin/skills/doktimoi/references/retrieve.md#passages-added-to-later-calls)).
 - **Record questions**: largest or latest record, joins by ID and the rule or price in
   force on a date, answered from the fields with citations.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
@@ -84,11 +88,12 @@ way: means per run, the token change against the agent's own file tools (minus m
 tokens), and rounds and accuracy as file tools → tool.
 
 **Claude Code on Linux, 0.21.0 development branch (Claude Code 2.1.353).** Kubernetes, Go, Node
-and notes tasks ran on 22 December 2026 with the current search code (`d55cd03`, notes `fea0c95`), the tabular
+and notes tasks ran on 22 December 2026 with the search code of that day (`d55cd03`, notes `fea0c95`), the tabular
 set on 21 December, statutes and PDF/Office on 19 December, and the receipt and poisoned-folder
 tasks on 17 December with 0.20.1. Opus 5.5 at medium effort; Doktimoi loaded as a
 plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
-Doktimoi run used fewer tokens than its pair.
+Doktimoi run used fewer tokens than its pair. No run in these tables had the passages that later calls now
+add; how those change tokens and answers is [measured apart](docs/search-experiments.md#leftovers-of-the-whole-session).
 
 | Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -383,8 +388,10 @@ without the recognition models the text is still indexed and images are marked f
 [setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
 `doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
 status counts, output size, time); it holds no question text. To know what a session has read, the command
-also keeps salted hashes of the lines it printed in `.doktimoi/`, without text or file names, until a
-session that starts over two days later removes them. Setting the environment variable `DOKTIMOI_USAGE` to `0` turns both off.
+also keeps salted hashes of the lines it printed in `.doktimoi/`, and for each question which passages of the index
+may answer it and how likely, both without text or file names, until a session that starts over two days later
+removes them. Setting the environment variable `DOKTIMOI_USAGE` to `0` turns all three off, and with them the
+passages added to later calls.
 The index database also keeps the text of documents you changed or deleted, unused, until you delete `.doktimoi/`.
 
 ### Security model
@@ -490,7 +497,8 @@ the memos cited 25 of the 27 passages opened from the list, but a run cost 28% m
 
 **How large a folder?** A synthetic [scale test](benchmarks/scale/README.md) built 10,000
 files (20 MB) in 12 s; background-server searches took 13.9 ms (median) and every planted
-fact stayed in the top three. 100,000 files were not run.
+fact stayed in the top three. 100,000 files were not run. Since that test the index also holds the short passages
+for later calls: on the Kubernetes documents it is 28 MB instead of 11 and takes 8 s instead of 5.6 to build.
 
 **Can a document make the agent do something?** Passages are text for the assistant, not
 commands for Doktimoi, which never runs or sends document content. See the

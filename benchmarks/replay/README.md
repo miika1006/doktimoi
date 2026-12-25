@@ -6,7 +6,8 @@ answers and tool output. No agent runs and no paid model is called, so a variant
 It rests on one regularity of the recorded runs: an agent that had everything it needed on screen almost never answered
 wrong, and one that had not was wrong about one time in fifteen (`law`). So the bench counts what was on screen.
 
-It needs Node and the skill's packages, on Linux, macOS or Windows (PowerShell or Git Bash):
+It needs Node and the skill's packages (`npm ci --prefix plugin/skills/doktimoi`), on Linux, macOS or Windows (PowerShell or Git Bash).
+`<run folder>` stands for the folder that holds the `N-plugin.events.jsonl` files, often a subfolder of the benchmark's:
 
 ```sh
 node benchmarks/replay/replay.mjs law
@@ -73,7 +74,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
 2. **Never on screen: a fault of the search or of the questions asked.** Try a change with the tests above, for example `extra`.
    For ideas, `debrief.mjs` asks the agents: those with a wrong answer what was missing and what would have brought it, those that
    found the same place late how they did. Read the replies, write the proposals as a numbered list, and start it again with
-   `--proposals`: everyone then reads all replies and says for each proposal whether it would have changed what they did.
+   `--proposals` and the same `--output`, which holds the first replies: everyone then reads all replies and says for each proposal whether it would have changed what they did.
 
    ```sh
    node benchmarks/replay/debrief.mjs --corpus sqlalchemy --runs benchmarks/claude/<run folder> --output /tmp/debrief
@@ -111,8 +112,9 @@ Follow these steps in order. The first two are free and decide what kind of faul
    checkout, with the documents, the index and the session's record of what it was shown in place.
 
    ```sh
-   node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/go-docs --version now=. --version new=../other-checkout \
-     --repeat 3 --output /tmp/continued --run benchmarks/claude/<run folder>/2-plugin.events.jsonl
+   git worktree add --detach ../other-checkout <commit>
+   npm ci --prefix ../other-checkout/plugin/skills/doktimoi
+   node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/go-docs --version now=. --version new=../other-checkout --repeat 3 --output /tmp/continued --run benchmarks/claude/<run folder>/2-plugin.events.jsonl
    ```
 
    - The version that failed must go on as well: many failures heal by chance.

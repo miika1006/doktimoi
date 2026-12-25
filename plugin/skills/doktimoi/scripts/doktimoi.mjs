@@ -2981,7 +2981,8 @@ Options:
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)
   --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, unread 2000, read ${MAX_BUDGET}); larger
                    values are capped so one call's output stays inline; batch and --next split
-                   ${MAX_BUDGET} across their searches; a read of several references shares it in order
+                   ${MAX_BUDGET} across their searches; a read of several references shares it in order;
+                   passages under "Not shown to you before" come on top, up to 5,000 tokens
   --limit N        ranked results, 1-20 (default 10); exact matches use the output budget;
                    unread: passages per statement (default 3)
   --brief          search, batch: only the reference, heading path and one matching line per

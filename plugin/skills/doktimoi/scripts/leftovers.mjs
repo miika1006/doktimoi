@@ -1,5 +1,5 @@
 /**
- * Leftovers of a session: from its second `batch` on, every `batch` and `read` also prints the best
+ * Leftovers of a session: after its first `batch`, every `batch` and `read` also prints the best
  * passages the session was not shown, for all questions asked so far. Wrong answers nearly always lack
  * a place the agent never saw, mostly for a question it did not ask about again (docs/search-experiments.md).
  *

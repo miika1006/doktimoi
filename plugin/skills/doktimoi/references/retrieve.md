@@ -136,6 +136,28 @@ words, which is better for many questions in one call. Some piece is always the 
 in meaning, so both print `evidence` even for a topic that no document mentions; only a
 search by words can answer `no_evidence`.
 
+## Passages added to later calls
+
+After the first `batch` of a session, every `batch` and `read` ends with a part that begins
+`Not shown to you before: passages that may answer the questions asked so far.` It holds up
+to 5,000 tokens of short passages, `U1`, `U2` and so on, that this session was not shown.
+
+- They are the likeliest for **all** questions of the session, not only those of this call, and
+  the footnotes and linked sections of likely passages. Footnotes of Markdown,
+  reStructuredText and Word files are found, those of PDF and HTML files are not.
+- They are ordered by file and line, not by how well they fit. The room is filled also when
+  nothing left fits well, so a passage there is no sign that the folder answers the question.
+- Cite and `read` their references like those of other excerpts. Labels name the section and the header
+  row of a table above the passage, or the first row of its sheet, which can be a title. A CSV file whose rows
+  are not single lines is cited by its whole section.
+- `--budget` limits the call's own answer only. The two together stay within the 30,000
+  characters that Claude Code shows, so a long answer leaves less room.
+- A subagent shares its parent's session: what one was shown is not added for the other. The
+  same holds for text shown before the conversation was compacted; ask again for it.
+- `.doktimoi/` keeps which passages may answer each question and how likely, without text or
+  paths. `DOKTIMOI_USAGE=0` in the environment turns this part off, with the usage log and the record
+  of what was read. A host without a session ID, such as most MCP hosts, never gets it.
+
 ## Unread passages that fit a draft
 
 `unread ROOT --ask "question and answer so far"` (up to 40) or one `--draft FILE`
@@ -158,7 +180,8 @@ guide/pool.md
   that off. The model reads the whole draft, up to a minute for one of 100 KB.
 - “Read” means printed by Doktimoi in this session, also to a subagent or before the
   conversation was compacted. The command line keeps salted hashes of the lines it printed
-  in `.doktimoi/`, no text and no paths; `DOKTIMOI_USAGE=0` turns this off. Without a
+  in `.doktimoi/`, no text and no paths; `DOKTIMOI_USAGE=0` turns this off, and with it the
+  passages added to later calls. Without a
   session ID from the host only the places that the draft cites count as read, and the
   output says so.
 - It names passages, it does not judge the draft: an error in a passage already

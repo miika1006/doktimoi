@@ -730,7 +730,7 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
  * inflected forms match in any language; an identifier as its parts and as their sequence; text
  * written without spaces as pairs of characters.
  * @example passageTerms('policies') // ['"polic"*']
- * @example passageTerms('fs.exists') // ['"fs"', '"exi"*', '"fs exists"']
+ * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
  */
 function passageTerms(word) {
   if (CJK_CHAR.test(word)) {

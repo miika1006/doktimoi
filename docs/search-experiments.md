@@ -170,7 +170,9 @@ text: an agent that sees where the answer stood finds nearness convincing, and f
 - Words of a question that no passage holds **count in its possible score**, and an imaginary passage with score 0.4 takes part in its chances. Before this a Finnish question in an English
   folder scored a full 1.0 on one stray word, and the share of the best then made it look certain. This came second, from an objection to the first three.
 
-The product's code, by rules written first:
+The product's code, by rules written first. The recordings of the first row are those of `simple-core-2026-12-23-linux`, `go-docs-2026-12-22-linux`, `node-api-2026-12-22-linux`,
+`kube-2026-12-22-linux`, `mixed-notes-2026-12-22-linux` and `fi-law-2026-12-19-linux`; `leftovers.mjs --save` writes each place of each run, and a place counts by the share of the runs that had missed it.
+The code now gives 28.9: the labels lost a backslash after the table was made, which left one Kubernetes run without one place at the edge of the room.
 
 | Recordings | Places | Before | Three faults corrected | All four |
 | --- | ---: | ---: | ---: | ---: |

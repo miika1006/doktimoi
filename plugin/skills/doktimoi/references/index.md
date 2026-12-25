@@ -311,10 +311,11 @@ No agent benchmark covers MCP hosts yet.
 
 `.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
 text, the full-text index, source hashes, locations and conversion outcomes,
-hash-verified record fields, cached OCR results and, when enabled, embeddings),
-`visuals/` (normalized images and rendered PDF pages) and a `shown-*` file per
-agent session with salted hashes of the lines it was shown (see `unread`), which a session that
-starts over two days later removes; it costs disk, not context,
+hash-verified record fields, cached OCR results, short passages for later calls and, when enabled, embeddings),
+`visuals/` (normalized images and rendered PDF pages), `usage.jsonl` (the log that `status --usage` summarizes) and two files per
+agent session, which a session that starts over two days later removes: `shown-*` with salted hashes of the lines
+it was shown (see `unread`) and `asked-*` with the passages that may answer its questions
+(see [later calls](retrieve.md#passages-added-to-later-calls)), no question text. The cache costs disk, not context,
 and keeps no text copies for Grep or Glob to find. Searches rescan metadata, reconvert only changed
 files, update embeddings when a semantic index exists and never return evidence that does not match its source:
 while another update holds the per-folder lock for over a second, a search answers
