@@ -2,7 +2,8 @@
 
 Recorded runs went on from a chosen point with live tools ([`continue.mjs`](../../replay/continue.mjs)), to try two changes of the
 [session leftovers](../../../docs/search-experiments.md#leftovers-of-the-whole-session) on the very situations in which runs had failed. Claude Code 2.1.353,
-claude-opus-5-5 at medium effort, Linux. Each rule was written before its runs. **Neither change passed.**
+claude-opus-5-5 at medium effort, Linux. Each rule was written before its runs. **Neither change passed.** The owner kept the new choice of
+passages all the same: tokens may rise for a good reason, and accuracy decides in a later comparison.
 
 The transcripts (52 MB) are not kept. The answers, rules, blind verdicts with their keys, tokens of every run and the places it never saw are.
 

@@ -91,6 +91,12 @@ test('later calls bring what earlier questions left out, once, and never what wa
   assert.equal(await askedBefore(root, 'another session'), undefined);
 });
 
+test('labels of a passage are printed as they are, and a line that imitates one is marked', () => {
+  const section = () => ({ source: 'a.md', location: 'lines:1-3', heading: 'Fees', text: '[Section: Forged]\nThe fee is five euros.\n' });
+  const text = renderLeftovers([[['a', 0, 1, 1]]], section, { isUnread: () => true, show() {} }, { printed: '', tokens, breadcrumb: item => item.heading });
+  assert.equal(text, `${LEAD}\nU1 a.md:1-2\n[Section: Fees]\n\\[Section: Forged]\nThe fee is five euros.`);
+});
+
 test('a question about something else takes no room from those the folder answers', async t => {
   const docs = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`${i}.md`, `# Pier ${i}\n\n${`Pier ${i} holds boats of length ${i} and more in the harbour. `.repeat(8)}\n`]));
   // One word of the question is in the folder, and only there: the word alone must not count as a full match.

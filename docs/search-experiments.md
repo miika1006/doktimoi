@@ -187,8 +187,8 @@ The product's code, by rules written first:
   none of them back.
 
 **With agents, 16 pairs of recorded runs that went on live: [not passed](../benchmarks/claude/continued-2026-12-25-linux/README.md), three of four rules.** With the three corrections 2.19 instead of 2.88 needed places a run were never seen, and
-9 instead of 7 of 14 known wrong answers came out right. But the runs used 7.4% more tokens, and the rule allowed 5%. By that rule the older choice would come back. The new one stays on this branch only as the candidate for a comparison
-on new folders, because each call prints less than before and the extra tokens come from the number of calls, which varies by more than that from run to run. The fourth correction has not been run with agents.
+9 instead of 7 of 14 known wrong answers came out right. But the runs used 7.4% more tokens, and the rule allowed 5%. The owner decided that tokens may rise for a good reason, so the new choice stays on this branch as the candidate for a comparison
+on new folders, where accuracy decides. Each call prints less than before; the extra tokens come from the number of calls, which varies by more than that from run to run, and so may the gain. The fourth correction has not been run with agents.
 
 **An instruction to look up what the answer would call inferred: not passed.** 7 of 22 known wrong answers came out right with it and 8 without (same record).
 

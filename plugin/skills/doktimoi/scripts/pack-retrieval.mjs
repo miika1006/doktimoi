@@ -30,7 +30,8 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings, 
       const line = item.context?.length ? headingLine(item.context) : undefined;
       if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
       heading = line;
-      lines.push(compactTables(guardMarkup(item.text)));
+      // Doktimoi's own lines, so the guard against forged ones must not mark them.
+      lines.push(...item.labels ?? [], compactTables(guardMarkup(item.text)));
       if (item.metadata) lines.push(`[Section metadata: ${item.metadata}]`);
       if (item.parallel) lines.push(parallelLine(item, localCopies));
       for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));

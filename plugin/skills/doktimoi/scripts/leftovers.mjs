@@ -129,7 +129,7 @@ export function renderLeftovers(questions, section, seen, { printed, tokens, bre
   for (const { chunk, first, last, worth } of pool.values()) {
     const from = section(chunk), item = from && passage(from, first, last, breadcrumb);
     if (!item?.text || item.text.length > LONGEST || !seen.isUnread(item)) continue;
-    const evidence = { id: 'U1', ref: item.ref, text: [...item.labels, item.text].join('\n'), warnings: item.warnings, visual: item.visual };
+    const evidence = { id: 'U1', ref: item.ref, labels: item.labels, text: item.text, warnings: item.warnings, visual: item.visual };
     const text = renderRetrieval({ questions: [], evidence: [{ ...evidence, warnings: item.warnings.map(() => WARNED) }] });
     items.push({ item, evidence, tokens: tokens(text) + 1, chars: text.length + 2, worth });
   }
