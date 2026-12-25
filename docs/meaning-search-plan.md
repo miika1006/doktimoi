@@ -225,6 +225,20 @@ before the last three folders were run, once each.
   already uses 28,000. It takes a second call, such as the same questions in two halves.
 - Shares on screen did not predict accuracy when the algorithm first ran with agents, so none of this shows better answers yet.
 
+**The same questions in two calls (25 December, free).** Every recorded batch of today's search, sent whole and in two halves; reads left out:
+
+| Needed places shown, tokens of the searches | Whole | Two halves |
+|---|---|---|
+| go-docs | 80.0 %, 11,588 | 84.0 %, 17,833 |
+| node-api | 84.0 %, 9,733 | 88.0 %, 13,696 |
+| sqlalchemy | 53.6 %, 16,314 | 64.5 %, 27,351 |
+| mixed-notes | 65.2 %, 11,517 | 74.1 %, 17,174 |
+| fi-law | 51.5 %, 11,142 | 76.2 %, 17,211 |
+| pdf-office | 71.8 %, 10,879 | 84.1 %, 15,352 |
+
+All six gain, 67.7 to 78.5 % on average, for 1.4 to 1.7 times the tokens of the searches, without any change to the ranking. No rule was
+written before this test, and agents fetch part of the rest themselves by following read hints. Whether answers improve needs agent runs.
+
 ## Not in this branch
 
 A memory of earlier searches, an automatic checker, document templates, and any change to today's ranking.
