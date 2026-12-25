@@ -228,6 +228,9 @@ Ten runs on a branch, 25 December, against rules written first ([record](claude/
 passed**. On the Kubernetes review every agent ran the list and cited 25 of the 27 passages it opened. The memos had 25 of 30 conditions
 (23.5 without the list), at 340,796 tokens and $0.59 a run against 180,907 and $0.46. On 25 SQLAlchemy questions no agent used either feature.
 
+Ten more the same day with at most 13 questions a call, the rest in parallel calls ([record](claude/two-batches-2026-12-25-linux/README.md)): **not
+passed**. Wrong SQLAlchemy answers 8 of 125 (today 5.5), Kubernetes conditions 25 of 30 (today 23.5), 13% and 1% fewer tokens. The wording stays as it was.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and

@@ -239,6 +239,10 @@ before the last three folders were run, once each.
 All six gain, 67.7 to 78.5 % on average, for 1.4 to 1.7 times the tokens of the searches, without any change to the ranking. No rule was
 written before this test, and agents fetch part of the rest themselves by following read hints. Whether answers improve needs agent runs.
 
+**With agents: not passed** ([ten runs](../benchmarks/claude/two-batches-2026-12-25-linux/README.md)). The skill asked for at most 13 questions a call, all calls at once.
+The first round showed more needed SQLAlchemy places (41.5% against 32.3%), but agents then searched less and had fewer on screen at the answer (81.8%
+against 84.9%). Wrong answers: 8 of 125, today 5.5, within the spread. The skill keeps its wording.
+
 ## Not in this branch
 
 A memory of earlier searches, an automatic checker, document templates, and any change to today's ranking.

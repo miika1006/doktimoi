@@ -43,7 +43,9 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
   is a little better finds noise. A first version of this bench missed the real share by up to 8 points, so count only
   differences of about 10 points.
 - **A better first answer is not a better final answer.** On SQLAlchemy three searches showed 29, 34 and 45% of the needed
-  places first and all ended between 81 and 85%, because agents search again.
+  places first and all ended between 81 and 85%, because agents search again. A fourth way, the same questions in two
+  calls, was tried with agents because it showed more first (41.5 against 32.3%), and ended at 82% as well: a better first answer replaced their
+  own searches ([record](../claude/two-batches-2026-12-25-linux/README.md)). Do not spend agent runs on a gain in the first answer alone.
 - **It does not show what an agent does with the output.** Whether it opens the right title needs an agent run.
 - A needed place counts as seen when its phrase was printed, whatever markup or line breaks stood in it. The same fact in
   other words elsewhere does not count, so all shares are a little low.
