@@ -888,6 +888,10 @@ test('the text of a question is not taken for a shell command', () => {
     'doktimoi search "/docs" "x"; cat /docs/a.md',
     'doktimoi search "/docs" "$(cat /docs/a.md)"',
     'doktimoi search "/docs" "`tail /docs/a.md`"',
+    // A text that stays in must not make the shell's own words between two quoted texts look quoted.
+    'doktimoi batch "$D" --ask "a" | head -5; doktimoi read "$D" "a.md"',
+    `doktimoi batch "/docs" --ask "what's $X" | tail -5; echo 'done'`,
+    String.raw`doktimoi search /docs it\'s | tail -5; echo 'done'`,
     '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"x\\"; cat /docs/a.md"',
   ]) assert.equal(passed(command), false, command);
 });
