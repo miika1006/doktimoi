@@ -310,6 +310,12 @@ export function replayed(run, opened, { doktimoi: { args, rootIndex } }) {
   return root && [...args.filter((_, i) => i && i !== rootIndex), ...(scope ? ['--scope', scope] : [])];
 }
 
+/** The questions in the arguments of a batch, with the part of the folder they search, as openProject's `leftovers` takes them. */
+export function askedIn(args) {
+  const { values } = parseArgs({ args, strict: false, options: { ask: { type: 'string', multiple: true }, path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true }, scope: { type: 'string' } } });
+  return { questions: (values.ask ?? []).map(text => ({ text })), options: { scope: values.scope, paths: values.path, exclude: values.exclude } };
+}
+
 /**
  * How many of the needed places not yet on screen would each later batch of one to four questions
  * show? Agents ask those for what the first answer lacked, and each question has room for more.

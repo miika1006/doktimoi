@@ -25,6 +25,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runCalls } from '../offline-metric.mjs';
+import { askedIn, replayed } from './replay.mjs';
 import { endOfCall, rebuild } from './sessions.mjs';
 
 // A session can only go on with a message. It must not say that anything was missing.
@@ -33,17 +34,29 @@ const GO_ON = 'Your session was interrupted here. Go on with the task where you 
 /** The number of the tool call that ends the recorded part: that of the first batch that gave an answer, or the given one. */
 export function lastKept(calls, after) {
   if (after === 'last') return calls.length;
-  if (after !== 'first-batch') return Number(after);
+  if (after !== 'first-batch') {
+    if (!/^[1-9]\d*$/.test(after)) throw new Error('--after takes first-batch, last or the number of a tool call');
+    return Number(after);
+  }
   const at = calls.findIndex(call => call.doktimoi?.command === 'batch' && !call.error);
   if (at < 0) throw new Error('This recording has no batch');
   return at + 1;
 }
 
-/** The recording up to the kept call, so that what follows can be added to it. */
-export function keptEvents(raw, call) {
+/** The recording up to the kept call, so that what follows can be added to it. `move`: the documents' folder then and now. */
+export function keptEvents(raw, call, move) {
+  // In JSON the backslashes of a Windows path are doubled.
+  if (move) raw = raw.replaceAll(...move.map((folder, i) => { const text = JSON.stringify(folder).slice(1, -1); return i ? () => text : text; }));
   const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
   const own = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
   return events.slice(0, events.indexOf(own[endOfCall(own, call) - 1]) + 1);
+}
+
+/** What a recorded batch or read asked, for the documents' folder `to`; undefined for another call or another folder. */
+export function askedOf(call, from, to) {
+  if (call.error || !['batch', 'read'].includes(call.doktimoi?.command)) return undefined;
+  const args = replayed({ docs: from }, { root: to }, call);
+  return args ? askedIn(call.doktimoi.command === 'batch' ? args : []) : undefined;
 }
 
 const run = (command, args, options, input) => new Promise((resolve, reject) => {
@@ -64,6 +77,8 @@ async function prepare({ key, recording, corpus, checkout, after, addToSkill }) 
   const memory = 'plugin/skills/doktimoi/scripts/unread.mjs', { remember } = existsSync(path.join(checkout, memory)) ? await load(memory) : {};
   // The same folder for every repeat: the model's cache then holds the recorded part, which makes a repeat much cheaper.
   const workspace = path.join(await fs.realpath(os.tmpdir()), `doktimoi-bench-continued-${key}`), docs = path.join(workspace, 'docs');
+  // A series that was stopped, or a recording that cannot go on, leaves its folder behind.
+  await fs.rm(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   await fs.mkdir(workspace);
   await copyCorpus(docs, corpus);
   const raw = await fs.readFile(recording, 'utf8'), prompt = await fs.readFile(recording.replace(/\.events\.jsonl$/, '.prompt.txt'), 'utf8');
@@ -74,15 +89,15 @@ async function prepare({ key, recording, corpus, checkout, after, addToSkill }) 
   const project = await openProject(docs);
   try {
     await project.sync({ verify: true, explicit: true });
-    for (const { doktimoi, output, error } of calls.slice(0, call)) {
+    for (const recorded of calls.slice(0, call)) {
+      const { doktimoi, output, error } = recorded, asked = askedOf(recorded, before, docs);
       if (!doktimoi || error) continue;
-      const asks = doktimoi.command === 'batch' ? doktimoi.args.filter((_, i, args) => args[i - 1] === '--ask') : [];
       // As the command does it: first the questions, then what was printed.
-      if (['batch', 'read'].includes(doktimoi.command)) await project.leftovers?.(asks.map(text => ({ text })), { session: session.id, printed: output });
+      if (asked) await project.leftovers?.(asked.questions, { ...asked.options, session: session.id, printed: output });
       await remember?.(docs, session.id, output, {});
     }
   } finally { await project.close(); }
-  return { workspace, docs, session, prompt: prompt.replaceAll(before, docs), kept: keptEvents(raw.replaceAll(before, docs), call), call, claudeArgs };
+  return { workspace, docs, session, prompt: prompt.replaceAll(before, () => docs), kept: keptEvents(raw, call, [before, docs]), call, claudeArgs };
 }
 
 async function main() {

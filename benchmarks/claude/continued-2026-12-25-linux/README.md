@@ -17,7 +17,8 @@ without wrong answers once each way. 44 runs, 22 each way, $20.87 at list price.
 | Tokens after the kept part | 150,936 | 141,072 |
 
 The rule asked for five more. 16 of the 18 failed runs with the instruction made another search, but only 3 of those searches touched a question that was wrong; the others asked about questions that the documents
-do not answer. **Weakness:** a session can only go on with a message ("Go on with the task ..."), and 13 of the 18 without the instruction searched again too. So this compares two kinds of extra search.
+do not answer. **Weakness:** a session can only go on with a message ("Go on with the task ..."), and 13 of the 18 without the instruction searched again too. So this compares two kinds of extra search. In one of the nine
+failed recordings the last search before the cut was limited to one file; `continue.mjs` then recorded its questions as unlimited, the same both ways. It has been corrected since.
 
 ## The new choice of passages (`live/`)
 

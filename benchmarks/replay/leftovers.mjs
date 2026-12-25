@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { countTokens } from '../offline-metric.mjs';
-import { onScreen, openCorpus, questionSets, recordedRuns, replayed, table } from './replay.mjs';
+import { askedIn, onScreen, openCorpus, questionSets, recordedRuns, replayed, table } from './replay.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'plugin', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 const LINE_NUMBER = /^[^\S\n]*(?:[\w./\\: -]*?[:-])?\s*\d+(?:→|\t|:|-|: )/gm;
@@ -31,9 +31,8 @@ async function measure(runs, { cli, work }) {
           const command = call.doktimoi?.command, args = !call.error && ['batch', 'read'].includes(command) && (command === 'read' ? [] : replayed(run, opened, call));
           let text = '';
           if (args) {
-            const { values } = parseArgs({ args, strict: false, options: { ask: { type: 'string', multiple: true }, path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true }, scope: { type: 'string' } } });
-            const started = performance.now();
-            text = await opened.project.leftovers((values.ask ?? []).map(ask => ({ text: ask })), { session, printed: call.output, scope: values.scope, paths: values.path, exclude: values.exclude });
+            const { questions, options } = askedIn(args), started = performance.now();
+            text = await opened.project.leftovers(questions, { ...options, session, printed: call.output });
             ms += performance.now() - started;
             calls++;
           }
