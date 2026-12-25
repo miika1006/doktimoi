@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | Passes its second free rule; [agent runs](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | Not passed by one answer, 4 of 5 rules: [record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -79,15 +79,24 @@ The figures are those of the first test script (`83a9c5f`). The product's code w
 - **It needs its own index.** The same idea with the search behind `unread` showed 6% on go-docs and 13% on node-api, below the rule.
 - **`extra` compared:** two unread passages per question of each batch showed more, 113 of 174 places, for 40 to 90% more tokens.
 
-**What this cannot tell.** Whether agents use the added text, or search less because of it. That is what happened to the coverage search and to
-the questions in two calls: more on screen early, the same or less in the end. Only agent runs can show it.
+**With agents, 25 December: not passed by one answer.** Four of 125 SQLAlchemy answers were wrong, the rule allowed three, today's search has 5.5. It is the first
+change after which agents had seen more when they answered (91.2% of the needed places, today 84.9%), without more tokens. No gain in accuracy is
+shown, and by the rule the algorithm is not developed further.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
-
-**Before it could be used:** ten agent runs (SQLAlchemy and Kubernetes) against a rule written first, then five paired runs per task and their repeat. Tokens would rise, so AGENTS.md asks for a measured gain in accuracy.
 
 ## What the experiments taught
 
 - Fewer or more places in the first answer say little about the last one: agents ask again until they think they are done.
 - Almost every wrong answer lacks a place its agent never saw, and mostly for a question it did not ask about again.
 - Shares on screen can rule a change out, not in.
+
+## Repeating or rewording what was shown
+
+An idea of the owner: text that was on screen and not used could be shown again in other words, from the point of view of the question. In 25
+recorded Kubernetes plans 24 of 175 conditions were missing, and 12 of those had been on screen. So this could help plans; wrong SQLAlchemy answers nearly
+always lacked a place that was never shown.
+
+Doktimoi has no model to reword with, so only the choice of what to repeat was tested, free of charge. A list of up to 3,000 tokens held the missing
+condition in at most 3 of the 12 cases, whether it was made of the shown passages that fit the questions best, of their sentences with a condition word, or of such
+sentences whose words the finished plan does not hold. Not tested: notes that the agent writes once for every section when a folder is set up.

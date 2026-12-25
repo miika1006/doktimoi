@@ -46,6 +46,7 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
   places first and all ended between 81 and 85%, because agents search again. A fourth way, the same questions in two
   calls, was tried with agents because it showed more first (41.5 against 32.3%), and ended at 82% as well: a better first answer replaced their
   own searches ([record](../claude/two-batches-2026-12-25-linux/README.md)). Do not spend agent runs on a gain in the first answer alone.
+  Unread passages added to every later call did last until the answer: 91 against 85% ([record](../claude/session-coverage-2026-12-25-linux/README.md)).
 - **It does not show what an agent does with the output.** Whether it opens the right title needs an agent run.
 - A needed place counts as seen when its phrase was printed, whatever markup or line breaks stood in it. The same fact in
   other words elsewhere does not count, so all shares are a little low.

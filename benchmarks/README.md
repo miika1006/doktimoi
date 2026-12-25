@@ -231,6 +231,10 @@ passed**. On the Kubernetes review every agent ran the list and cited 25 of the 
 Ten more the same day with at most 13 questions a call, the rest in parallel calls ([record](claude/two-batches-2026-12-25-linux/README.md)): **not
 passed**. Wrong SQLAlchemy answers 8 of 125 (today 5.5), Kubernetes conditions 25 of 30 (today 23.5), 13% and 1% fewer tokens. The wording stays as it was.
 
+Ten more the same day on the branch `claude/session-coverage`, where every call after the first also prints the best passages not shown yet
+([record](claude/session-coverage-2026-12-25-linux/README.md)): **not passed, by one answer**. Wrong SQLAlchemy answers 4 of 125 (at most 3 allowed, today 5.5),
+needed places on screen at the answer 91% (today 85%), Kubernetes conditions 25 of 30, 5% and 15% fewer tokens.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and

@@ -25,3 +25,40 @@ only if all of this holds:
 5. Every Kubernetes run uses fewer tokens than the cheapest ordinary-file run (759,392).
 
 If it does not pass, the search algorithm is not developed further. Nothing is tuned on these runs.
+
+## Result: not passed, by one answer
+
+Claude Code 2.1.353, `claude-opus-5-5` at medium effort, Linux with four processor cores. All ten audits passed. $5.98 at list prices.
+
+| Rule | Limit | Result | Today | Holds |
+| --- | ---: | ---: | ---: | --- |
+| 1. Runs in which calls printed leftovers | 8 of 10 | 10 | 0 | yes |
+| 2. Needed SQLAlchemy places on screen at the answer | 90% | 91.2% | 84.9% | yes |
+| 3. Wrong SQLAlchemy answers of 125 | at most 3 | **4** | 5.5 | **no** |
+| 4. Kubernetes conditions of 30 | 24 | 25 | 23.5 | yes |
+| 5. Dearest Kubernetes run, tokens | below 759,392 | 203,198 | 223,266 | yes |
+
+- **The first change that shows more at the end, not only at the start.** Places never seen fall from 15 to 9%. Of the 220 needed places, 32 were
+  shown by the added passages alone; without them the agents might have found some of these themselves.
+- **Not more tokens.** SQLAlchemy 265,148 a run (today 278,565), Kubernetes 154,617 (180,907), in 5.2 and 4.0 rounds: fewer further calls pay for the
+  added text. Five runs vary too much to call it a saving.
+- **Four wrong answers are within the spread.** Today's two sets of five runs have 7 and 4. No gain in accuracy is shown.
+- **All four still lacked a needed place on screen:** sa-20 in runs 1 and 4, sa-15 in run 5, sa-02 in run 2. Here too the agent answered with a
+  gap it did not know of, or said so (sa-20 as its own inference).
+- **Kubernetes** is as today: the feature gate is in 4 of 5 memos (today 8 of 10). What a missing zone does to the global minimum is in
+  runs 1 and 4 as the general rule for `minDomains`, and in none as a consequence for a zone outage. Runs 2 and 5 say the documents do not describe it.
+
+**Free check afterwards** on today's ten Go runs (`go-docs-2026-12-22-linux`), with the same code: 12 of 36 places never seen would be shown. For
+the proxy error of go-16, the known gap of the development branch, 1 of the 4 runs that missed it. It would not close that gap.
+
+### Accuracy
+
+`blind-sheet.mjs` (from `simple-core-2026-12-23-linux`) mixed these runs with today's `sqlalchemy-today-rerun`: 163 answers, shuffled, without
+the version. All verdicts were written and committed before the key was opened. The judge is the session that wrote the code. Correct: 121 of
+125, today 121 of 125 in the same sheet and 239 of 250 in all ten runs. Two of the four are strict: sa-20 gives the right conclusion but calls part
+of it an inference that the documents do not state, although they do. Not checked: whether every claim in the memos is supported by the passage it cites.
+
+```sh
+node benchmarks/claude/session-coverage-2026-12-25-linux/measure.mjs
+node benchmarks/claude/qualifier-check.mjs benchmarks/claude/session-coverage-2026-12-25-linux/kubernetes
+```
