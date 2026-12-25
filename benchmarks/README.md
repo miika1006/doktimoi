@@ -235,6 +235,10 @@ Ten more the same day on the branch `claude/session-coverage`, where every call 
 ([record](claude/session-coverage-2026-12-25-linux/README.md)): **not passed, by one answer**. Wrong SQLAlchemy answers 4 of 125 (at most 3 allowed, today 5.5),
 needed places on screen at the answer 91% (today 85%), Kubernetes conditions 25 of 30, 5% and 15% fewer tokens.
 
+Fifteen more with 6,000 instead of 3,000 tokens of such passages a call ([record](claude/session-room-2026-12-25-linux/README.md)): **not passed, three of five rules**.
+Wrong SQLAlchemy answers 8 of 250 (at most 5 allowed, today 11), go-16 complete in 3 of 5 runs (at least 4 required, today 6 of 10), no other Go answer wrong.
+Tokens a run: 6% fewer than today on SQLAlchemy, 18% fewer on Go. All ten failed answers lacked a text that was never on screen.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and

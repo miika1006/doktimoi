@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | Not passed by one answer, 4 of 5 rules: [record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -102,7 +102,12 @@ compared on 49 distinct places in six folders ([`leftovers-variants.mjs`](../ben
 - **More room passed** a rule written first, on 30 other recordings (sqlalchemy and kubernetes of 25 December, fi-law): 16.0 instead of 12.9 of 22 distinct places, six better,
   none worse, at most +43% tokens in a folder. The questions of sqlalchemy and kubernetes are the same as before, only the runs are others.
 - **The product's code** shows 51 instead of 41 of 77 on those sqlalchemy runs and 5 of 9 on Kubernetes, with 34 and 29% more tokens at most.
-- The test cannot tell whether answers improve. That takes new agent runs, which have not been made with 6,000 tokens.
+- The test cannot tell whether answers improve. That took 15 agent runs.
+
+**With agents, 6,000 tokens: [not passed](../benchmarks/claude/session-room-2026-12-25-linux/README.md).** 93.0% of the needed SQLAlchemy places were on screen at the answer (today 84.9%),
+for 6% fewer tokens on SQLAlchemy and 18% fewer on Go. But 8 of 250 answers were wrong (limit 5, today 11), and go-16 was complete in 3 of 5 runs (limit 4). Every failed answer
+lacked a text that was never on screen, and every run that had it on screen answered right. The algorithm ranked those texts 9th or lower, or no question about them found them at all.
+Open ideas, not tested: follow what a shown text points to (footnotes, "see section X"), and link a question to the words the documents use.
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 
