@@ -11,7 +11,8 @@ import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
 import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
-import { askedBefore, likely, noteAsked, renderLeftovers } from './leftovers.mjs';
+import { askedBefore, followed, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
+import { referenceFinder } from './references.mjs';
 import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
@@ -1130,20 +1131,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
        */
       async leftovers(questions, { session, printed, scope, paths = [], exclude = [] }) {
         return queryRead(await prepare(), async () => {
+          const sections = new Map(), section = id => {
+            if (!sections.has(id)) sections.set(id, metadata.has(id) ? indexedItem(id) : undefined);
+            return sections.get(id);
+          };
+          const linesOf = id => section(id)?.text.split('\n') ?? [];
+          const pointedTo = referenceFinder({ chunksOf: source => Object.hasOwn(manifest.files, source) ? manifest.files[source].chunks : undefined, linesOf, opening: lines => passagesOf(lines)[0] });
           const asked = questions.map(question => {
             const wanted = sourceFilter(scope, question.paths ?? [], [...exclude, ...question.exclude ?? []], paths);
+            const keep = id => metadata.has(id) && (!wanted || wanted(sourceOf({ id })));
             // shortcut: a scoped question walks all matches in order, about a second for a sentence in
             // 10,000 files; filter in the query when scoped questions in such folders are common.
-            return likely(index.passages(question.text, wanted ? -1 : 100), id => metadata.has(id) && (!wanted || wanted(sourceOf({ id }))));
+            const passages = likely(index.passages(question.text, wanted ? -1 : 100), keep);
+            return [...passages, ...followed(passages, ([chunk, first, last]) => pointedTo(sourceOf({ id: chunk }), chunk, linesOf(chunk).slice(first, last + 1).join('\n')), keep)];
           });
           const [before, seen] = await Promise.all([askedBefore(root, session), seenBy(root, session)]);
           if (asked.length) await noteAsked(root, session, asked);
           if (!before || !seen) return '';
           seen.show(printed);
-          const sections = new Map(), section = id => {
-            if (!sections.has(id)) sections.set(id, metadata.has(id) ? indexedItem(id) : undefined);
-            return sections.get(id);
-          };
           return renderLeftovers([...before, ...asked], section, seen, { printed, tokens, breadcrumb });
         });
       },

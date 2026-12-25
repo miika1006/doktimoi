@@ -5,7 +5,8 @@
  *
  * Sections are cut to short passages, ranked by BM25 over words and four-letter pieces (store.mjs), and a
  * question's scores become chances to hold its answer. The passages with the most chance over all
- * questions for their size are printed.
+ * questions for their size are printed. A footnote or section that a likely passage points to takes part
+ * with some of that passage's chance (references.mjs).
  *
  * What was asked is kept in .doktimoi/ as places and chances: never as text or paths, because the folder
  * may be shared or backed up.
@@ -21,6 +22,8 @@ const PASSAGE = 600;
 const RANKED = 100, KEPT = 40;
 // How fast the chance falls with the score: learned on seven folders of documents, 6.5 to 7.1 without any one of them.
 const SHARPNESS = 7;
+// The share of a passage's chance lent to what it points to; 0.15 to 0.35 showed the same on recorded runs.
+const LENT = 0.25;
 // Twice the room showed 15 to 25% more of the needed places on recorded runs, and no place less often (docs/search-experiments.md).
 const ROOM_TOKENS = 6000;
 // Claude Code shows about 30,000 characters of a command, the call's own answer included.
@@ -71,6 +74,23 @@ export function likely(rows, keep) {
   return ranked.slice(0, KEPT).map(({ chunk, first, last }, i) => [chunk, first, last, Number((weights[i] / all).toPrecision(3))]);
 }
 
+/**
+ * What a question's likely passages point to, each with a share of the best chance of a passage that does.
+ * @param {[chunk: string, first: number, last: number, chance: number][]} passages of one question (likely)
+ * @param {(passage: [string, number, number, number]) => { chunk: string, first: number, last: number }[]} pointedTo
+ * @param {(chunk: string) => boolean} keep whether a chunk is in the question's scope
+ * @returns {[chunk: string, first: number, last: number, chance: number][]}
+ */
+export function followed(passages, pointedTo, keep) {
+  const found = new Map();
+  // Best first, so the first passage that points to a place gives it the most.
+  for (const entry of passages) for (const { chunk, first, last } of pointedTo(entry)) {
+    const key = `${chunk}:${first}`;
+    if (!found.has(key) && keep(chunk)) found.set(key, [chunk, first, last, Number((entry[3] * LENT).toPrecision(3))]);
+  }
+  return [...found.values()];
+}
+
 /** The passages of every question the session asked in earlier calls, or undefined when it asked none. */
 export async function askedBefore(root, session) {
   const text = await fs.readFile(sessionFile(root, session, PREFIX), 'utf8').catch(() => '');
@@ -94,7 +114,7 @@ export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile
 export function renderLeftovers(questions, section, seen, { printed, tokens, breadcrumb }) {
   const pool = new Map();
   for (const [chunk, first, last, chance] of questions.flat()) {
-    const key = `${chunk}:${first}`, entry = pool.get(key);
+    const key = `${chunk}:${first}-${last}`, entry = pool.get(key);
     if (entry) entry.worth += chance; else pool.set(key, { chunk, first, last, worth: chance });
   }
   const items = [];
