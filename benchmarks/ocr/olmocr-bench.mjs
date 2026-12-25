@@ -2,11 +2,12 @@
  * Real pages with public checks: the old scans, tiny print, several columns and tables of olmOCR-bench
  * (https://huggingface.co/datasets/allenai/olmOCR-bench, ODC-BY 1.0). The pages stay out of this repository.
  *
- *   node benchmarks/ocr/olmocr-bench.mjs fetch <folder>                     300 pages, 121 MB, drawn as pictures at 180 dpi
+ *   node benchmarks/ocr/olmocr-bench.mjs fetch <folder> [part]              300 pages, 121 MB, drawn as pictures at 180 dpi
  *   node benchmarks/ocr/read-pages.mjs . <folder>/<results> <folder>/pages
  *   node benchmarks/ocr/olmocr-bench.mjs score <folder> <folder>/<results>...
  *
- * All old scans and tiny print are used, and every third page of the other two groups in the order of their names.
+ * All old scans and tiny print are used, and every third page of the other two groups in the order of their names. Part 1
+ * and part 2 hold the rest of those two groups: pages that a change made after a look at the first 300 has not seen.
  * Text and order are checked as in the benchmark's own tests.py. Its table checks need HTML or Markdown tables;
  * Doktimoi prints a table row as one line, so here a cell must share a line with its neighbour or row heading.
  */
@@ -53,7 +54,7 @@ async function fetchPages() {
   for (const [list, group, every] of GROUPS) {
     fs.writeFileSync(path.join(folder, `${list}.jsonl`), await get(`${DATASET}/${list}.jsonl`));
     const pdfs = [...new Set(checksOf(list).map(({ pdf }) => pdf))].filter(pdf => pdf.startsWith(`${group}/`)).sort();
-    for (const pdf of pdfs.filter((_, k) => k % every === 0)) {
+    for (const pdf of pdfs.filter((_, k) => k % every === Number(results[0] ?? 0))) {
       const file = path.join(folder, 'pages', `${pageName(pdf)}.png`);
       if (fs.existsSync(file)) continue;
       fs.writeFileSync(file, await drawn(pdfjs, base.replaceAll('\\', '/'), await get(`${DATASET}/pdfs/${encodeURI(pdf)}`)));
@@ -131,4 +132,4 @@ function score() {
 
 if (command === 'fetch' && folder) await fetchPages();
 else if (command === 'score' && results.length) score();
-else throw new Error('Usage: node olmocr-bench.mjs fetch <folder> | score <folder> <result folder>...');
+else throw new Error('Usage: node olmocr-bench.mjs fetch <folder> [part] | score <folder> <result folder>...');

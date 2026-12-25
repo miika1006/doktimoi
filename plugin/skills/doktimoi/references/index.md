@@ -132,7 +132,8 @@ location, set `DOKTIMOI_SOFFICE` to the executable path (`soffice.exe` on Window
 Without it such files are skipped with a warning; run `build` after installing it.
 Microsoft Office is not used.
 
-OCR downloads its models on first use (about 23 MB, PaddleOCR), then runs locally;
+OCR downloads its models on first use (about 23 MB, PaddleOCR), then runs locally in
+a process that takes about 0.7 GB while it reads, up to 1.3 GB for very large scans;
 `DOKTIMOI_OCR_CACHE` selects their folder. `DOKTIMOI_OCR_LANGUAGES` (default
 `eng+fin`) takes three-letter codes: languages in Latin letters, Chinese and Japanese
 share one model, Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and Thai add 8–14 MB

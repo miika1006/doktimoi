@@ -38,8 +38,9 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
 - **Models:** tiny finder with small reader. The small finder is no more accurate and takes 2.4 times as long, the tiny
   reader misses three times as many words. *Indra OCR* (Datalab) would be a candidate too, but its licence excludes
   companies with more than USD 5 million of revenue, so it cannot be a default.
-- **A process of its own.** The recognizer needs about 0.5 GB while it works; the memory returns to the system when it
-  ends, searches in the background server keep their pace, and a crash in native code costs one picture instead of the build.
+- **A process of its own.** The recognizer needs about 0.7 GB while it works, up to 1.3 GB for the largest scans. The memory
+  returns to the system when it ends, searches in the background server keep their pace, and a crash in native code costs one
+  picture instead of the build.
 - **Fallback runtime.** The native library has no build for Intel Macs and musl Linux, and on Windows it needs the Microsoft
   Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load or crashes
   while loading, the WebAssembly build takes its place. Same models, same text, about three times slower.
@@ -58,7 +59,11 @@ readings in the index, `DOKTIMOI_OCR`, and that everything runs on the user's co
   `API` (but `HCl`), `mg/l`, `7 §:n`. Two letters further apart than one and a half times the height of the line are of two
   words, and the letters of a letter-spaced heading are joined.
 - **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
-  regions where both sides are running text are read column by column.
+  regions where both sides are running text are read column by column. Text goes on from line to line: lines start in lower
+  case, and their first word had no room on the line before. In the cells of a table that is chance. A long list, such as
+  references, counts too when the lines that end early end with a full stop.
+- **Close columns.** In an encyclopedia the gap between two columns can be narrower than a word space, and the finder then
+  takes two lines for one. So places where words start one above the other are tried too, if at least twelve rows part there.
 - **Cells.** The finder takes two cells for one box when they are closer than about a letter and a half, and cuts the stretched
   lines of a narrow justified column into words. So a line is cut at every wide space first. A cut stays where the gap goes on
   through the rows nearby, as between cells and columns; word spaces fall elsewhere on every line and are joined again. Three or

@@ -178,6 +178,23 @@ test('columns of running text are read one after the other, also on a slightly t
   assert.deepEqual(texts(beside(glossary)), glossary[0].map((term, row) => `${term} ${glossary[1][row]}`));
 });
 
+test('columns with hardly a gap and lists in columns are read one after the other, a long table with long cells row by row', () => {
+  // As in an encyclopedia: every line fills its column, and eight units part the two, less than a letter. The finder took both for one line in every third row.
+  const line = (name, y) => (y % 3 ? `and so on, as ${name} goes ${y}` : `The start of ${name}, line ${y}`).padEnd(30, 'x');
+  const rows = Array.from({ length: 15 }, (_, y) => [line('one', y), line('two', y)]);
+  const found = rows.flatMap(([left, right], y) => y % 3 === 1 ? { ...piece(`${left} ${right}`, 0, y + 1), w: 608, cx: 304 } : [piece(left, 0, y + 1), piece(right, 308, y + 1)]);
+  assert.deepEqual(texts([piece('HEADING OF THE PAGE', 200, 0), ...found]).filter(Boolean), ['HEADING OF THE PAGE', ...rows.map(([left]) => left), ...rows.map(([, right]) => right)]);
+  // Hardly a line of these references starts in lower case, but the lines that end early end with a full stop.
+  const list = name => Array.from({ length: 8 }, (_, y) => [`Author ${y}, A. ${name} Titles of Many`, 'Books That Go On to the Next Line', `${y % 4 ? 'With' : 'and'} an End. Town, 190${y}.`]).flat();
+  const [left, right] = [list('Left'), list('Right')], sideBySide = (first, second) => [...first.map((text, y) => piece(text, 0, y)), ...second.map((text, y) => piece(text, 400, y))];
+  assert.deepEqual(texts(sideBySide(left, right)).filter(Boolean), [...left, ...right]);
+  // The cells of a table are as long, and some start in lower case, but after a full line only by chance.
+  const setting = ['Days that a backup is kept', 'port of the web interface', 'Address that sends the messages', 'Largest size of an attachment', 'language of the user interface', 'Number of workers at the same time', 'Folder where the reports are written'];
+  const value = ['thirty unless the contract says more', 'Not shown to users', 'Only addresses of the own domain', 'twenty megabytes in the free version', 'Finnish', 'as many as there are processors', 'Must exist before the first start'];
+  const table = Array.from({ length: 28 }, (_, y) => [setting[y % 7], value[y * 3 % 7]]);
+  assert.deepEqual(texts(sideBySide(...[0, 1].map(side => table.map(row => row[side])))).map(text => text.replace(' | ', ' ')), table.map(row => row.join(' ')));
+});
+
 test('the words of stretched lines stay together and in their column, the cells of a narrow table apart', () => {
   // A justified column: every line but the last of a paragraph fills the width, found as single words.
   const stretched = (text, left, row, width = 420) => {

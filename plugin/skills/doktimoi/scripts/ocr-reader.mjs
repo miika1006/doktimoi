@@ -1,8 +1,8 @@
 /**
  * Reads the text of a picture with PaddleOCR's open models: a finder marks the text lines, a reader
  * turns each into characters. ocr.mjs runs this file as a process of its own, because recognition needs
- * half a gigabyte for a page and one for the largest pictures, and native code that crashes must cost
- * one picture, not the build or the search server.
+ * about 0.7 GB for a page and up to 1.3 GB for the largest pictures, and native code that crashes must
+ * cost one picture, not the build or the search server.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -405,7 +405,7 @@ export function readingOrder(pieces) {
   const level = pieces.map(piece => {
     const left = piece.cx * cos + piece.cy * sin - piece.w / 2;
     return { ...piece, y: piece.cy * cos - piece.cx * sin, left, right: left + piece.w,
-      words: piece.words.map(word => ({ ...word, left: left + word.from * piece.w, right: left + word.to * piece.w })) };
+      words: piece.words.map((word, i) => ({ ...word, first: !i, left: left + word.from * piece.w, right: left + word.to * piece.w })) };
   });
   return markEmptyCells(paragraphs(inColumns(joinWords(cutCells(rowsOf(level))))));
 }
@@ -437,13 +437,17 @@ function cutCells(rows) {
       if (last && word.left - end < WORD_SPACE * letter) { last.words.push(word); last.right = Math.max(last.right, right); continue; }
       const left = i ? (end + word.left) / 2 : piece.left;
       if (i) last.right = left;
-      cells.push({ ...piece, words: [word], left, right, was: (piece.left + piece.right) / 2 });
+      cells.push({ piece, words: [word], left, right });
     }
-    return { ...row, letter, cells: cells.map(({ was, ...cell }) => {
-      const { words, left, right, cx, cy, angle } = cell, shift = (left + right) / 2 - was;
-      return { ...cell, text: words.map(({ text }) => text).join(' '), w: right - left, cx: cx + shift * Math.cos(angle), cy: cy + shift * Math.sin(angle) };
-    }) };
+    return { ...row, letter, cells: cells.map(({ piece, words, left, right }) => partOf(piece, words, left, right)) };
   });
+}
+
+/** The part of a piece or cell that holds the given words and reaches from left to right. */
+function partOf(piece, words, left, right) {
+  const shift = (left + right - piece.left - piece.right) / 2;
+  return { ...piece, words, left, right, text: words.map(({ text }) => text).join(' '), w: right - left,
+    cx: piece.cx + shift * Math.cos(piece.angle), cy: piece.cy + shift * Math.sin(piece.angle) };
 }
 
 /**
@@ -471,46 +475,89 @@ function joinWords(rows) {
   return rows;
 }
 
+/** Rows in which the words of two close columns must stand apart at the same place. Word spaces do so in fewer rows by chance. */
+const CLOSE_ROWS = 12;
+
 /** Splits the longest stretch of rows set in columns of running text, then looks again above, below and inside it. */
 function inColumns(rows) {
   let best;
-  for (const edge of new Set(rows.flatMap(({ cells }) => cells.map(({ left }) => Math.round(left))))) {
-    // A column starts at the edge when nothing reaches into the strip before it.
-    for (let start = 0; start < rows.length; start++) {
+  // Columns can be so close that the finder takes their lines for one: then the places where words start show them.
+  for (const close of [false, true]) {
+    const starts = rows.flatMap(({ cells }) => close ? cells.flatMap(({ words }) => words) : cells);
+    for (const edge of new Set(starts.map(({ left }) => Math.round(left)))) for (let start = 0; start < rows.length; start++) {
       let end = start;
-      while (end < rows.length && rows[end].cells.every(({ left, right }) => right <= edge - rows[end].h / 2 || left >= edge - 1)) end++;
+      while (end < rows.length && isParted(rows[end], edge, close)) end++;
+      // A heading above close columns can have a word space at that place too: a stretch starts and ends with a gap that the finder saw.
+      while (close && start < end && isCut(rows[start], edge)) start++;
+      const next = end;
+      while (close && start < end && isCut(rows[end - 1], edge)) end--;
       if (end - start > (best ? best.end - best.start : 0)) {
-        const side = keep => rows.slice(start, end).map(row => ({ ...row, cells: row.cells.filter(keep) })).filter(({ cells }) => cells.length);
-        const [before, after] = [side(({ left }) => left < edge - 1), side(({ left }) => left >= edge - 1)];
+        const parted = rows.slice(start, end).map(row => partedAt(row, edge, close));
+        const [before, after] = [0, 1].map(side => parted.map((cells, k) => ({ ...rows[start + k], cells: cells[side] })).filter(({ cells }) => cells.length));
         // Word spaces that happen to stand above each other are no column: the rows at both ends show it.
-        const across = rows.slice(start, end).flatMap(({ cells }) => cells.filter(({ left }, c) => c && left >= edge - 1 && cells[c - 1].left < edge - 1));
-        if (across.filter(({ goesOn }) => goesOn).length <= across.length / 4 && runningText(before, after)) best = { start, end, before, after };
+        const across = parted.flatMap(([left, right]) => left.length && right.length ? right[0] : []);
+        const apart = close ? across.length >= CLOSE_ROWS : across.filter(({ goesOn }) => goesOn).length <= across.length / 4;
+        if (apart && runningText(close, before, after)) best = { start, end, before, after };
       }
-      start = end;
+      start = next;
     }
   }
   if (!best) return rows;
   return [...inColumns(rows.slice(0, best.start)), COLUMN, ...inColumns(best.before), COLUMN, ...inColumns(best.after), COLUMN, ...inColumns(rows.slice(best.end))];
 }
 
+/** Whether a column can start at the edge in this row: no cell reaches into the strip before it, or for close columns no word lies across it. */
+function isParted({ h, cells }, edge, close) {
+  if (!close) return cells.every(({ left, right }) => right <= edge - h / 2 || left >= edge - 1);
+  return cells.every(({ words }) => words.every(({ left, right }) => right <= edge - h / 4 || left >= edge - h / 4));
+}
+
+/** Whether the finder saw no gap at the edge of a close column: the first word after it stands inside a piece. */
+const isCut = ({ h, cells }, edge) => cells.some(({ words }) => {
+  const at = words.findIndex(({ left }) => left >= edge - h / 4);
+  return at > 0 && !words[at].first;
+});
+
+/** The cells of a row before and after the edge. One that lies across it is cut between its words. */
+function partedAt({ h, cells }, edge, close) {
+  const from = close ? edge - h / 4 : edge - 1, before = [], after = [];
+  for (const cell of cells) {
+    const { words, left, right } = cell, cut = close ? words.findIndex(word => word.left >= from) : left >= from ? 0 : -1;
+    if (cut <= 0) (cut ? before : after).push(cell);
+    else { before.push(partOf(cell, words.slice(0, cut), left, words[cut - 1].right)); after.push(partOf(cell, words.slice(cut), words[cut].left, right)); }
+  }
+  return [before, after];
+}
+
 /** Marks where a column starts or ends. */
 const COLUMN = { column: true };
 
 /**
- * Whether each side holds lines of text that go on from one to the next: they often start in lower case, unlike the
- * cells of a table. Short lines must also have several words and punctuation, or a glossary would be read as columns, and
- * be six at least: word spaces stand above each other in fewer rows by chance.
+ * Whether both sides are running text or a list of long entries, not cells of a table. Text goes on from line to line: lines
+ * start in lower case, and their first word had no room on the line before. In a table that is chance. In a list most lines
+ * that end early end an entry, with a full stop.
  */
-function runningText(...sides) {
-  const texts = sides.map(rows => {
+function runningText(close, ...sides) {
+  const columns = sides.map(rows => {
     // In stretched lines most gaps are word spaces; the few that stand above each other by chance are too.
     const gaps = rows.flatMap(({ cells }) => cells.slice(1)), stretched = gaps.filter(({ goesOn }) => goesOn).length > gaps.length / 2;
-    return rows.map(({ cells }) => stretched ? cells.map(({ text }) => text).join(' ') : cellsOf(cells).reduce((long, { text }) => text.length > long.length ? text : long, ''));
+    return rows.map(({ cells }) => stretched ? { text: cells.map(({ text }) => text).join(' '), left: cells[0].left, right: cells.at(-1).right }
+      : cellsOf(cells).reduce((long, cell) => cell.text.length > long.text.length ? cell : long, { text: '', left: 0, right: 0 }));
   });
-  const share = (lines, sign) => lines.filter(line => sign.test(line)).length / lines.length;
-  const letters = Math.min(...texts.map(lines => median(lines.map(line => line.length))));
-  return texts.every(lines => lines.length >= (letters < 20 ? 6 : 4) && share(lines, /^\p{Ll}/u) >= 1 / 3)
-    && (letters >= 20 || letters >= 10 && share(texts.flat(), / /) >= 1 / 2 && share(texts.flat(), /[-,.;:]$|[,.;:] /) >= 1 / 5);
+  const letters = Math.min(...columns.map(lines => median(lines.map(({ text }) => text.length))));
+  const signs = columns.map(lines => {
+    // The longest line can be a heading that reaches out of the column.
+    const count = lines.length, edge = lines.map(({ right }) => right).sort((a, b) => b - a)[Math.min(count - 1, Math.max(1, Math.floor(count / 10)))];
+    const noRoom = lines.map(({ text, left, right }, i) => i > 0 && lines[i - 1].right + (right - left) * `${text} `.indexOf(' ') / text.length > edge);
+    const lower = lines.map(({ text }) => /^\p{Ll}/u.test(text)), early = lines.filter((line, i) => noRoom[i + 1] === false);
+    const list = count >= 12 && early.length >= 3 && early.length <= count / 2 && early.filter(({ text }) => /[.:;!?]\P{L}?$/u.test(text)).length >= early.length * 2 / 3;
+    return { count, list, lower: lower.filter(Boolean).length, on: lower.filter((is, i) => is && noRoom[i]).length };
+  });
+  if (letters >= 20) return signs[0].on + signs[1].on >= (signs[0].lower + signs[1].lower) / 2
+    && signs.every(({ count, list, lower, on }) => count >= 4 && (list || on >= Math.max(5, count / 10) || !close && lower >= count / 3));
+  // Short lines must also have several words and punctuation, or a glossary would be read as columns, and be six at least: word spaces stand above each other in fewer rows by chance.
+  const texts = columns.flat().map(({ text }) => text), share = sign => texts.filter(text => sign.test(text)).length / texts.length;
+  return !close && letters >= 10 && signs.every(({ count, lower }) => count >= 6 && lower >= count / 3) && share(/ /) >= 1 / 2 && share(/[-,.;:]$|[,.;:] /) >= 1 / 5;
 }
 
 /** Puts an empty line between columns and where the step to the next line is clearly longer than those around it. */

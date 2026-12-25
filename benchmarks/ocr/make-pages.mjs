@@ -213,6 +213,9 @@ async function layouts(browser) {
   const values = () => ['Mäkinen Päivi', 'Hämeentie 12 B 4', `040 551 2${random(900)}`, `091-${random(90) + 10}-${random(900) + 100}-${random(9) + 1}`, String(1950 + random(70)),
     `${random(400) + 60},${random(9)} m²`, 'Maalämpö', date(2026), 'Å. Lindström', `RL ${random(900) + 100}/2026`, `${random(9) + 1} ${random(900) + 100},${random(90) + 10} €`, date(2031)];
   const capital = text => text[0].toUpperCase() + text.slice(1);
+  const author = () => `${['Virtanen', 'Lindström', 'Baker', 'Mäkelä', 'Schmidt', 'O\'Neill', 'Korhonen', 'Tanaka'][random(8)]} ${'AEHJKLMPST'[random(10)]}.`;
+  const reference = text => `${Array.from({ length: random(3) + 1 }, author).join(', ')} (${1960 + random(65)}). ${text.split(' ').slice(0, 5 + random(9)).map(word => word.length > 3 ? capital(word) : word).join(' ').replace(/[.,;:]$/, '')}. ${
+    ['Journal of Applied Systems', 'Lakimies', 'Annals of Research', 'Tekniikan Aikakausi'][random(4)]} ${random(90) + 1}(${random(12) + 1}): ${random(400) + 1}–${random(400) + 401}.`;
   const pages = [];
   for (let i = 0; i < 4; i++) for (const [group, columns] of [['two', 2], ['three', 3]]) pages.push({ id: `${group}-${i}`, columns, text: running(i).slice(0, 40), title: i % 2 ? 'Release notes and compatibility' : 'Ote säädöskokoelmasta', angle: [0, 0.8, -0.6, 0.3][i] });
   for (let i = 0; i < 4; i++) {
@@ -224,13 +227,16 @@ async function layouts(browser) {
   for (const [name, turn] of [['right', 90], ['over', 180], ['left', 270]]) for (let i = 0; i < 3; i++) pages.push({ id: `${name}-${i}`, columns: 1, text: running(i).slice(0, 12), title: 'Liite 3', turn, angle: [0, 0.6, -0.8][i] });
   for (let i = 0; i < 4; i++) pages.push({ id: `skew-${i}`, columns: 1, text: running(i).slice(0, 12), title: 'Muistio', angle: [2, -2.5, 3, -3][i] });
   for (let i = 0; i < 12; i++) pages.push({ id: `cells-${i}`, grids: Array.from({ length: 3 }, () => randomTable(random)), angle: [0, 0.4, -0.7, 1.1][i % 4] });
+  // Last, so that a seed makes the same pages of the kinds above as before these were added.
+  for (let i = 0; i < 4; i++) pages.push({ id: `close-${i}`, columns: 2, gap: 12 + 3 * i, text: running(i).slice(0, 40), title: 'Tietosanakirja', angle: [0, 0.4, -0.5, 0.8][i] });
+  for (let i = 0; i < 4; i++) pages.push({ id: `list-${i}`, columns: 2, gap: 20 + 6 * i, hanging: true, text: Array.from({ length: 60 }, () => reference(running(i)[0])), title: 'References', angle: [0, -0.4, 0.6, -0.8][i] });
 
   fs.mkdirSync(path.join(output, 'pages'), { recursive: true });
   const truth = {};
-  for (const [k, { id, columns, text, title, form, labelWidth, table, lined, grids, turn = 0, angle }] of pages.entries()) {
+  for (const [k, { id, columns, gap = 34, hanging, text, title, form, labelWidth, table, lined, grids, turn = 0, angle }] of pages.entries()) {
     const page = await browser.newPage({ viewport: SHEET, deviceScaleFactor: 2 });
     const size = (columns === 3 ? 8.5 : columns === 2 ? 9.5 : 10.5) * 150 / 72;
-    const body = text ? `<h1 style="font-size:1.5em;margin:0 0 18px">${title}</h1><div id=c style="column-count:${columns};column-gap:34px;column-fill:auto;height:1400px;overflow:hidden;text-align:${columns > 1 ? 'justify' : 'left'}">${text.map(part => `<p style="margin:0 0 9px">${escaped(part)}</p>`).join('')}</div>`
+    const body = text ? `<h1 style="font-size:1.5em;margin:0 0 18px">${title}</h1><div id=c style="column-count:${columns};column-gap:${gap}px;column-fill:auto;height:1400px;overflow:hidden;text-align:${columns > 1 ? 'justify' : 'left'}">${text.map(part => `<p style="margin:0 0 ${hanging ? '3px;padding-left:1.4em;text-indent:-1.4em' : '9px'}">${escaped(part)}</p>`).join('')}</div>`
       : form ? `<h1 style="font-size:1.4em">Hakemuslomake</h1>${form.map(([label, value]) => `<div style="margin:0 0 16px;white-space:nowrap"><span style="display:inline-block;width:${labelWidth}px">${label}</span><span>${escaped(value)}</span></div>`).join('')}`
       : grids ? grids.map(({ html }) => html).join('')
         : `<table style="border-collapse:collapse;width:100%">${table.map(row => `<tr>${row.map((cell, j) => `<td style="padding:7px 12px;vertical-align:top;${lined ? 'border:1px solid #666;' : ''}${j === 1 ? 'width:52%' : ''}">${escaped(cell)}</td>`).join('')}</tr>`).join('')}</table>`;
