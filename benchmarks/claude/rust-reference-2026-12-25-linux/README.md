@@ -19,3 +19,8 @@ branch (`today`, `e3770d6`), the two sets at the same time on the same computer.
 4. Its mean tokens are at most 1.25 times today's.
 
 Nothing is tuned on these runs, and no run is left out unless its audit fails. **Not checked:** ordinary files on this task, so the rule that every run stays below them is open here.
+
+**Note, written before any answer was read.** The runner stopped both sets after their first run: its audit took the words `tail call` in a question (rr-15) for the shell command `tail`. The
+agents had run only allowed commands. The audit now leaves out the text of a question (`tests/benchmark.test.mjs`). Run 1 of each version was audited again and is kept, with the first
+verdict in `auditBeforeFix` of `summary.json`; tokens of these two runs had been seen by then. The runner does not resume after a change of its own code, so runs 2 to 5 are in
+`leftovers-2` and `today-2`. The measured plugin code did not change.

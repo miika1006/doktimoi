@@ -1,0 +1,6 @@
+{
+ "../../corpora/rust-reference": {
+  "leftovers": ["leftovers", "leftovers-2"],
+  "today": ["today", "today-2"]
+ }
+}

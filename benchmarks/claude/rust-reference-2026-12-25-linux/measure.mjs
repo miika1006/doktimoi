@@ -31,7 +31,7 @@ function shown(calls) {
 }
 
 const given = process.argv.slice(2);
-for (const folder of given.length ? given : ['leftovers', 'today'].map(name => path.join(here, name))) {
+for (const folder of given.length ? given : ['leftovers', 'leftovers-2', 'today', 'today-2'].map(name => path.join(here, name))) {
   const { runs } = JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8')), of = pick => mean(runs.map(pick));
   console.log(`${path.basename(folder)}: ${runs.map(run => run.totalTokens).join(' ')}; mean ${Math.round(of(run => run.totalTokens))} tokens, $${of(run => run.usage.cost_usd).toFixed(3)}, ${of(run => run.modelRounds).toFixed(1)} rounds, ${of(run => run.elapsedMs / 1000).toFixed(0)} s, audits passed ${runs.filter(run => run.audit.passed).length} of ${runs.length}`);
   const all = runs.map(run => rounds(path.join(folder, `${run.pair}-${run.mode}.events.jsonl`)));

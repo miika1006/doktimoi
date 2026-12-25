@@ -875,3 +875,19 @@ test('offline replay skips run folders that opt out, unless a folder is named di
   const named = await discoverRuns([path.join(root, 'auto-kube')]);
   assert.deepEqual([named.runs.length, named.excluded.length], [1, 0]);
 });
+
+test('the text of a question is not taken for a shell command', () => {
+  const passed = command => auditRun(JSON.stringify({ type: 'item.completed', item: { id: 'a', type: 'command_execution', command, exit_code: 0, aggregated_output: 'E1 a.md:1-2' } }), 'doktimoi').passed;
+  for (const command of [
+    'doktimoi batch "/docs" --ask "tail call recursion" --ask "sort head first"',
+    "doktimoi search '/docs' 'cat pictures'",
+    '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"tail call recursion\\""',
+  ]) assert.equal(passed(command), true, command);
+  for (const command of [
+    'doktimoi batch "/docs" --ask "tail call" | tail -5',
+    'doktimoi search "/docs" "x"; cat /docs/a.md',
+    'doktimoi search "/docs" "$(cat /docs/a.md)"',
+    'doktimoi search "/docs" "`tail /docs/a.md`"',
+    '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"x\\"; cat /docs/a.md"',
+  ]) assert.equal(passed(command), false, command);
+});

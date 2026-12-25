@@ -446,7 +446,10 @@ function auditItems(events, mode, competitor, workspace) {
     const args = invocation ? command.slice(invocation.index + invocation[0].length) : '';
     const doktimoi = /^(?:search|read|batch|unread)\s/.test(args) && !/(?:^|\s)(?:--help|-h)(?=\s|["']?$)/.test(args);
     // Conservative trace audit, not a shell security boundary: mixed commands need manual review.
-    if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(command)) audit.violations.push({ id: item.id, command });
+    // The text of a question is no command: "tail call recursion" would read as `tail`. A quoted text with
+    // anything a shell could expand stays in.
+    const spoken = command.replace(launcher ? /"[^"$`\\]*"|'[^']*'/g : /(--ask(?:=|\s+))(\\?")[^"$`\\]*\2/g, ' ');
+    if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(spoken)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
       audit.doktimoiCommands++;
       if (/\bbatch\s.+\s--small["']?\s*$/.test(command) && item.exit_code === 0 &&
