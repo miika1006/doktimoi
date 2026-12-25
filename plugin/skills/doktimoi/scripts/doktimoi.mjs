@@ -1866,11 +1866,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     function rootRelative(ref) {
       let value = String(ref).replaceAll('\\', '/').replace(/^(\.\/)+/, '');
-      const drive = process.platform === 'win32' && /^([a-z]:[^:]*)(.*)$/i.exec(value);
-      if (drive) value = canonical(drive[1]).replaceAll('\\', '/') + drive[2];
-      const base = `${root.replaceAll('\\', '/')}/`;
-      const inside = process.platform === 'win32' ? value.toLowerCase().startsWith(base.toLowerCase()) : value.startsWith(base);
-      return indexedSpelling(inside ? value.slice(base.length) : value);
+      const windows = process.platform === 'win32', base = `${root.replaceAll('\\', '/')}/`;
+      const inside = () => windows ? value.toLowerCase().startsWith(base.toLowerCase()) : value.startsWith(base);
+      const absolute = (windows ? /^([a-z]:[^:]*)(.*)$/i : /^(\/[^:]*)(.*)$/).exec(value);
+      // The folder may be named by a link to it, as every path below /tmp is on macOS.
+      if (absolute && (windows || !inside())) value = canonical(absolute[1]).replaceAll('\\', '/') + absolute[2];
+      return indexedSpelling(inside() ? value.slice(base.length) : value);
     }
 
     /**

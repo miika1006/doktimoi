@@ -1105,7 +1105,12 @@ test('a read of several references returns each in order within one shared outpu
   await fs.mkdir(path.join(root, 'sub'));
   await fs.writeFile(path.join(root, 'sub', 'deep.md'), '# Deep\n\nDEEP_TERM one.\n');
   const deep = await read(['sub/deep.md:1-3']);
-  for (const spelling of ['sub\\deep.md:1-3', './sub/deep.md:1-3', `${path.join(await fs.realpath(root), 'sub', 'deep.md')}:1-3`]) assert.equal(await read([spelling]), deep);
+  // A link to the folder names it too, as every temporary folder does on macOS.
+  const links = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-link-'));
+  t.after(() => fs.rm(links, { recursive: true, force: true }));
+  await fs.symlink(root, path.join(links, 'docs'), process.platform === 'win32' ? 'junction' : 'dir');
+  for (const spelling of ['sub\\deep.md:1-3', './sub/deep.md:1-3', `${path.join(await fs.realpath(root), 'sub', 'deep.md')}:1-3`, `${path.join(links, 'docs', 'sub', 'deep.md')}:1-3`])
+    assert.equal(await read([spelling]), deep, spelling);
   const capped = await read(['plan.md:1-9999', 'small.md:1-3', docx]);
   assert.ok(Buffer.byteLength(capped) <= 20000 && tokens(capped) <= 6000, `${Buffer.byteLength(capped)} bytes, ${tokens(capped)} tokens`);
   assert.match(capped, /^plan\.md:1-\d+\n# Plan[\s\S]*\n\[Continue: read "plan\.md:\d+-\d+"\]\n\[Output cap reached; not read: "small\.md:1-3" "example\.docx:extracted-lines:[^"]+"\]$/);
