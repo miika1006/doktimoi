@@ -242,6 +242,9 @@ Tokens a run: 6% fewer than today on SQLAlchemy, 18% fewer on Go. All ten failed
 Ten on a folder that had no part in it, the Rust reference, five with that version and five with today's search ([record](claude/rust-reference-2026-12-25-linux/README.md)): **not passed, two of four rules**.
 2 instead of 4 of 125 answers wrong, 95.0 instead of 92.0% of the needed places on screen, 45% more tokens.
 
+Twenty-eight on four unused folders of Finnish Markdown, PDF and Word files and English Office files ([record](claude/four-folders-2026-12-31-linux/README.md)): **passed, all four rules**. The branch with the algorithm gave 0 wrong answers of 300,
+the development branch 10 of 300 and ordinary files 1 of 100. It used 0.89 times the tokens of the development branch (mean of the folders) and 84% fewer than ordinary files; its list price a run was 16% higher than the development branch's.
+
 ### Semantic search on the production review (earlier versions)
 
 Batched Doktimoi with a prepared semantic index, run before 0.17.0 on earlier Doktimoi and

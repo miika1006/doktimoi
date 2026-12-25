@@ -2,10 +2,50 @@
 
 Written on 25 December 2026, before any run. The owner approved 28 agent runs, first for after the weekly usage limit resets on 31 December 2026,
 03:00 UTC, and later the same day, before any counted run, to be started at once and to go on until the limit is reached. The rest follows after the reset.
-**State: prepared. No counted run made; see the note on a trial below.**
+**State: finished on 25 December 2026. All 28 runs were made that day, no audit failed, and all four rules hold.**
 
 **Question.** Is the search of `claude/session-coverage` (the first answer is today's; every later call also prints the best passages the session was not shown) at least as accurate as the
 development branch's search on folders like the owner's: long Finnish Markdown files, PDFs, Word and Excel?
+
+## Result
+
+| | Algorithm | Development | Ordinary files |
+|---|---:|---:|---:|
+| Wrong answers | **0 of 300** | 10 of 300 | 1 of 100 |
+| Needed places never on screen, a run | **1.25** | 2.33 | not counted |
+| Tokens a run | **225,000** | 271,000 | 1,409,000 |
+| List price a run | $0.69 | **$0.60** | $1.12 |
+| Tool calls a run | 5.2 | 7.1 | 38.5 |
+
+| Rule | Result | |
+|---|---|---|
+| 1 Tested | 12 of 12 runs printed added passages | holds |
+| 2 Not worse | Difference -3.3 points, upper limit -1.0 (below 1.5); no folder with more wrong answers | holds |
+| 3 Sees more | 1.25 against 2.33 places, p 0.023 | holds |
+| 4 Tokens | 0.89 times the development version (mean of the four folders; 0.83 of the total); every run below ordinary files | holds |
+
+| Folder | Wrong: algorithm, development, files | Tokens a run: algorithm, development, files |
+|---|---|---|
+| `course-fi` | 0, 0, 0 | 219,000, 167,000, 1,013,000 |
+| `ely-pdf` | 0, 4, 0 | 218,000, 371,000, 2,071,000 |
+| `word-fi` | 0, 3, 1 | 305,000, 302,000, 1,661,000 |
+| `business-office` | 0, 3, 0 | 158,000, 245,000, 892,000 |
+
+**Where the ten wrong answers came from** (six questions, reasons in [`review/reasons.json`](review/reasons.json)):
+
+- **Four lacked a place that the added passages showed the algorithm** (wf-20 in all three runs, ep-06 in one). This is the part that can be credited to the algorithm.
+- **Three lacked a place that the algorithm's agents got from a call's own answer** (bo-05 twice, bo-08). The branches differ in other ways too, and agents ask differently from run to run.
+- **Three had the text on screen or lacked a place that no run of either version saw** (ep-05 twice, ep-15). This is chance as far as the recordings tell.
+
+**Worse:** the list price a run is 16% higher although the tokens are fewer, because more of them are new text and fewer are read again from the cache. On `course-fi`, where
+neither version had a wrong answer, the algorithm used 31% more tokens.
+
+**Reading.** 700 answers were read without the version, and the verdicts were committed (`3a46aaf`) before the key was opened. Ten borderline answers were counted correct: 3 of the algorithm, 6 of the development version and
+1 of ordinary files. Counted as wrong, the result would be 3 against 16. One reference was incomplete (wf-01: the contract pays 70 euros to a trained expert and 60 to a
+developer client). All seven answers gave both amounts and were counted correct; the question file is unchanged.
+
+**What it does not show.** One judge, who also wrote the code and the questions. A difference between the branches, not of the added passages alone. Not Windows, not Codex, not one question at a time. The repeat
+that `AGENTS.md` asks for before a gain in accuracy is claimed has not been made; earlier series pointed the same way (4 against 5.5 and 2 against 4 wrong of 125) but were within chance.
 
 ## Setup
 

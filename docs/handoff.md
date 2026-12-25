@@ -1,6 +1,6 @@
 # Going on in another session
 
-What a new session needs besides `AGENTS.md`, as of 25 December 2026. Remove this file when the comparison below is recorded and the branches are merged.
+What a new session needs besides `AGENTS.md`, as of 25 December 2026. Remove this file when the branches are merged.
 
 ## Goal
 
@@ -13,7 +13,7 @@ hundreds of long Markdown files, PDFs, Excel and Word files, and the answers are
 - **Accuracy decides.** Tokens may rise for a good reason, must stay below ordinary file tools, and the rise is explained (`AGENTS.md`).
 - **Few general mechanisms.** No hand-set rules one after another, and nothing tuned on the documents or runs that judge it. An idea is tested with numbers before it is dropped.
 - **No feature is removed,** and `main` is not changed. No pull request, merge or release without asking.
-- Agent runs use up the owner's subscription: ask first, with the number of runs and the list price. The 28 runs below are approved, nothing else.
+- Agent runs use up the owner's subscription: ask first, with the number of runs and the list price. No run is approved now.
 - Everything must work on Linux, Windows and macOS. Work, code and commits are in English; messages to the owner are in Finnish, short and in plain words.
 
 ## Where things are
@@ -26,17 +26,15 @@ hundreds of long Markdown files, PDFs, Excel and Word files, and the answers are
 | Text recognition: design and measurements | [`better-ocr-plan.md`](better-ocr-plan.md) |
 | Semantic search: design and measurements | [`meaning-search-plan.md`](meaning-search-plan.md) |
 
-## Next: the comparison on four unused folders
+## The comparison on four unused folders is finished
 
-[`benchmarks/claude/four-folders-2026-12-31-linux`](../benchmarks/claude/four-folders-2026-12-31-linux/README.md) holds the rules, the scripts and every finished run.
+[Record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md): all four rules hold. 0 wrong answers of 300 for the algorithm, 10 of 300 for the development branch, 1 of 100 for ordinary file tools. All 28 approved runs are used up, and the verdicts and
+the key are committed. The recordings were never committed, because this repository is public; they are only on the machine of that session.
 
-1. **Count the runs:** folders with an `evidence.json`; 28 are needed. The weekly usage limit resets on 31 December 2026, 03:00 UTC.
-2. **Make the rest:** `run.mjs prepare WORK`, then `run.mjs run WORK`. A new `WORK` needs about 25 minutes for the pictures in the PDFs, and both versions read them. To read them once, copy
-   the `.doktimoi` folder of the first version's `ely-pdf` index into the other's before its build. The session that started the runs has a reminder to go on on 31 December,
-   05:15 Finnish time: make sure that only one place makes runs.
-3. **Save:** `judge.mjs evidence`, then commit the run folders. Never the recordings (`*.events.jsonl`, ignored by git): this repository is public.
-4. **Read blind:** `judge.mjs sheet`, then every answer in `review/sheet-*.md`. Do not open `review/key.json` or look at a run folder before the verdicts are written and committed. An
-   answer is `wrong` when it states something false, leaves out a condition or a part that the question asks for, calls something missing that the documents hold, or invents an answer to a question
-   they do not answer. Another wording, or more than the reference says, is not wrong. Note borderline cases with a reason in `review/reasons.json`.
-5. **Decide:** `judge.mjs result` applies the rules written beforehand. Add the result to that README, `search-experiments.md` and `benchmarks/README.md`, also if it is negative.
-6. **Then** study what the wrong answers never saw, and test changes on other material first. After this comparison the four folders no longer count as unused.
+## Next
+
+1. **The owner decides** whether `claude/session-coverage` is merged into the development branch `claude/nifty-knuth-l0fz2b`. Do not merge without that answer.
+2. **Before a release:** accept or fix the go-16 gap ([`todo.md`](todo.md)) and make agent runs on Windows. Both need the owner's approval, and so does a repeat of the comparison, which
+   `AGENTS.md` asks for before a gain in accuracy is claimed. The weekly usage limit stood at 94% on 25 December and resets on 31 December 2026, 03:00 UTC.
+3. **To improve:** the algorithm fills its room even when nothing fits. That costs tokens where the first answer already holds everything (`course-fi`, Rust reference). Test changes
+   on other material first: the four folders no longer count as unused.

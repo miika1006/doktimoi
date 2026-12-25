@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)). Next: 28 runs on four unused folders, [rules written, no run made](../benchmarks/claude/four-folders-2026-12-31-linux/README.md) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | **Passed on four unused folders** ([record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md)): 0 wrong answers against 10. Before that: 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)). | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -195,6 +195,10 @@ on new folders, where accuracy decides. Each call prints less than before; the e
 **An instruction to look up what the answer would call inferred: not passed.** 7 of 22 known wrong answers came out right with it and 8 without (same record).
 
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
+
+**With agents on four unused folders like the owner's: [passed](../benchmarks/claude/four-folders-2026-12-31-linux/README.md), all four rules.** 100 new questions on long Finnish Markdown files, Finnish PDFs, Finnish Word documents and English Office files, three
+runs a version and folder. 0 wrong answers of 300 against 10 for the development branch, 1.25 against 2.33 needed places a run never on screen, and 0.89 times its tokens (mean of the folders). The list price a run was 16% higher. Four of the ten wrong answers
+lacked a place that the added passages showed the algorithm; the others cannot be credited to it. The branches differ in more than the added passages, and the comparison has not been repeated.
 
 ## What the experiments taught
 
