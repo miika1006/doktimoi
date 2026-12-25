@@ -35,3 +35,26 @@ conditions: the zone rule 7, the feature gate 2, the HPA rule 2.
 4. Of 40 notes drawn at random, at most two say something their lines do not.
 
 Conditions are counted by the patterns of `plans.json`; where the two arms differ, the memo is read as well.
+
+## Result: not passed
+
+273 notes of 19 words on average for 13 pages ([`notes.json`](notes.json)). A rebuilt session held 55 to 83 of them, 2,400 to 3,700 tokens. The notes for the
+three missing conditions were on screen in every run except one: run 7 lacked the note on readiness, which it did not need.
+
+| Rule | Limit | Without notes | With notes | Met |
+| --- | --- | ---: | ---: | --- |
+| 1. Missing conditions stated, of 11 | at least 4 more with notes | 7 | 5 | **no** |
+| 2. Other conditions stated, of 59 | at most 2 fewer | 56 | 57 | yes |
+| 3. Words per memo | at most 10% more | 1,759 | 1,775 (+0.9%) | yes |
+| 4. Notes that say something their lines do not, of 40 drawn | at most 2 | – | 0 | yes |
+
+- **The notes were right and in view, and the memos still left the conditions out.** Simply writing again brought back seven of 11, more than the notes did.
+- The patterns count 7 and 55 without notes, 6 and 57 with them ([`count.mjs`](count.mjs)). Reading changed two: `6.same` states the HPA rule in
+  other words, and `10.added` says that the minimum is 0 without the `minDomains` rule. The zone passages of all 20 memos were read without the arm.
+- **What this means:** whether a memo states a condition the agent has read varies from one writing to the next. More text about it, reworded or not, did not change that here,
+  as the [instruction](../meaning-search-2026-12-25-linux/rewrite/README.md) did not either.
+- **Not tested:** notes in place of the original text, notes while the agent still searches, other folders.
+- **Price:** $1.98 for the notes and $9.42 for the rewriting, $11.40 at list price instead of the $6 estimated. The estimate took the lower price of an
+  unchanged session, but every session had to be sent in full.
+
+`node benchmarks/claude/section-notes-2026-12-25-linux/count.mjs` counts again. `answers/` holds the memos and their usage.

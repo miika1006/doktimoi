@@ -99,4 +99,9 @@ always lacked a place that was never shown.
 
 Doktimoi has no model to reword with, so only the choice of what to repeat was tested, free of charge. A list of up to 3,000 tokens held the missing
 condition in at most 3 of the 12 cases, whether it was made of the shown passages that fit the questions best, of their sentences with a condition word, or of such
-sentences whose words the finished plan does not hold. Not tested: notes that the agent writes once for every section when a folder is set up.
+sentences whose words the finished plan does not hold.
+
+**Notes written in advance: not passed** ([record](../benchmarks/claude/section-notes-2026-12-25-linux/README.md)). A model wrote short notes about every section
+before any question was known, and ten recorded runs wrote their plan again with the notes under the passages they had read. The notes were correct
+and in view, but the plans stated 5 of the 11 missing conditions with them and 7 without. Whether a plan states what its agent has read
+varies from one writing to the next, and neither more text nor an instruction has changed that so far.
