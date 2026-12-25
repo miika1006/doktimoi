@@ -21,14 +21,23 @@ import { parseArgs } from 'node:util';
  * @param raw the recording (`N-arm.events.jsonl`)
  * @param prompt the task as given (`N-arm.prompt.txt`), which the recording does not hold
  * @param beforeAnswer ends after the last tool result, so that the agent writes its answer again
+ * @param afterCall ends after the result of this tool call, counted from 1, and of those made at the same time
+ * @param move [from, to]: the documents' folder then and now, replaced everywhere but in the agent's signed thinking
  * @param changeOutput gets the text of every tool output and returns what the session holds instead
  * @param addToSkill text added to the end of the skill's instructions, as if the run had read it there
  */
-export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, addToSkill, changeOutput } = {}) {
+export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, afterCall, move, addToSkill, changeOutput } = {}) {
   const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
   const version = events.find(event => event.type === 'system' && event.subtype === 'init')?.claude_code_version;
   let messages = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
   if (beforeAnswer) messages = messages.slice(0, messages.findLastIndex(event => event.type === 'user') + 1);
+  if (afterCall) messages = messages.slice(0, endOfCall(messages, afterCall));
+  if (move) {
+    const moved = value => JSON.parse(JSON.stringify(value).replaceAll(JSON.stringify(move[0]).slice(1, -1), () => JSON.stringify(move[1]).slice(1, -1)));
+    prompt = moved(prompt);
+    messages = messages.map(event => ({ ...event, message: { ...event.message, content: Array.isArray(event.message.content)
+      ? event.message.content.map(part => /thinking/.test(part.type) ? part : moved(part)) : moved(event.message.content) } }));
+  }
   let parentUuid = null, added = false;
   const line = (type, message, { timestamp, requestId, isMeta } = {}) => {
     const uuid = randomUUID(), entry = { parentUuid, isSidechain: false, type, message, uuid, timestamp: timestamp ?? new Date().toISOString(),
@@ -58,6 +67,24 @@ export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer
   }
   if (addToSkill && !added) throw new Error('This recording holds no skill text to add to');
   return lines;
+}
+
+/**
+ * How many messages end with the result of tool call number `call`. Calls made at the same time end together, because
+ * a session cannot go on with a call that has no result.
+ */
+export function endOfCall(messages, call) {
+  const open = new Set();
+  let done = 0;
+  for (const [i, { message }] of messages.entries()) {
+    for (const part of [message.content].flat()) {
+      if (part?.type === 'tool_use') open.add(part.id);
+      if (part?.type === 'tool_result' && open.delete(part.tool_use_id)) done++;
+    }
+    // The skill's text follows its call as a message of its own, and must not be cut off.
+    if (done >= call && !open.size && !messages[i + 1]?.isSynthetic) return i + 1;
+  }
+  throw new Error(`The recording has only ${done} tool calls with a result`);
 }
 
 /** Where Claude Code looks for the sessions of a working folder. */

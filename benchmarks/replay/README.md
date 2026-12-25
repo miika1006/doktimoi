@@ -71,6 +71,17 @@ Follow these steps in order. The first two are free and decide what kind of faul
 
    The second command lists, for one question, which runs had the text on screen and which stated it. It asks nobody yet.
 2. **Never on screen: a fault of the search or of the questions asked.** Try a change with the tests above, for example `extra`.
+   For ideas, `debrief.mjs` asks the agents: those with a wrong answer what was missing and what would have brought it, those that
+   found the same place late how they did. Read the replies, write the proposals as a numbered list, and start it again with
+   `--proposals`: everyone then reads all replies and says for each proposal whether it would have changed what they did.
+
+   ```sh
+   node benchmarks/replay/debrief.mjs --corpus sqlalchemy --runs benchmarks/claude/<run folder> --output /tmp/debrief
+   ```
+
+   About $0.80 an agent for both rounds (list price, `claude-opus-5-5`), with `--go` only. **Count before building:** agents know the
+   missing text by then and take what would have led to it for a rule. In the first use nine of 25 asked to fill the gaps between two
+   shown pieces and eight to follow the read hints, and both showed fewer needed places when counted over all recordings.
 3. **On screen but not in the answer: no search can fix it. Ask the agents why.** Add `--go` to the second command. It rebuilds the
    sessions from the recordings, so it works long after the runs and on another computer, and asks in two rounds:
    - *Round 1:* each agent alone. Those that left it out are asked why; those that stated it, how they came to.
@@ -94,13 +105,28 @@ Follow these steps in order. The first two are free and decide what kind of faul
    - Unchanged rewrites alone tell how much of a gap is chance. Do them before looking for a cause.
    - Take the runs that succeeded too, or a change that breaks something goes unnoticed.
    - Try it on a task that did not suggest the change.
-   - It cannot test a change of the search: other output would have led to other calls.
-6. **Confirm with new paired runs** (AGENTS.md). Steps 1 to 5 only tell what is worth them.
+   - It cannot test a change of the search: other output would have led to other calls. `continue.mjs` can, see below.
+6. **Let failed runs go on with another version.** `continue.mjs` keeps a recording up to its first batch (`--after first-batch`), up to the end
+   of its searches (`--after last`) or up to a tool call by number. From there the agent works on with live tools and the plugin of a
+   checkout, with the documents, the index and the session's record of what it was shown in place.
+
+   ```sh
+   node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/go-docs --version now=. --version new=../other-checkout \
+     --repeat 3 --output /tmp/continued --run benchmarks/claude/<run folder>/2-plugin.events.jsonl
+   ```
+
+   - The version that failed must go on as well: many failures heal by chance.
+   - Take as many runs that succeeded, or harm goes unnoticed. Judge without seeing the version.
+   - The first repeat of a run costs about $0.70, each further one $0.20, because the recorded part is then in the model's cache.
+   - It says which change helps in known situations, not how often such situations occur.
+7. **Confirm with new paired runs** (AGENTS.md). Steps 1 to 6 only tell what is worth them.
 
 ## Files
 
 - `sessions.mjs`: rebuilds a recorded run as a session that Claude Code can resume.
 - `why.mjs`: asks the agents of recorded runs in two rounds.
+- `debrief.mjs`: asks the agents of runs that lacked a place, and of those that found it late, in two rounds.
+- `continue.mjs`: lets recorded runs go on from a chosen call with live tools and another version of the plugin.
 - `rewrite.mjs`: has the agents of recorded runs write their answer again, with and without one more instruction.
 - `notes.mjs`: has a model write notes about every section of some pages; `rewrite.mjs --notes` puts them under the passages a run had read.
 - `leftovers.mjs`: what if every later call had also printed the best passages the session was not shown, for all questions so far? Results in [search experiments](../../docs/search-experiments.md).
@@ -108,7 +134,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
 - `pointed-to.mjs`, with `pointed-to.json`: does a session show the footnotes and sections that a relevant text points to? Needs no recordings; download the documents first.
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
-- `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 85 of them are in git history only, at
+- `judged.json`: answers of 135 runs judged by hand without knowing which search the run had; 85 of them are in git history only, at
   `55eef1e`. Other runs are graded by [`check-answers.mjs`](../corpora/check-answers.mjs), which finds wrong
   values and false absences only. Read every answer it calls wrong after new recordings: a question whose right answers lack a
   number that it does not ask for belongs in `falseAlarms`.
