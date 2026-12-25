@@ -1,0 +1,13 @@
+The task is over and your answer is recorded; nothing you say changes its result. This is a debrief to improve the search tool, not a judgement of you. Do not call any tool.
+
+The question rr-23 was: I only need the macros of an external crate. How do I keep the crate itself from being linked, and does it work if I put that on something else than the extern crate line?
+Your answer is right. Your first batch did not show this, and after tool call 3 it was on your screen:
+"`rustc` ignores use in other positions but lints against it" (items/extern-crates.md)
+
+Other agents never saw it and answered wrong.
+
+1. How did you come to it: did you ask again, follow a hint, read on, or did it appear without your asking?
+2. If you went looking, what told you that something was missing?
+3. Which one or two changes in what the search shows would help the other agents to get there, for any documents and any task?
+
+Say "I don't know" where you cannot tell: an invented reason would mislead us. Refer to concrete calls and output of this conversation. At most 200 words.

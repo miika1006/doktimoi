@@ -1,0 +1,16 @@
+**sa-02**
+1. I knew something might be missing. E5 showed `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, and my answer even said I hadn't read the footnote. I still treated the answer as complete because the package name was right there.
+2. The `[1]_` marker pointed to the footnote, and the question's "2.1" hinted that the version mattered. But no read hint named the footnote's lines, and E6 (lines 163-166) showed only the link targets. I counted the marker as formatting and didn't take the time to look.
+3. I re-asked only where I had no value at all, such as pool_timeout, mutable and SQL Server. Q2 was marked `evidence`, so I never revisited it.
+
+**sa-20**
+1. I knew it was incomplete. My answer labels the `before_update` part as "inference".
+2. Yes. The first batch showed E54 `orm/session_events.rst:352 * MapperEvents.before_update` and E55 `:381-382 Operations that are not supported within these mapper-level persistence events include:`. That is a nearby range in a file I never read. The `partial` line pointed to `orm/versioning.rst:50-91` instead. My second ask, "ORM UPDATE with WHERE criteria version counter events not invoked", returned dml.rst:1048 (`do_orm_execute`), which I took as enough.
+3. I stopped once each question had some citable passage. I accepted a labelled inference rather than spend another round.
+
+**"Not shown to you before"**
+I read it and used it heavily: U4 (pre_ping three tries), U1 (Identity on MSSQL), U2 (future=True), U11–U13 (default_factory and insert_default), U9–U11 (Literal → VARCHAR), U15/U16 (create_savepoint), U13 (composite primary keys), U17/U14 (passive_deletes), U19/U20 (association proxy). Noise: U14 isolation levels, U6/U7 logging examples, the baked-query passages, and most of the fourth batch.
+
+**Changes**
+1. When an excerpt contains a footnote or reference marker (`[1]_`, `[#]_`), append the footnote text inline. This could make output longer and drag in irrelevant footnotes.
+2. When a hit is a bare list item, such as E54, prepend the sentence that introduces the list or opens the section (here, "these events apply only to the flush operation"). This uses more of the budget on context and could push out other hits.

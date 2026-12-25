@@ -29,7 +29,7 @@ import { openCorpus, questionSets, recordedRuns, replayed, table, words } from '
 const CLI = fileURLToPath(new URL('../../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const LINE_NUMBER = /^[^\S\n]*(?:[\w./\\: -]*?[:-])?\s*\d+(?:→|\t|:|-|: )/gm;
 // As in the product (leftovers.mjs). The reference and labels of a passage take about 25 tokens and 60 characters.
-const SHARPNESS = 8, RANKED = 100, KEPT = 40, ROOM = 5000, LEAD_TOKENS = 20, SHOWN_CHARS = 29400;
+const SHARPNESS = 8, NOTHING = 0.4, RANKED = 100, KEPT = 40, ROOM = 5000, LEAD_TOKENS = 20, SHOWN_CHARS = 29400;
 const flat = text => ` ${words(text)} `;
 
 /** Every passage of an index, with its neighbours in the same section. */
@@ -69,7 +69,8 @@ function chances(rows, all, section, follow, sharp) {
     for (const { chunk, score } of rows) if ((best.get(chunk) ?? best.set(chunk, []).get(chunk)).length < 3) best.get(chunk).push(score);
     rows = rows.map(row => { const list = best.get(row.chunk); return { ...row, score: row.score + section * list.reduce((a, b) => a + b, 0) / list.length }; }).sort((a, b) => b.score - a.score);
   }
-  const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(sharp * (score / top[0].score - 1))), sum = weights.reduce((a, b) => a + b, 0);
+  const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(sharp * (score / top[0].score - 1)));
+  const sum = weights.reduce((a, b) => a + b, top.length ? Math.exp(sharp * (NOTHING / top[0].score - 1)) : 0);
   const list = top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]), lent = new Map();
   if (follow) for (const [entry, chance] of list) for (const other of all.pointedTo(entry)) if (!lent.has(other)) lent.set(other, follow * chance);
   return [...list, ...lent];

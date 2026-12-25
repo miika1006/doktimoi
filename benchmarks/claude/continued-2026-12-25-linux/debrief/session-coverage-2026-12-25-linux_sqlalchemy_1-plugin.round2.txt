@@ -1,0 +1,22 @@
+**1. Which explanation fits me best.** Agent 11's account of sa-20 fits me best. It saw the same E53/E54 lines in `orm/session_events.rst`, the same hint pointing to `orm/versioning.rst:50-91`, and the same `do_orm_execute` line, and also accepted a labelled inference. The explanation I believe least is that a mis-aimed hint caused my miss. I never even ran that hint, so it played no part.
+
+I need to correct my first reply. In my last call I did read `orm/versioning.rst:12-37`, and it contains the warning that versioning works only during flush. So only the before_update half was actually missing.
+
+**2. Would each change have altered what I did?**
+1. No. The only hint for this question named `versioning.rst:50-91`, which does not contain the events sentence.
+2. I don't know. E54 ends at "include:", so extending it would show the list that follows. The quoted sentence probably sits before line 352, not after.
+3. No. This doesn't touch sa-20, and I had already read the Netezza footnote at `dialects/index.rst:162`.
+4. No. Q21 was already marked `partial`.
+5. No. The same reason as 1 applies.
+6. Yes. I had explicitly labelled before_update as inference. A required lookup of that claim, e.g. "mapper events only flush ORM-enabled update", would have targeted the right sentence. Agents 3, 7 and 9 got it from that kind of search.
+7. No. None of my "Not shown" lists contained the passage, so labelling them by question would have changed nothing.
+8. I don't know.
+9. I don't know, but it is plausible. "apply **only** … **not** to the ORM-level" is a strong limiting sentence, so it might have ranked into my "Not shown" lists.
+10. No. Before_update itself was matched (E52, E53), so this check would not have flagged the gap.
+
+**3. What I would build, and what is missing.**
+- **Build first:** change 6. It is the only change that clearly acts on a gap I had already admitted.
+- **Would not build:** change 8. The "Not shown" lists answered sa-01, sa-05, sa-12, sa-16 and sa-24 for me without my asking. A trimmed list would have dropped some of those finds.
+- **Missing from the list:** when a hit is a bare list item, such as E53's "* :meth:`.MapperEvents.before_update`", prepend the sentence that introduces the list. Here that sentence was the answer. The cost is more budget spent on each hit.
+
+VOTE: 6, 9, 2; NOT: 8

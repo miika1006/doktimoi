@@ -1,0 +1,25 @@
+**1. Whose explanation fits my case, and a correction**
+
+Agent 8 fits my case best. I had an open inference on sa-20, accepted it without following the read hint, and never ran `unread`. I believe Agent 1's guess least: that the missing text sits near `session_events.rst:381`. Agent 1 (found) places it at `orm/versioning.rst:14-20`.
+
+That means my first reply was wrong. The hint I blamed, `orm/versioning.rst:50-91`, probably doesn't contain those lines. A hint that did cover them was in my first batch, but under Q5, the rowcount question: "read orm/versioning.rst:3-37". I skipped it because Q5 was already answered and the hint wasn't tied to sa-20. U29 (`versioning.rst:39-46`) in my second batch started just after the warning.
+
+**2. Would each change have altered what I did?**
+1. **Yes.** The unread `versioning.rst:3-37` would have been printed in batch 2 or batch 3.
+2. **Don't know.** None of my sa-20 excerpts stopped at that warning.
+3. **No.** I read the Netezza footnote at line 151 myself.
+4. **Don't know.** sa-20 was already marked `partial`, and I knew it was open.
+5. **Don't know.** It would have listed Q5's hint, but I'd have seen it as belonging to Q5, not sa-20.
+6. **Yes.** I wrote "inference" and then stopped. One forced lookup on "version_id_col only flush UPDATE where" would likely have found it.
+7. **Don't know.** U14 would have been tagged to sa-20, but U14 isn't the missing text.
+8. **No.** If anything, it would have hurt. The added part answered sa-01, 05, 12, 16 and 24 for me.
+9. **Don't know.** The warning ("only applies… does not take effect") limits a feature, but I can't tell how it ranked.
+10. **Yes.** It would have said that the version_id_col half of sa-20 had nothing.
+
+**3. What to build first, what not to build, what's missing**
+
+I'd build change 1 first. I would not build change 8: unasked-for passages were among my most useful evidence.
+
+Missing from the list: when a hint given for one question covers a range that also matches another open question's terms, the tool should show the hint under both questions. Here `versioning.rst:3-37` matched sa-20's "version_id_col".
+
+VOTE: 1, 6, 10; NOT: 8

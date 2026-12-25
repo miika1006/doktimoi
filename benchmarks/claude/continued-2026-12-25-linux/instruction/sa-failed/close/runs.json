@@ -1,0 +1,111 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "349b27b65cf492df03813f733b9adb62865e1f79bd5e2fa2cab669e529e53ab1",
+    "files": 152,
+    "bytes": 2153261
+  },
+  "sources": [
+    "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/1-plugin.events.jsonl",
+    "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/5-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/2-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/4-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy-repeat/4-plugin.events.jsonl"
+  ],
+  "addToSkill": "Before you answer, look once more, in one call, for every claim that you would otherwise call inferred, unread or not stated: read the note or the section it depends on, or ask for that fact alone. Label only what is still open after that.",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/1-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 166300,
+      "costUsd": 0.7042630000000001,
+      "seconds": 40
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/5-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 166166,
+      "costUsd": 0.7004496,
+      "seconds": 37
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/2-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 89086,
+      "costUsd": 0.6752802,
+      "seconds": 36
+    },
+    {
+      "pair": 4,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/4-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 182177,
+      "costUsd": 0.7709969999999999,
+      "seconds": 41
+    },
+    {
+      "pair": 5,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy-repeat/4-plugin.events.jsonl",
+      "afterCall": 6,
+      "totalTokens": 163697,
+      "costUsd": 0.6907080000000001,
+      "seconds": 36
+    },
+    {
+      "pair": 6,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/1-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 166032,
+      "costUsd": 0.1958936,
+      "seconds": 36
+    },
+    {
+      "pair": 7,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/5-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 166131,
+      "costUsd": 0.19366280000000002,
+      "seconds": 37
+    },
+    {
+      "pair": 8,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/2-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 89119,
+      "costUsd": 0.0962988,
+      "seconds": 34
+    },
+    {
+      "pair": 9,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy/4-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 182354,
+      "costUsd": 0.2077656,
+      "seconds": 40
+    },
+    {
+      "pair": 10,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy-repeat/4-plugin.events.jsonl",
+      "afterCall": 6,
+      "totalTokens": 163508,
+      "costUsd": 0.19170359999999997,
+      "seconds": 35
+    }
+  ]
+}

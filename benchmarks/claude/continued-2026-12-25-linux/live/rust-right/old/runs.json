@@ -1,0 +1,25 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "8c4f312a4db76c84c64bc994044e5598538356e1724100166de569f6574867b0",
+    "files": 121,
+    "bytes": 1138924
+  },
+  "sources": [
+    "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers-2/3-plugin.events.jsonl"
+  ],
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers-2/3-plugin.events.jsonl",
+      "afterCall": 2,
+      "totalTokens": 169621,
+      "costUsd": 0.661331,
+      "seconds": 45
+    }
+  ]
+}

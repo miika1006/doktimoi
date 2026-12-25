@@ -1,0 +1,13 @@
+**1. Did I think I had everything?** Yes. The batch output marked Q2 `evidence` rather than `partial`, with no "First result lacks" hint. E5 looked like a complete answer: `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`. I treated the `[1]_` as table markup. It is actually a footnote reference, and I didn't think about what the footnote might say. I also didn't check that "SQLAlchemy 2.1" in the question was covered by anything in the excerpt.
+
+**2. Did anything point to the missing text?** Only the `[1]_` marker itself. No read hint, line range or reference pointed to the footnote's location. Since the status was `evidence`, I saw no reason to run a read on dialects/index.rst. I didn't follow the marker because I didn't recognise it as a pointer.
+
+**3. What decided my follow-ups, and when I stopped?** I asked again only about questions marked `partial` whose excerpts lacked the key fact: pre_ping retries, pool_timeout, the mutable nesting, Literal/Enum, mapper events, cascades. I stopped once each of those had a direct statement or I had decided it was not documented. Q2 never got a second look.
+
+**The "Not shown to you before" sections:** I read them.
+- **Used:** U1 (MSSQL Identity supports only start/increment), U2 (future=True), U11 (the cascades steps), U16 (create_savepoint), U18 (mapper events apply only to flush), U12/U14 (scalar association proxy), U15 (selectinload and composite keys), U8/U9 (default_factory chart).
+- **Noise:** the mode=memory pool items (U9–U11 in the second batch), the collection_api key mutations, baked queries, the Oracle sequence INSERT, the QueuePool explanation lines and the deprecation fragments.
+
+**Changes that would have brought me the text:**
+1. **Expand footnote markers.** When an excerpt contains a footnote reference such as `[1]_`, `[^1]` or `[#]_`, add the footnote's text and line from the same file to the excerpt. Downside: more output, and auto-numbered `[#]` footnotes can be matched to the wrong text.
+2. **Check the question's version qualifiers.** If the question names a version ("2.1") that doesn't appear in the excerpt, downgrade the status from `evidence` to `partial` with "First result lacks: 2.1". Downside: false alarms when the docs take the version for granted, which would trigger more needless reads.

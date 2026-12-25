@@ -1,0 +1,29 @@
+**1. Whose explanation fits my case, and which I believe least**
+
+Agent 5 (go-docs, also missed go-16) fits my case best. We both saw the 404/410 fallback text, treated it as the answer, and skipped the `partial output_cap` hint. Agent 4 (go-docs) found the missing sentence at ref/mod.md:310-316. My Q16 hint said `read ref/mod.md:303-335`, which contains those lines. In my first reply I said the hint was "probably" the right place. It was. I wasn't misled; I just didn't follow it.
+
+I believe least the idea that "+N lower-ranked" hid the text. My Q16 line had no "+N". I can't judge the other agents' cases.
+
+**2. Would each change have altered what I did?**
+1. Yes. The text was inside my hinted range, and an automatic print of it would have put it on screen in call 2.
+2. No. E39–E41 were not cut off mid-sentence.
+3. No. There were no footnotes.
+4. I don't know. Q16 was already `partial`. Whether "package" would have been listed as an uncovered word, I can't tell.
+5. I don't know. I saw the hint and still judged it optional. A repeated reminder might have changed that.
+6. No. I didn't label go-16 as inferred; I thought it was answered.
+7. No. Call 2's added passages on GOPROXY (U40, U43) were already clearly about go-16.
+8. I don't know. That added part supplied go-06 (U16, go1.18) and go-10 (U35). Trimming it could have cost me those.
+9. No. The missing sentence is a fallback rule, not a limit.
+10. No. go-16 has only one part.
+
+**3. Build first, don't build, and what's missing**
+
+Build 1 first. It is the only change that would certainly have shown me the text.
+
+I would not build 8. My "Not shown to you before" part was worth a lot: go-06, go-10, go-15 and go-19 all drew on it, and its relevance is hard to predict in advance.
+
+Missing from the list:
+- **Word coverage.** Flag question words that no excerpt contains. Here "package" and "no module" never appeared in E39–E41.
+- **A softer rule in the skill.** The skill calls a `partial output_cap` hint "optional when the excerpts suffice". That wording let me skip it. It should say to run the hinted read when it costs just one call.
+
+VOTE: 1, 5, 2; NOT: 8

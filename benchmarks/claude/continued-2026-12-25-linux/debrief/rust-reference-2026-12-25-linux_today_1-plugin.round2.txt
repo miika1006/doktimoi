@@ -1,0 +1,28 @@
+**1. Whose explanation fits me best**
+
+Agent 15 fits my rr-23 case most closely: lines 71-80 were skipped between E64 (66-70) and E65 (81-82), and I read the gap as the documents saying nothing. One correction to my first reply: Agent 15's hint pointed elsewhere, but mine did not. My first batch printed `read items/extern-crates.md:64-102`, the right range, and I still skipped it. Agent 8 followed that same hint and found the text. So for rr-23 my miss was my own judgement, not a misleading hint.
+
+For rr-06 my first account still stands. The hint `684-717` ended before the missing lines 720-721, and I didn't notice the gap.
+
+I believe least the "my read hit the output cap" explanations from Agents 3, 8 and 9. They don't apply to me: my one `read` call printed everything I asked for. I also never saw a "Not shown to you before" section in any of my outputs. I don't know why.
+
+**2. Would each change have changed what I did?**
+
+1. **Follow the hints for the agent:** Yes for rr-23, because 64-102 would have been printed. No for rr-06, because 684-717 doesn't cover 720-721.
+2. **Never stop in the middle:** Probably yes for rr-06. E14 is one bullet in a list, so extending to the end of the list would have shown 720-721. Don't know for rr-23, since E64 ended at the end of a note.
+3. **Print footnotes:** No. Neither question had a footnote.
+4. **Honest status:** No. Q23 was already marked `partial`.
+5. **Keep open hints in view:** Likely yes for rr-23. After the reads I ran another batch, and a reminder line would have named Q23.
+6. **Instruction before the answer:** Yes for rr-23. I wrote "do not say what happens on other items", which is exactly an unstated claim. No for rr-06, because I thought it was complete.
+7. **Name the question:** No. No passages were added to my outputs.
+8. **Add less:** Don't know.
+9. **Limits first:** Don't know. The missing rr-23 sentence uses "ignores", not "only" or "not".
+10. **Parts of a question:** Yes for rr-23, which has two parts. No for rr-06.
+
+**3. What I would build, and what is missing**
+
+I would build first a gap fill: when two excerpts come from the same section and only a few lines apart, print the lines between them, or at least the rule IDs in that gap. That is missing from the list, and it would have caught both of my misses. Change 2 is the closest item on the list.
+
+I would not build change 9. It is a keyword heuristic, and it would not have surfaced either missing sentence.
+
+VOTE: 2, 6, 1; NOT: 9

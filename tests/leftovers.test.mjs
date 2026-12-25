@@ -55,10 +55,13 @@ test('chances fall with the score and count only passages in scope', () => {
   const rows = [{ chunk: 'other', first: 0, last: 0, score: 2 }, { chunk: 'a', first: 0, last: 1, score: 1 }, { chunk: 'a', first: 3, last: 3, score: 0.5 }];
   const [[chunk, first, last, best], [, , , next], ...none] = likely(rows, id => id === 'a');
   assert.deepEqual([chunk, first, last, none], ['a', 0, 1, []]);
-  assert.ok(best > 0.9 && next < 0.1 && Math.abs(best + next - 1) < 0.01);
+  assert.ok(best > 0.9 && next < 0.1 && best + next < 1);
   assert.deepEqual(likely([], () => true), []);
-  // A long question matches no passage in full, so all of its scores are lower.
-  assert.deepEqual(likely(rows.map(row => ({ ...row, score: row.score / 5 })), () => true), likely(rows, () => true));
+  // A long question matches no passage in full, so all of its scores are lower, yet its best passage stands out as much.
+  const chances = by => likely(rows.map(row => ({ ...row, score: row.score * by })), id => id === 'a').map(entry => entry[3]);
+  assert.ok(chances(0.7)[0] > 0.8 && Math.abs(chances(0.7)[0] / chances(0.7)[1] - best / next) < 1);
+  // Nothing here answers a question whose best passage hardly matches it.
+  assert.ok(chances(0.2)[0] < 0.01, String(chances(0.2)));
 });
 
 test('a passage cites its own lines, rows and pages, under its headings and table header', () => {
@@ -86,6 +89,15 @@ test('later calls bring what earlier questions left out, once, and never what wa
   assert.equal((await askedBefore(root, 's')).length, 2);
   assert.doesNotMatch(kept, /boat|rent|blueberry|\.md/);
   assert.equal(await askedBefore(root, 'another session'), undefined);
+});
+
+test('a question about something else takes no room from those the folder answers', async t => {
+  const docs = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`${i}.md`, `# Pier ${i}\n\n${`Pier ${i} holds boats of length ${i} and more in the harbour. `.repeat(8)}\n`]));
+  // One word of the question is in the folder, and only there: the word alone must not count as a full match.
+  const { root, call } = await folder(t, { ...docs, 'stray.md': '# Notes\n\nThe quorum met.\n', 'rent.md': '# Rent\n\nRent of the pier boat is forty euros.\n' });
+  await call(['which quorum elects leaders during partition recovery', 'rent of the pier boat'], 'The first answer of this session.');
+  const [stray, rent] = await askedBefore(root, 's');
+  assert.ok(stray[0][3] < 0.2 && rent[0][3] > 0.5, `${stray[0][3]} ${rent[0][3]}`);
 });
 
 test('the scope of a question holds for its leftovers, and changed files bring no stale text', async t => {

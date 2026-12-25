@@ -411,8 +411,9 @@ class Index {
     // An index opened for reading can still have the format of an earlier version.
     if (!words.length || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
     const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
-    // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this.
-    const most = counts => 2.2 * counts.reduce((sum, n = 0) => n ? sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))) : sum, 0);
+    // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this. A term that no passage holds
+    // counts too: without it a question about something else gets a full score for one stray word.
+    const most = counts => 2.2 * counts.reduce((sum, n = 0) => sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))), 0);
     const wordMost = most(words.map(term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n));
     const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
     // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces

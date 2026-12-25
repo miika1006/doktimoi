@@ -1,0 +1,23 @@
+**1. Whose explanation fits best?** Agent 11's fits my case best. My first batch showed E51, a bare list item: session_events.rst:381-382, "Operations that are not supported within these mapper-level persistence events include:". It also showed E50 at 352-353, two bare bullet lines. My hint pointed elsewhere, to `orm/versioning.rst:50-91`. I accepted a labelled inference because the `do_orm_execute` line in call 4 seemed close enough.
+
+**A correction to my first reply.** I said the hint pointed to the missing place. Agents 1 and 8 found the versioning warning at versioning.rst:14-20, so 50-91 may not have contained it. I don't know whether it did.
+
+I believe Agent 1's (missed) rare-term explanation least as a general cause. In my output, "Rare: before_update (2 sources)" was already shown, and it still didn't move me.
+
+**2. Would each change have altered what I did?**
+1. Yes. The added part of call 3 or 4 would have printed versioning.rst:50-91 without my asking. Whether that range held the text, I don't know.
+2. Don't know. Extending E51 past its colon, or E50 past its bullets, probably reaches session_events.rst:350-363, where Agent 1 found the "only flush" sentence. I can't confirm the exact lines.
+3. No for sa-20. For sa-02 I had already read the footnote.
+4. No. Q21 already said `partial`.
+5. Yes. I never went back to Q21's hint after call 2, and a closing reminder line would have been in calls 3 and 4.
+6. Yes. I wrote "inference" for sa-20 and stopped. A required lookup would have been one more call.
+7. Yes, slightly. U12 (declarative_config) served sa-20, but I had to work that out myself.
+8. Don't know. The added part supplied several of my answers (U5, U2, U3, U15); trimming it might have cut those.
+9. Yes. "only applies… does not take effect" is exactly that kind of limiting text.
+10. Yes. sa-20 has a version part and an events part. "Nothing for: version_id_col" would have been explicit.
+
+**3. What to build first, and what not to build.** I'd build 6 first: it's cheap and aimed exactly at the inference labels I left. I would not build 8. In my calls the added part was the most productive output, so a stricter threshold risks hiding answers.
+
+**What's missing from the list:** the skill told me to run `unread` with a draft before finishing, and I never did. Nothing in the output reminded me. A final-call reminder, or running `unread` automatically on answers labelled as inference, is not on the list.
+
+VOTE: 6, 9, 1; NOT: 8

@@ -1,0 +1,11 @@
+**1. Did I think I had everything?** Mostly, yes. My answer came from U28 in the second call's "Not shown to you before" block: patterns.md:345-359, which says *"`name` is moved out of `person`. Trying to use `person` as a whole or `person.name` would result in an error because of *partial move*."* It matched the question closely, so I treated it as complete. Nothing told me there was a condition missing. I never saw the "only if the type cannot be copied" exception, so I didn't know it existed.
+
+**2. Did anything point to the missing place?** Yes, twice. In the first batch, Q16 said *"First result lacks: ref. … read patterns.md:165-233"*. When I ran that read, it cut off at line 204 with *"[Excerpt; expand before relying on omitted conditions.]"* and *"[Continue: read "patterns.md:205-233"]"*. I didn't follow it. U28 had just shown me an on-topic example, so the rest of the range seemed redundant. The Continue line gives no hint of what those lines contain, so it lost out to text I could already see.
+
+**3. What decided my follow-ups and when I stopped?** I re-asked only where I had no direct statement at all: rr-04, 09, 10, 11, 12, 13, 15, 18 and 20. For rr-16 I already had a matching passage, so I stopped.
+
+**"Not shown to you before" block:** Yes, I read it. I used U28 (rr-16), U2 (export_name edition), U25/U26 (no_std), U7 (main), U34 (closure Send), U20 (macro repetition) and U13 (enumerations). Noise: link-reference lists (U14, U17, U23), x87 and other inline-assembly rules, Windows raw-dylib, wasm target features.
+
+**Changes that would have helped:**
+1. **Say what a cut-off read is missing.** Instead of a bare Continue line, name the rule IDs in the omitted lines and flag condition words, e.g. "205-233 omitted: patterns.ident.move…, contains 'cannot be used afterwards', 'only if'". Risk: longer output, and rule IDs alone may still look skippable.
+2. **Put the defining rule next to an example.** When a "Not shown" passage is an example, add the rule paragraph it illustrates (the one stating the condition). Risk: duplicated text and less room for other questions' passages.

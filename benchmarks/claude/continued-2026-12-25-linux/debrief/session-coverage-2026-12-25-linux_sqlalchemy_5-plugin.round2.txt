@@ -1,0 +1,29 @@
+**1. Which explanation fits my case?**
+
+The two that fit best are Agent 15's gap between nearby excerpts and Agent 7's "excerpt ends inside a list".
+- E43 (`orm/declarative_tables.rst:1548-1550`) stopped at "1. If the Enum is linked to an enum.Enum object,".
+- U8 began at 1559.
+- The answer sat in the roughly 8 lines between them, which I never saw.
+
+The one I believe least for my case is "rank limiting passages first" (found Agent 1). The text I missed states a default, not a warning.
+
+Correction to my first reply: I proposed ranking passages that contain the question's terms together. The more direct fix is to never cut an excerpt off mid-list, or to close small gaps between excerpts.
+
+**2. Would each change have altered what I did?**
+1. No. The hinted read for that ask was `declarative_tables.rst:1483-1532`, which ends before line 1548.
+2. Yes. E43 would have continued to list item 2, which is the Literal → VARCHAR rule.
+3. No for sa-15. I only caught the sa-02 footnote by chance, through my read of `dialects/index.rst:140-200`.
+4. Don't know. The line was already `partial`, and "postgresql" did appear in the excerpts, so nothing would have been flagged as open.
+5. No. The only hint I skipped (1483-1532) did not contain the answer.
+6. No. I did not think sa-15 was inferred.
+7. No. I already applied U8 to sa-15.
+8. No. It might even have hurt: the less important-looking U5 in my second call gave me the pre_ping "three times" answer for sa-01.
+9. Don't know. "no name is generated" includes a negation, but the passage would have to be a candidate first.
+10. No. sa-15 asks about one thing.
+
+**3. What I would build, skip, and add**
+- **Build first:** change 2. It is cheap, works for any documents, and would have fixed my miss directly.
+- **Not build:** change 8. A thinner "Not shown" part would have cost me sa-01, sa-12 (U4) and sa-23 (U13).
+- **Missing from the list:** close small gaps between excerpts from the same section. Show the skipped lines, or say "N lines skipped: 1551-1558". That alone would have exposed the gap between E43 and U8 for sa-15, and Agent 14's and Agent 15's misses too.
+
+VOTE: 2, 3, 1; NOT: 8

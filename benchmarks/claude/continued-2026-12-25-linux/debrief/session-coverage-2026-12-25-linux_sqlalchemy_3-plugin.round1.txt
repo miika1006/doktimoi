@@ -1,0 +1,9 @@
+1. It came from asking again, but the answer turned up without my asking for it. My focused re-ask in call 6 ("ORM-enabled UPDATE DELETE does not invoke session events before_update") returned E6–E9, and none of those stated it. The deciding passages were in that call's "Not shown to you before" section: U16 (orm/session_events.rst:350-363) and U18 (orm/versioning.rst:14-20).
+
+2. In call 1, Q21 reported "First result lacks: enabled, version_id_col" and showed only a before_update recipe. In call 4, the versioning excerpts (E14–E17) described flush-time UPDATEs and never mentioned statement-level UPDATE. So I had nothing on the negation itself, and I re-asked using "not" wording.
+
+3. Changes that would help:
+- Rank warning, note and caveat passages that limit a feature (".. warning::", "only applies", "does not take effect") above descriptive passages on the same topic. U18 sits at lines 14-20, inside a warning near the top of the file, yet it never ranked as E.
+- When the query names an event or option, say which other files mention it in a restricting sentence.
+
+On the "Not shown" section: yes, I read it. From call 3 I used U5 (three pre-ping tries), U3 (future), U2 (Identity on SQL Server), U16 (create_savepoint), U12/U13 (Literal) and U14 (selectin). From call 6 I used U16 and U18. Noise: U1 (autocommit logging) and U6 (Oracle errors) in call 3, and U4 (HSTORE) and U3 (pool autoclass list) in call 6.

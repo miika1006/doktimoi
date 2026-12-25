@@ -1,0 +1,54 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "8c4f312a4db76c84c64bc994044e5598538356e1724100166de569f6574867b0",
+    "files": 121,
+    "bytes": 1138924
+  },
+  "sources": [
+    "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers/1-plugin.events.jsonl",
+    "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers-2/2-plugin.events.jsonl"
+  ],
+  "addToSkill": "Before you answer, look once more, in one call, for every claim that you would otherwise call inferred, unread or not stated: read the note or the section it depends on, or ask for that fact alone. Label only what is still open after that.",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers/1-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 189774,
+      "costUsd": 0.8018365999999999,
+      "seconds": 39
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers-2/2-plugin.events.jsonl",
+      "afterCall": 6,
+      "totalTokens": 165944,
+      "costUsd": 0.6988692000000001,
+      "seconds": 42
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers/1-plugin.events.jsonl",
+      "afterCall": 7,
+      "totalTokens": 189131,
+      "costUsd": 0.2016168,
+      "seconds": 36
+    },
+    {
+      "pair": 4,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/rust-reference-2026-12-25-linux/leftovers-2/2-plugin.events.jsonl",
+      "afterCall": 6,
+      "totalTokens": 167668,
+      "costUsd": 0.207046,
+      "seconds": 37
+    }
+  ]
+}

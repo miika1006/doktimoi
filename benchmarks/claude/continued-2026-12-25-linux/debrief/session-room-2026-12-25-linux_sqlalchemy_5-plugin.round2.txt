@@ -1,0 +1,26 @@
+**1. Whose explanation fits my case, and which do I believe least?**
+
+Agents 7 and 10 fit my case best. As in my run, they saw the `[1]_` marker, trusted the `Q2 evidence E4 E5` status, and ignored the "2.1" qualifier. I believe Agent 11's "I counted the marker as formatting" least, at least as an explanation for me: I explicitly wrote "footnote [1] that I did not read." I didn't miss the marker. I judged it unimportant without checking it. One correction to my first reply: changing what the hint points at wouldn't have helped, because Q2 had no hint at all.
+
+**2. Would each change have altered what I did?**
+
+1. **Follow hints:** No. Q2 had no read hint, so there was nothing to follow.
+2. **Never stop in the middle:** No. E5 ended cleanly at the end of the table row, and the footnote body is about 30 lines further on.
+3. **Print footnotes:** Yes. "Supports version 1.3.x only" would have been printed next to E5.
+4. **Honest status:** Yes. `open: note [1], "2.1" not found` names exactly the gap I let pass because of `evidence`.
+5. **Keep open hints in view:** No. There was no hint for Q2.
+6. **Instruction before answering:** Probably yes, since I had already labelled the footnote as unread myself. I don't know whether my lookup would have hit the right range: Agent 2's ask returned only link targets.
+7. **Name the question:** No. No added passage held the footnote.
+8. **Add less:** No for sa-02. It would also have hurt me: U4, U5 and U17 gave me sa-24, sa-12 and sa-05 without my asking.
+9. **Limits first:** No. The footnote was never a ranked candidate.
+10. **Parts of a question:** I don't know. Whether "from 2.1" counts as a second part is unclear.
+
+**3. What would I build first, what not, and what's missing?**
+
+I'd build 3 first: it is cheap, works for any document set, and needs no guesswork. I would not build 8. The unsolicited passages in my calls 2–4 answered at least five questions, and pruning them risks losing that.
+
+Missing from the list:
+- Treat version qualifiers in a question ("2.1", "1.4") as must-match terms when setting the status.
+- Show what Sphinx `automodule` and `dialect-table` directives stand for. The supported-versions table behind sa-13 was invisible to me.
+
+VOTE: 3, 4, 6; NOT: 8

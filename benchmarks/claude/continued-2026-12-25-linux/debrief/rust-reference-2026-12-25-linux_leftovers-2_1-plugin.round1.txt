@@ -1,0 +1,13 @@
+1. **How I got there:** I followed a hint. In the first batch, rr-13 came back as `partial output_cap … read names/name-resolution.md:284-354`. Call 3 ran that read, and the note ("These ambiguity errors are specific to expansion-time resolution…", with the `AMBIG == 1` example) was in it. I did not search again for this question.
+
+2. **What told me something was missing:** E34 covered macro reexports against textual macros, which is a neighbouring rule, not glob against outer scope. Nothing in the batch spoke to the "constant" half of the question. So I added the suggested read to the bulk read I was already doing for other thin answers.
+
+3. **Changes that would help:**
+   - When a question has two parts (macro vs constant), name the part with no evidence, e.g. "First result lacks: constant". That makes the gap obvious.
+   - When a matched rule has a `[!NOTE]` right after it that limits the rule, show that note in the batch excerpt instead of leaving it to a later read.
+
+**"Not shown to you before":** Yes, I read it.
+- **Used:**
+  - in call 3's output: U19 (glob-vs-outer, which I cited), U16 (r7/r6 table), U27 (proc-macro negative literals), U32 (closure Send), U4 (non_exhaustive cast), U22/U23 (no_std), U6 (main), U25 (S::self), U17 (repetition rules), U26 (partial move)
+  - in call 5's output: U14 (loop without break)
+- **Noise:** lists of link references (U2, U13, U20, U33, U35), inline-assembly stack passages, numeric and type-layout snippets.

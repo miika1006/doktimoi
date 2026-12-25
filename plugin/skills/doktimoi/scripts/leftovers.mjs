@@ -23,6 +23,9 @@ const RANKED = 100, KEPT = 40;
 // How fast the chance falls with the score as a share of the question's best. The share, because a long question matches
 // no passage in full: its low scores would otherwise look alike and leave its best passages without a chance.
 const SHARPNESS = 8;
+// The score of an imaginary passage that says nothing about the question. In six folders the questions they answer mostly
+// have a best score over 0.5, and questions about something else one under 0.45.
+const NOTHING = 0.4;
 // The share of a passage's chance lent to what it points to; 0.15 to 0.35 showed the same on recorded runs.
 const LENT = 0.25;
 // On recorded runs 6,000 showed no more of the needed places, and 3,000 clearly fewer (docs/search-experiments.md).
@@ -73,7 +76,8 @@ export function passagesOf(lines) {
 export function likely(rows, keep) {
   const ranked = [];
   for (const row of rows) if (keep(row.chunk) && ranked.push(row) === RANKED) break;
-  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score / ranked[0].score - 1))), all = weights.reduce((a, b) => a + b, 0);
+  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score / ranked[0].score - 1)));
+  const nothing = ranked.length ? Math.exp(SHARPNESS * (NOTHING / ranked[0].score - 1)) : 0, all = weights.reduce((a, b) => a + b, nothing);
   return ranked.slice(0, KEPT).map(({ chunk, first, last }, i) => [chunk, first, last, Number((weights[i] / all).toPrecision(3))]);
 }
 

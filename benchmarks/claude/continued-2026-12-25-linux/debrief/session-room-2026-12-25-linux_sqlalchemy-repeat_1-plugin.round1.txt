@@ -1,0 +1,17 @@
+1. **How I found it.** I went looking for it. The first batch's E5 showed the table row `IBM Netezza Performance Server [1]_ | nzalchemy_`. In call 4 I ran an `--ask "Netezza footnote nzalchemy"`, but it only returned the link targets (E30, lines 162-165). In call 5 I read `dialects/index.rst:140-160`, guessing that the footnote body sits just above those link targets. It did.
+
+2. **What told me something was missing.** The `[1]_` marker. It meant a condition was attached to the row, and no excerpt showed what it was.
+
+3. **Changes that would help other agents:**
+   - When a returned line contains a footnote or reference marker (`[1]_`, `[#]_`, `^1`), add the text it points to as an extra line in that evidence block.
+   - Return table rows together with the table's footnotes, just as section headings are attached now.
+
+**The "Not shown to you before" sections.** Yes, I read them. I used:
+- U3 (pre_ping "up to three times") for sa-01
+- U1 (Identity on SQL Server: only `start` and `increment`) for sa-24
+- U2 (`future` must stay True) for sa-12
+- U16 (rowcount counts matched rows) for sa-05
+- U12 (selectinload and tuple IN) for sa-25
+- U13/U14 (the `default_factory` chart) for sa-09
+
+Noise: the logging output examples, the baked IN example, the isolation and sessionmaker passages, the HSTORE passage, the insertmanyvalues SQL Server output, the transaction events, and the association proxy creator passages.

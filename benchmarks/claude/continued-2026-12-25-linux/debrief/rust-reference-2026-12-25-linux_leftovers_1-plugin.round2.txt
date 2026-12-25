@@ -1,0 +1,21 @@
+**1. Which explanation fits my case?**
+Agent 5 (rust-reference, found rr-16) fits my case best. We both got U28/U24 (patterns.md:345-359) from the "Not shown" block. Agent 5 then read 330-359 to get the rule above the example, and I stopped at the example. My first reply needs one correction. I blamed the bare `Continue: read "patterns.md:205-233"`, but Agent 5's account puts the rule just above line 345. So that Continue range probably would not have contained it. The real cause is that U28 begins with "In the example below…", a sentence that refers back to text I never saw. The explanation I believe least is mine about the Continue line.
+
+**2. Would each change have changed what I did?**
+1. No. The only unread hint was 205-233, which most likely doesn't hold the rule.
+2. No, as written. My excerpt was cut at its *start*, not its end.
+3. No. There was no footnote.
+4. Don't know. Q16 was already `partial`.
+5. No. Same reason as 1.
+6. No. I didn't label rr-16 as inferred, so the rule would not have triggered.
+7. No. I had already matched U28 to rr-16.
+8. No. Less added text might even have dropped U28.
+9. Don't know. "This applies only if the type cannot be copied" contains "only" and might have ranked higher, but I can't tell.
+10. No. rr-16 is a single question, not a two-part one.
+
+**3. What to build first, what not to build, and what is missing**
+- **Build first:** change 2, extended to cover the start of an excerpt as well.
+- **Missing from the list:** when an excerpt opens with words that point back ("In the example below", "this", "such"), or is an example, start it at the rule or paragraph that introduces it. For rr-16 that rule is the `r[...]` paragraph above the example. This is the change that would have brought me the missing text. The risk is longer excerpts and a wrong guess about where the introducing paragraph starts.
+- **Would not build:** change 8. The "Not shown" block filling its room is exactly how U28 reached me at all, along with U2, U7, U25 and U34, which I used for other answers.
+
+VOTE: 2, 9, 1; NOT: 8

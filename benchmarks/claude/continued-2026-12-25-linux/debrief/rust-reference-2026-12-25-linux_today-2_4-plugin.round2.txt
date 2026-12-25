@@ -1,0 +1,33 @@
+**1. Which explanation fits my case best, and which do I believe least?**
+
+Agent 15's rr-06 account and Agent 5's go-16 account fit me best. My excerpts were on topic. I read the `partial output_cap` hint as optional because the skill says so "when the excerpts suffice", and I didn't run `read procedural-macros.md:334-362`.
+
+I correct my first reply on one point. My outputs never had a "Not shown to you before" section. Agents 5 and 6 on rust-reference did, and theirs contained the negative-literal passage (U26/U27). So the problem wasn't only how excerpts are cut. I never received that extra part at all.
+
+The explanation I believe least is Agent 3's sa-15 account, because it relied on words the agent brought from memory. It isn't a pattern the tool can depend on.
+
+I don't know whether the quoted lines sit inside 334-362.
+
+**2. Would each change have changed what I did?**
+1. **Yes.** I made two more batch calls after the first. If they had printed the unread 334-362 hint, the text would probably have been on screen, if it lies in that range.
+2. **Don't know.** E23 ended at a complete bullet, not in mid-sentence.
+3. **No.** There was no footnote.
+4. **No.** Q7 already said `partial`, so the status wasn't what misled me.
+5. **Don't know.** I ignored the hint on purpose. A reminder might not have changed that judgement.
+6. **No.** I didn't label rr-07 as inferred.
+7. **No.** This only matters together with change 1.
+8. **No.** I received no added part to trim.
+9. **No.** "Negative literals are converted into two tokens" has no limiting word in it.
+10. **Don't know.** The question asks about what the macro outputs and what the receiver sees. The tool could split these, but I can't tell whether it would have.
+
+**3. What to build first, what not to build, and what is missing**
+
+I'd build change 1 first. It is the only one that puts the missing text in front of an agent who has decided not to read.
+
+I wouldn't build change 5. It nags about the same hint I had already chosen to skip.
+
+Missing from the list:
+- **Skill wording.** The skill should not call a `partial` hint optional when the hint's range is in the same section as the answering excerpt and continues past it.
+- **A continuation preview.** For that kind of hint, the output should show the first line of the unread part of the section.
+
+VOTE: 1, 2, 10; NOT: 5

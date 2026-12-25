@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | In development. 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)) | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) on the branch `claude/session-coverage` |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -52,7 +52,7 @@ the 140 belong to questions the agent did not ask about again, so room in its la
 ## Leftovers of the whole session
 
 That reason led to this version. The coverage search knows for every question which passages it did not print and how likely each holds the
-answer. Every `batch` or `read` after the first batch also prints up to 6,000 tokens (3,000 in the first version) of the best unread passages, over **all**
+answer. Every `batch` or `read` after the first batch also prints up to 5,000 tokens (3,000 in the first version, then 6,000) of the best unread passages, over **all**
 questions asked so far. The first answer stays today's.
 
 Tested free of charge on recorded runs ([`leftovers.mjs`](../benchmarks/replay/leftovers.mjs)). "At most" counts an added passage again in every later call.
@@ -141,6 +141,57 @@ lacked a text that was never on screen, and every run that had it on screen answ
 needed places were on screen (95.0%, today 92.0%), and 2 instead of 4 of 125 answers were wrong, which can be chance. But a run used 45% more tokens: today's search finds most here by itself, and every
 later call still fills its 6,000 tokens, however unlikely the best unread passage is. All six wrong answers lacked a place that was never on screen.
 
+**Fourth round, 25 December: what the failed runs, five experts and today's rules suggest.**
+
+*What today's search does that the leftovers do not.* It guarantees every question a share, completes the text around a match (the lead line of a list, a neighbour, the opening of
+a topic, the nearest condition), keeps a small table whole, and says how complete a question's evidence is. Most of it rests on word lists and limits set by hand. Only the first two have a general form.
+
+*What the agents said.* 25 recorded agents of 25 December, 17 that failed and 8 that found the text late, saw the places they never had and named causes and ideas; then all voted on the
+collected proposals ([`debrief.mjs`](../benchmarks/replay/debrief.mjs)). Most points: finish a cut unit (34), print footnotes (28, built before the vote but after their runs), follow
+the read hints (25), look up what the answer would call inferred (19). None of the 25 thought that adding less would have helped.
+
+*What the counts said.* 40 distinct needed places never seen in six development folders, 28.5 shown by the version of the third round in the test script:
+
+| Idea | Places shown |
+| --- | ---: |
+| Text around open read hints first | 24.8–26.2 |
+| Small gaps between two shown pieces first | 19.4 |
+| Rest of every cut unit first | 11.2 |
+| Lead line of a list added | 27.7 |
+
+These fill before the ranked passages, in the same room, so a gentler form could do better. But the text next to what was shown holds the missing answer no more often than other
+text: an agent that sees where the answer stood finds nearness convincing, and forgets the many near texts that held nothing. Count such an idea before building it.
+
+*What was built.* Faults that the experts found, corrected in [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) and `store.mjs`:
+
+- A chance falls with the score **as a share of the question's best score**. A long question matches no passage in full, so its low scores looked alike and none of its passages got room.
+- Passages are ordered **by chance**, not by chance for their size, which favoured scraps.
+- A repeated extraction warning is charged as printed, in short, and the room is 5,000 tokens.
+- Words of a question that no passage holds **count in its possible score**, and an imaginary passage with score 0.4 takes part in its chances. Before this a Finnish question in an English
+  folder scored a full 1.0 on one stray word, and the share of the best then made it look certain. This came second, from an objection to the first three.
+
+The product's code, by rules written first:
+
+| Recordings | Places | Before | Three faults corrected | All four |
+| --- | ---: | ---: | ---: | ---: |
+| Six development folders | 40 | 27.0 | 29.1 | **29.3** |
+| The same, with eight questions of other folders in the first batch | 40 | 25.9 | 25.7 | **28.5** |
+| 30 other recordings (sqlalchemy, kubernetes, fi-law) | 22 | 15.2 | 16.3 | **16.3** |
+| Rust reference | 7 | 5.1 | 5.1 | 5.1 |
+| `pointed-to.mjs`, two folders | 46 | 36.4 | 35.4 | 35.2 |
+| Tokens added a run, development folders | | 15,611 | 14,797 | 14,801 |
+
+- **The gain is mostly sqlalchemy's** (10.4 to 13.2 of 16). go-docs and node-api lost 0.2 and 0.3 places.
+- **Footnotes and links lost 1.2 places.** The rule for the first three allowed 1.0, and they lost exactly that. The fourth had a rule of its own without this test, so this limit is now passed by 0.2.
+- **Not built after a test:** dividing the chance by at least 150 tokens, against a paragraph on one line that fills the room. On documents rewritten in that form the order by chance alone lost 1.2 of 46 places, and the division won
+  none of them back.
+
+**With agents, 16 pairs of recorded runs that went on live: [not passed](../benchmarks/claude/continued-2026-12-25-linux/README.md), three of four rules.** With the three corrections 2.19 instead of 2.88 needed places a run were never seen, and
+9 instead of 7 of 14 known wrong answers came out right. But the runs used 7.4% more tokens, and the rule allowed 5%. By that rule the older choice would come back. The new one stays on this branch only as the candidate for a comparison
+on new folders, because each call prints less than before and the extra tokens come from the number of calls, which varies by more than that from run to run. The fourth correction has not been run with agents.
+
+**An instruction to look up what the answer would call inferred: not passed.** 7 of 22 known wrong answers came out right with it and 8 without (same record).
+
 **Cost of the index** on the Kubernetes documents: 28 MB instead of 11, built in 8 s instead of 5.6. A call takes 0.2 to 0.4 s longer.
 
 ## What the experiments taught
@@ -148,6 +199,8 @@ later call still fills its 6,000 tokens, however unlikely the best unread passag
 - Fewer or more places in the first answer say little about the last one: agents ask again until they think they are done.
 - Almost every wrong answer lacks a place its agent never saw, and mostly for a question it did not ask about again.
 - Shares on screen can rule a change out, not in.
+- An agent that sees where the missing text stood finds a cause for it that does not hold for the many places where nothing was missing. Its ideas are worth counting, not building at once.
+- Test with questions that the folder does not answer as well. The recordings hold almost none, and an error in the scores stayed hidden until some were added.
 
 ## Repeating or rewording what was shown
 
