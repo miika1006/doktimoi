@@ -134,6 +134,16 @@ test('the likeliest passages come first whatever their size, and a warning costs
   assert.ok(printed >= 20, String(printed));
 });
 
+test('a long warning counts for what the host shows, and a copy in another file is printed once', () => {
+  const warning = 'Merged cells are read row by row. '.repeat(20).trim(), places = ['a', 'b', 'twin'].map(chunk => [chunk, 0, 0, 0.3]);
+  const section = chunk => ({ source: `${chunk}.pdf`, location: 'page:1', text: chunk === 'a' ? 'The pier is open all year.' : 'The shed is closed in winter.', warning });
+  const show = beside => { const shown = []; return renderLeftovers([places], section, { isUnread: ({ text }) => !shown.includes(text), show: text => shown.push(text) }, { printed: 'x'.repeat(beside), tokens, breadcrumb: () => undefined }); };
+  const all = show(0);
+  assert.deepEqual(all.match(/^U\d \w+/gm), ['U1 a', 'U2 b']);
+  // The host cuts a longer output, so with less space than the warning takes nothing is added.
+  for (let beside = 29500 - all.length - 40; beside < 29500; beside += 20) { const text = show(beside); assert.ok(!text || beside + 2 + text.length <= 29500, `${beside} ${text.length}`); }
+});
+
 test('batch and read print them in a session only, also with a budget, and not when nothing is recorded', async t => {
   const { root } = await folder(t);
   const first = run(['batch', root, '--ask', 'boat rent', '--budget', '256'], 'a');
