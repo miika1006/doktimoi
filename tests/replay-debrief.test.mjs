@@ -26,6 +26,8 @@ test('every failed run is asked, and as many as wanted that found the same place
   const runs = [make('failed one', [''], ['q1']), make('late', ['', 'the call fails']), make('late too', ['', 'the call fails']), make('at once', ['the call fails five connections'])];
   assert.deepEqual(choose(runs, 1).map(({ label }) => label), ['failed_one', 'late']);
   assert.deepEqual(choose(runs, 2).map(({ label }) => label), ['failed_one', 'late', 'late_too']);
+  // A plan has no answers to its conditions, so nothing tells what is wrong in it.
+  assert.deepEqual(choose([{ ...make('plan', ['']), plan: true, answers: new Map() }, ...runs], 1).map(({ label }) => label), ['failed_one', 'late']);
 });
 
 test('round 1 names the missing text, and round 2 gives the other replies on their own side with the proposals', () => {

@@ -59,9 +59,12 @@ export function secondPrompt(run, others, proposals) {
 
 const topic = ({ missed, found }) => missed.length ? `missed ${missed.map(({ question }) => question.id).join(', ')}` : `found ${found.question.id}`;
 
-/** The runs to ask: all with a wrong answer that lacked a place, and for each such question up to `found` runs that found its place late. */
+/**
+ * The runs to ask: all with a wrong answer that lacked a place, and for each such question up to `found` runs that found its place late.
+ * Not those of the planning task, whose recordings do not tell what is wrong.
+ */
 export function choose(runs, found) {
-  const all = runs.map(run => ({ ...run, ...casesOf(run), added: run.calls.some(({ output }) => output.includes(LEFTOVERS)), label: run.name.replace(/[^\w.-]+/g, '_') }));
+  const all = runs.filter(({ plan }) => !plan).map(run => ({ ...run, ...casesOf(run), added: run.calls.some(({ output }) => output.includes(LEFTOVERS)), label: run.name.replace(/[^\w.-]+/g, '_') }));
   const failed = all.filter(({ missed }) => missed.length), chosen = new Set(failed);
   for (const id of new Set(failed.flatMap(({ missed }) => missed.map(({ question }) => question.id)))) {
     let left = found;
