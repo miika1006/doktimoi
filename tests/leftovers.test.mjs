@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
-import { askedBefore, likely, passage, passagesOf } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
+import { askedBefore, likely, passage, passagesOf, renderLeftovers } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
 import { remember, sessionFile } from '../plugin/skills/doktimoi/scripts/unread.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
@@ -57,6 +57,8 @@ test('chances fall with the score and count only passages in scope', () => {
   assert.deepEqual([chunk, first, last, none], ['a', 0, 1, []]);
   assert.ok(best > 0.9 && next < 0.1 && Math.abs(best + next - 1) < 0.01);
   assert.deepEqual(likely([], () => true), []);
+  // A long question matches no passage in full, so all of its scores are lower.
+  assert.deepEqual(likely(rows.map(row => ({ ...row, score: row.score / 5 })), () => true), likely(rows, () => true));
 });
 
 test('a passage cites its own lines, rows and pages, under its headings and table header', () => {
@@ -100,10 +102,24 @@ test('leftovers stay within their room, and within what the host shows beside a 
   const { call } = await folder(t, docs);
   await call(['pier number', 'shed number'], 'The first answer of this session.');
   const text = await call([], 'A short answer.');
-  assert.ok(tokens(text) <= 6000 && tokens(text) > 5000, String(tokens(text)));
+  assert.ok(tokens(text) <= 5000 && tokens(text) > 4000, String(tokens(text)));
   const beside = 'A long answer. '.repeat(1850), rest = await call([], beside);
   assert.ok(rest && beside.length + rest.length <= 29500, String(rest.length));
   assert.equal(await call([], 'A long answer. '.repeat(1960)), '');
+});
+
+test('the likeliest passages come first whatever their size, and a warning costs its full text once', () => {
+  const warning = 'Extraction: tables with merged cells are read row by row, so check their headings. '.repeat(20).trim();
+  const long = i => `Passage ${i} ${'tells more about the harbour and its boats. '.repeat(20)}`;
+  const section = chunk => chunk.startsWith('s') ? { source: `${chunk}.md`, location: 'lines:1-1', text: `Scrap ${chunk} about the harbour.` } : { source: `${chunk}.pdf`, location: 'page:1', text: long(chunk), warning };
+  const show = questions => { const shown = []; return renderLeftovers(questions, section, { isUnread: ({ text }) => !shown.includes(text), show: text => shown.push(text) }, { printed: '', tokens, breadcrumb: () => undefined }); };
+  const many = Array.from({ length: 40 }, (_, i) => [`p${i}`, 0, 0, 0.03]), text = show([[...many, ...many.map(([chunk]) => [`s${chunk}`, 0, 0, 0.02])]]);
+  assert.ok(tokens(text) <= 5000 && tokens(text) > 4700, String(tokens(text)));
+  assert.equal(text.split('merged cells').length, 21, 'the warning is printed in full once');
+  // A scrap may fill what is left of the room, but not take the place of a likelier passage.
+  const printed = text.match(/^U\d+ p\d+\.pdf/gm).length;
+  assert.equal(text.match(/^\[Extraction: as above\]$/gm).length, printed - 1);
+  assert.ok(printed >= 20, String(printed));
 });
 
 test('batch and read print them in a session only, also with a budget, and not when nothing is recorded', async t => {

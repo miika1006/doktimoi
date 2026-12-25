@@ -6,9 +6,10 @@
  *
  *   node benchmarks/replay/leftovers-variants.mjs --corpus NAME --runs FOLDER... --variants JSON [--work FOLDER]
  *   node benchmarks/replay/leftovers-variants.mjs --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-22-linux/plugin \
- *     --variants '{"before":{"room":3000},"now":{},"near":{"near":0.5}}'
+ *     --variants '{"now":{},"before":{"room":6000,"density":true},"near":{"near":0.5}}'
  *
- * A variant sets any of: `room` tokens a call; `section` how much the score of a passage's section counts; `near` the share
+ * A variant sets any of: `room` tokens a call; `density` true to prefer the most chance for a passage's size; `sharp` how fast the
+ * chance falls with the score's share of the best; `section` how much the score of a passage's section counts; `near` the share
  * of a shown passage's chance lent to the passages beside it; `split` the share of the room chosen without `near`; `cover`
  * how much a question's need falls with every likely passage shown (1 is all); `partly` the shown share up to which a passage counts as unread;
  * `follow` the share of a passage's chance lent to the footnotes and sections it points to (0.25 as in the product, 0 is off).
@@ -28,7 +29,7 @@ import { openCorpus, questionSets, recordedRuns, replayed, table, words } from '
 const CLI = fileURLToPath(new URL('../../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
 const LINE_NUMBER = /^[^\S\n]*(?:[\w./\\: -]*?[:-])?\s*\d+(?:→|\t|:|-|: )/gm;
 // As in the product (leftovers.mjs). The reference and labels of a passage take about 25 tokens and 60 characters.
-const SHARPNESS = 7, RANKED = 100, KEPT = 40, ROOM = 6000, LEAD_TOKENS = 20, SHOWN_CHARS = 29400;
+const SHARPNESS = 8, RANKED = 100, KEPT = 40, ROOM = 5000, LEAD_TOKENS = 20, SHOWN_CHARS = 29400;
 const flat = text => ` ${words(text)} `;
 
 /** Every passage of an index, with its neighbours in the same section. */
@@ -62,25 +63,25 @@ function passagesIn(index) {
 }
 
 /** The chances of a question's passages; `section` adds that share of the mean score of the section's three best passages. */
-function chances(rows, all, section, follow) {
+function chances(rows, all, section, follow, sharp) {
   if (section) {
     const best = new Map();
     for (const { chunk, score } of rows) if ((best.get(chunk) ?? best.set(chunk, []).get(chunk)).length < 3) best.get(chunk).push(score);
     rows = rows.map(row => { const list = best.get(row.chunk); return { ...row, score: row.score + section * list.reduce((a, b) => a + b, 0) / list.length }; }).sort((a, b) => b.score - a.score);
   }
-  const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(SHARPNESS * (score - top[0].score))), sum = weights.reduce((a, b) => a + b, 0);
+  const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(sharp * (score / top[0].score - 1))), sum = weights.reduce((a, b) => a + b, 0);
   const list = top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]), lent = new Map();
   if (follow) for (const [entry, chance] of list) for (const other of all.pointedTo(entry)) if (!lent.has(other)) lent.set(other, follow * chance);
   return [...list, ...lent];
 }
 
-function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25 }, { all, ranked }) {
+function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25, density = false, sharp = SHARPNESS }, { all, ranked }) {
   const texts = [], asked = [], added = [];
   let tokens = 0, resent = 0, first = true;
   const cost = entry => entry.tokens ??= countTokens(entry.text) + 25;
   for (const [at, call] of calls.entries()) {
     texts.push(call.text);
-    for (const ask of call.asks) asked.push(chances(ranked(ask), all, section, follow));
+    for (const ask of call.asks) asked.push(chances(ranked(ask), all, section, follow, sharp));
     if (!call.follows) continue;
     if (first) { first = !call.asks.length; continue; }
     const shares = new Map(), out = [], need = new Map(asked.map(question => [question, 1]));
@@ -94,7 +95,7 @@ function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cove
         add(entry, question, chance);
         if (lend && share(entry) > 0.3) for (const other of entry.beside) add(other, question, lend * chance);
       }
-      const rate = ([entry, list]) => list.reduce((sum, [question, chance]) => sum + chance * need.get(question), 0) * (partly > 0.5 ? 1 - share(entry) : 1) / cost(entry);
+      const rate = ([entry, list]) => list.reduce((sum, [question, chance]) => sum + chance * need.get(question), 0) * (partly > 0.5 ? 1 - share(entry) : 1) / (density ? cost(entry) : 1);
       const items = [...pool].map(item => [item, rate(item)]).sort((a, b) => b[1] - a[1]);
       while (items.length) {
         // The worth of the rest only falls as questions are covered, so only the first needs counting again.

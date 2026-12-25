@@ -5,7 +5,7 @@
  *
  * Sections are cut to short passages, ranked by BM25 over words and four-letter pieces (store.mjs), and a
  * question's scores become chances to hold its answer. The passages with the most chance over all
- * questions for their size are printed. A footnote or section that a likely passage points to takes part
+ * questions are printed. A footnote or section that a likely passage points to takes part
  * with some of that passage's chance (references.mjs).
  *
  * What was asked is kept in .doktimoi/ as places and chances: never as text or paths, because the folder
@@ -20,16 +20,19 @@ const PREFIX = 'asked-';
 const PASSAGE = 600;
 // The passages that share a question's chances, and those kept for later calls.
 const RANKED = 100, KEPT = 40;
-// How fast the chance falls with the score: learned on seven folders of documents, 6.5 to 7.1 without any one of them.
-const SHARPNESS = 7;
+// How fast the chance falls with the score as a share of the question's best. The share, because a long question matches
+// no passage in full: its low scores would otherwise look alike and leave its best passages without a chance.
+const SHARPNESS = 8;
 // The share of a passage's chance lent to what it points to; 0.15 to 0.35 showed the same on recorded runs.
 const LENT = 0.25;
-// Twice the room showed 15 to 25% more of the needed places on recorded runs, and no place less often (docs/search-experiments.md).
-const ROOM_TOKENS = 6000;
+// On recorded runs 6,000 showed no more of the needed places, and 3,000 clearly fewer (docs/search-experiments.md).
+const ROOM_TOKENS = 5000;
 // Claude Code shows about 30,000 characters of a command, the call's own answer included.
 const SHOWN_CHARS = 29500;
 // A longer passage is one line of data that would not fit, and slow to count.
 const LONGEST = 12000;
+// Stands in for a warning whose full text is counted apart (onceWarning).
+const WARNED = 'as above';
 const LEAD = 'Not shown to you before: passages that may answer the questions asked so far.';
 
 /**
@@ -70,7 +73,7 @@ export function passagesOf(lines) {
 export function likely(rows, keep) {
   const ranked = [];
   for (const row of rows) if (keep(row.chunk) && ranked.push(row) === RANKED) break;
-  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score - ranked[0].score))), all = weights.reduce((a, b) => a + b, 0);
+  const weights = ranked.map(({ score }) => Math.exp(SHARPNESS * (score / ranked[0].score - 1))), all = weights.reduce((a, b) => a + b, 0);
   return ranked.slice(0, KEPT).map(({ chunk, first, last }, i) => [chunk, first, last, Number((weights[i] / all).toPrecision(3))]);
 }
 
@@ -103,7 +106,8 @@ export async function askedBefore(root, session) {
 export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `${JSON.stringify(questions)}\n`);
 
 /**
- * Chooses and prints the unread passages with the most chance for their size, or gives '' when there are none.
+ * Chooses and prints the unread passages with the most chance, or gives '' when there are none. Not the most chance for
+ * their size: that favours scraps, which hold an answer less often than their score says.
  * shortcut: batches sent at the same time do not know what the others print, so they can repeat each
  * other; claim the passages in one file when agents often send later batches in parallel.
  * @param {[chunk: string, first: number, last: number, chance: number][][]} questions
@@ -122,17 +126,21 @@ export function renderLeftovers(questions, section, seen, { printed, tokens, bre
     const from = section(chunk), item = from && passage(from, first, last, breadcrumb);
     if (!item?.text || item.text.length > LONGEST || !seen.isUnread(item)) continue;
     const evidence = { id: 'U1', ref: item.ref, text: [...item.labels, item.text].join('\n'), warnings: item.warnings, visual: item.visual };
-    const size = renderRetrieval({ questions: [], evidence: [evidence] });
-    items.push({ item, evidence, tokens: tokens(size) + 1, chars: size.length + 2, worth });
+    const text = renderRetrieval({ questions: [], evidence: [{ ...evidence, warnings: item.warnings.map(() => WARNED) }] });
+    items.push({ item, evidence, tokens: tokens(text) + 1, chars: text.length + 2, worth });
   }
-  items.sort((a, b) => b.worth / b.tokens - a.worth / a.tokens);
+  items.sort((a, b) => b.worth - a.worth);
   let room = ROOM_TOKENS - tokens(LEAD) - 2, chars = SHOWN_CHARS - printed.length - LEAD.length - 4;
-  const chosen = [];
+  const chosen = [], warned = new Set();
   for (const entry of items) {
+    // A warning is printed in full once and in short after that.
+    const warnings = entry.item.warnings.filter(warning => !warned.has(warning)).join('\n');
+    const cost = entry.tokens + tokens(warnings), length = entry.chars + warnings.length;
     // A copy in another file was unread until its twin was chosen.
-    if (entry.tokens > room || entry.chars > chars || !seen.isUnread(entry.item)) continue;
-    room -= entry.tokens;
-    chars -= entry.chars;
+    if (cost > room || length > chars || !seen.isUnread(entry.item)) continue;
+    room -= cost;
+    chars -= length;
+    for (const warning of entry.item.warnings) warned.add(warning);
     chosen.push(entry);
     seen.show(entry.item.text);
   }
