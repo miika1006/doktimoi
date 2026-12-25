@@ -162,7 +162,8 @@ first in the user's language:
   runtimes, several hundred MB) and downloads a local embedding model (a few
   hundred MB), turns passages and questions into vectors locally and combines
   meaning with keywords. It helps paraphrases and Finnish/English cross-language
-  questions but costs disk, RAM and indexing/startup time.
+  questions but costs disk, indexing/startup time and RAM: a folder's background
+  server holds about 1 GB instead of 0.2 GB, until 30 minutes after the last question.
 - It does not generate answers or guarantee correct matches. There is no cloud AI
   charge; the assistant still answers with its normal model and may send selected
   passages to that provider. OCR is separate.
