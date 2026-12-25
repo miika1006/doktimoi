@@ -193,6 +193,9 @@ node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --eff
   --arm plugin --debrief --output DIR
 ```
 
+To ask recorded runs later about one missed fact, also those that got it right, and to show each agent what the others replied, use
+[`replay/why.mjs`](replay/README.md#when-agents-miss-something).
+
 How to use the replies:
 
 - Look for points that several runs raise. One run's suggestion is an anecdote.

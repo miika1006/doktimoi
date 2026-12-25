@@ -1,0 +1,18 @@
+1. **Do the others' explanations fit my case?** Agents 3 and 4 fit best. My ask, "topology spread zone unavailable known limitations", sent me to `:605-623`, and I answered from there. I also treated `minDomains` as an optional field because the design never used it. Agent 6 adds something I missed: with the default of 1, the rule never applies. It only matters if you recommend a value, and I cited the DoNotSchedule restriction without recommending one.
+
+   One correction to my first answer: my first batch's E7 (`pod-v1.md:245-247`) stopped just before the sentence that stated agent 1 used: "won't schedule more than maxSkew Pods to those domains". I never read past it, and that sentence spells out the consequence directly.
+
+2. **Least believable explanation:** word-limit pressure (agents 1, 2 and 4). The rule fits in one sentence, and my Q2 had room for a vague guess at the same length. The successful agents read the same long blocks, so "too much surrounding text" also explains little.
+
+3. **One change.** I would add this instruction:
+
+   > "Before writing that the documents do not establish something, restate the question's condition in the documents' terms (the field, count or quantity it changes, e.g. 'zone unavailable' → 'fewer eligible domains'), search or re-read for that, and state any rule that decides the outcome, with its effect on counts."
+
+   It targets the exact step where I went wrong: my [N] label.
+
+   What it could make worse:
+   - It adds extra searches, and so more cost.
+   - Agents may stretch loosely related rules to fit, swapping a "not established" for a wrong "established".
+   - Memos may grow as agents explain conditional rules that the design never triggers.
+
+   I don't know whether an output-side hint would beat it.

@@ -1,0 +1,8 @@
+1. **I came across it; I wasn't looking for it.** In call 3 I chose to read `topology-spread-constraints.md:60-140` myself. The batch had only suggested `:605-623` (Known limitations), and its excerpts for Q5 didn't define maxSkew, topologyKey or whenUnsatisfiable, which the question named. The minDomains rule happened to sit inside that range. I didn't search for minDomains anywhere.
+
+2. **When writing, and only loosely.** In the memo, minDomains is its own bullet, separate from the "When a zone is unavailable" bullet. I never wrote out what it means for zone loss: with minDomains 3 and only two eligible zones, the global minimum becomes 0, so Pods can go Pending. So I included the rule because I was summarising the fields that range defined. I didn't apply it to the outage. Why I kept it when others dropped it, I don't know.
+
+3. **What helped:**
+   - Q5's `First result lacks: unavailable` hint, and seeing that the excerpts had no field definitions, made me read a wider range by hand.
+   - The skill's advice to check concept docs for prerequisites may have made me keep "requires DoNotSchedule". I'm not sure it did.
+   - Nothing in the output or the instructions pointed to minDomains as relevant to zone outages.

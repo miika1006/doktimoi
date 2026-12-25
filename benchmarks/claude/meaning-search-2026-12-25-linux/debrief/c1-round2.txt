@@ -1,0 +1,12 @@
+1. **Which explanations fit:** Agent 6 fits me best, with agent 3 close behind.
+   - Like agent 6, I skipped the `minDomains` lines. I cited `:82-93`, `:117-122` and `:124-126` and passed over `:100-116`. The design didn't mention `minDomains`, so I probably treated it as an optional extra.
+   - Like agent 3, I answered the zone-loss part from the Known limitations passage (`:605-623`). My search ask was "topology spread zone unavailable known limitations", and that is what it returned.
+   - Agent 4 points out something I should correct in my first answer. My Q2 bullet reads "When a zone is unavailable [N]", so I labelled it as not established by the docs. They do establish it.
+   - Whether word-limit pressure (agents 1, 2 and 5) played a part for me: I don't know. Nothing in this conversation shows it.
+
+2. **The explanation I believe least:** word-limit pressure as a cause. The rule takes one sentence, and the agents who skipped it still had space for guesses like "may stay Pending". I also doubt the stated agents' reports of noticing it "while reading". Agent 2 and agent 3 admit they never tied the rule to zone loss. So including it looks like it came from reading a wider range, not from reasoning about the outage.
+
+3. **The one change I'd make** is to add this instruction:
+   > "Before you label a scenario as not covered by the docs, or answer it with an inference, go back over the definitions you have already read. Apply every conditional rule to that scenario: phrases like 'when … is less than', 'if', 'unless', and defaults. State the outcome with its line citation."
+
+   **What it could make worse:** longer memos, rules applied to cases they don't actually cover (here, the rule only applies when `minDomains` is set above 1), and more rereading. Whether it would generalise beyond this kind of task: I don't know.

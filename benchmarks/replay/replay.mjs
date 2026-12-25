@@ -3,12 +3,12 @@
  * Free test bench: what would a change have shown the agents of recorded runs? It runs the product's
  * own code on their questions and answers, without an agent and without a paid model. See README.md.
  *
- * node benchmarks/replay/replay.mjs law|first|later|reworded|unread [--runs FOLDER]... [--corpus NAME]...
- *   [--mode lexical|default|hybrid|auto]... [--cli PATH] [--work FOLDER] [--save FILE]
+ * node benchmarks/replay/replay.mjs law|misses|first|later|extra|reworded|unread [--runs FOLDER]... [--corpus NAME]...
+ *   [--mode lexical|default|hybrid|auto]... [--titles N] [--cli PATH] [--work FOLDER] [--save FILE]
  */
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -43,7 +43,7 @@ export function onScreen(question, outputs) {
  * The question sets of benchmarks/corpora whose needed places are known, and the conditions of the
  * planning task (plans.json), by the hash that recorded runs name their documents with.
  */
-async function questionSets(names) {
+export async function questionSets(names) {
   const sets = [];
   const add = async (name, file, folder) => {
     if (!existsSync(file) || names?.length && !names.includes(name)) return;
@@ -73,7 +73,7 @@ async function runFolders(folder, depth = 0) {
  * had: their tool calls, the answer to each question, and whether it is wrong (judged by hand in
  * judged.json, otherwise by check-answers.mjs, which finds wrong values and false absences only).
  */
-async function recordedRuns(folders, sets) {
+export async function recordedRuns(folders, sets) {
   const judged = JSON.parse(await fs.readFile(path.join(here, 'judged.json'), 'utf8'));
   const runs = [];
   for (const folder of (await Promise.all(folders.map(entry => runFolders(path.resolve(entry))))).flat()) {
@@ -93,7 +93,7 @@ async function recordedRuns(folders, sets) {
       const status = new Map(gradeAnswer(text, corpus.set, corpus.sources).questions.map(q => [q.id, q.status]));
       const alarms = judged.falseAlarms[corpus.name] ?? [];
       runs.push({
-        name, corpus, byHand: !!byHand, plan: !!corpus.task, text,
+        name, corpus, byHand: !!byHand, plan: !!corpus.task, text, file: path.join(folder, run), model: summary.model, effort: summary.reasoningEffort, tokens: summary.runs?.find(entry => `${entry.pair}-${entry.mode}` === run)?.totalTokens,
         calls: runCalls(await fs.readFile(path.join(folder, `${run}.events.jsonl`), 'utf8')),
         docs: /^The documentation corpus is in (.+?)\.?$/m.exec(prompt)?.[1],
         answers: new Map(corpus.task ? [] : corpus.positives.map(q => [q.id, {
@@ -189,6 +189,88 @@ async function unread(runs, options) {
     ...options.modes.flatMap(mode => { const own = list.filter(row => row.mode === mode); return [percent(places(own)), ...['titles', 'tokens', 'ms'].map(key => Math.round(mean(own.map(row => row[key]))))]; })];
   const groups = [...Map.groupBy(rows, row => row.corpus)];
   table(['places never on screen', 'runs', 'places', ...options.modes.flatMap(mode => [`named ${mode}`, 'titles', 'tokens', 'ms'])], [...groups.map(([name, list]) => line(name, list)), line('all', rows)]);
+  return rows;
+}
+
+/** The first and last line of a phrase in a text, or nothing. */
+export function linesOf(text, phrase) {
+  const lines = text.split('\n'), wanted = ` ${words(phrase)} `, holds = (from, to) => ` ${words(lines.slice(from, to).join('\n'))} `.includes(wanted);
+  for (let to = 1; to <= lines.length; to++) {
+    let from = Math.max(0, to - 12);
+    if (!holds(from, to)) continue;
+    while (from + 1 < to && holds(from + 1, to)) from++;
+    return [from + 1, to];
+  }
+}
+
+/**
+ * Where did the places stand that a run never saw, against the excerpts it did see? Text files only:
+ * the line numbers of a converted document are not those of its text here.
+ */
+async function misses(runs) {
+  const rows = [], where = new Map();
+  for (const run of runs) {
+    const outputs = run.calls.map(call => call.output), all = outputs.join('\n');
+    const ranges = text => [...text.matchAll(/([\w./-]+\.\w+):(\d+)-(\d+)/g)].map(([, source, from, to]) => ({ source, from: +from, to: +to }));
+    const shown = ranges((all.match(/^(?:E\d+ )?[\w./-]+\.\w+:\d+-\d+/gm) ?? []).join('\n')), hints = ranges((all.match(/^Q\d+ .*$/gm) ?? []).join('\n'));
+    for (const question of run.corpus.positives) for (const [i, seen] of onScreen(question, outputs).entries()) {
+      const { source, phrase } = question.expected[i], key = `${run.corpus.name} ${source} ${phrase}`;
+      if (!where.has(key)) where.set(key, linesOf(await fs.readFile(path.join(run.corpus.documents, 'docs', source), 'utf8').catch(() => ''), phrase));
+      const at = where.get(key), own = shown.filter(range => range.source === source);
+      const gap = at && Math.min(...own.map(({ from, to }) => to < at[0] ? at[0] - to : from > at[1] ? from - at[1] : 0));
+      rows.push({ run: run.name, corpus: run.corpus.name, question: question.id, seen, hinted: !!at && hints.some(hint => hint.source === source && hint.from <= at[0] && hint.to >= at[1]),
+        place: seen ? 'seen' : !at ? 'converted' : gap <= 15 ? 'near' : gap <= 60 ? 'further' : gap < Infinity ? 'same file' : 'other file' });
+    }
+  }
+  const places = ['near', 'further', 'same file', 'other file', 'converted'];
+  table(['places never on screen', 'runs', 'needed', 'unseen', '1-15 lines off', '16-60', 'same file', 'file not shown', 'converted', 'named by a hint'], [...[...Map.groupBy(rows, row => row.corpus)], ['all', rows]].map(([name, list]) => {
+    const unseen = list.filter(row => !row.seen);
+    return [name, new Set(list.map(row => row.run)).size, list.length, unseen.length, ...places.map(place => unseen.filter(row => row.place === place).length), unseen.filter(row => row.hinted).length];
+  }));
+  return rows;
+}
+
+/**
+ * What if each batch had also printed, for every question, the best passages the run had not seen yet?
+ * The run's own answers stay as they were. The cost is an upper limit: the added text counts again in
+ * every later call, as if none of it saved a call.
+ */
+async function extra(runs, options) {
+  const { remember } = await import(pathToFileURL(path.join(path.dirname(options.cli), 'unread.mjs')).href), rows = [];
+  for (const [corpus, list] of Map.groupBy(runs, run => run.corpus)) {
+    const opened = await openCorpus(corpus, { ...options, vectors: options.modes.some(mode => mode !== 'lexical') }), texts = new Map();
+    const passage = async ref => texts.get(ref) ?? texts.set(ref, `${ref}\n${(await opened.project.read(ref, 1, 10000, 6000)).text}`).get(ref);
+    try {
+      for (const run of list) {
+        const outputs = run.calls.map(call => call.output), before = corpus.positives.map(question => onScreen(question, outputs));
+        for (const mode of options.modes) {
+          // A new session each time: the work folder still remembers what an earlier measurement added.
+          const session = `extra ${randomUUID()}`, added = [];
+          let tokens = 0, resent = 0;
+          for (const [i, call] of run.calls.entries()) {
+            await remember(opened.root, session, call.doktimoi ? call.output : call.output.replace(LINE_NUMBER, ''), {});
+            const asks = call.doktimoi?.command === 'batch' && !call.error ? call.doktimoi.args.filter((_, at, args) => args[at - 1] === '--ask') : [];
+            if (!asks.length) continue;
+            const { titles, notice } = await opened.project.unread(asks.map((text, at) => ({ label: String(at + 1), text })), { session, mode: mode === 'default' ? undefined : mode, limit: options.titles, budget: 60000 });
+            requireMeaning(notice);
+            const text = (await Promise.all(titles.map(({ ref }) => passage(ref)))).join('\n\n');
+            if (!text) continue;
+            const count = countTokens(text);
+            added.push(text);
+            tokens += count;
+            resent += count * Math.max(1, run.calls.length - i);
+            await remember(opened.root, session, text, {});
+          }
+          rows.push({ run: run.name, corpus: corpus.name, mode, used: run.tokens, tokens, resent,
+            places: corpus.positives.flatMap((question, i) => onScreen(question, [...outputs, ...added]).flatMap((shown, at) => before[i][at] ? [] : [{ question: question.id, shown }])) });
+        }
+      }
+    } finally { await opened.close(); }
+  }
+  table(['places never on screen', 'runs', 'places', 'tokens now', ...options.modes.flatMap(mode => [`shown ${mode}`, 'added', 'tokens then, at most'])], [...[...Map.groupBy(rows, row => row.corpus)], ['all', rows]].map(([name, list]) => {
+    const of = mode => list.filter(row => row.mode === mode), [first] = options.modes, now = mean(of(first).map(row => row.used ?? 0));
+    return [name, of(first).length, of(first).flatMap(row => row.places).length, Math.round(now), ...options.modes.flatMap(mode => [of(mode).flatMap(row => row.places).filter(({ shown }) => shown).length, Math.round(mean(of(mode).map(row => row.tokens))), Math.round(now + mean(of(mode).map(row => row.resent)))])];
+  }));
   return rows;
 }
 
@@ -324,16 +406,16 @@ async function main() {
   const { values, positionals: [test] } = parseArgs({ allowPositionals: true, options: {
     runs: { type: 'string', multiple: true, default: [path.join(repo, 'benchmarks', 'claude')] }, corpus: { type: 'string', multiple: true },
     mode: { type: 'string', multiple: true, default: ['lexical'] }, cli: { type: 'string', default: path.join(repo, 'plugin', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs') },
-    draft: { type: 'boolean' }, work: { type: 'string', default: path.join(os.tmpdir(), 'doktimoi-replay') }, save: { type: 'string' },
+    draft: { type: 'boolean' }, titles: { type: 'string', default: '2' }, work: { type: 'string', default: path.join(os.tmpdir(), 'doktimoi-replay') }, save: { type: 'string' },
   } });
   const answered = async () => (await recordedRuns(values.runs, sets)).filter(run => !run.plan);
   const tests = {
-    law: async () => law(await answered()), first: async () => first(await answered(), options), later: async () => later(await answered(), options),
+    law: async () => law(await answered()), misses: async () => misses(await recordedRuns(values.runs, sets)), extra: async () => extra(await recordedRuns(values.runs, sets), options), first: async () => first(await answered(), options), later: async () => later(await answered(), options),
     reworded: () => reworded(sets, options), unread: async () => unread(await recordedRuns(values.runs, sets), options),
   };
   if (!Object.hasOwn(tests, test ?? '')) throw new Error(`Name one test: ${Object.keys(tests).join(', ')}`);
   const sets = await questionSets(values.corpus);
-  const options = { modes: values.mode, draft: values.draft, cli: path.resolve(values.cli), work: path.resolve(values.work) };
+  const options = { modes: values.mode, draft: values.draft, titles: Number(values.titles), cli: path.resolve(values.cli), work: path.resolve(values.work) };
   const rows = await tests[test]();
   if (values.save) await fs.writeFile(values.save, `${JSON.stringify(rows)}\n`);
 }

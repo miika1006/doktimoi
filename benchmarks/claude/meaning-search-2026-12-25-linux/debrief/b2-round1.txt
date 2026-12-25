@@ -1,0 +1,10 @@
+1. I noticed the passage while reading that output, at least in part: in Q2 I cited `:101-109` for "`minDomains` is only allowed with `DoNotSchedule`". I don't know whether I took in the sentence at 109-112 at that point. When I wrote the memo, I did not link it to a zone being unavailable.
+
+2. The memo does not cover it. It says the reverse: "The docs do not describe exactly what happens when a zone goes down," and then gives only a vague inference that Pods "could stay Pending". I marked something as not established when the documents do establish it. That was an error.
+
+3. Likely causes:
+   - My search ask was "topology spread zone unavailable known limitations". Its top result was the Known limitations section (`:605-623`), which looked like the complete answer. So I treated "zone unavailable" as a heading to find, not a situation to work out.
+   - The rule talks about "eligible domains" and "global minimum", not about outages. I had to make that translation myself, and I didn't.
+   - The minDomains block came inside a long 80-line read, and I looked at it only as a field description.
+
+   An instruction like "before saying the docs don't establish X, check the definitions you already read for the mechanism that decides X" would probably have caught it. More room in the memo would not have helped.

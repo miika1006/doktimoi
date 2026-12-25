@@ -1,0 +1,10 @@
+1. **When I noticed it:** I read it. In call 10 I asked specifically for lines 100–140 to see the `topologyKey` and `whenUnsatisfiable` definitions, and the `minDomains` bullets were at the top of that output. I can't tell whether I connected the rule to zone loss at that point. When I wrote the memo, I didn't.
+
+2. **Why it's missing:** The memo doesn't cover it. Q2 cites `:82-93`, `:117-122` and `:124-126`, which skips `:100-116`. For zone loss it only says that node-less zones are unknown, plus my own guess that replacement Pods "may stay Pending". My best explanation is that I treated `minDomains` as an optional field the design didn't use. With the default of 1, the rule never fires. So it only matters if you recommend `minDomains: 3`, and I didn't think through that recommendation. I'm guessing at this reasoning, not recalling it.
+
+3. **What would have helped:**
+   - An `--ask` that named `minDomains` and zone loss together. My question 7 was about "zone unavailable known limitations", and it returned the node-pool limitation instead.
+   - Having the `unread` check flag `:100-116` against my plan's line "DoNotSchedule pods pending when zone unavailable". That passage was excluded because I had already read it.
+   - An instruction to review optional fields next to the question's scenario before writing.
+
+   More room in the memo would not have helped.

@@ -79,6 +79,12 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - Block release if any matched Doktimoi run uses as many or more total provider
   tokens than ordinary files. Run `node benchmarks/check-token-pairs.mjs` (or the same
   pair-wise check for the plugin arm) with the planned pair count and result directories.
+- A release may use more tokens than the previous one, even many more, only when accuracy
+  rises (see "Accuracy comes first") and every matched run still uses fewer than ordinary
+  files. The benchmark README then explains the rise: tokens per run before and after, what
+  the added tokens are (more text per answer, more rounds, or both), which missed items they
+  recovered, and which cheaper variant was tried and why it was not enough. Without a
+  measured gain in accuracy, a rise beyond the spread between runs blocks the release.
 - Judge accuracy per task on the sum over at least five pairs, not pair by pair: a
   six-item screen varies by one or two items between runs of the same arm. Check both
   arms against the task key or qualifier and citation checks, review every item a check
@@ -104,7 +110,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   one, otherwise the qualifier screen and citation check), and says what was not checked.
   Do not ship a retrieval or skill change that lowers a recorded accuracy result,
   judged as in the release checks: summed over at least five pairs, misses reviewed by hand,
-  and the drop confirmed by a repeat.
+  and the drop confirmed by a repeat. A gain is judged the same way: fewer missed items over
+  at least five pairs, confirmed by a repeat, with no other task losing items.
 - Results are evidence: never change the data of a recorded run (`benchmarks/** -text`).
   Record a run's package versions as a plain list (`python-packages.txt`), never under a
   dependency-file name (`requirements*.txt`, lockfiles) that Dependabot would treat as installed.
@@ -122,6 +129,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
 - `--debrief` (Claude, held-out corpora) resumes each plugin run after it is measured, reveals
   the key and its failed calls, and stores the agent's account of what would have helped. Use the
   replies as leads for changes, confirmed in the call log and by new paired runs, never as results.
+- When agents miss something, first find out whether it was on their screen (`replay.mjs misses`, `why.mjs`): only
+  what never was can be fixed by the search. Follow [the order of steps](benchmarks/replay/README.md#when-agents-miss-something).
 - Do not tune for the benchmark corpora. A change must help any documentation folder: state the
   general case it fixes, test it on new synthetic data rather than benchmark files, and confirm it
   with paired runs on a corpus that did not suggest it. Never add corpus-specific words, paths,

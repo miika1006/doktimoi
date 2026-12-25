@@ -1,0 +1,11 @@
+1. **Which explanations fit my case.** Left-out agent 6 fits me best. I read `:100-160` in my call 5, which was the read I chose myself. I cited `minDomains` as a field but never recommended a value for it. When `minDomains` is left unset it behaves as 1, so the rule never fires, and I didn't take that thought any further. Agents 3 and 4 also fit: my zone-unavailable answer came from the "Known limitations" lines my Q5 ask returned (`:614-619`). Agent 4's error of saying the docs don't establish the outcome when they do also applies to me. I labelled "may stay Pending" as Unestablished.
+
+   I'm correcting one part of my first answer. I blamed word-limit pressure, but my memo already runs longer than 1400 words, so that reason doesn't hold up. I don't know whether it played any part.
+
+2. **Least believable explanation.** My own word-limit reason, for the reason above. Among the others, I trust least the claims that credit a specific skill instruction, such as stated agent 3's "keep prerequisites" advice. None of us can actually check what caused a choice we made.
+
+3. **One change.** Add this instruction:
+
+   > "Before writing an answer about a failure or degraded condition (zone down, missing metric, deleted object), re-scan every definition you read for 'when/if … less than / missing / unavailable' clauses. State each matching clause's concrete effect (caps, counts, Pending, no action) and cite it. Do not mark an outcome as undocumented until you have done this."
+
+   **What it could make worse:** longer memos; applying rules that only hold with non-default settings without saying so; and more inferred consequences presented as if the docs stated them. I don't know how much these effects would cost relative to the benefit.

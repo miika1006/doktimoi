@@ -1,0 +1,15 @@
+1. **What I did differently.** Mostly luck in how my read was cut, as far as I can tell.
+   - I asked for exactly `topology-spread-constraints.md:76-110`. That is the definition block for E9/E10, which came from my "whenUnsatisfiable DoNotSchedule ScheduleAnyway" ask. The read ended on the global-minimum sentence, so the rule was the last thing on screen.
+   - The other agents read 76-126 or 60-140, where the rule sat in the middle of more text.
+   - I never searched for `minDomains`.
+   - I didn't really apply the rule either. Like "Stated it, agent 2", I put it in the definitions bullet and built my "Zone unavailable" bullet from Known limitations. My memo still marks Pending as inference, so I partly made the same mistake as agent 4.
+
+2. **The explanation I believe least.** The word-limit explanations from left-out agents 1, 2 and 5. My memo fit the rule into about 20 words, and none of them could show they were actually near 1400. It reads like an after-the-fact reason. I don't know their actual word counts.
+
+3. **One change.** Add this to the "Reading and correctness" instructions:
+   > "For each condition a question names (for example 'when X is unavailable'), find in what you have read the sentence that decides the outcome under that condition, and state its effect in the answer. Write 'not established' only after checking the definitions and field lists you already read."
+
+   **What it could make worse:**
+   - Longer memos.
+   - Agents stretching loosely related rules to fit the condition. For example, they might apply `minDomains` when the design doesn't set it, where the default never triggers it.
+   - More re-reading calls.

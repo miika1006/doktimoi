@@ -1,0 +1,10 @@
+1. **What I did differently.** I don't know which step was decisive. These are the differences visible in this conversation:
+   - **Wide read first.** Like both agents who stated the rule, I read the whole definition block (`:76-130`) in call 3 instead of trusting E15 (`:92-93`).
+   - **No "zone unavailable" search before the read.** My first batch never asked about zone loss, so the Known-limitations passage couldn't stand in as the answer. I asked "topology spread known limitations" only later, in call 6, after I already had `minDomains`.
+   - **A focused ask that paired the field with the outage.** Call 4 asked "minDomains topology spread zone nodes unavailable pending". It returned E9 (`pod-v1.md:245-249`), which states the consequence outright: "won't schedule more than maxSkew Pods to those domains." No other agent reports seeing that sentence.
+   - **I recommended a value.** I set `minDomains: 3`, so the rule actually applies. Left-out agents 1 and 7 say they never recommended a value.
+
+2. **The explanation I believe least is "word-limit pressure"** (left-out agents 1, 2 and 5). Their citation-only sentences are about as long as the rule written out, so space doesn't explain the omission. Their other explanation, that they never linked "eligible domains" to zone loss, fits better.
+
+3. **One change: add this instruction.** "For each failure or edge case the question names, find which rule you read decides the outcome. State that rule's concrete effect (count, cap, Pending/blocked) for that case, and cite it. Only mark an outcome as not established after checking the definitions you already read."
+   - **What it could make worse:** longer answers, rules forced onto cases where their condition doesn't hold (`minDomains` defaults to 1), and more confident inference passed off as documented.

@@ -1,0 +1,13 @@
+1. **Which explanations fit my case.** Agents 5 and 6 fit best. In Q2 I cited `:82-93`, `:113-118` and `:120-123`, which skips 95-112, the `minDomains` block. The design didn't use `minDomains`, and it behaves as 1 when unset. So the rule only matters if you recommend a value, and I didn't. Agent 3's point about the search also fits. I added "known limitations" to my own ask ("topology spread zone unavailable known limitations"), and it returned exactly that section. I treated that as the answer to "zone unavailable." This corrects my first answer a little: I steered the search there myself, not just the output. Whether the word limit played a part, I don't know.
+
+2. **The explanation I believe least.** The word-limit explanations (agents 1, 2 and 4 who left the rule out). The agents who stated it worked under the same 1400-word cap, and the rule takes one sentence. "Noticed it while writing" (agent 1) is also hard to believe. Nothing in that memo shows it, so it looks like a reconstruction after the fact.
+
+3. **One change.** Add this instruction to the skill:
+
+   > "When a question names a failure or reduced condition (a zone down, metrics missing, a node lost), reread the definitions you already have. Look for conditions describing the same state in other words, such as 'fewer eligible domains' or 'missing metrics'. State each one's effect concretely, including what triggers it, the cap, and what happens to the Pods, before you label anything 'not established'."
+
+   What it could make worse:
+   - Memos get longer.
+   - Agents may recommend optional fields the design doesn't need just to explain them.
+   - Agents may match a condition loosely and present the wrong mechanism as documented.
+   - It adds a review pass, which costs more tokens.

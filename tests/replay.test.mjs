@@ -76,4 +76,14 @@ test('recorded runs are replayed with the code of this checkout', async t => {
     assert.ok(places.length && places.every(place => typeof place.named === 'boolean'));
     assert.match(output, /^Unread passages that fit/);
   }
+
+  const misses = await replay('misses');
+  assert.equal(misses.rows.length, first.rows.filter(row => row.mode === 'lexical').flatMap(row => row.places.flatMap(place => place.shown)).length);
+  assert.ok(misses.rows.every(({ seen, place }) => seen === (place === 'seen')));
+
+  // The added passages are what the run had not seen, also when the same work folder is measured again.
+  const [extra, again] = [await replay('extra'), await replay('extra')];
+  assert.deepEqual(again.rows, extra.rows);
+  assert.equal(extra.rows.flatMap(row => row.places).length, misses.rows.filter(row => !row.seen).length);
+  assert.ok(extra.rows.every(({ tokens, resent, used }) => tokens > 0 && resent >= tokens && used > tokens));
 });

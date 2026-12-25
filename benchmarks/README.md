@@ -17,6 +17,7 @@ agent-free checks: `validate-retrieval.mjs` (20 expected passages), `offline-met
 whole-file baseline) and the [free test bench](replay/README.md) (what a change would have shown the
 agents of recorded runs); none replaces a paired agent run. `--debrief` asks each plugin run, after
 it is measured, why it missed and what would have helped ([run guide](run-guide.md#debriefs-ask-the-agent-why-it-missed-plugin-arm-claude)).
+Recorded runs can be asked later too, in two rounds in which each agent sees the others' replies ([how](replay/README.md#when-agents-miss-something)).
 
 The benchmark measures a whole assistant task, including the context each model round
 re-sends, rather than the size of one tool response. Only the latest run per agent, OS and

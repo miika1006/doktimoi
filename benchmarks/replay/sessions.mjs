@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * Rebuilds a recorded Claude run as a session that Claude Code can resume, on any computer: to ask the
+ * agent about its choices, or to let it write its answer again after one change. The recording holds
+ * every call, its output and the agent's own signed thinking, so nothing has to be run again before that.
+ *
+ * node benchmarks/replay/sessions.mjs RECORDING.events.jsonl --cwd EMPTY_FOLDER [--before-answer] [--add-to-skill TEXT]
+ *
+ * It prints the command that resumes the session. That command uses the subscription; this one does not.
+ */
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+/**
+ * The lines of a session file for a recorded run.
+ * @param raw the recording (`N-arm.events.jsonl`)
+ * @param prompt the task as given (`N-arm.prompt.txt`), which the recording does not hold
+ * @param beforeAnswer ends after the last tool result, so that the agent writes its answer again
+ * @param addToSkill text added to the end of the skill's instructions, as if the run had read it there
+ */
+export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, addToSkill } = {}) {
+  const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  const version = events.find(event => event.type === 'system' && event.subtype === 'init')?.claude_code_version;
+  let messages = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
+  if (beforeAnswer) messages = messages.slice(0, messages.findLastIndex(event => event.type === 'user') + 1);
+  let parentUuid = null, added = false;
+  const line = (type, message, { timestamp, requestId, isMeta } = {}) => {
+    const uuid = randomUUID(), entry = { parentUuid, isSidechain: false, type, message, uuid, timestamp: timestamp ?? new Date().toISOString(),
+      userType: 'external', entrypoint: 'sdk-cli', cwd, sessionId: id, version, ...(isMeta && { isMeta }), ...(requestId && { requestId }) };
+    parentUuid = uuid;
+    return entry;
+  };
+  const lines = [line('user', { role: 'user', content: prompt })];
+  for (const event of messages) {
+    let { message } = event;
+    // The host gives the skill's text as a user message of its own, marked as synthetic.
+    if (addToSkill && !added && event.isSynthetic && Array.isArray(message.content)) {
+      message = { ...message, content: message.content.map(part => {
+        if (added || part.type !== 'text' || !part.text.includes('# Doktimoi')) return part;
+        added = true;
+        return { ...part, text: `${part.text.trimEnd()}\n\n${addToSkill}\n` };
+      }) };
+    }
+    lines.push(line(event.type, message, { timestamp: event.timestamp, requestId: event.request_id, isMeta: event.isSynthetic }));
+  }
+  if (addToSkill && !added) throw new Error('This recording holds no skill text to add to');
+  return lines;
+}
+
+/** Where Claude Code looks for the sessions of a working folder. */
+export const sessionFolder = (cwd, config = process.env.CLAUDE_CONFIG_DIR ?? path.join(os.homedir(), '.claude')) =>
+  path.join(config, 'projects', cwd.replace(/[^A-Za-z0-9]/g, '-'));
+
+/** Writes a recorded run as a session of the working folder `cwd`, which is made when missing; returns its id and folder. */
+export async function rebuild(recording, folder, options = {}) {
+  await fs.mkdir(folder, { recursive: true });
+  // macOS and Windows give folders a second spelling; Claude Code uses the real one.
+  const cwd = await fs.realpath(folder), id = randomUUID(), target = sessionFolder(cwd);
+  const prompt = await fs.readFile(recording.replace(/\.events\.jsonl$/, '.prompt.txt'), 'utf8');
+  const lines = sessionLines(await fs.readFile(recording, 'utf8'), prompt, { ...options, cwd, id });
+  await fs.mkdir(target, { recursive: true });
+  await fs.writeFile(path.join(target, `${id}.jsonl`), lines.map(line => JSON.stringify(line)).join('\n') + '\n', { flag: 'wx' });
+  return { id, cwd };
+}
+
+async function main() {
+  const { values, positionals: [recording] } = parseArgs({ allowPositionals: true, options: {
+    cwd: { type: 'string' }, 'before-answer': { type: 'boolean' }, 'add-to-skill': { type: 'string' } } });
+  if (!recording?.endsWith('.events.jsonl') || !values.cwd) throw new Error('Usage: node benchmarks/replay/sessions.mjs RECORDING.events.jsonl --cwd EMPTY_FOLDER [--before-answer] [--add-to-skill TEXT]');
+  const { id, cwd } = await rebuild(recording, values.cwd, { beforeAnswer: values['before-answer'], addToSkill: values['add-to-skill'] });
+  console.log(`In ${cwd}: claude -p --resume ${id} --max-turns 1`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

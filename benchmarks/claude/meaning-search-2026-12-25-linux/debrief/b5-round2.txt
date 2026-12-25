@@ -1,0 +1,23 @@
+**1. Which explanations fit my case**
+
+Agents 3 and 6 fit me best. Question 2 listed maxSkew, topologyKey, DoNotSchedule and ScheduleAnyway but not minDomains, and my design didn't use it, so I treated it as an extra. With the default of 1 the rule never fires, so it matters only if someone recommends a higher minDomains. I answered the zone-loss part from Known limitations (`:607-623`), which came from my call 6. My memo never mentions minDomains at all, so explanations about compressing a cited rule (agents 1, 2 and 5) don't fit me.
+
+I need to correct my first answer. I suggested an `--ask` worded around zone loss. But agents 4 and 6 did exactly that and were sent to Known limitations, so that change probably wouldn't have helped.
+
+**2. Which explanation I believe least**
+
+The word-limit explanations from agents 1, 2 and 5. Every memo had to fit 900–1400 words, and the agents who stated the rule managed it in the same space. Leaving out one clause looks like a failure to make the connection, not a lack of room. Still, I can't verify what another agent was thinking.
+
+**3. The one change I'd make**
+
+Add this instruction:
+
+"Before writing, for each failure or degraded condition the question names (outage, missing data, scale-down), re-scan the definitions you already read for conditional rules ('if', 'when … less than', 'unless', 'treated as'). State the concrete result for that condition (counts, caps, Pending, rejected), or say no rule applies."
+
+**What it could make worse:**
+- Longer memos.
+- Applying rules that don't fit, such as presenting minDomains effects when it isn't set.
+- More rereading.
+- Inferred results labelled as documented.
+
+I don't know whether this would beat an output-side change, such as showing the `pod-v1.md` sentence that states the cap directly.

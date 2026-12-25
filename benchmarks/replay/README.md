@@ -19,8 +19,10 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
 | Test | Question it answers |
 | --- | --- |
 | `law` | Does "everything on screen, so almost never wrong" still hold? It checks the bench, not the product. Run it after new recordings. |
+| `misses` | How far from the shown excerpts did the places stand that a run never saw, and did a hint name them? |
 | `first` | How many needed places would the first `batch` of each run show now, and with how many tokens? |
 | `later` | How many needed places not yet on screen would the later batches of one to four questions show? |
+| `extra` | What if each batch had also printed the best passages the run had not seen, and what would that cost at most? |
 | `reworded` | How many needed places does one question a call show: as the documents word it, in words they do not use, and for the questions that have no such wording? |
 | `unread` | Would the [unread list](../../docs/meaning-search-plan.md#2-the-unread-list) have named the passages that hold what the run never saw? |
 
@@ -30,6 +32,7 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
 | `--runs FOLDER` | Recorded runs, `benchmarks/claude` unless named; repeat it for several folders |
 | `--corpus NAME` | Only this question set; repeat it for several. `kubernetes` is the planning task. |
 | `--cli PATH` | Another version's `doktimoi.mjs`, for example in a `git worktree` of the commit to compare with. Give it its own `--work`. |
+| `--titles N` | `extra` adds the N best unseen passages of each question, 2 unless named |
 | `--draft` | `unread` searches with the whole answer as `--draft` does, not with each question and its answer |
 | `--work FOLDER` | Copies of the documents and their indexes, kept because vectors take long; the system's temporary folder unless named |
 | `--save FILE` | Every row with the printed output as JSON, to look at single cases |
@@ -52,8 +55,47 @@ So a change goes through these steps, and stops at the first one it fails:
 3. About ten agent runs, only on tasks where today's search loses most, with the owner's consent: they use the subscription.
 4. Five paired runs per task before a release (AGENTS.md).
 
+## When agents miss something
+
+Follow these steps in order. The first two are free and decide what kind of fault it is.
+
+1. **Was it on screen?** `misses` tells for each needed place that was never shown how far it stood from what was.
+
+   ```sh
+   node benchmarks/replay/replay.mjs misses --runs benchmarks/claude/<run folder>
+   node benchmarks/replay/why.mjs --corpus kubernetes --question plan-zone --runs benchmarks/claude/<run folder> --output /tmp/why
+   ```
+
+   The second command lists, for one question, which runs had the text on screen and which stated it. It asks nobody yet.
+2. **Never on screen: a fault of the search or of the questions asked.** Try a change with the tests above, for example `extra`.
+3. **On screen but not in the answer: no search can fix it. Ask the agents why.** Add `--go` to the second command. It rebuilds the
+   sessions from the recordings, so it works long after the runs and on another computer, and asks in two rounds:
+   - *Round 1:* each agent alone. Those that left it out are asked why; those that stated it, how they came to.
+   - *Round 2:* each agent reads all other replies, says which fit its own case and which it believes least, corrects itself, and names one
+     change. Those that stated it say what they did differently.
+
+   A run costs about $0.42 at list price for both rounds (Kubernetes, `claude-opus-5-5`). Get the owner's consent first.
+   A stopped series goes on where it was when started again with the same `--output`.
+4. **Check the replies against the recordings.** They are explanations after the fact, and round 2 makes agreement likely. Calls, quotes and
+   lengths can be checked, reasons cannot. In the [first use](../claude/meaning-search-2026-12-25-linux/debrief/README.md) three agents blamed the word
+   limit, and the memos showed that it was not the reason.
+5. **Try the remedy on the same evidence.** `sessions.mjs` rebuilds one run up to its last tool result and adds an instruction to the skill text it
+   had read, so that the agent writes only its answer again. **Not used yet.**
+
+   ```sh
+   node benchmarks/replay/sessions.mjs benchmarks/claude/<run folder>/1-plugin.events.jsonl --cwd /tmp/empty --before-answer --add-to-skill "..."
+   ```
+
+   - Let every session go on without the change as well: a run that failed may succeed by chance.
+   - Take the runs that succeeded too, or a change that breaks something goes unnoticed.
+   - Try it on a task that did not suggest the change.
+   - It cannot test a change of the search: other output would have led to other calls.
+6. **Confirm with new paired runs** (AGENTS.md). Steps 1 to 5 only tell what is worth them.
+
 ## Files
 
+- `sessions.mjs`: rebuilds a recorded run as a session that Claude Code can resume.
+- `why.mjs`: asks the agents of recorded runs in two rounds.
 - `replay.mjs`: the tests. It reads the question sets of [`benchmarks/corpora`](../corpora) and the recordings of
   `benchmarks/claude`.
 - `judged.json`: answers of 105 runs judged by hand without knowing which search the run had; 95 of them are recorded on the branch
