@@ -24,10 +24,9 @@ After the first `batch`, every call adds the best passages the session was not s
    ```
 
    Then add a line to `CHANGELOG.md` (Unreleased), remove the patch from this file, commit, push, and look at GitHub's tests on Linux, Windows and macOS.
-3. **Do not go on with small changes of the ranking.** A change that means nothing moves a set by up to 0.8 places, and recordings with the same questions cannot confirm an idea that came from them. What could still help, in this order:
+3. **Do not go on with small changes of the ranking.** A change that means nothing moves a set by up to 0.8 places, and recordings with the same questions cannot confirm an idea that came from them.
    - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
-   - **The agent's words** are the cause with the most folders ([trace](#why-needed-places-rank-low)). Adding the user's prompt to the added passages did not help; an instruction to keep the words of the question was not tested and has a plan of its own,
-     [`instruction-test-plan.md`](instruction-test-plan.md).
+   - **Leave the agent's words as they are:** no other wording beat them in the free tests ([`instruction-test-plan.md`](instruction-test-plan.md): 12.0 of 344 places never shown, against 12.3 to 16.4 with question words added and 36.0 with the user's sentence).
 4. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026, 03:00 UTC. Use
    a new results folder and write its rules first. The four folders are no longer unused, so say so or use new ones.
 
@@ -137,7 +136,8 @@ A place counts with the share of the runs that had missed it in which it is show
 M replaces P only if it passes, a made-up folder shows P worse than the old code where M is not, and `pointed-to.mjs` gives at least as much as with P.
 
 *Found so far: do not build the patch below as it is.* (1) Its `foundAgain` is worse than today's code when the longest line of a passage stands in several places of the file: with the same general sentence in every section, the same code line, or the same table row, it prints the
-wrong section, where today's code prints the right one. Keep a mark for each line and take the passage that shares the most of them, at least half. (2) Its search is worse than the code before both corrections for questions with "how", "what", "does", "mitä", "wie": the chance of the
+wrong section, where today's code prints the right one. In the Node documents, with a line added at the top of every file, it takes a wrong passage for 54 of 361, today's code for 1, the proposed marks for 4; with a word added to every tenth line 75% of the passages are found
+right by the patch, 25% by today's code and 96% by the marks. Keep a mark for each line and take the passage that shares the most of them, at least half. (2) Its search is worse than the code before both corrections for questions with "how", "what", "does", "mitä", "wie": the chance of the
 right passage falls from 0.66 to 0.17 for "how long does the warranty last". M keeps 0.66 and gives "ram", "job" and "työ" the same as the patch.
 
 ### The patch
@@ -185,7 +185,7 @@ diff --git a/plugin/skills/doktimoi/scripts/leftovers.mjs b/plugin/skills/doktim
 +    if (letters && wanted.has(key) && !places.has(key)) places.set(key, [id, first, last]);
    }
 @@ -132,2 +132,6 @@ export function foundAgain(questions, { has, chunksOf, mark }) {
- 
+
 +const lettersOf = line => line.replace(/^row \d+: /, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 +/** The letters of the longest line of a passage, by which it is found again after an edit around that line. */
 +export const longestLine = lines => lines.map(lettersOf).reduce((longest, line) => line.length > longest.length ? line : longest, '');
@@ -223,7 +223,7 @@ diff --git a/tests/leftovers.test.mjs b/tests/leftovers.test.mjs
 --- a/tests/leftovers.test.mjs
 +++ b/tests/leftovers.test.mjs
 @@ -147,2 +147,26 @@ test('an edited file keeps its passages, except those whose own text was edited'
- 
+
 +test('an edit beside a passage, in it or of the line ends keeps it', async t => {
 +  const filler = 'The lamp beside the gate keeps its colour through a long summer. '.repeat(5).trim();
 +  const edits = {
