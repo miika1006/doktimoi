@@ -174,7 +174,7 @@ Weights of the two scores in `passages()` of `store.mjs`, on the same folders wi
 
 The weights lie on a plateau. Nothing here is worth building, and the reason is the same each time: the room is fixed, so what lifts one place pushes out another.
 
-### A question's word may stand in the next passage: the one idea that passed
+### A question's word may stand in the next passage: passed twice, failed on footnotes
 
 **Idea.** A passage of 600 bytes often states a rule in one passage and names the thing it is about in the text or example after it. So a word or piece of the question that a passage lacks counts in part when the passage after it in the same section holds it. It is not
 the same as the earlier attempts to lend the score of the section or the chance of a neighbour, which also lifted passages beside a good one for words they already had.
@@ -189,6 +189,11 @@ the same as the earlier attempts to lend the score of the section or the chance 
 
 **Confirmation of "after, 0.4", by a rule written before the run** (together at least 1.0 place more, no set more than 0.5 fewer): SQLAlchemy 15.30 instead of 13.19, Kubernetes 1.60 instead of 1.80, Finnish law and the four folders the same. Together 25.4 instead of
 23.5 of 35, so it **passed. But the whole gain is SQLAlchemy's**, whose questions are the same as in the choice; the four folders, whose questions are new, gained nothing and lost nothing.
+
+The places gained are `sa-23` and `sa-25` (now in all ten runs), `go-11`, `na-18`, `rr-14` and `rr-23`; lost in one or two runs are `sa-14`, `plan-clock` and `plan-cni`.
+
+**Built in a copy of the product it failed `pointed-to.mjs`:** 34.2 instead of 35.0 of 46 places, and the rule allows 0.5 fewer. Rust: footnotes 8.0 (now 8.4), links 2.0 (2.0), plain 7.0 (7.0); PEPs: footnotes 9.2 (9.6), plain 8.0 (8.0). The tokens are the same. All
+13 tests of `tests/leftovers.test.mjs` passed. A question took 63 ms instead of 27 on the Kubernetes documents (20,113 passages), because the matches of every single term are read. So **do not build it as it is.**
 
 ## Faults found in the code
 
