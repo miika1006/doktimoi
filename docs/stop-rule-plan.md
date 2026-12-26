@@ -67,11 +67,11 @@ A and B were found in a review of the two corrections, each shown with a made-up
 **A. An edited file keeps far fewer passages than the correction promises.** *Certain.* `foundAgain` looks for the whole text of a passage, cut and written exactly as before. Eight questions on a copy of the Kubernetes documents, every
 file edited in the same way, and the share of the renamed passages that is found again:
 
-| Edit | Now | By the passage's longest line |
+| Edit | Now | With the patch |
 | --- | ---: | ---: |
 | A line added at the top | 93% | 100% |
 | A paragraph added after every third heading, which moves the cuts after it | 83% | 100% |
-| One word added to every tenth line | 50% | 92% |
+| One word added to every tenth line | 50% | 91% |
 | Line ends changed from LF to CRLF, as an editor or Git on Windows does | **2%** | 100% |
 
 In made-up files these lose the passage too: a row added to a CSV file, at the top or at the end; a row added to a Markdown table; a sentence changed beside the answer in the same passage; a renamed file.
