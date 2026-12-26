@@ -99,7 +99,14 @@ half of it was shown. With `partly` 0.7 the six folders showed 35.3 of 48 places
 SQLAlchemy gained 0.6, `course-fi` lost 0.5, five other sets stayed the same.
 
 **The product does not have the half rule.** `isUnread` in [`unread.mjs`](../plugin/skills/doktimoi/scripts/unread.mjs) counts a passage as unread while lines with 20 letters or digits of it were not shown. So the row "now" in the tables above is not
-quite the product, and part of what `partly` 0.7 gained is probably in the product already. Why the product did not print `sa-18` is not known yet.
+quite the product, and part of what `partly` 0.7 gained is probably in the product already.
+
+**Why `sa-18` was not printed: it waited in the queue, it was not taken for shown.** Traced through the product's code on the nine runs that missed it, with their recorded additions taken out:
+
+- `isUnread` calls the passage unread in every call. It costs 161 tokens, so its size is no obstacle either.
+- It is third for the question that asks for it, but the first two score 1.5 and it scores 0.66 of that, so its chance is 0.045 to 0.054. Its question then adds nothing more to it.
+- In the call after the first batch 25 to 26 questions compete, and in the later ones up to 45. The passage stands 50th to 62nd by worth, and the room ends after about 20 to 35 passages. It moves up only as the passages before it are printed, and reaches the room in the fourth or fifth added block.
+- The recorded version was an older one (chance by absolute score, order by chance for the size), in which it stood about 260th. **Today's code prints it in 7 of the 9 runs.** So no fault is left here, and nothing should be built for it.
 
 ## The test was mended, and the stop rule dropped
 
