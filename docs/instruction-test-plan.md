@@ -115,6 +115,7 @@ over the runs of a folder and then summed over the folders (344 places).
 - **No wording ends with fewer unseen places than the agent's own.** Only the user's sentence is clearly worse. The others lie within chance, all on the wrong side. The tokens are the same (38,700 to 39,000 printed a run).
 - **The gain of the single question does not last.** With its own room or by rank the longer ask is better, but in a session the added passages have shown those places already.
 - **`course-fi`, `ely-pdf`, `word-fi` and `business-office`** are the folders most like the owner's. There the agent's words leave 5.3 places unseen and A 5.2.
+- **Not kept:** the scripts of these two tests. They replay the calls with `openCorpus`, `replayed`, `askedIn` and `onScreen` of [`replay.mjs`](../benchmarks/replay/replay.mjs), as [`leftovers.mjs`](../benchmarks/replay/leftovers.mjs) does, but search every batch anew. The recordings of the last four folders are not in the repository.
 - **Limits.** The reads were chosen after the answers to the agent's own words, which favours those words. Other output would have led to other calls. "At most three" are the names and then the longest dropped words; an agent would choose better or worse.
   The recorded agents know Go, Rust, Node.js and SQLAlchemy, so the words they add from memory fit there better than they would in a private folder: without them the needed passage is among the first ten 6 to 19 points less often there, but not less often in `business-office`.
 
