@@ -136,14 +136,14 @@ alike, single worths are small although the passages fit. A worth that depends o
 
 ## Why needed places rank low
 
-Traced on 26 December 2026 with today's code of the product on 85 recorded runs of ten folders (the algorithm's own recordings with their additions taken out, those of the development branch, and the four folders). A place is listed when today's code
-does not show it in at least half of the runs that had missed it: 32 places in 27 passages. No place in Finnish law, the mixed notes or the business files is on the list.
+Traced on 26 December 2026 with today's code of the product on 104 recorded runs of eleven folders (the algorithm's own recordings with their additions taken out, those of the development branch, and the four folders). A place is listed when today's
+code does not show it in at least half of the runs that had missed it: 32 places in 27 passages. Finnish law, the mixed notes and the business files have none. The ranks are among all passages, the middle one of the runs, for the agent's best question.
 
 | Cause | Passages | Where |
 | --- | ---: | --- |
-| **The agent asked in other words.** The passage is in the first ten for the question as the user wrote it, and at least twice as low for every question of the agent. | 7 | `sa-23`, `sa-25`, `go-10`, `rr-16`, `cf-12`, `cf-18`, `plan-zone` |
-| **The passage lacks words of the question,** the user's as well as the agent's: it is 11th or lower for the user's question, or below the tenth for the agent's | 9 | `sa-02`, `sa-20`, `go-04`, `go-11` (two), `rr-05`, `rr-13`, `rr-14`, `ep-15` |
-| **Crowded out:** 2nd to 9th for a question, but others fit better | 10 | `sa-14`, `go-16`, `go-19`, `rr-17`, `rr-23`, `na-18`, `cf-05`, `wf-14`, `wf-15`, `plan-cni` |
+| **The agent asked in other words:** in the first ten for the question as the user wrote it, below the tenth and at least twice as low for the agent's | 8 | `sa-14`, `sa-23`, `sa-25`, `go-10`, `rr-16`, `cf-12`, `cf-18`, `plan-zone` |
+| **The passage lacks words of the question:** below the tenth for the agent's question, and for the user's no better or hardly better | 11 | `sa-02`, `sa-20`, `go-04`, `go-11` (two), `go-16`, `na-18`, `rr-05`, `rr-13`, `rr-14`, `ep-15` |
+| **Crowded out:** 2nd to 8th for the agent's question, but others fit better | 7 | `go-19`, `rr-17`, `rr-23`, `cf-05`, `wf-14`, `wf-15`, `plan-cni` |
 | Not cut into a findable passage | 0 | |
 | Taken for shown | 0 | |
 | Fault of the test: the phrase of `wf-14` ends in the middle of a word ("kyttyräloht"), and places are compared by whole words, so it can never count as shown | 1 | |
@@ -173,6 +173,21 @@ Weights of the two scores in `passages()` of `store.mjs`, on the same folders wi
 | Repeated words count more (weight 3 instead of 8) | 30.0 |
 
 The weights lie on a plateau. Nothing here is worth building, and the reason is the same each time: the room is fixed, so what lifts one place pushes out another.
+
+## Faults found in the code
+
+Each was shown with a folder of a few made-up files, through `openProject` and its `leftovers`. No recorded run suggested them, so the recordings may test their corrections.
+
+1. **A question forgets its places when their file is edited.** `chunkId` is made of the source, the line numbers and the text, and `asked-` keeps chunk names. One line added at the top of a file changes every name in it, `section(chunk)` finds nothing, and
+   all earlier questions lose all their passages in that file for the rest of the session. In the example the passage is printed without the edit and never after it. This meets everyone who edits the documents while asking about them.
+   *Correction:* keep with each passage a hash of its source and of its text, both salted with the session as in `unread.mjs`. When a chunk is gone, cut only the file with that source hash anew and take the passage with the same text. The index stays as it is.
+2. **Short words match only in the very form of the question.** `passageTerms` makes a beginning (`"polic"*`) only of words of five letters or more, and `piecesOf` keeps words of up to four letters whole. So "job limit" finds nothing in "Jobs stop after nine
+   hours", "key rotation" nothing in "Keys are changed", and "työ" nothing in "työssä". The first answer finds the English ones, because it stems them.
+3. **Copies share one chance.** A text that stands in four folders (versions, a copy per customer) gets a quarter of the worth each, 0.22 instead of 0.70 in the example, though it is printed once. *Correction:* in `renderLeftovers`, add up the worth of
+   passages with the same text before sorting.
+4. **A short line that was never shown counts as read.** `isUnread` wants 20 letters or digits not shown. When a list was shown but for its last line, "Limit: 40 MB", that line is never added. No recorded place was lost this way.
+5. **The first additions have the least room.** Claude Code shows 30,000 bytes of a call, the call's own answer included. The second batch of a run prints most, so its addition ends after about 18 to 21 passages, later ones after 30 to 38, although the agents used the early additions
+   most (16% cited in the second call, 8% in the fifth). This is a limit of the host, not a fault to correct.
 
 ## Steps
 
