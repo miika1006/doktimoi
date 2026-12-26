@@ -136,6 +136,10 @@ own code (`leftovers.mjs --cli`), against the code before `d91616d`:
 A place counts with the share of the runs that had missed it in which it is shown now. *Passed* when all places together fall by at most 0.3, and no place is shown in over 20% fewer of the runs that had missed it (for one missed by fewer than five runs: in at most one run fewer).
 M replaces P only if it passes, a made-up folder shows P worse than the old code where M is not, and `pointed-to.mjs` gives at least as much as with P.
 
+*Found so far: do not build the patch below as it is.* (1) Its `foundAgain` is worse than today's code when the longest line of a passage stands in several places of the file: with the same general sentence in every section, the same code line, or the same table row, it prints the
+wrong section, where today's code prints the right one. Keep a mark for each line and take the passage that shares the most of them, at least half. (2) Its search is worse than the code before both corrections for questions with "how", "what", "does", "mitä", "wie": the chance of the
+right passage falls from 0.66 to 0.17 for "how long does the warranty last". M keeps 0.66 and gives "ram", "job" and "työ" the same as the patch.
+
 ### The patch
 
 Tried in a copy on Linux, and applied by the commands above in a clone with Windows line ends: all 661 tests passed or were skipped as before, and both new tests fail without it. It changes only the search and the session's record, so no index is rebuilt and `converterVersion` stays. A session that is running during the update loses at
