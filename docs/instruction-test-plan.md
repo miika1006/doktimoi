@@ -55,9 +55,43 @@ two forms of a word count as the same when their first five letters agree, so a 
 
 ## Free test of wordings
 
-**The user's sentence in place of the agent's words is clearly worse, so do not test that instruction with agents.** Preliminary, nine folders without SQLAlchemy: with one question a call and 400 tokens for it, about its share in a batch of 20, the
-agent's words show 55% of the needed places and the sentence as it stands 38%. In 21 places the agent's words rank the passage much better, in 6 the user's. The 8 of 27 passages above were picked because the agent's words had failed there. Agent's words
-**with the missing content words of the question added** are the only wording that ranks better (within the first ten 88% instead of 84%). Details follow.
+### One question at a time
+
+Every recorded first ask of the ten folders was searched alone with today's code, and beside it five other wordings of the same question. 195 answerable questions that were asked about; each weighs the same, its places and its recorded asks are averaged.
+"Small room" is `--budget 400`, about the share of one question in a first batch of 20 to 25. "Own room" is the default of a single question, 1,600 tokens. The last two columns are the rank of the needed passage among the added passages.
+
+| Wording | Small room | Own room | In the first 3 | In the first 10 |
+| --- | ---: | ---: | ---: | ---: |
+| **The agent's words, as recorded** | **54.3%** | 80.0% | 71.4% | 84.9% |
+| The user's sentence as it stands | 36.4% | 67.0% | 64.0% | 82.0% |
+| The user's sentence without filler words | 38.1% | 77.1% | 64.5% | 83.1% |
+| The user's sentence and the words the agent had added | 38.7% | 67.4% | 71.1% | 87.1% |
+| The agent's words without those it had added | 46.1% | 70.7% | 58.5% | 73.9% |
+| **The agent's words, then the content words it had dropped** | 48.9% | **84.9%** | 72.0% | **89.1%** |
+
+Differences from the agent's words in points, with the 95% interval over the questions:
+
+| Wording | Small room | Own room | In the first 10 |
+| --- | --- | --- | --- |
+| User's sentence | -17.9 (-23.3 to -10.7) | -13.0 (-19.4 to -7.8) | -3.0 (-7.8 to 2.1) |
+| Without the added words | -8.2 (-12.7 to -4.4) | -9.3 (-14.6 to -5.3) | -11.0 (-15.2 to -7.3) |
+| With the dropped words | **-5.4** (-9.2 to -1.0) | **+4.8** (2.2 to 8.1) | **+4.2** (2.0 to 6.8) |
+
+- **The user's sentence is clearly worse than the agent's words,** in English and in Finnish. An instruction to copy the question would do harm.
+- **Why the trace suggested the opposite:** it looked only at places that agents had missed, so the agent's words had failed there by selection. Over all 336 places the user's sentence ranks the passage much better in 12 (in the first ten against below the tenth, and
+  at least twice as high), and the agent's words in 31.
+- **The words that agents add help,** although the instruction forbids them. Without them the needed passage is in the first ten 11 points less often. The ban was written after go-docs runs in which remembered terms led to a neighbour; on the whole the agents add good ones.
+  Do not make the ban stricter.
+- **The dropped words help when the question has room, and hurt in a crowded first batch.** The gain is also there in the six folders that had no part in the idea (`node-api`, `mixed-notes`, `fi-law`, `ely-pdf`, `word-fi`, `business-office`): +4.8 points with
+  own room, +4.2 in the first ten.
+
+**Between agents, for the same question.** This compares only asks for one and the same question, so harder questions cannot mislead. Asks longer than the question's mean put the needed passage in the first ten 6.0 points more often than the shorter ones (95% interval 2.5
+to 10.2; 132 questions; better in 24, worse in 7), and those that keep more of the question 5.8 points (2.9 to 9.5). In the small room neither makes a difference (-0.2 and +2.4). So agents that kept a little more of the question did no harm and
+ranked the passage better.
+
+### Whole sessions
+
+Being measured.
 
 ## Candidate texts
 
