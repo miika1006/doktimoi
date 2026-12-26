@@ -229,3 +229,6 @@ Not built. A least worth, the same with each question's two best passages first,
 
 **Why needed places rank low,** traced in 104 recorded runs: of 27 passages that today's code still does not show, the agent had asked in other words for 8, the passage lacks the question's words for 11, and better passages crowded out 7. Not built after free tests: sharing a
 question's chance anew among its unread passages, the user's prompt as extra questions, other weights for headings and word pieces, adding up copies of a text, and words that stand in the next passage. The last one gained on recordings (38.3 instead of 35.7 of 47) but lost footnotes.
+
+**Other words for the searches: not built** ([figures and plan](instruction-test-plan.md)). Replayed over 56 recorded runs, the agents' own words left 12.0 of 344 needed places never shown, dropped words added to later asks 12.3, dropped words added to every ask 15.5 to 16.4,
+and the user's sentence in the first batch 36.0. The cases that suggested the idea had been picked because the agent's words failed there.
