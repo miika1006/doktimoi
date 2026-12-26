@@ -7,6 +7,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { askedBefore, likely, passage, passagesOf, renderLeftovers } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
+import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { remember, sessionFile } from '../plugin/skills/doktimoi/scripts/unread.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
@@ -82,6 +83,19 @@ test('a passage of a CSV file cites the lines of the file, not the numbers of it
   // Row 1 stands on line 2 when Excel wrote "sep=;" first, and a row with a line break in a field is longer than a line.
   assert.equal(lines('csv-lines:2-4', 'row 1: name\nrow 2: boat\nrow 3: bike', 1, 1), 'p.csv:csv-lines:2-4');
   assert.equal(lines('csv-lines:1-5', 'row 1: name\nrow 2: boat\nrow 3: bike', 1, 1), 'p.csv:csv-lines:1-5');
+});
+
+test('a short word finds its other forms, and a name with a digit only itself', async t => {
+  const docs = { 'jobs.md': 'Jobs run every night.', 'keys.md': 'Keys are renewed in May.', 'work.md': 'Ohje työssä oleville.', 's10.md': 'Model S-10 is red.', 's100.md': 'Model S-100 is blue.', 'other.md': 'Nothing of interest here.' };
+  const { root } = await folder(t, docs);
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
+  t.after(() => index.close());
+  const found = question => [...index.passages(question, -1)].map(({ chunk }) => index.body(chunk).split('\n\n').at(-1).trim());
+  assert.deepEqual(found('job'), [docs['jobs.md']]);
+  assert.deepEqual(found('key'), [docs['keys.md']]);
+  assert.deepEqual(found('työ'), [docs['work.md']]);
+  assert.equal(found('S-10')[0], docs['s10.md']);
+  assert.deepEqual(found('10'), [docs['s10.md']]);
 });
 
 test('later calls bring what earlier questions left out, once, and never what was shown', async t => {

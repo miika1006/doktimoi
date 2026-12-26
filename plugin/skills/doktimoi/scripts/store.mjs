@@ -726,10 +726,11 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
   .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
 
 /**
- * The FTS5 terms of one typed word: a word of five or more letters by its beginning, so that
+ * The FTS5 terms of one typed word: a word of three or more letters by its beginning, so that
  * inflected forms match in any language; an identifier as its parts and as their sequence; text
  * written without spaces as pairs of characters.
  * @example passageTerms('policies') // ['"polic"*']
+ * @example passageTerms('job') // ['"job"*']
  * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
  */
 function passageTerms(word) {
@@ -738,7 +739,8 @@ function passageTerms(word) {
     return chars.length > 1 ? chars.slice(1).map((char, i) => `"${chars[i]} ${char}"`) : [`"${word}"`];
   }
   const parts = word.match(WORD_PART);
-  const term = part => part.length > 4 && !/\p{N}/u.test(part) ? `"${part.slice(0, Math.max(4, part.length - 3))}"*` : `"${part}"`;
+  // One or two letters begin too many words, and "S-10" is another name than "S-100".
+  const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
   return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
 }
 
