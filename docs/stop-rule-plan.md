@@ -218,6 +218,26 @@ Each was shown with a folder of a few made-up files, through `openProject` and i
 
 No fault was shown in the first answer: a wrapped sentence with its condition on the next line came out whole at budgets of 300 and 2,400, so why an excerpt of `sa-18` ended in mid-sentence is still open.
 
+## Second review: faults still open
+
+Found on 26 December 2026 in a review of the two corrections. Each was shown with a made-up folder, through `openProject` and its `leftovers`.
+
+**A. An edited file keeps far fewer passages than the correction promises.** *Certain.* `foundAgain` looks for the whole text of a passage, cut and written exactly as before. Eight questions on a copy of the Kubernetes documents, every
+file edited in the same way, and the share of the renamed passages that is found again:
+
+| Edit | Now | By the passage's longest line |
+| --- | ---: | ---: |
+| A line added at the top | 93% | 100% |
+| A paragraph added after every third heading, which moves the cuts after it | 83% | 100% |
+| One word added to every tenth line | 50% | 92% |
+| Line ends changed from LF to CRLF, as an editor or Git on Windows does | **2%** | 100% |
+
+In made-up files these lose the passage too: a row added to a CSV file, at the top or at the end; a row added to a Markdown table; a sentence changed beside the answer in the same passage; a renamed file.
+*Place:* `foundAgain` in `leftovers.mjs`, `marked` in `leftovers()` of `doktimoi.mjs`.
+*Correction:* keep the key of the passage's longest line instead of the hash of its text, counted in letters and digits as `lineKeys` in `unread.mjs` does; that also drops line ends and markup. When a chunk is gone, take the first passage of the same source
+that holds a line with this key. Leave out the number of a CSV row (`row 5: `), which changes with every row above it. The record stays the same size. Search all lines of the section, not only whole passages, and a footnote is found as well.
+*Test to add:* the edits of the table above on small files, in `tests/leftovers.test.mjs` beside "an edited file keeps its passages".
+
 ## Two corrections, built on 26 December 2026
 
 - **Short words** (`passageTerms` in `store.mjs`): a word of three or four letters now matches by its beginning, as longer ones did, so "job" finds "jobs" and "työ" finds "työssä". The index is the same. What it may cost: "fee" also finds "feed".
