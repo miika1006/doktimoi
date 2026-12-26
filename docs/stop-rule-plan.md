@@ -134,6 +134,46 @@ It held: 16.99 together both times. So it was built in a copy of the product and
 **It failed: 1.2 fewer, and no tokens saved.** Passages that come first by rank push out footnotes, which have a quarter of the chance of the text that points to them. Two tests of `tests/leftovers.test.mjs` failed as well: in small folders, or with many passages
 alike, single worths are small although the passages fit. A worth that depends on how many passages score alike is no measure of need. **Do not try another limit, order or room without a new reason.**
 
+## Why needed places rank low
+
+Traced on 26 December 2026 with today's code of the product on 85 recorded runs of ten folders (the algorithm's own recordings with their additions taken out, those of the development branch, and the four folders). A place is listed when today's code
+does not show it in at least half of the runs that had missed it: 32 places in 27 passages. No place in Finnish law, the mixed notes or the business files is on the list.
+
+| Cause | Passages | Where |
+| --- | ---: | --- |
+| **The agent asked in other words.** The passage is in the first ten for the question as the user wrote it, and at least twice as low for every question of the agent. | 7 | `sa-23`, `sa-25`, `go-10`, `rr-16`, `cf-12`, `cf-18`, `plan-zone` |
+| **The passage lacks words of the question,** the user's as well as the agent's: it is 11th or lower for the user's question, or below the tenth for the agent's | 9 | `sa-02`, `sa-20`, `go-04`, `go-11` (two), `rr-05`, `rr-13`, `rr-14`, `ep-15` |
+| **Crowded out:** 2nd to 9th for a question, but others fit better | 10 | `sa-14`, `go-16`, `go-19`, `rr-17`, `rr-23`, `na-18`, `cf-05`, `wf-14`, `wf-15`, `plan-cni` |
+| Not cut into a findable passage | 0 | |
+| Taken for shown | 0 | |
+| Fault of the test: the phrase of `wf-14` ends in the middle of a word ("kyttyräloht"), and places are compared by whole words, so it can never count as shown | 1 | |
+
+- **It is a matter of room more than of one wrong rank.** 26 to 45 questions wait for the 20 to 38 passages of one addition, and some 800 passages compete. A passage that is not among the first three unread ones of a question rarely gets in.
+- **The worth of a passage does not change while the better ones are printed.** `cf-05` is the best unread passage of its question in every call of five runs and is never printed: the first passage, long since shown, took most of the chance. The
+  obvious remedy failed ([below](#ideas-tried-for-the-ranking)).
+- The words of the headings and the path are in the index of a passage already, so they are not a cause.
+
+## Ideas tried for the ranking
+
+All in a copy of `leftovers-variants.mjs` with the product's `isUnread`. "Six folders" are the recordings of the first table, Rust with those of today's search; "confirming" are the three sets of the stop rule and the development runs of the four folders.
+
+| Idea | Six folders and Finnish law, now 35.7 of 47 | Confirming, now 23.5 of 35 | Verdict |
+| --- | ---: | ---: | --- |
+| A question's chance is shared anew among its unread passages: each chance divided by 1 minus the chances of the passages shown | 36.0 | 23.9 | Failed: SQLAlchemy -0.8, Word files -1.0 |
+| The same by half | 35.4 | 24.2 | Failed: Kubernetes -1.0, gain within noise |
+| The user's prompt, each paragraph and list item a question of its own, with 0.3, 0.5 or all of the chance | 35.5, 35.1, 33.9 | not run | Failed |
+
+Weights of the two scores in `passages()` of `store.mjs`, on the same folders without Rust (now 30.6):
+
+| Change | Shown |
+| --- | ---: |
+| Path and heading at half, a quarter or an eighth of the text's weight | 30.7, 31.0, 29.4 |
+| Pieces count less for a passage's length (weight 3, 8 in `bm25(pieces_fts)`) | 29.0, 27.8 |
+| Pieces at half or double the share of the words | 30.9, 29.5 |
+| Repeated words count more (weight 3 instead of 8) | 30.0 |
+
+The weights lie on a plateau. Nothing here is worth building, and the reason is the same each time: the room is fixed, so what lifts one place pushes out another.
+
 ## Steps
 
 1. **Prepare.** On Windows use Git Bash; PowerShell changes the quotes in `--variants`.
