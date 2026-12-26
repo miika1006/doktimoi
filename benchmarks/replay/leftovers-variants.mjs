@@ -80,6 +80,9 @@ function chances(rows, all, section, follow, sharp, rank = 0) {
   return [...list, ...lent];
 }
 
+/** The part of a passage that the given texts already show. */
+const shareIn = (entry, shown) => { let got = 0, length = 0; for (const line of entry.lines) { length += line.length; if (shown.some(text => text.includes(line))) got += line.length; } return length ? got / length : 1; };
+
 function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25, density = false, sharp = SHARPNESS, least = 0, mass = 1, again = size, rank = 0, turn = 0 }, { all, ranked }) {
   const texts = [], asked = [], added = [];
   let tokens = 0, resent = 0, first = true, asks = 0, answered = -1;
@@ -90,7 +93,6 @@ function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cove
     if (!call.follows) continue;
     if (first) { first = !call.asks.length; continue; }
     const shares = new Map(), out = [], need = new Map(asked.map(question => [question, 1]));
-    const shareIn = (entry, shown) => { let got = 0, length = 0; for (const line of entry.lines) { length += line.length; if (shown.some(text => text.includes(line))) got += line.length; } return length ? got / length : 1; };
     const share = entry => { if (!shares.has(entry)) shares.set(entry, shareIn(entry, texts)); return shares.get(entry); };
     if (cover) for (const question of asked) for (const [entry, chance] of question) if (share(entry) > partly) need.set(question, need.get(question) * (1 - cover * chance));
     let room = (asks === answered ? again : size) - LEAD_TOKENS, chars = SHOWN_CHARS - call.printed;
@@ -132,8 +134,29 @@ function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cove
   return { added, tokens, resent };
 }
 
+/**
+ * The needed places that were never on screen in each run, with the rank of their passage: for the question of the test, the
+ * best for any question the agent asked, and among the unread passages by worth ('-' when it is in no list).
+ */
+function neverShown(corpus, played, all, ranked) {
+  const rows = [];
+  for (const { run, calls } of played) {
+    const texts = calls.map(call => call.text), asks = calls.flatMap(call => call.asks), pool = new Map();
+    for (const ask of asks) for (const [entry, chance] of chances(ranked(ask), all, 0, 0.25, SHARPNESS)) pool.set(entry, (pool.get(entry) ?? 0) + chance);
+    const unread = [...pool].filter(([entry]) => shareIn(entry, texts) <= 0.5).sort((a, b) => b[1] - a[1]);
+    for (const question of corpus.positives) for (const { phrase } of question.expected) {
+      if (texts.some(text => text.includes(flat(phrase)))) continue;
+      const holds = entry => entry?.flat.includes(flat(phrase)), rank = i => i < 0 ? '-' : i + 1;
+      const rankFor = ask => ranked(ask).findIndex(({ chunk, first }) => holds(all.get(`${chunk}:${first}`)));
+      const best = asks.map(rankFor).filter(i => i >= 0), at = unread.findIndex(([entry]) => holds(entry));
+      rows.push([run.name, question.id, rank(rankFor(question.question ?? question.ask)), rank(best.length ? Math.min(...best) : -1), rank(at), at < 0 ? '-' : unread[at][1].toFixed(4), phrase.slice(0, 50)]);
+    }
+  }
+  return rows;
+}
+
 async function main() {
-  const { values } = parseArgs({ options: { corpus: { type: 'string' }, runs: { type: 'string', multiple: true }, variants: { type: 'string', default: '{"now":{}}' },
+  const { values } = parseArgs({ options: { corpus: { type: 'string' }, runs: { type: 'string', multiple: true }, variants: { type: 'string', default: '{"now":{}}' }, never: { type: 'boolean' },
     work: { type: 'string', default: path.join(os.tmpdir(), 'doktimoi-leftovers') } } });
   if (!values.corpus || !values.runs) throw new Error('Give --corpus and --runs, see the top of leftovers-variants.mjs');
   const [corpus] = await questionSets([values.corpus]), runs = await recordedRuns(values.runs, [corpus]);
@@ -145,6 +168,11 @@ async function main() {
     const command = call.doktimoi?.command, args = command === 'batch' && !call.error && replayed(run, opened, call);
     return { follows: !call.error && (command === 'read' || !!args), asks: args ? args.filter((_, i) => args[i - 1] === '--ask') : [], text: flat(call.output.replace(LINE_NUMBER, '')), printed: call.output.length };
   }) }));
+  if (values.never) {
+    table(['run', 'question', 'its rank', 'best rank', 'unread rank', 'worth', 'place'], neverShown(corpus, played, all, ranked));
+    index.close();
+    return opened.close();
+  }
   const seen = (question, texts) => question.expected.map(({ phrase }) => texts.some(text => text.includes(flat(phrase))));
   let before;
   const rows = Object.entries(JSON.parse(values.variants)).map(([name, variant]) => {

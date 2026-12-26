@@ -119,3 +119,13 @@ this case, **so the four folders do not confirm the combination.** That needs re
   found at all). These are misses of ranking, which neither rule changes.
 
 The recordings of the four folders are not in the repository, because it is public and they hold long excerpts. Their figures above cannot be repeated from a fresh copy.
+
+## Second idea: a passage that was shown in part
+
+Written before its confirmation. The test counts a passage as shown once half of it was on screen, so its other lines never come. With `partly` 0.7 (unread until 70% was shown, its worth times the unshown share) the six folders
+show 35.3 of 48 places instead of 31.2, with the same tokens and no place less often.
+
+**Rule:** on `meaning-search-2026-12-25-linux`, `two-batches-2026-12-25-linux`, `fi-law-2026-12-18-linux` and the 12 development runs of the four folders, `partly` 0.7 shows at least 1.0 place more together, no place in over 20% fewer
+of its runs, and adds at most 2% more tokens.
+
+**Result:** _not yet run._
