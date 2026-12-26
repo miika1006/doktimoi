@@ -238,6 +238,23 @@ In made-up files these lose the passage too: a row added to a CSV file, at the t
 that holds a line with this key. Leave out the number of a CSV row (`row 5: `), which changes with every row above it. The record stays the same size. Search all lines of the section, not only whole passages, and a footnote is found as well.
 *Test to add:* the edits of the table above on small files, in `tests/leftovers.test.mjs` beside "an edited file keeps its passages".
 
+**B. A short word lost its weight, so a rare short name drowns.** *Certain; a regression of the correction for short words.* Since `"ram"*` also counts "ramp", the search takes "ram" for a common word, and the word itself scores no more than its
+longer namesakes. One file holds the answer, 30 others the longer words. The chance of the right passage, and its rank where it is not first:
+
+| Question | Before the correction | Now | Proposed |
+| --- | ---: | ---: | ---: |
+| "ram limit" (others: "ramp", "limit") | 0.99 | **0.09** | 0.99 |
+| "car costs" (others: "card", "care", "costs") | 0.99 | **0.04** | 0.99 |
+| "fee each morning" (others: "feed", "each morning") | 0.99 | **0.01, last of 31** | 0.99 |
+| "job limit" (answer: "Jobs stop …") | not found | 0.98 | 0.98 |
+| "key rotation" (answer: "Keys are …") | not found | 0.98 | 0.98 |
+| "työ vuokra" (answer: "työssä") | not found | 0.98 | 0.98 |
+
+*Place:* `passageTerms` and `passages` in `store.mjs`.
+*Correction (column "Proposed"):* a word of three or four letters without a digit gives two terms, itself and its beginning (`"ram"`, `"ram"*`), and `passages` drops the word itself when no passage holds it, which its count already tells. Without that last
+part "job limit" falls to 0.38. It changes only the search, so no index is rebuilt.
+*Test to add:* the first and the fourth row, in "a short word finds its other forms".
+
 ## Two corrections, built on 26 December 2026
 
 - **Short words** (`passageTerms` in `store.mjs`): a word of three or four letters now matches by its beginning, as longer ones did, so "job" finds "jobs" and "työ" finds "työssä". The index is the same. What it may cost: "fee" also finds "feed".
