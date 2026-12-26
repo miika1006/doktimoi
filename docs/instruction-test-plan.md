@@ -4,7 +4,8 @@ Written on 26 December 2026. Read [`handoff.md`](handoff.md) first for the goal 
 
 **The agent runs of this plan need the owner's consent, and they should wait until the weekly usage limit resets on 31 December 2026, 03:00 UTC.** Everything before them is free.
 
-**State: skeleton. The sections marked "open" are being filled in.**
+**State: the free tests are done, and no other text passed them. Keep today's instruction.** `AGENTS.md` allows agent runs only for what passes the free test, so the comparison below is ready to start but not recommended. The user's own sentence, the idea that began this,
+triples the needed places that a session never shows.
 
 ## The question
 
@@ -91,18 +92,41 @@ ranked the passage better.
 
 ### Whole sessions
 
-Being measured.
+56 recorded runs of the ten folders were played once per wording with today's code: every batch is searched anew with the changed asks, the added passages follow from them, and what the agent read or did otherwise stays as recorded. Figures are needed places a run, a mean
+over the runs of a folder and then summed over the folders (344 places).
+
+| Folder | Runs, places | Agent's words | Dropped words added to later asks (**A**) | Added to the first batch | Added to all asks | At most three added to all asks (**B**) | User's sentence in the first batch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `go-docs` | 7, 30 | 2.43 | 2.14 | 1.43 | 1.86 | 1.71 | 4.43 |
+| `node-api` | 5, 30 | 1.20 | 1.20 | 1.80 | 2.40 | 2.80 | 7.20 |
+| `sqlalchemy` | 5, 44 | 1.60 | 2.40 | 2.00 | 2.60 | 2.20 | 4.60 |
+| `rust-reference` | 5, 40 | 1.40 | 1.40 | 3.60 | 3.60 | 2.60 | 8.40 |
+| `mixed-notes` | 5, 29 | 0.00 | 0.00 | 0.40 | 0.40 | 0.00 | 0.00 |
+| `fi-law` | 5, 26 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 3.00 |
+| `course-fi` | 6, 40 | 2.00 | 2.17 | 2.00 | 2.33 | 2.67 | 2.67 |
+| `ely-pdf` | 6, 35 | 1.00 | 1.00 | 1.17 | 1.17 | 1.17 | 1.50 |
+| `word-fi` | 6, 34 | 2.33 | 2.00 | 2.33 | 2.00 | 2.33 | 1.83 |
+| `business-office` | 6, 36 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 2.33 |
+| **Never shown by the end** | | **12.0** | 12.3 | 14.7 | 16.4 | 15.5 | 36.0 |
+| Difference, 95% interval over the questions | | | -1.2 to 2.9 | -2.4 to 7.5 | -1.1 to 9.7 | -2.2 to 8.4 | 13.9 to 33.1 |
+| Not shown by the first answer | | 175.4 | 175.4 | 189.4 | 189.4 | 184.1 | 231.5 |
+
+- **No wording ends with fewer unseen places than the agent's own.** Only the user's sentence is clearly worse. The others lie within chance, all on the wrong side. The tokens are the same (38,700 to 39,000 printed a run).
+- **The gain of the single question does not last.** With its own room or by rank the longer ask is better, but in a session the added passages have shown those places already.
+- **`course-fi`, `ely-pdf`, `word-fi` and `business-office`** are the folders most like the owner's. There the agent's words leave 5.3 places unseen and A 5.2.
+- **Limits.** The reads were chosen after the answers to the agent's own words, which favours those words. Other output would have led to other calls. "At most three" are the names and then the longest dropped words; an agent would choose better or worse.
+  The recorded agents know Go, Rust, Node.js and SQLAlchemy, so the words they add from memory fit there better than they would in a private folder: without them the needed passage is among the first ten 6 to 19 points less often there, but not less often in `business-office`.
 
 ## Candidate texts
 
 | | Exact text | Where | Expected benefit | Possible harm | Free test |
 | --- | --- | --- | --- | --- | --- |
-| **A** | In `SKILL.md`, "Prefer `--ask` for missing facts." becomes: "Prefer `--ask` for missing facts. When you ask again for a fact, add the words of its question that your first ask left out." | `SKILL.md` only, because agents have read it by the second call | A second ask that searches with other words than the first, in a call with room | About 5 more words an ask; in later batches of over four questions the longer asks share little room (114 of 239 later batches) | Harmless, gain near zero in whole sessions; +4.8 points for a question with its own room |
-| **B** | "then a name with its condition in 2–4 distinctive words" becomes "then the name, its condition and what is asked, in 5–8 words" (hook: "then the name, its condition and what is asked, in 5-8 words") | Hook and `SKILL.md` | Better ranks among the added passages | Fewer places in the crowded first answer | **Rejected:** no better at the end, worse on the Rust reference |
+| **A** | In `SKILL.md`, "Prefer `--ask` for missing facts." becomes: "Prefer `--ask` for missing facts. When you ask again for a fact, add the words of its question that your first ask left out." | `SKILL.md` only, because agents have read it by the second call | A second ask that searches with other words than the first, in a call with room | About 5 more words an ask; in later batches of over four questions the longer asks share little room (114 of 239 later batches) | **Not passed:** 12.3 instead of 12.0 places unseen, within chance; +4.8 points for a question alone with its own room |
+| **B** | "then a name with its condition in 2–4 distinctive words" becomes "then the name, its condition and what is asked, in 5–8 words" (hook: "then the name, its condition and what is asked, in 5-8 words") | Hook and `SKILL.md` | Better ranks among the added passages | Fewer places in the crowded first answer | **Not passed:** 15.5 instead of 12.0 places unseen, no better in the first answer |
 | **C** | "Add no codes, names or synonyms you remember: they lead to a neighbouring passage." becomes "You may add one term the documents probably use, after these words and never in place of them." | Hook and `SKILL.md` | The text agrees with what agents do in 62% of their asks, and those words help | Agents may again replace the words, as on `go-16` and `go-18` | Only the words agents add today were tested, not more of them |
 
-**Recommendation: A, but keep today's text until agents have shown a gain.** A is the only one that lost nothing. Its expected gain is so small that a full comparison for its sake is not worth the owner's quota. Do not test B, and C only if a
-new recording shows that a missing term of the documents was the cause.
+**Recommendation: change nothing. If the owner wants one text tried with agents, take A,** and only as far as step 1 below. It is the only one that did no harm in the free test, it changes one file, and it leaves the first batch alone, which works.
+Do not test B. C needs a private folder where remembered terms can mislead, which none of the recordings is.
 
 **Why wording cannot do much.** In the 114 recorded runs a question ended without all its needed places 302 times. In 202 of these the agent had not asked about it again. In the other 100 it had, and those asks were worded like the 451 that did bring the
 missing places: they kept 32 and 34% of the question. Compared within the same question (18 questions with both outcomes) there is no difference either.
@@ -125,7 +149,7 @@ the chance that a text which closes that share of the gaps comes out better by t
 
 - **One new folder with 25 ordinary questions cannot answer the question, however often it is run.** By count alone the new text would show fewer unseen places in about 43% of such comparisons although it changes nothing.
 - **Hard questions** are those for which the user's sentence, searched alone, does not show every needed place. They were 53 of the 140 and held 13 of the 20 gaps. The choice is made by the search that both arms share, so it favours neither.
-- The free test lets one expect that A closes a few percent of the gaps. **No affordable comparison can show that.** It can only show a large effect that the free test does not see, for example that agents ask again more often.
+- The free test shows no gain for A, and its interval allows closing about 10% of the gaps at most. **No affordable comparison can show that.** It can only show a large effect that the free test does not see, for example that agents ask again more often.
 
 So the test has two steps, and the second is made only if the first gives a reason.
 
