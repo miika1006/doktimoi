@@ -222,3 +222,7 @@ sentences whose words the finished plan does not hold.
 before any question was known, and ten recorded runs wrote their plan again with the notes under the passages they had read. The notes were correct
 and in view, but the plans stated 5 of the 11 missing conditions with them and 7 without. Whether a plan states what its agent has read
 varies from one writing to the next, and neither more text nor an instruction has changed that so far.
+
+## A stop rule for the added passages (26 December 2026)
+
+Not built. A least worth, the same with each question's two best passages first, and passages that were shown in part all failed a rule written beforehand. Figures and next steps: [`stop-rule-plan.md`](stop-rule-plan.md).
