@@ -124,6 +124,18 @@ ones most (16% cited in the second call, 8% in the fifth). Why an excerpt of `sa
 **Checked in the review and in order:** speed in a made-up folder of 10,000 files and 70,000 passages (a call after an edit of a 1.5 MB file took 1.4 s, one without an edit 0.6 to 1.2 s; a deleted file costs nothing noticeable); the size of the record (64 KB for a
 batch of the most questions, 20, written in one piece); records of earlier versions; paths, which use forward slashes on every system.
 
+### Second review: the rule, written before the run
+
+The search part of the patch counts a short word twice (itself and its beginning), so in "fee photography" the fee weighs double. Two forms are compared on recordings that had no part in choosing it, with the product's
+own code (`leftovers.mjs --cli`), against the code before `d91616d`:
+
+- **P,** the patch below: both terms are added up.
+- **M:** the higher of the two sums counts, one with the short words as they are, one with their beginnings, both as a share of the first. A short word that no passage holds counts by its beginning.
+
+*Recordings:* the runs without added passages in `meaning-search-2026-12-25-linux`, `two-batches-2026-12-25-linux`, `fi-law-2026-12-19-linux`, `w2-fi-law-2026-12-18-linux`, `w2-kube-2026-12-18-linux`, the `w2a`, `w2b` and `next-read` arms of Go and Node, and the `2026-12-21-windows` ones.
+A place counts with the share of the runs that had missed it in which it is shown now. *Passed* when all places together fall by at most 0.3, and no place is shown in over 20% fewer of the runs that had missed it (for one missed by fewer than five runs: in at most one run fewer).
+M replaces P only if it passes, a made-up folder shows P worse than the old code where M is not, and `pointed-to.mjs` gives at least as much as with P.
+
 ### The patch
 
 Tried in a copy on Linux, and applied by the commands above in a clone with Windows line ends: all 661 tests passed or were skipped as before, and both new tests fail without it. It changes only the search and the session's record, so no index is rebuilt and `converterVersion` stays. A session that is running during the update loses at
