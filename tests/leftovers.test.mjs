@@ -6,7 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openProject, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
-import { askedBefore, likely, passage, passagesOf, renderLeftovers } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
+import { askedBefore, foundAgain, likely, passage, passagesOf, renderLeftovers } from '../plugin/skills/doktimoi/scripts/leftovers.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { remember, sessionFile } from '../plugin/skills/doktimoi/scripts/unread.mjs';
 
@@ -129,6 +129,25 @@ test('a question about something else takes no room from those the folder answer
   await call(['which quorum elects leaders during partition recovery', 'rent of the pier boat'], 'The first answer of this session.');
   const [stray, rent] = await askedBefore(root, 's');
   assert.ok(stray[0][3] < 0.2 && rent[0][3] > 0.5, `${stray[0][3]} ${rent[0][3]}`);
+});
+
+test('an edited file keeps its passages, except those whose own text was edited', async t => {
+  const { root, call } = await folder(t), boats = path.join(root, 'boats.md');
+  await call(['boat rent per day', 'deposit'], 'The first answer of this session.');
+  const edit = async change => fs.writeFile(boats, change(await fs.readFile(boats, 'utf8')));
+  await edit(text => `Opening hours changed in May.\n\n${text}`);
+  // A second edit before the next call, and one inside a passage.
+  await edit(text => `Closed in winter.\n\n${text.replace('nine in the evening', 'eight in the evening')}`);
+  const text = await call(['blueberry soup'], 'Blueberry soup needs a litre of berries.');
+  assert.match(text, /^U\d+ boats\.md:5-7\n# Boats\n\nThe rent of a boat is 40 euros a day\.$/m);
+  assert.doesNotMatch(text, /in the evening/, 'neither the old text nor text that no question found');
+  // Names and text are kept as hashes only.
+  assert.doesNotMatch(await fs.readFile(sessionFile(root, 's', 'asked-'), 'utf8'), /boat|euros|\.md/);
+});
+
+test('a record of an earlier version, without hashes, is taken as it is', () => {
+  const questions = [[['gone', 0, 2, 0.5], ['here', 0, 2, 0.4]]];
+  assert.deepEqual(foundAgain(questions, { has: id => id === 'here', chunksOf: () => assert.fail('nothing to look for'), mark: String }), questions);
 });
 
 test('the scope of a question holds for its leftovers, and changed files bring no stale text', async t => {

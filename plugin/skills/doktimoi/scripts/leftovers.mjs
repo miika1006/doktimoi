@@ -108,6 +108,28 @@ export async function askedBefore(root, session) {
   return calls.length ? calls.flat() : undefined;
 }
 
+/**
+ * Gives passages their place again when an edit of their file renamed its sections: the same text in the same source.
+ * An entry is [chunk, first, last, chance, source, text], the last two as hashes; one without them stays as it is.
+ * shortcut: a footnote or linked opening is not cut as a passage is, so an edit of its file loses it until it is asked for
+ * again; search the lines of the source for its text when that is common.
+ * @param {(string | number)[][][]} questions
+ * @param {{ has: (chunk: string) => boolean, chunksOf: (sources: Set<string>) => Iterable<{ id: string, source: string, lines: string[] }>, mark: (text: string) => string }} folder
+ */
+export function foundAgain(questions, { has, chunksOf, mark }) {
+  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
+  if (!gone.length) return questions;
+  const places = new Map();
+  for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
+    const key = source + mark(lines.slice(first, last + 1).join('\n'));
+    if (!places.has(key)) places.set(key, [id, first, last]);
+  }
+  return questions.map(list => list.map(entry => {
+    const place = !has(entry[0]) && places.get(entry[4] + entry[5]);
+    return place ? [...place, ...entry.slice(3)] : entry;
+  }));
+}
+
 /** Records the passages of a call's questions, in one write so that concurrent calls do not interleave. */
 export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `${JSON.stringify(questions)}\n`);
 

@@ -13,7 +13,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   `.doktimoi/` the command keeps which passages may answer each question, no text and no file names;
   `DOKTIMOI_USAGE=0` turns it off. The index grows (28 MB instead of 11 on the Kubernetes documents) and rebuilds
   once. ([Measurements](docs/search-experiments.md#leftovers-of-the-whole-session))
-  Short words find their other forms there too, such as "job" and "jobs".
+  Short words find their other forms there too, such as "job" and "jobs", and a file edited during the session keeps its passages.
 - A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
   such file stopped the indexing of the whole folder.
 - When space is tight, an excerpt also shows where its subject starts. A match deep in a section comes

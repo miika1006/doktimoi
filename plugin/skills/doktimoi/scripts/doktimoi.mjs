@@ -11,7 +11,7 @@ import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
 import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
-import { askedBefore, followed, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
+import { askedBefore, followed, foundAgain, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
 import { referenceFinder } from './references.mjs';
 import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
@@ -1146,10 +1146,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             return [...passages, ...followed(passages, ([chunk, first, last]) => pointedTo(sourceOf({ id: chunk }), chunk, linesOf(chunk).slice(first, last + 1).join('\n')), keep)];
           });
           const [before, seen] = await Promise.all([askedBefore(root, session), seenBy(root, session)]);
-          if (asked.length) await noteAsked(root, session, asked);
+          // Hashes with the session's ID, because the record holds no names and no text.
+          const mark = text => hash(`${session}\n${text}`).slice(0, 12), marks = new Map();
+          const marked = entry => {
+            const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
+            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), mark(linesOf(chunk).slice(first, last + 1).join('\n'))]);
+            return [...entry, ...marks.get(key)];
+          };
+          if (asked.length) await noteAsked(root, session, asked.map(list => list.map(marked)));
           if (!before || !seen) return '';
           seen.show(printed);
-          return renderLeftovers([...before, ...asked], section, seen, { printed, tokens, breadcrumb });
+          const chunksOf = function* (sources) {
+            for (const [source, file] of Object.entries(manifest.files)) if (sources.has(mark(source))) for (const { id } of file.chunks) yield { id, source: mark(source), lines: linesOf(id) };
+          };
+          return renderLeftovers([...foundAgain(before, { has: id => metadata.has(id), chunksOf, mark }), ...asked], section, seen, { printed, tokens, breadcrumb });
         });
       },
       /**
