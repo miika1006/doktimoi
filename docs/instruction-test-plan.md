@@ -55,7 +55,9 @@ two forms of a word count as the same when their first five letters agree, so a 
 
 ## Free test of wordings
 
-Open.
+**The user's sentence in place of the agent's words is clearly worse, so do not test that instruction with agents.** Preliminary, nine folders without SQLAlchemy: with one question a call and 400 tokens for it, about its share in a batch of 20, the
+agent's words show 55% of the needed places and the sentence as it stands 38%. In 21 places the agent's words rank the passage much better, in 6 the user's. The 8 of 27 passages above were picked because the agent's words had failed there. Agent's words
+**with the missing content words of the question added** are the only wording that ranks better (within the first ten 88% instead of 84%). Details follow.
 
 ## Candidate texts
 
