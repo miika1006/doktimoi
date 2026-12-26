@@ -174,6 +174,22 @@ Weights of the two scores in `passages()` of `store.mjs`, on the same folders wi
 
 The weights lie on a plateau. Nothing here is worth building, and the reason is the same each time: the room is fixed, so what lifts one place pushes out another.
 
+### A question's word may stand in the next passage: the one idea that passed
+
+**Idea.** A passage of 600 bytes often states a rule in one passage and names the thing it is about in the text or example after it. So a word or piece of the question that a passage lacks counts in part when the passage after it in the same section holds it. It is not
+the same as the earlier attempts to lend the score of the section or the chance of a neighbour, which also lifted passages beside a good one for words they already had.
+
+| Share counted | From the passage | Go | Kubernetes | Notes | Node | Rust | SQLAlchemy | Together |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 (now) | | 5.10 | 2.80 | 4.00 | 5.38 | 5.10 | 13.30 | 35.7 |
+| 0.2, 0.4 | before | 5.10, 5.07 | 1.80, 1.80 | 4.00, 4.00 | 5.38, 5.38 | 5.60, 6.00 | 13.42, 13.71 | 35.3, 36.0 |
+| 0.2, 0.4 | before and after | 5.30, 5.47 | 1.80, 1.80 | 4.00, 4.00 | 5.38, 6.38 | 5.60, 6.33 | 13.31, 13.35 | 35.4, 37.3 |
+| 0.6, 0.8 | before and after | 4.17, 3.58 | 1.80, 1.10 | 3.08, 2.14 | 5.73, 4.77 | 7.00, 6.33 | 13.46, 12.17 | 35.2, 30.1 |
+| **0.4** | **after** | 5.50 | 1.80 | 4.00 | 6.38 | 6.27 | 14.31 | **38.3** |
+
+**Confirmation of "after, 0.4", by a rule written before the run** (together at least 1.0 place more, no set more than 0.5 fewer): SQLAlchemy 15.30 instead of 13.19, Kubernetes 1.60 instead of 1.80, Finnish law and the four folders the same. Together 25.4 instead of
+23.5 of 35, so it **passed. But the whole gain is SQLAlchemy's**, whose questions are the same as in the choice; the four folders, whose questions are new, gained nothing and lost nothing.
+
 ## Faults found in the code
 
 Each was shown with a folder of a few made-up files, through `openProject` and its `leftovers`. No recorded run suggested them, so the recordings may test their corrections.
