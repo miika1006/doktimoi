@@ -253,6 +253,16 @@ longer namesakes. One file holds the answer, 30 others the longer words. The cha
 *Place:* `passageTerms` and `passages` in `store.mjs`.
 *Correction (column "Proposed"):* a word of three or four letters without a digit gives two terms, itself and its beginning (`"ram"`, `"ram"*`), and `passages` drops the word itself when no passage holds it, which its count already tells. Without that last
 part "job limit" falls to 0.38. It changes only the search, so no index is rebuilt.
+*Tried in a copy on the recordings,* by the rule used for the correction itself (at most 0.5 places fewer together, none over 0.5 fewer), written before the run:
+
+| Places shown | SQLAlchemy | Kubernetes | Notes | Go | Finnish law | Node | Rust | Together |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before the correction | 13.30 | 2.80 | 4.00 | 8.89 | 2.00 | 6.24 | 5.10 | 42.33 |
+| Now | 13.41 | 2.80 | 4.00 | 8.83 | 2.00 | 6.19 | 5.10 | 42.33 |
+| Proposed | 13.53 | 2.90 | 3.67 | 9.51 | 2.00 | 5.88 | 5.40 | 42.89 |
+
+It passes, and `pointed-to.mjs` gives 34.6 instead of 35.0 of 46 (PEP footnotes 8.8, was 9.6; Rust links 2.4, was 2.0), which its rule allows. All tests of `leftovers.test.mjs` and `references.test.mjs` pass. A question over 70,000 passages took 115 to 168 ms with
+short words, 94 to 151 ms before them, so speed is no concern. Build it: the examples decide, and the recordings only show that nothing is lost.
 *Test to add:* the first and the fourth row, in "a short word finds its other forms".
 
 ## Two corrections, built on 26 December 2026
