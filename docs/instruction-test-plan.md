@@ -17,7 +17,7 @@ and much lower for the agent's words ([trace](stop-rule-plan.md#why-needed-place
 - `firstSearch` in [`pretooluse.mjs`](../plugin/hooks/pretooluse.mjs) gives it at the start of the session, with an example: "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel".
 - [`SKILL.md`](../plugin/skills/doktimoi/SKILL.md) gives it once the skill is loaded. Agents are told to send the first batch in the same turn, so **they have not read `SKILL.md` when they word their first questions.**
 
-A change of `SKILL.md` alone would therefore reach only the later calls. Both texts must change together, and `tests/hook.test.mjs` checks the words of the first.
+A change of `SKILL.md` alone therefore reaches only the later calls. To change the first batch, both texts must change together, and `tests/hook.test.mjs` checks the words of the hook.
 
 ## What was tried before
 
@@ -52,6 +52,7 @@ two forms of a word count as the same when their first five letters agree, so a 
 
 - **Agents follow the number and ignore the ban.** They write about five words, and drop half of what the user said. In 62% of the first asks they add a word that the question does not hold, although both texts say "add no codes,
   names or synonyms you remember": `refetchOnWindowFocus` for a question about a query that runs again when the window gets the focus, `GOMEMLIMIT`, `exact false`.
+- The ten `fi-law` runs are older than this rule (22 December). Their text asked for "2–3 distinctive source words", which explains part of the 85% there.
 - In later calls they keep less of the question and add more, because by then they repeat words they have read.
 
 ## Free test of wordings
@@ -121,7 +122,7 @@ over the runs of a folder and then summed over the folders (344 places).
 
 | | Exact text | Where | Expected benefit | Possible harm | Free test |
 | --- | --- | --- | --- | --- | --- |
-| **A** | In `SKILL.md`, "Prefer `--ask` for missing facts." becomes: "Prefer `--ask` for missing facts. When you ask again for a fact, add the words of its question that your first ask left out." | `SKILL.md` only, because agents have read it by the second call | A second ask that searches with other words than the first, in a call with room | About 5 more words an ask; in later batches of over four questions the longer asks share little room (114 of 239 later batches) | **Not passed:** 12.3 instead of 12.0 places unseen, within chance; +4.8 points for a question alone with its own room |
+| **A** | In `SKILL.md`, "Prefer `--ask` for missing facts." becomes: "Prefer `--ask` for missing facts. When you ask again for a missing fact, add the words of its question that your first ask left out." | `SKILL.md` only, because agents have read it by the second call | A second ask that searches with other words than the first, in a call with room | About 5 more words an ask; in later batches of over four questions the longer asks share little room (114 of 239 later batches) | **Not passed:** 12.3 instead of 12.0 places unseen, within chance; +4.8 points for a question alone with its own room |
 | **B** | "then a name with its condition in 2–4 distinctive words" becomes "then the name, its condition and what is asked, in 5–8 words" (hook: "then the name, its condition and what is asked, in 5-8 words") | Hook and `SKILL.md` | Better ranks among the added passages | Fewer places in the crowded first answer | **Not passed:** 15.5 instead of 12.0 places unseen, no better in the first answer |
 | **C** | "Add no codes, names or synonyms you remember: they lead to a neighbouring passage." becomes "You may add one term the documents probably use, after these words and never in place of them." | Hook and `SKILL.md` | The text agrees with what agents do in 62% of their asks, and those words help | Agents may again replace the words, as on `go-16` and `go-18` | Only the words agents add today were tested, not more of them |
 
@@ -155,7 +156,7 @@ So the test has two steps, and the second is made only if the first gives a reas
 
 ### Step 1: do agents follow the text? 12 continued runs, at most $8.40 at list price
 
-Six recordings of folders that had no part in the idea go on after their first batch, once with today's text and once with A added to it. Continued runs cost about $0.70 each in the [first use](../benchmarks/claude/continued-2026-12-25-linux/README.md).
+Six recordings of two folders that had no part in the idea, made with today's rule for the words, go on after their first batch, once with today's text and once with A added to it. Continued runs cost about $0.70 each in the [first use](../benchmarks/claude/continued-2026-12-25-linux/README.md).
 The commands were tried without `--go` on 26 December 2026: all 12 sessions can go on.
 
 ```sh
@@ -164,10 +165,10 @@ npm ci --prefix plugin/skills/doktimoi
 D=benchmarks/claude/wording-$(date +%F)-linux          # -windows on Windows
 mkdir -p "$D"
 echo 'When you ask again for a missing fact, add the words of its question that your first ask left out.' > "$D/added.txt"
-for x in node-api:2026-12-22 mixed-notes:2026-12-22 fi-law:2026-12-19; do
-  c=${x%%:*}; r=benchmarks/claude/$c-${x#*:}-linux/plugin
+for c in node-api mixed-notes; do
+  r=benchmarks/claude/$c-2026-12-22-linux/plugin
   node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/$c --version today=. --version new=. --add new="$D/added.txt" \
-    --output "$D/$c" --run $r/1-plugin.events.jsonl --run $r/2-plugin.events.jsonl      # add --go after the owner's consent
+    --output "$D/$c" --run $r/1-plugin.events.jsonl --run $r/2-plugin.events.jsonl --run $r/3-plugin.events.jsonl   # add --go after the owner's consent
 done
 ```
 
@@ -177,13 +178,13 @@ below into `$D/README.md` and commit them first.
 Then count how much of a question the later asks keep, with the script [below](#scripts):
 
 ```sh
-node kept.mjs node-api "$D/node-api/today"; node kept.mjs node-api "$D/node-api/new"      # and the other two folders
+node kept.mjs node-api "$D/node-api/today"; node kept.mjs node-api "$D/node-api/new"      # and mixed-notes
 ```
 
 | Rule, for the 6 runs a text | Limit |
 | --- | --- |
-| 1. Followed: share of the question that later asks keep, mean of the runs | at least 0.15 above today's text (the script gives 0.26, 0.33 and 0.35 for the recordings of the three folders; runs of one folder differ by about 0.1) |
-| 2. Needed places never on screen, all six runs together (`replay.mjs misses --runs "$D/FOLDER/new"`) | at most 1 more than with today's text |
+| 1. Followed: share of the question that later asks keep, mean of the runs | at least 0.15 above today's text (the script gives 0.26 for the five recordings of `node-api` and 0.33 for those of `mixed-notes`) |
+| 2. Needed places never on screen, all six runs together (`replay.mjs misses --runs "$D/CORPUS/new"`) | at most 1 more than with today's text |
 | 3. Tokens after the kept part | at most 15% more, or the record says what they bought |
 
 | Outcome | What to do |
@@ -252,7 +253,8 @@ repository is public.
 3. **Sees more:** fewer needed places never on screen, p at most 0.05 by the sign-flip test over the questions (`judge.mjs` prints it).
 4. **Tokens:** every run stays below the ordinary-file run of its folder.
 
-`judge.mjs` prints the figures with the limits of the earlier comparison: take rule 3 as printed, and read rules 2 and 4 from its counts. No run is left out unless its audit fails. Nothing is tuned on these runs.
+`judge.mjs` prints the figures with the limits of the earlier comparison: take rule 3 as printed, and read rules 2 and 4 from its counts. No run is left out unless its audit fails. Nothing is tuned on these runs. `replay.mjs` and `kept.mjs` skip a
+folder that is `sealed`, so take that line out of `questions.json` when all runs are made.
 
 **7. Run and judge.** `prepare` starts no agent, `run` does:
 
