@@ -2,7 +2,7 @@
 
 Written on 26 December 2026 for a session on another computer. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
-**State: the stop rule is tested to the end and dropped; the product's code is unchanged. The next work is ranking** ([steps](#steps)). The free test was mended on the way and now decides as the product does.
+**State: the stop rule is tested to the end and dropped; the product's code is unchanged. Ranking was studied next: the causes are known, no idea passed every test, and [two faults](#two-corrections-to-build) are ready to be corrected** ([steps](#steps)). The free test was mended on the way and now decides as the product does.
 
 ## The problem
 
@@ -193,7 +193,10 @@ the same as the earlier attempts to lend the score of the section or the chance 
 The places gained are `sa-23` and `sa-25` (now in all ten runs), `go-11`, `na-18`, `rr-14` and `rr-23`; lost in one or two runs are `sa-14`, `plan-clock` and `plan-cni`.
 
 **Built in a copy of the product it failed `pointed-to.mjs`:** 34.2 instead of 35.0 of 46 places, and the rule allows 0.5 fewer. Rust: footnotes 8.0 (now 8.4), links 2.0 (2.0), plain 7.0 (7.0); PEPs: footnotes 9.2 (9.6), plain 8.0 (8.0). The tokens are the same. All
-13 tests of `tests/leftovers.test.mjs` passed. A question took 63 ms instead of 27 on the Kubernetes documents (20,113 passages), because the matches of every single term are read. So **do not build it as it is.**
+13 tests of `tests/leftovers.test.mjs` passed. A question took 63 ms instead of 27 on the Kubernetes documents (20,113 passages), because the matches of every single term are read.
+
+**One more try, with words only and a share of 0.8** (cheaper, and the rule the same): 39.0 instead of 35.7 on the first seven sets, 25.4 instead of 23.5 on the confirming ones with the same distribution, but again 34.2 of 46 in `pointed-to.mjs`. **Closed: do not try other
+shares.** It is still the only idea that lifted places in several folders (Go, Node, Rust, SQLAlchemy). A new attempt needs a reason why footnotes should keep their place, and a new folder with new questions, because on the four folders it did nothing.
 
 ## Faults found in the code
 
@@ -201,16 +204,51 @@ Each was shown with a folder of a few made-up files, through `openProject` and i
 
 1. **A question forgets its places when their file is edited.** `chunkId` is made of the source, the line numbers and the text, and `asked-` keeps chunk names. One line added at the top of a file changes every name in it, `section(chunk)` finds nothing, and
    all earlier questions lose all their passages in that file for the rest of the session. In the example the passage is printed without the edit and never after it. This meets everyone who edits the documents while asking about them.
-   *Correction:* keep with each passage a hash of its source and of its text, both salted with the session as in `unread.mjs`. When a chunk is gone, cut only the file with that source hash anew and take the passage with the same text. The index stays as it is.
+   *Correction:* keep with each passage a hash of its source and of its text, both salted with the session as in `unread.mjs`. When a chunk is gone, cut only the file with that source hash anew and take the passage with the same text. The index stays as it is. [Ready to build.](#two-corrections-to-build)
 2. **Short words match only in the very form of the question.** `passageTerms` makes a beginning (`"polic"*`) only of words of five letters or more, and `piecesOf` keeps words of up to four letters whole. So "job limit" finds nothing in "Jobs stop after nine
-   hours", "key rotation" nothing in "Keys are changed", and "työ" nothing in "työssä". The first answer finds the English ones, because it stems them.
-   *Correction, tried:* in `passageTerms`, a word of three or four letters without a digit also by its beginning (`"job"*`). The four examples are found, and the seven sets below show 35.5 instead of 35.7 places, none more than 0.2 fewer. That passed a rule
+   hours", "key rotation" nothing in "Keys are changed", and "työ" nothing in "työssä". The first answer finds such words, English and Finnish, because it stems them.
+   *Correction, [ready to build](#two-corrections-to-build):* in `passageTerms`, a word of three or four letters without a digit also by its beginning (`"job"*`). The four examples are found, and the seven sets below show 35.5 instead of 35.7 places, none more than 0.2 fewer. That passed a rule
    written first (at most 0.5 fewer). It changes only the search, so no index is rebuilt. Doing the same for the four-letter pieces gave 35.3, so leave them. The gain is proved by the examples only, not by a recording.
 3. **Copies share one chance.** A text that stands in four folders (versions, a copy per customer) gets a quarter of the worth each, 0.22 instead of 0.70 in the example, though it is printed once. *The obvious correction failed:* adding up the worth
    of equal texts before sorting lost 0.8 of 4 places on Kubernetes, because it also lifts the standard sentences that many pages repeat. Leave it until a folder of versions shows a loss.
 4. **A short line that was never shown counts as read.** `isUnread` wants 20 letters or digits not shown. When a list was shown but for its last line, "Limit: 40 MB", that line is never added. No recorded place was lost this way.
 5. **The first additions have the least room.** Claude Code shows 30,000 bytes of a call, the call's own answer included. The second batch of a run prints most, so its addition ends after about 18 to 21 passages, later ones after 30 to 38, although the agents used the early additions
    most (16% cited in the second call, 8% in the fifth). This is a limit of the host, not a fault to correct.
+
+No fault was shown in the first answer: a wrapped sentence with its condition on the next line came out whole at budgets of 300 and 2,400, so why an excerpt of `sa-18` ended in mid-sentence is still open.
+
+## Two corrections to build
+
+Both were built in a copy of the product. All 13 tests of `tests/leftovers.test.mjs` passed.
+
+**Short words,** in `passageTerms` of `store.mjs`. `pointed-to.mjs` gives the same 35.0 of 46 places. No new `converterVersion`: the index is the same.
+
+```js
+// A short word also by its beginning ("job", "jobs"; "työ", "työssä"), one with a digit or of two letters only as it is.
+const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
+```
+
+**Edited files,** in `leftovers.mjs`, with the example of fault 1 printed again. The replay of five Go runs is the same to the token.
+
+```js
+/** Gives passages their place again when an edit of their file renamed its sections: the same text in the same source. An entry is
+ *  [chunk, first, last, chance, source, text], the last two as hashes; an entry of an earlier version has none and stays as it is. */
+export function foundAgain(questions, { has, chunksOf, mark }) {
+  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
+  if (!gone.length) return questions;
+  const places = new Map();
+  for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
+    const key = source + mark(lines.slice(first, last + 1).join('\n'));
+    if (!places.has(key)) places.set(key, [id, first, last]);
+  }
+  return questions.map(list => list.map(entry => has(entry[0]) || !places.has(entry[4] + entry[5]) ? entry : [...places.get(entry[4] + entry[5]), ...entry.slice(3)]));
+}
+```
+
+In `leftovers` of `doktimoi.mjs`, with `mark = text => hash(session + '\n' + text).slice(0, 12)`: before `noteAsked`, add `mark(source)` and `mark(text of the passage)` to every entry (remember them, questions share passages), and call `foundAgain(before, ...)` before
+`renderLeftovers`. `chunksOf` goes through `manifest.files` and yields the chunks of the sources whose `mark` is asked for. A passage whose own text was edited is not found again, which is right. Footnotes and linked openings are cut in another way than passages, so theirs may be lost.
+
+Tests to add: a line added above a passage, a file edited twice, a passage deleted, an entry without hashes; the four short words, and "S-10" or "v2" still only as typed.
 
 ## Steps
 
@@ -222,27 +260,23 @@ Each was shown with a folder of a few made-up files, through `openProject` and i
    node --test
    ```
 
-2. **Work on ranking.** The needed places that the algorithm never showed mostly rank too low. List them, with their ranks, from the algorithm's own recordings:
-
-   ```sh
-   R=benchmarks/claude; T=benchmarks/replay/leftovers-variants.mjs
-   node $T --corpus sqlalchemy --never --runs $R/session-room-2026-12-25-linux/sqlalchemy --runs $R/session-room-2026-12-25-linux/sqlalchemy-repeat
-   node $T --corpus go-docs --never --runs $R/session-room-2026-12-25-linux/go-docs
-   node $T --corpus rust-reference --never --runs $R/rust-reference-2026-12-25-linux/leftovers --runs $R/rust-reference-2026-12-25-linux/leftovers-2
-   ```
-
-   Sort them by cause: the agent asked in other words, the words of the question stand in the heading or in the passage before it, better passages crowded it out, or it counts as shown. Build only for a cause that shows in several folders, with
-   a rule written first. [`search-experiments.md`](search-experiments.md) lists what was tried.
-3. **For every change of the algorithm,** in this order: a variant in `leftovers-variants.mjs` on the six folders; a confirmation on recordings that had no part in the idea; the built code with `leftovers.mjs` and `pointed-to.mjs` (at most 0.5 of 46
+2. **Build the [two corrections](#two-corrections-to-build)** with their tests, each in a commit of its own. They are faults with examples, not gains on recordings, so say no more than that in `CHANGELOG.md`.
+3. **Do not go on with small changes of the ranking.** Shares, weights, order, room, the user's own prompt and copies were all tried and stay within the noise: a change that means nothing moves a set by up to 0.8 places. A set of recordings with
+   the same questions cannot confirm an idea that came from them. What could still help, in this order:
+   - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
+   - **The agent's words** are the cause with the most folders. The instruction in `SKILL.md` asks for "2-4 distinctive words", and in eight cases the user's own question ranks the passage far better. Adding the user's prompt to the added passages did not help, but
+     asks that keep the words of the question were not tested. `replay.mjs reworded` shows the first answer free of charge; whether agents ask better needs agent runs.
+   - The list of never-shown places, with ranks: `node benchmarks/replay/leftovers-variants.mjs --corpus NAME --never --runs FOLDER`.
+4. **For every change of the algorithm,** in this order: a variant in `leftovers-variants.mjs` on the six folders; a confirmation on recordings that had no part in the idea; the built code with `leftovers.mjs` and `pointed-to.mjs` (at most 0.5 of 46
    fewer) before and after; tests on small made-up folders in English and Finnish.
-4. **After every change:** all tests, push, GitHub's tests on Linux, Windows and macOS, and the result here, in [`search-experiments.md`](search-experiments.md) and in `CHANGELOG.md` (Unreleased), also if it is negative.
-5. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026,
+5. **After every change:** all tests, push, GitHub's tests on Linux, Windows and macOS, and the result here, in [`search-experiments.md`](search-experiments.md) and in `CHANGELOG.md` (Unreleased), also if it is negative.
+6. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026,
    03:00 UTC. Use a new results folder and write its rules first. The four folders are no longer unused, so say so or use new ones.
 
 ## Not worth doing first
 
 - **Printing a shared source or section line once.** References and labels take 8 to 28% of the added tokens, but few of them repeat: joining neighbours would save 1 to 3%.
-- **Places the algorithm still never showed** on the four folders: `cf-18` (second for the original question, but 7th to 85th for the agent's own words), `ep-15` (8th to 19th), `wf-14` and `wf-15` (5th to 7th; one place of `wf-14` is not
-  found at all). These are misses of ranking, which neither rule changes.
+- **Places the algorithm still never showed** on the four folders: `cf-18` (second for the original question, but 7th to 85th for the agent's own words), `ep-15` (8th to 19th), `wf-14` and `wf-15` (5th to 7th; the second place of `wf-14`
+  is a fault of the test, see above). These are misses of ranking, which neither rule changes.
 
 The recordings of the four folders are not in the repository, because it is public and they hold long excerpts. Their figures above cannot be repeated from a fresh copy.
