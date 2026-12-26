@@ -1,9 +1,8 @@
-# Plan: fewer added passages that hardly fit, without losing a place
+# Plan: improve the added passages
 
 Written on 26 December 2026 for a session on another computer. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
-**State: nothing is built, and nothing should be built yet.** Three variants were tested free of charge and all failed a rule written beforehand, two of them narrowly. The checks also showed that the free test does not decide
-as the product does which passages are unread. So the order is: mend the test, repeat one comparison once, then work on ranking ([steps](#steps)).
+**State: the stop rule is tested to the end and dropped; the product's code is unchanged. The next work is ranking** ([steps](#steps)). The free test was mended on the way and now decides as the product does.
 
 ## The problem
 
@@ -13,7 +12,7 @@ unlikely ones are left. On the [four folders](../benchmarks/claude/four-folders-
 
 Do not overrate it. The algorithm used fewer tokens in all, and much of the 31% rise in `course-fi` comes from one run of three. This saves cost; it is no proven gain in accuracy.
 
-## The change to test again
+## The stop rule that was tested
 
 A passage's *worth* is the sum of its chances over all questions asked so far. Two rules, neither of which depends on a folder:
 
@@ -99,8 +98,34 @@ Found with the new option `--never`: in nine of the ten SQLAlchemy runs of the a
 half of it was shown. With `partly` 0.7 the six folders showed 35.3 of 48 places instead of 31.2 for the same tokens. **It failed as well** (rule in `884c53f`: at least 1.0 place more, none in over 20% fewer of its runs):
 SQLAlchemy gained 0.6, `course-fi` lost 0.5, five other sets stayed the same.
 
-**The product does not have the half rule.** `isUnread` in [`unread.mjs`](../plugin/skills/doktimoi/scripts/unread.mjs) counts a passage as unread while lines with 20 letters or digits of it were not shown. So the row "now" in all tables here is not
+**The product does not have the half rule.** `isUnread` in [`unread.mjs`](../plugin/skills/doktimoi/scripts/unread.mjs) counts a passage as unread while lines with 20 letters or digits of it were not shown. So the row "now" in the tables above is not
 quite the product, and part of what `partly` 0.7 gained is probably in the product already. Why the product did not print `sa-18` is not known yet.
+
+## The test was mended, and the stop rule dropped
+
+[`leftovers-variants.mjs`](../benchmarks/replay/leftovers-variants.mjs) now asks the product's own `isUnread` what is unread. Its row "now" agrees with the product's code (`leftovers.mjs`) on 48 of 48 places in Go and 71 of 72 in SQLAlchemy. The one
+difference is unexplained; the test guesses the cost of a passage's reference and labels, which may tip a passage at the end of the room. **All tables above are from before this change.** `now` shows more in some folders since then (SQLAlchemy 13.3 of 16, was 12.4).
+
+The comparison was repeated once, with the same variant (`turn` 2 with `least` 0.025), recordings and rule:
+
+| Recordings | Places | Now | Variant | Added tokens |
+| --- | ---: | ---: | ---: | ---: |
+| SQLAlchemy | 17 | 13.19 | 12.86 | -10% |
+| Kubernetes | 3 | 1.80 | 2.13 | 0% |
+| Finnish law | 2 | 2.00 | 2.00 | -20% |
+
+It held: 16.99 together both times. So it was built in a copy of the product and measured with `pointed-to.mjs`, rule: at most 0.5 of 46 fewer.
+
+| Places after three calls | Now | Variant |
+| --- | ---: | ---: |
+| Rust: footnotes, of 9 | 8.4 | 7.4 |
+| Rust: links, of 10, and plain, of 7 | 2.0, 7.0 | 2.0, 7.0 |
+| PEPs: footnotes, of 12 | 9.6 | 9.4 |
+| PEPs: plain, of 8 | 8.0 | 8.0 |
+| Tokens a session: Rust, PEPs | 22,881, 19,038 | 22,873, 19,003 |
+
+**It failed: 1.2 fewer, and no tokens saved.** Passages that come first by rank push out footnotes, which have a quarter of the chance of the text that points to them. Two tests of `tests/leftovers.test.mjs` failed as well: in small folders, or with many passages
+alike, single worths are small although the passages fit. A worth that depends on how many passages score alike is no measure of need. **Do not try another limit, order or room without a new reason.**
 
 ## Steps
 
@@ -112,42 +137,21 @@ quite the product, and part of what `partly` 0.7 gained is probably in the produ
    node --test
    ```
 
-2. **Mend the free test.** `leftovers-variants.mjs` should ask the product's rule which passages are unread, best by using `isUnread` and `show` of `unread.mjs` themselves instead of `shareIn(...) > 0.5` (in `play` and in `neverShown`). Then compare its row
-   "now" with `leftovers.mjs`, which runs the product's code, on two folders. They should agree run by run on which places are shown; explain every difference before going on.
+2. **Work on ranking.** The needed places that the algorithm never showed mostly rank too low. List them, with their ranks, from the algorithm's own recordings:
 
    ```sh
-   R=benchmarks/claude
-   node benchmarks/replay/leftovers-variants.mjs --corpus go-docs --runs $R/go-docs-2026-12-22-linux
-   node benchmarks/replay/leftovers.mjs --corpus go-docs --runs $R/go-docs-2026-12-22-linux
-   ```
-
-3. **Repeat the comparison above once,** with the same variant, numbers, recordings and rule. The reason is the mended test, not the result, so nothing else may change:
-
-   ```sh
-   V='{"now":{},"new":{"turn":2,"least":0.025}}'; T=benchmarks/replay/leftovers-variants.mjs
-   node $T --corpus sqlalchemy --runs $R/meaning-search-2026-12-25-linux/sqlalchemy --runs $R/two-batches-2026-12-25-linux/sqlalchemy --variants "$V"
-   node $T --corpus kubernetes --runs $R/meaning-search-2026-12-25-linux/kubernetes --runs $R/two-batches-2026-12-25-linux/kubernetes --variants "$V"
-   node $T --corpus fi-law --runs $R/fi-law-2026-12-18-linux --variants "$V"
-   ```
-
-   Use unrounded figures (`toFixed(1)` rounds the column "shown"). **If it fails again, drop the stop rule for good** and go to step 5.
-4. **If it holds, build it** with tests in `tests/leftovers.test.mjs`, on small made-up folders, in English and Finnish: a passage below the limit is left out; the second best of a question is printed though its worth is below it; a passage
-   that fits two questions a little is printed because the worth is summed; with nothing worth it there is no lead line. Show which of them fail on the old code. Then, before and after, from a second `git worktree`:
-   - `leftovers.mjs` on the six folders of the first table: no folder loses more than 0.3 places.
-   - `pointed-to.mjs` (how to run it is at its top): at most 0.5 of 46 fewer. **The likeliest to fail:** its sessions ask few questions, so little worth is summed, and a footnote has a quarter of the chance of the passage that points to it.
-     If it fails, do not lower the limit until it passes.
-5. **Work on ranking, where the larger gain is.** The needed places that the algorithm never showed mostly rank too low. List them, with their ranks, from the algorithm's own recordings:
-
-   ```sh
+   R=benchmarks/claude; T=benchmarks/replay/leftovers-variants.mjs
    node $T --corpus sqlalchemy --never --runs $R/session-room-2026-12-25-linux/sqlalchemy --runs $R/session-room-2026-12-25-linux/sqlalchemy-repeat
    node $T --corpus go-docs --never --runs $R/session-room-2026-12-25-linux/go-docs
    node $T --corpus rust-reference --never --runs $R/rust-reference-2026-12-25-linux/leftovers --runs $R/rust-reference-2026-12-25-linux/leftovers-2
    ```
 
-   Start with why `sa-18` was not printed at rank 3 (is it unread by the product's rule, and what was its worth?). Then sort the rest by cause: the agent asked in other words, the passage lacks the words of the question because they stand in
-   its heading or in the passage before it, or better passages crowded it out. Build only for a cause that shows in several folders, with a rule written first. `docs/search-experiments.md` lists what was tried.
-6. **After every change:** all tests, push, GitHub's tests on Linux, Windows and macOS, and the result here, in [`search-experiments.md`](search-experiments.md) and in `CHANGELOG.md` (Unreleased), also if it is negative.
-7. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026,
+   Sort them by cause: the agent asked in other words, the words of the question stand in the heading or in the passage before it, better passages crowded it out, or it counts as shown. Build only for a cause that shows in several folders, with
+   a rule written first. [`search-experiments.md`](search-experiments.md) lists what was tried.
+3. **For every change of the algorithm,** in this order: a variant in `leftovers-variants.mjs` on the six folders; a confirmation on recordings that had no part in the idea; the built code with `leftovers.mjs` and `pointed-to.mjs` (at most 0.5 of 46
+   fewer) before and after; tests on small made-up folders in English and Finnish.
+4. **After every change:** all tests, push, GitHub's tests on Linux, Windows and macOS, and the result here, in [`search-experiments.md`](search-experiments.md) and in `CHANGELOG.md` (Unreleased), also if it is negative.
+5. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026,
    03:00 UTC. Use a new results folder and write its rules first. The four folders are no longer unused, so say so or use new ones.
 
 ## Not worth doing first

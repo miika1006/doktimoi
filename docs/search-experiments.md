@@ -225,4 +225,4 @@ varies from one writing to the next, and neither more text nor an instruction ha
 
 ## A stop rule for the added passages (26 December 2026)
 
-Not built. A least worth, the same with each question's two best passages first, and passages that were shown in part all failed a rule written beforehand. Figures and next steps: [`stop-rule-plan.md`](stop-rule-plan.md).
+Not built. A least worth, the same with each question's two best passages first, and passages that were shown in part all failed a rule written beforehand. The second held after the free test was mended, but built into the product it lost footnotes (1.2 of 46 places) and saved nothing there. Figures and next steps: [`stop-rule-plan.md`](stop-rule-plan.md).
