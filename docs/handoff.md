@@ -25,6 +25,7 @@ hundreds of long Markdown files, PDFs, Excel and Word files, and the answers are
 | Free tests on recorded runs, debriefs, continued runs | [`benchmarks/replay/README.md`](../benchmarks/replay/README.md) |
 | Text recognition: design and measurements | [`better-ocr-plan.md`](better-ocr-plan.md) |
 | Semantic search: design and measurements | [`meaning-search-plan.md`](meaning-search-plan.md) |
+| How agents word their searches: free tests, and the plan of an agent test | [`instruction-test-plan.md`](instruction-test-plan.md) |
 
 ## The comparison on four unused folders is finished
 
