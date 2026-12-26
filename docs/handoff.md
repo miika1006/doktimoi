@@ -37,7 +37,6 @@ the key are committed. The recordings were never committed, because this reposit
 1. **Go on from the development branch** `claude/nifty-knuth-l0fz2b`. `claude/session-coverage` was merged into it on 25 December 2026 with the owner's approval. `main` is unchanged.
 2. **Before a release:** accept or fix the go-16 gap ([`todo.md`](todo.md)) and make agent runs on Windows. Both need the owner's approval, and so does a repeat of the comparison, which
    `AGENTS.md` asks for before a gain in accuracy is claimed. The weekly usage limit stood at 94% on 25 December and resets on 31 December 2026, 03:00 UTC.
-3. **Next work: [`stop-rule-plan.md`](stop-rule-plan.md).** A stop rule for the added passages and several changes of their ranking were tested and
-   dropped; two faults were corrected. The plan has the figures, the rules
-   and the steps with their commands. Its free tests
+3. **Next work: [`stop-rule-plan.md`](stop-rule-plan.md).** Its first step is a tested patch: the two newest corrections of the added passages have a fault each. A stop rule and
+   several changes of the ranking were tested and dropped, so do not try them again. The plan has the figures, the rules and the steps with their commands. Its free tests
    need no approval. The four folders no longer count as unused.
