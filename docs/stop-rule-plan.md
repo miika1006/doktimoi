@@ -151,7 +151,8 @@ code does not show it in at least half of the runs that had missed it: 32 places
 - **It is a matter of room more than of one wrong rank.** 26 to 45 questions wait for the 20 to 38 passages of one addition, and some 800 passages compete. A passage that is not among the first three unread ones of a question rarely gets in.
 - **The worth of a passage does not change while the better ones are printed.** `cf-05` is the best unread passage of its question in every call of five runs and is never printed: the first passage, long since shown, took most of the chance. The
   obvious remedy failed ([below](#ideas-tried-for-the-ranking)).
-- The words of the headings and the path are in the index of a passage already, so they are not a cause.
+- The words of the headings and the path are in the index of a passage already, so they are not a cause. Words that stand in the next passage are one, for `sa-23`, `sa-25`, `go-11`, `na-18` and `rr-14` at least: counting them in part
+  brought those places into more runs ([below](#a-questions-word-may-stand-in-the-next-passage-passed-on-recordings-failed-on-footnotes)).
 
 ## Ideas tried for the ranking
 
@@ -174,7 +175,7 @@ Weights of the two scores in `passages()` of `store.mjs`, on the same folders wi
 
 The weights lie on a plateau. Nothing here is worth building, and the reason is the same each time: the room is fixed, so what lifts one place pushes out another.
 
-### A question's word may stand in the next passage: passed twice, failed on footnotes
+### A question's word may stand in the next passage: passed on recordings, failed on footnotes
 
 **Idea.** A passage of 600 bytes often states a rule in one passage and names the thing it is about in the text or example after it. So a word or piece of the question that a passage lacks counts in part when the passage after it in the same section holds it. It is not
 the same as the earlier attempts to lend the score of the section or the chance of a neighbour, which also lifted passages beside a good one for words they already had.
@@ -219,9 +220,10 @@ No fault was shown in the first answer: a wrapped sentence with its condition on
 
 ## Two corrections to build
 
-Both were built in a copy of the product. All 13 tests of `tests/leftovers.test.mjs` passed.
+Both were built together in a copy of the product. All 13 tests of `tests/leftovers.test.mjs` passed; the whole suite, Windows and macOS were not run.
 
-**Short words,** in `passageTerms` of `store.mjs`. `pointed-to.mjs` gives the same 35.0 of 46 places. No new `converterVersion`: the index is the same.
+**Short words,** in `passageTerms` of `store.mjs`. All 14 sets of recordings together show 59.4 instead of 59.2 places, none more than 0.2 fewer, and `pointed-to.mjs` gives the same 35.0 of 46 places. No new `converterVersion`: the index is the same. What it may cost: "fee" now also
+finds "feed", and such a word weighs a little less.
 
 ```js
 // A short word also by its beginning ("job", "jobs"; "työ", "työssä"), one with a digit or of two letters only as it is.
@@ -261,10 +263,11 @@ Tests to add: a line added above a passage, a file edited twice, a passage delet
    ```
 
 2. **Build the [two corrections](#two-corrections-to-build)** with their tests, each in a commit of its own. They are faults with examples, not gains on recordings, so say no more than that in `CHANGELOG.md`.
+   Also enter the ideas above in [`search-experiments.md`](search-experiments.md), in a few lines.
 3. **Do not go on with small changes of the ranking.** Shares, weights, order, room, the user's own prompt and copies were all tried and stay within the noise: a change that means nothing moves a set by up to 0.8 places. A set of recordings with
    the same questions cannot confirm an idea that came from them. What could still help, in this order:
    - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
-   - **The agent's words** are the cause with the most folders. The instruction in `SKILL.md` asks for "2-4 distinctive words", and in eight cases the user's own question ranks the passage far better. Adding the user's prompt to the added passages did not help, but
+   - **The agent's words** are the cause with the most folders. The instruction in `SKILL.md` asks for "2–4 distinctive words", and in eight cases the user's own question ranks the passage far better. Adding the user's prompt to the added passages did not help, but
      asks that keep the words of the question were not tested. `replay.mjs reworded` shows the first answer free of charge; whether agents ask better needs agent runs.
    - The list of never-shown places, with ranks: `node benchmarks/replay/leftovers-variants.mjs --corpus NAME --never --runs FOLDER`.
 4. **For every change of the algorithm,** in this order: a variant in `leftovers-variants.mjs` on the six folders; a confirmation on recordings that had no part in the idea; the built code with `leftovers.mjs` and `pointed-to.mjs` (at most 0.5 of 46
