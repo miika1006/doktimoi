@@ -82,8 +82,8 @@ Differences from the agent's words in points, with the 95% interval over the que
   at least twice as high), and the agent's words in 31.
 - **The words that agents add help,** although the instruction forbids them. Without them the needed passage is in the first ten 11 points less often. The ban was written after go-docs runs in which remembered terms led to a neighbour; on the whole the agents add good ones.
   Do not make the ban stricter.
-- **The dropped words help when the question has room, and hurt in a crowded first batch.** The gain is also there in the six folders that had no part in the idea (`node-api`, `mixed-notes`, `fi-law`, `ely-pdf`, `word-fi`, `business-office`): +4.8 points with
-  own room, +4.2 in the first ten.
+- **The dropped words help when the question has room, and hurt in a crowded first batch.** The gain is also there in the six folders that had no part in the idea (`node-api`, `mixed-notes`, `fi-law`, `ely-pdf`, `word-fi`, `business-office`): +4.7 points with
+  own room, +4.1 in the first ten.
 
 **Between agents, for the same question.** This compares only asks for one and the same question, so harder questions cannot mislead. Asks longer than the question's mean put the needed passage in the first ten 6.0 points more often than the shorter ones (95% interval 2.5
 to 10.2; 132 questions; better in 24, worse in 7), and those that keep more of the question 5.8 points (2.9 to 9.5). In the small room neither makes a difference (-0.2 and +2.4). So agents that kept a little more of the question did no harm and
@@ -95,21 +95,229 @@ Being measured.
 
 ## Candidate texts
 
-Open.
+| | Exact text | Where | Expected benefit | Possible harm | Free test |
+| --- | --- | --- | --- | --- | --- |
+| **A** | In `SKILL.md`, "Prefer `--ask` for missing facts." becomes: "Prefer `--ask` for missing facts. When you ask again for a fact, add the words of its question that your first ask left out." | `SKILL.md` only, because agents have read it by the second call | A second ask that searches with other words than the first, in a call with room | About 5 more words an ask; in later batches of over four questions the longer asks share little room (114 of 239 later batches) | Harmless, gain near zero in whole sessions; +4.8 points for a question with its own room |
+| **B** | "then a name with its condition in 2–4 distinctive words" becomes "then the name, its condition and what is asked, in 5–8 words" (hook: "then the name, its condition and what is asked, in 5-8 words") | Hook and `SKILL.md` | Better ranks among the added passages | Fewer places in the crowded first answer | **Rejected:** no better at the end, worse on the Rust reference |
+| **C** | "Add no codes, names or synonyms you remember: they lead to a neighbouring passage." becomes "You may add one term the documents probably use, after these words and never in place of them." | Hook and `SKILL.md` | The text agrees with what agents do in 62% of their asks, and those words help | Agents may again replace the words, as on `go-16` and `go-18` | Only the words agents add today were tested, not more of them |
+
+**Recommendation: A, but keep today's text until agents have shown a gain.** A is the only one that lost nothing. Its expected gain is so small that a full comparison for its sake is not worth the owner's quota. Do not test B, and C only if a
+new recording shows that a missing term of the documents was the cause.
+
+**Why wording cannot do much.** In the 114 recorded runs a question ended without all its needed places 302 times. In 202 of these the agent had not asked about it again. In the other 100 it had, and those asks were worded like the 451 that did bring the
+missing places: they kept 32 and 34% of the question. Compared within the same question (18 questions with both outcomes) there is no difference either.
 
 ## The agent comparison
 
 ### What a number of runs can show
 
 Simulated from the seven folders recorded with the added passages (140 answerable questions, 34 runs). A needed place stayed unseen for only 20 of the 140 questions, so a set of 25 questions holds about three that can improve at all. The figures are
-the chance that the new text comes out better, by the sign-flip test over questions of `judge.mjs` (p at most 0.05) and by the plain count.
+the chance that a text which closes that share of the gaps comes out better by the sign-flip test over questions of `judge.mjs` (p at most 0.05).
 
-| Answerable questions, runs an arm | It heals half of the gaps: fewer unseen places, p ≤ 0.05 | It heals 70% | It changes nothing: fewer unseen places by chance |
-| --- | --- | --- | ---: |
-| 20 (one folder), 5 | 78%, **3%** | 88%, **6%** | 43% |
-| 20 (one folder), 10 | 81%, **4%** | 90%, **6%** | 43% |
-| 40 (two folders), 5 | 90%, 16% | 98%, 33% | 47% |
-| 80 (four folders), 3 | 98%, 49% | 99%, 71% | 49% |
-| 160 (eight folders), 3 | 100%, 81% | 100%, 97% | 51% |
+| Answerable questions, runs an arm | Closes 30% | Closes 50% | Closes 70% |
+| --- | ---: | ---: | ---: |
+| 20 (one folder), 5 or 10 | 1% | 3–4% | 6% |
+| 40 (two folders), 5 | 7% | 16% | 33% |
+| 80 (four folders), 3 | 20% | 49% | 71% |
+| 160 (eight folders), 3 | 48% | 81% | 97% |
+| **25 hard ones (one folder), 5** | 11% | 28% | |
+| **50 hard ones (two folders), 5** | 31% | 65% | |
 
-**One new folder with 25 questions cannot answer the question, however often it is run.** More questions help, more runs of the same questions hardly do.
+- **One new folder with 25 ordinary questions cannot answer the question, however often it is run.** By count alone the new text would show fewer unseen places in about 43% of such comparisons although it changes nothing.
+- **Hard questions** are those for which the user's sentence, searched alone, does not show every needed place. They were 53 of the 140 and held 13 of the 20 gaps. The choice is made by the search that both arms share, so it favours neither.
+- The free test lets one expect that A closes a few percent of the gaps. **No affordable comparison can show that.** It can only show a large effect that the free test does not see, for example that agents ask again more often.
+
+So the test has two steps, and the second is made only if the first gives a reason.
+
+### Step 1: do agents follow the text? 12 continued runs, at most $8.40 at list price
+
+Six recordings of folders that had no part in the idea go on after their first batch, once with today's text and once with A added to it. Continued runs cost about $0.70 each in the [first use](../benchmarks/claude/continued-2026-12-25-linux/README.md).
+The commands were tried without `--go` on 26 December 2026: all 12 sessions can go on.
+
+```sh
+git fetch origin && git switch claude/nifty-knuth-l0fz2b && git pull --ff-only
+npm ci --prefix plugin/skills/doktimoi
+D=benchmarks/claude/wording-$(date +%F)-linux          # -windows on Windows
+mkdir -p "$D"
+echo 'When you ask again for a missing fact, add the words of its question that your first ask left out.' > "$D/added.txt"
+for x in node-api:2026-12-22 mixed-notes:2026-12-22 fi-law:2026-12-19; do
+  c=${x%%:*}; r=benchmarks/claude/$c-${x#*:}-linux/plugin
+  node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/$c --version today=. --version new=. --add new="$D/added.txt" \
+    --output "$D/$c" --run $r/1-plugin.events.jsonl --run $r/2-plugin.events.jsonl      # add --go after the owner's consent
+done
+```
+
+Before `--go`: `claude --version` must be the one of the recordings (2.1.353). `continue.mjs` puts the folder of Node first on `PATH`, so a `claude` beside Node is started instead of another one; in December that started real agents by mistake. Write the rules
+below into `$D/README.md` and commit them first.
+
+Then count how much of a question the later asks keep, with the script [below](#scripts):
+
+```sh
+node kept.mjs node-api "$D/node-api/today"; node kept.mjs node-api "$D/node-api/new"      # and the other two folders
+```
+
+| Rule, for the 6 runs a text | Limit |
+| --- | --- |
+| 1. Followed: share of the question that later asks keep, mean of the runs | at least 0.15 above today's text (the script gives 0.26, 0.33 and 0.35 for the recordings of the three folders; runs of one folder differ by about 0.1) |
+| 2. Needed places never on screen, all six runs together (`replay.mjs misses --runs "$D/FOLDER/new"`) | at most 1 more than with today's text |
+| 3. Tokens after the kept part | at most 15% more, or the record says what they bought |
+
+| Outcome | What to do |
+| --- | --- |
+| 1 fails | The text is not followed. Stop, keep today's text, write the result into [`search-experiments.md`](search-experiments.md) |
+| 1 holds, 2 or 3 fails | Stop as well: more words, nothing gained |
+| All hold, and at least 3 fewer places never on screen | A reason for step 2. Ask the owner |
+| All hold, but no such gain | Keep today's text. The six runs cannot show a small gain, and step 2 could not either |
+
+### Step 2: 22 runs on two new folders, about $16 at list price
+
+Recorded prices at list price: $0.69 a run for the search with added passages (`claude-opus-5-5`, medium effort, 12 runs of the four folders, $0.51 to $0.90) and $1.12 with ordinary files. 20 runs of the two texts and 2 with ordinary files: $16.
+One folder: 11 runs, $8.
+
+**1. The folders.** One of each language, neither used before, long pages, a licence that allows a test:
+
+| | Folder | Address and licence, **from memory, to be checked first** |
+| --- | --- | --- |
+| English | GitLab's handbook, 300 Markdown files drawn at random: policies and plans with conditions, limits and exceptions | `gitlab.com/gitlab-com/content-sites/handbook`, folder `content/handbook`, CC BY-SA 4.0 |
+| Finnish | The course Ohjelmistotuotanto, Markdown | `github.com/ohjelmistotuotanto-hy/ohjelmistotuotanto-hy.github.io`, Creative Commons |
+
+If one of them is missing or has fewer than 50 pages, take another folder by the same three conditions **before** any question is written, and record why. The course is short; it may hold fewer hard questions than needed.
+
+**2. Freeze it.** `freeze.mjs` ([below](#scripts)) copies the files from git, so that line ends are the same on Windows, and writes their addresses and hashes:
+
+```sh
+git clone --depth 1 https://gitlab.com/gitlab-com/content-sites/handbook.git ../handbook
+C=benchmarks/corpora/handbook; mkdir -p $C
+node freeze.mjs ../handbook content/handbook $C https://gitlab.com/gitlab-com/content-sites/handbook/-/raw GitLab-handbook-CC-BY-SA-4.0 300
+```
+
+Add `README.md` (origin, commit, licence, role "held out") and a line for `$C/docs/` in `.gitignore`, as for `course-fi`; `fetch-docs.mjs $C` must then restore every file on another computer.
+
+**3. Write the questions before any search.** Each folder needs about 70, of which about 25 will be hard, in the form of `benchmarks/corpora/course-fi/questions.json`:
+
+- `node draw.mjs $C wording 120` names random sections. Take them in this order; skip one only if nobody would ask about it, and note which.
+- Read the section, what stands around it and what it links to **in the files**, never with Doktimoi or `grep` for a question's words.
+- Write what a colleague with a task would ask: one or two sentences with the situation, not the heading, no word chosen because the passage has it. The answer needs the value or rule **and** its condition, default or exception, if there is one.
+- `expected`: one or two quotes from the text, 6 to 20 words, each a place without which the answer is incomplete. `answer`: one or two sentences. 60 answerable and 10 with `kind: "negative"`, whose `absentTerms` occur nowhere.
+- Commit, then `node benchmarks/corpora/verify-questions.mjs $C`. By hand, for every question: does the quote alone support the answer, and does another page say the same or the opposite? Then add the other place or drop the question.
+
+**4. Choose the hard ones,** the first 20 in file order for which the user's sentence alone does not show every needed place, and 5 negative ones. This is the only search before the runs:
+
+```sh
+node benchmarks/replay/replay.mjs reworded --corpus handbook --work /tmp/wording-work --save hard.json
+node -e "for (const r of JSON.parse(require('fs').readFileSync('hard.json'))) if (!r.places[0].shown.every(Boolean)) console.log(r.places[0].question)"
+```
+
+Keep the full list in git (`all-questions.json`), the 25 in `questions.json`, add `"sealed"` as in `course-fi`, and write the task with `node benchmarks/corpora/make-task.mjs handbook`. If a folder has fewer than 20 hard questions, take all; do not write new ones after seeing results.
+
+**5. Two versions that differ in the text only.** Put A into `SKILL.md` on a branch made for it, run `node --test`, commit. `NEW` is that commit, `OLD` the one before it.
+
+```sh
+F=benchmarks/claude/four-folders-2026-12-31-linux; E=$D/comparison; mkdir -p $E
+cp $F/run.mjs $F/judge.mjs $E/
+sed -i -e "s/algorithm: '8b57d17', development: '57d4d89'/algorithm: '$NEW', development: '$OLD'/" -e "s/FOLDERS = \[.*\]/FOLDERS = ['handbook', 'course-software']/" -e "s/ROUNDS = 3/ROUNDS = 5/" $E/run.mjs
+```
+
+`algorithm` then means the new text and `development` today's; say so in the record. `$E` lies one folder deeper than the original, so change `../../..` to `../../../..` in `run.mjs` and `../../` to `../../../` in `judge.mjs`, or name it
+`benchmarks/claude/wording-comparison-DATE-OS`, which needs no change and is simpler. `run.mjs` was tried with these values: it lists 22 runs, both texts side by side in every round, taking turns to be first.
+
+**6. Rules, to be committed in the record before the first run:**
+
+1. **Tested:** the later asks with the new text keep at least 0.10 more of the question (`kept.mjs`), and at least 8 of its 10 runs made a later batch.
+2. **Not worse:** no folder has 3 or more additional wrong answers, and over both together at most 1 more of 250.
+3. **Sees more:** fewer needed places never on screen, p at most 0.05 by the sign-flip test over the questions (`judge.mjs` prints it).
+4. **Tokens:** every run stays below the ordinary-file run of its folder.
+
+`judge.mjs` prints rules 2 to 4 with the limits of the earlier comparison; read rule 2 from its counts. No run is left out unless its audit fails. Nothing is tuned on these runs.
+
+**7. Run and judge.** `prepare` starts no agent, `run` does:
+
+```sh
+R=benchmarks/claude/wording-comparison-DATE-linux; WORK=$HOME/wording-work
+node $R/run.mjs prepare $WORK && node $R/run.mjs run $WORK --dry      # lists the runs; it also calls `claude --version`
+node $R/run.mjs run $WORK                                            # only with consent; the same command goes on after a stop
+node $R/judge.mjs evidence && node $R/judge.mjs sheet                 # commit the runs without *.events.jsonl
+```
+
+Read every answer in `review/sheet-*.md`, write `correct` or `wrong` in `review/verdicts.json`, commit it, and only then `node $R/judge.mjs result`, which opens the key. The judge should be a session that has read neither this plan's candidate texts nor the
+runs. An answer is wrong when it lacks a condition of the reference or says something the documents contradict; a right conclusion called an inference counts as right and is listed.
+
+**Windows (Git Bash).** The same commands with these differences: `WORK=C:/dk` (a short path; run `git config --global core.longpaths true` first), `-windows` in the folder names, and `C:/dk/hard.json` instead of paths under `/tmp`, because Node does not know
+Git Bash's `/tmp`. Uninstall an installed Doktimoi plugin first (`claude plugin uninstall doktimoi@doktimoi`), and start from a fresh Git Bash, not from a Claude Code session. **`run.mjs` and `continue.mjs` have not been run with agents on Windows.**
+`continue.mjs` starts `claude` without a shell, which finds `claude.exe` but not the `claude.cmd` of an npm installation. Run the `--dry` form and one run first.
+
+| Outcome | What to do |
+| --- | --- |
+| All four hold | Take the text into the development branch, record it, and ask for the repeat that `AGENTS.md` wants before a gain is claimed |
+| Only 3 fails, with fewer or as many wrong answers | Not shown. Keep today's text: a rule in every session must earn its tokens |
+| 1 fails | Not tested. Do not try a stronger wording of the same rule |
+| 2 or 4 fails | Drop it, and read the misses with `replay.mjs misses` and `why.mjs` without `--go` |
+
+## Scripts
+
+They are kept here because nothing in `benchmarks/` was to change. Save each under its name in the root of the checkout; do not commit them there. All three were tried on 26 December 2026, `kept.mjs` on the recordings named above and the others on `node-api`.
+
+`kept.mjs`: how much of a question the later asks keep.
+
+```js
+// How much of a user's question do the later asks of recorded runs keep? node kept.mjs CORPUS RUN_FOLDER...
+import { pathToFileURL } from 'node:url'; import path from 'node:path';
+const { questionSets, recordedRuns } = await import(pathToFileURL(path.resolve('benchmarks/replay/replay.mjs')).href);
+const [name, ...folders] = process.argv.slice(2), [corpus] = await questionSets([name]);
+const FILLER = new Set('a an the and or but if then that this these those it its is are was were be been do does did have has had can could should would will may must not no i me my we our you your they them their he she what which who when where why how many much of in on at to for from by with without about as into after before still ja tai mutta jos niin kuin että joka jotka mikä mitä mitkä missä mistä mihin milloin miksi miten kuinka onko on ovat oli ole olla ei en eivät voiko voinko voi saako saanko saa pitääkö pitää se sen sitä ne tämä minun minulla kun myös vain vielä'.split(' '));
+const stems = text => new Set((text.normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+(?:[._-][\p{L}\p{N}]+)*/gu) ?? []).filter(word => !FILLER.has(word)).map(word => word.slice(0, 5)));
+const questions = corpus.set.questions.map(({ ask }) => stems(ask)), mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+const weight = stem => 1 / questions.filter(question => question.has(stem)).length, runs = [];
+for (const run of await recordedRuns(folders, [corpus])) {
+  const batches = run.calls.filter(call => call.doktimoi?.command === 'batch' && !call.error).map(({ doktimoi: { args } }) => args.filter((_, i) => args[i - 1] === '--ask'));
+  const kept = batches.slice(1).flat().flatMap(ask => {
+    const own = stems(ask), [best] = questions.map(question => { const shared = [...question].filter(stem => own.has(stem)); return { score: shared.reduce((sum, stem) => sum + weight(stem), 0), share: shared.length / question.size }; }).sort((a, b) => b.score - a.score);
+    return best.score > 0 ? [best.share] : [];
+  });
+  if (kept.length) runs.push(mean(kept));
+  console.log(run.name, 'later asks', kept.length, 'share of the question kept', kept.length ? mean(kept).toFixed(2) : '-');
+}
+console.log('mean of the runs', mean(runs).toFixed(2));
+```
+
+`freeze.mjs`: copies and hashes the documents.
+
+```js
+// node freeze.mjs CHECKOUT SUBFOLDER CORPUS RAW_URL LICENCE [COUNT]: copies COUNT Markdown files, drawn by the hash of their path, and writes sources.json
+import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
+const [checkout, folder, corpus, raw, license, count = '300'] = process.argv.slice(2), sha = data => createHash('sha256').update(data).digest('hex');
+const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { maxBuffer: 1 << 28 });
+const commit = git('rev-parse', 'HEAD').toString().trim();
+const files = git('ls-files', '-z', '--', folder).toString().split('\0').filter(file => /\.md$/i.test(file)).sort((a, b) => sha(a) < sha(b) ? -1 : 1);
+const sources = [];
+for (const file of files) {
+  if (sources.length === Number(count)) break;
+  // From git, not from the folder: a Windows checkout can have other line ends.
+  const bytes = git('show', `HEAD:${file}`);
+  if (bytes.length < 2000) continue;
+  const local = `docs/${path.posix.relative(folder, file)}`, target = path.join(corpus, local);
+  fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, bytes);
+  sources.push({ local, url: `${raw.replace(/\/$/, '')}/${commit}/${encodeURI(file)}`, sha256: sha(bytes), license });
+}
+fs.writeFileSync(path.join(corpus, 'sources.json'), `${JSON.stringify(sources.sort((a, b) => a.local < b.local ? -1 : 1), null, 1)}\n`);
+console.log(`${sources.length} of ${files.length} files at ${commit}`);
+```
+
+`draw.mjs`: names random sections.
+
+```js
+// node draw.mjs CORPUS SEED [COUNT]: names COUNT random sections of 300 characters or more, each file at most twice
+import { createHash } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
+const [corpus, seed, count = '120'] = process.argv.slice(2), found = [], used = new Map();
+for (const { local } of JSON.parse(fs.readFileSync(path.join(corpus, 'sources.json'), 'utf8'))) {
+  let at = 0, title = '', text = '', fenced = false;
+  const end = () => { if (text.length >= 300) found.push({ local, line: at + 1, title }); };
+  fs.readFileSync(path.join(corpus, local), 'utf8').split(/\r?\n/).forEach((line, i) => {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (!fenced && /^#{1,6}\s/.test(line)) { end(); at = i; title = line; text = ''; } else text += line;
+  });
+  end();
+}
+const order = ({ local, line }) => createHash('sha256').update(`${seed} ${local}:${line}`).digest('hex');
+for (const item of found.sort((a, b) => order(a) < order(b) ? -1 : 1).filter(({ local }) => { const n = used.get(local) ?? 0; used.set(local, n + 1); return n < 2; }).slice(0, Number(count))) console.log(`${item.local}:${item.line} ${item.title}`);
+```
