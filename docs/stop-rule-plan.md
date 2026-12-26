@@ -48,7 +48,7 @@ Write the rule before the run. The rule used so far: together at most 0.5 places
    lv fi-law fi-law-2026-12-18-linux/plugin                                                       # 2.00 of 2
    ```
 
-   `--never` in place of a variant lists the places never on screen, with their ranks. The older figures of Go and Node in this file used other sets of runs, so compare only with a run of your own.
+   With the patch the row reads 13.53, 2.90, 3.67, 9.51, 5.88, 5.40 and 2.00, and the footnote test below 34.6. `--never` in place of a variant lists the places never on screen, with their ranks. The older figures of Go and Node in this file used other sets of runs, so compare only with a run of your own.
 2. **Footnotes and links,** two minutes each. Now 35.0 of 46: Rust 8.4 footnotes of 9, 2.0 links of 10, 7.0 plain of 7; PEPs 9.6 of 12 and 8.0 of 8.
 
    ```sh
@@ -114,7 +114,11 @@ Kubernetes, because it also lifts the standard sentences. Leave it until a folde
 
 **E. A short line that was never shown counts as read.** `isUnread` wants 20 letters or digits not shown. When a list was shown but for its last line, "Limit: 40 MB", that line is never added. No recorded place was lost this way.
 
-**Limits, not faults.** A renamed file loses the passages of earlier questions. The first additions have the least room, because Claude Code shows 30,000 bytes of a call with its own answer: about 18 to 21 passages, later ones 30 to 38, although agents used the early
+**F. A footnote can be printed twice in one addition.** *Certain, small.* The footnote is chosen by itself because a passage points to it, and then the passage around it for its own words: `U2 a.md:5-11` and `U3 a.md:9-9`. On the Rust reference 2% of the added characters were
+repeats. *Place:* the end of the choice in `renderLeftovers`. *Correction:* before sorting by place, drop a chosen entry whose lines lie inside another chosen one of the same section. *Test to add:* a section with a cafe, a boat and the note "[^1]: Half price in July.", and
+another that says "The boat rent is 40 euros a day.[^1]"; the note must stand in the output once.
+
+**Limits, not faults.** A renamed file loses the passages of earlier questions. With the patch a passage that the agent itself edited can come back to it in its new form, because the tool cannot tell who wrote it. The first additions have the least room, because Claude Code shows 30,000 bytes of a call with its own answer: about 18 to 21 passages, later ones 30 to 38, although agents used the early
 ones most (16% cited in the second call, 8% in the fifth). Why an excerpt of `sa-18` in a first answer ended in mid-sentence is still open.
 
 **Checked in the review and in order:** speed in a made-up folder of 10,000 files and 70,000 passages (a call after an edit of a 1.5 MB file took 1.4 s, one without an edit 0.6 to 1.2 s; a deleted file costs nothing noticeable); the size of the record (64 KB for a
@@ -122,7 +126,7 @@ batch of the most questions, 20, written in one piece); records of earlier versi
 
 ### The patch
 
-Tried in a copy on Linux: all 661 tests passed or were skipped as before, and both new tests fail without it. It changes only the search and the session's record, so no index is rebuilt and `converterVersion` stays. A session that is running during the update loses at
+Tried in a copy on Linux, and applied by the commands above in a clone with Windows line ends: all 661 tests passed or were skipped as before, and both new tests fail without it. It changes only the search and the session's record, so no index is rebuilt and `converterVersion` stays. A session that is running during the update loses at
 most what an edit would have cost it.
 
 ```diff
