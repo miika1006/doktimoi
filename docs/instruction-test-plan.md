@@ -198,42 +198,42 @@ Add `README.md` (origin, commit, licence, role "held out") and a line for `$C/do
 - `node draw.mjs $C wording 120` names random sections. Take them in this order; skip one only if nobody would ask about it, and note which.
 - Read the section, what stands around it and what it links to **in the files**, never with Doktimoi or `grep` for a question's words.
 - Write what a colleague with a task would ask: one or two sentences with the situation, not the heading, no word chosen because the passage has it. The answer needs the value or rule **and** its condition, default or exception, if there is one.
-- `expected`: one or two quotes from the text, 6 to 20 words, each a place without which the answer is incomplete. `answer`: one or two sentences. 60 answerable and 10 with `kind: "negative"`, whose `absentTerms` occur nowhere.
+- `expected`: one or two quotes from the text, 6 to 20 words, each a place without which the answer is incomplete. `answer`: one or two sentences. 65 answerable and 3 with `kind: "negative"`, whose `absentTerms` occur nowhere.
 - Commit, then `node benchmarks/corpora/verify-questions.mjs $C`. By hand, for every question: does the quote alone support the answer, and does another page say the same or the opposite? Then add the other place or drop the question.
 
-**4. Choose the hard ones,** the first 20 in file order for which the user's sentence alone does not show every needed place, and 5 negative ones. This is the only search before the runs:
+**4. Choose the hard ones,** the first 25 in file order for which the user's sentence alone does not show every needed place, and 3 negative ones. This is the only search before the runs:
 
 ```sh
 node benchmarks/replay/replay.mjs reworded --corpus handbook --work /tmp/wording-work --save hard.json
 node -e "for (const r of JSON.parse(require('fs').readFileSync('hard.json'))) if (!r.places[0].shown.every(Boolean)) console.log(r.places[0].question)"
 ```
 
-Keep the full list in git (`all-questions.json`), the 25 in `questions.json`, add `"sealed"` as in `course-fi`, and write the task with `node benchmarks/corpora/make-task.mjs handbook`. If a folder has fewer than 20 hard questions, take all; do not write new ones after seeing results.
+Keep the full list in git (`all-questions.json`), the 28 in `questions.json`, add `"sealed"` as in `course-fi`, and write the task with `node benchmarks/corpora/make-task.mjs handbook`. If a folder has fewer than 25 hard questions, take all; do not write new ones after seeing results.
 
 **5. Two versions that differ in the text only.** Put A into `SKILL.md` on a branch made for it, run `node --test`, commit. `NEW` is that commit, `OLD` the one before it.
 
 ```sh
-F=benchmarks/claude/four-folders-2026-12-31-linux; E=$D/comparison; mkdir -p $E
-cp $F/run.mjs $F/judge.mjs $E/
-sed -i -e "s/algorithm: '8b57d17', development: '57d4d89'/algorithm: '$NEW', development: '$OLD'/" -e "s/FOLDERS = \[.*\]/FOLDERS = ['handbook', 'course-software']/" -e "s/ROUNDS = 3/ROUNDS = 5/" $E/run.mjs
+F=benchmarks/claude/four-folders-2026-12-31-linux; R=benchmarks/claude/wording-comparison-$(date +%F)-linux; mkdir -p $R
+cp $F/run.mjs $F/judge.mjs $R/
+sed -i -e "s/algorithm: '8b57d17', development: '57d4d89'/algorithm: '$NEW', development: '$OLD'/" -e "s/FOLDERS = \[.*\]/FOLDERS = ['handbook', 'course-software']/" -e "s/ROUNDS = 3/ROUNDS = 5/" $R/run.mjs
 ```
 
-`algorithm` then means the new text and `development` today's; say so in the record. `$E` lies one folder deeper than the original, so change `../../..` to `../../../..` in `run.mjs` and `../../` to `../../../` in `judge.mjs`, or name it
-`benchmarks/claude/wording-comparison-DATE-OS`, which needs no change and is simpler. `run.mjs` was tried with these values: it lists 22 runs, both texts side by side in every round, taking turns to be first.
+`algorithm` then means the new text and `development` today's; say so in the record. Tried with these values, `run.mjs` lists 22 runs, both texts side by side in every round, taking turns to be first. Add `$R/*/*.events.jsonl` to `.gitignore`: the
+repository is public.
 
 **6. Rules, to be committed in the record before the first run:**
 
 1. **Tested:** the later asks with the new text keep at least 0.10 more of the question (`kept.mjs`), and at least 8 of its 10 runs made a later batch.
-2. **Not worse:** no folder has 3 or more additional wrong answers, and over both together at most 1 more of 250.
+2. **Not worse:** at most 3 more wrong answers of 280 in all. If the texts are equal and give about four wrong answers each, chance alone breaks this limit in 11% of comparisons; a stricter one would mostly measure chance.
 3. **Sees more:** fewer needed places never on screen, p at most 0.05 by the sign-flip test over the questions (`judge.mjs` prints it).
 4. **Tokens:** every run stays below the ordinary-file run of its folder.
 
-`judge.mjs` prints rules 2 to 4 with the limits of the earlier comparison; read rule 2 from its counts. No run is left out unless its audit fails. Nothing is tuned on these runs.
+`judge.mjs` prints the figures with the limits of the earlier comparison: take rule 3 as printed, and read rules 2 and 4 from its counts. No run is left out unless its audit fails. Nothing is tuned on these runs.
 
 **7. Run and judge.** `prepare` starts no agent, `run` does:
 
 ```sh
-R=benchmarks/claude/wording-comparison-DATE-linux; WORK=$HOME/wording-work
+WORK=$HOME/wording-work                                              # a folder outside the repository; $R as above
 node $R/run.mjs prepare $WORK && node $R/run.mjs run $WORK --dry      # lists the runs; it also calls `claude --version`
 node $R/run.mjs run $WORK                                            # only with consent; the same command goes on after a stop
 node $R/judge.mjs evidence && node $R/judge.mjs sheet                 # commit the runs without *.events.jsonl
