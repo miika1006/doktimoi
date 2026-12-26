@@ -226,3 +226,6 @@ varies from one writing to the next, and neither more text nor an instruction ha
 ## A stop rule for the added passages (26 December 2026)
 
 Not built. A least worth, the same with each question's two best passages first, and passages that were shown in part all failed a rule written beforehand. The second held after the free test was mended, but built into the product it lost footnotes (1.2 of 46 places) and saved nothing there. Figures and next steps: [`stop-rule-plan.md`](stop-rule-plan.md).
+
+**Why needed places rank low,** traced in 104 recorded runs: of 27 passages that today's code still does not show, the agent had asked in other words for 8, the passage lacks the question's words for 11, and better passages crowded out 7. Not built after free tests: sharing a
+question's chance anew among its unread passages, the user's prompt as extra questions, other weights for headings and word pieces, adding up copies of a text, and words that stand in the next passage. The last one gained on recordings (38.3 instead of 35.7 of 47) but lost footnotes.

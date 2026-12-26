@@ -10,7 +10,7 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 - **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). A repeat has not been made.
 - **Waiting for the owner:** the release, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed or accepted, and agent runs made on Windows.
 - One damaged Word file stops the indexing of a whole folder in the released 0.21.0. It is corrected on the development branch.
-- The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison). A stop rule was tested and dropped; next is ranking: [`stop-rule-plan.md`](stop-rule-plan.md).
+- The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison). A stop rule and changes of the ranking were tested and dropped; what could still help: [`stop-rule-plan.md`](stop-rule-plan.md).
 
 ## Excerpts and read hints
 

@@ -2,7 +2,7 @@
 
 Written on 26 December 2026 for a session on another computer. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
-**State: the stop rule is tested to the end and dropped; the product's code is unchanged. Ranking was studied next: the causes are known, no idea passed every test, and [two faults](#two-corrections-to-build) are ready to be corrected** ([steps](#steps)). The free test was mended on the way and now decides as the product does.
+**State: the stop rule and the ideas for ranking were tested and dropped. Two faults found on the way are corrected. What is left needs new questions or the owner's consent to agent runs** ([steps](#steps)).
 
 ## The problem
 
@@ -218,39 +218,14 @@ Each was shown with a folder of a few made-up files, through `openProject` and i
 
 No fault was shown in the first answer: a wrapped sentence with its condition on the next line came out whole at budgets of 300 and 2,400, so why an excerpt of `sa-18` ended in mid-sentence is still open.
 
-## Two corrections to build
+## Two corrections, built on 26 December 2026
 
-Both were built together in a copy of the product. All 13 tests of `tests/leftovers.test.mjs` passed; the whole suite, Windows and macOS were not run.
+- **Short words** (`passageTerms` in `store.mjs`): a word of three or four letters now matches by its beginning, as longer ones did, so "job" finds "jobs" and "työ" finds "työssä". The index is the same. What it may cost: "fee" also finds "feed".
+- **Edited files** (`foundAgain` in `leftovers.mjs`): a line added at the top of a file renames its sections, and earlier questions lost their passages there. The session's record now also keeps a hash of the source and of the text, by which they are
+  found again. A footnote or a linked opening is cut in another way and may still be lost.
 
-**Short words,** in `passageTerms` of `store.mjs`. All 14 sets of recordings together show 59.4 instead of 59.2 places, none more than 0.2 fewer, and `pointed-to.mjs` gives the same 35.0 of 46 places. No new `converterVersion`: the index is the same. What it may cost: "fee" now also
-finds "feed", and such a word weighs a little less.
-
-```js
-// A short word also by its beginning ("job", "jobs"; "työ", "työssä"), one with a digit or of two letters only as it is.
-const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
-```
-
-**Edited files,** in `leftovers.mjs`, with the example of fault 1 printed again. The replay of five Go runs is the same to the token.
-
-```js
-/** Gives passages their place again when an edit of their file renamed its sections: the same text in the same source. An entry is
- *  [chunk, first, last, chance, source, text], the last two as hashes; an entry of an earlier version has none and stays as it is. */
-export function foundAgain(questions, { has, chunksOf, mark }) {
-  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
-  if (!gone.length) return questions;
-  const places = new Map();
-  for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
-    const key = source + mark(lines.slice(first, last + 1).join('\n'));
-    if (!places.has(key)) places.set(key, [id, first, last]);
-  }
-  return questions.map(list => list.map(entry => has(entry[0]) || !places.has(entry[4] + entry[5]) ? entry : [...places.get(entry[4] + entry[5]), ...entry.slice(3)]));
-}
-```
-
-In `leftovers` of `doktimoi.mjs`, with `mark = text => hash(session + '\n' + text).slice(0, 12)`: before `noteAsked`, add `mark(source)` and `mark(text of the passage)` to every entry (remember them, questions share passages), and call `foundAgain(before, ...)` before
-`renderLeftovers`. `chunksOf` goes through `manifest.files` and yields the chunks of the sources whose `mark` is asked for. A passage whose own text was edited is not found again, which is right. Footnotes and linked openings are cut in another way than passages, so theirs may be lost.
-
-Tests to add: a line added above a passage, a file edited twice, a passage deleted, an entry without hashes; the four short words, and "S-10" or "v2" still only as typed.
+Both are faults proved with made-up files, not gains on recordings. On the final code: `pointed-to.mjs` 35.0 of 46 as before; `leftovers.mjs` shows 56 instead of 55 of 72 missed places in SQLAlchemy and 17 instead of 18 of 48 in Go, counted over all runs. All tests pass on
+Linux.
 
 ## Steps
 
@@ -262,8 +237,7 @@ Tests to add: a line added above a passage, a file edited twice, a passage delet
    node --test
    ```
 
-2. **Build the [two corrections](#two-corrections-to-build)** with their tests, each in a commit of its own. They are faults with examples, not gains on recordings, so say no more than that in `CHANGELOG.md`.
-   Also enter the ideas above in [`search-experiments.md`](search-experiments.md), in a few lines.
+2. **Done:** the two corrections above.
 3. **Do not go on with small changes of the ranking.** Shares, weights, order, room, the user's own prompt and copies were all tried and stay within the noise: a change that means nothing moves a set by up to 0.8 places. A set of recordings with
    the same questions cannot confirm an idea that came from them. What could still help, in this order:
    - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
