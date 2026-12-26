@@ -135,101 +135,147 @@ own code (`leftovers.mjs --cli`), against the code before `d91616d`:
 A place counts with the share of the runs that had missed it in which it is shown now. *Passed* when all places together fall by at most 0.3, and no place is shown in over 20% fewer of the runs that had missed it (for one missed by fewer than five runs: in at most one run fewer).
 M replaces P only if it passes, a made-up folder shows P worse than the old code where M is not, and `pointed-to.mjs` gives at least as much as with P.
 
-*Found so far: do not build the patch below as it is.* (1) Its `foundAgain` is worse than today's code when the longest line of a passage stands in several places of the file: with the same general sentence in every section, the same code line, or the same table row, it prints the
-wrong section, where today's code prints the right one. In the Node documents, with a line added at the top of every file, it takes a wrong passage for 54 of 361, today's code for 1, the proposed marks for 4; with a word added to every tenth line 75% of the passages are found
-right by the patch, 25% by today's code and 96% by the marks. Keep a mark for each line and take the passage that shares the most of them, at least half. (2) Its search is worse than the code before both corrections for questions with "how", "what", "does", "mitä", "wie": the chance of the
-right passage falls from 0.66 to 0.17 for "how long does the warranty last". M keeps 0.66 and gives "ram", "job" and "työ" the same as the patch.
-
 ### The patch
 
-Tried in a copy on Linux, and applied by the commands above in a clone with Windows line ends: all 661 tests passed or were skipped as before, and both new tests fail without it. It changes only the search and the session's record, so no index is rebuilt and `converterVersion` stays. A session that is running during the update loses at
-most what an edit would have cost it.
+*Replaced on 26 December 2026 by the second review; the first one is in `git show d4afa41:docs/stop-rule-plan.md`.* Its search part (M above) and its marks for every line are measured below as far as they are done.
 
 ```diff
 diff --git a/plugin/skills/doktimoi/scripts/doktimoi.mjs b/plugin/skills/doktimoi/scripts/doktimoi.mjs
+index 67a4c76..58aa348 100644
 --- a/plugin/skills/doktimoi/scripts/doktimoi.mjs
 +++ b/plugin/skills/doktimoi/scripts/doktimoi.mjs
-@@ -13,3 +13,3 @@ import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, where
+@@ -12,5 +12,5 @@ import { contextLines, contextListing, readContext } from './context.mjs';
+ import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
  import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
 -import { askedBefore, followed, foundAgain, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
-+import { askedBefore, followed, foundAgain, likely, longestLine, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
++import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
  import { referenceFinder } from './references.mjs';
-@@ -1152,3 +1152,3 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+ import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
+@@ -1151,5 +1151,5 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
+           const marked = entry => {
              const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
 -            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), mark(linesOf(chunk).slice(first, last + 1).join('\n'))]);
-+            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), mark(longestLine(linesOf(chunk).slice(first, last + 1)))]);
++            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), lineMarks(linesOf(chunk).slice(first, last + 1), mark)]);
              return [...entry, ...marks.get(key)];
+           };
 diff --git a/plugin/skills/doktimoi/scripts/leftovers.mjs b/plugin/skills/doktimoi/scripts/leftovers.mjs
+index 5060cd5..6c753bb 100644
 --- a/plugin/skills/doktimoi/scripts/leftovers.mjs
 +++ b/plugin/skills/doktimoi/scripts/leftovers.mjs
-@@ -111,6 +111,6 @@ export async function askedBefore(root, session) {
+@@ -109,19 +109,31 @@ export async function askedBefore(root, session) {
+ }
+ 
++// The numbers of rows and cells change when a row is added above.
++const lettersOf = line => line.replace(/^row \d+: /, '').replace(/(^|\| )[A-Z]{1,3}\d+=/g, '$1').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
++/** A short mark for each line of a passage, by which it is found again after an edit; its spaces, signs and line end do not count. */
++export const lineMarks = (lines, mark) => [...new Set(lines.map(lettersOf).filter(Boolean))].map(letters => mark(letters).slice(0, 6));
++
  /**
 - * Gives passages their place again when an edit of their file renamed its sections: the same text in the same source.
 - * An entry is [chunk, first, last, chance, source, text], the last two as hashes; one without them stays as it is.
 - * shortcut: a footnote or linked opening is not cut as a passage is, so an edit of its file loses it until it is asked for
 - * again; search the lines of the source for its text when that is common.
+- * @param {(string | number)[][][]} questions
 + * Gives passages their place again when an edit of their file renamed its sections: the passage of the same source that
-+ * now holds their longest line. The text as a whole is no key, because an edit nearby cuts or changes it.
-+ * An entry is [chunk, first, last, chance, source, line], the last two as hashes; one without them stays as it is.
-+ * shortcut: a renamed file counts as another source; look for the line in all new files when renaming is common.
-  * @param {(string | number)[][][]} questions
-@@ -121,6 +121,6 @@ export function foundAgain(questions, { has, chunksOf, mark }) {
++ * now holds the most of their lines, and more than half. No single line can tell, because the same one can stand in many sections.
++ * An entry is [chunk, first, last, chance, source, lines], the last two as hashes; one without them stays as it is.
++ * shortcut: a renamed file counts as another source; look for the lines in all new files when renaming is common.
++ * @param {(string | number | string[])[][][]} questions
+  * @param {{ has: (chunk: string) => boolean, chunksOf: (sources: Set<string>) => Iterable<{ id: string, source: string, lines: string[] }>, mark: (text: string) => string }} folder
+  */
+ export function foundAgain(questions, { has, chunksOf, mark }) {
+-  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
++  const gone = questions.flat().filter(([chunk, , , , , marks]) => Array.isArray(marks) && !has(chunk));
    if (!gone.length) return questions;
 -  const places = new Map();
--  for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
++  const holders = new Map(gone.flatMap(([, , , , source, marks]) => marks.map(line => [source + line, []]))), places = new Map();
+   for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
 -    const key = source + mark(lines.slice(first, last + 1).join('\n'));
 -    if (!places.has(key)) places.set(key, [id, first, last]);
-+  const wanted = new Set(gone.map(([, , , , source, line]) => source + line)), places = new Map();
-+  for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) for (let i = first; i <= last; i++) {
-+    const letters = lettersOf(lines[i]), key = source + mark(letters);
-+    if (letters && wanted.has(key) && !places.has(key)) places.set(key, [id, first, last]);
++    const place = [id, first, last];
++    for (const line of lineMarks(lines.slice(first, last + 1), mark)) holders.get(source + line)?.push(place);
++  }
++  for (const [, , , , source, marks] of gone) {
++    const key = source + marks, shared = new Map();
++    if (places.has(key)) continue;
++    for (const line of marks) for (const place of holders.get(source + line)) shared.set(place, (shared.get(place) ?? 0) + 1);
++    const [place, count] = [...shared].reduce((best, next) => next[1] > best[1] ? next : best, [undefined, 0]);
++    places.set(key, 2 * count > marks.length ? place : undefined);
    }
-@@ -132,2 +132,6 @@ export function foundAgain(questions, { has, chunksOf, mark }) {
-
-+const lettersOf = line => line.replace(/^row \d+: /, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-+/** The letters of the longest line of a passage, by which it is found again after an edit around that line. */
-+export const longestLine = lines => lines.map(lettersOf).reduce((longest, line) => line.length > longest.length ? line : longest, '');
-+
- /** Records the passages of a call's questions, in one write so that concurrent calls do not interleave. */
+   return questions.map(list => list.map(entry => {
 diff --git a/plugin/skills/doktimoi/scripts/store.mjs b/plugin/skills/doktimoi/scripts/store.mjs
+index c9f80d4..7c17d0b 100644
 --- a/plugin/skills/doktimoi/scripts/store.mjs
 +++ b/plugin/skills/doktimoi/scripts/store.mjs
-@@ -416,3 +416,6 @@ class Index {
+@@ -408,22 +408,29 @@ class Index {
+    */
+   *passages(question, limit) {
+-    const words = [...new Set(typedWords(question).flatMap(passageTerms))], pieces = [...new Set(piecesOf(question))];
++    // Each term with short words as they are, and with their beginnings.
++    const [own, begun] = [true, false].map(whole => typedWords(question).flatMap(word => passageTerms(word, whole)));
++    const words = new Map(own.map((term, i) => [term, begun[i]])), pieces = [...new Set(piecesOf(question))];
+     // An index opened for reading can still have the format of an earlier version.
+-    if (!words.length || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
++    if (!words.size || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
+     const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
+     // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this. A term that no passage holds
+     // counts too: without it a question about something else gets a full score for one stray word.
      const most = counts => 2.2 * counts.reduce((sum, n = 0) => sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))), 0);
 -    const wordMost = most(words.map(term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n));
-+    const held = new Map(words.map(term => [term, this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n]));
++    const held = term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n;
 +    // A short word that only its longer forms are found for ("job": "Jobs stop") is not a word the folder lacks.
-+    for (const [term, n] of held) if (!n && held.has(`${term}*`)) held.delete(term);
-+    const wordMost = most([...held.values()]);
++    const wordMost = most([...words].map(([term, beginning]) => held(term) || held(beginning)));
      const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
-@@ -426,3 +429,3 @@ class Index {
++    // The better of the two word scores counts. With beginnings alone "ram" is as common as "ramp" and says little, and
++    // with both added up a short word weighs double.
++    const byWords = 'SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?';
+     // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces
+     // that a fifth of the passages hold when folders of 100 MB of text are common.
+     const ranked = this.sql(`WITH
+-        w AS MATERIALIZED (SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?),
++        w AS MATERIALIZED (SELECT id, MIN(score) AS score FROM (${byWords} UNION ALL ${byWords}) GROUP BY id),
+         p AS MATERIALIZED (SELECT rowid AS id, bm25(pieces_fts) AS score FROM pieces_fts WHERE pieces_fts MATCH ?)
+       SELECT id, -SUM(share) AS score FROM (SELECT id, score / ? AS share FROM w UNION ALL SELECT id, score / ? FROM p)
+       GROUP BY id ORDER BY score DESC, id LIMIT ?`);
      const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
 -    for (const { id, score } of ranked.iterate(words.join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
-+    for (const { id, score } of ranked.iterate([...held.keys()].join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
++    for (const { id, score } of ranked.iterate([...words.keys()].join(' OR '), [...words.values()].join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
    }
-@@ -732,3 +735,3 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
+ 
+@@ -732,7 +739,8 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
   * @example passageTerms('policies') // ['"polic"*']
-- * @example passageTerms('job') // ['"job"*']
-+ * @example passageTerms('job') // ['"job"', '"job"*']
+  * @example passageTerms('job') // ['"job"*']
++ * @example passageTerms('job', true) // ['"job"'], a short word as it is
   * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
-@@ -743,3 +746,5 @@ function passageTerms(word) {
-   const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
--  return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
-+  // A short word also by itself, or "ram" would be as common as "ramp".
-+  const both = part => part.length === 3 || part.length === 4 ? [...new Set([`"${part}"`, term(part)])] : [term(part)];
-+  return parts.length > 1 ? [...parts.filter(part => part.length > 1).flatMap(both), `"${parts.join(' ')}"`] : both(word);
+  */
+-function passageTerms(word) {
++function passageTerms(word, whole = false) {
+   if (CJK_CHAR.test(word)) {
+     const chars = [...word];
+@@ -741,5 +749,5 @@ function passageTerms(word) {
+   const parts = word.match(WORD_PART);
+   // One or two letters begin too many words, and "S-10" is another name than "S-100".
+-  const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
++  const term = part => part.length < (whole ? 5 : 3) || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
+   return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
  }
 diff --git a/tests/leftovers.test.mjs b/tests/leftovers.test.mjs
+index 589fbaf..6ba9b82 100644
 --- a/tests/leftovers.test.mjs
 +++ b/tests/leftovers.test.mjs
-@@ -147,2 +147,26 @@ test('an edited file keeps its passages, except those whose own text was edited'
-
+@@ -146,4 +146,42 @@ test('an edited file keeps its passages, except those whose own text was edited'
+ });
+ 
 +test('an edit beside a passage, in it or of the line ends keeps it', async t => {
 +  const filler = 'The lamp beside the gate keeps its colour through a long summer. '.repeat(5).trim();
++  const terms = 'This section holds the general terms, which apply to every product unless both parties change them in writing.';
 +  const edits = {
 +    'a.md': [`# Rules\n\n${filler}\n\nThe boat rent is 40 euros a day.\nPay at the desk.\n\n${filler}\n`, [
 +      text => text.replace('# Rules\n', `# Rules\n\n${filler.replaceAll('lamp', 'flag')}\n`), text => text.replace('at the desk', 'in the office'), text => text.replaceAll('\n', '\r\n')]],
++    // The longest line stands in every section, so it cannot tell where the passage is now.
++    'b.md': [`# Terms\n\n${['The lamp is for sale.', 'The boat rent is 40 euros a day.', 'The flag is for sale.'].map((text, i) => `## Part ${i}\n\n${terms}\n\n${text}\n${filler}\n`).join('\n')}`, [text => text.replace('# Terms\n', '# Terms\n\nChanged in May.\n')]],
 +    'a.csv': ['name,price\nboat rent,40 euros\nbike,12 euros\n', [text => text.replace('price\n', 'price\ncanoe,9 euros\n'), text => `${text}canoe,9 euros\n`]],
++    'cells.md': ['A1="boat rent" | B1="40 euros"\n', [() => 'A1="canoe" | B1="9 euros"\nA2="boat rent" | B2="40 euros"\n']],
 +  };
 +  for (const [name, [before, changes]] of Object.entries(edits)) for (const change of changes) {
 +    const { root, call } = await folder(t, { [name]: before, 'other.md': 'Nothing of interest.\n' });
@@ -248,7 +294,18 @@ diff --git a/tests/leftovers.test.mjs b/tests/leftovers.test.mjs
 +  assert.ok(chance > 0.9, String(chance));
 +});
 +
++test('a short word weighs no more than a long one', async t => {
++  const { root } = await folder(t, { ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`${i}.md`, `How does one get there, and how to park at gate ${i}.`])),
++    ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`m${i}.md`, `Notes of meeting ${i}: the chair opened and the next date was agreed.`])), 'x.md': 'Warranty: 24 months from purchase.' });
++  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
++  t.after(() => index.close());
++  const [[chunk, , , chance]] = likely(index.passages('how long does the warranty last', 100), () => true);
++  assert.match(index.body(chunk), /24 months/);
++  assert.ok(chance > 0.5, String(chance));
++});
++
  test('a record of an earlier version, without hashes, is taken as it is', () => {
+   const questions = [[['gone', 0, 2, 0.5], ['here', 0, 2, 0.4]]];
 ```
 
 ## Why needed places rank low
