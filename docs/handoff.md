@@ -1,6 +1,6 @@
 # Going on in another session
 
-What a new session needs besides `AGENTS.md`, as of 25 December 2026. Remove this file at the release.
+What a new session needs besides `AGENTS.md`, as of 26 December 2026. Remove this file at the release.
 
 ## Goal
 
@@ -36,5 +36,5 @@ the key are committed. The recordings were never committed, because this reposit
 1. **Go on from the development branch** `claude/nifty-knuth-l0fz2b`. `claude/session-coverage` was merged into it on 25 December 2026 with the owner's approval. `main` is unchanged.
 2. **Before a release:** accept or fix the go-16 gap ([`todo.md`](todo.md)) and make agent runs on Windows. Both need the owner's approval, and so does a repeat of the comparison, which
    `AGENTS.md` asks for before a gain in accuracy is claimed. The weekly usage limit stood at 94% on 25 December and resets on 31 December 2026, 03:00 UTC.
-3. **To improve:** the algorithm fills its room even when nothing fits. That costs tokens where the first answer already holds everything (`course-fi`, Rust reference). Test changes
-   on other material first: the four folders no longer count as unused.
+3. **Next work: [`stop-rule-plan.md`](stop-rule-plan.md).** The algorithm fills its room even when nothing fits. The plan has the change, what was tested, the rules and the steps with their commands. Its free tests
+   need no approval. The four folders no longer count as unused.

@@ -13,7 +13,8 @@
  * of a shown passage's chance lent to the passages beside it; `split` the share of the room chosen without `near`; `cover`
  * how much a question's need falls with every likely passage shown (1 is all); `partly` the shown share up to which a passage counts as unread;
  * `least` the worth (a passage's chances over all questions) below which nothing more is printed; `mass` stops when the printed passages hold that
- * share of the worth of all unread ones; `again` the room of a call when nothing was asked since the last printed passages; `follow` the share of a passage's chance lent to the footnotes and sections it points to (0.25 as in the product, 0 is off).
+ * share of the worth of all unread ones; `again` the room of a call when nothing was asked since the last printed passages; `rank` the part of a question's chance divided by rank (1, 1/2, 1/3 ...)
+ * instead of by score; `turn` puts each question's best passages, down to that rank, before the rest and exempts them from `least`; `follow` the share of a passage's chance lent to the footnotes and sections it points to (0.25 as in the product, 0 is off).
  *
  * A place counts once however many runs missed it: ten runs that miss the same place say one thing, not ten.
  */
@@ -64,7 +65,7 @@ function passagesIn(index) {
 }
 
 /** The chances of a question's passages; `section` adds that share of the mean score of the section's three best passages. */
-function chances(rows, all, section, follow, sharp) {
+function chances(rows, all, section, follow, sharp, rank = 0) {
   if (section) {
     const best = new Map();
     for (const { chunk, score } of rows) if ((best.get(chunk) ?? best.set(chunk, []).get(chunk)).length < 3) best.get(chunk).push(score);
@@ -72,18 +73,20 @@ function chances(rows, all, section, follow, sharp) {
   }
   const top = rows.slice(0, RANKED), weights = top.map(({ score }) => Math.exp(sharp * (score / top[0].score - 1)));
   const sum = weights.reduce((a, b) => a + b, top.length ? Math.exp(sharp * (NOTHING / top[0].score - 1)) : 0);
-  const list = top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), weights[i] / sum]), lent = new Map();
+  // The share for the case that nothing answers the question stays out of the division by rank.
+  const some = weights.reduce((a, b) => a + b, 0) / sum, ranks = top.reduce((total, _, i) => total + 1 / (i + 1), 0);
+  const list = top.slice(0, KEPT).map(({ chunk, first }, i) => [all.get(`${chunk}:${first}`), (1 - rank) * weights[i] / sum + rank * some / (i + 1) / ranks]), lent = new Map();
   if (follow) for (const [entry, chance] of list) for (const other of all.pointedTo(entry)) if (!lent.has(other)) lent.set(other, follow * chance);
   return [...list, ...lent];
 }
 
-function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25, density = false, sharp = SHARPNESS, least = 0, mass = 1, again = size }, { all, ranked }) {
+function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cover = 0, partly = 0.5, follow = 0.25, density = false, sharp = SHARPNESS, least = 0, mass = 1, again = size, rank = 0, turn = 0 }, { all, ranked }) {
   const texts = [], asked = [], added = [];
   let tokens = 0, resent = 0, first = true, asks = 0, answered = -1;
   const cost = entry => entry.tokens ??= countTokens(entry.text) + 25;
   for (const [at, call] of calls.entries()) {
     texts.push(call.text);
-    for (const ask of call.asks) { asked.push(chances(ranked(ask), all, section, follow, sharp)); asks++; }
+    for (const ask of call.asks) { asked.push(chances(ranked(ask), all, section, follow, sharp, rank)); asks++; }
     if (!call.follows) continue;
     if (first) { first = !call.asks.length; continue; }
     const shares = new Map(), out = [], need = new Map(asked.map(question => [question, 1]));
@@ -98,7 +101,8 @@ function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cove
         if (lend && share(entry) > 0.3) for (const other of entry.beside) add(other, question, lend * chance);
       }
       const rate = ([entry, list]) => list.reduce((sum, [question, chance]) => sum + chance * need.get(question), 0) * (partly > 0.5 ? 1 - share(entry) : 1) / (density ? cost(entry) : 1);
-      const items = [...pool].map(item => [item, rate(item)]).sort((a, b) => b[1] - a[1]);
+      const early = new Set(turn ? asked.flatMap(list => [...list].slice(0, turn).map(([entry]) => entry)) : []);
+      const items = [...pool].map(item => [item, rate(item)]).sort((a, b) => early.has(b[0][0]) - early.has(a[0][0]) || b[1] - a[1]);
       const enough = mass * items.reduce((sum, [, worth]) => sum + worth, 0);
       let held = 0;
       while (items.length && held < enough) {
@@ -110,7 +114,7 @@ function play(calls, { room: size = ROOM, section = 0, near = 0, split = 0, cove
           items.splice(place < 0 ? items.length : place, 0, [item, now]);
         }
         const [[entry, list], worth] = items.shift();
-        if (worth < least) break;
+        if (worth < least && !early.has(entry)) break;
         if (cost(entry) > room - keep || entry.chars > chars || shareIn(entry, out) > 0.5) continue;
         room -= cost(entry);
         chars -= entry.chars;
