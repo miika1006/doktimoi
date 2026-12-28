@@ -4,6 +4,8 @@ import { listLabel } from './html.mjs';
 import { NO_TEXT, UNREADABLE_IMAGE, tableCell, unreadableImage } from './extraction.mjs';
 import { FONT_SHARE, codeBlock, codeStyle, fixedFont } from './code.mjs';
 
+// Characters that repeated table cells and rows may add to a document, whose archive stores each of them once.
+const MAX_REPEATED = 1_000_000;
 const RASTER = /\.(?:png|jpe?g|gif|bmp|webp)$/i;
 // Generated tables of contents and indexes repeat headings; deleted tracked changes, comments and forms are not document text.
 const SKIPPED = new Set(['tracked-changes', 'table-of-content', 'alphabetical-index', 'illustration-index', 'table-index', 'object-index',
@@ -136,9 +138,16 @@ function label(levels, counts, level) {
  * explicit spaces, tabs and line breaks, lists numbered as their styles show them, tables as
  * Markdown tables, footnotes after the block citing them, and image frames as placeholders.
  */
-function renderer({ lists, outline, paragraphs }, images, isCode = () => false) {
+function renderer({ lists, outline, paragraphs }, images, isCode = () => false, room = { left: MAX_REPEATED }) {
   const notes = [], chains = new Map(), headings = [];
-  let tracked = false, objects = 0;
+  let tracked = false, objects = 0, cut = false;
+  /** How many of `wanted` equal cells or rows of `size` characters are written; the copies share the room of the document. */
+  function repeats(wanted, most, size) {
+    const count = Math.min(wanted, most, 1 + Math.floor(room.left / size));
+    if (count < wanted) cut = true;
+    room.left -= Math.max(count - 1, 0) * size;
+    return count;
+  }
   function inline(node) {
     let text = '';
     for (const child of Array.from(node.childNodes ?? [])) {
@@ -228,10 +237,12 @@ function renderer({ lists, outline, paragraphs }, images, isCode = () => false) 
           for (const cell of children(child).filter(item => item.localName === 'table-cell' || item.localName === 'covered-table-cell')) {
             const text = cell.localName === 'covered-table-cell' ? '' : tableCell(blocks(cell).map(block => block.replace(/^(`{3,})\n([\s\S]*)\n\1$/, '$2')).join('<br>').replace(/\n/g, '<br>'));
             // Repeated cells are stored once; expanding them keeps later columns aligned.
-            for (let i = Math.min(integer(attribute(cell, 'number-columns-repeated'), 1), 1024 - row.length); i > 0; i--) row.push(text);
+            // shortcut: empty cells before a filled one are not counted as added text, count them if files with very many wide rows appear
+            const wanted = integer(attribute(cell, 'number-columns-repeated'), 1), most = 1024 - row.length;
+            for (let i = text ? repeats(wanted, most, text.length + 3) : Math.min(wanted, most); i > 0; i--) row.push(text);
           }
           while (row.length && !row.at(-1)) row.pop();
-          const repeat = row.length ? Math.min(integer(attribute(child, 'number-rows-repeated'), 1), 1024) : 1;
+          const repeat = row.length ? repeats(integer(attribute(child, 'number-rows-repeated'), 1), 1024, row.reduce((sum, text) => sum + text.length + 3, 0)) : 1;
           for (let i = 0; i < repeat; i++) rows.push(row);
         } else if (['table-header-rows', 'table-rows', 'table-row-group'].includes(child.localName)) collect(child);
       }
@@ -241,7 +252,7 @@ function renderer({ lists, outline, paragraphs }, images, isCode = () => false) 
     const cells = elements(node, 'table-cell');
     if (cells.length === 1 && children(cells[0]).some(isCode)) return blocks(cells[0]);
     if (!rows.length) return [];
-    const width = Math.max(...rows.map(row => row.length));
+    const width = rows.reduce((most, row) => Math.max(most, row.length), 0);
     const line = row => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
     return [[line(rows[0]), `| ${Array(width).fill('---').join(' | ')} |`, ...rows.slice(1).map(line)].join('\n')];
   }
@@ -273,6 +284,7 @@ function renderer({ lists, outline, paragraphs }, images, isCode = () => false) 
     return out.filter(Boolean);
   }
   return { blocks, notes, warnings: () => [...(tracked ? ['OpenDocument: tracked changes are shown as accepted; deleted text is not indexed.'] : []),
+    ...(cut ? ['OpenDocument: a table repeats a cell or row more often than is indexed; the further copies are left out.'] : []),
     ...(objects ? [`OpenDocument: ${objects} embedded object${objects > 1 ? 's' : ''} (charts, formulas or OLE objects) not extracted as text.`] : [])] };
 }
 
@@ -297,7 +309,7 @@ export async function odp(buffer, extraction) {
   const report = { warnings: [], skippedImages: [] }, out = [], notes = new Set();
   const hiddenStyles = new Set(elements(content, 'style').filter(style => elements(style, 'drawing-page-properties')
     .some(props => attribute(props, 'visibility') === 'hidden')).map(style => attribute(style, 'name')));
-  const numbering = numberingStyles(styles, content);
+  const numbering = numberingStyles(styles, content), room = { left: MAX_REPEATED };
   for (const [index, page] of children(presentation).filter(child => child.localName === 'page').entries()) {
     const location = `slide:${index + 1}`, suffix = hiddenStyles.has(attribute(page, 'style-name')) ? ' (hidden)' : '';
     const speaker = children(page).find(child => child.localName === 'notes');
@@ -306,7 +318,7 @@ export async function odp(buffer, extraction) {
       if (!scope) continue;
       const frames = imageFrames(scope).filter(frame => kind || !noteFrames.has(frame));
       const images = await recognize(pkg, frames, extraction, report, (_, i) => `${location}${kind}:image:${i + 1}`);
-      const render = renderer(numbering, images);
+      const render = renderer(numbering, images, undefined, room);
       const text = [...render.blocks(scope, true), ...render.notes].join('\n\n');
       if (text) out.push({ text, location: `${location}${kind ? ':notes' : ':extracted'}-lines`, heading: `${heading}${suffix}` });
       out.push(...segments(images, result => `${heading.replace(' speaker notes', ' notes')} image ${result.location.split(':').at(-1)}${suffix}`));

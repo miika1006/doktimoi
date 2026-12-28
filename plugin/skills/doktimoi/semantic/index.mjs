@@ -20,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_MODEL = 'hf:ggml-org/embeddinggemma-300M-GGUF/embeddinggemma-300M-Q8_0.gguf';
 // The length of an embedded piece, about 150 tokens. In replays of recorded questions pieces of
 // 900 tokens found fewer needed places than keyword search and these found more: a long piece
-// blurs the one sentence that answers (docs/meaning-search-plan.md).
+// blurs the one sentence that answers.
 const PIECE_CHARS = 600;
 const DOCS_PER_BATCH = 64;
 const CHUNKS_PER_CALL = 32;

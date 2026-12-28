@@ -2,7 +2,7 @@
 
 Written on 26 December 2026. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
-**The agent runs of this plan need the owner's consent, and they should wait until the weekly usage limit resets on 31 December 2026, 03:00 UTC.** Everything before them is free.
+**The agent runs of this plan need the owner's consent.** No usage limit holds them back on the owner's Windows machine. Everything before them is free.
 
 **State: the free tests are done, and no other text passed them. Keep today's instruction.** `AGENTS.md` allows agent runs only for what passes the free test, so the comparison below is ready to start but not recommended. The user's own sentence, the idea that began this,
 triples the needed places that a session never shows.

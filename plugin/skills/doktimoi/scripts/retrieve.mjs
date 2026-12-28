@@ -2,7 +2,7 @@ import path from 'node:path';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, openingUnit, plan, queryTerms, runs } from './select.mjs';
-import { byMostAdded, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
+import { byMostAdded, cutText, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
 import { asksForSetting, codeNames, settingNames } from './terms.mjs';
 
@@ -603,7 +603,7 @@ export function sectionMetadata(lines) {
     else if (segments.length && value) segments[segments.length - 1] += (/^\s*-/.test(line) && !segments.at(-1).endsWith(':') ? ';' : '') + ' ' + value;
   }
   const digest = segments.join('; ').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
-  return digest.length > MAX_METADATA_CHARS ? digest.slice(0, MAX_METADATA_CHARS - 1) + '…' : digest || undefined;
+  return digest.length > MAX_METADATA_CHARS ? cutText(digest, MAX_METADATA_CHARS - 1) + '…' : digest || undefined;
 }
 
 /** Resolves a heading slug or one literal Markdown ID, ignoring inherited headings and fenced examples. */

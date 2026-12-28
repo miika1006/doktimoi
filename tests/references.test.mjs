@@ -34,6 +34,15 @@ test('a finder follows notes and links, but not a list of contents', () => {
   assert.deepEqual(find('a.md', 'fees', 'An array[1] and [^none] and [gone](#gone) and [out](b.md)'), []);
 });
 
+test('a link reaches a section by an encoded fragment and by the name GitHub makes of its heading', () => {
+  const headings = { start: 'Start', rules: 'S\u00e4\u00e4nn\u00f6t', both: 'Boats & Oars', icon: '\u{1F6A4} Launch', own: 'Hire {#boats--oars-2}', percent: 'Odd {#50%}' };
+  const chunks = Object.entries(headings).map(([id, heading]) => ({ id, heading }));
+  const find = referenceFinder({ chunksOf: source => source === 'a.md' ? chunks : undefined, linesOf: () => ['Text'], opening: () => ({ first: 0, last: 0 }) });
+  const links = { 's%C3%A4%C3%A4nn%C3%B6t': 'rules', 'sa\u0308a\u0308nno\u0308t': 'rules', 'boats--oars': 'both', 'boats-oars': 'both', '-launch': 'icon', launch: 'icon', 'boats--oars-2': 'own', '50%': 'percent' };
+  for (const [link, chunk] of Object.entries(links)) assert.deepEqual(find('a.md', 'start', `See [it](#${link}).`), [{ chunk, first: 0, last: 0 }], link);
+  assert.deepEqual(find('a.md', 'start', 'See [it](#%E0%A4%A).'), []);
+});
+
 test('notes of every Word format are followed, those of its last numbered list', () => {
   const texts = { steps: '1.  Fill in the form first.', fees: 'A night costs 140 euros.\\[1\\]', end: '1.  In Helsinki 190 in July.' };
   const find = referenceFinder({ chunksOf: () => Object.keys(texts).map(id => ({ id })), linesOf: id => texts[id].split('\n'), opening: () => undefined });

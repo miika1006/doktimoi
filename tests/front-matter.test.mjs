@@ -78,3 +78,26 @@ test('search and batch --where limit the sources and say how many lack the key; 
   await fs.writeFile(added, '---\nstatus: Rejected\n---\n# ADR 2\n\nUse a ledger for billing.\n');
   assert.match(run('batch', dir, '--ask', 'billing', '--where', 'status=proposed').stdout, /^No indexed source in scope matches/);
 });
+
+test('--where holds in every form of a batch, and beside a --path in any spelling', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-where-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.mkdir(path.join(dir, 'sub'));
+  await fs.writeFile(path.join(dir, 'sub', 'a.md'), '---\nteam: a\n---\n# A\n\nThe invoice goes to the north office.\n');
+  await fs.writeFile(path.join(dir, 'sub', 'b.md'), '---\nteam: b\n---\n# B\n\nThe invoice goes to the south office.\n');
+  const project = await openProject(dir);
+  await project.sync();
+  await project.close();
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' } }).stdout;
+  // The last one names no source, so the whole folder is searched, still within the filter.
+  for (const paths of [['sub'], ['sub/b.md', 'sub/a.md'], ['nowhere']]) {
+    const batch = run('batch', dir, '--requests', JSON.stringify([{ queries: ['invoice'], paths }]), '--where', 'team=a');
+    assert.match(batch, /north/, paths.join());
+    assert.doesNotMatch(batch, /south/, paths.join());
+  }
+  assert.doesNotMatch(run('batch', dir, '--requests', '[{"queries":["invoice"],"paths":["sub/b.md"]}]', '--where', 'team=a'), /south/);
+  for (const prefix of ['sub', 'sub/', './sub', path.join(dir, 'sub')]) {
+    assert.match(run('search', dir, '--query', 'invoice', '--where', 'team=a', '--path', prefix), /north/, prefix);
+    assert.match(run('search', dir, '--query', 'invoice', '--where', 'team=a', '--exclude', prefix), /^No indexed source in scope matches/, prefix);
+  }
+});

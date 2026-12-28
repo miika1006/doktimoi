@@ -89,13 +89,17 @@ test('a short word finds its other forms, and a name with a digit only itself', 
   const docs = { 'jobs.md': 'Jobs run every night.', 'keys.md': 'Keys are renewed in May.', 'work.md': 'Ohje työssä oleville.', 's10.md': 'Model S-10 is red.', 's100.md': 'Model S-100 is blue.', 'other.md': 'Nothing of interest here.' };
   const { root } = await folder(t, docs);
   const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
-  t.after(() => index.close());
   const found = question => [...index.passages(question, -1)].map(({ chunk }) => index.body(chunk).split('\n\n').at(-1).trim());
-  assert.deepEqual(found('job'), [docs['jobs.md']]);
-  assert.deepEqual(found('key'), [docs['keys.md']]);
-  assert.deepEqual(found('työ'), [docs['work.md']]);
-  assert.equal(found('S-10')[0], docs['s10.md']);
-  assert.deepEqual(found('10'), [docs['s10.md']]);
+  // Windows cannot remove the folder while the index is open, and the folder is removed before any later hook runs.
+  try {
+    assert.deepEqual(found('job'), [docs['jobs.md']]);
+    assert.deepEqual(found('key'), [docs['keys.md']]);
+    assert.deepEqual(found('työ'), [docs['work.md']]);
+    assert.equal(found('S-10')[0], docs['s10.md']);
+    assert.deepEqual(found('10'), [docs['s10.md']]);
+  } finally {
+    index.close();
+  }
 });
 
 test('later calls bring what earlier questions left out, once, and never what was shown', async t => {
@@ -143,6 +147,50 @@ test('an edited file keeps its passages, except those whose own text was edited'
   assert.doesNotMatch(text, /in the evening/, 'neither the old text nor text that no question found');
   // Names and text are kept as hashes only.
   assert.doesNotMatch(await fs.readFile(sessionFile(root, 's', 'asked-'), 'utf8'), /boat|euros|\.md/);
+});
+
+test('an edit beside a passage, in it or of the line ends keeps it', async t => {
+  const filler = 'The lamp beside the gate keeps its colour through a long summer. '.repeat(5).trim();
+  const terms = 'This section holds the general terms, which apply to every product unless both parties change them in writing.';
+  const edits = {
+    'a.md': [`# Rules\n\n${filler}\n\nThe boat rent is 40 euros a day.\nPay at the desk.\n\n${filler}\n`, [
+      text => text.replace('# Rules\n', `# Rules\n\n${filler.replaceAll('lamp', 'flag')}\n`), text => text.replace('at the desk', 'in the office'), text => text.replaceAll('\n', '\r\n')]],
+    // The longest line stands in every section, so it cannot tell where the passage is now.
+    'b.md': [`# Terms\n\n${['The lamp is for sale.', 'The boat rent is 40 euros a day.', 'The flag is for sale.'].map((text, i) => `## Part ${i}\n\n${terms}\n\n${text}\n${filler}\n`).join('\n')}`, [text => text.replace('# Terms\n', '# Terms\n\nChanged in May.\n')]],
+    'a.csv': ['name,price\nboat rent,40 euros\nbike,12 euros\n', [text => text.replace('price\n', 'price\ncanoe,9 euros\n'), text => `${text}canoe,9 euros\n`]],
+    'cells.md': ['A1="boat rent" | B1="40 euros"\n', [() => 'A1="canoe" | B1="9 euros"\nA2="boat rent" | B2="40 euros"\n']],
+  };
+  for (const [name, [before, changes]] of Object.entries(edits)) for (const change of changes) {
+    const { root, call } = await folder(t, { [name]: before, 'other.md': 'Nothing of interest.\n' });
+    await call(['boat rent'], 'The first answer.');
+    await fs.writeFile(path.join(root, name), change(before));
+    assert.match(await call(['zebra'], 'Another answer.'), /40 euros/, `${name}: ${change}`);
+  }
+});
+
+/** The best passage of a question in a made-up folder and its chance, read through a handle that is closed before the folder is removed. */
+async function best(t, docs, question) {
+  const { root } = await folder(t, docs);
+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
+  try {
+    const [[chunk, , , chance]] = likely(index.passages(question, 100), () => true);
+    return { text: index.body(chunk), chance };
+  } finally {
+    index.close();
+  }
+}
+
+test('a rare short word is not taken for the longer words it begins', async t => {
+  const { text, chance } = await best(t, { ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`${i}.md`, `Ramp ${i} has a limit of ${i} tonnes.`])), 'x.md': 'Each machine has RAM of 16 GB.' }, 'ram limit');
+  assert.match(text, /16 GB/);
+  assert.ok(chance > 0.9, String(chance));
+});
+
+test('a short word weighs no more than a long one', async t => {
+  const { text, chance } = await best(t, { ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`${i}.md`, `How does one get there, and how to park at gate ${i}.`])),
+    ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`m${i}.md`, `Notes of meeting ${i}: the chair opened and the next date was agreed.`])), 'x.md': 'Warranty: 24 months from purchase.' }, 'how long does the warranty last');
+  assert.match(text, /24 months/);
+  assert.ok(chance > 0.5, String(chance));
 });
 
 test('a record of an earlier version, without hashes, is taken as it is', () => {
@@ -214,4 +262,30 @@ test('batch and read print them in a session only, also with a budget, and not w
   assert.doesNotMatch(run(['read', root, 'soup.md']), new RegExp(LEAD));
   for (let i = 0; i < 2; i++) assert.doesNotMatch(run(['batch', root, '--ask', 'boat rent'], 'c', { DOKTIMOI_USAGE: '0' }), new RegExp(LEAD));
   assert.ok(!(await fs.readdir(path.join(root, '.doktimoi'))).includes(path.basename(sessionFile(root, 'c', 'asked-'))));
+});
+
+test('passages of a described folder carry its description, once and within the room', async t => {
+  const { root, call } = await folder(t, { ...DOCS, 'archive/old.md': '# Old\n\nThe rent of a boat was 30 euros a day.\n\n## Returning\n\nReturn the boat before eight in the evening.\n' });
+  await fs.writeFile(path.join(root, '.doktimoicontext'), 'archive/: Superseded, never governs.\n');
+  await call(['boat rent per day'], 'The first answer of this session.');
+  const text = await call([], 'Another answer.');
+  assert.match(text, /^U\d+ archive\/old\.md:/m);
+  assert.equal(text.split('[Context: archive/ = Superseded, never governs.]').length, 2, text);
+  const line = `[Context: a = ${'x'.repeat(400)}]`, section = chunk => ({ source: `${chunk}.md`, location: 'lines:1-1', text: `The pier ${chunk} is open all year.` });
+  const show = beside => renderLeftovers([[['a', 0, 0, 0.5], ['b', 0, 0, 0.3]]], section, { isUnread: () => true, show() {} },
+    { printed: 'x'.repeat(beside), tokens, breadcrumb: () => undefined, contextOf: sources => sources.includes('a.md') ? [line] : [] });
+  assert.ok(show(0).endsWith(`\n${line}`));
+  // Without room for its description a passage is left out, and another one takes its place.
+  const all = show(0).length;
+  assert.ok(show(29500 - all - 2).includes(line));
+  assert.match(show(29500 - all + 40), /U1 b\.md[^]*all year\.$/);
+});
+
+test('a line of the record that was cut off loses only its own questions', async t => {
+  const { root, call } = await folder(t), file = sessionFile(root, 's', 'asked-');
+  await call(['boat rent'], 'The first answer.');
+  await fs.appendFile(file, '\n[[["cut');
+  await call(['deposit'], 'The second answer.');
+  await call(['soup'], 'The third answer.');
+  assert.equal((await askedBefore(root, 's')).length, 3);
 });

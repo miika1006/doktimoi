@@ -11,7 +11,7 @@ import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
 import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
-import { askedBefore, followed, foundAgain, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
+import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
 import { referenceFinder } from './references.mjs';
 import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
@@ -100,14 +100,6 @@ function clipLines(item, [start, end]) {
 }
 
 /**
- * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
- * language, else its source's main one, else the folder's, when that language has a stemmer, and
- * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
- * language by themselves, yet their words inflect like the prose around them.
- * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
- * changes; converterVersion bumps rewrite every chunk.
- */
-/**
  * A chunk's name, which also lets a search check the stored text. The `path` tag marks chunks
  * whose full-text row holds the source path's words: an index update leaves an unchanged chunk's
  * row alone, so a new row layout needs new names.
@@ -116,6 +108,14 @@ function chunkId(source, location, body) {
   return hash(`path\0${source}\0${location}\0${body}`).slice(0, 32);
 }
 
+/**
+ * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
+ * language, else its source's main one, else the folder's, when that language has a stemmer, and
+ * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
+ * language by themselves, yet their words inflect like the prose around them.
+ * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
+ * changes; converterVersion bumps rewrite every chunk.
+ */
 function assignKeyLanguages(writes, files) {
   const main = weights => Object.entries(weights ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   const folder = {};
@@ -213,11 +213,21 @@ const under = (source, prefix) => {
   return source === prefix || source.startsWith(`${prefix}/`);
 };
 
+/** Names the references a read of several had no room for. */
+const notRead = refs => `Output cap reached; not read: ${refs.map(ref => `"${ref}"`).join(' ')}`;
+
 /** Creates the retryable error for a source written by someone else while it was being read. */
 function sourceChanged(message) { return Object.assign(new Error(message), { code: SOURCE_CHANGED }); }
 
 /** Turns ENOENT from a source deleted between listing and reading into the retryable source-changed error. */
 const vanished = source => error => { throw error.code === 'ENOENT' ? sourceChanged(`Source removed while reading: ${source}; retry`) : error; };
+
+/**
+ * The record of a source that cannot be read, usually because another program holds it open. Its empty stamp matches
+ * no file, so every sync tries it again.
+ */
+const unreadSource = error => ({ outcome: 'failed', hash: '', stamp: '', bytes: 0, chunks: [],
+  warnings: [`Could not be read (${error.code}): another program may hold it open, or access is denied. It is tried again at the next update of the index.`] });
 
 /**
  * Runs a search or read again (it syncs first) when another writer changed or deleted a source
@@ -250,6 +260,8 @@ const AUTO_FALLBACK = 'No passage has every term of a query; these match some te
 const OR_FALLBACK = 'No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.';
 const SOURCE_CHANGED = 'DOKTIMOI_SOURCE_CHANGED';
 const SOURCE_CHANGE_ATTEMPTS = 6;
+// What reading a file gives when another program holds it open (Windows) or the user may not read it.
+const UNREADABLE = new Set(['EBUSY', 'EACCES', 'EPERM']);
 const SAFETY_SYNC_MS = 60000;
 // SQLite, I/O and permission errors are the index's own failures, never a semantic fallback note.
 const STORAGE_ERROR = /^(?:ERR_SQLITE_|SQLITE_|EIO|EACCES|EPERM)/;
@@ -512,7 +524,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 44, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 45, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -652,7 +664,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const missing = !!old && ((old.recordsHash && !storedRecords.has(old.recordsHash)) || old.chunks.some(chunk => !active.has(chunk.id)));
         if (!missing && verify && old?.recordsHash) await loadRecords(source);
         if (!verify && !missing && old?.stamp === signature) { next.files[source] = old; continue; }
-        const raw = await fs.readFile(file).catch(vanished(source));
+        const raw = await fs.readFile(file).catch(error => UNREADABLE.has(error.code) ? unreadSource(error) : vanished(source)(error));
+        if (raw.outcome) {
+          const known = old?.warnings?.[0] === raw.warnings[0];
+          next.files[source] = known ? old : raw;
+          if (!known) changed++;
+          continue;
+        }
         hashedBytes += raw.length;
         const after = await fs.stat(file, { bigint: true }).catch(vanished(source));
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
@@ -755,6 +773,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const snapped = snapToPassages(ref, entries);
       if (snapped && (!strict || snapped.snapped.inside)) return snapped;
       const [, source, csv, start, end = start, ranged] = /^(.+?)(:csv-lines)?:(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
+      if (!strict && ranged && Number(start) > Number(end)) throw new Error(`The range of ${ref} ends before it starts; put the smaller number first`);
       const ranges = kind => entries.flatMap(([id, item]) => {
         const [, first, last] = item.source === source && new RegExp(`^${kind}:(\\d+)-(\\d+)$`).exec(item.location) || [];
         return first ? [{ id, first: Number(first), last: Number(last) }] : [];
@@ -853,6 +872,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return { ...items[0], location: `lines:${chunks[0].first}-${chunks.at(-1).last}`, text };
     }
 
+    /** The hash of a source as it is now, null when it is gone. One that cannot be read is left to the next sync, which records it as failed. */
+    async function currentHash(source) {
+      try { return hash(await fs.readFile(await safePath(root, source))); }
+      catch (error) {
+        if (error.code === 'ENOENT') return null;
+        if (!UNREADABLE.has(error.code)) throw error;
+        manifest.files[source] = { ...manifest.files[source], stamp: '' };
+        changes?.changed();
+        throw sourceChanged(`${unreadSource(error).warnings[0]} Source: ${source}`);
+      }
+    }
+
     /**
      * Loads a chunk's text after checking its source, cache body and visual hashes. `verified` lets
      * one read share a single source read and hash across the chunks of that source.
@@ -861,8 +892,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entry = metadata.get(id);
       // Callers resolve IDs from the metadata first, so only a read answered during this process's sync gets here.
       if (!entry) throw sourceChanged(`Index changed during read: ${id}; retry`);
-      const sourcePath = await safePath(root, entry.source);
-      if (!verified.has(entry.source)) verified.set(entry.source, ifMissing(fs.readFile(sourcePath), null).then(current => !!current && hash(current) === entry.hash));
+      if (!verified.has(entry.source)) verified.set(entry.source, currentHash(entry.source).then(current => current === entry.hash));
       if (!await verified.get(entry.source)) throw sourceChanged(`Source changed during search: ${entry.source}; retry`);
       if (entry.visual && hash(await fs.readFile(await safePath(root, entry.visual))) !== path.basename(entry.visual, '.png')) throw new Error('Cached visual was modified; rebuild the cache');
       return indexedItem(id);
@@ -1048,10 +1078,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const verified = new Map();
           const participating = new Set();
           const verifySource = async source => {
-            if (!verified.has(source)) {
-              const file = await safePath(root, source);
-              verified.set(source, ifMissing(fs.readFile(file), null).then(raw => raw && hash(raw) === manifest.files[source].hash));
-            }
+            // A source that could not be read holds nothing to verify; the answer names it as failed.
+            if (manifest.files[source].hash === '') return;
+            if (!verified.has(source)) verified.set(source, currentHash(source).then(current => current === manifest.files[source].hash));
             if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
             participating.add(source);
           };
@@ -1150,7 +1179,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const mark = text => hash(`${session}\n${text}`).slice(0, 12), marks = new Map();
           const marked = entry => {
             const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
-            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), mark(linesOf(chunk).slice(first, last + 1).join('\n'))]);
+            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), lineMarks(linesOf(chunk).slice(first, last + 1), mark)]);
             return [...entry, ...marks.get(key)];
           };
           if (asked.length) await noteAsked(root, session, asked.map(list => list.map(marked)));
@@ -1159,7 +1188,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const chunksOf = function* (sources) {
             for (const [source, file] of Object.entries(manifest.files)) if (sources.has(mark(source))) for (const { id } of file.chunks) yield { id, source: mark(source), lines: linesOf(id) };
           };
-          return renderLeftovers([...foundAgain(before, { has: id => metadata.has(id), chunksOf, mark }), ...asked], section, seen, { printed, tokens, breadcrumb });
+          const described = await readContext(root).catch(() => []);
+          return renderLeftovers([...foundAgain(before, { has: id => metadata.has(id), chunksOf, mark }), ...asked], section, seen, { printed, tokens, breadcrumb, contextOf: sources => contextLines(described, sources) });
         });
       },
       /**
@@ -1245,22 +1275,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         });
       },
       /**
+       * The sources in scope whose front matter satisfies `where`, and how many sources in scope
+       * lack one of its keys, so a filter on a key only some files carry says what it skipped.
+       * `paths` and `exclude` narrow the sources, not the count.
+       */
+      async whereSources(where, scope, paths = [], exclude = []) {
+        // The search that follows is limited to these sources, so its own sync would miss a document that is new or changed.
+        await prepare();
+        const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
+        const keys = Object.keys(where), [include, skip] = [paths, exclude].map(list => list.map(prefixOf));
+        const kept = source => (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
+        return { sources: inScope.filter(([source, file]) => matchesWhere(file.meta, where) && kept(source)).map(([source]) => source),
+          lacking: inScope.filter(([, file]) => keys.some(key => !file.meta?.[key])).length };
+      },
+      /**
        * The hint of a ranked search that found nothing for any question: the languages of the
        * indexed text in scope and its record field lines, sibling folders with the same fields
        * folded into one line, at most MAX_HINT_FIELDS lines.
        */
-      /**
-       * The sources in scope whose front matter satisfies `where`, and how many sources in scope
-       * lack one of its keys, so a filter on a key only some files carry says what it skipped.
-       */
-      async whereSources(where, scope) {
-        // The search that follows is limited to these sources, so its own sync would miss a document that is new or changed.
-        await prepare();
-        const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
-        const keys = Object.keys(where);
-        return { sources: inScope.filter(([, file]) => matchesWhere(file.meta, where)).map(([source]) => source),
-          lacking: inScope.filter(([, file]) => keys.some(key => !file.meta?.[key])).length };
-      },
       async emptyHint(scope) {
         const sources = Object.keys(manifest.files).filter(source => !scope || under(source, scope));
         const language = languageLine(sources.map(source => manifest.files[source]));
@@ -1930,11 +1962,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /** Reads references in order for readAll() until the shared budget or byte cap runs out. */
     async function readEach(refs, from, lines, budget) {
-      let tokensLeft = budget - MULTI_READ_RESERVE.tokens, bytesLeft = MAX_OUTPUT_BYTES - MULTI_READ_RESERVE.bytes;
+      // A small budget keeps room only for naming the other references, so that the first one gives text.
+      const small = Math.min(256, budget - tokens(notRead(refs.slice(1))) - 4);
+      let tokensLeft = Math.max(small, budget - MULTI_READ_RESERVE.tokens), bytesLeft = MAX_OUTPUT_BYTES - MULTI_READ_RESERVE.bytes;
       const pieces = [];
       const pass = createPass();
       for (const [index, ref] of refs.entries()) {
-        if (tokensLeft < 256 || bytesLeft < 2000) return { pieces, unread: refs.slice(index) };
+        if (index && (tokensLeft < 256 || bytesLeft < 2000)) return { pieces, unread: refs.slice(index) };
         // The share left is measured before the output pass, as in search.
         const [piece, plain] = await readReference(ref, from, lines, tokensLeft, bytesLeft).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
           if (error.code === SOURCE_CHANGED) throw error;
@@ -2183,6 +2217,7 @@ async function main() {
     unreadOptions(values);
   } else if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
   if (values.draft !== undefined && command !== 'unread') throw new Error('--draft requires unread');
+  if (command === 'search' && refs.length) throw new Error(`Not used: "${refs.join(' ')}". Put the whole query in quotes: search ROOT --query "two terms"`);
   if (command === 'serve' && root) return serveFolder(root);
   if (!CLI_COMMANDS.includes(command) || !root) {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|unread|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
@@ -2376,7 +2411,7 @@ export async function execute(project, { command, refs: given = [], id, values: 
   }
   if (command === 'read' && refs.length !== 1) {
     const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
-    const notes = [unread.length && `Output cap reached; not read: ${unread.map(ref => `"${ref}"`).join(' ')}`, capNote(values)].filter(Boolean);
+    const notes = [unread.length && notRead(unread), capNote(values)].filter(Boolean);
     result = [pieces.join('\n\n'), ...notes.map(note => `[${note}]`)].filter(Boolean).join('\n');
   }
   if (command === 'search' && values.questions) {
@@ -2433,9 +2468,7 @@ async function leftovers(project, command, values, input, printed) {
  */
 async function whereFilter(project, values) {
   const where = parseWhere(values.where);
-  const { sources, lacking } = await project.whereSources(where, values.scope);
-  const kept = sources.filter(source => (!values.path?.length || values.path.some(prefix => under(source, prefix)))
-    && !(values.exclude ?? []).some(prefix => under(source, prefix)));
+  const { sources: kept, lacking } = await project.whereSources(where, values.scope, values.path, values.exclude);
   const label = values.where.map(option => JSON.stringify(option)).join(' ');
   const skipped = lacking ? ` ${lacking} source(s) in scope lack ${Object.keys(where).join(' or ')} and were not searched.` : '';
   if (!kept.length) return { empty: `No indexed source in scope matches --where ${label}.${skipped}` };
@@ -2473,7 +2506,7 @@ async function searchEach(project, requests, values, notices, { whole = null, pa
     if (request.strictPaths) {
       options.outerPaths = values.path ?? [];
       options.exclude = [...new Set([...(values.exclude ?? []), ...(options.exclude ?? [])])];
-    }
+    } else if (values.where?.length && request.paths !== values.path) options.outerPaths = values.path; // The sources --where kept.
     let found, label = '';
     try {
       found = await project.search(request.queries, options);
@@ -2614,7 +2647,7 @@ async function status(root, scope) {
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
   const missing = missingPackages(skillDirectory());
-  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so searches, reads and index updates fail. Install them: ${commandName()} install (runs ${installCommand()})`);
+  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so ${missing.join() === 'onnxruntime-node' ? 'files with pictures or scanned pages are not fully extracted; searches of other text work' : 'searches, reads and index updates fail'}. Install them: ${commandName()} install (runs ${installCommand()})`);
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;

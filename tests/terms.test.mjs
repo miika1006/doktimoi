@@ -11,6 +11,13 @@ test('identifiers with digits or code separators stay one term; hyphenated words
   assert.deepEqual(identifierParts('V1.28'), ['v1', '28']);
 });
 
+test('query terms are composed, and signs without a letter or digit are none', () => {
+  assert.deepEqual(queryTokens('pa\u0308iva\u0308raha A\u030a-1'), ['p\u00e4iv\u00e4raha', '\u00c5-1']);
+  assert.deepEqual(queryTokens('crate _ __ size'), ['crate', 'size']);
+  // Composing this letter would split it, so a letter without a combining accent stays as typed.
+  assert.deepEqual(queryTokens('\u0958'), ['\u0958']);
+});
+
 test('the selection matches an identifier by its parts in sequence, not by one part', () => {
   assert.deepEqual(queryTerms(['sinetti S-10 152511-080']), ['sinetti', 's-10', '152511-080']);
   const tokens = text => text.split(/\s+/).length;

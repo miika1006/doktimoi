@@ -129,7 +129,7 @@ export async function xmldoc(source, buffer, kind) {
       .map(cell => tableCell(content(cell, 0).join('<br>').replace(/\n/g, '<br>'))));
     const title = children(node).find(child => child.localName === 'title' || child.localName === 'caption');
     if (!rows.length) return title ? [clean(inline(title))] : [];
-    const width = Math.max(...rows.map(row => row.length));
+    const width = rows.reduce((most, row) => Math.max(most, row.length), 0);
     const line = row => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
     return [...(title ? [clean(inline(title))] : []), [line(rows[0]), `| ${Array(width).fill('---').join(' | ')} |`, ...rows.slice(1).map(line)].join('\n')];
   }

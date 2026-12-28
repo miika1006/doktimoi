@@ -27,6 +27,17 @@ const LONGEST = 12000;
 
 const slug = heading => folded(heading).replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 
+/**
+ * The name GitHub gives a heading: every space becomes a hyphen, also beside a sign it leaves out.
+ * @example githubSlug('Boats & Oars') // 'boats--oars'
+ */
+const githubSlug = heading => folded(heading).replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+
+/** A link's fragment without percent-encoding; one that cannot be decoded stays as typed. */
+function decoded(fragment) {
+  try { return decodeURIComponent(fragment); } catch { return fragment; }
+}
+
 /** The names a heading can be linked by: its own id, and the one made of its words. */
 function anchors(heading) {
   const own = /\s*\{#([^}\s]+)[^}]*\}\s*$/.exec(heading);
@@ -85,8 +96,9 @@ export function referenceFinder({ chunksOf, linesOf, opening }) {
     const all = (chunksOf(source) ?? []).flatMap(({ id }) => notesIn(linesOf(id), isWord(source)).map(({ label, ...lines }) => [label, { chunk: id, ...lines }]));
     return new Map(isWord(source) ? all : all.reverse());
   });
-  const headingsOf = source => remembered(headings, source, () => new Map((chunksOf(source) ?? []).flatMap(({ id, heading }) =>
-    heading ? anchors(heading.split(' > ').at(-1)).map(name => [name, id]) : []).reverse()));
+  // The first heading of a name counts, and GitHub's names only where no heading has the name otherwise.
+  const headingsOf = source => remembered(headings, source, () => new Map([anchors, heading => [githubSlug(heading)]].flatMap(names =>
+    (chunksOf(source) ?? []).flatMap(({ id, heading }) => heading ? names(heading.split(' > ').at(-1)).map(name => [name, id]) : [])).reverse()));
   return (source, chunk, text) => {
     if (text.length > LONGEST) return [];
     const found = new Map(), add = place => { if (place) found.set(`${place.chunk}:${place.first}`, place); };
@@ -94,7 +106,7 @@ export function referenceFinder({ chunksOf, linesOf, opening }) {
     const linked = new Set();
     for (const [, link] of text.matchAll(LINK)) {
       const at = link.indexOf('#'), target = linkedSource(source, at < 0 ? link : link.slice(0, at), name => !!chunksOf(name));
-      const id = target && (at < 0 || at === link.length - 1 ? chunksOf(target)[0]?.id : headingsOf(target).get(folded(link.slice(at + 1))));
+      const id = target && (at < 0 || at === link.length - 1 ? chunksOf(target)[0]?.id : headingsOf(target).get(folded(decoded(link.slice(at + 1)))));
       if (id && id !== chunk) linked.add(id);
     }
     if (linked.size <= MOST_LINKS) for (const id of linked) {

@@ -54,6 +54,16 @@ test('the small route never truncates text to fit or changes scoped v1 results',
   assert.match(renderRetrieval(await project.retrieve(request)), /five euros/);
 });
 
+test('a cut never splits a sign written as a surrogate pair', () => {
+  const evidence = [{ ref: 'a.md:1-1', text: '\u{1F6A4}'.repeat(900), context: [], warnings: [], sourceHash: 'a' }];
+  for (const budget of [400, 401]) {
+    const result = packRetrieval({ v: 1, questions: [{ ask: 'x' }] }, [{ status: 'evidence', evidence }], { budget, tokens: text => text.length, conversionSignature: 'c' });
+    assert.match(result.evidence[0].text, /^(?:\u{1F6A4})+\n\[Excerpt cut/u, String(budget));
+  }
+  const digest = shift => sectionMetadata(['<!-- YAML', 'added: ' + 'x'.repeat(shift) + '\u{1F6A4}'.repeat(200), '-->']);
+  for (const shift of [0, 1]) assert.ok(digest(shift).isWellFormed(), String(shift));
+});
+
 test('v1 rejects reversed, zero and past-end lines without losing valid blank-line ends', async t => {
   const { project, write } = await setup(t);
   await write('demo.md', '# Heading\n\nTax rate is five.\nAnother line.\nFinal line.');

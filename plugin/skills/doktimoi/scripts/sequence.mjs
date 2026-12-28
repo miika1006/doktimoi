@@ -66,7 +66,7 @@ function named(raw, names, architecture) {
   if (!names.size || COMMENT.test(raw)) return raw;
   const line = masked(raw);
   const colon = line.indexOf(':');
-  const head = colon < 0 ? line : line.slice(0, colon), rest = colon < 0 ? '' : line.slice(colon);
+  const head = colon < 0 ? line : line.slice(0, colon), rest = colon < 0 ? '' : raw.slice(colon);
   const over = /^(\s*(?:note|a?box|rbox|aboxright|aboxleft|ref|state)\s+(?:over|left of|right of)\s+)(.*)$/.exec(head);
   if (over && !architecture) return over[1] + over[2].split(',').map(part => part.replace(/^(\s*)(.*?)(\s*(?:[#;].*)?)$/, (_, pad, name, style) => pad + (names.get(name) ?? name) + style)).join(',').replace('\u2236', ':') + rest;
   // A connection of an architecture diagram may be a line without a head: api--db.

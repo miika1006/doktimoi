@@ -22,8 +22,13 @@ test('parseContext keeps one-line descriptions of relative prefixes and skips th
     'long/: ' + 'x'.repeat(201),
     'list/: [a, b]',
     'multi/: "two\\nlines"',
+    '"key/\\nExtra line": breaks its line',
+    '"bell\\a/": control character',
+    'escape/: "clears \\e[2J the screen"',
+    'separator/: "two\\u2028lines"',
+    'tab/: "a\\tb"',
   ].join('\n'), parse);
-  assert.deepEqual(entries, [['policies/', 'Current, signed customer terms.'], ['archive/old', 'Superseded; never governs.']]);
+  assert.deepEqual(entries, [['policies/', 'Current, signed customer terms.'], ['archive/old', 'Superseded; never governs.'], ['tab/', 'a\tb']]);
   assert.deepEqual(parseContext('- a\n- b', parse), []);
   assert.deepEqual(parseContext('a: [unclosed', parse), []);
 });

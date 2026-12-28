@@ -1,7 +1,7 @@
 /**
  * The unread list: which passages fit the statements of a draft and hold lines this session was not
  * shown. A wrong answer nearly always misses something its writer never saw, and a draft tells
- * better than the first question where to look for it (docs/meaning-search-plan.md).
+ * better than the first question where to look for it.
  *
  * What a session was shown is kept in .doktimoi/ as hashes of the printed lines, salted with the
  * session's ID: never as text or paths, because the folder may be shared or backed up.
@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { cleanMarkup, positionalRow } from './output.mjs';
+import { cutText } from './pack-retrieval.mjs';
 import { formats } from './requests.mjs';
 import { queryTerms, units } from './select.mjs';
 
@@ -173,7 +174,7 @@ export function renderUnread(statements, item, { limit, budget, tokens, notes })
         const { source, location, heading, text } = item(id);
         const place = location.replace(/^lines:/, '');
         const name = heading ? heading.split(' > ').slice(-2).join(' > ') : text.trim().replace(/\s+/g, ' ');
-        title = { source, place, line: `${place} — ${name.length > TITLE_CHARS ? `${name.slice(0, TITLE_CHARS)}…` : name}`, labels: [] };
+        title = { source, place, line: `${place} — ${name.length > TITLE_CHARS ? `${cutText(name, TITLE_CHARS)}…` : name}`, labels: [] };
         cost = tokens(`${title.line} [${label}]\n`) + ([...chosen.values()].some(other => other.source === source) ? 0 : tokens(`${source}\n`));
         // The example in the lead names the first title once more.
         if (!chosen.size) cost += tokens(`${source}:${place}`);

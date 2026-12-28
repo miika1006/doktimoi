@@ -160,6 +160,25 @@ test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, f
   assert.deepEqual(ids(index.lexical('roll', 10)).sort(), ['phrase', 'reversed'], 'a plain term matches as a prefix');
 });
 
+test('a question with decomposed letters finds composed and decomposed text alike', async t => {
+  const index = await newIndex(t);
+  const word = 'k\u00e4ryv\u00e4n';
+  index.update({ writes: [{ id: 'composed', body: `# A\n\nHinta ${word} laatikon.` }, { id: 'decomposed', body: `# B\n\nHinta ${word} laatikon.`.normalize('NFD') }] });
+  for (const query of [word, `"${word} laatikon"`]) {
+    assert.deepEqual(ids(index.lexical(query, 10)).sort(), ['composed', 'decomposed'], query);
+    assert.deepEqual(ids(index.lexical(query.normalize('NFD'), 10)), ids(index.lexical(query, 10)), query);
+  }
+  assert.equal(buildNormalizedQuery(word.normalize('NFD'), keyFunction('fi')), buildNormalizedQuery(word, keyFunction('fi')));
+});
+
+test('a sign without a letter or digit does not empty the search for the words beside it', async t => {
+  const index = await newIndex(t);
+  index.update({ writes: [{ id: 'a', body: '# Crates\n\nThe crate size is nine.' }] });
+  for (const query of ['crate _ size', "crate ' size", 'crate "_" size', "crate '_' size"]) assert.deepEqual(ids(index.lexical(query, 10)), ['a'], query);
+  assert.deepEqual([termMatch('_'), termMatch("'"), buildFTS5Query('_')], [null, null, null]);
+  assert.equal(termMatch("'--dry'"), '"\' dry\'"', 'a term with a word stays as it was');
+});
+
 test('equal scores rank by chunk name in lexical search and by insertion order for any-term matches', async t => {
   const index = await newIndex(t);
   // Same text and title, file paths of the same length: the bm25 scores tie.

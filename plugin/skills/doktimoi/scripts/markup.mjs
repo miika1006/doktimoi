@@ -251,7 +251,8 @@ function org(lines) {
 function wiki(lines) {
   return {
     title(i) {
-      const match = /^(=+)(.+?)(=+)[ \t]*$/.exec(lines[i]);
+      // Both runs of = are matched whole, or a long one would be tried at every length.
+      const match = /^(=+)(?!=)(.+?)(?<!=)(=+)[ \t]*$/.exec(lines[i]);
       if (!match) return null;
       const level = Math.min(match[1].length, match[3].length, 6);
       const title = (match[1].slice(level) + match[2] + match[3].slice(level)).trim();

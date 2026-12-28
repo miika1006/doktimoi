@@ -6,10 +6,22 @@ import { NO_TEXT, UNREADABLE_IMAGE, unreadableImage } from './extraction.mjs';
 const MAX_PART = 64 * 1024 * 1024;
 export const elements = (node, name) => Array.from(node.getElementsByTagName('*')).filter(n => n.localName === name);
 export const relationId = (node, name = 'id') => Array.from(node.attributes ?? []).find(a => a.localName === name && a.prefix)?.value;
+const DTD = /<!\s*(DOCTYPE|ENTITY)/i;
+// Comments, CDATA sections and processing instructions, where markup is only text. An unclosed one runs to the end; the parser refuses it.
+const LITERAL = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<\?[\s\S]*?(?:\?>|$)/g;
+/** Parses XML and refuses document type and entity declarations, which could expand without limit. */
 export function xml(text) {
   text = text.replace(/^\uFEFF/, '');
-  if (/<!\s*(DOCTYPE|ENTITY)/i.test(text)) throw new Error('XML DTDs/entities are not allowed');
-  return new DOMParser({ onError: (_level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(text, 'text/xml');
+  if (DTD.test(text) && DTD.test(text.replace(LITERAL, ''))) throw new Error('XML DTDs/entities are not allowed');
+  const document = new DOMParser({ onError: (_level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(text, 'text/xml');
+  // The parser has the last word on what is a declaration, should it ever read one where the check above saw only text.
+  if (document.doctype) throw new Error('XML DTDs/entities are not allowed');
+  return document;
+}
+
+/** Undoes the URL encoding of a part name; one with a percent sign of its own, such as `50%.xml`, stays as written. */
+function decodeTarget(target) {
+  try { return decodeURIComponent(target); } catch { return target; }
 }
 
 async function archive(buffer) {
@@ -36,7 +48,7 @@ async function archive(buffer) {
       const external = node.getAttribute('TargetMode') === 'External';
       let resolved;
       if (!external) {
-        const decoded = decodeURIComponent(target);
+        const decoded = decodeTarget(target);
         if (/[\\\0]/.test(decoded) || /^[a-z][a-z\d+.-]*:/i.test(decoded)) throw new Error('Invalid Office relationship target');
         resolved = path.posix.normalize(decoded.startsWith('/') ? decoded.slice(1) : path.posix.join(path.posix.dirname(part), decoded));
         if (resolved === '..' || resolved.startsWith('../')) throw new Error('Office relationship escapes archive');

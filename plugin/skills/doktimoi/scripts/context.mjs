@@ -9,6 +9,8 @@ import { decode } from './extraction.mjs';
 export const CONTEXT_FILE = '.doktimoicontext';
 const MAX_TEXT = 200;
 const MAX_ENTRIES = 200;
+// Control characters and line separators, which could print a line of their own; a tab cannot.
+const BREAKS = /[^\P{Cc}\t]|[\u2028\u2029]/u;
 const cache = new Map();
 // Brackets in a description become parentheses, so it cannot close its line's bracket and add
 // what looks like a doktimoi note.
@@ -30,7 +32,7 @@ export function parseContext(text, parse) {
     const prefix = key.replace(/\\/g, '/').replace(/^\.\//, '');
     const line = value.trim();
     if (!prefix || prefix.startsWith('/') || /^[a-z]:/i.test(prefix) || prefix.split('/').includes('..')) continue;
-    if (!line || /[\r\n]/.test(line) || [...line].length > MAX_TEXT) continue;
+    if (!line || BREAKS.test(prefix) || BREAKS.test(line) || [...line].length > MAX_TEXT) continue;
     entries.push([prefix, line]);
     if (entries.length === MAX_ENTRIES) break;
   }

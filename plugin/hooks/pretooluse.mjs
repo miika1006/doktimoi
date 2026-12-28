@@ -12,6 +12,7 @@
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import { parseBatch, proseRequest, unreadOptions } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -19,16 +20,17 @@ import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile,
 
 /**
  * Selects plugin context or a narrowly scoped permission decision, or null for unrelated calls.
+ * `tempFolders` replaces the system's folders for temporary files, in which a draft for `unread` is approved.
  * @example decide({ hook_event_name: 'SessionStart', cwd }, pluginRoot)
  */
-export function decide(input, pluginRoot) {
+export function decide(input, pluginRoot, tempFolders) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
     if (root && cwd === root && smallIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + smallInstruction(root, pluginRoot));
     if (root && recordsIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi and its sources are mostly tables. ${recordsFirst(root, pluginRoot)}`);
     if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing.`);
-    const children = cwd ? indexedChildren(cwd) : [];
+    const children = cwd ? namedChildren(cwd) : [];
     if (!children.length) return null;
     // Opened one level above the docs (the usual project layout): the same tabular start applies.
     if (children.length === 1 && recordsIndex(children[0])) return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children[0]}, whose sources are mostly tables. ${recordsFirst(children[0], pluginRoot)}`);
@@ -38,7 +40,7 @@ export function decide(input, pluginRoot) {
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
     // Codex accepts permissionDecision allow only with a rewritten input and reports a bare one as a
     // failed hook; its Windows shell is PowerShell although the tool is named Bash.
-    const approval = process.env.PLUGIN_ROOT ? null : approveDoktimoiCommand(input, pluginRoot);
+    const approval = process.env.PLUGIN_ROOT ? null : approveDoktimoiCommand(input, pluginRoot, tempFolders);
     return approval ?? remindOnShellSearch(input, pluginRoot) ?? remindOnShellRead(input, pluginRoot);
   }
   if (input.tool_name === 'Grep') return remindOnFolderGrep(input, pluginRoot);
@@ -51,7 +53,7 @@ export function decide(input, pluginRoot) {
  * In Git Bash it also rewrites unquoted Windows paths, whose backslashes Bash would
  * strip (C:\Users -> C:Users), so the approved command does not fail with MODULE_NOT_FOUND.
  */
-function approveDoktimoiCommand(input, pluginRoot) {
+function approveDoktimoiCommand(input, pluginRoot, tempFolders) {
   const original = String(input.tool_input?.command ?? '').trim();
   // PowerShell also treats typographic quotes as delimiters, outside the literal parser's grammar.
   if (input.tool_name === 'PowerShell' && /[\u2018-\u201e]/u.test(original)) return null;
@@ -83,7 +85,7 @@ function approveDoktimoiCommand(input, pluginRoot) {
     // a word at its closing quote, and version 5.1 does not escape a double quote or a last backslash.
     if (input.tool_name === 'PowerShell' && !PLAIN_WORDS.test(line)) return null;
     try { unreadOptions(options.values, { relativeFilters: true }); } catch { return null; }
-    if (options.values.draft !== undefined && !ownFile(options.values.draft, resolvePath(root, input.cwd), input.cwd)) return null;
+    if (options.values.draft !== undefined && !ownFile(options.values.draft, resolvePath(root, input.cwd), input.cwd, tempFolders)) return null;
   } else if (options.values.draft !== undefined) return null;
   else if (options.values.ask) {
     if (command !== 'batch') return null;
@@ -184,7 +186,7 @@ function promptReminder(input, pluginRoot) {
   const root = cwd && indexedRoot(cwd);
   if (root && cwd === root && smallIndex(root)) return sessionContext(input, smallInstruction(root, pluginRoot));
   if (root) return sessionContext(input, 'Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.');
-  const children = cwd ? indexedChildren(cwd) : [];
+  const children = cwd ? namedChildren(cwd) : [];
   if (!children.length) return null;
   // Relative names keep this per-prompt line short.
   const names = children.map(child => path.relative(cwd, child) + path.sep).join(', ');
@@ -298,14 +300,35 @@ function isHelp(args) {
 }
 
 /**
- * Tells whether a draft is a file of the session's own folder or of the index around `root`. Links are
- * resolved first, so an approval never covers a file elsewhere.
+ * Tells whether a draft is a file of the session's own folder, of the index around `root` or of a folder for
+ * temporary files, where agents keep their notes. Links are resolved first, so an approval never covers a file elsewhere.
  */
-function ownFile(draft, root, cwd) {
+function ownFile(draft, root, cwd, tempFolders) {
   const file = resolvePath(draft, cwd);
-  return isFile(file) && [resolvePath('.', cwd), indexedRoot(root)].some(folder => {
+  const within = folder => {
     const relative = folder && path.relative(folder, file);
     return !!relative && !/^\.\.(?:[\\/]|$)/.test(relative) && !path.isAbsolute(relative);
+  };
+  return isFile(file) && ([resolvePath('.', cwd), indexedRoot(root)].some(within) || (tempFolders ?? systemTempFolders()).some(within));
+}
+
+/**
+ * The system's folders for temporary files in canonical form. Claude Code keeps a session's scratch folder below
+ * `/tmp` also where TMPDIR names another folder, as on macOS.
+ */
+function systemTempFolders() {
+  return [os.tmpdir(), ...(process.platform === 'win32' ? [] : ['/tmp'])].map(folder => resolvePath(folder));
+}
+
+/**
+ * Indexed folders below `cwd` that a note to the agent may name. A checkout prepared by someone else can hold a
+ * folder whose name does not read as a name: one with a quote, a backtick, a line break or the length of a sentence is left out.
+ * // shortcut: a short name that reads as an order still passes; put the names in quotes when the notes are next measured with agents.
+ */
+function namedChildren(cwd) {
+  return indexedChildren(cwd).filter(child => {
+    const name = path.relative(cwd, child);
+    return name.length <= MAX_NAME && !/["`\u0000-\u001f]/.test(name);
   });
 }
 
@@ -378,6 +401,7 @@ const SHELL_READER = /^(cat|Get-Content|gc)$/i;
 const PARTIAL_READ_OPTION = /^-(to|he|ta)\w*(:|$)/i;
 const CLI_COMMANDS = ['search', 'read', 'batch', 'unread', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
+const MAX_NAME = 80;
 // Unquoted words, and quoted ones, also as --option="...", without a double quote or a last backslash inside.
 const PLAIN_WORDS = /^(?:(?:[^\s"']+|(?:--\w+=)?(?:"[^"]*"|'[^'"]*(?<!\\)'))(?:\s+|$))+$/;
 // Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.

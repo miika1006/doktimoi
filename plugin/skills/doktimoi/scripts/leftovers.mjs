@@ -1,7 +1,7 @@
 /**
  * Leftovers of a session: after its first `batch`, every `batch` and `read` also prints the best
  * passages the session was not shown, for all questions asked so far. Wrong answers nearly always lack
- * a place the agent never saw, mostly for a question it did not ask about again (docs/search-experiments.md).
+ * a place the agent never saw, mostly for a question it did not ask about again.
  *
  * Sections are cut to short passages, ranked by BM25 over words and four-letter pieces (store.mjs), and a
  * question's scores become chances to hold its answer. The passages with the most chance over all
@@ -28,7 +28,7 @@ const SHARPNESS = 8;
 const NOTHING = 0.4;
 // The share of a passage's chance lent to what it points to; 0.15 to 0.35 showed the same on recorded runs.
 const LENT = 0.25;
-// On recorded runs 6,000 showed no more of the needed places, and 3,000 clearly fewer (docs/search-experiments.md).
+// On recorded runs 6,000 showed no more of the needed places, and 3,000 clearly fewer.
 const ROOM_TOKENS = 5000;
 // Claude Code shows up to 30,000 bytes of a command, the call's own answer included, and moves a longer output to a file.
 // Bytes, not characters: Finnish text of 29,440 characters took 30,305 bytes.
@@ -108,21 +108,33 @@ export async function askedBefore(root, session) {
   return calls.length ? calls.flat() : undefined;
 }
 
+// The numbers of rows and cells change when a row is added above.
+const lettersOf = line => line.replace(/^row \d+: /, '').replace(/(^|\| )[A-Z]{1,3}\d+=/g, '$1').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+/** A short mark for each line of a passage, by which it is found again after an edit; its spaces, signs and line end do not count. */
+export const lineMarks = (lines, mark) => [...new Set(lines.map(lettersOf).filter(Boolean))].map(letters => mark(letters).slice(0, 6));
+
 /**
- * Gives passages their place again when an edit of their file renamed its sections: the same text in the same source.
- * An entry is [chunk, first, last, chance, source, text], the last two as hashes; one without them stays as it is.
- * shortcut: a footnote or linked opening is not cut as a passage is, so an edit of its file loses it until it is asked for
- * again; search the lines of the source for its text when that is common.
- * @param {(string | number)[][][]} questions
+ * Gives passages their place again when an edit of their file renamed its sections: the passage of the same source that
+ * now holds the most of their lines, and more than half. No single line can tell, because the same one can stand in many sections.
+ * An entry is [chunk, first, last, chance, source, lines], the last two as hashes; one without them stays as it is.
+ * shortcut: a renamed file counts as another source; look for the lines in all new files when renaming is common.
+ * @param {(string | number | string[])[][][]} questions
  * @param {{ has: (chunk: string) => boolean, chunksOf: (sources: Set<string>) => Iterable<{ id: string, source: string, lines: string[] }>, mark: (text: string) => string }} folder
  */
 export function foundAgain(questions, { has, chunksOf, mark }) {
-  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
+  const gone = questions.flat().filter(([chunk, , , , , marks]) => Array.isArray(marks) && !has(chunk));
   if (!gone.length) return questions;
-  const places = new Map();
+  const holders = new Map(gone.flatMap(([, , , , source, marks]) => marks.map(line => [source + line, []]))), places = new Map();
   for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
-    const key = source + mark(lines.slice(first, last + 1).join('\n'));
-    if (!places.has(key)) places.set(key, [id, first, last]);
+    const place = [id, first, last];
+    for (const line of lineMarks(lines.slice(first, last + 1), mark)) holders.get(source + line)?.push(place);
+  }
+  for (const [, , , , source, marks] of gone) {
+    const key = source + marks, shared = new Map();
+    if (places.has(key)) continue;
+    for (const line of marks) for (const place of holders.get(source + line)) shared.set(place, (shared.get(place) ?? 0) + 1);
+    const [place, count] = [...shared].reduce((best, next) => next[1] > best[1] ? next : best, [undefined, 0]);
+    places.set(key, 2 * count > marks.length ? place : undefined);
   }
   return questions.map(list => list.map(entry => {
     const place = !has(entry[0]) && places.get(entry[4] + entry[5]);
@@ -130,8 +142,11 @@ export function foundAgain(questions, { has, chunksOf, mark }) {
   }));
 }
 
-/** Records the passages of a call's questions, in one write so that concurrent calls do not interleave. */
-export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `${JSON.stringify(questions)}\n`);
+/**
+ * Records the passages of a call's questions, in one write so that concurrent calls do not interleave. The line break
+ * before them keeps them apart from a line that was cut off.
+ */
+export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `\n${JSON.stringify(questions)}\n`);
 
 /**
  * Chooses and prints the unread passages with the most chance, or gives '' when there are none. Not the most chance for
@@ -141,9 +156,10 @@ export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile
  * @param {[chunk: string, first: number, last: number, chance: number][][]} questions
  * @param {(chunk: string) => undefined | { source: string, text: string, heading?: string }} section undefined when it is gone
  * @param {{ isUnread: Function, show: (text: string) => void }} seen the session's record (unread.mjs)
- * @param {{ printed: string, tokens: (text: string) => number, breadcrumb: Function }} options `printed` is the call's own answer
+ * @param {{ printed: string, tokens: (text: string) => number, breadcrumb: Function, contextOf?: (sources: string[]) => string[] }} options
+ *   `printed` is the call's own answer, `contextOf` gives the lines that describe the folders of sources
  */
-export function renderLeftovers(questions, section, seen, { printed, tokens, breadcrumb }) {
+export function renderLeftovers(questions, section, seen, { printed, tokens, breadcrumb, contextOf = () => [] }) {
   const pool = new Map();
   for (const [chunk, first, last, chance] of questions.flat()) {
     const key = `${chunk}:${first}-${last}`, entry = pool.get(key);
@@ -161,21 +177,22 @@ export function renderLeftovers(questions, section, seen, { printed, tokens, bre
   let room = ROOM_TOKENS - tokens(LEAD) - 2, bytes = SHOWN_BYTES - size(printed) - size(LEAD) - 4;
   const chosen = [], warned = new Set();
   for (const entry of items) {
-    // A warning is printed in full once and in short after that.
-    const warnings = entry.item.warnings.filter(warning => !warned.has(warning)).join('\n');
+    // A warning is printed in full once and in short after that, the description of a folder once.
+    const notes = [...entry.item.warnings, ...contextOf([entry.item.source]).map(line => `\n${line}`)].filter(note => !warned.has(note)), warnings = notes.join('\n');
     const cost = entry.tokens + tokens(warnings), length = entry.bytes + size(warnings);
     // A copy in another file was unread until its twin was chosen.
     if (cost > room || length > bytes || !seen.isUnread(entry.item)) continue;
     room -= cost;
     bytes -= length;
-    for (const warning of entry.item.warnings) warned.add(warning);
+    for (const note of notes) warned.add(note);
     chosen.push(entry);
     seen.show(entry.item.text);
   }
   if (!chosen.length) return '';
   // By place, so that neighbouring passages read on.
   chosen.sort(({ item: a }, { item: b }) => a.source < b.source ? -1 : a.source > b.source ? 1 : a.line - b.line);
-  return `${LEAD}\n${renderRetrieval({ questions: [], evidence: chosen.map(({ evidence }, i) => ({ ...evidence, id: `U${i + 1}` })) }).trimStart()}`;
+  const text = renderRetrieval({ questions: [], evidence: chosen.map(({ evidence }, i) => ({ ...evidence, id: `U${i + 1}` })) }).trimStart();
+  return [LEAD, text, ...contextOf(chosen.map(({ item }) => item.source))].join('\n');
 }
 
 /**

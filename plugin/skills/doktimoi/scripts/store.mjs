@@ -22,7 +22,7 @@ import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { passagesOf } from './leftovers.mjs';
 import { WORD, keyFunction, normalizeText } from './stem.mjs';
-import { isIdentifier } from './terms.mjs';
+import { composed, isIdentifier } from './terms.mjs';
 
 const require = createRequire(import.meta.url);
 // 'dkti': marks a database written by this module; QMD's index and empty files lack it.
@@ -407,24 +407,31 @@ class Index {
    *   line indexes in its text and a score from 0 to 2
    */
   *passages(question, limit) {
-    const words = [...new Set(typedWords(question).flatMap(passageTerms))], pieces = [...new Set(piecesOf(question))];
+    // Each term with short words as they are, and with their beginnings.
+    const [own, begun] = [true, false].map(whole => typedWords(question).flatMap(word => passageTerms(word, whole)));
+    const words = new Map(own.map((term, i) => [term, begun[i]])), pieces = [...new Set(piecesOf(question))];
     // An index opened for reading can still have the format of an earlier version.
-    if (!words.length || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
+    if (!words.size || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
     const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
     // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this. A term that no passage holds
     // counts too: without it a question about something else gets a full score for one stray word.
     const most = counts => 2.2 * counts.reduce((sum, n = 0) => sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))), 0);
-    const wordMost = most(words.map(term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n));
+    const held = term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n;
+    // A short word that only its longer forms are found for ("job": "Jobs stop") is not a word the folder lacks.
+    const wordMost = most([...words].map(([term, beginning]) => held(term) || held(beginning)));
     const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
+    // The better of the two word scores counts. With beginnings alone "ram" is as common as "ramp" and says little, and
+    // with both added up a short word weighs double.
+    const byWords = 'SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?';
     // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces
     // that a fifth of the passages hold when folders of 100 MB of text are common.
     const ranked = this.sql(`WITH
-        w AS MATERIALIZED (SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?),
+        w AS MATERIALIZED (SELECT id, MIN(score) AS score FROM (${byWords} UNION ALL ${byWords}) GROUP BY id),
         p AS MATERIALIZED (SELECT rowid AS id, bm25(pieces_fts) AS score FROM pieces_fts WHERE pieces_fts MATCH ?)
       SELECT id, -SUM(share) AS score FROM (SELECT id, score / ? AS share FROM w UNION ALL SELECT id, score / ? FROM p)
       GROUP BY id ORDER BY score DESC, id LIMIT ?`);
     const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
-    for (const { id, score } of ranked.iterate(words.join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
+    for (const { id, score } of ranked.iterate([...words.keys()].join(' OR '), [...words.values()].join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
   }
 
   /**
@@ -696,11 +703,6 @@ const TABLE_TAG_LINE = /^[ \t]*<\/?(?:table|thead|tbody|tfoot|tr|td|th)\b.*$/gim
 const SEPARATOR_RUN = /[^\p{L}\p{N}'_]+/u;
 
 /**
- * Spaces out every CJK character, which unicode61 does not segment, so that a CJK query can
- * match as a phrase of single characters while other text keeps the default tokenizer.
- * @example normalizeCjkForFTS('a日本b') // 'a 日 本 b'
- */
-/**
  * Removes the table tags of raw HTML lines from the text that is indexed for search, so an HTML
  * table in Markdown ranks like the same table written with pipes instead of being penalised for
  * the length its tags add. The stored chunk keeps the tags.
@@ -710,6 +712,11 @@ export function withoutTableTags(text) {
   return text.replace(TABLE_TAG_LINE, line => line.replace(TABLE_TAG, ' '));
 }
 
+/**
+ * Spaces out every CJK character, which unicode61 does not segment, so that a CJK query can
+ * match as a phrase of single characters while other text keeps the default tokenizer.
+ * @example normalizeCjkForFTS('a日本b') // 'a 日 本 b'
+ */
 export function normalizeCjkForFTS(text) {
   return text.replace(CJK_RUN, run => ` ${Array.from(run).join(' ')} `);
 }
@@ -731,16 +738,17 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
  * written without spaces as pairs of characters.
  * @example passageTerms('policies') // ['"polic"*']
  * @example passageTerms('job') // ['"job"*']
+ * @example passageTerms('job', true) // ['"job"'], a short word as it is
  * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
  */
-function passageTerms(word) {
+function passageTerms(word, whole = false) {
   if (CJK_CHAR.test(word)) {
     const chars = [...word];
     return chars.length > 1 ? chars.slice(1).map((char, i) => `"${chars[i]} ${char}"`) : [`"${word}"`];
   }
   const parts = word.match(WORD_PART);
   // One or two letters begin too many words, and "S-10" is another name than "S-100".
-  const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
+  const term = part => part.length < (whole ? 5 : 3) || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
   return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
 }
 
@@ -765,10 +773,11 @@ const sanitizeTerm = term => term.replace(/[^\p{L}\p{N}'_]/gu, '').toLowerCase()
 
 /**
  * Splits a query term where the tokenizer split the indexed text and sanitizes each part; a term
- * of punctuation only yields nothing.
+ * of punctuation only yields nothing, also of the _ and ' that parts keep: FTS5 finds no word in
+ * them, and ANDed with other terms that matches nothing.
  * @example splitCompoundTerm('PIO-1384') // ['pio', '1384']
  */
-const splitCompoundTerm = term => term.split(SEPARATOR_RUN).map(sanitizeTerm).filter(Boolean);
+const splitCompoundTerm = term => /[\p{L}\p{N}]/u.test(term) ? term.split(SEPARATOR_RUN).map(sanitizeTerm).filter(Boolean) : [];
 
 const sanitizePhrase = phrase => normalizeCjkForFTS(phrase).split(/\s+/).flatMap(splitCompoundTerm).join(' ');
 
@@ -801,11 +810,11 @@ export function buildFTS5Query(query) {
 }
 
 /**
- * Splits a lexical query into quoted phrases (trimmed) and whitespace-separated words.
+ * Splits a lexical query, its letters composed, into quoted phrases (trimmed) and whitespace-separated words.
  * @example parseQuery('a "b c"') // [{ quoted: false, text: 'a' }, { quoted: true, text: 'b c' }]
  */
 function parseQuery(query) {
-  return [...query.matchAll(/"([^"]*)"?|[^\s"]+/g)].map(([text, phrase]) => (
+  return [...composed(query).matchAll(/"([^"]*)"?|[^\s"]+/g)].map(([text, phrase]) => (
     phrase === undefined ? { quoted: false, text } : { quoted: true, text: phrase.trim() }));
 }
 
@@ -813,7 +822,7 @@ function parseQuery(query) {
  * Translates a lexical query to FTS5 on the normalized index: every word becomes its key from
  * `key` (see stem.mjs), a single word a prefix term and several words (quoted or joined by a
  * separator) a phrase. CJK text has no key and is left out.
- * @example buildNormalizedQuery('kaupan "uudet tarjoukset"', keyFunction('fi')) // '"kaup"* AND "uut tarjous"'
+ * @example buildNormalizedQuery('kaupan "uudet tarjoukset"', keyFunction('fi')) // '"kaup"* AND "ude tarjous"'
  */
 export function buildNormalizedQuery(query, key) {
   const terms = [];

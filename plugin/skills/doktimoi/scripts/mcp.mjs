@@ -42,8 +42,8 @@ export const TOOLS = [
 ];
 
 /**
- * The CLI arguments of a tool call, or throws naming the invalid argument. Option values are
- * passed as separate arguments to a process without a shell, so no value is ever interpreted.
+ * The CLI arguments of a tool call, or throws naming the invalid argument. They go to a process
+ * without a shell, so no value is ever interpreted; `--ask=` takes a text that starts with a dash.
  */
 export function toolArgs(name, args, cwd = process.cwd()) {
   const tool = TOOLS.find(item => item.name === name);
@@ -63,8 +63,8 @@ export function toolArgs(name, args, cwd = process.cwd()) {
   }
   const folder = path.resolve(cwd, args.folder);
   if (name === 'doktimoi_read') return ['read', folder, ...args.refs, ...(args.from ? ['--from', String(args.from)] : [])];
-  return ['batch', folder, ...args.asks.flatMap(ask => ['--ask', ask]), ...(args.budget ? ['--budget', String(args.budget)] : []),
-    ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).flatMap(value => [`--${key}`, value]))];
+  return ['batch', folder, ...args.asks.map(ask => `--ask=${ask}`), ...(args.budget ? ['--budget', String(args.budget)] : []),
+    ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).map(value => `--${key}=${value}`))];
 }
 
 /** Runs the CLI with `args` and resolves with its exit code, stdout and stderr. */

@@ -28,12 +28,21 @@ export function isIdentifier(compound) {
 }
 
 /**
+ * A question's text with letters typed as a letter and a combining accent (as text copied from
+ * macOS file names is) made one letter, which word patterns would otherwise cut at the accent.
+ * Other text stays as typed: composing all of it would split letters such as U+0958.
+ * @example composed('pa\u0308iva\u0308') // 'päivä'
+ */
+export const composed = text => text.replace(/\p{L}[\u0300-\u036f]+/gu, letter => letter.normalize('NFC'));
+
+/**
  * The terms of a query in order: identifiers whole, lowercased in callers, every other word as
- * it is.
+ * it is, without those that hold no letter or digit.
  * @example queryTokens('seal 152511-080 keep-alive') // ['seal', '152511-080', 'keep', 'alive']
  */
 export function queryTokens(query) {
-  return (String(query).match(COMPOUND) ?? []).flatMap(compound => isIdentifier(compound) ? [compound] : compound.match(PART));
+  return (composed(String(query)).match(COMPOUND) ?? []).flatMap(compound => isIdentifier(compound) ? [compound] : compound.match(PART))
+    .filter(term => /[\p{L}\p{N}]/u.test(term));
 }
 
 /** The word parts of an identifier term, lowercased: what a passage must hold in sequence. */

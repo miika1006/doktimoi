@@ -41,7 +41,7 @@ export function textRecords(chunk) {
       flush(); fence = null; area = null; continue;
     }
     const delimited = !ocr && /\s\|\s/.test(line);
-    const rule = !ocr && line.includes('|') && /^[\s|:-]*-{3,}[\s|:-]*$/.test(line);
+    const rule = !ocr && line.includes('|') && line.includes('---') && /^[\s|:-]*$/.test(line);
     if (!delimited && !rule) headers = previousRow = null;
     if (rule) {
       if (previousRow) {

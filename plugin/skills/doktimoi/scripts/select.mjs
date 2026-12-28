@@ -87,8 +87,8 @@ export const holdsAny = (text, terms) => { const words = wordsOf(text); return t
 function holds(words, term) {
   const parts = isIdentifier(term) && identifierParts(term);
   if (!parts) return words.some(word => termMatches(word, term));
-  for (let k = 0; k + parts.length <= words.length; k++) if (parts.every((part, j) => words[k + j] === part)) return true;
-  return false;
+  // Code keeps its names whole, elsewhere wordsOf puts the parts of a snake_case name after it.
+  return [parts, parts.flatMap(withParts)].some(run => words.some((_, k) => run.every((part, j) => words[k + j] === part)));
 }
 
 /**
@@ -583,9 +583,8 @@ export function cleanRun(entry, from, to, lineName) {
 }
 
 /**
- * Display cleanup of Markdown that keeps line breaks: link targets go (the link text stays),
- * inline HTML comments go, and reference definitions become blank lines.
- * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
+ * Display cleanup of Markdown that keeps line breaks: HTML comments and trailing spaces go, links stay.
+ * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See [Pods](/docs/pods/) now.'
  */
 export function cleanText(text) {
   // shortcut: link targets stay; dropping them saved ~1 % but hid cited lines from line-based checks.

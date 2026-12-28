@@ -3,7 +3,7 @@
 Contents: [Runtime and installation](#runtime-and-installation) ·
 [Ask about the local AI option](#ask-about-the-local-ai-option) ·
 [Turn semantic search on or off; check status](#turn-semantic-search-on-or-off-check-status) ·
-[Future sessions](#future-sessions) · [Cache](#cache)
+[Future sessions](#future-sessions) · [Other agent hosts (MCP)](#other-agent-hosts-mcp) · [Cache](#cache)
 
 ## Runtime and installation
 

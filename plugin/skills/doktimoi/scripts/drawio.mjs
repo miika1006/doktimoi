@@ -37,6 +37,13 @@ export function attributeDiagram(value) {
   } catch { /* Not URL-encoded after all. */ }
 }
 
+/** Unpacks the compressed XML of a page; the error for a damaged one names the page. */
+function unpacked(packed, page) {
+  try { return decodeURIComponent(inflateRawSync(Buffer.from(packed, 'base64'), { maxOutputLength: 32 * 1024 * 1024 }).toString('utf8')); } catch (error) {
+    throw new Error(`Invalid compressed draw.io page ${page}: ${error.message}`, { cause: error });
+  }
+}
+
 export function drawio(source, buffer) {
   const doc = xml(utf8(buffer));
   const root = doc.documentElement;
@@ -50,7 +57,7 @@ export function drawio(source, buffer) {
     if (!model) {
       const packed = page.textContent.trim();
       if (!packed) continue;
-      const expanded = packed.startsWith('<') ? packed : decodeURIComponent(inflateRawSync(Buffer.from(packed, 'base64'), { maxOutputLength: 32 * 1024 * 1024 }).toString('utf8'));
+      const expanded = packed.startsWith('<') ? packed : unpacked(packed, index + 1);
       model = xml(expanded).documentElement;
       if (model.localName !== 'mxGraphModel') throw new Error('Invalid compressed draw.io page');
     }

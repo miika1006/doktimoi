@@ -237,14 +237,16 @@ export async function legacyOffice(buffer, extension) {
     await fs.writeFile(path.join(profile, 'user/registrymodifications.xcu'), '<?xml version="1.0"?><oor:items xmlns:oor="http://openoffice.org/2001/registry"><item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item><item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item><item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item></oor:items>');
     const input = path.join(temp, `input${extension}`);
     await fs.writeFile(input, buffer);
+    const missing = () => Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
     const executable = await findSoffice();
+    if (!executable) throw missing();
     // A fresh profile can make LibreOffice exit after initializing it without converting, so retry once.
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
           '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch (e) {
-        if (e.code === 'ENOENT') throw Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        if (e.code === 'ENOENT') throw missing();
         throw e;
       }
       const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
@@ -263,8 +265,28 @@ export function officeCandidates(platform = process.platform, env = process.env)
   return platform === 'darwin' ? ['/Applications/LibreOffice.app/Contents/MacOS/soffice', 'soffice'] : ['soffice'];
 }
 
+/** The LibreOffice executable to start, or null when there is none. */
 async function findSoffice() {
   const candidates = officeCandidates();
   for (const candidate of candidates.slice(0, -1)) if (await fs.stat(candidate).catch(() => null)) return candidate;
-  return candidates.at(-1);
+  const last = candidates.at(-1);
+  return path.basename(last) === last ? programOnPath(last) : last;
+}
+
+/**
+ * The absolute path of a program in the folders of PATH, or null. Started by its bare name, a program
+ * of that name in the working folder, which can be the indexed one, would run instead on Windows.
+ * @example await programOnPath('git') // 'C:\\Program Files\\Git\\cmd\\git.exe'
+ */
+export async function programOnPath(name, searchPath = process.env.PATH) {
+  const endings = process.platform === 'win32' && !path.extname(name) ? ['.exe', '.com'] : [''];
+  for (const entry of (searchPath ?? '').split(path.delimiter)) {
+    const folder = entry.replace(/^"(.*)"$/, '$1');
+    if (!path.isAbsolute(folder)) continue;
+    for (const ending of endings) {
+      const file = path.join(folder, name + ending);
+      if ((await fs.stat(file).catch(() => null))?.isFile() && await fs.access(file, fs.constants.X_OK).then(() => true, () => false)) return file;
+    }
+  }
+  return null;
 }

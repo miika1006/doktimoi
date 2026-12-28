@@ -10,7 +10,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import childProcess, { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { promisify } from 'node:util';
 import { atomicWrite } from './extraction.mjs';
@@ -51,20 +51,24 @@ export function withHiddenWindow(name, args) {
  * case the caller runs the request itself.
  * @param {string} root canonical path of an indexed folder
  * @param {string} script canonical path of the doktimoi.mjs that serves it
+ * @param {number} [waitMs] how long to wait for the reply before the caller runs the request itself
  */
-export async function viaServer(root, script, request) {
+export async function viaServer(root, script, request, waitMs = REQUEST_WAIT_MS) {
   if (process.env.DOKTIMOI_NO_SERVER) return null;
+  const own = await ownVersion();
   let info = await readInfo(root);
   // Never turn a hook or direct server request into index creation.
   if (!info && !existsSync(path.join(root, CACHE_DIR, 'index.sqlite'))) return null;
   // A newer plugin version takes the folder over, also when updated in place at the same path (its
   // server still runs the old code); an older client leaves a newer server alone.
-  if (info && isOlder(info.version, await ownVersion())) info = await stopServer(root, info);
+  if (info && isOlder(info.version, own)) info = await stopServer(root, info);
   if (!info) info = await waitForInfo(root, start(root, script));
-  if (info?.script !== script) return null;
-  try { return await send(info, request); }
+  // An older server that did not stop is stuck or closing; waiting for it would only delay the answer.
+  if (info?.script !== script || isOlder(info.version, own)) return null;
+  try { return await send(info, request, waitMs); }
   catch {
-    // A reused PID can make a dead server look alive; a new server takes over unless the old one still holds the lock.
+    // A reused PID can make a dead server look alive, and a stuck one never answers; a new server takes
+    // over unless the old one still holds the lock.
     start(root, script);
     return null;
   }
@@ -72,15 +76,16 @@ export async function viaServer(root, script, request) {
 
 /**
  * Stops the folder's server, if any, and waits until it has released the index files, so the
- * cache can be rebuilt or deleted (Windows keeps open files undeletable). Always resolves to null.
+ * cache can be rebuilt or deleted (Windows keeps open files undeletable). Always resolves to null,
+ * after `waitMs` for the answer and `waitMs` for the exit also when the server is stuck.
  * @example await stopServer('C:\\docs') // before removing C:\docs\.doktimoi
  */
-export async function stopServer(root, info) {
+export async function stopServer(root, info, waitMs = START_WAIT_MS) {
   info ??= await readInfo(root);
   if (!info) return null;
-  await send(info, { command: 'stop' }).catch(() => null);
+  await send(info, { command: 'stop' }, waitMs).catch(() => null);
   // server.json goes before the index and model are closed; only process exit releases the files.
-  for (const deadline = Date.now() + START_WAIT_MS; Date.now() < deadline && isRunning(info.pid);) {
+  for (const deadline = Date.now() + waitMs; Date.now() < deadline && isRunning(info.pid);) {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   return null;
@@ -208,11 +213,31 @@ async function waitForInfo(root, child) {
   return null;
 }
 
-/** Reads server.json, returning null when it is missing, malformed or its process is gone. */
+/** Reads server.json, returning null when it is missing, malformed, not from a server of this module or its process is gone. */
 async function readInfo(root) {
   const info = await fs.readFile(path.join(root, CACHE_DIR, 'server.json'), 'utf8').then(JSON.parse).catch(() => null);
-  if (typeof info?.pipe !== 'string' || typeof info.token !== 'string' || !Number.isInteger(info.pid)) return null;
+  if (typeof info?.pipe !== 'string' || !isServerPipe(info.pipe) || !ownSocket(info.pipe) || typeof info.token !== 'string' || !Number.isInteger(info.pid)) return null;
   return isRunning(info.pid) ? info : null;
+}
+
+/**
+ * Tells whether `pipe` is an address `serve` makes. A folder from someone else can bring its own
+ * server.json, and an address like \\host\pipe\x would send the user's sign-in to that host.
+ * The folder of a socket is not compared: a hook and a command can run with different TMPDIR.
+ * @example isServerPipe('/tmp/doktimoi-0123456789abcdef.sock', 'linux') // true
+ */
+export function isServerPipe(pipe, platform = process.platform) {
+  if (platform === 'win32') return /^\\\\\.\\pipe\\doktimoi-[0-9a-f]{16}$/.test(pipe);
+  return path.posix.isAbsolute(pipe) && path.posix.normalize(pipe) === pipe && /^doktimoi-[0-9a-f]{16}\.sock$/.test(path.posix.basename(pipe));
+}
+
+/** Tells whether the socket at `pipe` was made by this user, so that no other user's process is taken for the server. A Windows pipe of the server's form is local. */
+function ownSocket(pipe) {
+  if (process.platform === 'win32') return true;
+  try {
+    const stat = statSync(pipe);
+    return stat.isSocket() && stat.uid === process.getuid();
+  } catch { return false; }
 }
 
 /** Sends one request line with the server's token and resolves with its parsed reply line; `timeoutMs` limits the wait. */
@@ -256,4 +281,5 @@ const CACHE_DIR = '.doktimoi';
 const IDLE_MS = 30 * 60 * 1000;
 const START_WAIT_MS = 10000;
 const STATUS_WAIT_MS = 2000;
+const REQUEST_WAIT_MS = 10 * 60 * 1000;
 const MAX_REQUEST_CHARS = 8 * 1024 * 1024;

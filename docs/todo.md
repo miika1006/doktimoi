@@ -3,14 +3,33 @@
 Open improvements, most useful first. Each one describes a general case. Check it offline
 first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md` requires.
 
-## State on 25 December 2026
+## State on 28 December 2026
 
+- **Corrected on 28 December:** the 26 faults of the code review, the test that had failed GitHub's Windows tests since 26 December, and faults A and B of the added passages ([`code-review.md`](code-review.md#corrected-on-28-december-2026),
+  [`stop-rule-plan.md`](stop-rule-plan.md#the-patch)).
 - **Branches.** `main` is the released 0.21.0. `claude/nifty-knuth-l0fz2b` is the development branch and holds everything else: the new text recognition, diagrams, code inside documents, the free
   test tools, optional semantic search and the algorithm (passages the session was not shown). `claude/meaning-search` and `claude/session-coverage` were merged into it and hold nothing of their own.
 - **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). A repeat has not been made.
-- **Waiting for the owner:** the release, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed or accepted, and agent runs made on Windows.
+- **Waiting for the owner:** the release, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed, and agent runs made on Windows. Nothing accepted for an earlier release is accepted in this development version (the owner, 28 December 2026): each known gap is open until it is fixed or accepted anew.
 - One damaged Word file stops the indexing of a whole folder in the released 0.21.0. It is corrected on the development branch.
 - The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison). A stop rule and changes of the ranking were tested and dropped; what could still help: [`stop-rule-plan.md`](stop-rule-plan.md).
+
+## Faults found in the code review
+
+All 26 are corrected. What the corrections left open, from [`code-review.md`](code-review.md#corrected-on-28-december-2026):
+
+- The first word of a query is never split into its parts when lines are chosen (`select.mjs:202`). A correction changes scores, so try it on the free bench first.
+- Git still reads the folder's own `.git/config`, which can name a file on another computer. Closing it means listing the files without Git.
+- The size check of `.docx` and `.xlsx` believes the sizes the archive states.
+- The passages of a locked file leave the index until it can be read. Keeping them while the file's size and time are unchanged would be kinder, and would show text that cannot be checked against the file.
+- The hook approves `--ask` batches up to 16 KiB; about forty questions of 200 characters ask the user.
+- Folder names in the session note are not in quotes, and `SKILL.md` says nothing about the passages added to later calls. Both change texts that agents were measured with, so they wait for agent runs.
+- A heading link in `retrieve.mjs` is not decoded as in `references.mjs`; an MCP reference that starts with `-` fails; some title patterns of AsciiDoc and Org may be slow on long runs of spaces.
+
+## The draft check
+
+- Four of five agents kept their draft in Claude Code's scratch folder and got an approval prompt ([runs of 25 December](meaning-search-plan.md#agent-runs-of-25-december-not-passed)). Since 28 December the hook approves a
+  draft there too. Whether agents now run the check without a prompt has not been measured.
 
 ## Excerpts and read hints
 

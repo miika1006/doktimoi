@@ -1240,3 +1240,51 @@ test('an excerpt adds the line holding a rare query term that the snippet window
   assert.ok(!excerpt(lines.slice(0, 3).join('\n'), 'access quokka', 600, db).includes('quokka'));
   db.close();
 });
+
+test('a read of several references gives text at the smallest budget, within it', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'big.md'), `# Big\n\n${Array.from({ length: 80 }, (_, i) => `Line ${i} tells about the harbour.`).join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'small.md'), '# Small\n\nThe harbour is open.\n');
+  for (const budget of [256, 400, 555, 556]) for (const refs of [['big.md:1-80', 'small.md:1-3'], ['small.md:1-3', 'big.md:1-80', 'big.md:9-12', 'small.md']]) {
+    const { output } = await execute(project, { command: 'read', refs, values: { budget: String(budget) } });
+    assert.match(output, refs[0] === 'small.md:1-3' ? /^small\.md:1-3\n# Small\n\nThe harbour is open\./ : /^big\.md:1-\d+\n# Big\n\nLine 0 tells/, `${budget}`);
+    assert.match(output, /\[Output cap reached; not read: "/);
+    assert.ok(tokens(output) <= budget, `${budget}: ${tokens(output)}`);
+  }
+});
+
+test('a range that ends before it starts is an error, not an empty answer', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'big.md'), `# Big\n\n${Array.from({ length: 80 }, (_, i) => `Line ${i} tells about the harbour.`).join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'rows.csv'), 'name,price\nboat,40\nbike,12\n');
+  for (const ref of ['big.md:40-10', 'rows.csv:3-2', 'rows.csv:csv-lines:3-2']) await assert.rejects(project.read(ref), new RegExp(`The range of ${ref} ends before it starts`));
+  assert.equal((await project.read('big.md:40-40')).location, 'lines:40-40');
+});
+
+test('search refuses words that an unquoted query left over', async t => {
+  const { root } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nBeta retries are capped.\n');
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const run = (...args) => childProcess.spawnSync(process.execPath, [cli, 'search', root, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' } });
+  const unquoted = run('--query', 'beta', 'retries', 'cap');
+  assert.equal(unquoted.status, 1);
+  assert.match(unquoted.stderr, /^doktimoi: Not used: "retries cap"\. Put the whole query in quotes/);
+  assert.match(run('--query', 'beta retries').stdout, /capped/);
+});
+
+test('status says what fails without the text recognition package, and what does not', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nText.\n');
+  await project.sync();
+  const source = fileURLToPath(new URL('../plugin/skills/doktimoi/', import.meta.url)), base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-status-')), skill = path.join(base, 'skill');
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  await fs.cp(path.join(source, 'scripts'), path.join(skill, 'scripts'), { recursive: true });
+  for (const name of ['package.json', 'package-lock.json']) await fs.copyFile(path.join(source, name), path.join(skill, name));
+  const { dependencies } = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));
+  for (const name of Object.keys(dependencies).filter(name => name !== 'onnxruntime-node')) {
+    await fs.mkdir(path.join(skill, 'node_modules', name), { recursive: true });
+    await fs.writeFile(path.join(skill, 'node_modules', name, 'package.json'), '{}');
+  }
+  const { stdout } = childProcess.spawnSync(process.execPath, [path.join(skill, 'scripts', 'doktimoi.mjs'), 'status', root], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_PACKAGES: path.join(base, 'packages') } });
+  assert.match(stdout, /^Not ready: npm packages missing \(onnxruntime-node\), so files with pictures or scanned pages are not fully extracted; searches of other text work\. Install/);
+});

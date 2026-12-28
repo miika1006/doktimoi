@@ -154,7 +154,7 @@ Ten runs ([record](../benchmarks/claude/meaning-search-2026-12-25-linux/README.m
 - **The SQLAlchemy runs say nothing about the features:** no agent used them there.
 - **The list works as meant in a design review:** every agent ran it, opened 27 listed passages in all and cited 25. Three conditions
   were first shown that way. The gain over today is within the spread between runs, and tokens rise from 180,907 to 340,796.
-- **The hook refuses the place where agents keep drafts.** Four of five wrote theirs to Claude Code's scratch folder.
+- **The hook refuses the place where agents keep drafts.** Four of five wrote theirs to Claude Code's scratch folder. (Since 28 December the hook approves a draft there.)
 
 Nothing was changed after the runs. **Still unknown:** whether search by meaning helps an agent with questions in its own words.
 

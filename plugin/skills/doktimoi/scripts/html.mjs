@@ -30,6 +30,14 @@ function numberedCode(table) {
   return parts.includes(null) || !/\d/.test(rows[0].children[0].textContent) ? null : parts.join('\n');
 }
 
+/** Runs a conversion that walks nested elements; too many levels for the call stack become an error about the document. */
+export function withinStack(format, run) {
+  try { return run(); } catch (error) {
+    if (!(error instanceof RangeError && /call stack/i.test(error.message))) throw error;
+    throw new Error(`Invalid ${format}: elements are nested too deeply to read`, { cause: error });
+  }
+}
+
 // Parse static HTML without running scripts or loading linked resources. `title: false` drops the
 // <title> element, which in EPUB chapters usually repeats the book title.
 export function html(buffer, { title = true } = {}) {
@@ -93,7 +101,7 @@ export function html(buffer, { title = true } = {}) {
     },
   });
   return {
-    text: converter.turndown(utf8(buffer)),
+    text: withinStack('HTML', () => converter.turndown(utf8(buffer))),
     warnings: ['HTML: static UTF-8 text only; scripts/styles are excluded. Linked/embedded images, frames, CSS visibility and dynamic content require original-page inspection; no resources are fetched. Citations use extracted lines, not HTML source lines.'],
   };
 }

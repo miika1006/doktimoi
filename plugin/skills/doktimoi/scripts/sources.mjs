@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
+import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
 import { isSequence, sequence, sequenceFile } from './sequence.mjs';
@@ -28,18 +28,29 @@ const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif'])
 export const tabularFormats = new Set([...excelFormats, '.csv', '.tsv']);
 export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.dio', '.sduml', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 /** Tells whether XML is a draw.io diagram, by its root element. */
-const isDrawio = head => /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<(?:mxfile|mxGraphModel)[\s>]/.test(head);
+const isDrawio = head => /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<(?:mxfile|mxGraphModel)[\s>]/.test(head);
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
-// Only recognized parser diagnostics are source-local. Runtime, dependency, storage
-// and OCR setup errors must continue to abort the update.
-export function documentError(source, error) {
+// Faults of the installation, the computer or the index, by error code; ERR_INVALID_STATE is a closed database.
+const HOST_CODES = new Set(['MODULE_NOT_FOUND', 'ERR_MODULE_NOT_FOUND', 'ERR_DLOPEN_FAILED', 'ENOSPC', 'EMFILE', 'ENFILE', 'ENOMEM', 'EROFS',
+  'ERR_INVALID_STATE', 'DOKTIMOI_SOURCE_CHANGED', MISSING_CONVERTER]);
+// The same faults where the error has no code. Anchored, since a parser's message can quote the document.
+const HOST_MESSAGES = /^(?:Index lock lost|Index busy|Symlink in \w+ cache|(?:Cannot find|Failed to load) native binding|(?:DOMMatrix|ImageData|Path2D) is not defined)/;
+
+/** Tells whether an error is a fault of the installation, the computer or the index, not of a document. */
+function hostFault({ code, syscall, message }) {
+  // Converters read documents from memory, so a failed file operation concerns the cache, a temporary folder or a package.
+  return HOST_CODES.has(code) || String(code).startsWith('ERR_SQLITE') || !!syscall && !syscall.startsWith('spawn') || HOST_MESSAGES.test(message);
+}
+
+/**
+ * Tells whether an error a converter threw costs only its own file. Host faults, also as the
+ * cause of another error, must abort the update: they would mark every healthy file as failed.
+ */
+export function documentError(_source, error) {
   if (error.code === UNREADABLE_IMAGE) return true;
-  if (error.code === 'InvalidArg' && /image (?:type|format)|decode.*image/i.test(error.message)) return true;
-  if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
-      ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
-  if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:XML document|notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|(?:warning|error|fatalError): \[xmldom |LibreOffice produced no)/i.test(error.message);
+  for (let fault = error; fault; fault = fault.cause) if (hostFault(fault)) return false;
+  return true;
 }
 
 /**
@@ -83,13 +94,43 @@ async function xmlHead(file) {
 
 const isDocumentXml = head => isDrawio(head) || !!vocabulary(head);
 
-/** Asks Git about tracked and untracked paths unless no enclosing repository can apply. */
-async function gitInventory(root) {
-  if (!await mayUseGit(root)) return null;
+const GIT_LOCATIONS = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'];
+
+/**
+ * A listed name in the form names are compared in: Git keeps the old spelling of a file renamed only in case.
+ * shortcut: a case-sensitive volume on Windows or macOS counts as case-insensitive, so an ignored a.md beside a tracked A.md is indexed; upgrade if such folders appear.
+ */
+function foldName(name) {
+  const composed = name.normalize('NFC');
+  return ['win32', 'darwin'].includes(process.platform) ? composed.toLowerCase() : composed;
+}
+
+/**
+ * Asks Git about tracked and untracked paths unless no enclosing repository can apply. Returns the
+ * listed names and the folders above them, folded; a repository inside is listed by its folder's
+ * name alone. With `nested`, only a repository at `root` itself counts.
+ */
+async function gitInventory(root, { nested = false } = {}) {
+  if (!nested && !await mayUseGit(root)) return null;
+  const git = await programOnPath('git');
+  if (!git) return null;
+  // The folder's own .git/config is not trusted: core.fsmonitor names a command to run (empty is off in every Git
+  // version), and a missing object is fetched from a remote whose settings name one too.
+  const env = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' };
+  if (nested) {
+    for (const name of GIT_LOCATIONS) delete env[name];
+    env.GIT_CEILING_DIRECTORIES = path.dirname(root);
+  }
   try {
-    const { stdout } = await promisify(execFile)('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
-    return new Set(stdout.split('\0'));
+    const { stdout } = await promisify(execFile)(git, ['-c', 'core.fsmonitor=', 'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
+      { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    const files = new Set(stdout.split('\0').map(foldName));
+    const dirs = new Set();
+    for (const file of files) {
+      let dir = path.posix.dirname(file);
+      while (dir !== '.') { dirs.add(dir); dir = path.posix.dirname(dir); }
+    }
+    return { files, dirs };
   } catch (error) {
     // A sandbox may refuse to start Git (Codex's unelevated Windows sandbox throws EPERM): treat it as absent.
     // shortcut: the fallback walk applies only .gitignore files inside the folder, not parent or global excludes; upgrade if sandboxed indexes diverge.
@@ -100,8 +141,7 @@ async function gitInventory(root) {
 
 /** A gitfile, worktree, bare repository, location override or uncertain filesystem check requires Git itself. */
 async function mayUseGit(root) {
-  const overrides = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'];
-  if (overrides.some(name => process.env[name] !== undefined)) return true;
+  if (GIT_LOCATIONS.some(name => process.env[name] !== undefined)) return true;
   try {
     let dir = await fs.realpath(root);
     if (dir !== path.resolve(root)) return true;
@@ -121,16 +161,13 @@ async function mayUseGit(root) {
  */
 export async function inventory(root) {
   const userIgnore = await readUserIgnore(root);
-  const gitFiles = await gitInventory(root);
   const files = [];
   const unsupported = [];
-  const gitDirs = new Set();
-  for (const file of gitFiles ?? []) {
-    let dir = path.posix.dirname(file);
-    while (dir !== '.') { gitDirs.add(dir); dir = path.posix.dirname(dir); }
-  }
-  /** Applies inherited ignore rules before descending into eligible subfolders. */
-  async function visit(dir, rules) {
+  /**
+   * Applies inherited ignore rules before descending into eligible subfolders. `git` is the listing
+   * of the repository whose folder is `repository`, relative to the root, or null without Git.
+   */
+  async function visit(dir, rules, git, repository) {
     const relativeDir = path.relative(root, dir).split(path.sep).join('/');
     const text = await readIgnoreFile(root, [relativeDir, '.gitignore'].filter(Boolean).join('/'));
     const localRules = [...rules, { base: relativeDir, matcher: ignore().add(text) }];
@@ -138,7 +175,8 @@ export async function inventory(root) {
       if (entry.name.startsWith('.') || entry.name.startsWith('~$') || excluded.has(entry.name) || entry.isSymbolicLink()) continue;
       const relative = [relativeDir, entry.name].filter(Boolean).join('/');
       if (userIgnore.ignores(relative + (entry.isDirectory() ? '/' : ''))) continue;
-      if (!gitFiles) {
+      const listed = git && foldName(repository ? relative.slice(repository.length + 1) : relative);
+      if (!git) {
         let ignored = false;
         for (const { base, matcher } of localRules) {
           const result = matcher.test((base ? relative.slice(base.length + 1) : relative) + (entry.isDirectory() ? '/' : ''));
@@ -147,9 +185,16 @@ export async function inventory(root) {
         if (ignored) continue;
       }
       if (entry.isDirectory()) {
-        if (!gitFiles || gitDirs.has(relative)) await visit(path.join(dir, entry.name), localRules);
+        const child = path.join(dir, entry.name);
+        if (!git || git.dirs.has(listed)) await visit(child, localRules, git, repository);
+        // Git names a repository inside this one, a submodule or not, but none of its files: its own Git lists them.
+        // shortcut: one Git process per nested repository on every listing; cache the listings if folders with hundreds of them appear.
+        else if (git.files.has(listed) || git.files.has(`${listed}/`)) {
+          const own = await ifMissing(fs.lstat(path.join(child, '.git')));
+          await visit(child, own ? [] : localRules, own ? await gitInventory(child, { nested: true }) : null, relative);
+        }
       }
-      else if (entry.isFile() && (!gitFiles || gitFiles.has(relative))) {
+      else if (entry.isFile() && (!git || git.files.has(listed))) {
         if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
         // XML is indexed only when its root names a document vocabulary or a draw.io diagram, never configuration or data.
         else if (path.extname(entry.name).toLowerCase() === '.xml' && isDocumentXml(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
@@ -157,7 +202,7 @@ export async function inventory(root) {
       }
     }
   }
-  await visit(root, []);
+  await visit(root, [], await gitInventory(root), '');
   return { files: files.sort(), unsupported: unsupported.sort() };
 }
 
@@ -263,7 +308,7 @@ function wordTables(converter) {
   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
     const table = tableOf(node);
     const rows = table ? Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table) : [];
-    const columns = Math.max(1, ...rows.map(width));
+    const columns = rows.reduce((most, row) => Math.max(most, width(row)), 1);
     const line = `|${content.replace(/\n+/g, ' ')}${' |'.repeat(Math.max(0, columns - width(node)))}`;
     return `\n${line}${rows[0] === node ? `\n|${' --- |'.repeat(columns)}` : ''}`;
   } });
@@ -302,6 +347,11 @@ export async function convert(source, buffer, extraction) {
   }
   if (records.length) result.records = records;
   return result;
+}
+
+/** Refuses an Office archive that unpacks to more than the limits, before a converter unpacks it whole. */
+async function checkArchiveSize(buffer) {
+  await (await import('./archive.mjs')).openZip(buffer, 'Office');
 }
 
 async function convertFile(source, buffer, extraction) {
@@ -371,6 +421,7 @@ async function convertFile(source, buffer, extraction) {
   if (wordFormats.has(extension)) {
     if (extension === '.rtf' && !/^\s*\{\\rtf/.test(buffer.subarray(0, 64).toString('latin1'))) throw new Error('Invalid RTF document');
     if (extension === '.doc' || extension === '.rtf') buffer = await legacyOffice(buffer, extension);
+    await checkArchiveSize(buffer);
     const [{ default: mammoth }, { default: Turndown }, { default: gfm }] = await Promise.all([
       import('mammoth'), import('turndown'), import('turndown-plugin-gfm'),
     ]);
@@ -434,6 +485,7 @@ async function convertFile(source, buffer, extraction) {
       !(buffer[0] === 9 && [0, 2, 4, 8].includes(buffer[1]))) throw new Error('Invalid XLS workbook');
     // OpenDocument images are read first: that also reports a password-protected sheet clearly.
     const odsImages = extension === '.ods' ? await (await import('./opendocument.mjs')).odsImages(buffer, extraction) : null;
+    if (!['.xls', '.ods'].includes(extension)) await checkArchiveSize(buffer);
     const XLSX = await import('xlsx');
     // SheetJS logs every OpenDocument conditional number format it simplifies, used or not (LibreOffice
     // defines a dozen). Cell values stay exact, so the log is noise on the CLI's stderr.

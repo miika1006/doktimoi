@@ -41,7 +41,7 @@ remaining uncertainties.
 
 For independent prose questions, use `batch ROOT --ask "delivery fee" --ask "return window"`.
 Each `--ask` sets both `ask` and its single query. The same v1 limits apply
-(1–40 questions, up to 512 characters each and 16 KiB for the expanded JSON).
+(1–40 questions, up to 512 characters each).
 Up to 20 questions share 6,000 tokens and 20,000 bytes. A longer batch may print more, up to
 8,400 tokens and 28,000 bytes, unless `--budget` is set.
 Use `--path` or `--exclude` to scope the whole batch. Keep shell operators and

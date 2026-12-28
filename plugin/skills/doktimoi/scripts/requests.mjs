@@ -149,10 +149,20 @@ function validateQuestion(q) {
   }
 }
 
+/**
+ * Refuses a v1 request over 16 KiB. Questions in the form --ask makes, which hold their text twice,
+ * do not count: their number and length limits bound them already.
+ */
+function limitSize(json, { questions }) {
+  const asks = Array.isArray(questions) ? questions.filter(q => q && Object.keys(q).length === 2 && q.queries?.length === 1 && q.queries[0] === q.ask) : [];
+  const exempt = asks.reduce((sum, q) => sum + Buffer.byteLength(JSON.stringify(q)), 0);
+  requireValue(Buffer.byteLength(json) - exempt <= 16384, 'v1 request exceeds 16 KiB');
+}
+
 export function validateV1(request, options = {}) {
   object(request, ['v', 'questions', 'fingerprints', 'known'], 'request');
   requireValue(request.v === 1, 'Unsupported batch request version (expected v:1)');
-  requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
+  limitSize(JSON.stringify(request), request);
   list(request.questions, 'questions', MAX_REQUEST_QUESTIONS, validateQuestion);
   if ('fingerprints' in request) requireValue(typeof request.fingerprints === 'boolean', 'fingerprints must be boolean');
   if ('known' in request) list(request.known, 'known', 20, entry => {
@@ -171,8 +181,8 @@ export function validateV1(request, options = {}) {
 
 /**
  * Converts repeated --ask terms to independent v1 questions without shell-embedded JSON.
- * With relativeFilters, restricts automatic approval to filters copied from index-relative paths.
- * Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
+ * With relativeFilters, restricts automatic approval to filters copied from index-relative paths and
+ * to 16 KiB. Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
  * @example proseRequest({ ask: ['shipping charge', 'return window'] })
  */
 export function proseRequest(options, { relativeFilters = false } = {}) {
@@ -185,7 +195,10 @@ export function proseRequest(options, { relativeFilters = false } = {}) {
   }
   requireValue(options.ask.length <= MAX_REQUEST_QUESTIONS, `A batch takes at most ${MAX_REQUEST_QUESTIONS} --ask values (got ${options.ask.length}); send the first ${MAX_REQUEST_QUESTIONS} and the rest as a second batch in the same round`);
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
-  return validateV1({ v: 1, questions }, options);
+  const request = { v: 1, questions };
+  // Automatic approval stays at the size of an ordinary request; a longer one is left to the user.
+  if (relativeFilters) requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
+  return validateV1(request, options);
 }
 
 /**
@@ -208,8 +221,8 @@ export function unreadOptions({ ask, draft, mode, limit = '3', budget = '2000', 
 
 export function parseBatch(input, options = {}) {
   if (typeof input !== 'string') throw new Error('Expected a JSON batch payload');
-  if (input.trimStart().startsWith('{') && Buffer.byteLength(input) > 16384) throw new Error('v1 request exceeds 16 KiB');
   const request = JSON.parse(input);
+  if (input.trimStart().startsWith('{')) limitSize(input, request);
   if (!Array.isArray(request)) return validateV1(request, options);
   requireValue(request.length >= 1 && request.length <= 20, 'Batch requires 1–20 search requests');
   for (const item of request) {

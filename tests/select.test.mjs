@@ -91,6 +91,13 @@ test('query words inside a snake_case or SCREAMING_CASE name count for its table
   assert.deepEqual(code[0].units[0].matched, [], 'names in code stay whole');
 });
 
+test('a name with an underscore before its last part counts where the text writes it, in prose and code', () => {
+  const matched = (text, query) => analyse([{ text }], [query], tokens)[0].units[0].matched;
+  for (const [text, query] of [['Call `crate_util.stack` first.', 'crate_util.stack'], ['Start it with MAX_CRATES=5 here.', 'MAX_CRATES=5'],
+    ['Use a_b.c_d.e_f now.', 'a_b.c_d.e_f'], ['```\ncrate_util.stack(1)\n```', 'crate_util.stack']]) assert.deepEqual(matched(text, query), [query.toLowerCase()], text);
+  for (const text of ['The crate_util module can stack.', 'crate util stack', 'crate_util.unstack']) assert.deepEqual(matched(text, 'crate_util.stack'), [], text);
+});
+
 test('display cleanup drops HTML comments but keeps links and every line', () => {
   const text = 'See [Pods](/docs/pods/) <!-- hidden -->now.\n<!-- a\nb -->\nend';
   const clean = cleanText(text);

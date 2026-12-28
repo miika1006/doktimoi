@@ -373,7 +373,8 @@ test('a folder that an earlier version embedded awaits its vectors, and one embe
 test('a session is asked to check its drafts only in a folder with vectors', async t => {
   const { root, project } = await folder(t, { embedder: standIn() });
   const plugin = fileURLToPath(new URL('../plugin', import.meta.url));
-  const asked = cwd => decide({ hook_event_name: 'SessionStart', cwd }, plugin).hookSpecificOutput.additionalContext.includes(` unread "${root}" --draft "plan.md" once`);
+  // No note at all is given above the folder when the temporary folder holds more folders than the hook looks at.
+  const asked = cwd => decide({ hook_event_name: 'SessionStart', cwd }, plugin)?.hookSpecificOutput.additionalContext.includes(` unread "${root}" --draft "plan.md" once`) ?? false;
   // Too long for the one call that reads a small folder whole, which leaves nothing unread.
   await fs.writeFile(path.join(root, 'log.md'), '# Log\n\n' + 'The mail carrier came at nine and left at ten.\n'.repeat(1000));
   await project.sync();

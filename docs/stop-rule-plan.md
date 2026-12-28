@@ -1,9 +1,10 @@
 # Plan: improve the added passages
 
-As of 26 December 2026, for a session on another computer. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
+As of 28 December 2026, for a session on another computer. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
 After the first `batch`, every call adds the best passages the session was not shown until 5,000 tokens are full ([`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs)). A stop rule and the ideas for ranking were tested and
-[dropped](#do-not-try-again). Two faults were corrected, but **both corrections have a fault of their own, for which a tested patch waits below.**
+[dropped](#do-not-try-again). Two faults were corrected, and both corrections had a fault of their own (A and B below). **The patch for A and B was applied on 28 December 2026**, the search part after the
+free tests that were still missing: [what was measured and decided](#the-patch).
 
 ## Next steps
 
@@ -15,19 +16,12 @@ After the first `batch`, every call adds the best passages the session was not s
    node --test
    ```
 
-2. **Apply the [patch](#the-patch) for faults A and B,** with its two tests. It needs no agent runs and no approval.
-
-   ```sh
-   git show HEAD:docs/stop-rule-plan.md | sed -n '/^```diff/,/^```$/p' | sed '1d;$d' > ../ab.patch
-   git apply --ignore-whitespace ../ab.patch
-   node --test
-   ```
-
-   Then add a line to `CHANGELOG.md` (Unreleased), remove the patch from this file, commit, push, and look at GitHub's tests on Linux, Windows and macOS.
+2. **Done on 28 December 2026:** the [patch](#the-patch) for faults A and B is applied with its three tests, and the faults of the [code review](code-review.md#corrected-on-28-december-2026) are corrected. Both were checked with
+   all tests on Windows and Linux and with the free tests below, without an agent run.
 3. **Do not go on with small changes of the ranking.** A change that means nothing moves a set by up to 0.8 places, and recordings with the same questions cannot confirm an idea that came from them.
    - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
    - **Leave the agent's words as they are:** no other wording beat them in the free tests ([`instruction-test-plan.md`](instruction-test-plan.md): 12.0 of 344 places never shown, against 12.3 to 16.4 with question words added and 36.0 with the user's sentence).
-4. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price; the weekly limit resets on 31 December 2026, 03:00 UTC. Use
+4. **Agent runs only with the owner's consent.** They belong in the repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed: 28 runs, about $20 at list price. No usage limit holds them back on the owner's Windows machine. Use
    a new results folder and write its rules first. The four folders are no longer unused, so say so or use new ones.
 
 ## How to test a change of the algorithm
@@ -39,15 +33,16 @@ Write the rule before the run. The rule used so far: together at most 0.5 places
    ```sh
    lv() { c=$1; shift; r=; for f; do r="$r --runs benchmarks/claude/$f"; done; node benchmarks/replay/leftovers-variants.mjs --corpus $c $r; }
    lv sqlalchemy simple-core-2026-12-23-linux                                                     # 13.41 of 16
-   lv kubernetes kube-2026-12-22-linux/plugin kube-2026-12-22-linux/plugin-repeat                 # 2.80 of 4
+   lv kubernetes kube-2026-12-22-linux/plugin kube-2026-12-22-linux/plugin-repeat                 # 1.80 of 4
    lv mixed-notes mixed-notes-2026-12-22-linux/plugin mixed-notes-2026-12-22-linux/plugin-repeat  # 4.00 of 4
-   lv go-docs go-docs-2026-12-22-linux/plugin go-docs-2026-12-22-linux/plugin-repeat w2-go-docs-2026-12-18-linux/default w2-go-docs-2026-12-18-linux/default-repeat          # 8.83 of 13
+   lv go-docs go-docs-2026-12-22-linux/plugin go-docs-2026-12-22-linux/plugin-repeat w2-go-docs-2026-12-18-linux/default w2-go-docs-2026-12-18-linux/default-repeat          # 8.89 of 13
    lv node-api node-api-2026-12-22-linux/plugin node-api-2026-12-22-linux/plugin-repeat w2-node-api-2026-12-18-linux/default w2-node-api-2026-12-18-linux/default-repeat     # 6.19 of 8
    lv rust-reference rust-reference-2026-12-25-linux/today rust-reference-2026-12-25-linux/today-2  # 5.10 of 7
    lv fi-law fi-law-2026-12-18-linux/plugin                                                       # 2.00 of 2
    ```
 
-   With the patch the row reads 13.53, 2.90, 3.67, 9.51, 5.88, 5.40 and 2.00, and the footnote test below 34.6. `--never` in place of a variant lists the places never on screen, with their ranks. The older figures of Go and Node in this file used other sets of runs, so compare only with a run of your own.
+   Before the patch of 28 December the row read 13.41, 2.80, 4.00, 8.83, 6.19, 5.10 and 2.00 ([why Kubernetes lost a place](#the-patch)); with the first patch (`d4afa41`) 13.53, 2.90, 3.67, 9.51, 5.88, 5.40 and 2.00, and the footnote test below 34.6.
+   Windows and Linux give the same figures to the digit. `--never` in place of a variant lists the places never on screen, with their ranks. The older figures of Go and Node in this file used other sets of runs, so compare only with a run of your own.
 2. **Footnotes and links,** two minutes each. Now 35.0 of 46: Rust 8.4 footnotes of 9, 2.0 links of 10, 7.0 plain of 7; PEPs 9.6 of 12 and 8.0 of 8.
 
    ```sh
@@ -75,7 +70,7 @@ file edited in the same way, and the share of the renamed passages that is found
 
 In made-up files these lose the passage too: a row added to a CSV file, at the top or at the end; a row added to a Markdown table; a sentence changed beside the answer in the same passage; a renamed file.
 *Place:* `foundAgain` in `leftovers.mjs`, `marked` in `leftovers()` of `doktimoi.mjs`.
-*Correction:* keep the longest line of the passage, in letters and digits and without the number of a CSV row, instead of its whole text. When a chunk is gone, take the passage of the same source that now holds this line. The record keeps its size, and
+*Corrected on 28 December by the [patch below](#the-patch), which keeps a mark for every line. The first patch, to which the column "With the patch" belongs:* keep the longest line of the passage, in letters and digits and without the number of a CSV row, instead of its whole text. When a chunk is gone, take the passage of the same source that now holds this line. The record keeps its size, and
 footnotes are found as well. In the made-up files above all edits but the renamed file then keep the passage. Of two passages of a file with the same longest line the first is taken; that was so for 12 of the 381.
 
 **B. A short word lost its weight, so a rare short name drowns.** *Certain; a regression of the correction for short words.* Since `"ram"*` also counts "ramp", the search takes "ram" for a common word, and the word itself scores no more than its
@@ -91,7 +86,7 @@ longer namesakes. One file holds the answer, 30 others the longer words. The cha
 | "työ vuokra" (answer: "työssä") | not found | 0.98 | 0.98 |
 
 *Place:* `passageTerms` and `passages` in `store.mjs`.
-*Correction (column "Proposed"):* a word of three or four letters without a digit gives two terms, itself and its beginning (`"ram"`, `"ram"*`), and `passages` drops the word itself when no passage holds it, which its count already tells. Without that last
+*Corrected on 28 December by the [patch below](#the-patch), which takes the better of the two word scores. The first patch (column "Proposed") added them up:* a word of three or four letters without a digit gives two terms, itself and its beginning (`"ram"`, `"ram"*`), and `passages` drops the word itself when no passage holds it, which its count already tells. Without that last
 part "job limit" falls to 0.38. It changes only the search, so no index is rebuilt.
 *Tried in a copy on the recordings,* by the rule used for the correction itself (at most 0.5 places fewer together, none over 0.5 fewer), written before the run:
 
@@ -128,7 +123,7 @@ batch of the most questions, 20, written in one piece); records of earlier versi
 The search part of the patch counts a short word twice (itself and its beginning), so in "fee photography" the fee weighs double. Two forms are compared on recordings that had no part in choosing it, with the product's
 own code (`leftovers.mjs --cli`), against the code before `d91616d`:
 
-- **P,** the patch below: both terms are added up.
+- **P,** the first patch: both terms are added up.
 - **M:** the higher of the two sums counts, one with the short words as they are, one with their beginnings, both as a share of the first. A short word that no passage holds counts by its beginning.
 
 *Recordings:* the runs without added passages in `meaning-search-2026-12-25-linux`, `two-batches-2026-12-25-linux`, `fi-law-2026-12-19-linux`, `w2-fi-law-2026-12-18-linux`, `w2-kube-2026-12-18-linux`, the `w2a`, `w2b` and `next-read` arms of Go and Node, and the `2026-12-21-windows` ones.
@@ -137,176 +132,43 @@ M replaces P only if it passes, a made-up folder shows P worse than the old code
 
 ### The patch
 
-*Replaced on 26 December 2026 by the second review; the first one is in `git show d4afa41:docs/stop-rule-plan.md`.* Its search part (M above) and its marks for every line are measured below as far as they are done.
+*Applied on 28 December 2026. Its text is in `git show 1f7f4f0:docs/stop-rule-plan.md`, that of the first patch in `git show d4afa41:docs/stop-rule-plan.md`.* The first patch kept the longest line of a passage and added up both word scores. The second
+review found it worse than the code of that day in two cases, which the applied patch answers with a mark for every line and with the better of the two word scores (M above):
 
-```diff
-diff --git a/plugin/skills/doktimoi/scripts/doktimoi.mjs b/plugin/skills/doktimoi/scripts/doktimoi.mjs
-index 67a4c76..58aa348 100644
---- a/plugin/skills/doktimoi/scripts/doktimoi.mjs
-+++ b/plugin/skills/doktimoi/scripts/doktimoi.mjs
-@@ -12,5 +12,5 @@ import { contextLines, contextListing, readContext } from './context.mjs';
- import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
- import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
--import { askedBefore, followed, foundAgain, likely, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
-+import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
- import { referenceFinder } from './references.mjs';
- import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
-@@ -1151,5 +1151,5 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources
-           const marked = entry => {
-             const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
--            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), mark(linesOf(chunk).slice(first, last + 1).join('\n'))]);
-+            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), lineMarks(linesOf(chunk).slice(first, last + 1), mark)]);
-             return [...entry, ...marks.get(key)];
-           };
-diff --git a/plugin/skills/doktimoi/scripts/leftovers.mjs b/plugin/skills/doktimoi/scripts/leftovers.mjs
-index 5060cd5..6c753bb 100644
---- a/plugin/skills/doktimoi/scripts/leftovers.mjs
-+++ b/plugin/skills/doktimoi/scripts/leftovers.mjs
-@@ -109,19 +109,31 @@ export async function askedBefore(root, session) {
- }
- 
-+// The numbers of rows and cells change when a row is added above.
-+const lettersOf = line => line.replace(/^row \d+: /, '').replace(/(^|\| )[A-Z]{1,3}\d+=/g, '$1').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-+/** A short mark for each line of a passage, by which it is found again after an edit; its spaces, signs and line end do not count. */
-+export const lineMarks = (lines, mark) => [...new Set(lines.map(lettersOf).filter(Boolean))].map(letters => mark(letters).slice(0, 6));
-+
- /**
-- * Gives passages their place again when an edit of their file renamed its sections: the same text in the same source.
-- * An entry is [chunk, first, last, chance, source, text], the last two as hashes; one without them stays as it is.
-- * shortcut: a footnote or linked opening is not cut as a passage is, so an edit of its file loses it until it is asked for
-- * again; search the lines of the source for its text when that is common.
-- * @param {(string | number)[][][]} questions
-+ * Gives passages their place again when an edit of their file renamed its sections: the passage of the same source that
-+ * now holds the most of their lines, and more than half. No single line can tell, because the same one can stand in many sections.
-+ * An entry is [chunk, first, last, chance, source, lines], the last two as hashes; one without them stays as it is.
-+ * shortcut: a renamed file counts as another source; look for the lines in all new files when renaming is common.
-+ * @param {(string | number | string[])[][][]} questions
-  * @param {{ has: (chunk: string) => boolean, chunksOf: (sources: Set<string>) => Iterable<{ id: string, source: string, lines: string[] }>, mark: (text: string) => string }} folder
-  */
- export function foundAgain(questions, { has, chunksOf, mark }) {
--  const gone = questions.flat().filter(([chunk, , , , source]) => source && !has(chunk));
-+  const gone = questions.flat().filter(([chunk, , , , , marks]) => Array.isArray(marks) && !has(chunk));
-   if (!gone.length) return questions;
--  const places = new Map();
-+  const holders = new Map(gone.flatMap(([, , , , source, marks]) => marks.map(line => [source + line, []]))), places = new Map();
-   for (const { id, source, lines } of chunksOf(new Set(gone.map(entry => entry[4])))) for (const { first, last } of passagesOf(lines)) {
--    const key = source + mark(lines.slice(first, last + 1).join('\n'));
--    if (!places.has(key)) places.set(key, [id, first, last]);
-+    const place = [id, first, last];
-+    for (const line of lineMarks(lines.slice(first, last + 1), mark)) holders.get(source + line)?.push(place);
-+  }
-+  for (const [, , , , source, marks] of gone) {
-+    const key = source + marks, shared = new Map();
-+    if (places.has(key)) continue;
-+    for (const line of marks) for (const place of holders.get(source + line)) shared.set(place, (shared.get(place) ?? 0) + 1);
-+    const [place, count] = [...shared].reduce((best, next) => next[1] > best[1] ? next : best, [undefined, 0]);
-+    places.set(key, 2 * count > marks.length ? place : undefined);
-   }
-   return questions.map(list => list.map(entry => {
-diff --git a/plugin/skills/doktimoi/scripts/store.mjs b/plugin/skills/doktimoi/scripts/store.mjs
-index c9f80d4..7c17d0b 100644
---- a/plugin/skills/doktimoi/scripts/store.mjs
-+++ b/plugin/skills/doktimoi/scripts/store.mjs
-@@ -408,22 +408,29 @@ class Index {
-    */
-   *passages(question, limit) {
--    const words = [...new Set(typedWords(question).flatMap(passageTerms))], pieces = [...new Set(piecesOf(question))];
-+    // Each term with short words as they are, and with their beginnings.
-+    const [own, begun] = [true, false].map(whole => typedWords(question).flatMap(word => passageTerms(word, whole)));
-+    const words = new Map(own.map((term, i) => [term, begun[i]])), pieces = [...new Set(piecesOf(question))];
-     // An index opened for reading can still have the format of an earlier version.
--    if (!words.length || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
-+    if (!words.size || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
-     const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
-     // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this. A term that no passage holds
-     // counts too: without it a question about something else gets a full score for one stray word.
-     const most = counts => 2.2 * counts.reduce((sum, n = 0) => sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))), 0);
--    const wordMost = most(words.map(term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n));
-+    const held = term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n;
-+    // A short word that only its longer forms are found for ("job": "Jobs stop") is not a word the folder lacks.
-+    const wordMost = most([...words].map(([term, beginning]) => held(term) || held(beginning)));
-     const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
-+    // The better of the two word scores counts. With beginnings alone "ram" is as common as "ramp" and says little, and
-+    // with both added up a short word weighs double.
-+    const byWords = 'SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?';
-     // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces
-     // that a fifth of the passages hold when folders of 100 MB of text are common.
-     const ranked = this.sql(`WITH
--        w AS MATERIALIZED (SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?),
-+        w AS MATERIALIZED (SELECT id, MIN(score) AS score FROM (${byWords} UNION ALL ${byWords}) GROUP BY id),
-         p AS MATERIALIZED (SELECT rowid AS id, bm25(pieces_fts) AS score FROM pieces_fts WHERE pieces_fts MATCH ?)
-       SELECT id, -SUM(share) AS score FROM (SELECT id, score / ? AS share FROM w UNION ALL SELECT id, score / ? FROM p)
-       GROUP BY id ORDER BY score DESC, id LIMIT ?`);
-     const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
--    for (const { id, score } of ranked.iterate(words.join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
-+    for (const { id, score } of ranked.iterate([...words.keys()].join(' OR '), [...words.values()].join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
-   }
- 
-@@ -732,7 +739,8 @@ const typedWords = question => question.normalize('NFC').toLowerCase().replace(M
-  * @example passageTerms('policies') // ['"polic"*']
-  * @example passageTerms('job') // ['"job"*']
-+ * @example passageTerms('job', true) // ['"job"'], a short word as it is
-  * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
-  */
--function passageTerms(word) {
-+function passageTerms(word, whole = false) {
-   if (CJK_CHAR.test(word)) {
-     const chars = [...word];
-@@ -741,5 +749,5 @@ function passageTerms(word) {
-   const parts = word.match(WORD_PART);
-   // One or two letters begin too many words, and "S-10" is another name than "S-100".
--  const term = part => part.length < 3 || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
-+  const term = part => part.length < (whole ? 5 : 3) || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
-   return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
- }
-diff --git a/tests/leftovers.test.mjs b/tests/leftovers.test.mjs
-index 589fbaf..6ba9b82 100644
---- a/tests/leftovers.test.mjs
-+++ b/tests/leftovers.test.mjs
-@@ -146,4 +146,42 @@ test('an edited file keeps its passages, except those whose own text was edited'
- });
- 
-+test('an edit beside a passage, in it or of the line ends keeps it', async t => {
-+  const filler = 'The lamp beside the gate keeps its colour through a long summer. '.repeat(5).trim();
-+  const terms = 'This section holds the general terms, which apply to every product unless both parties change them in writing.';
-+  const edits = {
-+    'a.md': [`# Rules\n\n${filler}\n\nThe boat rent is 40 euros a day.\nPay at the desk.\n\n${filler}\n`, [
-+      text => text.replace('# Rules\n', `# Rules\n\n${filler.replaceAll('lamp', 'flag')}\n`), text => text.replace('at the desk', 'in the office'), text => text.replaceAll('\n', '\r\n')]],
-+    // The longest line stands in every section, so it cannot tell where the passage is now.
-+    'b.md': [`# Terms\n\n${['The lamp is for sale.', 'The boat rent is 40 euros a day.', 'The flag is for sale.'].map((text, i) => `## Part ${i}\n\n${terms}\n\n${text}\n${filler}\n`).join('\n')}`, [text => text.replace('# Terms\n', '# Terms\n\nChanged in May.\n')]],
-+    'a.csv': ['name,price\nboat rent,40 euros\nbike,12 euros\n', [text => text.replace('price\n', 'price\ncanoe,9 euros\n'), text => `${text}canoe,9 euros\n`]],
-+    'cells.md': ['A1="boat rent" | B1="40 euros"\n', [() => 'A1="canoe" | B1="9 euros"\nA2="boat rent" | B2="40 euros"\n']],
-+  };
-+  for (const [name, [before, changes]] of Object.entries(edits)) for (const change of changes) {
-+    const { root, call } = await folder(t, { [name]: before, 'other.md': 'Nothing of interest.\n' });
-+    await call(['boat rent'], 'The first answer.');
-+    await fs.writeFile(path.join(root, name), change(before));
-+    assert.match(await call(['zebra'], 'Another answer.'), /40 euros/, `${name}: ${change}`);
-+  }
-+});
-+
-+test('a rare short word is not taken for the longer words it begins', async t => {
-+  const { root } = await folder(t, { ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`${i}.md`, `Ramp ${i} has a limit of ${i} tonnes.`])), 'x.md': 'Each machine has RAM of 16 GB.' });
-+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
-+  t.after(() => index.close());
-+  const [[chunk, , , chance]] = likely(index.passages('ram limit', 100), () => true);
-+  assert.match(index.body(chunk), /16 GB/);
-+  assert.ok(chance > 0.9, String(chance));
-+});
-+
-+test('a short word weighs no more than a long one', async t => {
-+  const { root } = await folder(t, { ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`${i}.md`, `How does one get there, and how to park at gate ${i}.`])),
-+    ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`m${i}.md`, `Notes of meeting ${i}: the chair opened and the next date was agreed.`])), 'x.md': 'Warranty: 24 months from purchase.' });
-+  const index = openIndex(path.join(root, '.doktimoi', 'index.sqlite'), { create: false, readOnly: true });
-+  t.after(() => index.close());
-+  const [[chunk, , , chance]] = likely(index.passages('how long does the warranty last', 100), () => true);
-+  assert.match(index.body(chunk), /24 months/);
-+  assert.ok(chance > 0.5, String(chance));
-+});
-+
- test('a record of an earlier version, without hashes, is taken as it is', () => {
-   const questions = [[['gone', 0, 2, 0.5], ['here', 0, 2, 0.4]]];
-```
+- A longest line that stands in several places of a file (the same general sentence, code line or table row) led to the wrong section. In the Node documents, with a line added at the top of every file, the first patch took a wrong passage for 54 of 361,
+  the code of that day for 1, marks for every line for 4. With a word added to every tenth line the first patch found 75% of the passages right, the code of that day 25%, the marks 96%.
+- Questions with "how", "what", "does", "mitä" or "wie" lost: the chance of the right passage for "how long does the warranty last" fell from 0.66 to 0.17. M keeps 0.66 and gives "ram", "job" and "työ" what the first patch gave them.
+
+**Measured on 28 December 2026 on Windows, at `1f7f4f0`.** The two rules disagree about the search part, so all four tests are given.
+
+1. **The recorded runs of [the tests above](#how-to-test-a-change-of-the-algorithm).** By their rule (no set over 0.5 fewer) the search part fails:
+
+   | Places shown | SQLAlchemy | Kubernetes | Notes | Go | Finnish law | Node | Rust | Together |
+   | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+   | Before the patch | 13.41 | 2.80 | 4.00 | 8.83 | 2.00 | 6.19 | 5.10 | 42.33 |
+   | With the patch | 13.41 | 1.80 | 4.00 | 8.89 | 2.00 | 6.19 | 5.10 | 41.39 |
+
+   The whole difference on Kubernetes is one place in one run: `plan-cni` ("networking solution which supports NetworkPolicy") in `kube-2026-12-22-linux/plugin-repeat/3-plugin`, the only run of the ten that had missed it. The code before the patch adds
+   it there and the patch does not. A place counts once however many runs missed it, so this one run is a whole place.
+2. **The rule of the second review on its own recordings:** 114 runs in which 47 needed places had been missed, replayed with `leftovers.mjs --cli` and three versions of the code. One run was left out, `w2-kube-2026-12-18-linux/w2a/1-plugin`: no version
+   can replay it, because one of its calls names a path that is not in the documents. **Passed:** against the code before `d91616d` the places together rise by 0.16 (allowed: 0.3 fewer), and no place is shown in over 20% fewer of the runs that had
+   missed it. The largest loss is `plan-zone`, shown in 3 instead of 4 of 10 runs, which the code before the patch loses as well.
+
+   | Places, each with the share of the runs that had missed it | Kubernetes (3) | SQLAlchemy (17) | Finnish law (1) | Go (13) | Node (9) | Notes (4) | Together (47) |
+   | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+   | Code before `d91616d` | 1.82 | 12.75 | 1.00 | 9.48 | 7.33 | 3.20 | 35.58 |
+   | Code before the patch | 1.76 | 12.75 | 1.00 | 9.55 | 7.33 | 3.20 | 35.58 |
+   | With the patch | 1.72 | 12.75 | 1.00 | 9.54 | 7.33 | 3.40 | 35.73 |
+
+3. **Footnotes and links** (`pointed-to.mjs`): 35.0 of 46 with the patch, to the digit what the code before it gives, and more than the 34.6 of the first patch.
+4. **Made-up folders:** the two new tests of the search part pass ("ram limit" finds the one file about RAM among thirty about ramps with a chance over 0.9; "how long does the warranty last" keeps the warranty first). The test of the
+   marks, "an edit beside a passage, in it or of the line ends keeps it", passes too. None of the recorded tests shows the marks, because they edit no file.
+
+**Decision.** The owner decided on 28 December to apply the part for fault A at once, and the search part if the tests still missing (2 and 3) passed by the rule written for them before the run. They passed, so the whole patch is applied.
+**The lost place of test 1 is a known cost of it.** If a new folder shows a loss of the same kind, take the search part back: `passages` and `passageTerms` in `store.mjs` and the two tests named in 4.
+
+- The two tests of the search part closed their handle of the index after the folder was removed, which Windows refuses. They now close it in the test body, as does the older test that had failed GitHub's Windows tests since `d91616d`.
+- A record that a session wrote before the patch holds one hash for a passage instead of a mark for every line. It is read as it is, and such a passage is not found again after an edit.
 
 ## Why needed places rank low
 

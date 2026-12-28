@@ -16,6 +16,35 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   Short words find their other forms there too, such as "job" and "jobs", and a file edited during the session keeps its passages.
 - A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
   such file stopped the indexing of the whole folder.
+- No single file stops the searches of a folder any more. A file that another program holds locked, and a file that
+  breaks its converter in any way (HTML nested 20,000 levels deep, a Word file without its main part, an encrypted
+  `.xls`), is reported as failed and the rest is searched; only a fault of the installation, the disk or the index
+  still stops an update. A `.docx` or `.xlsx` that unpacks to more than the Office limits is refused unread, repeated
+  cells of an OpenDocument table add at most a million characters, and long runs of one sign no longer take seconds to read.
+- A folder prepared by someone else can no longer make a search run a program or call another computer. Git and
+  LibreOffice are started from the folders of `PATH` only, never from the indexed folder; the listing of files ignores
+  the commands that the folder's own Git settings name; and a `.doktimoi/server.json` is believed only when it names
+  an address the background server itself makes.
+- A background server that accepts a request and never answers holds a command up for at most ten minutes, and `stop`
+  for twenty seconds. The command then does the work itself.
+- In a Git folder, the files of a repository or submodule inside it are indexed, by that repository's own ignore rules.
+  Before, they were left out without a note. A file renamed only in upper and lower case stays listed on Windows and macOS.
+- The passages added to later calls carry the `[Context: ...]` line of `.doktimoicontext`, as search results do. A file
+  edited during the session keeps its added passages also when lines were added above them, a word was changed in
+  them or the line ends changed: a passage is found again by most of its lines, not by its whole text. A rare short
+  word of a question, such as "RAM" in a folder that speaks of ramps, weighs in their choice as a word of its own again.
+- `--where` also holds in a batch of the older form whose request has its own `paths`, and with `--path sub/` or
+  `--path ./sub`. `read` of several references gives text also with `--budget 256`. A range that ends before it starts
+  (`a.md:40-10`) and words after an unquoted `--query` are errors instead of an empty or partial answer. Forty `--ask`
+  questions of 512 characters fit one batch; the hook still asks for approval when they exceed 16 KiB.
+- Searches find a name with an underscore before its last part (`path_util.join`) in running text, a question typed with
+  decomposed letters (`a` and two dots for `ä`), and a question that holds a lone `_` or `'`. A link to a section is
+  followed also when its fragment is percent-encoded or named as GitHub names headings with signs. A cut never splits
+  an emoji. A colon in a message of a sequence diagram with aliases is stored as it is, and a DocBook file whose code
+  example shows `<!DOCTYPE` in CDATA is indexed.
+- The hook approves a draft for `unread` also in the system's folder for temporary files, where agents keep their notes.
+  A session note no longer names an indexed folder whose name holds a quote, a backtick or a line break or is longer than 80 characters.
+- Existing indexes rebuild once.
 - When space is tight, an excerpt also shows where its subject starts. A match deep in a section comes
   with the text that opens the section, where a default is usually stated, and a match in YAML front
   matter with the first text of the body. This applies to the two best passages of a question and

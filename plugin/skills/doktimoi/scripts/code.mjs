@@ -19,7 +19,7 @@ export const codeStyle = name => CODE_STYLE.test((name ?? '').replace(/_20_/g, '
  */
 export function codeBlock(code) {
   const fence = '`'.repeat(Math.max(3, ...Array.from(code.matchAll(/`+/g), match => match[0].length + 1)));
-  return `\n\n${fence}\n${code.replace(/\s+$/, '')}\n${fence}\n\n`;
+  return `\n\n${fence}\n${code.trimEnd()}\n${fence}\n\n`;
 }
 
 /**

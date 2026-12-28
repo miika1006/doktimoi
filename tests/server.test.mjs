@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +62,12 @@ async function stopServer(root) {
   if (!info) return;
   await request(info, { command: 'stop', token: info.token }).catch(() => {});
   for (let i = 0; i < 100 && alive(info.pid); i++) await new Promise(resolve => setTimeout(resolve, 100));
+}
+
+/** An unused address in the form the server gives its own pipe or socket. */
+function serverPipe() {
+  const name = `doktimoi-${randomBytes(8).toString('hex')}`;
+  return process.platform === 'win32' ? `\\\\.\\pipe\\${name}` : path.join(os.tmpdir(), `${name}.sock`);
 }
 
 function alive(pid) { try { process.kill(pid, 0); return true; } catch { return false; } }
@@ -227,7 +234,7 @@ test('fallback index cleanup preserves a pending server announcement until the s
 
 test('search falls back to running in-process when the recorded server does not answer', async t => {
   const root = await folder(t, true);
-  const pipe = process.platform === 'win32' ? '\\\\.\\pipe\\doktimoi-missing-test' : path.join(os.tmpdir(), 'doktimoi-missing-test.sock');
+  const pipe = process.platform === 'win32' ? '\\\\.\\pipe\\doktimoi-00000000deadbeef' : path.join(os.tmpdir(), 'doktimoi-00000000deadbeef.sock');
   const staleToken = 'a'.repeat(64);
   await fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ pipe, token: staleToken, pid: process.pid, script: await fs.realpath(cli), version: skillRequire('./package.json').version }));
   const result = run(['search', root, '--query', 'SERVER_TOKEN']);
@@ -277,7 +284,7 @@ test('stopServer waits for the server process to exit, not only for server.json 
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-stop-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   await fs.mkdir(path.join(root, '.doktimoi'));
-  const pipe = process.platform === 'win32' ? `\\\\.\\pipe\\doktimoi-stop-${process.pid}` : path.join(root, 's.sock');
+  const pipe = serverPipe();
   const info = path.join(root, '.doktimoi', 'server.json');
   // Like the real server: answer stop, remove server.json, then keep running while files close.
   const fake = spawn(process.execPath, ['-e', `
@@ -292,6 +299,58 @@ test('stopServer waits for the server process to exit, not only for server.json 
   }
   await stopFolderServer(root);
   assert.equal(alive(fake.pid), false);
+});
+
+test('a server that accepts and never answers holds up neither a request nor a stop', async t => {
+  const { stopServer: stopFolderServer, viaServer } = await import('../plugin/skills/doktimoi/scripts/server.mjs');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-stuck-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }));
+  await fs.mkdir(path.join(root, '.doktimoi'));
+  const script = path.join(root, 'cannot-serve.mjs');
+  await fs.writeFile(script, 'process.exit(1);');
+  const { version } = skillRequire('./package.json');
+  const pipe = serverPipe(), commands = [];
+  const stuck = net.createServer(socket => socket.on('error', () => {}).on('data', data => commands.push(JSON.parse(data).command)));
+  await new Promise((resolve, reject) => stuck.once('error', reject).listen(pipe, resolve));
+  try {
+    const announce = values => fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ pipe, token: 't', pid: process.pid, script, version, ...values }));
+    await announce();
+    const started = Date.now();
+    assert.equal(await viaServer(root, script, { command: 'search' }, 300), null, 'the caller runs the request itself');
+    assert.equal(await stopFolderServer(root, undefined, 300), null);
+    assert.ok(Date.now() - started < 10000, `took ${Date.now() - started} ms`);
+    assert.deepEqual(commands, ['search', 'stop']);
+  } finally { await new Promise(resolve => stuck.close(resolve)); }
+});
+
+test('a server.json that names an address the server never makes is ignored', async t => {
+  const { isServerPipe, serverStatus } = await import('../plugin/skills/doktimoi/scripts/server.mjs');
+  const name = 'doktimoi-0123456789abcdef';
+  const local = `\\\\.\\pipe\\${name}`;
+  assert.ok(isServerPipe(serverPipe()));
+  assert.ok(isServerPipe(local, 'win32'));
+  for (const pipe of [`\\\\otherhost\\pipe\\${name}`, `\\\\?\\pipe\\${name}`, `//./pipe/${name}`, '\\\\.\\pipe\\other', `${local}\\x`, `${local}\n`, name]) {
+    assert.equal(isServerPipe(pipe, 'win32'), false, pipe);
+  }
+  // A hook and a command can run with different TMPDIR, so the folder of a socket is free; its owner is checked when it is read.
+  for (const dir of ['/tmp', '/var/folders/x/T', '/private/var/folders/x/T', '/tmp/claude-1000']) assert.ok(isServerPipe(`${dir}/${name}.sock`, 'linux'), dir);
+  for (const pipe of ['/tmp/evil.sock', `/tmp/${name}.sock.x`, `/tmp/x/../${name}.sock`, `${name}.sock`, `./${name}.sock`, local]) {
+    assert.equal(isServerPipe(pipe, 'linux'), false, pipe);
+  }
+
+  // A listener outside the server's own form is never contacted, though its process runs.
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-forged-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, '.doktimoi'));
+  const pipe = process.platform === 'win32' ? `\\\\.\\pipe\\other-${process.pid}` : path.join(root, 'evil.sock');
+  let contacted = false;
+  const foreign = net.createServer(socket => { contacted = true; socket.destroy(); });
+  await new Promise((resolve, reject) => foreign.once('error', reject).listen(pipe, resolve));
+  try {
+    await fs.writeFile(path.join(root, '.doktimoi', 'server.json'), JSON.stringify({ pipe, token: 't', pid: process.pid }));
+    assert.equal(await serverStatus(root), null);
+    assert.equal(contacted, false);
+  } finally { await new Promise(resolve => foreign.close(resolve)); }
 });
 
 test('status names missing npm packages and the install command, and stays unchanged once complete', async t => {

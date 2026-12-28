@@ -399,7 +399,7 @@ The index database also keeps the text of documents you changed or deleted, unus
 The hooks approve a command without asking only if it is a single `help`, `search`,
 `batch`, `read`, `unread`, `files` or `status` call of this plugin on an already indexed folder, every
 option is one the hook parses strictly, and nothing in it could be expanded, chained or
-redirected by a shell. A draft for `unread` must be a file inside the working folder or the indexed folder. Everything else, including `build`, `sync`, `install`, `embed`,
+redirected by a shell. A draft for `unread` must be a file inside the working folder, the indexed folder or the system's folder for temporary files, where agents keep their notes. Everything else, including `build`, `sync`, `install`, `embed`,
 `disable-semantic`, `mcp`, pipes, `;`, `&&`, redirection and substitutions, goes through the
 normal permission prompt. The approval rules are tested case by case in
 [tests/hook.test.mjs](tests/hook.test.mjs).

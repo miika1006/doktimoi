@@ -57,6 +57,12 @@ function parallelLine(item, localCopies) {
   return `[Same text as lines ${from}-${to}: ${ref} under ${heading}]`;
 }
 
+/**
+ * The start of a text, at most `length` long and never ending in half of a surrogate pair.
+ * @example cutText('ab\u{1F6A4}', 3) // 'ab'
+ */
+export const cutText = (text, length) => text.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
+
 /** Prints an extraction warning in full the first time in one output and as a short pointer afterwards. */
 export function onceWarning(warned, warning) {
   const text = warning.replace(/^Extraction:\s*/i, '');
@@ -223,7 +229,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       return;
     }
     if (whole.known || typeof whole.text !== 'string') return;
-    const attempt = length => ({ ...whole, fingerprint: undefined, text: whole.text.slice(0, length) + CUT_NOTE });
+    const attempt = length => ({ ...whole, fingerprint: undefined, text: cutText(whole.text, length) + CUT_NOTE });
     const fitsWith = length => {
       questions[i] = { ...questions[i], evidence: [id] };
       result.evidence.push(attempt(length));

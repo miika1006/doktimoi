@@ -110,7 +110,12 @@ test('repeated --ask maps one fact to each v1 question and enforces the same lim
   for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(41).fill('fact'), [...Array(24).fill('fact'), ' ']]) {
     assert.throws(() => proseRequest({ ask: invalid }), /ask|questions/);
   }
-  assert.throws(() => proseRequest({ ask: Array(10).fill('ä'.repeat(500)) }), /16 KiB/);
+  for (const letter of ['a', 'ä']) {
+    const longest = proseRequest({ ask: Array(40).fill(letter.repeat(512)) });
+    assert.deepEqual(parseBatch(JSON.stringify(longest)), longest, 'the server and the retrieval check it again');
+    assert.throws(() => proseRequest({ ask: Array(40).fill(letter.repeat(512)) }, { relativeFilters: true }), /16 KiB/, 'not approved automatically');
+  }
+  assert.throws(() => parseBatch(JSON.stringify(batch(...Array(10).fill({ ask: 'q', queries: ['ä'.repeat(500), 'b'.repeat(500), 'c'.repeat(500)] })))), /16 KiB/);
   // The count error tells the agent how to split, so an approved oversized command costs one retry.
   assert.throws(() => proseRequest({ ask: Array(45).fill('fact') }), /at most 40 --ask values \(got 45\); send the first 40 and the rest as a second batch/);
   for (const extra of [{ requests: '[]' }, { small: true }, { query: ['x'] }, { next: true },
