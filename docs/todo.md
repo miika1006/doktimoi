@@ -9,8 +9,9 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
   [`stop-rule-plan.md`](stop-rule-plan.md#the-patch)).
 - **Branches.** `main` is the released 0.21.0. `claude/nifty-knuth-l0fz2b` is the development branch and holds everything else: the new text recognition, diagrams, code inside documents, the free
   test tools, optional semantic search and the algorithm (passages the session was not shown). `claude/meaning-search` and `claude/session-coverage` were merged into it and hold nothing of their own.
-- **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). A repeat has not been made.
-- **Waiting for the owner:** the release, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed, and agent runs made on Windows. Nothing accepted for an earlier release is accepted in this development version (the owner, 28 December 2026): each known gap is open until it is fixed or accepted anew.
+- **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). **The repeat of 28 December, on Windows with that day's code, holds three of the four**
+  ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)): 0 wrong answers against 8 and fewer tokens, but the places never on screen (1.33 against 2.17 a run) miss their limit, p 0.058 against 0.05.
+- **Waiting for the owner:** the release, what to make of the repeat, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed. Nothing accepted for an earlier release is accepted in this development version (the owner, 28 December 2026): each known gap is open until it is fixed or accepted anew.
 - One damaged Word file stops the indexing of a whole folder in the released 0.21.0. It is corrected on the development branch.
 - The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison). A stop rule and changes of the ranking were tested and dropped; what could still help: [`stop-rule-plan.md`](stop-rule-plan.md).
 
@@ -30,6 +31,17 @@ All 26 are corrected. What the corrections left open, from [`code-review.md`](co
 
 - Four of five agents kept their draft in Claude Code's scratch folder and got an approval prompt ([runs of 25 December](meaning-search-plan.md#agent-runs-of-25-december-not-passed)). Since 28 December the hook approves a
   draft there too. Whether agents now run the check without a prompt has not been measured.
+
+## Leads of the repeat on Windows, 28 December
+
+Seen in the call logs or the checker, so more than a debrief's word. None is corrected.
+
+- **The hint to `inspect` a partly read document leads to a refused call.** The hook does not approve `inspect`, and an agent told to follow Doktimoi's hints runs it: 11 of the 12 runs on the two Office folders lost a call this way,
+  in both versions alike. Either the hook approves `inspect` when it only reads (a widened case needs its test), or the hint names a command that is approved.
+- **`check-answers.mjs` calls a citation missing when the file name holds a space:** "uncited" for 17 of 25 answers of `ely-pdf` and 19 of `word-fi`, on Linux as on Windows. Comparisons that read the answers are not affected; a screen
+  that trusts the checker is.
+- **The ordinary-file arm cannot open Word files on Windows unless the agent thinks of Python,** the only program the runner allows it for that. One of two such runs answered nothing. The task text could name it, for both systems alike.
+- From the debriefs only, both versions alike: `read` stops at its limit and leaves references unread (16 of 24 runs); the note on extraction is repeated on every excerpt (18); an excerpt stops before the deciding line (10).
 
 ## Excerpts and read hints
 

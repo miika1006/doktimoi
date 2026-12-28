@@ -12,7 +12,7 @@ are in this repository's history, so every commit named here can be checked out.
 | [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
 | [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
-| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | **Passed on four unused folders** ([record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md)): 0 wrong answers against 10. Before that: 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)). | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) |
+| [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | **Passed on four unused folders** ([record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md)): 0 wrong answers against 10. Repeated on Windows with the code of 28 December: 3 of 4 rules, 0 wrong answers against 8 ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)). Before that: 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)). | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) |
 
 The coverage search as one patch on `e3770d6`: `git show 83a9c5f:benchmarks/replay/coverage-search.patch`.
 
@@ -198,7 +198,11 @@ on new folders, where accuracy decides. Each call prints less than before; the e
 
 **With agents on four unused folders like the owner's: [passed](../benchmarks/claude/four-folders-2026-12-31-linux/README.md), all four rules.** 100 new questions on long Finnish Markdown files, Finnish PDFs, Finnish Word documents and English Office files, three
 runs a version and folder. 0 wrong answers of 300 against 10 for the development branch, 1.25 against 2.33 needed places a run never on screen, and 0.89 times its tokens (mean of the folders). The list price a run was 16% higher. Four of the ten wrong answers
-lacked a place that the added passages showed the algorithm; the others cannot be credited to it. The branches differ in more than the added passages, and the comparison has not been repeated.
+lacked a place that the added passages showed the algorithm; the others cannot be credited to it. The branches differ in more than the added passages.
+
+**Repeated on 28 December 2026, on Windows and with that day's code: three of the four rules hold** ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)). 0 wrong answers of 300 against 8, and 0.86 times the tokens. The places never on screen,
+1.33 against 2.17 a run, miss their limit (p 0.058 against 0.05), so by the outcomes written before the runs the gain is not repeated in full. Five of the eight wrong answers lacked a place that the added passages showed the algorithm.
+The folders were no longer unused: their missed places had been studied on 26 December.
 
 ## What the experiments taught
 

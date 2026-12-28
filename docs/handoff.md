@@ -33,11 +33,15 @@ hundreds of long Markdown files, PDFs, Excel and Word files, and the answers are
 [Record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md): all four rules hold. 0 wrong answers of 300 for the algorithm, 10 of 300 for the development branch, 1 of 100 for ordinary file tools. All 28 approved runs are used up, and the verdicts and
 the key are committed. The recordings were never committed, because this repository is public; they are only on the machine of that session.
 
+**The repeat, 28 December 2026, on Windows and with that day's code** ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)): **three of the four rules hold, and the rule on places never on screen fails narrowly**
+(1.33 against 2.17 a run, p 0.058 with a limit of 0.05). 0 wrong answers of 300 for the algorithm again, 8 of 300 for the branch before it; 254,000 tokens a run against 309,000. By the outcomes written before the runs the gain is
+therefore not repeated in full, and what to make of it is the owner's decision. The folders were no longer unused. The debriefs cost as much again as the runs ($21 on top of $23 at list prices): name that cost when asking for runs.
+
 ## Next
 
 1. **Go on from the development branch** `claude/nifty-knuth-l0fz2b`. `claude/session-coverage` was merged into it on 25 December 2026 with the owner's approval. `main` is unchanged.
-2. **Before a release:** fix the go-16 gap ([`todo.md`](todo.md)) and make agent runs on Windows. The owner said on 28 December 2026 that nothing accepted for an earlier release is accepted in this development
-   version: every known gap is open again until it is fixed or accepted anew. Agent runs need the owner's approval, and so does a repeat of the comparison, which `AGENTS.md` asks for before a gain in accuracy is claimed.
+2. **Before a release:** fix the go-16 gap ([`todo.md`](todo.md)). The owner said on 28 December 2026 that nothing accepted for an earlier release is accepted in this development
+   version: every known gap is open again until it is fixed or accepted anew. Agent runs on Windows are made (the repeat above); the release checks of `AGENTS.md` on the benchmark tasks are not. Agent runs need the owner's approval.
    The weekly usage limit noted here earlier belonged to the machine of another session. On the owner's Windows machine no limit holds runs back.
 3. **Done on 28 December 2026, with the owner's decisions of that day:**
    - The 26 faults of the [code review](code-review.md#corrected-on-28-december-2026) are corrected, each with a test. What is still open is listed there.
