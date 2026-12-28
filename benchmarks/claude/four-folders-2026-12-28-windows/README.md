@@ -56,7 +56,7 @@ a time. The user's own rules load in both versions (`AGENTS.md`); one of them te
 which the hook does not approve, so that call was refused.
 
 **Cost.** The 28 measured runs came to $23.05 at list prices ($9.63, $8.20 and $5.22). The 24 debriefs came to $21.39 more, about as much as a run each, because a resumed session reads its whole conversation again. No result
-counts them, but the owner pays for them: say so before the next series.
+counts them.
 
 **What the agents said afterwards** ([how to read debriefs](../../run-guide.md#debriefs-ask-the-agent-why-it-missed)): leads, not results. Ten of the twelve algorithm agents called the added passages useful, two mostly noise; five also named repeats
 or passages off the subject among them. Raised by both versions alike: `read` stops at its limit and leaves references unread (16 of 24), the note on extraction is repeated on every excerpt (18), the hint to `inspect` a partly read

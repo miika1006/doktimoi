@@ -13,7 +13,8 @@ hundreds of long Markdown files, PDFs, Excel and Word files, and the answers are
 - **Accuracy decides.** Tokens may rise for a good reason, must stay below ordinary file tools, and the rise is explained (`AGENTS.md`).
 - **Few general mechanisms.** No hand-set rules one after another, and nothing tuned on the documents or runs that judge it. An idea is tested with numbers before it is dropped.
 - **No feature is removed,** and `main` is not changed. No pull request, merge or release without asking.
-- Agent runs use up the owner's subscription: ask first, with the number of runs and the list price. No run is approved now.
+- **The cost of agent runs is no concern in development** (the owner, 28 December 2026): no price is estimated or asked about before runs, and they may be made on the owner's Windows machine when the work needs them. Say which runs are made and how many.
+  Tokens and price matter in the result: the skill must work with fewer tokens, and if possible cheaper.
 - Everything must work on Linux, Windows and macOS. Work, code and commits are in English; messages to the owner are in Finnish, short and in plain words.
 
 ## Where things are
@@ -35,13 +36,13 @@ the key are committed. The recordings were never committed, because this reposit
 
 **The repeat, 28 December 2026, on Windows and with that day's code** ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)): **three of the four rules hold, and the rule on places never on screen fails narrowly**
 (1.33 against 2.17 a run, p 0.058 with a limit of 0.05). 0 wrong answers of 300 for the algorithm again, 8 of 300 for the branch before it; 254,000 tokens a run against 309,000. By the outcomes written before the runs the gain is
-therefore not repeated in full, and what to make of it is the owner's decision. The folders were no longer unused. The debriefs cost as much again as the runs ($21 on top of $23 at list prices): name that cost when asking for runs.
+therefore not repeated in full, and what to make of it is the owner's decision. The folders were no longer unused. The debriefs cost as much again as the runs ($21 on top of $23 at list prices).
 
 ## Next
 
 1. **Go on from the development branch** `claude/nifty-knuth-l0fz2b`. `claude/session-coverage` was merged into it on 25 December 2026 with the owner's approval. `main` is unchanged.
 2. **Before a release:** fix the go-16 gap ([`todo.md`](todo.md)). The owner said on 28 December 2026 that nothing accepted for an earlier release is accepted in this development
-   version: every known gap is open again until it is fixed or accepted anew. Agent runs on Windows are made (the repeat above); the release checks of `AGENTS.md` on the benchmark tasks are not. Agent runs need the owner's approval.
+   version: every known gap is open again until it is fixed or accepted anew. Agent runs on Windows are made (the repeat above); the release checks of `AGENTS.md` on the benchmark tasks are not.
    The weekly usage limit noted here earlier belonged to the machine of another session. On the owner's Windows machine no limit holds runs back.
 3. **Done on 28 December 2026, with the owner's decisions of that day:**
    - The 26 faults of the [code review](code-review.md#corrected-on-28-december-2026) are corrected, each with a test. What is still open is listed there.

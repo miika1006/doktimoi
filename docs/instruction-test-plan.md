@@ -2,7 +2,7 @@
 
 Written on 26 December 2026. Read [`handoff.md`](handoff.md) first for the goal and the owner's decisions.
 
-**The agent runs of this plan need the owner's consent.** No usage limit holds them back on the owner's Windows machine. Everything before them is free.
+**The agent runs of this plan need no approval for their cost** (the owner, 28 December 2026), and no usage limit holds them back on the owner's Windows machine. Everything before them is free.
 
 **State: the free tests are done, and no other text passed them. Keep today's instruction.** `AGENTS.md` allows agent runs only for what passes the free test, so the comparison below is ready to start but not recommended. The user's own sentence, the idea that began this,
 triples the needed places that a session never shows.
@@ -169,7 +169,7 @@ echo 'When you ask again for a missing fact, add the words of its question that 
 for c in node-api mixed-notes; do
   r=benchmarks/claude/$c-2026-12-22-linux/plugin
   node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/$c --version today=. --version new=. --add new="$D/added.txt" \
-    --output "$D/$c" --run $r/1-plugin.events.jsonl --run $r/2-plugin.events.jsonl --run $r/3-plugin.events.jsonl   # add --go after the owner's consent
+    --output "$D/$c" --run $r/1-plugin.events.jsonl --run $r/2-plugin.events.jsonl --run $r/3-plugin.events.jsonl   # add --go to start the agents
 done
 ```
 
@@ -262,7 +262,7 @@ folder that is `sealed`, so take that line out of `questions.json` when all runs
 ```sh
 WORK=$HOME/wording-work                                              # a folder outside the repository; $R as above
 node $R/run.mjs prepare $WORK && node $R/run.mjs run $WORK --dry      # lists the runs; it also calls `claude --version`
-node $R/run.mjs run $WORK                                            # only with consent; the same command goes on after a stop
+node $R/run.mjs run $WORK                                            # the same command goes on after a stop
 node $R/judge.mjs evidence && node $R/judge.mjs sheet                 # commit the runs without *.events.jsonl
 ```
 

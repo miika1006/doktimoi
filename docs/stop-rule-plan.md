@@ -21,7 +21,7 @@ free tests that were still missing: [what was measured and decided](#the-patch).
 3. **Do not go on with small changes of the ranking.** A change that means nothing moves a set by up to 0.8 places, and recordings with the same questions cannot confirm an idea that came from them.
    - **New questions first.** Write the questions of a new folder before any search, so that an idea can fail on something it did not come from. The four folders have 13 places that were missed, which is too few.
    - **Leave the agent's words as they are:** no other wording beat them in the free tests ([`instruction-test-plan.md`](instruction-test-plan.md): 12.0 of 344 places never shown, against 12.3 to 16.4 with question words added and 36.0 with the user's sentence).
-4. **Agent runs only with the owner's consent.** The repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed was made on 28 December 2026 on Windows:
+4. **Agent runs.** Their cost is no concern in development (the owner, 28 December 2026). The repeat of the comparison that `AGENTS.md` asks for before a gain in accuracy is claimed was made on 28 December 2026 on Windows:
    [three of its four rules hold](../benchmarks/claude/four-folders-2026-12-28-windows/README.md), 0 wrong answers against 8, and the places never on screen miss their limit (p 0.058). It cost $23 at list prices and its debriefs $21 more.
    For a next series use a new results folder, write its rules first and use folders that no run has met.
 

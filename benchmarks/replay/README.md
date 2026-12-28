@@ -56,7 +56,7 @@ So a change goes through these steps, and stops at the first one it fails:
 
 1. `node --test`.
 2. This bench, against a rule written down first.
-3. About ten agent runs, only on tasks where today's search loses most, with the owner's consent: they use the subscription.
+3. About ten agent runs, only on tasks where today's search loses most.
 4. Five paired runs per task before a release (AGENTS.md).
 
 ## When agents miss something
@@ -89,7 +89,7 @@ Follow these steps in order. The first two are free and decide what kind of faul
    - *Round 2:* each agent reads all other replies, says which fit its own case and which it believes least, corrects itself, and names one
      change. Those that stated it say what they did differently.
 
-   A run costs about $0.42 at list price for both rounds (Kubernetes, `claude-opus-5-5`). Get the owner's consent first.
+   A run costs about $0.42 at list price for both rounds (Kubernetes, `claude-opus-5-5`).
    A stopped series goes on where it was when started again with the same `--output`.
 4. **Check the replies against the recordings.** They are explanations after the fact, and round 2 makes agreement likely. Calls, quotes and
    lengths can be checked, reasons cannot. In the [first use](../claude/meaning-search-2026-12-25-linux/debrief/README.md) three agents blamed the word
