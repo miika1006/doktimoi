@@ -1,0 +1,105 @@
+{
+  "startedAt": "2026-12-28T09:02:06.640Z",
+  "corpus": {
+    "manifestSha256": "ce88b6c39e2ac927c68a5a1fcb67c826480284c40b59649b0774120d6fe862ef",
+    "files": 57,
+    "bytes": 1160467
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "8350470935750566a720ce2046886384ea7fbdfdd07fa53c321c77a16e91da3a",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\course-fi\\task.md",
+  "taskSha256": "c07585169335533a58794ff9012e6f2d958ff1e055711ad8d4b1ffe31799f5ca",
+  "skillSha256": "e44b86e3053ec30b36eef45afc5c6d4d5dc0d150f1fc84a6317e135bf8f96b4f",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 87146,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "304c7f2d-abe5-4127-a2d2-442050afda61",
+      "usage": {
+        "input_tokens": 585914,
+        "cached_input_tokens": 515866,
+        "cache_write_input_tokens": 70024,
+        "output_tokens": 10424,
+        "cost_usd": 0.8719412000000002,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 585914,
+            "cached_input_tokens": 515866,
+            "cache_write_input_tokens": 70024,
+            "output_tokens": 10424,
+            "cost_usd": 0.8719412000000002
+          }
+        }
+      },
+      "totalTokens": 596338,
+      "uncachedInputTokens": 70048,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 585914,
+          "cached_input_tokens": 515866,
+          "cache_write_input_tokens": 70024,
+          "output_tokens": 10424,
+          "cost_usd": 0.8719412000000002
+        }
+      },
+      "commands": 37,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24995,
+      "modelRounds": 12,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "d3d54c797d9a1a00a9a944a761b2b8bc3e4154f8904fa0eb76bc316164c66e4a"
+}

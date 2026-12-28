@@ -1,0 +1,294 @@
+{
+  "startedAt": "2026-12-28T09:06:32.058Z",
+  "corpus": {
+    "manifestSha256": "2b7568667e203a5e618fe51dd6b5c94fc98775fd5577326f420206550d3c0fbd",
+    "files": 197,
+    "bytes": 10722315
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": "C:\\TEMP\\dk-four\\index\\development\\business-office",
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "8350470935750566a720ce2046886384ea7fbdfdd07fa53c321c77a16e91da3a",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\business-office\\task.md",
+  "taskSha256": "cf4d72386d78978cf896ad65b7cec9cfb1cffa51622aa79dab4bf1abbc556f81",
+  "skillSha256": "298ff5d37a38c64c342284d850de11cdcfe21562afb129de06c6bc6bb025d007",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 62011,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 21,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "a1ea5838-51d4-4f4d-b1c6-b709c3ac9b1e",
+      "usage": {
+        "input_tokens": 291943,
+        "cached_input_tokens": 242146,
+        "cache_write_input_tokens": 49783,
+        "output_tokens": 6557,
+        "cost_usd": 0.5778892,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 291943,
+            "cached_input_tokens": 242146,
+            "cache_write_input_tokens": 49783,
+            "output_tokens": 6557,
+            "cost_usd": 0.5778892
+          }
+        }
+      },
+      "totalTokens": 298500,
+      "uncachedInputTokens": 49797,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 291943,
+          "cached_input_tokens": 242146,
+          "cache_write_input_tokens": 49783,
+          "output_tokens": 6557,
+          "cost_usd": 0.5778892
+        }
+      },
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 20414,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q9",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q10",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q11",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q12",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q14",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q15",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q16",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q17",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q18",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q19",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q20",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q21",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q22",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q23",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q24",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_015k5diWw4RyQcXVHdGZaHuf",
+            "ordinal": "Q25",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01L3PpypodMGRVWnczBCCQak",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01L3PpypodMGRVWnczBCCQak",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01L3PpypodMGRVWnczBCCQak",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01L3PpypodMGRVWnczBCCQak",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01963kzcuwsXZdKUmrcd1u7p",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01963kzcuwsXZdKUmrcd1u7p",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_018oazEX2vBLpj2ycdAwufYj",
+            "command": "doktimoi inspect \"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-plugin-XNlbnn\\docs\" \"ID Theft Policy-v2.docx\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 6,
+        "launcherCommands": 6,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 4,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "fc077d8abaf1b9f5e80126f23331a420db0aa6928ec5dc789fe5991fd87a0fb1"
+}
