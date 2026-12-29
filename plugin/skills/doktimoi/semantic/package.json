@@ -13,7 +13,7 @@
     "node-llama-cpp": "3.22.3"
   },
   "overrides": {
-    "tar": "^8.1.3"
+    "tar": "^8.2.3"
   },
   "allowScripts": {
     "node-llama-cpp": true
