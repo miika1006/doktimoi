@@ -75,6 +75,22 @@ The development checkout addresses three problems found in the recordings. Verif
 - A `ratio` of two lookups.
 - Verify that agents use `files` for named columns and joins, while questions about named subjects start with a prose batch.
 
+## Review of 29 December 2026
+
+An independent review of commit `f3589cfa` checked each suspected fault against the recordings before anything changed. Corrected, with every replayed output unchanged: the `No two-word form` notice for a word split by a line break, wider spacing or a dash, and the neighbouring section an excerpt lost when it was extended to its sentence end. The runner hash now also covers `shadowing-plugins.mjs`. Open:
+
+- **The measured result is narrow.** The final code used fewer tokens than ordinary files in 30 of 30 pairs (2,349,098 against 1,410,126), with one model (Codex, GPT-6.3 Astra) on WSL and six synthetic tasks, five of which were also used while the code changed, in one series of five pairs each without a repeat. Earlier code of 28 and 29 December used more than ordinary files on the Go task (655,155 against 1,119,358, 0 of 5 pairs) and the Node.js task (572,757 against 882,319, 0 of 5 pairs). Neither was run again with the final code, and Claude Code was not run with it at all. The runs are kept outside the checkout.
+- **Fewer tokens in total is not a lower price.** In those 30 pairs uncached input rose from 230,300 to 315,662.
+- **Accuracy gaps that repeated in earlier Codex series**, each against 10 of 10 with ordinary files: a currency given in 5 and 4 of 10 answers, an eligibility condition in 8 and 7 of 10, and the stricter of two size limits in 6 of 10 on Windows. They block a release until a series on the final code clears them.
+- **The control prompt changed.** It no longer asks for selective searches and reads, and the Office tasks no longer name Python for reading the files. Totals measured before and after are not comparable. A small trial suggests the removed sentence lowers the control's tokens on Claude Code (98,645 against 123,480 on Opus 5.6, four runs each) and hardly on Codex, so a Claude Code comparison should measure both prompts or keep the sentence in both arms.
+- **Trimming shown paragraphs from the edges of an added passage can drop a list's lead-in or a closing condition**, because lines count as shown for the whole session and not for their source. In 155 replayed runs 285 lead-ins were dropped, 73 of them on the strength of another source and 10 with a negation. Keeping a lead-in that ends in a colon changes 166 of 876 later outputs and loses no needed place; trimming only what the same source printed also keeps the closing condition and changes 429. Both need paired runs.
+- **The paragraph of consecutive conditions leaves spare room unused** in 15 of 1,017 replayed later calls, where the rest of its passage would have fitted. Adding the rest after all other passages moves no needed place and replaces the test that fixes the deferral.
+- **The gain of the consecutive-condition rule on the bench comes from go-16 alone**, the question that suggested it: without go-16 the three replayed sets stand at 166, 120 and 127 against 169, 123 and 130 before the rule, which is within the noise of the bench. It still needs paired runs on a corpus that did not suggest it.
+- A passage promoted for its two-word spelling prints `Possible spelling` only when its best paragraph fits. Printing it always changes 2 of 414 replayed batches.
+- The key of go-10 contains "(added in Go 1.21)", which the question does not ask for. Answers passed the earlier check only by citing `go1.21.md`. Correcting the key moves go-10 to hand review in every recorded run.
+- The sentence "a partial line ends with its next step" in the `files` output is stale for a source that is not fully indexed.
+- The limits of the late additions (140 and 90 tokens, two leads, 250 characters, eight lines, four opening words and the weights of the line score) were not compared with other values.
+
 ## Comparisons still needed on the development checkout
 
 - Claude Code on Windows, and on Linux the Finnish statutes, PDF and Office, and open-records tasks.

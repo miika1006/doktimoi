@@ -12,6 +12,7 @@ Agents should find the relevant details in a folder of documents at least as rel
 - **The algorithm** (added passages that the session was not shown, `leftovers.mjs`) stays in development until it is the best choice. A failed comparison is no reason to stop it.
 - **Accuracy decides.** Tokens may rise for a good reason, must stay below ordinary file tools, and the rise is explained (`AGENTS.md`).
 - **Few general mechanisms.** No hand-set rules one after another, and nothing tuned on the documents or runs that judge it. An idea is tested with numbers before it is dropped.
+- `main` is not changed. No pull request, merge or release without asking.
 - Keep features intact. Obtain consent before downloading or enabling an embedding model.
 - Treat earlier release exceptions as open until fixed or accepted again.
 - Debrief every plugin benchmark with a question key. Check leads from the replies against the recordings.
