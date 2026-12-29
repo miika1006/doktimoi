@@ -71,6 +71,12 @@ export function settingNames(text) {
 }
 
 /**
+ * Collects the distinct code and setting names a passage can refer to.
+ * @example namesIn('MAX_TRIPS and routeCount') // Set { 'MAX_TRIPS', 'routeCount' }
+ */
+export const namesIn = text => new Set([...codeNames(text), ...settingNames(text)]);
+
+/**
  * Tells whether a question's words include every word of a setting's own name, written together or apart.
  * @example asksForSetting('how many entries at max', 'Cache.maxEntries') // true
  */

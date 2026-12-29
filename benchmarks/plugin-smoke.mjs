@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
+import { assertClaudeSession, assertNoShadowingPlugin, claudeEnvironment } from './shadowing-plugins.mjs';
 
 const plugin = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugin');
 const cli = path.join(plugin, 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
@@ -35,7 +35,7 @@ function claude(cwd, prompt) {
     // Bash is not allowed here: a doktimoi command runs only if the plugin's hook approves it.
     '--disallowedTools', 'WebSearch', 'WebFetch', 'Agent', 'Edit', 'Write', 'NotebookEdit'];
   return new Promise((resolve, reject) => {
-    const child = spawn(values.claude, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(values.claude, args, { cwd, env: claudeEnvironment(), stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     child.stdout.on('data', part => { out += part; });
     child.stderr.on('data', part => { err += part; });
@@ -52,6 +52,7 @@ function claude(cwd, prompt) {
 
 /** Summarizes the tool calls, their results and the final answer of one session. */
 function summarize(events) {
+  assertClaudeSession(events, plugin);
   const calls = [], results = new Map();
   for (const event of events) {
     for (const block of event.message?.content ?? []) {

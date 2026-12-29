@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * What would the leftovers of a session (plugin/skills/doktimoi/scripts/leftovers.mjs) have shown the
- * recorded runs, printed after every batch and read that follows the first batch? Nothing the runs did
- * is replaced, and the product's own code chooses.
+ * recorded runs, printed after every batch and read that follows the first batch? Replay the same
+ * commands and their original main answers, replacing any previous additions.
  *
  *   node benchmarks/replay/leftovers.mjs --runs FOLDER... [--corpus NAME]... [--cli PATH] [--work FOLDER] [--save FILE]
  */
@@ -13,11 +13,23 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { countTokens } from '../offline-metric.mjs';
-import { askedIn, onScreen, openCorpus, questionSets, recordedRuns, replayed, table } from './replay.mjs';
+import { askedOf, onScreen, openCorpus, questionSets, recordedRuns, table } from './replay.mjs';
 
 const CLI = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'plugin', 'skills', 'doktimoi', 'scripts', 'doktimoi.mjs');
 const LINE_NUMBER = /^[^\S\n]*(?:[\w./\\: -]*?[:-])?\s*\d+(?:→|\t|:|-|: )/gm;
 
+/**
+ * Removes the previous run's added evidence before estimating room and tracking what the session saw.
+ * @returns {string} The original response, or an empty string for a failed or unavailable call.
+ * @example const printed = primaryOutput(call)
+ */
+export function primaryOutput(call) {
+  if (call.error || call.incomplete) return '';
+  if (!['batch', 'read'].includes(call.doktimoi?.command)) return call.output;
+  return call.output.split(/\r?\n\r?\nNot shown to you before: passages that may answer the questions asked so far\.\r?\nU1 [^\r\n]+:/, 1)[0];
+}
+
+/** Recalculates added evidence using only the main results of successful calls. */
 async function measure(runs, { cli, work }) {
   const { remember } = await import(pathToFileURL(path.join(path.dirname(cli), 'unread.mjs')).href);
   const rows = [];
@@ -26,17 +38,19 @@ async function measure(runs, { cli, work }) {
     try {
       for (const run of list) {
         const session = `replay ${run.name} ${randomUUID()}`, added = [];
+        const outputs = run.calls.map(primaryOutput);
         let tokens = 0, resent = 0, ms = 0, calls = 0;
         for (const [i, call] of run.calls.entries()) {
-          const command = call.doktimoi?.command, args = !call.error && ['batch', 'read'].includes(command) && (command === 'read' ? [] : replayed(run, opened, call));
+          if (call.error || call.incomplete) continue;
+          const printed = outputs[i], asked = askedOf(call, run.docs, opened.root);
           let text = '';
-          if (args) {
-            const { questions, options } = askedIn(args), started = performance.now();
-            text = await opened.project.leftovers(questions, { ...options, session, printed: call.output });
+          if (asked) {
+            const { questions, options } = asked, started = performance.now();
+            text = await opened.project.leftovers(questions, { ...options, session, printed });
             ms += performance.now() - started;
             calls++;
           }
-          await remember(opened.root, session, `${call.doktimoi ? call.output : call.output.replace(LINE_NUMBER, '')}\n${text}`, {});
+          await remember(opened.root, session, `${call.doktimoi ? printed : printed.replace(LINE_NUMBER, '')}\n${text}`, {});
           if (!text) continue;
           const cost = countTokens(text);
           added.push(text);
@@ -44,7 +58,6 @@ async function measure(runs, { cli, work }) {
           // Later calls send it again. Calls made at the same time count one by one, so this is the most it can be.
           resent += cost * Math.max(1, run.calls.length - i);
         }
-        const outputs = run.calls.map(call => call.output);
         rows.push({ run: run.name, corpus: corpus.name, used: run.tokens, tokens, resent, ms: ms / Math.max(1, calls), questions: corpus.positives.map(question => ({
           id: question.id, wrong: !!run.answers.get(question.id)?.wrong, before: onScreen(question, outputs), after: onScreen(question, [...outputs, added.join('\n\n')]) })) });
       }

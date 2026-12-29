@@ -15,9 +15,9 @@ import { safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { fingerprint } from '../plugin/skills/doktimoi/semantic/index.mjs';
 import { decide } from '../plugin/hooks/pretooluse.mjs';
-import { debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
+import { assertRecordedDebrief, debriefAnswer, debriefPrompt, sessionId, transcriptCalls } from './debrief.mjs';
 import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
-import { assertNoShadowingPlugin } from './shadowing-plugins.mjs';
+import { assertClaudeSession, assertCodexProfile, assertNoShadowingPlugin, assertRunAudit, benchmarkEnvironment, claudeEnvironment } from './shadowing-plugins.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const pluginDir = path.join(repo, 'plugin');
@@ -56,7 +56,8 @@ export function commandWords(command, unwrap = true) {
  */
 export function doktimoiArgs(words) {
   if (!words?.length) return null;
-  if (/^node(?:\.exe)?$/i.test(words[0]) && /[\\/]scripts[\\/]doktimoi\.mjs$/.test(words[1] ?? '')) return words.slice(2);
+  const runtime = path.win32.isAbsolute(words[0]) ? path.win32.basename(words[0]) : words[0];
+  if (/^node(?:\.exe)?$/i.test(runtime) && /[\\/]scripts[\\/]doktimoi\.mjs$/.test(words[1] ?? '')) return words.slice(2);
   return /(?:^|[\\/])doktimoi$/.test(words[0]) ? words.slice(1) : null;
 }
 
@@ -352,7 +353,7 @@ export function auditRun(raw, mode, competitor, workspace) {
 /** Evaluates one event set so unfinished commands cannot contribute to completed call counts. */
 function auditItems(events, mode, competitor, workspace) {
   const audit = { retrievalQuestions: [], targetedReads: [], deniedAttempts: [], skillReads: 0, skillLoads: 0, competitorCommands: 0, successfulCompetitorCommands: 0, doktimoiCommands: 0, launcherCommands: 0, hybridCommands: 0, successfulHybridCommands: 0, referenceReads: 0, visualReads: 0, filenameCommands: 0, calculationCommands: 0, violations: [], operationErrors: [], cappedOutputs: 0, emptySearches: 0, repeatedCommands: 0,
-    autoCommands: 0, autoOutcomes: { lexical: 0, partial: 0, semantic: 0, failed: 0, meaningOnlyNotes: 0 }, subagentCalls: 0, mainAgentCommands: 0 };
+    successfulDoktimoiCommands: 0, autoCommands: 0, autoOutcomes: { lexical: 0, partial: 0, semantic: 0, failed: 0, meaningOnlyNotes: 0 }, subagentCalls: 0, mainAgentCommands: 0 };
   // The plugin arm is the Doktimoi arm reached through the installed plugin, so the same commands are allowed.
   const treatment = ['doktimoi', 'plugin', 'subagent'].includes(mode);
   const seen = new Set();
@@ -453,6 +454,8 @@ function auditItems(events, mode, competitor, workspace) {
     if (doktimoi && /\b(?:rg|grep|sed|cat|head|tail|awk|python3?|perl|Get-Content|Select-String)\s/.test(spoken)) audit.violations.push({ id: item.id, command });
     if (doktimoi) {
       audit.doktimoiCommands++;
+      const succeeded = item.exit_code === 0 && !/^(?:doktimoi:|\[Error:)|Embedding error:/m.test(output);
+      if (succeeded) audit.successfulDoktimoiCommands++;
       if (/\bbatch\s.+\s--small["']?\s*$/.test(command) && item.exit_code === 0 &&
           /^Q1 evidence E1\b/.test(output) && /\n\[End of all indexed text: \d+ files, \d+ excerpts\. No omitted excerpts\.\]\s*$/.test(output)) {
         audit.completeSmallReads = (audit.completeSmallReads ?? 0) + 1;
@@ -483,7 +486,7 @@ function auditItems(events, mode, competitor, workspace) {
       // Auto mode is the skill's recommended way to use an enabled semantic index, so it counts as semantic retrieval.
       if (/--mode(?:=|\s+)(?:hybrid|auto)\b|["']mode["']\s*:\s*["'](?:hybrid|auto)["']/.test(unescaped)) {
         audit.hybridCommands++;
-        if (item.exit_code === 0 && !/^(?:doktimoi:|\[Error:)|Embedding error:/m.test(output)) audit.successfulHybridCommands++;
+        if (succeeded) audit.successfulHybridCommands++;
       }
     }
     else if (treatment) {
@@ -496,7 +499,7 @@ function auditItems(events, mode, competitor, workspace) {
       else if (isCalculation(command)) audit.calculationCommands++;
       else audit.violations.push({ id: item.id, command });
     }
-    if (['baseline', 'batched'].includes(mode) && (doktimoi || command.includes('.doktimoi'))) audit.violations.push({ id: item.id, command });
+    if (usesFiles(mode) && (doktimoi || command.includes('.doktimoi') || doktimoiArgs(commandWords(command)))) audit.violations.push({ id: item.id, command });
     const messages = output.match(/^(?:doktimoi:|\[Error:).*$/gm) ?? [];
     if (item.exit_code !== 0 || messages.length) audit.operationErrors.push({ id: item.id, exitCode: item.exit_code, messages });
     if (/Output cap reached|\[Continue:|^Q\d+ partial output_cap/m.test(output)) audit.cappedOutputs++;
@@ -504,7 +507,9 @@ function auditItems(events, mode, competitor, workspace) {
     if (seen.has(command)) audit.repeatedCommands++;
     seen.add(command);
   }
-  audit.passed = !audit.violations.length && (!treatment || audit.doktimoiCommands > 0) && (mode !== 'subagent' || audit.subagentCalls > 0) && (mode !== 'competitor' || audit.successfulCompetitorCommands > 0 && audit.skillReads > 0 && (competitor?.retrieval !== 'hybrid' || audit.successfulHybridCommands > 0));
+  audit.passed = !audit.violations.length && (!treatment || audit.successfulDoktimoiCommands > 0)
+    && (mode !== 'subagent' || audit.subagentCalls > 0)
+    && (mode !== 'competitor' || audit.successfulCompetitorCommands > 0 && audit.skillReads > 0 && (competitor?.retrieval !== 'hybrid' || audit.successfulHybridCommands > 0));
   return audit;
 }
 
@@ -549,6 +554,8 @@ export function verifiedRounds(events, usage) {
 }
 
 async function runCodex(args, workspace, env, prompt, stdout, stderr) {
+  // Global guidance can be reloaded between tool calls even when user config is disabled.
+  assertCodexProfile(env.CODEX_HOME);
   // Select only the log-only target. Enabling both OTel targets duplicates completions.
   const child = spawn('codex', args, { cwd: workspace, env: { ...env, RUST_LOG: 'warn,codex_otel.log_only=info' },
     stdio: ['pipe', stdout, 'pipe'], timeout: 900000 });
@@ -569,6 +576,7 @@ async function runCodex(args, workspace, env, prompt, stdout, stderr) {
   child.stdin.on('error', error => { if (error.code !== 'EPIPE') child.destroy(error); });
   child.stdin.end(prompt);
   const [[status]] = await Promise.all([closed, drained]);
+  assertCodexProfile(env.CODEX_HOME);
   return { status, rounds };
 }
 
@@ -753,7 +761,8 @@ export async function verifyCorpus(base = defaultCorpus, destination, expectedHa
     }
     bytes += raw.length;
   }
-  return { revision: manifest.revision, manifestSha256, files: files.length, bytes };
+  const office = files.some(file => /\.(?:docx|xlsx|pptx|odt|ods|odp)$/i.test(file.path));
+  return { revision: manifest.revision, manifestSha256, files: files.length, bytes, office };
 }
 
 // Copy exactly the bytes verified against this run's manifest, excluding indexes and answer keys.
@@ -787,11 +796,10 @@ async function main() {
     throw new Error('--session-context requires Codex lexical retrieval with --arm both or doktimoi');
   }
   if (!['codex', 'claude'].includes(values.agent)) throw new Error('--agent must be codex or claude');
-  if (values.debrief && (values.agent !== 'claude' || !existsSync(path.join(values.corpus, 'questions.json')))) throw new Error('--debrief needs --agent claude and a corpus with questions.json');
+  if (values.debrief && !existsSync(path.join(values.corpus, 'questions.json'))) throw new Error('--debrief needs a corpus with questions.json');
   values.model ??= values.agent === 'codex' ? 'gpt-6-astra' : 'claude-opus-5-5';
   if (!['both', 'batch-study', 'batch-doktimoi', 'baseline', 'doktimoi', 'competitor', 'plugin', 'batch-plugin', 'subagent', 'batch-subagent'].includes(values.arm)) throw new Error('--arm must be both, batch-study, batch-doktimoi, baseline, doktimoi, competitor, plugin, batch-plugin, subagent or batch-subagent');
   if (values.arm.endsWith('plugin') && values.agent !== 'claude') throw new Error('--arm plugin and batch-plugin load the Claude Code plugin; use --agent claude');
-  if (values.arm.endsWith('plugin')) assertNoShadowingPlugin(pluginDir);
   if (values.arm.endsWith('subagent') && values.agent !== 'claude') throw new Error('--arm subagent and batch-subagent define a Claude Code sub-agent (--agents); use --agent claude');
   if (!/^[\w.:-]+$/.test(values['subagent-model'])) throw new Error('--subagent-model must be a model alias or id');
   if (!['include', 'exclude'].includes(values['offline-replay'])) throw new Error('--offline-replay must be include or exclude');
@@ -821,6 +829,8 @@ async function main() {
   // Embedding downloads a model, so auto runs only on a folder the user embedded with consent beforehand.
   if (values.retrieval === 'auto' && !values.prepared) throw new Error('--retrieval auto needs --prepared FOLDER: a copy of the corpus docs that you built and embedded yourself after consenting to the model download (see benchmarks/run-guide.md, R5); the runner never embeds for auto');
   if (!values.output || !Number.isInteger(pairs) || pairs < 1 || pairs > 10) throw new Error('Use --output NEW_DIRECTORY --pairs 1..10');
+  if (values.agent === 'claude') assertNoShadowingPlugin(pluginDir);
+  else assertCodexProfile();
   const output = path.resolve(values.output);
   if (!values.resume) await fs.mkdir(output); // Never overwrite earlier evidence.
   const corpus = await verifyCorpus(values.corpus);
@@ -857,7 +867,7 @@ async function main() {
     startedAt: new Date().toISOString(), corpus, node: process.version,
     platform: `${process.platform}-${process.arch}`, [values.agent]: version.stdout.trim(),
     model: values.model, reasoningEffort: values.effort,
-    arm: values.arm, sessionContext,
+    arm: values.arm, debrief: !!values.debrief, sessionContext,
     competitor: competitorEvidence,
     retrieval: values.retrieval, embeddingModel: competitor ? null : semanticRun ? (process.env.QMD_EMBED_MODEL ?? 'semantic package default; see embed log') : null,
     forceCpu: competitor ? null : process.env.QMD_FORCE_CPU ?? null,
@@ -874,7 +884,7 @@ async function main() {
   };
   if (values.resume) {
     const previous = JSON.parse(await fs.readFile(path.join(output, 'summary.json'), 'utf8'));
-    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'sessionContext', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'experiment', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
+    for (const key of ['corpus', 'platform', 'model', 'reasoningEffort', 'arm', 'debrief', 'sessionContext', 'retrieval', 'embeddingModel', 'forceCpu', 'preparedIndex', 'subagentModel', 'offlineReplay', 'experiment', 'runnerSha256', 'taskSha256', 'skillSha256', 'implementationSha256', 'node', 'competitor', values.agent]) {
       if (JSON.stringify(previous[key] ?? null) !== JSON.stringify(report[key] ?? null)) throw new Error(`Cannot resume after changing ${key}`);
     }
     report = previous;
@@ -883,7 +893,8 @@ async function main() {
   // offline-metric.mjs replays every Claude Doktimoi run it finds unless the folder opts out here;
   // a separate file, so a recorded folder can opt out later without editing its run data.
   if (values['offline-replay'] === 'exclude') await fs.writeFile(path.join(output, OFFLINE_REPLAY_FILE), JSON.stringify({ replay: false, reason: 'excluded when recorded (--offline-replay exclude)' }, null, 2) + '\n');
-  const env = { ...process.env, PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}` };
+  const env = values.agent === 'claude' ? claudeEnvironment() : benchmarkEnvironment();
+  env.PATH = `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`;
   for (let pair = 1; pair <= pairs; pair++) {
     // Alternate order to reduce systematic first-run/cache bias; each invocation is a new thread.
     const treatment = competitor ? 'competitor' : 'doktimoi';
@@ -895,11 +906,17 @@ async function main() {
       : values.arm === 'both' ? (pair % 2 ? ['baseline', treatment] : [treatment, 'baseline']) : [values.arm];
     for (const mode of order) {
       const name = `${pair}-${mode}`;
-      if (report.runs.some(run => run.pair === pair && run.mode === mode)) continue;
+      const interview = values.debrief && !usesFiles(mode);
+      const recorded = report.runs.find(run => run.pair === pair && run.mode === mode);
+      if (recorded) {
+        assertRunAudit(recorded, report.retrieval);
+        if (interview) await assertRecordedDebrief(path.join(output, `${name}.debrief`), recorded.threadId);
+        continue;
+      }
       for (const suffix of ['prompt.txt', 'events.jsonl', 'answer.md', 'setup.json', 'preflight.json', 'preflight.log']) {
         if (await fs.stat(path.join(output, `${name}.${suffix}`)).catch(() => null)) throw new Error(`Existing incomplete ${name}; review its evidence before resuming`);
       }
-      const workspace = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), `doktimoi-bench-${name}-`));
+      const workspace = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'document-task-'));
       try {
         await copyCorpus(path.join(workspace, 'docs'), values.corpus, corpus.manifestSha256);
         let buildMs = 0, embedMs = 0, indexCopyMs = 0, preflightMs = 0, setupMs = 0;
@@ -971,24 +988,16 @@ async function main() {
           ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
           ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
-          : armInstructions(mode, { agent: values.agent, retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs'), subagentModel: values['subagent-model'] });
-        const runtime = values.agent === 'codex' && process.platform === 'win32'
+          : armInstructions(mode, { retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
+        const runtime = !usesFiles(mode) && values.agent === 'codex' && process.platform === 'win32'
           ? await windowsRuntime(workspace) : process.execPath;
-        // Claude's permission rules match the command text, so one stable executable spelling keeps approved calls approved.
-        const node = values.agent === 'claude' && mode !== 'competitor'
-          ?`Node ${process.version} is first on PATH; run Node commands as plain \`node\`, as a single command without cd or chaining.`
-          : `Node ${process.version} is available at ${runtime}; use that quoted absolute executable for Node commands because a login shell may change PATH.`;
-        const batching = values.arm.startsWith('batch-') && mode !== 'baseline'
-          ? '\nGroup independent searches into the same tool round, then group the necessary source reads. Follow up on gaps until you can support every answer.'
-          : '';
-        const prompt = `The documentation corpus is in ${path.join(workspace, 'docs')}.\n${node}\n${instructions}${batching}\n\n${task.text}`;
+        const prompt = benchmarkPrompt({ mode, docs: path.join(workspace, 'docs'), task: task.text,
+          agent: values.agent, runtime, instructions, batch: values.arm.startsWith('batch-') });
         await fs.writeFile(path.join(output, `${name}.prompt.txt`), prompt);
         if (mode === 'subagent') await fs.writeFile(path.join(output, `${name}.agents.json`), JSON.stringify(subagentDefinition({ skill, docs: path.join(workspace, 'docs'), model: values['subagent-model'], retrieval: values.retrieval }), null, 2) + '\n');
-        const args = values.agent === 'claude' ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'] }) : ['exec', '--ignore-user-config', '--ignore-rules', '--ephemeral', '--skip-git-repo-check',
-          '--sandbox', 'workspace-write', '--json', '-C', workspace, '-m', values.model,
-          ...(process.platform === 'win32' ? ['-c', 'windows.sandbox="elevated"'] : []),
-          '-c', `model_reasoning_effort="${values.effort}"`, '-c', 'web_search="disabled"',
-          '-o', path.join(output, `${name}.answer.md`), '-'];
+        const args = values.agent === 'claude'
+          ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'] })
+          : codexArgs(values, { workspace, answer: path.join(output, `${name}.answer.md`) });
         const stdout = openSync(path.join(output, `${name}.events.jsonl`), 'wx');
         const stderr = openSync(path.join(output, `${name}.stderr.log`), 'wx');
         console.log(`Starting ${name}`);
@@ -1020,9 +1029,11 @@ async function main() {
           });
           await fs.writeFile(path.join(output, `${name}.excerpts.json`), JSON.stringify(excerpts, null, 2) + '\n');
         }
-        const claudeRaw = raw;
+        const transcript = raw;
         if (values.agent === 'claude') {
-          await fs.writeFile(path.join(output, `${name}.answer.md`), raw.trim().split('\n').map(line => JSON.parse(line)).findLast(e => e.type === 'result')?.result ?? '');
+          const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+          assertClaudeSession(events, mode === 'plugin' ? pluginDir : undefined);
+          await fs.writeFile(path.join(output, `${name}.answer.md`), events.findLast(e => e.type === 'result')?.result ?? '');
           claudeRounds = claudeModelRounds(raw);
           raw = claudeToCodexEvents(raw);
         }
@@ -1039,13 +1050,12 @@ async function main() {
           metrics.modelRounds = rounds?.length ?? null;
           await fs.writeFile(path.join(output, `${name}.rounds.json`), JSON.stringify({ verified: !!rounds, rounds: rounds ?? run.rounds }, null, 2) + '\n');
         }
-        report.runs.push({ pair, mode, elapsedMs, buildMs, embedMs, indexCopyMs, preflightMs, setupMs, ...metrics, audit });
+        const measured = { pair, mode, elapsedMs, buildMs, embedMs, indexCopyMs, preflightMs, setupMs, ...metrics, audit };
+        report.runs.push(measured);
         await fs.writeFile(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
-        if (!audit.passed || (indexed && values.retrieval === 'hybrid' && !audit.successfulHybridCommands)) throw new Error(`${name} violated tool-use isolation or did not successfully use requested hybrid retrieval; review its recorded commands`);
-        // Auto may legitimately stay lexical (every query matched), but a broken vector fallback is not auto.
-        if (indexed && values.retrieval === 'auto' && audit.autoOutcomes.failed) throw new Error(`${name}: an auto search's semantic fallback failed (see the recorded outputs); auto retrieval was not measured`);
+        assertRunAudit(measured, report.retrieval);
         console.log(`${name}: ${metrics.totalTokens} tokens, ${(elapsedMs / 1000).toFixed(1)} s; build ${(buildMs / 1000).toFixed(1)} s; embed ${(embedMs / 1000).toFixed(1)} s`);
-        if (values.debrief && mode !== 'baseline') await debrief({ values, args, workspace, output, name, env, raw: claudeRaw, rounds: metrics.modelRounds });
+        if (interview) await debrief({ values, args, workspace, output, name, env, raw: transcript, rounds: metrics.modelRounds });
       } finally {
         if (['doktimoi', 'plugin', 'subagent'].includes(mode)) {
           const stop = [cli, 'stop', path.join(workspace, 'docs')];
@@ -1062,11 +1072,13 @@ async function main() {
 }
 
 /**
- * Resumes a finished Claude run once with the debrief (debrief.mjs). Its output goes to files no
- * checker reads (.debrief.jsonl, .debrief.txt), so the measured run stays as it was.
+ * Resumes the measured thread once and stores its reply separately from the answer and token counts.
  */
 async function debrief({ values, args, workspace, output, name, env, raw, rounds }) {
+  if (values.agent === 'codex') assertCodexProfile(env.CODEX_HOME);
   const id = sessionId(raw);
+  if (!id) throw new Error(`${name} has no session to debrief`);
+  const followup = values.agent === 'codex' ? codexArgs(values, { resume: id }) : [...args, '--resume', id];
   const answer = await fs.readFile(path.join(output, `${name}.answer.md`), 'utf8');
   const { questionFile, sources, lines } = await loadCorpus(values.corpus);
   const prompt = debriefPrompt({ questionFile, grade: gradeAnswer(answer, questionFile, sources, lines), calls: transcriptCalls(raw), rounds });
@@ -1074,11 +1086,30 @@ async function debrief({ values, args, workspace, output, name, env, raw, rounds
   const events = path.join(output, `${name}.debrief.jsonl`);
   const stdout = openSync(events, 'wx');
   try {
-    const run = spawnSync('claude', [...args, '--resume', id], { cwd: workspace, env, input: prompt, stdio: ['pipe', stdout, 'ignore'], timeout: 600000 });
-    if (run.status !== 0) console.error(`${name} debrief failed (${run.status})`);
+    const run = spawnSync(values.agent, followup, { cwd: workspace, env, input: prompt, stdio: ['pipe', stdout, 'ignore'], timeout: 600000 });
+    if (run.status !== 0) throw new Error(`${name} debrief failed (${run.error ?? run.status})`);
   } finally { closeSync(stdout); }
-  const result = (await fs.readFile(events, 'utf8')).trim().split('\n').map(line => { try { return JSON.parse(line); } catch { return {}; } }).findLast(e => e.type === 'result');
-  await fs.writeFile(path.join(output, `${name}.debrief.txt`), (result?.result ?? '(no debrief answer)') + '\n');
+  if (values.agent === 'codex') assertCodexProfile(env.CODEX_HOME);
+  const reply = debriefAnswer(await fs.readFile(events, 'utf8'), id);
+  await fs.writeFile(path.join(output, `${name}.debrief.txt`), reply + '\n', { flag: 'wx' });
+}
+
+/**
+ * Both Codex arms start without plugins or a skill catalog. Only a measured answer writes the answer file.
+ * @param {{ model: string, effort: string, debrief?: boolean }} values Runner settings.
+ * @param {{ workspace?: string, answer?: string, resume?: string }} options Fresh task or a named follow-up.
+ * @example codexArgs(values, { workspace, answer })
+ */
+export function codexArgs(values, { workspace, answer, resume }) {
+  const disabled = ['plugins', 'remote_plugin', 'hooks', 'apps', 'memories', 'external_agent_memory_import',
+    'multi_agent', 'multi_agent_v2', 'skill_mcp_dependency_install'];
+  return ['exec', '--sandbox', resume ? 'read-only' : 'workspace-write', ...(resume ? ['resume'] : []),
+    '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check', '--json', '-m', values.model,
+    ...disabled.flatMap(name => ['--disable', name]),
+    '-c', 'skills.include_instructions=false', '-c', 'skills.config=[{name="doktimoi",enabled=false}]',
+    '-c', 'project_doc_max_bytes=0', '-c', 'web_search="disabled"', '-c', `model_reasoning_effort="${values.effort}"`,
+    ...(process.platform === 'win32' ? ['-c', 'windows.sandbox="elevated"'] : []),
+    ...(resume ? [resume] : [...(values.debrief ? [] : ['--ephemeral']), '-C', workspace, '-o', answer]), '-'];
 }
 
 /** Stages Node for sandboxed Codex commands because user-local version managers can be inaccessible. */
@@ -1113,14 +1144,38 @@ export function subagentDefinition({ skill, docs, model, retrieval = 'lexical' }
     tools: ['Bash', 'Read', 'Glob'], model } };
 }
 
+/** Ordinary file arms have no index, product instructions or runtime to stage. */
+function usesFiles(mode) {
+  return mode === 'baseline' || mode === 'batched';
+}
+
+/**
+ * Builds the complete measured prompt. Only a separate batching experiment suggests a search strategy.
+ * @example benchmarkPrompt({ mode: 'baseline', docs: '/work/docs', task: 'Which fee applies?' })
+ */
+export function benchmarkPrompt({ mode, docs, task, agent, runtime, instructions, batch }) {
+  const lines = [`The documentation corpus is in ${docs}.`];
+  if (!usesFiles(mode)) {
+    // Claude's permission rules match the command text, so one stable executable spelling keeps approved calls approved.
+    const node = agent === 'claude' && mode !== 'competitor'
+      ? `Node ${process.version} is first on PATH; run Node commands as plain \`node\`, as a single command without cd or chaining.`
+      : `Node ${process.version} is available at ${runtime}; use that quoted absolute executable for Node commands because a login shell may change PATH.`;
+    lines.push(node, instructions);
+  }
+  if (batch && mode !== 'baseline') {
+    lines.push('Group independent searches into the same tool round, then group the necessary source reads. Follow up on gaps until you can support every answer.');
+  }
+  return [...lines, '', task].join('\n');
+}
+
 /**
  * The arm's instructions in the prompt, for every arm but a competitor. The plugin arm does not
  * name doktimoi or SKILL.md: as for a user who installed the plugin, its session context and the
  * skill description must lead the agent to the skill, which defines `<skill>` and `<folder>` itself.
  * @example armInstructions('plugin', { agent: 'claude', retrieval: 'lexical' }) // 'A lexical index is already built; ...'
  */
-export function armInstructions(mode, { agent, retrieval, skill, docs }) {
-  if (['baseline', 'batched'].includes(mode)) return `Use ordinary local file tools such as ${agent === 'claude' ? 'Read, Grep and Glob' : 'rg and sed'}. Do not use doktimoi or any prebuilt search index.`;
+export function armInstructions(mode, { retrieval, skill, docs }) {
+  if (usesFiles(mode)) return '';
   const index = indexInstructions(retrieval);
   if (mode === 'plugin') return index;
   // The sub-agent's own instructions name the skill and the folder (subagentDefinition).

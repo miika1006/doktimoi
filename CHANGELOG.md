@@ -5,15 +5,21 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 
 ## Unreleased
 
-- One `batch` takes up to 40 questions instead of 20, so a longer list needs no second call. With
-  more than 20 the output cap is 8,400 tokens and 28,000 bytes instead of 6,000 and 20,000, which
-  Claude Code still shows inline. An explicit `--budget` still ends at 6,000 tokens.
-- After the first `batch` of a session, each `batch` and `read` also prints up to 5,000 tokens of the best passages that
-  the session was not shown, for all questions so far, with the footnotes and sections they point to. In
-  `.doktimoi/` the command keeps which passages may answer each question, no text and no file names;
-  `DOKTIMOI_USAGE=0` turns it off. The index grows (28 MB instead of 11 on the Kubernetes documents) and rebuilds
-  once. ([Measurements](docs/search-experiments.md#leftovers-of-the-whole-session))
-  Short words find their other forms there too, such as "job" and "jobs", and a file edited during the session keeps its passages.
+- A single `batch` accepts up to 40 questions. Above 20, its default ceilings
+  rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
+  An explicit `--budget` stays capped at 6,000 tokens.
+- Both hosts start prose questions about named subjects in one batch. Table
+  operations start with `files` for field names. Search results distinguish a
+  missing spelling from a possible two-word form and can show a single mention
+  or a neighbouring section with its own citation.
+- After a prose query, later `batch` and `read` calls can add up to 5,000
+  tokens from earlier questions, including linked sections and footnotes.
+  Source and metadata restrictions apply to these passages too. Session
+  tracking stores hashes, locations and scores in `.doktimoi/`. Set
+  `DOKTIMOI_USAGE=0` to disable tracking, usage logging and these additions.
+  Existing indexes rebuild once. See [index sizes and replay results](docs/search-experiments.md#leftovers-of-the-whole-session).
+  Short words such as “job” also find “jobs”. Edits during a session retain
+  eligible passages.
 - A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
   such file stopped the indexing of the whole folder.
 - No single file stops the searches of a folder any more. A file that another program holds locked, and a file that

@@ -16,11 +16,16 @@ directly. Never enable/download a model without consent.
 
 ## Retrieve evidence in few calls
 
-Use only Doktimoi for document searches and verification. For prose begin
-with one v1 batch at the default budget. Include every separate fact, up to 40.
+Use only Doktimoi for document searches and verification. For prose and facts about
+named subjects, including repeated numerical questions, start with one
+`batch` using `--ask` at the default budget. Skip file listings and sample
+reads even when formats are unknown. Include every separate fact, up to 40.
+Display all question lines and cited excerpts to yourself in the same round.
+A preview costs another round.
 Build each `--ask` from its question's own words: the guide, tutorial, policy or
-section it names, then a name with its condition in 2–4 distinctive words. Add no
-codes, names or synonyms you remember: they lead to a neighbouring passage.
+section it names, then a name with its condition in 2–4 distinctive words.
+For a procedure, prefer the subject, the object acted on and one word for
+the change. Add no codes, names or synonyms from memory.
 
 ```sh
 <doktimoi> batch "<folder>" --ask "first terms" --ask "other terms"
@@ -31,14 +36,19 @@ codes, names or synonyms you remember: they lead to a neighbouring passage.
 - Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
   `no_evidence`. A `partial output_cap` hint is optional when the excerpts
   suffice, except when the answer is a date, limit or price and the hint names
-  another file: that page may have changed it. Before calling a fact missing, run
-  the read its `partial` line names and an `--ask` for that fact alone.
+  another file. That page may have changed it. Follow relevant hints for gaps.
   Cite the supporting ranges unchanged unless narrower lines are verified.
+- `evidence` can match just the other words. `In no source as typed` checks
+  that spelling in all indexed text in scope, including passages not shown.
+  `No two-word form` also checks an inserted space or hyphen. If a required
+  proper name has both notices, report the gap even with `partial output_cap`.
+  Reopen a source only for a specific clue to a different name or a coverage
+  warning. A match for another subject alone is insufficient.
 - `[Same text ...]` identifies another location. Cite the line under the applicable heading.
   `[Lines ...]` and `[Same text: 4 = 9 under Returns]` use the file above.
 - Use `--path` or `--exclude` with returned index-relative paths for scope.
-- **Record questions** (largest, latest, lookup or join by ID, rule or price on
-  a date) start with `files`. Use the field labels and template it returns.
+- For operations on **structured data** (named columns, row comparisons,
+  joins by field or dated prices), start with `files` for field labels and a template.
   For records, alternate terms, individual scopes or mixed searches and reads,
   see [v1 JSON](references/retrieve.md) and [quoting](references/index.md#json-arguments).
 - When the session suggests `batch "<folder>" --small` for the whole index, run it once.

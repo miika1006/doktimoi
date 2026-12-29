@@ -1,26 +1,32 @@
 # Free test bench
 
-What would a change have shown the agents of recorded runs? The bench runs the product's own code on their questions,
-answers and tool output. No agent runs and no paid model is called, so a variant is measured in minutes and costs nothing.
+`replay.mjs` runs the search code on questions from recorded agent sessions.
+It works offline without starting an agent. The separate interview, rewrite
+and continuation tools below can start live Claude Code sessions with
+`--go`. The [paired runner](../run-guide.md#debriefs) supports interviews
+on both hosts after the measured answer.
 
-It rests on one regularity of the recorded runs: an agent that had everything it needed on screen almost never answered
-wrong, and one that had not was wrong about one time in fifteen (`law`). So the bench counts what was on screen.
+The `law` check compares visible evidence with the answers in the recordings.
+Use the replay to identify missing text. Check the effect on answers and
+provider tokens in fresh paired runs.
 
 It needs Node and the skill's packages (`npm ci --prefix plugin/skills/doktimoi`), on Linux, macOS or Windows (PowerShell or Git Bash).
 `<run folder>` stands for the folder that holds the `N-plugin.events.jsonl` files, often a subfolder of the benchmark's:
 
 ```sh
 node benchmarks/replay/replay.mjs law
-node benchmarks/replay/replay.mjs first --mode lexical --mode hybrid
-node benchmarks/replay/replay.mjs later --mode lexical --mode hybrid
-node benchmarks/replay/replay.mjs reworded --mode lexical --mode hybrid
-node benchmarks/replay/replay.mjs unread --mode lexical --mode default
+node benchmarks/replay/replay.mjs citations --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-22-linux/plugin
+node benchmarks/replay/replay.mjs first --mode lexical
+node benchmarks/replay/replay.mjs later --mode lexical
+node benchmarks/replay/replay.mjs reworded --mode lexical
+node benchmarks/replay/replay.mjs unread --mode lexical
 ```
 
 | Test | Question it answers |
 | --- | --- |
 | `law` | Does "everything on screen, so almost never wrong" still hold? It checks the bench, not the product. Run it after new recordings. |
 | `misses` | How far from the shown excerpts did the places stand that a run never saw, and did a hint name them? |
+| `citations` | Which cited lines appear in successful recorded Doktimoi calls? Use `--save` for the first round and final visibility of each keyed passage. |
 | `first` | How many needed places would the first `batch` of each run show now, and with how many tokens? |
 | `later` | How many needed places not yet on screen would the later batches of one to four questions show? |
 | `extra` | What if each batch had also printed the best passages the run had not seen, and what would that cost at most? |
@@ -37,6 +43,20 @@ node benchmarks/replay/replay.mjs unread --mode lexical --mode default
 | `--draft` | `unread` searches with the whole answer as `--draft` does, not with each question and its answer |
 | `--work FOLDER` | Copies of the documents and their indexes, kept because vectors take long; the system's temporary folder unless named |
 | `--save FILE` | Every row with the printed output as JSON, to look at single cases |
+
+## Reading the citation report
+
+`citations` checks stored command results against the pinned text files. It stops at the measured answer. With `--save FILE` each row contains the cited ranges and the expected passages by question. Save reports outside the checkout. `initial` covers the first retrieval round. `status` covers all measured calls. `cited` tests whether a citation for that question includes the keyed passage.
+
+A full match requires every substantive line at its source location. Partial
+and absent mean some or none were shown. Unknown covers missing output,
+unsupported locations and ambiguous matches. Check these by hand along with
+valid alternative citations. A heading and a later passage can support a
+claim even if a citation spans omitted lines. Record that range as partial
+and verify the claim separately. For a live run check the text delivered to
+the model, since a host can truncate or filter a longer tool result.
+
+`leftovers.mjs` measures a different question. It holds the recorded calls fixed, strips any old block of added passages and tries the current selection on the remaining output. Failed calls and missing outputs contribute no text. The reported token estimate assumes the agent makes the same follow-up calls.
 
 ## What it can and cannot tell
 
@@ -56,8 +76,8 @@ So a change goes through these steps, and stops at the first one it fails:
 
 1. `node --test`.
 2. This bench, against a rule written down first.
-3. About ten agent runs, only on tasks where today's search loses most.
-4. Five paired runs per task before a release (AGENTS.md).
+3. For a release comparison, run at least five pairs per task and apply the
+   [token and accuracy checks](../../AGENTS.md#release-checks).
 
 ## When agents miss something
 
@@ -117,6 +137,9 @@ Follow these steps in order. The first two are free and decide what kind of faul
    node benchmarks/replay/continue.mjs --corpus benchmarks/corpora/go-docs --version now=. --version new=../other-checkout --repeat 3 --output /tmp/continued --run benchmarks/claude/<run folder>/2-plugin.events.jsonl
    ```
 
+   - A checkpoint ends after every pending call in the same group has returned. Rebuilding the search history includes those results. Messages after the measured result, such as an interview with the answer key, are excluded.
+   - A live continuation checks for a conflicting installation, disables personal instructions and memory, and checks the resumed session and plugin. Any guidance already in the kept recording remains part of that prefix.
+   - A continuation only tests the calls after its cutoff. Keep the measured prefix and earlier answers separate from the resulting token counts.
    - The version that failed must go on as well: many failures heal by chance.
    - Take as many runs that succeeded, or harm goes unnoticed. Judge without seeing the version.
    - The first repeat of a run costs about $0.70, each further one $0.20, because the recorded part is then in the model's cache.

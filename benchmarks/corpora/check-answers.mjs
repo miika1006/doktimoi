@@ -21,9 +21,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { manifestFiles } from '../agent-benchmark.mjs';
+import { joinInlineRanges, LINE_RANGES, lineRanges, sourceNames } from '../citation-text.mjs';
 
 const EXTENSIONS = 'md|markdown|txt|rst|adoc|asciidoc|html?|csv|tsv|json|ya?ml|pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|png|jpe?g|gif|webp|tiff?';
-const PATH_TOKEN = new RegExp(`[^\\s\`'"()<>\\[\\]{},;|*]+\\.(?:${EXTENSIONS})(?=$|[\\s:#\`'"()<>\\[\\]{},;|*.])`, 'gi');
+const PATH_TOKEN = new RegExp(`[^\\s\`'"()<>\\[\\]{},;|*]*\\.(?:${EXTENSIONS})(?=$|[\\s:#\`'"()<>\\[\\]{},;|*.])`, 'gi');
 const NUMBER_WORDS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
   nolla: 0, yksi: 1, kaksi: 2, kolme: 3, neljä: 4, viisi: 5, kuusi: 6, seitsemän: 7, kahdeksan: 8, yhdeksän: 9, kymmenen: 10,
@@ -32,6 +33,9 @@ const NUMBER_WORDS = {
 const ABSENCE = /^[\s*_>"'`-]*(?:not documented|not in the (?:data|documents|documentation|sources)|(?:the )?(?:documents?|documentation|sources?|corpus|data) (?:do(?:es)? not|don't|never) (?:say|state|mention|document|contain|cover|give|specify|include)|no (?:source|document)s? (?:say|state|mention|document|contain|cover)s?|nothing in the (?:documents|documentation|sources)|ei dokumentoitu|ei mainita|ei kerrota|aineisto ei|lähteet eivät|asiakirjat eivät|dokumentit eivät)/i;
 
 const normalize = text => text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+const SOURCE_LIST = /^[ \t*_]*(?:sources?|lähteet)[ \t*_]*:/im;
+const AFTER_PATH = new RegExp('^(?::|#L)(' + LINE_RANGES + ')');
+const INLINE_REFERENCE = new RegExp('(' + PATH_TOKEN.source + ')(?::|#L)(?:[\\w-]+:)*' + LINE_RANGES, 'gi');
 
 /**
  * Numbers in a text as canonical strings: number words become digits, thousands separators
@@ -85,22 +89,28 @@ export function sections(text, ids) {
 /**
  * The corpus sources a section cites, relative to the documents folder, and the path-like tokens
  * that name no corpus source. Absolute paths and `docs/` prefixes resolve by their part after
- * `/docs/`; a `path:N-M` range is kept for the line check.
+ * `/docs/`. The longest complete source name wins when punctuation splits a name into tokens.
+ * @example citations('Field guide.md:2-4', ['Field guide.md']).cited // ['Field guide.md']
  */
 export function citations(section, sources) {
+  const text = joinInlineRanges(section.replace(/\\/g, '/'));
+  const list = text.search(SOURCE_LIST);
   const known = new Set(sources);
+  const fullName = sourceNames(sources);
   const cited = [], invalid = [], ranges = [];
-  for (const match of section.replace(/\\/g, '/').matchAll(PATH_TOKEN)) {
-    let token = match[0].replace(/^file:\/+/i, '/').replace(/^\.\//, '');
-    const docs = token.lastIndexOf('/docs/');
-    if (docs >= 0) token = token.slice(docs + '/docs/'.length);
-    else if (token.startsWith('docs/')) token = token.slice('docs/'.length);
-    // A URL or an absolute path outside the folder may still end in a corpus path.
-    const source = known.has(token) ? token : sources.find(file => token.endsWith(`/${file}`));
-    if (!source) { if (!/^https?:/i.test(token) && !/^[\w.-]+\.(?:com|org|net|io|dev)\//i.test(token)) invalid.push(match[0]); continue; }
+  for (const match of text.matchAll(PATH_TOKEN)) {
+    const end = match.index + match[0].length;
+    // With a source list, bare filenames in the answer can be examples. Keep explicit inline references.
+    const suffix = text.slice(end), range = AFTER_PATH.exec(suffix);
+    if (end <= list && !range && !/^:\w+:\d/.test(suffix)) continue;
+    const token = match[0].replace(/^file:\/+/i, '/').replace(/^\.\//, '').replace(/^(?:.*\/)?docs\//, '');
+    const source = fullName(text, end) ?? (known.has(token) ? token : sources.find(file => token.endsWith(`/${file}`)));
+    if (!source) {
+      if (!/^\.\w+$/.test(token) && !/^https?:/i.test(token) && !/^[\w.-]+\.(?:com|org|net|io|dev)\//i.test(token)) invalid.push(match[0]);
+      continue;
+    }
     cited.push(source);
-    const range = section.replace(/\\/g, '/').slice(match.index + match[0].length).match(/^(?::|#L)(\d+)(?:[-–]L?(\d+))?/);
-    if (range) ranges.push({ source, first: Number(range[1]), last: Number(range[2] ?? range[1]) });
+    if (range) for (const pair of lineRanges(range[1])) ranges.push({ source, ...pair });
   }
   return { cited: [...new Set(cited)], invalid: [...new Set(invalid)], ranges };
 }
@@ -130,7 +140,15 @@ export function gradeAnswer(text, questionFile, sources, lines = () => undefined
     const expectedSources = [...new Set(question.expected.map(e => e.source))];
     const asked = new Set(numbers(question.ask));
     const reference = numbers(question.answer).filter(value => !asked.has(value));
-    const stated = new Set(numbers(section));
+    let statement = joinInlineRanges(section.split(SOURCE_LIST, 1)[0].replace(/\\/g, '/'));
+    // Work backwards so removing a reference leaves earlier filename offsets intact.
+    const fullName = sourceNames(cited);
+    for (const match of [...statement.matchAll(INLINE_REFERENCE)].reverse()) {
+      const end = match.index + match[1].length;
+      const name = fullName(statement, end) ?? match[1];
+      statement = statement.slice(0, Math.min(match.index, end - name.length)) + ' ' + statement.slice(match.index + match[0].length);
+    }
+    const stated = new Set(numbers(statement));
     const keyValue = reference[0];
     const phrasesQuoted = question.expected.filter(e => normalize(section).includes(normalize(e.phrase))).length;
     const result = { ...base, expectedSources, citedExpected: expectedSources.filter(source => cited.includes(source)), keyValue: keyValue ?? null,

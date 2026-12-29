@@ -1,10 +1,11 @@
 import path from 'node:path';
+import { isContinued } from './code.mjs';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
-import { analyse, applyPlan, focusedSteps, openingUnit, plan, queryTerms, runs } from './select.mjs';
+import { analyse, applyPlan, focusedSteps, openingUnit, plan, proseSpan, queryTerms, runs, units } from './select.mjs';
 import { byMostAdded, cutText, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
-import { asksForSetting, codeNames, settingNames } from './terms.mjs';
+import { asksForSetting, codeNames, namesIn, queryTokens, settingNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
@@ -112,6 +113,7 @@ export async function retrieveQuestions(request, options, project) {
   }
   attachDefinitions(result, project, request.questions, request.questions.map(sourcesInScope));
   attachMetadata(result);
+  prioritizeOpenings(result);
   return hoistCoverage(result);
 
   /** The sources a question may cite: the CLI scope, --path and --exclude of both levels, and its where. */
@@ -177,16 +179,19 @@ export async function retrieveQuestions(request, options, project) {
     for (const item of items) contexts.push(await headingOf(item));
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
     let compact = focus && focused[0].termCount >= 3;
-    /** Applies compact CSV headers only on the final pass to keep the selected rows stable. */
-    const piecesOf = (selection, includeColumns = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
+    /** Defers compact headers and optional sentence endings until the selection is stable. */
+    const piecesOf = (selection, final = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
         const shown = (entry.rows ?? entry.lines).slice(from, to + 1);
-        if (includeColumns && entry.rows && from === 0) shown[0] = positionalRow(shown[0], true) ?? shown[0];
-        return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        if (final && entry.rows && from === 0) shown[0] = positionalRow(shown[0], true) ?? shown[0];
+        const result = { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        const span = final && !request.known && !request.fingerprints && proseSpan(entry, from, to);
+        if (span) result.extended = { ref: rangeOf(item, ...span), text: entry.lines.slice(span[0], span[1] + 1).join('\n') };
+        return result;
       });
     });
     const steps = plan(analysed.slice(0, byWords), share);
@@ -227,7 +232,7 @@ export async function retrieveQuestions(request, options, project) {
       const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
       applyPlan(remaining, candidate => estimate(piecesOf(candidate), terms) <= share, selection);
     }
-    const pieces = piecesOf(selection, csvRows);
+    const pieces = piecesOf(selection, true);
     for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index]);
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
@@ -353,7 +358,9 @@ export async function retrieveQuestions(request, options, project) {
         const fenced = fencedLines(lines);
         for (let offset = lines.length - 1; offset >= 0 && headings.length; offset--) {
           const depth = /^(#{1,6})\s/.exec(lines[offset])?.[1].length;
-          if (!depth || fenced.has(offset) || first + offset > start || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          if (!depth || fenced.has(offset) || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          // A chunk can start with stacked headings. Retry from the selected lines before using a title in an earlier chapter.
+          if (first + offset > start) return [];
           // The section's own heading may carry a metadata comment (versions, status) that excerpts drop.
           const metadata = !context.length ? sectionMetadata(lines.slice(offset + 1)) : undefined;
           headings.pop();
@@ -489,7 +496,12 @@ export async function retrieveQuestions(request, options, project) {
       if (chosen.omitted.length) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.omitted[0].ref; }
       Object.assign(answer, { omitted: chosen.omitted, weight: chosen.weight });
       for (const seed of [...answer.evidence]) {
-        seed.context = await headingContext(seed);
+        const context = await headingContext(seed);
+        if (seed.context?.length === 0 && context.length) seed.leading = context;
+        else seed.context = context;
+        if (options.proseBatch && !request.known && !request.fingerprints) {
+          seed.subject = await precedingParagraph(seed, fileFor(seed.source).chunks, evidence, project.tokens);
+        }
         // Follow explicit dependencies only, and at most one reference for each hit.
         if (!/(?:except|prerequisit|requir|unless|subject to|depend|see also|poikkeu|edellyt)/iu.test(seed.text)) continue;
         const link = /\[[^\]]+\]\(([^()\s]+)(?:\s+"[^"]*")?\)/.exec(seed.text);
@@ -520,6 +532,18 @@ export async function retrieveQuestions(request, options, project) {
       // The signal describes the first chunk the answer shows.
       const terms = signal?.(chosen?.first !== undefined ? [rows[chosen.first].id] : []);
       if (terms) answer.terms = terms;
+      if (options.proseBatch && !coverage && !project.stale && !request.known && !request.fingerprints) {
+        if (candidates.hints?.noSplit) answer.noSplit = true;
+        for (const { id, term } of candidates.hints?.mentions ?? []) {
+          const item = await evidence(id);
+          if (!wanted(item.source)) continue;
+          const line = soleMention(item, term, project.tokens);
+          if (!line) continue;
+          line.context = await headingContext(item);
+          (answer.mentions ??= []).push({ lines: [line] });
+        }
+        answer.siblings = await adjacentLeads(chosen.pieces, queryTerms(queries), fileFor, evidence, headingContext, project.tokens);
+      }
       if (singleSearch && !project.stale && !coverage) chosen.fillContext(answer);
       delete answer.linked;
       delete answer.selected;
@@ -530,10 +554,113 @@ export async function retrieveQuestions(request, options, project) {
       if (!finite && !project.stale) answer.uncovered = { status: answer.status, reason: answer.reason, continuation: answer.continuation, hasEvidence: !!answer.evidence?.length, refGap };
       answer.status = 'partial';
       answer.reason = project.stale ? 'stale_inventory' : (fileFor(coverage)?.outcome === 'indexed' ? 'unextracted' : fileFor(coverage)?.outcome ?? 'unsupported') + ' ' + coverage;
-      answer.continuation = project.stale ? 'retry after refresh' : 'inspect ' + coverage;
+      answer.continuation = project.stale ? 'retry after refresh' : '(source not fully indexed)';
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
+}
+
+/** Gives distinctive openings priority over repeated introductions to sections in different sources. */
+function prioritizeOpenings(answers) {
+  const groups = answers.flatMap(answer => answer.siblings ?? []);
+  const sources = new Map();
+  /** Groups similar wording without assuming the rest of the paragraph is identical. */
+  const opening = line => words(line.text).slice(0, 4).join(' ');
+  for (const { lines } of groups) for (const line of lines) {
+    const key = opening(line);
+    if (!sources.has(key)) sources.set(key, new Set());
+    sources.get(key).add(line.source);
+  }
+  for (const group of groups) {
+    const fresh = group.lines.filter(line => sources.get(opening(line)).size === 1);
+    if (fresh.length) group.lines = fresh;
+    else group.repeated = true;
+  }
+}
+
+/** Offers the opening of a neighbouring section when heading and passage identify a shared topic. */
+async function adjacentLeads(pieces, terms, fileFor, evidence, headingContext, tokens) {
+  let best, tied = false, weight = 0;
+  for (const piece of pieces) {
+    if (!piece.heading?.includes(' > ') || !piece.location.startsWith('lines:') ||
+        !/\.(?:md|markdown)$/i.test(piece.source) || piece.warnings || piece.visual || piece.versions) continue;
+    const topic = piece.heading.slice(0, piece.heading.lastIndexOf(' > '));
+    const title = words(topic), body = words(piece.text.split(/\n\s*\n/, 1)[0]);
+    const matches = terms.filter(term => term.length > 2 && title.includes(term));
+    if (!matches.length) continue;
+    const extra = terms.filter(term => !title.includes(term) && body.includes(term));
+    if (matches.length + extra.length < 2) continue;
+    const first = body.findIndex(word => extra.includes(word));
+    const score = matches.length * 2 + extra.length + (first < 0 ? 0 : 1 / (first + 1));
+    if (score === weight && best.piece.source !== piece.source) tied = true;
+    if (score <= weight) continue;
+    tied = false;
+    best = { piece, topic };
+    weight = score;
+  }
+  if (!best || tied) return;
+  const { piece, topic } = best, chunks = fileFor(piece.source).chunks;
+  const related = pieces.filter(item => item.source === piece.source && item.heading?.startsWith(topic + ' > '));
+  const shown = new Set(related.map(item => item.location));
+  const leads = [];
+  for (const [i, other] of chunks.entries()) {
+    if (shown.has(other.location) || !shown.has(chunks[i - 1]?.location) && !shown.has(chunks[i + 1]?.location)) continue;
+    if (other.heading?.split(' > ').slice(0, -1).join(' > ') !== topic || other.heading === piece.heading || !other.location.startsWith('lines:')) continue;
+    const item = await evidence(other.id);
+    if (item.visual || item.warnings || item.versions || !/^#{1,6}\s/.test(item.text)) continue;
+    const unitsHere = units(item.text, tokens, isContinued(item.heading));
+    const start = unitsHere.find(unit => unit.kind !== 'heading');
+    if (start?.kind !== 'text' || start.tokens > 90) continue;
+    const text = item.text.split('\n').slice(start.start, start.end + 1).join('\n');
+    if (/^\s*(?:[#>|]|<)|\||:\s*$/m.test(text)) continue;
+    const line = Number(LINE_RANGE.exec(item.location)[1]) + start.start;
+    const context = await headingContext(item);
+    leads.push({ source: item.source, line, end: line + start.end - start.start, text, context });
+    if (leads.length === 2) break;
+  }
+  if (leads.length) return [{ lines: leads, anchors: related.map(item => item.ref) }];
+}
+
+/** Returns an exact one-line occurrence from plain prose only when it is unambiguous. */
+function soleMention(item, term, tokens) {
+  if (item.warnings || item.visual || item.versions || !item.location.startsWith('lines:') ||
+      !/\.(?:md|markdown|txt)$/i.test(item.source)) return;
+  const range = LINE_RANGE.exec(item.location);
+  if (!range) return;
+  let found;
+  for (const [i, text] of item.text.split('\n').entries()) {
+    for (const word of queryTokens(text)) {
+      if (word.toLowerCase() !== term) continue;
+      if (found || text.length > 250 || text.includes('|') || text.includes('<!--')) return;
+      found = { source: item.source, line: Number(range[1]) + i, text };
+    }
+  }
+  if (!found) return;
+  const at = found.line - Number(range[1]);
+  const part = units(item.text, tokens, isContinued(item.heading)).find(unit => unit.start <= at && at <= unit.end);
+  if ((part?.paragraph ?? part)?.kind === 'text') return found;
+}
+
+/** Restores the preceding paragraph when an explanation refers back to a named setting across a chunk boundary. */
+async function precedingParagraph(item, chunks, evidence, count) {
+  if (!item.heading || !item.location.startsWith('lines:') || !/\.(?:md|markdown)$/i.test(item.source)) return;
+  if (!/^(?:\p{L}+ ){0,2}(?:this|these|such|tämä|tämän|tässä|tätä|nämä|näitä|näiden|tästä) /iu.test(item.text)) return;
+  const first = Number(LINE_RANGE.exec(item.location)?.[1]);
+  if (!item.ref.startsWith(item.source + ':' + first + '-')) return;
+  const prior = chunks[chunks.findIndex(chunk => chunk.location === item.location) - 1];
+  if (!prior || prior.heading !== item.heading || !prior.location.endsWith('-' + (first - 2))) return;
+  const names = namesIn(item.text);
+  if (!names.size) return;
+  const current = units(item.text, count);
+  if (current.length !== 1 || current[0].kind !== 'text') return;
+  const previous = await evidence(prior.id);
+  const lines = previous.text.split('\n'), last = units(previous.text, count).at(-1);
+  if (last?.kind !== 'text' || last.tokens > 140 || last.end !== lines.length - 1) return;
+  const before = lines.slice(last.start).join('\n');
+  if (![before, item.text].every(text => /[.!?]\s*$/.test(text) && !/^(?:\s|[#>+*|-]|\d+[.)] |<[!\w])|\|/m.test(text))) return;
+  if (![...namesIn(before)].some(name => names.has(name))) return;
+  const start = first - 2 - (last.end - last.start);
+  return { ref: item.ref.replace(/:\d+-(?=\d+$)/, ':' + start + '-'), text: before + '\n\n' + item.text };
 }
 
 /**
@@ -673,7 +800,7 @@ function attachParallelReferences(pieces, analysed) {
  * per call too. Each question keeps its own status, except that a question without evidence stays
  * partial (`coverage`), because its miss is not exhaustive. Record questions keep the per-question
  * form: a missing record can change their computed value.
- * @example hoistCoverage([a, b]).coverage // 'partial unsupported LICENSE inspect LICENSE' when both share it
+ * @example hoistCoverage([a, b]).coverage // 'partial unsupported LICENSE (source not fully indexed)'
  */
 function hoistCoverage(result) {
   const line = answer => answer.uncovered && `partial ${answer.reason} ${answer.continuation}`;

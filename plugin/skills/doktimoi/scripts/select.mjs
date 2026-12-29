@@ -183,9 +183,11 @@ export function units(text, tokens, inCode = false) {
     // A split paragraph (PDF text, wrapped prose, a table without markers) breaks sentences and
     // rows across lines; each line brings its neighbours so a match is not cut mid-sentence.
     const prose = unit.kind !== 'code';
+    const paragraph = unit.kind === 'text' && kept.every(k =>
+      !ITEM.test(lines[k]) && !/^\s|^[-+*>#]|[\x60<>|\[\]{}"«»“”\t]| {3}/.test(lines[k])) ? unit : null;
     for (const [k, line] of kept.entries()) {
       const near = prose ? [kept[k - 1], kept[k + 1]].filter(value => value !== undefined) : [];
-      parts.push({ start: line, end: line, kind: prose ? 'line' : 'code-line', ctx: [...unit.ctx, ...near], tokens: cost(line, line) });
+      parts.push({ start: line, end: line, paragraph, kind: prose ? 'line' : 'code-line', ctx: [...unit.ctx, ...near], tokens: cost(line, line) });
     }
     return parts;
   }
@@ -391,6 +393,37 @@ export function focusedSteps(analysed, terms) {
   const ranked = best.filter(step => step.chunk < 2);
   best.sort((a, b) => a.width - b.width || b.score - a.score);
   return best.length ? [...new Set([best[0], ...ranked, ...best])] : [];
+}
+
+/**
+ * Restores the heading above a converted passage or completes a short prose excerpt.
+ * Returns inclusive zero-based offsets for the packer to use when space permits.
+ * @example const span = proseSpan(entry, 4, 6)
+ */
+export function proseSpan({ chunk, lines, units, count }, from, to) {
+  if (/(?:^|:)(?:extracted|ocr)-lines:\d+-\d+$/.test(chunk.location) && units[0]?.kind === 'heading' &&
+      units.find(unit => unit.kind !== 'heading')?.start === from) return [units[0].start, to];
+  if (!chunk.location?.startsWith('lines:') || !/\.(?:md|txt|markdown)$/i.test(chunk.source) || to - from >= 7) return;
+  const at = units.findIndex(unit => unit.start === from && unit.paragraph);
+  if (at < 0) return;
+  const { start, end } = units[at].paragraph;
+  if (end < to) return;
+  const terms = new Set(units.slice(at, at + to - from + 1).flatMap(unit => unit.matched));
+  if (!terms.size) return;
+  const ends = k => /[.!?]\s*$/.test(lines[k]);
+  let left = from, right = to;
+  for (let k = Math.max(start, from - 2); k <= Math.min(end, to + 2); k++) {
+    if (k >= from && k <= to) continue;
+    if (QUALIFIER.test(lines[k]) || /\b(?:no|not|cannot|never|ei|eivät|ilman)\b/iu.test(lines[k]) ||
+        units[at + k - from].matched.some(term => !terms.has(term))) {
+      left = Math.min(left, k);
+      right = Math.max(right, k);
+    }
+  }
+  while (left > start && !ends(left - 1) && right - left < 7) left--;
+  while (right < end && !ends(right) && right - left < 7) right++;
+  if (left === from && right === to || right - left > 7 || left > start && !ends(left - 1) || !ends(right)) return;
+  if (count(lines.slice(left, right + 1).join('\n')) <= 140) return [left, right];
 }
 
 /** Includes the list introduced by a match or the adjacent note qualifying it. */

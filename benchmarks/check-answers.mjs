@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { joinInlineRanges, normalize } from './citation-text.mjs';
+import { joinInlineRanges, lineRanges, normalize } from './citation-text.mjs';
 
 const corpus = fileURLToPath(new URL('../examples/kubernetes/docs/', import.meta.url));
 const queries = JSON.parse(await fs.readFile(new URL('validation-queries.json', import.meta.url), 'utf8'));
@@ -46,8 +46,7 @@ async function check(directory, file) {
   /** Checks that every range of a citation exists in its corpus source and records it. */
   const record = async (list, source, ranges, quoted) => {
     const lines = await sourceLines(source);
-    for (const range of ranges.split(/,\s*/)) {
-      const [first, last = first] = range.replace(/^L/, '').split(/[-–]L?/).map(Number);
+    for (const { first, last } of lineRanges(ranges)) {
       assert.ok(first >= 1 && last >= first && last <= lines, `${file}: invalid range ${quoted}`);
       list.push({ source, first, last });
     }
@@ -73,7 +72,7 @@ async function check(directory, file) {
   const RANGES = '(\\d+(?:[-–]\\d+)?(?:,\\s*:?\\d+(?:[-–]\\d+)?)*)';
   const fits = async (source, ranges) => {
     const lines = await sourceLines(source);
-    return ranges.split(/,\s*/).every(range => Math.max(...range.split(/[-–]/).map(Number)) <= lines);
+    return lineRanges(ranges).every(({ first, last }) => Math.max(first, last) <= lines);
   };
   for (const match of text.matchAll(new RegExp(`((?:concepts|tasks|reference)\\/[\\w./-]+\\.md)|(?<![\\w/.-])([\\w.-]+\\.md):${RANGES}|[\`(]:${RANGES}`, 'g'))) {
     if (match[1]) { mentioned.push(match[1]); continue; }

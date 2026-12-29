@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertRunAudit } from './shadowing-plugins.mjs';
 
 /**
  * Rejects incomplete comparisons and any pair without a strict provider token saving.
@@ -52,7 +53,7 @@ function collectTotals(report, mode, count) {
   for (const run of report.runs.filter(run => run.mode === mode)) {
     const { pair, usage, totalTokens } = run;
     assert.ok(Number.isSafeInteger(pair) && pair > 0 && pair <= count && !totals.has(pair), 'Invalid pair ' + pair);
-    assert.equal(run.audit?.passed, true, 'Failed audit in ' + mode + ' pair ' + pair);
+    assertRunAudit(run, report.retrieval);
     assert.ok([usage.input_tokens, usage.output_tokens].every(n => Number.isSafeInteger(n) && n > 0), 'Invalid usage');
     assert.equal(totalTokens, usage.input_tokens + usage.output_tokens, 'Inconsistent provider total');
     totals.set(pair, totalTokens);

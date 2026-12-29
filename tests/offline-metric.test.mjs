@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { measureGroups, questionGroups } from '../benchmarks/grouped-retrieval.mjs';
 import { PATHS, discoverQuestionSets, prepareCorpus, countTokens, normalize, validateQuestionSet, parsePassages, phraseVisible, parseAbsenceClaims, parseWeakSignals, signalTokens, absenceSignal, judgeAbsence, pathArgs,
-  shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
+  shellWords, doktimoiCall, runCalls, firstRetrievalRound, mapRoot, answerCitations, citationVisibility, recordedEvidence, rangeChecks, summarizeBuild, runMetric, formatReport } from '../benchmarks/offline-metric.mjs';
 
 const fixture = fileURLToPath(new URL('./fixtures/offline-metric/tiny/', import.meta.url));
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -109,6 +109,8 @@ test('doktimoi calls are recognized through the script or the plugin launcher, w
   assert.equal(launcher.args[launcher.rootIndex], '/w/docs');
   const prose = doktimoiCall(['doktimoi', 'batch', '--ask', 'delivery fee', '--ask', 'return window', '/w/docs']);
   assert.equal(prose.args[prose.rootIndex], '/w/docs');
+  const filtered = doktimoiCall(['doktimoi', 'batch', '--where', 'state=current', '/w/docs', '--ask', 'fare']);
+  assert.equal(filtered.args[filtered.rootIndex], '/w/docs');
   assert.equal(doktimoiCall(['node.exe', 'D:\\x\\doktimoi.mjs', 'files', 'D:\\w\\docs']).command, 'files');
   for (const words of [['node', 'other.mjs', 'search', 'x'], ['python', 'doktimoi.mjs'], [], null]) assert.equal(doktimoiCall(words), null);
 });
@@ -239,6 +241,120 @@ test('citation visibility counts cited lines shown in passages of their source, 
   assert.deepEqual(result, { ranges: 2, fullyVisible: 1, lines: 4, visibleLines: 3, files: 3, visibleFiles: 1 });
 });
 
+test('citation checks keep complete filenames and repeated ranges together', () => {
+  const known = ['agenda.md', 'Kesä (a)/old agenda.md', 'Kesä (a)/työ.md'];
+  const answer = '`Kesä (a)/old agenda.md:1-2`, `5-6` and Kesä (a)/työ.md#L7';
+  const { ranges, unresolved } = answerCitations(answer, known);
+  assert.equal(unresolved, 0);
+  assert.deepEqual(ranges.map(({ source, first }) => [source, first]), [[known[1], 1], [known[1], 5], [known[2], 7]]);
+});
+
+test('a repeated line proves only its displayed occurrence and explicit copies', () => {
+  const text = ['A shared promise.', 'A second promise.', 'A shared promise.', 'A final promise.'];
+  const copies = ['a.md', 'later.md', 'old.md'];
+  const output = 'Q1 partial read a.md:3-4\n\nE1 a.md:1 (same text in later.md:3)\nA shared promise.\n\nU1 old.md:4\nA final promise.';
+  const shown = parsePassages(output, copies);
+  const check = (source, first, last = first) => citationVisibility({ files: [], ranges: [{ source, first, last }] }, shown, () => text);
+  assert.equal(check('a.md', 3).visibleLines, 0);
+  assert.equal(check('a.md', 1, 4).visibleLines, 1);
+  assert.equal(check('later.md', 1).visibleLines, 0);
+  assert.equal(check('later.md', 3).fullyVisible, 1);
+  assert.equal(check('old.md', 4).fullyVisible, 1);
+});
+
+test('commas in a copy name and a number starting the next line keep their original meaning', () => {
+  const files = ['first.md', 'terms, part two.md', 'third.md'];
+  const copies = parsePassages('E1 first.md:5 (same text in terms, part two.md:1, third.md:2)\nIssued daily.', files);
+  assert.deepEqual(copies[0].also, files.slice(1));
+  assert.equal(answerCitations('first.md:1-3,\n2025 is an example.', files).ranges.length, 1);
+});
+
+test('an empty markup spelling cannot prove an unseen line or phrase', () => {
+  const marker = '<a id="rates"></a>';
+  const lines = ['Other text.', marker];
+  const check = body => {
+    const passages = parsePassages('E1 guide.md:1-2\n' + body, ['guide.md']);
+    const [range] = rangeChecks([{ source: 'guide.md', first: 2, last: 2 }], { passages }, () => lines);
+    return [range.status, phraseVisible(passages, 'guide.md', marker)];
+  };
+  assert.deepEqual(check(lines[0]), ['unknown', false]);
+  assert.deepEqual(check(lines.join('\n')), ['full', true]);
+});
+
+test('an omitted duplicate inside a range cannot prove both occurrences or an unrelated copy', () => {
+  const lines = ['Shared.', 'Valid once.', 'Shared.', 'Valid once.'];
+  const check = (body, first, last = first) => rangeChecks([{ source: 'pass.md', first, last }],
+    { passages: parsePassages('E1 pass.md:1-3\n' + body, ['pass.md']) }, () => lines)[0];
+  assert.equal(check('Shared.\nValid once.', 3).status, 'unknown');
+  assert.equal(check('Shared.\nValid once.', 1, 3).visibleLines, 1);
+  assert.equal(check('Shared.\nValid once.\nShared.', 1, 3).status, 'full');
+  assert.equal(check('Shared.\nValid once.\nShared.\n[Same text: 1 = 4 under Entry]', 4).status, 'unknown');
+  assert.equal(check('Shared.\nValid once.\nShared.\n[Same text: 2 = 4 under Entry]', 4).status, 'full');
+});
+
+test('the measured transcript ends before a resumed answer can supply more evidence', () => {
+  const call = id => ({ type: 'assistant', message: { id, content: [{ type: 'tool_use', id, name: 'Bash', input: { command: 'doktimoi read . a.md:1' } }] } });
+  const raw = [call('first'), { type: 'result' }, call('after')].map(event => JSON.stringify(event)).join('\n');
+  const calls = runCalls(raw);
+  assert.deepEqual(calls.map(item => item.id), ['first']);
+  assert.equal(calls[0].incomplete, true);
+});
+
+test('evidence separates a partial range from unread hints and indeterminate output', () => {
+  const lines = ['The levy applies.', 'No levy on returns.', 'The depot pays.', 'Extra notice.'];
+  const check = (output, first, last, props) => {
+    const screen = recordedEvidence([{ doktimoi: { command: 'read' }, output, ...props }], ['fees.md']);
+    return rangeChecks([{ source: 'fees.md', first, last }], screen, () => lines)[0].status;
+  };
+  assert.equal(check('fees.md:1\nThe levy applies.\n[… lines 2-3: see Q1]', 1, 3), 'partial');
+  assert.equal(check('Q2 partial read fees.md:2-3', 2, 3), 'absent');
+  assert.equal(check('fees.md:2\nNo levy on returns.', 2, 2, { error: true }), 'absent');
+  assert.equal(check('fees.md:2\nNo levy on re…', 2, 2), 'unknown');
+  assert.equal(check('fees.md:2\nNo levy on returns.', 2, 2, { incomplete: true }), 'unknown');
+  assert.equal(check('fees.md:2\n[unchanged]', 2, 2), 'unknown');
+  assert.equal(check('fees.md\n  2: No levy on returns.\n  4: Extra notice.', 2, 2), 'full');
+  assert.equal(check('fees.md\n  2: No levy on returns.\n  4: Extra notice.', 3, 3), 'absent');
+  assert.equal(check('fees.md:2\nNo levy on returns.\nfees.md:2\n[unchanged]', 2, 2), 'full');
+  assert.equal(rangeChecks([{ source: 'fees.pdf', first: 1, last: 2 }], { passages: [] }, () => null)[0].status, 'unknown');
+});
+
+test('compact heading paths require addressed, consecutive levels and the actual titles', () => {
+  const lines = ['# Conditions', '', '## Refunds', '', 'A fee applies.'];
+  const check = (body, line = 3) => rangeChecks([{ source: 'rates.md', first: line, last: line }],
+    { passages: parsePassages('E1 rates.md:5-5\n' + body + '\nA fee applies.', ['rates.md']) }, () => lines)[0].status;
+  assert.equal(check('rates.md:1,3 Conditions > Refunds'), 'full');
+  assert.equal(check('[Lines 1,3] Conditions > Refunds', 1), 'full');
+  assert.equal(check('rates.md:1,3 Conditions > Deliveries'), 'unknown');
+  assert.equal(check('rates.md:1,3,5 Conditions > Refunds'), 'absent');
+  assert.equal(check('1,3 Conditions > Refunds'), 'absent');
+  assert.equal(check('Other text\n[Lines 1,3] Conditions > Refunds'), 'absent');
+  assert.equal(check('1,3 # Conditions > ## Refunds'), 'absent');
+  assert.equal(check('Other text\n[Lines 1,3] # Conditions > ## Refunds'), 'absent');
+  assert.equal(check('Other text\nrates.md:1,3 # Conditions > ## Refunds'), 'absent');
+});
+
+test('example output quoted in a document stays at the lines of the example', () => {
+  const example = ['E3 travel rules.md:4-6', 'Q2 partial output_cap E4', 'travel rules.md:4-6'];
+  const output = 'E1 example.md:1-3\n' + example.map(line => '\\' + line).join('\n');
+  const passages = parsePassages(output, ['example.md', 'travel rules.md']);
+  assert.deepEqual(passages.map(p => p.source), ['example.md']);
+  const [range] = rangeChecks([{ source: 'example.md', first: 1, last: 3 }], { passages }, () => example);
+  assert.equal(range.status, 'full');
+});
+
+test('explicit duplicate references and printed headings need matching evidence', () => {
+  const text = ['# Conditions', 'A fee applies.', 'A fee applies.', 'No fee applies.'];
+  const check = (body, line) => rangeChecks([{ source: 'rates.md', first: line, last: line }],
+    { passages: parsePassages('E1 rates.md:2-2\n' + body, ['rates.md']) }, () => text)[0].status;
+  assert.equal(check('[Lines 1] # Conditions\nA fee applies.', 1), 'full');
+  assert.equal(check('rates.md:1 # Conditions\nA fee applies.', 1), 'full');
+  assert.equal(check('A fee applies.\n[Same text as lines 2-2: rates.md:3-3 under Fees]', 3), 'full');
+  assert.equal(check('A fee applies.\n[Same text: 2 = 3 under Fees]', 3), 'full');
+  assert.equal(check('A fee applies.\n[Same text: 9 = 3 under Fees]', 3), 'absent');
+  assert.equal(check('No fee applies.\n[Same text: 2 = 3 under Fees]', 3), 'unknown');
+  assert.equal(check('Only sometimes a fee applies.', 2), 'unknown');
+});
+
 test('build output is condensed to counts and warning kinds, and unparsed output is kept short', () => {
   const stdout = JSON.stringify({ files: 2, chunks: 5, changed: 2, removed: 0, ocrCalls: 1, unsupported: ['a.bin'], ms: 12.5,
     warnings: [{ file: 'a.html', warning: 'HTML: static UTF-8 text only' }, { file: 'b.html', warning: 'HTML: static UTF-8 text only' }, { file: 'c.pdf', warning: 'PDF page 2: OCR may misread text' }, { file: 'c.pdf', warning: 'PDF page 10: OCR may misread text' }] });
@@ -280,6 +396,10 @@ test('recorded roots map into the local corpus copy, keeping sub-folder scopes a
   assert.equal(mapRoot('C:/Users/A/Temp/run/docs-other', 'C:\\Users\\A\\Temp\\run\\docs', local), null);
   assert.equal(mapRoot('/tmp/run/Docs', '/tmp/run/docs', local), null, 'POSIX paths are case-sensitive');
   assert.equal(mapRoot('/tmp/run/docs/notes', '/tmp/run/docs', local), path.join(local, 'notes'));
+  assert.equal(mapRoot('/run/docs/part/../../other', '/run/docs', local), null);
+  assert.equal(mapRoot('D:\\run\\docs\\..\\outside', 'D:/run/docs', local), null);
+  assert.equal(mapRoot('/run/docs/part/../notes', '/run/docs', local), path.join(local, 'notes'));
+  assert.equal(mapRoot(undefined, '/run/docs', local), null);
 });
 
 test('offline metric measures the fixture corpus end to end and replays a recorded first round', async t => {
@@ -357,8 +477,10 @@ test('visibility accepts positional CSV rows, cleaned Hugo markup and escaped li
   assert.ok(!phraseVisible(rows, 'pop.csv', '1="Finland" | 2="SWE"'));
   const page = [{ source: 'a.md', text: '## Setup\n\\[feature-state for_k8s_version=v1.32 state=beta]\nA Pod runs.' }];
   const lines = { 'a.md': ['## Setup {#setup}', '{{< feature-state for_k8s_version="v1.32" state="beta" >}}', 'A {{< glossary_tooltip text="Pod" term_id="pod" >}} runs.', '<a id="x"></a>'] };
-  const result = citationVisibility({ files: [], ranges: [{ source: 'a.md', first: 1, last: 4 }] }, page, source => lines[source] ?? null);
-  assert.equal(result.visibleLines, 4);
-  // An anchor-only line counts only when its file is shown at all.
+  const check = shown => citationVisibility({ files: [], ranges: [{ source: 'a.md', first: 1, last: 4 }] }, shown, source => lines[source] ?? null);
+  // The rendered prose covers three lines. It cannot prove the omitted anchor.
+  assert.equal(check(page).visibleLines, 3);
+  assert.equal(check(page).fullyVisible, 0);
+  assert.equal(check([{ ...page[0], text: page[0].text + '\n<a id="x"></a>' }]).visibleLines, 4);
   assert.equal(citationVisibility({ files: [], ranges: [{ source: 'a.md', first: 4, last: 4 }] }, [], source => lines[source] ?? null).visibleLines, 0);
 });

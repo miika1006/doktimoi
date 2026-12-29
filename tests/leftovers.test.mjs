@@ -206,6 +206,105 @@ test('the scope of a question holds for its leftovers, and changed files bring n
   assert.doesNotMatch(text, /boats\.md|200 euros/);
 });
 
+test('a later restriction hides earlier matches only while it applies', async t => {
+  for (const restriction of [{ paths: ['boats.md'] }, { exclude: ['deposits.md'] }, { scope: 'boats.md' }]) {
+    const { call } = await folder(t);
+    await call(['boat deposit euros'], 'Initial answer.');
+    const limited = await call([], 'Follow-up answer.', restriction);
+    assert.match(limited, /boats\.md/);
+    assert.doesNotMatch(limited, /deposits\.md|200 euros/);
+    assert.match(await call([]), /200 euros/);
+  }
+});
+
+test('a later front-matter filter also limits passages from unfiltered questions', async t => {
+  const { root, call } = await folder(t, {
+    'current.md': '---\nstate: current\n---\nA ticket counter opens at noon.',
+    'past.md': '---\nstate: past\n---\nTickets once included a return trip.',
+  });
+  await call(['ticket counter tickets return trip'], 'Initial answer.');
+  const result = run(['batch', root, '--ask', 'ticket counter', '--where', 'state=current'], 's');
+  assert.match(result, /opens at noon/);
+  assert.doesNotMatch(result, /past\.md|return trip/);
+  assert.match(await call([]), /return trip/);
+});
+
+test('a later batch limited to several scopes keeps earlier passages within their union', async t => {
+  const { root, call } = await folder(t, {
+    'guide/current.md': '---\nstate: current\n---\nA printed ticket is valid until noon.',
+    'guide/past.md': '---\nstate: past\n---\nThe old ticket had no expiry date.',
+    'maps.md': 'The ticket office has maps.',
+    'receipts.md': 'Ticket receipts are available at the office.',
+  });
+  await call(['ticket office printed ticket receipts expiry date'], 'Initial answer.');
+  const questions = [{ ask: 'printed ticket', paths: ['guide'], where: ['state=current'] }, { ask: 'maps', paths: ['maps.md'] }];
+  const limited = run(['batch', root, '--requests', JSON.stringify({ v: 1, questions })], 's');
+  assert.match(limited, /valid until noon/);
+  assert.match(limited, /office has maps/);
+  assert.doesNotMatch(limited, /past\.md|receipts\.md|no expiry date/);
+  const unrestricted = await call([]);
+  assert.match(unrestricted, /no expiry date/);
+  assert.match(unrestricted, /Ticket receipts/);
+});
+
+test('a record selector and a fixed reference do not turn their labels into unrestricted searches', async t => {
+  const { root, call } = await folder(t, { ...DOCS, 'rates/boats.txt': 'Rent: 40' });
+  const compare = { ask: 'Boat rent', compare: { in: { paths: ['rates'] }, field: 'Rent', op: 'max' } };
+  const reference = { ask: 'Boat deposit', refs: ['soup.md:1-3'] };
+  const batch = (questions, id) => run(['batch', root, '--requests', JSON.stringify({ v: 1, questions })], id);
+  await call(['boat deposit euros'], 'Initial answer.');
+  const result = batch([compare, reference], 's');
+  assert.match(result, /max 40/);
+  assert.match(result, /Blueberry/);
+  assert.doesNotMatch(result, /deposits\.md|40 euros|200 euros/);
+  batch([compare, reference], 'labels');
+  assert.doesNotMatch(run(['read', root, 'soup.md'], 'labels'), /deposits\.md|40 euros|200 euros/);
+  const mixed = batch([compare, { ask: 'soup', paths: ['soup.md'] }], 's');
+  assert.doesNotMatch(mixed, /deposits\.md|200 euros/);
+  assert.match(await call([]), /200 euros/);
+});
+
+test('a legacy batch with only scoped requests cannot add previous out-of-scope text', async t => {
+  const { root, call } = await folder(t);
+  await call(['boat deposit euros'], 'Initial answer.');
+  const batch = [{ queries: ['soup'], paths: ['soup.md'], strictPaths: true }];
+  const result = run(['batch', root, '--requests', JSON.stringify(batch)], 's');
+  assert.match(result, /Blueberry/);
+  assert.doesNotMatch(result, /deposits\.md|200 euros/);
+});
+
+test('a question with its own metadata filter cannot offer excluded passages in a later read', async t => {
+  const { root } = await folder(t, {
+    'guide/current.md': '---\nstate: current\n---\nTicket refunds take three days.',
+    'guide/retired.md': '---\nstate: retired\n---\nTicket refunds used to take six weeks.',
+    'guide/ignored.md': '---\nstate: current\n---\nA separate ticket refund pilot ended.',
+    'elsewhere.md': '---\nstate: current\n---\nAirline ticket refunds take a month.',
+    'fees.md': 'A printed receipt is free.',
+  });
+  const question = { ask: 'ticket refunds', paths: ['guide'], exclude: ['guide/ignored.md'], where: ['state=current'] };
+  const first = run(['batch', root, '--requests', JSON.stringify({ v: 1, questions: [question] })], 'filtered');
+  assert.match(first, /three days/);
+  const saved = await fs.readFile(sessionFile(root, 'filtered', 'asked-'), 'utf8');
+  assert.doesNotMatch(saved, /current|state|guide|retired|ticket|\.md/);
+  const more = run(['read', root, 'fees.md:1-1'], 'filtered');
+  assert.match(more, /receipt is free/);
+  assert.doesNotMatch(first + more, /retired\.md|six weeks|ignored\.md|pilot ended|elsewhere\.md|a month/);
+});
+
+test('a passage selected through metadata is not carried over after the file leaves the filter', async t => {
+  const sections = Array.from({ length: 16 }, (_, i) => '## Desk ' + i + '\n\nA ticket refund at desk ' + i + ' is paid after ' + (i + 2) + ' days.');
+  const text = '---\nstate: current\n---\n' + sections.join('\n\n');
+  const { root, project } = await folder(t, { 'fares.md': text, 'fees.md': 'A printed receipt is free.' });
+  const start = ['batch', root, '--where', 'state=current', '--ask', 'ticket refund', '--budget', '256'];
+  const read = ['read', root, 'fees.md:1-1'];
+  assert.match(run(start, 'control'), /fares\.md/);
+  assert.match(run(read, 'control'), /fares\.md/);
+  assert.match(run(start, 'filtered'), /fares\.md/);
+  await fs.writeFile(path.join(root, 'fares.md'), text.replace('current', 'past'));
+  await project.sync({ verify: true });
+  assert.doesNotMatch(run(read, 'filtered'), /fares\.md|refund/);
+});
+
 test('leftovers stay within their room, and within what the host shows beside a long answer', async t => {
   const docs = Object.fromEntries(['Pier', 'Shed'].flatMap(kind => Array.from({ length: 60 }, (_, i) =>
     [`${kind}${i}.md`, `# ${kind} ${i}\n\n${`${kind} number ${i} holds boats of length ${i} and more. `.repeat(8)}\n`])));
@@ -216,6 +315,86 @@ test('leftovers stay within their room, and within what the host shows beside a 
   const beside = 'A long answer. '.repeat(1850), rest = await call([], beside);
   assert.ok(rest && beside.length + rest.length <= 29500, String(rest.length));
   assert.equal(await call([], 'A long answer. '.repeat(1960)), '');
+});
+
+test('a later call with room for one passage finds alternatives the general answer omits', () => {
+  const texts = {
+    main: 'Book a cycle locker at the main desk for the day.',
+    noise: 'The lockers close at nine, every day. The lockers open at six, including Sundays.',
+    backup: 'When a locker is full, try the next bay. When all bays are full, request a ticket.',
+    other: 'When a ticket expires, return it. When a ticket is lost, pay at the desk.',
+  };
+  const section = chunk => ({ source: chunk + '.md', location: 'lines:1-1', text: texts[chunk] });
+  const questions = [[['main', 0, 0, 0.6], ['noise', 0, 0, 0.09], ['backup', 0, 0, 0.02], ['other', 0, 0, 0.01]]];
+  const seen = { isUnread: item => item.text !== texts.main, show() {} };
+  const options = { printed: 'a'.repeat(29270), tokens, breadcrumb: () => '' };
+  const text = renderLeftovers(questions, section, seen, options);
+  assert.match(text, /backup\.md:1-1[\s\S]*request a ticket/);
+  assert.doesNotMatch(text, /noise\.md|other\.md/);
+  assert.ok(Buffer.byteLength(text) + options.printed.length + 2 <= 29500);
+});
+
+test('a short paragraph split between passages can explain more alternatives than an earlier match', () => {
+  const notes = ['A separate rule.', '', 'If a counter is open, go to the counter.',
+    'When it is closed, wait. Unless the bell rings, stay seated.', 'If the room fills up, collect a voucher.', '', 'Another service.'];
+  const other = 'When it is Monday, go to the desk. When it is Tuesday, go to the kiosk.';
+  const section = name => name === 'hours' ? { source: 'hours.md', location: 'lines:1-1', text: other }
+    : { source: 'queue.md', location: 'lines:10-16', text: notes.join('\n') };
+  const lead = 'The office is open.';
+  const seen = { isUnread: item => item.text !== lead, show() {} };
+  const options = { printed: 'x'.repeat(29200), tokens, breadcrumb: () => '' };
+  const text = renderLeftovers([[['main', 0, 0, 0.6], ['hours', 0, 0, 0.06], ['queue', 3, 4, 0.03]]],
+    key => key === 'main' ? { source: 'main.md', location: 'lines:1-1', text: lead } : section(key), seen, options);
+  assert.ok(text.includes('queue.md:12-14\n' + notes.slice(2, 5).join('\n')));
+  assert.doesNotMatch(text, /hours\.md|separate rule|Another service/);
+  assert.ok(Buffer.byteLength(text) + options.printed.length + 2 <= 29500);
+});
+
+test('a booking exception in another section stays within the requested folder', async t => {
+  const { call } = await folder(t, {
+    'venues/main.md': 'Salivaraus tehdään toimistossa. Toinen tila voidaan varata samalle päivälle.',
+    'venues/terms.md': 'Jos sali on varattu, kokeile aulaa. Jos aula on täynnä, saat maksun takaisin.',
+    'old/terms.md': 'Jos sali on varattu, odota vuoroasi. Jos jono on pitkä, ota numero.',
+  });
+  await call(['salivaraus sali varattu'], 'Salivaraus tehdään toimistossa. Toinen tila voidaan varata samalle päivälle.', { paths: ['venues'] });
+  const text = await call([]);
+  assert.match(text, /saat maksun takaisin/);
+  assert.doesNotMatch(text, /ota numero/);
+});
+
+test('a passage skips complete paragraphs already shown at its edges and keeps the new lines and their reference', async t => {
+  const first = 'A deposit covers the hired equipment until it is returned.';
+  const last = 'Return equipment by noon on the agreed day of return.';
+  const { call } = await folder(t, { 'hire.md': [first, 'Exceptions', 'A lost key costs the renter ten euros.', last].join('\n\n') });
+  await call(['equipment deposit key'], first + '\n' + last);
+  const text = await call([]);
+  assert.match(text, /hire\.md:3-5[\s\S]*Exceptions\r?\n\r?\nA lost key/);
+  assert.doesNotMatch(text, /A deposit covers|Return equipment/);
+});
+
+test('empty or removed passages are ignored even when an older question still names them', () => {
+  const section = chunk => chunk === 'blank' ? { text: '  \n\t' } : undefined;
+  const old = [[['blank', 0, 1, 0.6], ['removed', 0, 1, 0.4]]];
+  assert.equal(renderLeftovers(old, section, { isUnread: () => true }, { printed: '', tokens }), '');
+});
+
+test('a short label repeated from another context stays with the rule it qualifies', async t => {
+  const { call } = await folder(t, { 'costs.md': 'Free\n\nMembers returning a locker key can reclaim the deposit.' });
+  await call(['locker key deposit'], 'Free');
+  assert.match(await call([]), /costs\.md:1-3[\s\S]*Free\n\nMembers/);
+});
+
+test('selecting an exception preserves its source lines and leaves the other paragraphs for a later call', async t => {
+  const rule = 'When a lamp fails, try the spare. When the spare fails, ask for a refund.';
+  const rest = 'The counter accepts faulty items up to a month after the sale.';
+  const { call } = await folder(t, { 'terms.md': ['Lighting', rule, rest].join('\n\n') });
+  await call(['spare lamp refund'], 'Lighting');
+  const extra = await call([]);
+  assert.match(extra, /terms\.md:3-3[\s\S]*ask for a refund/);
+  assert.doesNotMatch(extra, /month after/);
+  const later = await call([]);
+  assert.match(later, /month after/);
+  assert.doesNotMatch(later, /ask for a refund/);
 });
 
 test('the likeliest passages come first whatever their size, and a warning costs its full text once', () => {

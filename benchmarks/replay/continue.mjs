@@ -24,40 +24,39 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { measuredEvents } from '../debrief.mjs';
 import { runCalls } from '../offline-metric.mjs';
-import { askedIn, replayed } from './replay.mjs';
-import { endOfCall, rebuild } from './sessions.mjs';
+import { assertClaudeSession, assertNoShadowingPlugin, claudeEnvironment } from '../shadowing-plugins.mjs';
+import { askedOf } from './replay.mjs';
+import { endOfCall, mainMessages, rebuild, relocate } from './sessions.mjs';
 
 // A session can only go on with a message. It must not say that anything was missing.
 const GO_ON = 'Your session was interrupted here. Go on with the task where you left off, with the same tools and instructions.';
 
 /** The number of the tool call that ends the recorded part: that of the first batch that gave an answer, or the given one. */
 export function lastKept(calls, after) {
-  if (after === 'last') return calls.length;
+  if (after === 'last') {
+    if (!calls.length) throw new Error('This recording has no tool calls');
+    return calls.length;
+  }
   if (after !== 'first-batch') {
     if (!/^[1-9]\d*$/.test(after)) throw new Error('--after takes first-batch, last or the number of a tool call');
     return Number(after);
   }
-  const at = calls.findIndex(call => call.doktimoi?.command === 'batch' && !call.error);
+  const at = calls.findIndex(call => call.doktimoi?.command === 'batch' && !call.error && !call.incomplete);
   if (at < 0) throw new Error('This recording has no batch');
   return at + 1;
 }
 
 /** The recording up to the kept call, so that what follows can be added to it. `move`: the documents' folder then and now. */
-export function keptEvents(raw, call, move) {
-  // In JSON the backslashes of a Windows path are doubled.
-  if (move) raw = raw.replaceAll(...move.map((folder, i) => { const text = JSON.stringify(folder).slice(1, -1); return i ? () => text : text; }));
-  const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
-  const own = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
-  return events.slice(0, events.indexOf(own[endOfCall(own, call) - 1]) + 1);
+export function keptEvents(raw, after, move) {
+  const events = measuredEvents(raw), own = mainMessages(events);
+  const call = lastKept(runCalls(own), after);
+  const kept = events.slice(0, events.indexOf(own[endOfCall(own, call) - 1]) + 1);
+  return move ? relocate(kept, move) : kept;
 }
 
-/** What a recorded batch or read asked, for the documents' folder `to`; undefined for another call or another folder. */
-export function askedOf(call, from, to) {
-  if (call.error || !['batch', 'read'].includes(call.doktimoi?.command)) return undefined;
-  const args = replayed({ docs: from }, { root: to }, call);
-  return args ? askedIn(call.doktimoi.command === 'batch' ? args : []) : undefined;
-}
+export { askedOf };
 
 const run = (command, args, options, input) => new Promise((resolve, reject) => {
   const child = spawn(command, args, { ...options, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -84,20 +83,21 @@ async function prepare({ key, recording, corpus, checkout, after, addToSkill }) 
   const raw = await fs.readFile(recording, 'utf8'), prompt = await fs.readFile(recording.replace(/\.events\.jsonl$/, '.prompt.txt'), 'utf8');
   const before = /^The documentation corpus is in (.+?)\.?$/m.exec(prompt)?.[1];
   if (!before) throw new Error(`${recording}: the prompt does not name the documents' folder`);
-  const calls = runCalls(raw), call = lastKept(calls, after);
-  const session = await rebuild(recording, workspace, { afterCall: call, move: [before, docs], addToSkill });
+  const kept = keptEvents(raw, after), move = [before, docs];
+  const calls = runCalls(mainMessages(kept)), call = calls.length;
+  const session = await rebuild(recording, workspace, { afterCall: call, move, addToSkill });
   const project = await openProject(docs);
   try {
     await project.sync({ verify: true, explicit: true });
-    for (const recorded of calls.slice(0, call)) {
+    for (const recorded of calls) {
       const { doktimoi, output, error } = recorded, asked = askedOf(recorded, before, docs);
-      if (!doktimoi || error) continue;
+      if (!doktimoi || error || recorded.incomplete) continue;
       // As the command does it: first the questions, then what was printed.
       if (asked) await project.leftovers?.(asked.questions, { ...asked.options, session: session.id, printed: output });
       await remember?.(docs, session.id, output, {});
     }
   } finally { await project.close(); }
-  return { workspace, docs, session, prompt: prompt.replaceAll(before, () => docs), kept: keptEvents(raw, call, [before, docs]), call, claudeArgs };
+  return { workspace, docs, session, prompt: relocate(prompt, move), kept: relocate(kept, move), call, claudeArgs };
 }
 
 async function main() {
@@ -108,6 +108,7 @@ async function main() {
   const pairs = list => list.map(entry => { const at = entry.indexOf('='); return [entry.slice(0, at), path.resolve(entry.slice(at + 1))]; });
   const added = new Map(await Promise.all(pairs(values.add).map(async ([name, file]) => [name, (await fs.readFile(file, 'utf8')).trim()])));
   const versions = pairs(values.version).map(([name, checkout]) => ({ name, checkout, addToSkill: added.get(name) }));
+  if (values.go) for (const { checkout } of versions) assertNoShadowingPlugin(path.join(checkout, 'plugin'));
   const jobs = [];
   for (let repeat = 0; repeat < (values.go ? Number(values.repeat) : 1); repeat++) for (const [i, recording] of values.run.entries()) for (const version of versions) {
     jobs.push({ recording, version, pair: repeat * values.run.length + i + 1 });
@@ -126,9 +127,13 @@ async function main() {
       try {
         if (!values.go) { console.log(`${job.version.name}/${job.pair}: ready to go on after tool call ${ready.call} of ${job.recording}`); continue; }
         const args = [...ready.claudeArgs({ model: original.model, effort: original.reasoningEffort, debrief: true }, 'plugin', ready.docs), '--resume', ready.session.id];
-        const { code, out, err } = await run('claude', args, { cwd: ready.workspace, env: { ...process.env, PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}` } }, GO_ON);
+        const env = claudeEnvironment();
+        env.PATH = `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}`;
+        const { code, out, err } = await run('claude', args, { cwd: ready.workspace, env }, GO_ON);
         const events = out.split('\n').filter(Boolean).map(line => JSON.parse(line)), result = events.findLast(event => event.type === 'result');
         if (code || !result || result.is_error) throw new Error(`${job.version.name}/${job.pair}: claude ended with ${code}: ${String(result?.result ?? err).slice(0, 300)}`);
+        assertClaudeSession(events, path.join(job.version.checkout, 'plugin'));
+        if (result.session_id !== ready.session.id) throw new Error('Unexpected continuation session');
         const used = result.usage, price = result.total_cost_usd ?? 0;
         // Only the new part: the recorded part cost the same for every version.
         const entry = { pair: job.pair, mode: 'plugin', recording: path.relative(process.cwd(), job.recording).split(path.sep).join('/'), afterCall: ready.call,

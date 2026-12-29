@@ -10,13 +10,13 @@ import { missingPackages, packageHome, registerPackageResolution, requirePackage
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
-import { parseBatch, proseRequest, unreadOptions } from './requests.mjs';
+import { parseBatch, passageQuestions, proseRequest, unreadOptions } from './requests.mjs';
 import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
 import { referenceFinder } from './references.mjs';
 import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
-import { codeNames, queryTokens, settingNames } from './terms.mjs';
+import { namesIn, queryTokens } from './terms.mjs';
 import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { NO_TELEMETRY } from './network.mjs';
@@ -255,6 +255,7 @@ const noMatchHint = (semantic, termless) => (termless ? "No query term is in any
 const PARTIAL_TEXT = /OCR|not (?:fully )?(?:indexed|represented|fetched|extracted)|Unextracted|only up to|deleted text/i;
 // A term in at most this many sources is reported as rare beside a weak match.
 const RARE_SOURCES = 2;
+const CANDIDATES = 20;
 const MAX_SIGNAL_TERMS = 12;
 const AUTO_FALLBACK = 'No passage has every term of a query; these match some terms or the meaning of the first query.';
 const OR_FALLBACK = 'No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.';
@@ -377,7 +378,7 @@ export function render(payload, pass) {
   if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
   if (payload.exact) return renderMatches(payload, pass);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
-  const warned = new Set();
+  const warned = new Map();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     let heading = breadcrumb(item);
     let body = compactTables(guardMarkup(pass ? cleanMarkup(item.text) : item.text));
@@ -524,7 +525,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 45, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 47, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -993,13 +994,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Builds the source predicate for a search, or null without filters. A `paths` prefix that
      * matches no indexed source is an error, so a typo does not look like missing evidence.
      */
-    function sourceFilter(scope, paths, exclude, outerPaths = []) {
+    function sourceFilter(scope, paths, exclude, outerPaths = [], where) {
+      if (!scope && !paths.length && !exclude.length && !outerPaths.length && !where) return null;
+      const fields = where && parseWhere(where);
       const [include, skip, outer] = [paths, exclude, outerPaths].map(list => list.map(prefixOf));
       const sources = [...Object.keys(manifest.files), ...manifest.unsupported ?? []];
       const unknown = [...include, ...outer].find(prefix => !sources.some(source => under(source, prefix)));
       if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH' });
-      if (!scope && !include.length && !outer.length && !skip.length) return null;
       return source => !!source && (!scope || under(source, scope))
+        && (!fields || matchesWhere(manifest.files[source]?.meta, fields))
         && (!outer.length || outer.some(prefix => under(source, prefix)))
         && (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
     }
@@ -1153,12 +1156,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         });
       },
       /**
-       * What the session was not shown yet and may answer its questions, to print after a call's own
-       * answer (see leftovers.mjs); '' for its first questions, and when nothing is recorded of it.
-       * @param {{ text: string, paths?: string[], exclude?: string[] }[]} questions those of this call
-       * @param {{ session: string, printed: string, scope?: string, paths?: string[], exclude?: string[] }} options
+       * Finds unread passages for this session inside the current call's scope.
+       * Returns an empty string on the first call or when no passages qualify.
+       * @param {{ text: string, paths?: string[], exclude?: string[], where?: string[] }[]} questions
+       * @param {{ session: string, printed: string, scope?: string, paths?: string[], exclude?: string[], where?: string[] }} options
+       * @example await project.leftovers([], { session, printed })
        */
-      async leftovers(questions, { session, printed, scope, paths = [], exclude = [] }) {
+      async leftovers(questions, { session, printed, scope, paths = [], exclude = [], where }) {
         return queryRead(await prepare(), async () => {
           const sections = new Map(), section = id => {
             if (!sections.has(id)) sections.set(id, metadata.has(id) ? indexedItem(id) : undefined);
@@ -1166,30 +1170,44 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           };
           const linesOf = id => section(id)?.text.split('\n') ?? [];
           const pointedTo = referenceFinder({ chunksOf: source => Object.hasOwn(manifest.files, source) ? manifest.files[source].chunks : undefined, linesOf, opening: lines => passagesOf(lines)[0] });
-          const asked = questions.map(question => {
-            const wanted = sourceFilter(scope, question.paths ?? [], [...exclude, ...question.exclude ?? []], paths);
-            const keep = id => metadata.has(id) && (!wanted || wanted(sourceOf({ id })));
+          const allowed = sourceFilter(scope, paths, exclude, [], where);
+          const filters = questions.map(q => sourceFilter(undefined, q.paths ?? [], q.exclude ?? [], [], q.where));
+          const asked = questions.map((question, i) => {
+            const wanted = filters[i];
+            const keep = id => metadata.has(id) && (!allowed || allowed(sourceOf({ id }))) && (!wanted || wanted(sourceOf({ id })));
             // shortcut: a scoped question walks all matches in order, about a second for a sentence in
             // 10,000 files; filter in the query when scoped questions in such folders are common.
-            const passages = likely(index.passages(question.text, wanted ? -1 : 100), keep);
+            const passages = likely(index.passages(question.text, allowed || wanted ? -1 : 100), keep);
             return [...passages, ...followed(passages, ([chunk, first, last]) => pointedTo(sourceOf({ id: chunk }), chunk, linesOf(chunk).slice(first, last + 1).join('\n')), keep)];
           });
           const [before, seen] = await Promise.all([askedBefore(root, session), seenBy(root, session)]);
           // Hashes with the session's ID, because the record holds no names and no text.
           const mark = text => hash(`${session}\n${text}`).slice(0, 12), marks = new Map();
-          const marked = entry => {
+          /** A change of front matter invalidates a match made with a metadata filter. */
+          const fieldsOf = id => mark(JSON.stringify(manifest.files[sourceOf({ id })]?.meta));
+          /** Saves only session-specific hashes of the source, lines and any filtered metadata. */
+          const marked = (entry, filtered) => {
             const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
             if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), lineMarks(linesOf(chunk).slice(first, last + 1), mark)]);
-            return [...entry, ...marks.get(key)];
+            return [...entry, ...marks.get(key), ...(filtered ? [fieldsOf(chunk)] : [])];
           };
-          if (asked.length) await noteAsked(root, session, asked.map(list => list.map(marked)));
+          if (asked.length) await noteAsked(root, session, asked.map((list, i) => list.map(entry => marked(entry, where || questions[i].where))));
           if (!before || !seen) return '';
           seen.show(printed);
           const chunksOf = function* (sources) {
             for (const [source, file] of Object.entries(manifest.files)) if (sources.has(mark(source))) for (const { id } of file.chunks) yield { id, source: mark(source), lines: linesOf(id) };
           };
           const described = await readContext(root).catch(() => []);
-          return renderLeftovers([...foundAgain(before, { has: id => metadata.has(id), chunksOf, mark }), ...asked], section, seen, { printed, tokens, breadcrumb, contextOf: sources => contextLines(described, sources) });
+          const previous = foundAgain(before, { has: id => metadata.has(id), chunksOf, mark });
+          const restricted = filters.length && filters.every(Boolean);
+          /** Earlier passages must fit the call and at least one of its current question scopes. */
+          const inScope = ([id, , , , , , fields]) => {
+            const source = sourceOf({ id });
+            return (!allowed || allowed(source)) && (!restricted || filters.some(filter => filter(source)))
+              && (!fields || fields === fieldsOf(id));
+          };
+          const visible = previous.map(list => list.filter(inScope));
+          return renderLeftovers([...visible, ...asked], section, seen, { printed, tokens, breadcrumb, contextOf: sources => contextLines(described, sources) });
         });
       },
       /**
@@ -1503,10 +1521,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * search is asked for more rows until enough of them pass or the ranking ends.
      */
     async function firstKept(search, keep) {
-      for (let count = 20; ; count *= 2) {
+      for (let count = CANDIDATES; ; count *= 2) {
         const rows = await search(count);
         const selected = keep ? rows.filter(keep) : rows;
-        if (!keep || selected.length >= 20 || rows.length < count) return selected.slice(0, 20);
+        if (!keep || selected.length >= CANDIDATES || rows.length < count) return selected.slice(0, CANDIDATES);
       }
     }
 
@@ -1633,11 +1651,29 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length || relaxed.has(i));
-      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale) : () => undefined;
+      const hints = !matched && !semantic && !stale && queries.length === 1 ? { spellings: new Map(), mentions: [] } : undefined;
+      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale, hints) : () => undefined;
+      if (hints?.spellings.size) {
+        const first = new Map([...hints.spellings.keys()].map(id => [id, { id }]));
+        for (const row of found) first.set(row.id, row);
+        found.splice(0, found.length, ...first.values());
+        if (termless) note = 'A possible spelling differs in spacing or punctuation.';
+        termless = false;
+      }
       const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
       // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
       const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
-      return { found, matched, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+      return { found, matched, note, signal, termless, meaningOnly, hints, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+    }
+
+    /** Locates two complete words joined by one space or hyphen in place of a single unbroken word. */
+    function spacedWord(term) {
+      if (!/^\p{L}[\p{L}\p{N}]{5,39}$/u.test(term)) return;
+      const letters = [...term], spellings = [];
+      for (let i = 1; i < letters.length; i++) {
+        spellings.push(letters.slice(0, i).join('') + '[\\p{Zs}\\u2010\\u2011-]' + letters.slice(i).join(''));
+      }
+      return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])(?:' + spellings.join('|') + ')(?![\\p{L}\\p{M}\\p{N}_])', 'u');
     }
 
     /**
@@ -1650,31 +1686,49 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * of the chunk IDs of the first shown result that gives the message, undefined when nothing is
      * worth reporting.
      */
-    function termSignal(terms, wanted, stale) {
+    function termSignal(terms, wanted, stale, hints) {
       if (!terms.length) return () => undefined;
       const stats = terms.map(term => {
         const sources = new Set();
+        let count = 0, only;
         for (const id of index.termChunks(term)) {
           const source = metadata.get(id)?.source;
-          if (source && (!wanted || wanted(source))) sources.add(source);
+          if (!source || wanted && !wanted(source)) continue;
+          sources.add(source);
+          count++;
+          only = id;
         }
+        if (hints && count === 1) hints.mentions.push({ id: only, term });
         return { term, sources: sources.size, only: sources.size === 1 ? [...sources][0] : undefined, inside: false };
       });
       const zero = stats.filter(stat => !stat.sources);
+      let complete = true;
       if (zero.length) {
         // The tokenizer misses compounds and splits some words otherwise; a literal scan decides.
-        const hits = new Map(zero.map(stat => [stat.term, { sources: new Set(), wordStart: false }]));
-        for (const { source, body } of scopedBodies(wanted)) {
-          if (body === undefined) continue;
+        const hits = new Map(zero.map(stat => [stat.term, {
+          sources: new Set(), wordStart: false, pattern: hints && spacedWord(stat.term), gaps: new Map(),
+        }]));
+        for (const { source, chunk, body } of scopedBodies(wanted)) {
+          if (body === undefined) { complete = false; continue; }
           const text = literalText(body);
           for (const [term, hit] of hits) {
-            if (!text.includes(term)) continue;
+            if (!text.includes(term)) {
+              if (hit.pattern && !hit.sources.size && hit.gaps.size < CANDIDATES && text.includes(term[0])) {
+                const gap = hit.pattern.exec(text);
+                if (!gap) continue;
+                hit.split = true;
+                if (terms.every(word => word === term || index.chunkHasTerm(chunk.id, word))) hit.gaps.set(chunk.id, gap[0]);
+              }
+              continue;
+            }
             hit.sources.add(source);
             hit.wordStart ||= atWordStart(text, term);
           }
         }
         for (const stat of zero) {
           const hit = hits.get(stat.term);
+          stat.noSplit = !!hit.pattern && !hit.split;
+          if (!hit.sources.size) for (const [id, spelling] of hit.gaps) hints.spellings.set(id, spelling);
           stat.sources = hit.sources.size;
           stat.only = hit.sources.size === 1 ? [...hit.sources][0] : undefined;
           stat.inside = stat.sources > 0 && !hit.wordStart;
@@ -1690,6 +1744,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (inside.length) parts.push(`Only inside longer words: ${inside.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
       if (rare.length) parts.push(`Rare: ${rare.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
       const caveat = absent.length && partialTextNote(wanted);
+      if (hints && absent.length && complete && !caveat) hints.noSplit = zero.every(stat => stat.sources || stat.noSplit);
       return (ids = []) => {
         // A merged result spans several chunks: a term lacks only when none of them holds it.
         const texts = ids.map(id => index.body(id)).filter(Boolean).map(literalText);
@@ -1697,7 +1752,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term)))
           // A lacking term held by one source: name it, so the agent can scope or read it directly.
           .map(stat => stat.only && !stat.inside ? `${stat.term} (only in ${stat.only})` : stat.term) : [];
-        return [...parts, lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
+        const spaced = ids.map(id => hints?.spellings.get(id)).find(Boolean);
+        return [...parts, spaced && 'Possible spelling: ' + spaced + '.', lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
       };
     }
 
@@ -2017,7 +2073,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
           if (fenced || !DEFINING_LINE.test(line)) return;
           const at = Number(span[2]) + k;
-          for (const name of [...codeNames(line), ...settingNames(line)]) {
+          for (const name of namesIn(line)) {
             const opening = found.has(name.toLowerCase()) && /^\s*#/.test(line) && sectionOpening(lines, k + 1);
             found.get(name.toLowerCase())?.set(`${source}:${at}`, opening
               ? { source, line: at + opening.start - k, end: at + opening.end - k, text: opening.text, context: [{ ref: `${source}:${at}`, text: line }] }
@@ -2363,12 +2419,12 @@ export async function execute(project, { command, refs: given = [], id, values: 
   const filtered = requested.where?.length && project.whereSources ? await whereFilter(project, requested) : null;
   if (filtered?.empty) return { output: filtered.empty, notices };
   const values = filtered?.values ?? requested;
-  let result;
+  let result, requests;
   if (command === 'build') result = await project.sync({ verify: true, strict: values.strict, explicit: true, scope: values.scope, paths: values.path, exclude: values.exclude });
   if (command === 'sync') result = await project.refresh({ explicit: true, scope: values.scope });
   if (command === 'embed') result = await project.embed();
   if (command === 'batch') {
-    const requests = parseBatch(input ?? values.requests, values);
+    requests = parseBatch(input ?? values.requests, values);
     if (Array.isArray(requests)) {
       result = await searchEach(project, requests.map(request => ({ ...searchOptions({ ...values, brief: request.brief ?? values.brief }), ...request })), values, notices);
     } else {
@@ -2440,7 +2496,7 @@ export async function execute(project, { command, refs: given = [], id, values: 
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
   if (filtered?.note && typeof result === 'string') result += `\n${filtered.note}`;
-  if (values.session && ['batch', 'read'].includes(command)) result += await leftovers(project, command, values, input, result);
+  if (values.session && ['batch', 'read'].includes(command)) result += await leftovers(project, requests, values, result);
   return { output: typeof result === 'string' ? result : JSON.stringify(result), notices };
 }
 
@@ -2448,12 +2504,13 @@ export async function execute(project, { command, refs: given = [], id, values: 
  * The session's unread passages to print after a batch or read, or ''. They come on top of a
  * call's --budget, which agents set on most later searches. Never throws: the call's own answer must come through.
  */
-async function leftovers(project, command, values, input, printed) {
+async function leftovers(project, requests, values, printed) {
   try {
-    const request = command === 'batch' ? parseBatch(input ?? values.requests, values) : {};
-    const questions = (request.questions ?? []).filter(question => question.ask || question.queries)
-      .map(({ ask, queries, paths, exclude }) => ({ text: (queries ?? [ask]).join(' '), paths, exclude }));
-    const text = await project.leftovers(questions, { session: values.session, printed, scope: values.scope, paths: values.path, exclude: values.exclude });
+    const questions = requests ? passageQuestions(requests) : [];
+    if (!questions) return '';
+    const text = await project.leftovers(questions, {
+      session: values.session, printed, scope: values.scope, paths: values.path, exclude: values.exclude, where: values.where,
+    });
     return text && `\n\n${text}`;
   } catch (error) {
     process.stderr.write(`doktimoi: unread passages not added: ${error.message}\n`);

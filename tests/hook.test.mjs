@@ -118,7 +118,8 @@ test('Codex sessions and subagents receive the indexed-folder reminder', async t
     assert.match(result.additionalContext, /in the documents' language[\s\S]*question's own words[\s\S]*2-4 distinctive words/);
     assert.match(result.additionalContext, /first the guide, tutorial, policy or section it names/);
     assert.equal(result.additionalContext.includes('In PowerShell prefix a quoted executable path with &.'), process.platform === 'win32');
-    const files = result.additionalContext.match(/For a record question \(largest, latest, lookup or join by identifier\), run (files "[^"]+") first; it replaces a Glob listing\./)[1];
+    assert.match(result.additionalContext, /For prose and named facts, issue the batch alongside the skill/);
+    const files = result.additionalContext.match(/For table operations \(comparison, lookup or join by field\), run (files "[^"]+") first to get the fields\./)[1];
     assert.ok(allowed(decide(bash(search.replace(/ batch .*/, ` ${files}`), indexed), pluginRoot)), 'the suggested files command is auto-approved');
     assert.doesNotMatch(result.additionalContext, /npm ci/);
     assert.ok(result.additionalContext.includes(`Hook runtime: "${process.execPath.split(path.sep).join('/')}"`));
@@ -227,7 +228,7 @@ test('Claude Code sessions and reminders show the short doktimoi command on ever
   const root = await fs.realpath(indexed);
   assert.doesNotMatch(context(), /In PowerShell prefix/);
   assert.ok(context().includes(`doktimoi batch "${root}" --ask "name condition" --ask "other terms" (${process.platform === 'win32' ? 'with the Bash tool, not PowerShell, which does not find doktimoi; ' : ''}only if doktimoi is not found, rerun as its own call: node "${script}"; never chain the two).`));
-  assert.ok(context().includes(`run files "${root}" first; it replaces a Glob listing.`));
+  assert.ok(context().includes(`run files "${root}" first to get the fields.`));
   assert.doesNotMatch(context(), /--small/);
   assert.ok(reminder().includes(`: doktimoi batch "${root}" --ask "first terms" --ask "other terms"`));
   assert.ok(allowed(decide(bash(`doktimoi files "${root}"`, indexed), pluginRoot)), 'the suggested short command is approved');

@@ -82,11 +82,37 @@ export function linkedSource(from, link, has) {
   return undefined;
 }
 
+/** Finds additional definitions when an inline list matches one group of sibling headings in the same section. */
+function siblingDefinitions(chunks, chunk, text, linesOf) {
+  const list = /(?:\x60[\p{L}\p{N}_.-]+\x60,\s*){2,}\x60[\p{L}\p{N}_.-]+\x60/u.exec(text);
+  if (!list || !chunks || /^(?:\s{4}|\s*(?:[>|]|~{3}|\x60{3}))/m.test(text)) return [];
+  const own = chunks.find(entry => entry.id === chunk);
+  if (!own?.heading || !own.location?.startsWith('lines:')) return [];
+  const names = new Set(list[0].match(/\x60[^\x60]+\x60/g));
+  if (names.size < 3) return [];
+  const groups = new Map();
+  for (const { id, heading } of chunks) {
+    if (!heading?.includes('\x60')) continue;
+    const at = heading.lastIndexOf(' > ');
+    if (at < 0) continue;
+    const parent = heading.slice(0, at), title = heading.slice(at + 3);
+    if (own.heading !== parent && !own.heading.startsWith(parent + ' > ')) continue;
+    const match = /^([^\x60]*)(\x60[\p{L}\p{N}_.-]+\x60)([^\x60]*)$/u.exec(title.replace(/\s+\{#[^}]+\}$/, ''));
+    if (!match || linesOf(id)[0]?.replace(/^#{1,6}\s+/, '') !== title) continue;
+    const key = parent + ' > ' + match[1] + '\x60\x60' + match[3];
+    const group = groups.get(key) ?? groups.set(key, new Map()).get(key);
+    group.set(match[2], group.has(match[2]) ? null : id);
+  }
+  const matches = [...groups.values()].filter(group => [...names].every(name => group.has(name)));
+  if (matches.length !== 1 || [...matches[0].values()].includes(null)) return [];
+  return [...matches[0]].filter(([name]) => !text.includes(name)).map(([, id]) => id);
+}
+
 /**
  * Finds what passages point to. One finder serves one call: it remembers the notes and headings it has read.
- * @param {{ chunksOf: (source: string) => undefined | { id: string, heading?: string }[], linesOf: (chunk: string) => string[], opening: (lines: string[]) => undefined | { first: number, last: number } }} folder
+ * @param {{ chunksOf: (source: string) => undefined | { id: string, heading?: string, location?: string }[], linesOf: (chunk: string) => string[], opening: (lines: string[]) => undefined | { first: number, last: number } }} folder
  *   `opening` gives the part of a section to show for a link to it
- * @returns {(source: string, chunk: string, text: string) => { chunk: string, first: number, last: number }[]}
+ * @returns {(source: string, chunk: string, text: string) => { chunk: string, first: number, last: number, sibling?: boolean }[]}
  */
 export function referenceFinder({ chunksOf, linesOf, opening }) {
   const notes = new Map(), headings = new Map(), remembered = (map, key, make) => map.get(key) ?? map.set(key, make()).get(key);
@@ -108,6 +134,15 @@ export function referenceFinder({ chunksOf, linesOf, opening }) {
       const at = link.indexOf('#'), target = linkedSource(source, at < 0 ? link : link.slice(0, at), name => !!chunksOf(name));
       const id = target && (at < 0 || at === link.length - 1 ? chunksOf(target)[0]?.id : headingsOf(target).get(folded(decoded(link.slice(at + 1)))));
       if (id && id !== chunk) linked.add(id);
+    }
+    const siblings = siblingDefinitions(chunksOf(source), chunk, text, linesOf);
+    if (linked.size + siblings.length <= MOST_LINKS) for (const id of siblings) {
+      const lines = linesOf(id), start = opening(lines);
+      if (!start || !/^#{1,6}\s/.test(lines[0])) continue;
+      let last = 0;
+      while (last < start.last && !lines[last + 1].trim()) last++;
+      while (last < start.last && lines[last + 1].trim()) last++;
+      add({ chunk: id, first: 0, last, sibling: true });
     }
     if (linked.size <= MOST_LINKS) for (const id of linked) {
       const lines = opening(linesOf(id));

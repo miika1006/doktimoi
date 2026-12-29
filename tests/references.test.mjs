@@ -34,6 +34,37 @@ test('a finder follows notes and links, but not a list of contents', () => {
   assert.deepEqual(find('a.md', 'fees', 'An array[1] and [^none] and [gone](#gone) and [out](b.md)'), []);
 });
 
+test('an inline list leads only to unambiguous sibling definitions in the same section', () => {
+  const section = 'Visitors > Workshop';
+  const names = ['east', 'west', 'north', 'south'];
+  const list = 'The public entrances are `east`, `west`, `north`.';
+  const chunks = [{ id: 'list', heading: section + ' > Access', location: 'lines:3-5' },
+    ...names.map(id => ({ id, heading: section + ' > `' + id + '` door {#' + id + '}' })),
+    { id: 'card', heading: section + ' > `card` payment' },
+    { id: 'side', heading: 'Storage > `side` door' }];
+  const linesOf = id => ['### ' + chunks.find(c => c.id === id).heading.split(' > ').at(-1), '', 'Use a key.', '', 'Other information.'];
+  const find = referenceFinder({ chunksOf: () => chunks, linesOf, opening: () => ({ first: 0, last: 4 }) });
+  const result = find('doors.md', 'list', list);
+  assert.deepEqual(result, [{ chunk: 'south', first: 0, last: 2, sibling: true }]);
+  assert.deepEqual(followed([['list', 0, 0, 0.6]], () => result, () => true), [['south', 0, 2, 0.6]]);
+  for (const text of ['`east`, `west`', '> ' + list, '`east`, `west`, `east`', list + ' See `south`.']) {
+    assert.deepEqual(find('doors.md', 'list', text), []);
+  }
+  chunks.push({ id: 'duplicate', heading: section + ' > `south` door' });
+  assert.deepEqual(find('doors.md', 'list', list), []);
+});
+
+test('a later call can show a missing option and its first paragraph with a readable reference', async t => {
+  const list = 'Varausvaihtoehdot ovat `piha`, `tori`, `halli`.';
+  const docs = ['# Vierailut', '## Valinta', list, ...['piha', 'tori', 'halli', 'pääty'].flatMap(place =>
+    ['## `' + place + '` sisäänkäynti', 'Ovi avataan soittamalla kelloa.', 'Saavu ajoissa.'])].join('\n\n');
+  const extra = await added(t, { 'doors.md': docs, 'archive/doors.md': docs.replace('pääty', 'puisto') },
+    'varausvaihtoehdot', list, { exclude: ['archive'] });
+  assert.match(extra, /^U\d+ doors\.md:25-27$/m);
+  assert.ok(extra.includes(docs.split('\n').slice(24, 27).join('\n')));
+  assert.doesNotMatch(extra, /puisto|archive/);
+});
+
 test('a link reaches a section by an encoded fragment and by the name GitHub makes of its heading', () => {
   const headings = { start: 'Start', rules: 'S\u00e4\u00e4nn\u00f6t', both: 'Boats & Oars', icon: '\u{1F6A4} Launch', own: 'Hire {#boats--oars-2}', percent: 'Odd {#50%}' };
   const chunks = Object.entries(headings).map(([id, heading]) => ({ id, heading }));

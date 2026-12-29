@@ -292,8 +292,8 @@ test('old converters rebuild, missing records regenerate and altered records fai
   const index = database(t, root);
   const read = () => JSON.parse(index.manifest());
   const before = read();
-  assert.equal(JSON.parse(before.converter).version, 45);
-  const previous = { ...JSON.parse(before.converter), version: 27 };
+  assert.equal(JSON.parse(before.converter).version, 47);
+  const previous = { ...JSON.parse(before.converter), version: 46 };
   // Written as another process writes it, so the project sees a new revision.
   index.update({ manifest: JSON.stringify({ ...before, converter: JSON.stringify(previous) }) });
   assert.equal((await project.sync()).changed, 1);

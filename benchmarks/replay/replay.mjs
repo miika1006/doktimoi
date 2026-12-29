@@ -3,7 +3,7 @@
  * Free test bench: what would a change have shown the agents of recorded runs? It runs the product's
  * own code on their questions and answers, without an agent and without a paid model. See README.md.
  *
- * node benchmarks/replay/replay.mjs law|misses|first|later|extra|reworded|unread [--runs FOLDER]... [--corpus NAME]...
+ * node benchmarks/replay/replay.mjs law|citations|misses|first|later|extra|reworded|unread [--runs FOLDER]... [--corpus NAME]...
  *   [--mode lexical|default|hybrid|auto]... [--titles N] [--cli PATH] [--work FOLDER] [--save FILE]
  */
 import fs from 'node:fs/promises';
@@ -13,8 +13,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { countTokens, firstRetrievalRound, mapRoot, prepareCorpus, runCalls, validateQuestionSet } from '../offline-metric.mjs';
-import { gradeAnswer, loadCorpus, sections } from '../corpora/check-answers.mjs';
+import { parseBatch, passageQuestions } from '../../plugin/skills/doktimoi/scripts/requests.mjs';
+import { verifyCorpus } from '../agent-benchmark.mjs';
+import { answerCitations, corpusLines, countTokens, firstRetrievalRound, mapRoot, prepareCorpus, rangeChecks, recordedEvidence, runCalls, validateQuestionSet } from '../offline-metric.mjs';
+import { citations as namedSources, gradeAnswer, loadCorpus, sections } from '../corpora/check-answers.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..');
@@ -31,7 +33,10 @@ export function words(text) {
   return String(text).toLowerCase().replace(/<[^>\n]{1,200}>/g, ' ').replace(/\]\([^)\s]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-const oneLine = text => text.replace(/\s+/g, ' ').trim();
+/** Keeps the complete plan comparable with recordings that included a search suggestion. */
+function comparableTask(text) {
+  return text.replace(/\s+/g, ' ').replace('Use efficient selective searches and reads. ', '').trim();
+}
 
 /** Tells for each needed place of a question whether these tool outputs held its phrase. */
 export function onScreen(question, outputs) {
@@ -52,7 +57,7 @@ export async function questionSets(names) {
     const documents = folder ?? path.join(repo, set.location);
     const manifest = createHash('sha256').update(JSON.stringify(JSON.parse(await fs.readFile(path.join(documents, 'sources.json'), 'utf8')))).digest('hex');
     // Runs of several tasks used the Kubernetes documents, so a plan is known by its task as well.
-    const task = set.task && oneLine(await fs.readFile(path.join(repo, set.task), 'utf8'));
+    const task = set.task && comparableTask(await fs.readFile(path.join(repo, set.task), 'utf8'));
     sets.push({ name, file, documents, manifest, task, set: validateQuestionSet(set, file), positives: set.questions.filter(q => q.kind === 'positive') });
   };
   for (const name of (await fs.readdir(CORPORA)).sort()) await add(name, path.join(CORPORA, name, 'questions.json'), path.join(CORPORA, name));
@@ -87,7 +92,7 @@ export async function recordedRuns(folders, sets) {
       const text = await fs.readFile(path.join(folder, file), 'utf8'), parts = sections(text, ids);
       const prompt = await fs.readFile(path.join(folder, `${run}.prompt.txt`), 'utf8').catch(() => '');
       // Leaves out runs of another task on the same documents, such as a single question.
-      if (corpus.task ? !oneLine(prompt).includes(corpus.task) : parts.size < ids.length / 2) continue;
+      if (corpus.task ? !comparableTask(prompt).includes(corpus.task) : parts.size < ids.length / 2) continue;
       const name = [...folder.split(path.sep).slice(-2), run].join('/');
       const byHand = judged.wrong[name];
       const status = new Map(gradeAnswer(text, corpus.set, corpus.sources).questions.map(q => [q.id, q.status]));
@@ -204,6 +209,74 @@ export function linesOf(text, phrase) {
 }
 
 /**
+ * Checks answers by question against the recorded calls. A source without a line range remains ungraded.
+ * @param {Map<string, string>} parts Answer sections by question.
+ * @param {object[]} targets Expected source ranges by question and part.
+ * @param {string[]} sources Files from the verified manifest.
+ * @param {Function} lines Returns the original lines, or null for a converted file.
+ * @param {object[]} calls Measured tool calls before the final answer.
+ * @example const { expected, citations } = citationChecks(parts, targets, sources, lines, run.calls)
+ */
+export function citationChecks(parts, targets, sources, lines, calls) {
+  const known = new Set(sources);
+  const cited = [...parts].flatMap(([question, answer]) => {
+    const { ranges, unresolved } = answerCitations(answer, known, source => lines(source)?.length ?? null);
+    const found = ranges.map(range => ({ question, ...range }));
+    for (const source of namedSources(answer, sources).cited) {
+      if (!ranges.some(range => range.source === source)) found.push({ question, source });
+    }
+    if (unresolved) found.push({ question, unresolved });
+    return found;
+  });
+  const screen = recordedEvidence(calls, known);
+  const { round } = firstRetrievalRound(calls);
+  const initial = recordedEvidence(round === null ? calls : calls.filter(call => call.round <= round), known);
+  const firstChecks = rangeChecks(targets, initial, lines);
+  const expected = rangeChecks(targets, screen, lines).map((target, i) => ({
+    ...target, initial: firstChecks[i].status, cited: coversTarget(target, cited),
+  }));
+  return { expected, citations: rangeChecks(cited, screen, lines) };
+}
+
+/** Adjacent references within one answer can cover the same passage together. */
+function coversTarget(target, cited) {
+  if (!target.first) return null;
+  let next = target.first;
+  const matches = cited.filter(c => c.question === target.question && c.source === target.source);
+  for (const { first, last } of matches.sort((a, b) => a.first - b.first)) {
+    if (!first) return null;
+    if (first > next) return false;
+    next = Math.max(next, last + 1);
+    if (next > target.last) return true;
+  }
+  return false;
+}
+
+/** Compares printed lines with the answer and each keyed passage, without grading an agent's claims. */
+async function citations(runs) {
+  const rows = [];
+  for (const [corpus, group] of Map.groupBy(runs.filter(run => run.calls.some(call => call.doktimoi)), run => run.corpus)) {
+    await verifyCorpus(corpus.documents, undefined, corpus.manifest);
+    const known = new Set(corpus.sources), lines = corpusLines(path.join(corpus.documents, 'docs'), known);
+    const targets = corpus.positives.flatMap(question => question.expected.map(({ source, phrase }, part) => {
+      const raw = lines(source);
+      const [first, last] = raw && linesOf(raw.join('\n'), phrase) || [];
+      return { question: question.id, part, source, first, last };
+    }));
+    for (const run of group) {
+      const parts = sections(run.text, corpus.set.questions.map(q => q.id));
+      rows.push({ corpus: corpus.name, run: run.name, ...citationChecks(parts, targets, corpus.sources, lines, run.calls) });
+    }
+  }
+  const states = ['full', 'partial', 'absent', 'unknown'];
+  table(['recorded', 'runs', 'citations', ...states], [...Map.groupBy(rows, row => row.corpus)].map(([name, list]) => {
+    const ranges = list.flatMap(row => row.citations);
+    return [name, list.length, ranges.length, ...states.map(status => ranges.filter(range => range.status === status).length)];
+  }));
+  return rows;
+}
+
+/**
  * Where did the places stand that a run never saw, against the excerpts it did see? Text files only:
  * the line numbers of a converted document are not those of its text here. Runs without Doktimoi are
  * left out, because the output of other tools does not name the lines it shows.
@@ -310,10 +383,30 @@ export function replayed(run, opened, { doktimoi: { args, rootIndex } }) {
   return root && [...args.filter((_, i) => i && i !== rootIndex), ...(scope ? ['--scope', scope] : [])];
 }
 
-/** The questions in the arguments of a batch, with the part of the folder they search, as openProject's `leftovers` takes them. */
+/**
+ * Preserves the scope of a recorded batch or read when rebuilding the session.
+ * @example const request = askedOf(call, originalRoot, replayRoot)
+ */
+export function askedOf(call, from, to) {
+  if (call.error || call.incomplete || !['batch', 'read'].includes(call.doktimoi?.command)) return undefined;
+  const args = replayed({ docs: from }, { root: to }, call);
+  return args ? askedIn(args) : undefined;
+}
+
+/**
+ * Extracts the terms and filters used to select extra passages, including inline v1 requests.
+ * @example askedIn(['--ask', 'refund', '--where', 'state=current'])
+ */
 export function askedIn(args) {
-  const { values } = parseArgs({ args, strict: false, options: { ask: { type: 'string', multiple: true }, path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true }, scope: { type: 'string' } } });
-  return { questions: (values.ask ?? []).map(text => ({ text })), options: { scope: values.scope, paths: values.path, exclude: values.exclude } };
+  const list = { type: 'string', multiple: true };
+  const { values } = parseArgs({ args, strict: false, options: {
+    ask: list, path: list, exclude: list, where: list, scope: { type: 'string' }, requests: { type: 'string' },
+  } });
+  const questions = values.requests ? passageQuestions(parseBatch(values.requests)) : (values.ask ?? []).map(text => ({ text }));
+  if (!questions) return;
+  const options = { scope: values.scope, paths: values.path, exclude: values.exclude };
+  if (values.where) options.where = values.where;
+  return { questions, options };
 }
 
 /**
@@ -418,6 +511,7 @@ async function main() {
   } });
   const answered = async () => (await recordedRuns(values.runs, sets)).filter(run => !run.plan);
   const tests = {
+    citations: async () => citations(await answered()),
     law: async () => law(await answered()), misses: async () => misses(await recordedRuns(values.runs, sets)), extra: async () => extra(await recordedRuns(values.runs, sets), options), first: async () => first(await answered(), options), later: async () => later(await answered(), options),
     reworded: () => reworded(sets, options), unread: async () => unread(await recordedRuns(values.runs, sets), options),
   };

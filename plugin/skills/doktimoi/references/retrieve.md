@@ -48,8 +48,11 @@ Use `--path` or `--exclude` to scope the whole batch. Keep shell operators and
 expansions out of literal arguments. Only indexed folders qualify for automatic
 approval. Use index-relative paths with `/` for filters.
 
-In multi-question `--ask` output, `[Lines 2,7]` gives the heading lines in the
-file named by the evidence header. `[Same text: 4 = 9 under Returns]` means
+In multi-question `--ask` output, `[Lines 2,7] Orders > Returns` gives the
+headings on lines 2 and 7 of the cited file. Consecutive Markdown levels may
+omit their `#` markers. An excerpt that refers back to a named setting can
+include the preceding paragraph under the same heading if both fit.
+`[Same text: 4 = 9 under Returns]` means
 that line 4 also appears at line 9 in that file. Cite the line whose heading
 matches the question. Use the full path and line range in the citation.
 
@@ -124,8 +127,21 @@ line `All questions: partial <reason>` names incomplete coverage shared by every
 question; it applies to each answer, and a question without evidence of its own
 then reads `partial coverage`.
 
-The shared output budget defaults to 1,600 tokens per question up to 6,000
-and 20,000 UTF-8 bytes. `--budget` accepts at least 256 tokens. `--metrics`
+When no passage matches every term, `In no source as typed` describes a spelling
+in the indexed text within scope. Other terms may still have matches.
+`Possible spelling` points to two words separated by a space or hyphen in a
+matching passage. Check whether they actually refer to the requested subject.
+`No two-word form` covers that split within indexed passages. It says nothing
+about synonyms, alternative names or text that was not extracted.
+A prose batch may include the only line mentioning a term as a separate
+citation. For a match under a relevant heading it can also include the opening
+of a neighbouring section under the same topic. This extra context favours
+distinct openings and skips a tie between sources. Check that the passage
+applies to the requested subject. Read more if the relationship is unclear.
+
+The shared output budget defaults to 1,600 tokens per question up to the batch
+limits above. An explicit `--budget` must be at least 256 tokens and is capped
+at 6,000 even for a longer batch. `--metrics`
 reports per-question diagnostics on stderr. V1 accepts `--path`, `--exclude`,
 `--verify` and `--mode lexical|auto|hybrid`. Literal record matching and
 comparisons use the eligible record set in all three modes. In a folder with
@@ -138,7 +154,7 @@ search by words can answer `no_evidence`.
 
 ## Passages added to later calls
 
-After the first `batch` of a session, every `batch` and `read` ends with a part that begins
+After the first prose search in a session, a later `batch` or `read` can add a part that begins
 `Not shown to you before: passages that may answer the questions asked so far.` It holds up
 to 5,000 tokens of short passages, `U1`, `U2` and so on, that this session was not shown.
 
@@ -147,6 +163,13 @@ to 5,000 tokens of short passages, `U1`, `U2` and so on, that this session was n
   reStructuredText and Word files are found, those of PDF and HTML files are not.
 - They are ordered by file and line, not by how well they fit. The room is filled also when
   nothing left fits well, so a passage there is no sign that the folder answers the question.
+- A later call's folder, `--path`, `--exclude` and `--where` restrictions also apply to
+  passages from earlier questions. Each question keeps its own path and metadata filters.
+  When every prose search is restricted, earlier passages must match at least one of those scopes.
+  If a source's front matter changes, repeat a metadata-filtered question to find its passages again.
+- Record selections, dated editions and fixed references without search terms do not
+  start extra searches from their labels. A v1 batch containing only these actions or a
+  legacy batch with separate restrictions on every search omits the extra passages.
 - Cite and `read` their references like those of other excerpts. Labels name the section and the header
   row of a table above the passage, or the first row of its sheet, which can be a title. A CSV file whose rows
   are not single lines is cited by its whole section.

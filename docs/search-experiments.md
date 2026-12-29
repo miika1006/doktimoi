@@ -236,3 +236,108 @@ question's chance anew among its unread passages, the user's prompt as extra que
 
 **Other words for the searches: not built** ([figures and plan](instruction-test-plan.md)). Replayed over 56 recorded runs, the agents' own words left 12.0 of 344 needed places never shown, dropped words added to later asks 12.3, dropped words added to every ask 15.5 to 16.4,
 and the user's sentence in the first batch 36.0. The cases that suggested the idea had been picked because the agent's words failed there.
+
+## Finding exceptions in a different section (28 December 2026)
+
+**Baseline.** In the two five-run Go series, four runs never saw the outcome when every alternative fails. Replaying the added passages at `0ca8f67e` recovers two of the four. The other two rank the paragraph thirteenth even for their best query. It describes several cases in parallel, while the top passage discusses the mechanism common to all of them.
+
+**Test before changing the search.** Try the structure of prose as a second signal. A paragraph that sets out several cases in parallel can give a condition and its consequence even when the question uses a different term. Give the best such passage some of the weight of the top match, as for a footnote. Keep the question, output limits, scope and first answer unchanged. The risk is that repetitive prose or examples displace better matches.
+
+- Use fresh examples about bicycle lockers and venue bookings, in English and Finnish. Ask what happens when the usual choice is unavailable. Check the last resort, ordinary prose with repeated words, an excluded source and the same session with little room.
+- Require both missing Go outcomes to return, including the error. On the seven recorded sets in [the replay protocol](stop-rule-plan.md#how-to-test-a-change-of-the-algorithm), require at least one more place in total, weighting each by the fraction of previously missing runs that see it. No set may lose more than half a place. Keep added tokens within 1% in aggregate.
+- Check the product on separate recordings and the link and footnote tests. Allow no more than 0.3 places lost on the separate recordings in total, and no more than 0.5 on the link and footnote tests. Test short and long calls. Keep failed attempts in the report.
+- Only a passing change goes on to paired runs with an independent task, five pairs per task and a repeat for a claimed gain. Check missed items by hand and every pair against ordinary file tools. An offline gain alone says nothing about answer accuracy.
+
+The first trial matched consecutive sentences starting with the same word and containing a comma. It recovered both Go misses in the ten runs but displaced one other Go phrase and lost 0.8 of 46 in the footnote tests (Rust 8.0 of 9 and PEPs 9.2 of 12). Rejected. An ordinary repeated subject can get this boost on every call. Try only conditional clauses, sharing one boost per passage across related queries. Use the same limits.
+
+The narrower trial kept the footnote total but recovered neither of the two remaining misses. A case can still be buried under examples even when several questions point to it. Try a paragraph as the unit for parallel conditions, leaving other paragraphs at their ordinary rank. Also test reclaiming room by trimming paragraphs already on screen at the edges of a passage. Keep complete source lines and exact references. Test recovery and displacement against the same rule.
+
+The paragraph trial passed the offline rule. The two outcomes appeared in 10 of 10 runs in the target series, up from 8. Across all 80 runs, 188 of 274 previously missing occurrences returned instead of 177. Weighting each place as above gives 42.057 instead of 40.766 of 54. The added text averaged 19,088 tokens instead of 19,090. Only Go and mixed notes changed in total. Go gained 0.958 despite two fewer appearances of another detail. Mixed notes gained 0.333. The independent 75 runs gained 1.467 of 46 places (133 of 197 occurrences instead of 125), with one other Go detail and one mixed-notes detail shown once less often each. The reference checks rose from 35.0 to 35.6 of 46. These are replayed screens, not answers.
+
+Before spending agent calls, isolate the two effects with the same rule. Test trimming alone and the conditional paragraph alone. Prefer a single change if it passes. A short label or a paragraph containing a short line may change the meaning of what follows. Keep it even if those words were shown somewhere else. Test a previously shown label, an empty passage, repeated cases and a delayed exception with its exact line range.
+
+**Testing each effect separately.** The same 80 recordings had 274 missing occurrences of 54 distinct passages. Neither change alone met the one-place threshold. Keeping short labels costs one Node occurrence in the combined version. These trials predate the scope correction below.
+
+| Choice for later calls | Occurrences recovered | Weighted places | Mean added tokens |
+| --- | ---: | ---: | ---: |
+| `0ca8f67e` | 177 | 40.766 | 19,090 |
+| Trim fully shown edge paragraphs | 180 | 41.218 | 19,104 |
+| Prioritize a paragraph of consecutive conditions | 185 | 41.612 | 19,077 |
+| Both, keeping short labels | 187 | 41.998 | 19,090 |
+| Split the bonus across two alternatives | 184 | 41.763 | 19,089 |
+| Prefer the longest sequence of alternatives | 189 | 42.180 | 19,088 |
+
+The first qualifying paragraph can be a short example ahead of a more complete rule. Sharing the same bonus between two matches displaced three occurrences. Instead, choose one paragraph per question. For ordinary lines, complete a paragraph that fits in twice the passage size. Prefer the longest sequence of conditions with consequences, breaking ties in the original order.
+
+In the last row, both parts of go-16 appeared in 20 of 20 replays, up from 13. One more run recovered a mixed-notes passage. Two runs lost a detail of go-11 and one lost a detail of na-13. The other sets were unchanged.
+
+On the separate 75 recordings the last row recovered 134 of 197 occurrences, up from 125. The weighted score rose from 33.425 to 34.991 of 46. One part of go-11 appeared once less often. Added text averaged 23,545 tokens, down from 23,571. The link and footnote check rose from 35.0 to 35.2 of 46. These counts hold the calls fixed and match phrases. A different passage can support the answer, and a visible phrase can still be misunderstood.
+
+## Lists that omit later definitions
+
+A short summary can omit entries documented under adjacent headings. The Go keyword list
+names six directives. The same source documents ten in its directive sections. Check the
+complete list separately from the phrase in the answer key.
+
+On a later call, look for a list of at least three distinct code names in prose. If one
+group of headings in the same section defines those names in the same form, offer the
+opening lines of any other definitions in the group. Keep their source ranges separate.
+Skip ambiguous groups and respect the limits on references and output. A heading alone
+cannot establish the meaning of its term.
+
+Adding sibling definitions did not change either set's total in the original comparison.
+The link and footnote tests still scored 35.2 of 46. Check list completeness and citation
+support separately in paired runs.
+
+## Replaying with the requested scope
+
+The earlier replay credited five occurrences shown outside a later call's requested paths.
+One Go search restricted to the garbage collection guide returned both parts of the module
+proxy answer. Two searches restricted to fuzzing returned a build setting. A Kubernetes
+search restricted to application tasks returned a scheduling rule from the concepts folder.
+These passages came from the session's earlier questions.
+
+To compare selection fairly, use the same path, exclusion and metadata checks in both runs.
+Keep the recorded calls and their primary output fixed. Use `leftovers.mjs`, `references.mjs`
+and `unread.mjs` from `0ca8f67e` for the previous selection and the development versions
+for the new selection. The table counts only occurrences missing from the primary output.
+Each distinct place contributes the fraction of those misses recovered.
+
+| Recordings | Recovered, previous | Recovered, new | Weighted, previous | Weighted, new | Mean added tokens, previous | Mean added tokens, new |
+|---|---:|---:|---:|---:|---:|---:|
+| First 80 | 176/274 | 186/274 | 40.699/54 | 41.931/54 | 19,034 | 19,031 |
+| Separate 75 | 124/197 | 132/197 | 33.325/46 | 34.725/46 | 23,434 | 23,412 |
+
+Both proxy conditions appeared in 19 of 20 Go runs, up from 13, and in all 10 separate Go
+runs, up from five. The first set lost two occurrences of go-11 and one of na-13. The
+separate set lost one occurrence each of go-11 and plan-zone. Both comparisons pass the
+offline thresholds above. They measure text on replayed screens. A claim about correctness
+requires reading the answers and checking the cited evidence in fresh paired runs.
+
+## Context at a Markdown paragraph boundary
+
+A selection may begin with “This setting” and give an exception while the preceding
+paragraph names the condition. If a chunk ends between them, widening the selection
+inside that chunk cannot recover the condition.
+
+Test a late addition in multi-question prose batches. Keep the chosen answers, paths,
+line numbers, titles and output limits. Accept the preceding short paragraph only
+under the same heading, with the same code name in both paragraphs and a reference
+back at the start of the second. Preserve the wording of both. If a full heading
+path runs from level one through consecutive levels, omitting the Markdown markers
+can pay for the added text. Skip the addition if it increases the token count.
+
+On ten separate synthetic examples with 25 other questions per batch, the earlier
+condition appeared in five of five English examples, up from one, and five of five
+Finnish examples, up from zero. The same results held at 2,600 and 4,800 tokens.
+In eight examples with little room to shorten headings, both versions found just one
+condition at each of six limits. Check other subjects, lists, paths, exact reads
+and known excerpts separately. These checks measure what the tool printed.
+
+For comparison, replay the project recordings with and without the late context.
+Keep the question order, text and scope. Check which source lines actually appeared,
+including the ranges cited by earlier answers. An earlier title with the same name
+in a different chapter does not count. In 117 opening batches from eight corpora,
+the same phrases were visible across 4,050 checks. One partially displayed citation
+gained one line. None of the 4,285 cited ranges lost a visible line. The 200 runs
+without a replayable opening batch are outside this comparison.

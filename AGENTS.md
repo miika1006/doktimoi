@@ -124,17 +124,21 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   variants, reviews and logs. Tables in the root README and `benchmarks/README.md` show
   one row per arm and no version-by-version history. Older runs live in git history.
   The runner refuses existing output folders; `--resume` continues only when nothing changed.
-- Results are separated by agent: `benchmarks/codex/` and `benchmarks/claude/`.
-  `node benchmarks/agent-benchmark.mjs --agent codex|claude --output benchmarks/<agent>/<name> --pairs 3`.
+- Use the [paired benchmark instructions](benchmarks/README.md#reproduce) for a new comparison.
+  Archive reviewed project results by agent in `benchmarks/codex/` and `benchmarks/claude/`.
   Report negative results as plainly as positive ones, and keep setup time separate.
-- `--debrief` (Claude, held-out corpora) resumes each plugin run after it is measured, reveals
-  the key and its failed calls, and stores the agent's account of what would have helped. Use the
-  replies as leads for changes, confirmed in the call log and by new paired runs, never as results.
+- Use `--debrief` on both hosts for every plugin or explicit skill run on a held-out corpus.
+  It resumes the measured session after scoring and reveals the key and failed calls. Verify
+  the replies against the call log and new paired runs before drawing conclusions.
 - When agents miss something, first find out whether it was on their screen (`replay.mjs misses`, `why.mjs`): only
   what never was can be fixed by the search. Follow [the order of steps](benchmarks/replay/README.md#when-agents-miss-something).
 - Do not tune for the benchmark corpora. A change must help any documentation folder: state the
   general case it fixes, test it on new synthetic data rather than benchmark files, and confirm it
   with paired runs on a corpus that did not suggest it. Never add corpus-specific words, paths,
   fields or examples to the skill, hints or code.
-- Claude runs load only project settings (no user plugins or hooks) and allow-list tools.
-  User-level CLAUDE.md and rules still load, equally in both arms.
+- Start both arms in fresh workspaces free of personal instructions, memory, rules, hooks,
+  unrelated skills and MCP servers. Check isolation separately on each operating system.
+  Claude runs use project settings and allow-listed tools. Only the plugin arm loads the
+  checkout as a plugin. Disable installed plugins and automatic skill discovery in both
+  Codex arms. Only the skill arm reads the checkout's skill. Keep raw runs outside the
+  checkout and review any project evidence for privacy.

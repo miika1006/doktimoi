@@ -86,7 +86,8 @@ export const unreadBy = async (root, session) => (await seenBy(root, session))?.
 
 /**
  * What a session was shown: `isUnread` tells for a passage whether a part of it worth reading was not,
- * `show` adds text that is about to be printed. Undefined when nothing is recorded of the session.
+ * `show` adds text that is about to be printed and `hasShown` checks whole paragraphs before trimming.
+ * Undefined when nothing is recorded of the session.
  */
 export async function seenBy(root, session) {
   const record = session && await fs.readFile(sessionFile(root, session), 'latin1').catch(() => null);
@@ -104,7 +105,11 @@ export async function seenBy(root, session) {
     // A passage may say less than a sentence, such as "Kept for 30 days.": it is unread when nothing of it was shown.
     return charsOf(unshown(long)) >= UNREAD_CHARS || unshown(long).length === long.length;
   };
-  return { isUnread, show };
+  const hasShown = text => {
+    const lines = [...lineKeys(text, session)];
+    return lines.length > 0 && lines.every(({ key, letters }) => letters.length >= LINE_CHARS && shown.has(key));
+  };
+  return { isUnread, show, hasShown };
 }
 
 /** The places a text cites, as references. */

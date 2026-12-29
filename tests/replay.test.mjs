@@ -5,11 +5,56 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { onScreen, words } from '../benchmarks/replay/replay.mjs';
+import { citationChecks, onScreen, words } from '../benchmarks/replay/replay.mjs';
+import { primaryOutput } from '../benchmarks/replay/leftovers.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const bench = path.join(repo, 'benchmarks', 'replay');
 const readJson = async (...parts) => JSON.parse(await fs.readFile(path.join(...parts), 'utf8'));
+
+test('a later-call replay replaces the recorded addition while preserving the original answer', () => {
+  const first = 'E1 hall.md:8-8\nOpen every day.';
+  const note = 'Not shown to you before: passages that may answer the questions asked so far.';
+  const output = first + '\n\n' + note + '\nU1 hall.md:12-12\nClosed on holidays.';
+  const batch = { doktimoi: { command: 'batch' }, output };
+  assert.equal(primaryOutput(batch), first);
+  assert.equal(primaryOutput({ doktimoi: { command: 'read' }, output: output.replaceAll('\n', '\r\n') }), first.replace('\n', '\r\n'));
+  assert.equal(primaryOutput({ ...batch, output: note + '\nExample' }), note + '\nExample');
+  assert.equal(primaryOutput({ tool: 'Read', output }), output);
+  assert.equal(primaryOutput({ ...batch, incomplete: true }), '');
+  assert.equal(primaryOutput({ ...batch, error: true }), '');
+});
+
+test('converted and file-only citations remain open for review and separate excerpts can cover a key', () => {
+  const sources = ['map.html', 'Policy update.md', 'rates.md', 'other.md'];
+  const parts = new Map([
+    ['a', 'Answer: Compare sample.txt.\\nSources: map.html:extracted-lines:3-4, Policy update.md'],
+    ['b', 'Sources: rates.md:3-4, 1-2, other.md:7-8'],
+    ['c', 'Sources: rates.md:1-2, 4-6'],
+  ]);
+  const targets = ['a', 'b', 'c'].map(question => ({ question, source: question === 'a' ? sources[1] : 'rates.md', first: 2, last: 4 }));
+  const lines = source => source === 'map.html' ? null : Array(8).fill('Notes.');
+  const result = citationChecks(parts, targets, sources, lines, []);
+  assert.deepEqual(result.expected.map(t => t.cited), [null, true, false]);
+  assert.deepEqual(result.citations.filter(c => c.status === 'unknown').map(c => c.source), sources.slice(0, 2));
+  assert.equal(result.citations.find(c => c.source === 'other.md').question, 'b');
+});
+
+test('a citation to a read hint gains support only when a later call actually prints the passage', () => {
+  const source = 'visits.md', ref = source + ':2-2';
+  const hint = { round: 1, doktimoi: { command: 'batch' }, output: 'Q1 partial output_cap read ' + ref };
+  const read = { round: 2, doktimoi: { command: 'read' }, output: ref + '\nBook ahead.' };
+  const parts = new Map([['q', 'Sources: ' + ref]]);
+  const target = { question: 'q', source, first: 2, last: 2 };
+  const check = (...calls) => citationChecks(parts, [target], [source], () => ['# Visits', 'Book ahead.'], calls);
+  assert.equal(check(hint).citations[0].status, 'absent');
+  assert.equal(check(hint, { ...read, error: true }).citations[0].status, 'absent');
+  assert.equal(check(hint, read).citations[0].status, 'full');
+  assert.equal(check(hint, read).expected[0].initial, 'absent');
+  const unknown = { round: 1, unparsed: true, output: '' };
+  assert.equal(check(unknown).expected[0].initial, 'unknown');
+  assert.equal(check(unknown, { ...hint, round: 2 }).expected[0].initial, 'unknown');
+});
 
 test('a needed place counts as seen whatever markup, line numbers or line breaks stand between its words', () => {
   const question = { expected: [{ phrase: 'waits **ten** seconds, then' }, { phrase: 'ten sec' }] };
@@ -54,6 +99,7 @@ test('a right answer does not count as wrong for lacking a number that its quest
   const misses = await replay('misses');
   assert.deepEqual(misses.rows, []);
   assert.match(misses.stdout, /^Left out, because they did not use Doktimoi: \d+ runs/);
+  assert.deepEqual((await replay('citations')).rows, []);
 });
 
 test('recorded runs are replayed with the code of this checkout', async t => {
@@ -62,6 +108,13 @@ test('recorded runs are replayed with the code of this checkout', async t => {
   const count = new Set(law.rows.map(row => row.run)).size;
   assert.equal(law.rows.length, count * 20);
   assert.match(law.stdout, new RegExp(`^all +${count} `, 'm'));
+
+  const audit = await replay('citations');
+  assert.equal(audit.rows.length, count);
+  for (const { expected, citations } of audit.rows) {
+    assert.ok(expected.some(target => target.cited && target.status === 'full'));
+    assert.ok(citations.some(item => item.status === 'full'));
+  }
 
   const first = await replay('first');
   assert.deepEqual(first.rows.map(row => row.mode), Array.from({ length: count }, () => ['recorded', 'lexical']).flat());

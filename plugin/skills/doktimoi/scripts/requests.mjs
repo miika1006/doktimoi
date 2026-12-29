@@ -219,6 +219,19 @@ export function unreadOptions({ ask, draft, mode, limit = '3', budget = '2000', 
   return { limit: Number(limit), budget: Number(budget) };
 }
 
+/**
+ * Preserves the terms and scope of prose searches. Returns undefined when the
+ * batch has no prose scope in which to offer earlier passages.
+ * @example passageQuestions({ questions: [{ ask: 'ticket', where: ['state=current'] }] })
+ */
+export function passageQuestions(request) {
+  // Legacy batches record no questions and can override the call's paths per search.
+  if (Array.isArray(request)) return request.every(q => q.paths?.length || q.exclude?.length) ? undefined : [];
+  const prose = request.questions.filter(q => !q.lookup && !q.compare && !q.editions && (!q.refs || q.queries));
+  if (!prose.length) return;
+  return prose.map(({ ask, queries, paths, exclude, where }) => ({ text: (queries ?? [ask]).join(' '), paths, exclude, where }));
+}
+
 export function parseBatch(input, options = {}) {
   if (typeof input !== 'string') throw new Error('Expected a JSON batch payload');
   const request = JSON.parse(input);

@@ -84,18 +84,18 @@ export function likely(rows, keep) {
 }
 
 /**
- * What a question's likely passages point to, each with a share of the best chance of a passage that does.
+ * Linked passages borrow a share of the referring passage's score. A list's other definitions
+ * answer the same question as the list itself and keep its score.
  * @param {[chunk: string, first: number, last: number, chance: number][]} passages of one question (likely)
- * @param {(passage: [string, number, number, number]) => { chunk: string, first: number, last: number }[]} pointedTo
+ * @param {(passage: [string, number, number, number]) => { chunk: string, first: number, last: number, sibling?: boolean }[]} pointedTo
  * @param {(chunk: string) => boolean} keep whether a chunk is in the question's scope
  * @returns {[chunk: string, first: number, last: number, chance: number][]}
  */
 export function followed(passages, pointedTo, keep) {
   const found = new Map();
-  // Best first, so the first passage that points to a place gives it the most.
-  for (const entry of passages) for (const { chunk, first, last } of pointedTo(entry)) {
-    const key = `${chunk}:${first}`;
-    if (!found.has(key) && keep(chunk)) found.set(key, [chunk, first, last, Number((entry[3] * LENT).toPrecision(3))]);
+  for (const entry of passages) for (const { chunk, first, last, sibling } of pointedTo(entry)) {
+    const key = `${chunk}:${first}`, chance = sibling ? entry[3] : Number((entry[3] * LENT).toPrecision(3));
+    if (chance > (found.get(key)?.[3] ?? -1) && keep(chunk)) found.set(key, [chunk, first, last, chance]);
   }
   return [...found.values()];
 }
@@ -116,7 +116,8 @@ export const lineMarks = (lines, mark) => [...new Set(lines.map(lettersOf).filte
 /**
  * Gives passages their place again when an edit of their file renamed its sections: the passage of the same source that
  * now holds the most of their lines, and more than half. No single line can tell, because the same one can stand in many sections.
- * An entry is [chunk, first, last, chance, source, lines], the last two as hashes; one without them stays as it is.
+ * Entries keep the chunk, first and last line, chance, source and line hashes, plus a metadata hash for filtered matches.
+ * Older entries without line hashes keep their original positions.
  * shortcut: a renamed file counts as another source; look for the lines in all new files when renaming is common.
  * @param {(string | number | string[])[][][]} questions
  * @param {{ has: (chunk: string) => boolean, chunksOf: (sources: Set<string>) => Iterable<{ id: string, source: string, lines: string[] }>, mark: (text: string) => string }} folder
@@ -149,50 +150,108 @@ export function foundAgain(questions, { has, chunksOf, mark }) {
 export const noteAsked = (root, session, questions) => fs.appendFile(sessionFile(root, session, PREFIX), `\n${JSON.stringify(questions)}\n`);
 
 /**
- * Chooses and prints the unread passages with the most chance, or gives '' when there are none. Not the most chance for
- * their size: that favours scraps, which hold an answer less often than their score says.
+ * Chooses and prints unread passages. A paragraph setting out several cases can hold an exception
+ * missing from the best match. Give one such paragraph per question the same boost as a footnote.
  * shortcut: batches sent at the same time do not know what the others print, so they can repeat each
  * other; claim the passages in one file when agents often send later batches in parallel.
  * @param {[chunk: string, first: number, last: number, chance: number][][]} questions
  * @param {(chunk: string) => undefined | { source: string, text: string, heading?: string }} section undefined when it is gone
- * @param {{ isUnread: Function, show: (text: string) => void }} seen the session's record (unread.mjs)
+ * @param {{ isUnread: Function, show: (text: string) => void, hasShown?: Function }} seen the session's record
  * @param {{ printed: string, tokens: (text: string) => number, breadcrumb: Function, contextOf?: (sources: string[]) => string[] }} options
  *   `printed` is the call's own answer, `contextOf` gives the lines that describe the folders of sources
  */
 export function renderLeftovers(questions, section, seen, { printed, tokens, breadcrumb, contextOf = () => [] }) {
-  const pool = new Map();
-  for (const [chunk, first, last, chance] of questions.flat()) {
-    const key = `${chunk}:${first}-${last}`, entry = pool.get(key);
-    if (entry) entry.worth += chance; else pool.set(key, { chunk, first, last, worth: chance });
-  }
-  const items = [];
-  for (const { chunk, first, last, worth } of pool.values()) {
-    const from = section(chunk), item = from && passage(from, first, last, breadcrumb);
-    if (!item?.text || item.text.length > LONGEST || !seen.isUnread(item)) continue;
-    const evidence = { id: 'U1', ref: item.ref, labels: item.labels, text: item.text, warnings: item.warnings, visual: item.visual };
-    const text = renderRetrieval({ questions: [], evidence: [{ ...evidence, warnings: item.warnings.map(() => WARNED) }] });
-    items.push({ item, evidence, tokens: tokens(text) + 1, bytes: size(text) + 2, worth });
-  }
-  items.sort((a, b) => b.worth - a.worth);
+  const items = rankUnread(questions, section, seen);
   let room = ROOM_TOKENS - tokens(LEAD) - 2, bytes = SHOWN_BYTES - size(printed) - size(LEAD) - 4;
   const chosen = [], warned = new Set();
-  for (const entry of items) {
+  for (const { from, blocks, choice } of items) {
+    const kept = choice && seen.isUnread(choice) ? [choice] : blocks;
+    while (kept.length > 1 && seen.hasShown?.(kept[0].text)) kept.shift();
+    while (kept.length > 1 && seen.hasShown?.(kept.at(-1).text)) kept.pop();
+    const item = passage(from, kept[0].first, kept.at(-1).last, breadcrumb);
+    if (!seen.isUnread(item)) continue;
+    const evidence = { id: 'U1', ref: item.ref, labels: item.labels, text: item.text, warnings: item.warnings, visual: item.visual };
+    const text = renderRetrieval({ questions: [], evidence: [{ ...evidence, warnings: item.warnings.map(() => WARNED) }] });
     // A warning is printed in full once and in short after that, the description of a folder once.
-    const notes = [...entry.item.warnings, ...contextOf([entry.item.source]).map(line => `\n${line}`)].filter(note => !warned.has(note)), warnings = notes.join('\n');
-    const cost = entry.tokens + tokens(warnings), length = entry.bytes + size(warnings);
-    // A copy in another file was unread until its twin was chosen.
-    if (cost > room || length > bytes || !seen.isUnread(entry.item)) continue;
+    const notes = [...item.warnings, ...contextOf([item.source]).map(line => `\n${line}`)].filter(note => !warned.has(note)), warnings = notes.join('\n');
+    const cost = tokens(text) + 1 + tokens(warnings), length = size(text) + 2 + size(warnings);
+    if (cost > room || length > bytes) continue;
     room -= cost;
     bytes -= length;
     for (const note of notes) warned.add(note);
-    chosen.push(entry);
-    seen.show(entry.item.text);
+    chosen.push({ item, evidence });
+    seen.show(item.text);
   }
   if (!chosen.length) return '';
   // By place, so that neighbouring passages read on.
   chosen.sort(({ item: a }, { item: b }) => a.source < b.source ? -1 : a.source > b.source ? 1 : a.line - b.line);
   const text = renderRetrieval({ questions: [], evidence: chosen.map(({ evidence }, i) => ({ ...evidence, id: `U${i + 1}` })) }).trimStart();
   return [LEAD, text, ...contextOf(chosen.map(({ item }) => item.source))].join('\n');
+}
+
+/** Favors the longest sequence of alternatives, breaking ties in the question's original order. */
+function rankUnread(questions, section, seen) {
+  const pool = new Map();
+  for (const question of questions) {
+    let best;
+    for (const [chunk, first, last, chance] of question) {
+      const key = `${chunk}:${first}-${last}`;
+      if (!pool.has(key)) pool.set(key, unreadPassage(section(chunk), first, last, seen));
+      const entry = pool.get(key);
+      if (!entry) continue;
+      entry.worth += chance;
+      if (entry.cases && (!best || entry.cases.count > best.cases.count)) best = entry;
+    }
+    if (best) {
+      best.worth += question[0][3] * LENT;
+      best.choice = best.cases;
+    }
+  }
+  return [...pool.values()].filter(Boolean).sort((a, b) => b.worth - a.worth);
+}
+
+/** Keeps unread paragraphs tied to their source lines so a shorter excerpt can still be read back. */
+function unreadPassage(from, first, last, seen) {
+  if (!from) return;
+  const all = from.text.split('\n'), lines = all.slice(first, last + 1), text = lines.join('\n');
+  if (!text || text.length > LONGEST || !seen.isUnread({ text, heading: from.heading })) return;
+  const blocks = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const start = i;
+    while (lines[i + 1]?.trim()) i++;
+    blocks.push({ first: first + start, last: first + i, text: lines.slice(start, i + 1).join('\n') });
+  }
+  if (!blocks.length) return;
+  const match = blocks.find(block => parallelCases(block.text) >= 2 && seen.isUnread(block));
+  const cases = match && completeCases(from.location, all, match);
+  return { from, blocks, cases, worth: 0 };
+}
+
+/** Completes a short paragraph that crosses a passage boundary, keeping only the confirmed pair for other formats. */
+function completeCases(location, lines, block) {
+  const pair = { ...block, count: 2 };
+  if (!location?.startsWith('lines:')) return pair;
+  let { first, last } = block;
+  let bytes = size(block.text);
+  while (lines[first - 1]?.trim() && bytes <= 2 * PASSAGE) bytes += size(lines[--first]) + 1;
+  while (lines[last + 1]?.trim() && bytes <= 2 * PASSAGE) bytes += size(lines[++last]) + 1;
+  if (bytes > 2 * PASSAGE) return pair;
+  const text = lines.slice(first, last + 1).join('\n');
+  if (/^(?:\s{4}|\s*(?:[#>|*]|[-+] |\d+[.)] |~{3}|\x60{3}))/m.test(text)) return pair;
+  const count = parallelCases(text);
+  if (count >= 2) return { first, last, text, count };
+}
+
+/** Counts the longest run of sentences with both a condition and a consequence. */
+function parallelCases(text) {
+  let consecutive = 0, longest = 0;
+  for (const sentence of text.trim().split(/[.!?]\s+/)) {
+    const condition = /^(?:if|when|unless|jos|kun|ellei)\s+[^,]+,\s+\S/iu.test(sentence);
+    consecutive = condition ? consecutive + 1 : 0;
+    longest = Math.max(longest, consecutive);
+  }
+  return longest;
 }
 
 /**

@@ -29,7 +29,7 @@ export function decide(input, pluginRoot, tempFolders) {
     const root = cwd && indexedRoot(cwd);
     if (root && cwd === root && smallIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + smallInstruction(root, pluginRoot));
     if (root && recordsIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi and its sources are mostly tables. ${recordsFirst(root, pluginRoot)}`);
-    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing.`);
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For table operations (comparison, lookup or join by field), run files "${root}" first to get the fields.`);
     const children = cwd ? namedChildren(cwd) : [];
     if (!children.length) return null;
     // Opened one level above the docs (the usual project layout): the same tabular start applies.
@@ -227,13 +227,12 @@ function smallInstruction(root, pluginRoot) {
 }
 
 /**
- * The session-start instruction that makes the first round a search, not a skill-only round: a
- * concrete, auto-approved command and the one query rule the first search needs before SKILL.md
- * is read. Record questions keep `files` first, since their v1 request is built from its labels.
+ * Gives the first search command alongside the skill so the agent can run both in one round.
+ * Table operations need the field labels from `files` before the agent can build a request.
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. Add no codes, names or synonyms you remember; they lead to a neighbouring passage. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose and named facts, issue the batch alongside the skill as a separate call. Inspect the question lines and their cited excerpts together. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. For a procedure, include the object and what changes it. Add no codes, names or synonyms from memory. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
 }
 
 /**

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, focusedSteps, gain, openingUnit, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, gain, openingUnit, plan, proseSpan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);
@@ -17,6 +17,35 @@ test('tight prose selection retains adjacent exceptions, headings and alternativ
   assert.deepEqual([...new Set(steps[0].lines)], [0, 2, 4]);
   chunks[0].location = 'csv-lines:1-1';
   assert.deepEqual(focusedSteps(analyse(chunks, queries, tokens), queryTerms(queries)), []);
+});
+
+test('only the opening passage of a converted section inherits its heading', () => {
+  const text = '# Mittaukset\n## Äänenpaine (dB)\n\nAnturi 55\n\nKytkin 2';
+  for (const location of ['extracted-lines:8-13', 'page:2:ocr-lines:4-9', 'page:3:extracted-lines:1-6']) {
+    const [entry] = analyse([{ location, text }], ['anturi'], tokens);
+    assert.deepEqual(proseSpan(entry, 3, 3), [0, 3]);
+    assert.equal(proseSpan(entry, 5, 5), undefined);
+  }
+  for (const location of ['lines:1-6', 'csv-lines:1-6', 'sheet:A1-A6']) {
+    const [entry] = analyse([{ location, text }], ['anturi'], tokens);
+    assert.equal(proseSpan(entry, 3, 3), undefined);
+  }
+});
+
+test('only short, complete sentences in a single plain paragraph qualify for extra space', () => {
+  const lines = ['Kausikortti ei kelpaa.', 'Tämä koskee kaikkia.', 'Aamuvuoro alkaa kuudelta.',
+    ...Array(60).fill('Järjestäjä avaa ovet etuajassa.')];
+  const span = (body, source = 'hours.md') => {
+    const [entry] = analyse([{ source, location: 'lines:1-' + body.length, text: body.join('\n') }], ['aamuvuoro'], tokens);
+    return proseSpan(entry, 2, 3);
+  };
+  assert.deepEqual(span(lines), [0, 3]);
+  assert.equal(span(lines, 'hours.csv'), undefined);
+  for (const prefix of ['> ', '- ', '| ', '    ', '«']) assert.equal(span(lines.map(line => prefix + line)), undefined);
+  assert.equal(span(['~~~', ...lines, '~~~']), undefined);
+  assert.equal(span(['Kausikortti ei kelpaa.', '', ...lines.slice(2)]), undefined);
+  assert.equal(span(['No ' + 'entry '.repeat(100) + 'today.', ...lines.slice(1)]), undefined);
+  assert.equal(span([...lines.slice(0, 3), ...Array(12).fill('to be continued'), ...lines.slice(3)]), undefined);
 });
 
 test('terms match inflected and plural forms by a shared prefix, numbers only exactly', () => {

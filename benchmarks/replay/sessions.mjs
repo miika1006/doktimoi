@@ -15,6 +15,22 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { measuredEvents } from '../debrief.mjs';
+import { claudeEnvironment } from '../shadowing-plugins.mjs';
+
+/** Only messages in the main conversation can be resumed on its thread. */
+export const mainMessages = events => events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
+
+/**
+ * Moves document paths in recorded messages while leaving signed blocks intact.
+ * @example const messages = relocate(events, [oldRoot, newRoot])
+ */
+export function relocate(value, move) {
+  if (typeof value === 'string') return value.replaceAll(move[0], () => move[1]);
+  if (Array.isArray(value)) return value.map(part => relocate(part, move));
+  if (!value || typeof value !== 'object' || /thinking/.test(value.type)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, relocate(part, move)]));
+}
 
 /**
  * The lines of a session file for a recorded run.
@@ -27,16 +43,14 @@ import { parseArgs } from 'node:util';
  * @param addToSkill text added to the end of the skill's instructions, as if the run had read it there
  */
 export function sessionLines(raw, prompt, { cwd, id = randomUUID(), beforeAnswer = false, afterCall, move, addToSkill, changeOutput } = {}) {
-  const events = raw.split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  const events = measuredEvents(raw);
   const version = events.find(event => event.type === 'system' && event.subtype === 'init')?.claude_code_version;
-  let messages = events.filter(event => (event.type === 'assistant' || event.type === 'user') && !event.parent_tool_use_id);
+  let messages = mainMessages(events);
   if (beforeAnswer) messages = messages.slice(0, messages.findLastIndex(event => event.type === 'user') + 1);
   if (afterCall) messages = messages.slice(0, endOfCall(messages, afterCall));
   if (move) {
-    const moved = value => JSON.parse(JSON.stringify(value).replaceAll(JSON.stringify(move[0]).slice(1, -1), () => JSON.stringify(move[1]).slice(1, -1)));
-    prompt = moved(prompt);
-    messages = messages.map(event => ({ ...event, message: { ...event.message, content: Array.isArray(event.message.content)
-      ? event.message.content.map(part => /thinking/.test(part.type) ? part : moved(part)) : moved(event.message.content) } }));
+    prompt = relocate(prompt, move);
+    messages = relocate(messages, move);
   }
   let parentUuid = null, added = false;
   const line = (type, message, { timestamp, requestId, isMeta } = {}) => {
@@ -108,7 +122,7 @@ export function resume(session, prompt, { model, effort }) {
   return new Promise((resolve, reject) => {
     const args = ['-p', '--output-format', 'json', ...(model ? ['--model', model] : []), ...(effort ? ['--effort', effort] : []), '--setting-sources', 'project', '--strict-mcp-config', '--max-turns', '1',
       '--disallowedTools', 'Bash', 'PowerShell', 'Edit', 'Write', 'Agent', 'WebSearch', 'WebFetch', 'Workflow', '--resume', session.id];
-    const child = spawn('claude', args, { cwd: session.cwd, stdio: ['pipe', 'pipe', 'inherit'] });
+    const child = spawn('claude', args, { cwd: session.cwd, env: claudeEnvironment(), stdio: ['pipe', 'pipe', 'inherit'] });
     let out = '';
     child.stdout.on('data', data => { out += data; });
     child.on('error', reject);
@@ -116,6 +130,7 @@ export function resume(session, prompt, { model, effort }) {
       try {
         const parsed = JSON.parse(out), result = Array.isArray(parsed) ? parsed.findLast(event => event.type === 'result') : parsed;
         if (code || result.is_error || !result.result) throw new Error(result.result);
+        if (result.session_id !== session.id) throw new Error('Unexpected continuation session');
         resolve({ reply: result.result, result });
       } catch (error) { reject(new Error(`claude ended with ${code}: ${error.message}\n${out.slice(0, 500)}`)); }
     });

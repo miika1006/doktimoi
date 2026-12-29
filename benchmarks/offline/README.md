@@ -1,9 +1,10 @@
 # Offline retrieval metric: baseline
 
 6 December 2026. Doktimoi 0.15.15 with the node:sqlite index (skill folder at commit `30dbf89`),
-measured by [`offline-metric.mjs`](../offline-metric.mjs) at commit `06af71f` (the metric is
-unchanged since `5597b67`) on Linux x64 with Node 22.23.5. No agent or model is involved. The
-full report is [`baseline.json`](baseline.json).
+measured by [`offline-metric.mjs`](../offline-metric.mjs) at commit `06af71f`
+on Linux x64 with Node 22.23.5. The [full report](baseline.json) describes
+that snapshot. The current metric checks cited lines against their source
+locations. Use the same metric for both checkouts when comparing them.
 
 [`baseline-pre-sqlite.json`](baseline-pre-sqlite.json) is the same measurement of the QMD-based
 index just before the rewrite (commit `4b551dc`, skill folder `edbb30b`). Both have the same
@@ -569,22 +570,28 @@ only). Extraction and chunking change, so the converter version is 33.
   The report counts the sources it cannot check (`unverifiedSources`: all 16 of pdf-office, 9 of
   finnish-dispatch, 1 of open-records).
 - [`verify-questions.mjs`](../corpora/verify-questions.mjs) checks phrases and absent terms of the
-  held-out corpora against Doktimoi's converted text of every source. All six corpora passed with
-  this checkout, pdf-office with the same OCR language data. The dev corpora have no such script.
+  held-out corpora against Doktimoi's converted text of every source. All six corpora in
+  the baseline passed with that checkout, pdf-office with the same OCR language data.
   The Kubernetes phrases are all in Markdown. The finnish-dispatch phrases in a PNG, a Word file
   and an Excel file were checked with `doktimoi read`, and all hold.
 - Each question uses its queries as written, at default budgets and limits.
-- The replay maps the recorded command onto the local copy. It cannot replay a first round that
-  uses shell syntax the parser refuses, and it does not replay later rounds.
+- The metric replays the first retrieval round against a local copy. It can
+  skip commands with unsupported shell syntax. Later rounds contribute
+  recorded output only. To try a change on later batches use the
+  [replay tools](../replay/README.md#reading-the-citation-report).
 
 ## Reproduce
 
+In Bash, set `OUT` to an existing private directory outside the checkout
+and `OTHER` to a second checkout with its dependencies installed. The
+Finnish dispatch and PDF/Office corpora require OCR models. For local
+copies or a mirror see the [setup guide](../../plugin/skills/doktimoi/references/index.md).
+
 ```sh
 npm ci --prefix plugin/skills/doktimoi
-# finnish-dispatch and pdf-office need the text recognition models. Where huggingface.co is blocked,
-# point DOKTIMOI_OCR_MODELS at a mirror or a folder with the models (references/index.md of the skill).
-node benchmarks/offline-metric.mjs --output report.json
-node benchmarks/offline-metric.mjs --cli /path/to/other/checkout/skills/doktimoi/scripts/doktimoi.mjs --output other.json
+node benchmarks/offline-metric.mjs --output "${OUT:?set OUT}/report.json"
+node benchmarks/offline-metric.mjs --cli "${OTHER:?set OTHER}/plugin/skills/doktimoi/scripts/doktimoi.mjs" \
+  --output "${OUT:?set OUT}/other.json"
 ```
 
 - **Options:** `--corpus NAME` limits the corpora, `--paths search,batch-v1` the paths, and
