@@ -708,6 +708,11 @@ test('spelling checks keep scope, word boundaries and missing text distinct', as
   assert.match((await ask('röylävinda')).questions[0].terms, /Possible spelling: röylä‑vinda/);
   assert.doesNotMatch((await ask('tilabfreya viikonloppu')).questions[0].terms, /No two-word form/);
   assert.doesNotMatch((await ask('vizkonalpo')).questions[0].terms, /Possible spelling/);
+  await write('wrapped.md', 'Mirto\nsalve, dolpa  renki, kuvio–matka, tarvo-\nlinna, Orva-Lem 400.');
+  for (const term of ['vizkonalpo', 'mirtosalve', 'dolparenki', 'kuviomatka', 'tarvolinna', 'orvalem400']) {
+    assert.doesNotMatch((await ask(term)).questions[0].terms, /No two-word form|Possible spelling/);
+  }
+  assert.match((await ask('pohjoistorni')).questions[0].terms, /No two-word form/);
   const local = await ask('kobarmizli', ['archive.md']);
   assert.match(local.questions[0].terms, /In no source in scope as typed: kobarmizli.*No two-word form/);
   assert.doesNotMatch(renderRetrieval(local), /archive\.md|Kobar Mizli/);

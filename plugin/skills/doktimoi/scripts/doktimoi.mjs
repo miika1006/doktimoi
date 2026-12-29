@@ -1676,6 +1676,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])(?:' + spellings.join('|') + ')(?![\\p{L}\\p{M}\\p{N}_])', 'u');
     }
 
+    /** Finds a word also when spaces, line breaks or dashes split it anywhere: too loose to suggest, enough to not call a split form absent. */
+    function splitWord(term) {
+      return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])' + [...term].join('[\\s\\p{Pd}]*') + '(?![\\p{L}\\p{M}\\p{N}_])', 'u');
+    }
+
     /**
      * Reports query terms by the sources holding them: those in no source (checked by a literal,
      * case-insensitive scan of every indexed text, as grep would), those only inside longer words,
@@ -1705,18 +1710,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       let complete = true;
       if (zero.length) {
         // The tokenizer misses compounds and splits some words otherwise; a literal scan decides.
-        const hits = new Map(zero.map(stat => [stat.term, {
-          sources: new Set(), wordStart: false, pattern: hints && spacedWord(stat.term), gaps: new Map(),
-        }]));
+        const hits = new Map(zero.map(stat => {
+          const pattern = hints && spacedWord(stat.term);
+          return [stat.term, { sources: new Set(), wordStart: false, pattern, anySplit: pattern && splitWord(stat.term), gaps: new Map() }];
+        }));
         for (const { source, chunk, body } of scopedBodies(wanted)) {
           if (body === undefined) { complete = false; continue; }
           const text = literalText(body);
           for (const [term, hit] of hits) {
             if (!text.includes(term)) {
               if (hit.pattern && !hit.sources.size && hit.gaps.size < CANDIDATES && text.includes(term[0])) {
+                if (!hit.anySplit.test(text)) continue;
+                hit.split = true;
                 const gap = hit.pattern.exec(text);
                 if (!gap) continue;
-                hit.split = true;
                 if (terms.every(word => word === term || index.chunkHasTerm(chunk.id, word))) hit.gaps.set(chunk.id, gap[0]);
               }
               continue;
