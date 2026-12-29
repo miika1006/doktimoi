@@ -876,7 +876,7 @@ async function main() {
     offlineReplay: values['offline-replay'],
     // DOKTIMOI_EXPERIMENT of the run: the W2/W3 variant arms set it; the CLI no longer reads it.
     experiment: process.env.DOKTIMOI_EXPERIMENT || null,
-    runnerSha256: createHash('sha256').update(await fs.readFile(fileURLToPath(import.meta.url))).digest('hex'),
+    runnerSha256: await runnerHash(),
     taskPath: task.path,
     taskSha256: task.sha256,
     skillSha256: createHash('sha256').update(skillText).digest('hex'), runs: [],
@@ -1069,6 +1069,16 @@ async function main() {
       }
     }
   }
+}
+
+/**
+ * Identifies the code that starts, isolates and audits a measured run.
+ * @example await runnerHash() // '9f2c...'
+ */
+export async function runnerHash() {
+  const hash = createHash('sha256');
+  for (const file of ['agent-benchmark.mjs', 'shadowing-plugins.mjs']) hash.update(await fs.readFile(new URL(file, import.meta.url)));
+  return hash.digest('hex');
 }
 
 /**

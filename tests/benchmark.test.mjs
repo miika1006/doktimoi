@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus,
   armInstructions, benchmarkPrompt, claudeArgs, codexArgs, doktimoiArgs, manifestFiles, autoOutcome, indexInstructions, semanticIndexState, subagentReturns, verifyExcerpts, subagentDefinition,
-  SUBAGENT_NAME, OFFLINE_REPLAY_FILE } from '../benchmarks/agent-benchmark.mjs';
+  SUBAGENT_NAME, OFFLINE_REPLAY_FILE, runnerHash } from '../benchmarks/agent-benchmark.mjs';
 import { discoverRuns } from '../benchmarks/offline-metric.mjs';
 
 test('Codex runs disable installed skills and isolate the debrief from the measured answer', () => {
@@ -976,4 +976,10 @@ test('the text of a question is not taken for a shell command', () => {
     String.raw`doktimoi search /docs it\'s | tail -5; echo 'done'`,
     '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"x\\"; cat /docs/a.md"',
   ]) assert.equal(passed(command), false, command);
+});
+
+test('the runner hash covers the isolation and audit rules', async () => {
+  const hash = createHash('sha256');
+  for (const file of ['agent-benchmark.mjs', 'shadowing-plugins.mjs']) hash.update(await fs.readFile(new URL('../benchmarks/' + file, import.meta.url)));
+  assert.equal(await runnerHash(), hash.digest('hex'));
 });
