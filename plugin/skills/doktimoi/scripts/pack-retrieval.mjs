@@ -409,6 +409,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
     }
   }
+  const extendedFrom = new Map();
   dropCoveredDefinitions();
   addPointers('definitions', () => true, true);
 
@@ -452,7 +453,10 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const previous = result.plainTitles;
     if (compact) result.plainTitles = true;
     if (kind === 'leading') shown.context = raw.leading;
-    else Object.assign(shown, raw[kind]);
+    else {
+      Object.assign(shown, raw[kind]);
+      extendedFrom.set(shown, raw.ref);
+    }
     const bytes = compact && kind === 'leading' ? Buffer.byteLength(before) : maxBytes;
     if (fits(compact ? tokens(before) : budget, bytes)) return;
     if (!previous) delete result.plainTitles;
@@ -482,7 +486,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (defined.has(i)) continue;
       const shown = questions[i].evidence.map(id => result.evidence.find(item => item.id === id)).filter(item => typeof item?.text === 'string');
       const definition = answer[kind]?.filter(eligible).find(({ name, asked, lines, anchors }) =>
-        (!anchors || shown.some(item => anchors.includes(item.ref))) &&
+        (!anchors || shown.some(item => anchors.includes(extendedFrom.get(item) ?? item.ref))) &&
         (!name || asked || shown.some(item => namesIn(item.text).has(name))) &&
         !lines.some(line => shown.some(item => showsLine(item, line))));
       if (!definition) continue;

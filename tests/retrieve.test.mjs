@@ -1002,3 +1002,19 @@ test('section metadata reads key-value comments and rejects other comments', () 
   const long = sectionMetadata(['<!-- YAML', 'changes:', ...Array.from({ length: 20 }, (_, k) => `  - description: Change number ${k} to the default value.`), '-->']);
   assert.ok(long.length <= 240 && long.endsWith('…'));
 });
+
+test('an excerpt extended to its sentence end keeps the neighbouring section', async t => {
+  const { project, write } = await setup(t);
+  const lines = Array.from({ length: 76 }, (_, i) =>
+    'The clerk checked the attendance list for class ' + i + ' and put it back in the register.');
+  lines.splice(34, 0, 'The evening workshop is open', 'to everyone who signs in', 'at the entrance before six.',
+    'Except on Fridays, when the building closes at four.');
+  await write('classes.md', ['# Workshop', '', '## Admission', '', ...lines, '', '## Guests', '',
+    'Visitors register at the side gate one day earlier.', '', 'Unrelated note. '.repeat(30)].join('\n'));
+  await write('hours.md', 'The snack bar opens at three.');
+  const request = { v: 1, questions: ['evening workshop', 'snack bar'].map(ask => ({ ask, queries: [ask] })) };
+  const result = await project.retrieve(request, { proseBatch: true, budget: 1200 });
+  const excerpt = result.evidence.find(item => item.text.includes('evening workshop'));
+  assert.match(excerpt.text, /Except on Fridays/);
+  assert.ok(result.evidence.some(item => item.text.startsWith('Visitors register at the side gate')), renderRetrieval(result));
+});
