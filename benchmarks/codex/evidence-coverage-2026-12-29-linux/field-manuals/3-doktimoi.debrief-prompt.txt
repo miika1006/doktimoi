@@ -1,0 +1,119 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 4 model rounds and 3 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+em-01: On the Yribejinki terminal, when does the sleep delay begin and what if an upload is active? Give both event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: The sleep delay starts when the last key is released and produces event 562242. For an active upload, postpone the start until the transfer finishes, then start a full delay with event 707724. Elapsed idle time does not count.
+  Evidence: manuals/08/article-086.md: The sleep delay starts when the last key is released and produces event 562242.
+  Evidence: manuals/08/article-086.md: For an active upload, postpone the start until the transfer finishes, then start a full delay with event 707724. Elapsed idle time does not count.
+  Phrasings that find it: "Yribejinki sleep delay", "Yribejinki upload active"
+
+em-02: For a Quorxzytdo terminal, how does archive restore work and which event numbers apply?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+em-03: On the Covdaquaxi terminal, where does trace export write its output, and how should a locked destination be handled? Include the event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Trace export writes a separate file to the removable card under event 628026. If the card is locked, keep the trace in memory and signal event 466612. Do not overwrite any previous export.
+  Evidence: manuals/06/article-201.md: Trace export writes a separate file to the removable card under event 628026.
+  Evidence: manuals/06/article-201.md: If the card is locked, keep the trace in memory and signal event 466612. Do not overwrite any previous export.
+  Phrasings that find it: "Covdaquaxi trace export", "Covdaquaxi locked card"
+
+em-04: On the Xeaniniqki terminal, which strip does badge printing use, and what should an operator do if the strip is empty? Give the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Badge printing takes the white strip from the inner reel and registers event 679431. An empty reel raises event 564397. Pause the job and insert a fresh white strip before restarting. The outer reel is reserved for test prints.
+  Evidence: manuals/03/article-237.md: Badge printing takes the white strip from the inner reel and registers event 679431.
+  Evidence: manuals/03/article-237.md: An empty reel raises event 564397. Pause the job and insert a fresh white strip before restarting. The outer reel is reserved for test prints.
+  Phrasings that find it: "Xeaniniqki badge printing", "Xeaniniqki empty reel"
+
+em-05: On the Belaojinle terminal, how does channel pairing assign a number? What if the number is already taken? Include the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Channel pairing copies the number engraved on the sensor collar and stores event 947276. If another sensor already uses the number, leave both assignments untouched and record event 342290. An operator must resolve the conflict manually.
+  Evidence: manuals/05/article-200.md: Channel pairing copies the number engraved on the sensor collar and stores event 947276.
+  Evidence: manuals/05/article-200.md: If another sensor already uses the number, leave both assignments untouched and record event 342290. An operator must resolve the conflict manually.
+  Phrasings that find it: "Belaojinle channel pairing", "Belaojinle sensor number"
+
+em-06: For a Foudacrade terminal, how does sleep delay work and which event numbers apply?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+em-07: On the Karzujinle terminal, how does note merging order entries? What breaks a tie? Give both event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Note merging sorts entries by capture time, earliest first, under event 412402. Entries with identical times are ordered by ascending slot number. Record event 490232 and retain both entries.
+  Evidence: manuals/07/article-020.md: Note merging sorts entries by capture time, earliest first, under event 412402.
+  Evidence: manuals/07/article-020.md: Entries with identical times are ordered by ascending slot number. Record event 490232 and retain both entries.
+  Phrasings that find it: "Karzujinle note merging", "Karzujinle time slot"
+
+em-08: On the Covzopitdo terminal, how does chart layout choose the vertical scale? What happens for a constant series? Give the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Chart layout fits the vertical scale to the minimum and maximum observations. It logs event 174399. For a constant series, retain the previous scale and mark the line with a dot at each end. Log event 538970 for this case.
+  Evidence: manuals/02/article-145.md: Chart layout fits the vertical scale to the minimum and maximum observations. It logs event 174399.
+  Evidence: manuals/02/article-145.md: For a constant series, retain the previous scale and mark the line with a dot at each end. Log event 538970 for this case.
+  Phrasings that find it: "Covzopitdo chart layout", "Covzopitdo constant series"
+
+em-09: On the Belaqrayshi terminal, what mark does drum alignment use? How does the procedure change if the mark is obscured? Give both event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Drum alignment uses the blue arrow on the rim and records event 957467. If the arrow is obscured, align the two raised dots on the hub and log event 710804. A pencil mark is not a valid reference.
+  Evidence: manuals/08/article-268.md: Drum alignment uses the blue arrow on the rim and records event 957467.
+  Evidence: manuals/08/article-268.md: If the arrow is obscured, align the two raised dots on the hub and log event 710804. A pencil mark is not a valid reference.
+  Phrasings that find it: "Belaqrayshi drum alignment", "Belaqrayshi arrow mark"
+
+em-10: On the Ororogaudo terminal, what normally causes a panel wake, and how does transport mode change that? Include the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: A panel wake follows a single press of the round key. The unit reports event 817556. In transport mode hold the round key until the green light flashes, then release it. This wake reports event 936766.
+  Evidence: manuals/08/article-060.md: A panel wake follows a single press of the round key. The unit reports event 817556.
+  Evidence: manuals/08/article-060.md: In transport mode hold the round key until the green light flashes, then release it. This wake reports event 936766.
+  Phrasings that find it: "Ororogaudo panel wake", "Ororogaudo transport mode"
+
+em-11: On the Lairomicpa terminal, how does buffer rotation pick a page, and what happens when all pages are pinned? Include the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Buffer rotation reuses the oldest unpinned page and records event 271373. When every page is pinned, defer the write until a page is released. Record event 331757 without discarding the sample.
+  Evidence: manuals/11/article-245.md: Buffer rotation reuses the oldest unpinned page and records event 271373.
+  Evidence: manuals/11/article-245.md: When every page is pinned, defer the write until a page is released. Record event 331757 without discarding the sample.
+  Phrasings that find it: "Lairomicpa buffer rotation", "Lairomicpa page pinned"
+
+em-12: On the Karrowyrle terminal, which reference does sidelight calibration use, and what changes when the lamp is cold? Give the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Sidelight calibration uses the amber target and emits event 611527. A cold lamp requires a warm-up cycle before a reading. The device emits event 377625 and keeps the previous calibration until that cycle ends.
+  Evidence: manuals/01/article-157.md: Sidelight calibration uses the amber target and emits event 611527.
+  Evidence: manuals/01/article-157.md: A cold lamp requires a warm-up cycle before a reading. The device emits event 377625 and keeps the previous calibration until that cycle ends.
+  Phrasings that find it: "Karrowyrle sidelight calibration", "Karrowyrle lamp target"
+
+em-13: On the Yribeneito terminal, how is meter filtering applied, and what happens when the input is missing? Give the two event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Meter filtering uses the median of the last three readings and reports event 761364. A missing input produces event 110010. Show a gap until three fresh readings are available. Do not copy the most recent value into the gap.
+  Evidence: manuals/11/article-128.md: Meter filtering uses the median of the last three readings and reports event 761364.
+  Evidence: manuals/11/article-128.md: A missing input produces event 110010. Show a gap until three fresh readings are available. Do not copy the most recent value into the gap.
+  Phrasings that find it: "Yribeneito meter filtering", "Yribeneito input readings"
+
+em-14: On the Pellozytde terminal, which copy is used for archive restore, and what is required if its date is unreadable? Include both event numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Archive restore takes the most recent complete copy from the local drawer and logs event 944163. An unreadable date stops the restore and triggers event 156927. Ask the operator to identify the copy before continuing. Never choose by file size.
+  Evidence: manuals/05/article-148.md: Archive restore takes the most recent complete copy from the local drawer and logs event 944163.
+  Evidence: manuals/05/article-148.md: An unreadable date stops the restore and triggers event 156927. Ask the operator to identify the copy before continuing. Never choose by file size.
+  Phrasings that find it: "Pellozytde archive restore", "Pellozytde unreadable date"
+
+em-15: For a Pelaqrayay terminal, how does buffer rotation work and which event numbers apply?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/fieldbase33/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/fieldbase33/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-jUpwCq/docs" --ask "Yribejinki sleep delay upload" --ask "Quorxzytdo archive restore" --ask "Covdaquaxi trace export locked" --ask "Xeaniniqki badge printing empty" --ask "Belaojinle channel pairing taken" --ask "Foudacrade sleep delay" --ask "Karzujinle note merging tie" --ask "Covzopitdo chart layout constant" --ask "Belaqrayshi drum alignment obscured" --ask "Ororogaudo panel wake transport" --ask "Lair
+   16318 characters returned
+3. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/fieldbase33/plugin/skills/doktimoi/scripts/doktimoi.mjs" read "/tmp/document-task-jUpwCq/docs" "manuals/03/article-237.md:15-21" "manuals/02/article-145.md:15-21" "manuals/01/article-157.md:5-11"'
+   22648 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

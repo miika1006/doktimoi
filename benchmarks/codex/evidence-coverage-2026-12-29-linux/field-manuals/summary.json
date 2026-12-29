@@ -1,0 +1,1027 @@
+{
+  "startedAt": "2026-12-29T10:29:31.122Z",
+  "corpus": {
+    "revision": "synthetic",
+    "manifestSha256": "f54fe1a58b0a02ebd5d9f418328fb10e9a006d61a6127152320f09828de900df",
+    "files": 294,
+    "bytes": 271466,
+    "office": false
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "codex": "codex-cli 0.179.0",
+  "model": "gpt-6.3-astra",
+  "reasoningEffort": "medium",
+  "arm": "both",
+  "debrief": true,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "f0a32320f1fcbd4c89a84d40d467b219e32e6fb70ddcb405324ab8cf4a945aa6",
+  "taskPath": "/home/user/.doktimoi-check-T00UVZmn/fieldbase33/benchmarks/corpora/field-manuals/task.md",
+  "taskSha256": "70d4373fbd2117eb536158727ba3be93329e062d30c20655b8f1d9449d322003",
+  "skillSha256": "f05532a8b1f78bda0b5552c97a01c62b98ef1fec1dacd32b16b3561bcd3d3757",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 42669,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c159-1a15-7ca0-9736-a979f2f7f135",
+      "usage": {
+        "input_tokens": 77441,
+        "cached_input_tokens": 70066,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1416,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 78857,
+      "uncachedInputTokens": 7375,
+      "commands": 5,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 4128,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "doktimoi",
+      "elapsedMs": 43339,
+      "buildMs": 1650,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c159-cae9-73b0-90e0-bf69221c2d85",
+      "usage": {
+        "input_tokens": 61490,
+        "cached_input_tokens": 47747,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1448,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 62938,
+      "uncachedInputTokens": 13743,
+      "commands": 3,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10545,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q8",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q9",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q10",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q11",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q12",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q14",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q15",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 2,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "doktimoi",
+      "elapsedMs": 42920,
+      "buildMs": 2411,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15a-c04a-71c1-9718-e5b3376d16f2",
+      "usage": {
+        "input_tokens": 61479,
+        "cached_input_tokens": 47745,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1401,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 62880,
+      "uncachedInputTokens": 13734,
+      "commands": 3,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10545,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q8",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q9",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q10",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q11",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q12",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q14",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q15",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 2,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 43055,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15b-a5bf-7e73-b86e-24dc2568fa48",
+      "usage": {
+        "input_tokens": 62513,
+        "cached_input_tokens": 55841,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1344,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 63857,
+      "uncachedInputTokens": 6672,
+      "commands": 4,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3539,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 50238,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15c-5248-7092-8477-2814072b47ab",
+      "usage": {
+        "input_tokens": 95485,
+        "cached_input_tokens": 85482,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1546,
+        "reasoning_output_tokens": 11
+      },
+      "totalTokens": 97031,
+      "uncachedInputTokens": 10003,
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 19412,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "doktimoi",
+      "elapsedMs": 46603,
+      "buildMs": 3160,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15d-253a-7a33-b652-7082d90a1cf0",
+      "usage": {
+        "input_tokens": 61489,
+        "cached_input_tokens": 47745,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1443,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 62932,
+      "uncachedInputTokens": 13744,
+      "commands": 3,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10545,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q8",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q9",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q10",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q11",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q12",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q14",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q15",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 2,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "doktimoi",
+      "elapsedMs": 40759,
+      "buildMs": 4120,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15e-2b38-7bd2-aa14-964672474946",
+      "usage": {
+        "input_tokens": 40558,
+        "cached_input_tokens": 31168,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1487,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 42045,
+      "uncachedInputTokens": 9390,
+      "commands": 2,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 6300,
+      "modelRounds": 3,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q7",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q8",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q9",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q10",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q11",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q12",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q14",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q15",
+            "status": "partial",
+            "reason": "output_cap"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 1,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 1,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 44682,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15f-1164-7981-ae3e-65955cf64d66",
+      "usage": {
+        "input_tokens": 62441,
+        "cached_input_tokens": 55608,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1408,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 63849,
+      "uncachedInputTokens": 6833,
+      "commands": 4,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3707,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "item_8",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 45684,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c15f-c21b-7fc3-b16e-866e1203835d",
+      "usage": {
+        "input_tokens": 76911,
+        "cached_input_tokens": 70047,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1399,
+        "reasoning_output_tokens": 7
+      },
+      "totalTokens": 78310,
+      "uncachedInputTokens": 6864,
+      "commands": 5,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3656,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "doktimoi",
+      "elapsedMs": 43577,
+      "buildMs": 2405,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "01a2c160-7fae-7891-ae42-9b1704211ce1",
+      "usage": {
+        "input_tokens": 61431,
+        "cached_input_tokens": 47705,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1403,
+        "reasoning_output_tokens": 0
+      },
+      "totalTokens": 62834,
+      "uncachedInputTokens": 13726,
+      "commands": 3,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 10545,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "item_4",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q3",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q4",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q8",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q9",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q10",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q11",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q12",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q14",
+            "status": "evidence"
+          },
+          {
+            "id": "item_4",
+            "ordinal": "Q15",
+            "status": "evidence"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 2,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 1,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 2,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "7fea166c1b387704aa38b8205367d87b97216e32ef03a1d8a2d5ff60565889ac"
+}

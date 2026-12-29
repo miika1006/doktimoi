@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "rounds": [
+    {
+      "input_tokens": 10976,
+      "output_tokens": 94,
+      "cached_input_tokens": 8064
+    },
+    {
+      "input_tokens": 12565,
+      "output_tokens": 221,
+      "cached_input_tokens": 10973
+    },
+    {
+      "input_tokens": 18163,
+      "output_tokens": 1428,
+      "cached_input_tokens": 12562
+    }
+  ]
+}

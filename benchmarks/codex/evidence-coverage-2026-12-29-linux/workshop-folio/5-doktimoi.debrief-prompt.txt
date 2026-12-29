@@ -1,0 +1,152 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 3 model rounds and 2 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+hk-01: Which maintenance reference applies to the silk spindle at Foupuwyrki this season for routine work, and what replaces it after an overnight frost?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+hk-02: Which maintenance reference applies to the double latch at Yrirxfrale this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 601612. After an overnight frost 600222.
+  Evidence: amendments/update-018.md: Use maintenance ticket 601612 for an ordinary inspection.
+  Evidence: amendments/update-018.md: After an overnight frost, substitute ticket 600222.
+  Phrasings that find it: "Yrirxfrale double latch"
+
+hk-03: Which maintenance reference applies to the jasper pulley at Covloneido this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 518648. After an overnight frost 967824.
+  Evidence: manuals/05/folio-209.md: For routine acceptance the clerk files slip 518648.
+  Evidence: manuals/05/folio-209.md: If the ground froze overnight, the only valid slip is 967824.
+  Phrasings that find it: "Covloneido jasper pulley"
+
+hk-04: Which maintenance reference applies to the radial tappet at Covbaniqshi this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 750133. After an overnight frost 745078.
+  Evidence: manuals/09/folio-117.md: Use maintenance ticket 750133 for an ordinary inspection.
+  Evidence: manuals/09/folio-117.md: After an overnight frost, substitute ticket 745078.
+  Evidence: changes/names.md: Covbaniqshi now operates under the name Lailopitde.
+  Phrasings that find it: "Covbaniqshi radial tappet"
+
+hk-05: Which maintenance reference applies to the keyed gauge at Quodamicoet this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 708234. After an overnight frost 443965.
+  Evidence: manuals/07/folio-523.md: For routine acceptance the clerk files slip 708234.
+  Evidence: manuals/07/folio-523.md: If the ground froze overnight, the only valid slip is 443965.
+  Phrasings that find it: "Quodamicoet keyed gauge"
+
+hk-06: Which maintenance reference applies to the plastic valve at Gainizytshi this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 645462. After an overnight frost 912972.
+  Evidence: manuals/01/folio-361.md: For routine acceptance the clerk files slip 645462.
+  Evidence: manuals/01/folio-361.md: If the ground froze overnight, the only valid slip is 912972.
+  Phrasings that find it: "Gainizytshi plastic valve"
+
+hk-07: Which maintenance reference applies to the saffron roller at Belaqpityo this season for routine work, and what replaces it after an overnight frost?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+hk-08: Which maintenance reference applies to the white gauge at Xeanizytdo this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 282624. After an overnight frost 725723.
+  Evidence: manuals/04/folio-124.md: The everyday service record bears reference 282624.
+  Evidence: manuals/04/folio-124.md: For a check following overnight freezing, record it as 725723 instead.
+  Phrasings that find it: "Xeanizytdo white gauge"
+
+hk-09: Which maintenance reference applies to the brass valve at Xeazoniqde this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 655328. After an overnight frost 688092.
+  Evidence: manuals/01/folio-061.md: The everyday service record bears reference 655328.
+  Evidence: manuals/01/folio-061.md: For a check following overnight freezing, record it as 688092 instead.
+  Phrasings that find it: "Xeazoniqde brass valve"
+
+hk-10: Which maintenance reference applies to the beaded flange at Zeizozulmi this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 354789. After an overnight frost 728209.
+  Evidence: manuals/10/folio-550.md: For routine acceptance the clerk files slip 354789.
+  Evidence: manuals/10/folio-550.md: If the ground froze overnight, the only valid slip is 728209.
+  Phrasings that find it: "Zeizozulmi beaded flange"
+
+hk-11: Which maintenance reference applies to the mint flange at Beldajinde this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 340964. After an overnight frost 825781.
+  Evidence: manuals/10/folio-010.md: For routine acceptance the clerk files slip 340964.
+  Evidence: manuals/10/folio-010.md: If the ground froze overnight, the only valid slip is 825781.
+  Phrasings that find it: "Beldajinde mint flange"
+
+hk-12: Which maintenance reference applies to the silver tappet at Yritawyrshi this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 968047. After an overnight frost 860599.
+  Evidence: manuals/12/folio-564.md: The everyday service record bears reference 968047.
+  Evidence: manuals/12/folio-564.md: For a check following overnight freezing, record it as 860599 instead.
+  Evidence: changes/names.md: Yritawyrshi now operates under the name Belbacrath.
+  Phrasings that find it: "Yritawyrshi silver tappet"
+
+hk-13: Which maintenance reference applies to the white flange at Peltadruth this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 155085. After an overnight frost 891265.
+  Evidence: manuals/05/folio-125.md: Use maintenance ticket 155085 for an ordinary inspection.
+  Evidence: manuals/05/folio-125.md: After an overnight frost, substitute ticket 891265.
+  Evidence: changes/names.md: Peltadruth now operates under the name Vemnigauki.
+  Phrasings that find it: "Peltadruth white flange"
+
+hk-14: Which maintenance reference applies to the matt lever at Laizojinth this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 631391. After an overnight frost 615182.
+  Evidence: manuals/08/folio-404.md: The everyday service record bears reference 631391.
+  Evidence: manuals/08/folio-404.md: For a check following overnight freezing, record it as 615182 instead.
+  Phrasings that find it: "Laizojinth matt lever"
+
+hk-15: Which maintenance reference applies to the brass caliper at Belpurayyo this season for routine work, and what replaces it after an overnight frost?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+hk-16: Which maintenance reference applies to the bronze seal at Gaipukoiki this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 320512. After an overnight frost 754465.
+  Evidence: manuals/02/folio-062.md: The everyday service record bears reference 320512.
+  Evidence: manuals/02/folio-062.md: For a check following overnight freezing, record it as 754465 instead.
+  Phrasings that find it: "Gaipukoiki bronze seal"
+
+hk-17: Which maintenance reference applies to the slate shaft at Covzoniqrich this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 460312. After an overnight frost 723832.
+  Evidence: amendments/update-044.md: Use maintenance ticket 460312 for an ordinary inspection.
+  Evidence: amendments/update-044.md: After an overnight frost, substitute ticket 723832.
+  Phrasings that find it: "Covzoniqrich slate shaft"
+
+hk-18: Which maintenance reference applies to the rubber seal at Orolofrath this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 285112. After an overnight frost 714819.
+  Evidence: manuals/12/folio-300.md: Use maintenance ticket 285112 for an ordinary inspection.
+  Evidence: manuals/12/folio-300.md: After an overnight frost, substitute ticket 714819.
+  Phrasings that find it: "Orolofrath rubber seal"
+
+hk-19: Which maintenance reference applies to the grooved rod at Gaibewyrde this season for routine work, and what replaces it after an overnight frost?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Ordinary 362892. After an overnight frost 435567.
+  Evidence: amendments/update-015.md: Use maintenance ticket 362892 for an ordinary inspection.
+  Evidence: amendments/update-015.md: After an overnight frost, substitute ticket 435567.
+  Phrasings that find it: "Gaibewyrde grooved rod"
+
+hk-20: Which maintenance reference applies to the nickel seal at Karaofrarich this season for routine work, and what replaces it after an overnight frost?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/booklean32/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/booklean32/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-PT4vRK/docs"  --ask "Foupuwyrki silk spindle" --ask "Yrirxfrale double latch" --ask "Covloneido jasper pulley" --ask "Covbaniqshi radial tappet" --ask "Quodamicoet keyed gauge" --ask "Gainizytshi plastic valve" --ask "Belaqpityo saffron roller" --ask "Xeanizytdo white gauge" --ask "Xeazoniqde brass valve" --ask "Zeizozulmi beaded flange" --ask "Beldajinde mint flange" --ask "Yritawyrshi silver tappet" --ask
+   19795 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

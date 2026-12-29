@@ -1,0 +1,177 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 3 model rounds and 2 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+pw-01: For the cut robin design at Yettuduna, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 555098. On damp paper 279733.
+  Evidence: samples/card-334.md: Proof 555098 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-334.md: On damp paper substitute proof 279733.
+  Phrasings that find it: "Yettuduna cut robin"
+
+pw-02: For the pale whale design at Furvawos, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+pw-03: For the cedar bell design at Yettusede, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+pw-04: For the brass ladder design at Goaribixa, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 862725. On damp paper 496910.
+  Evidence: samples/card-125.md: Proof 862725 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-125.md: On damp paper substitute proof 496910.
+  Phrasings that find it: "Goaribixa brass ladder"
+
+pw-05: For the silent ladder design at Ilshoyic, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+pw-06: For the lost ladder design at Doniqhott, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 776451. On damp paper 398128.
+  Evidence: samples/card-198.md: Proof 776451 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-198.md: On damp paper substitute proof 398128.
+  Phrasings that find it: "Doniqhott lost ladder"
+
+pw-07: For the pale harbour design at Kawvoxero, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+pw-08: For the winter mill design at Goaripiva, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 233172. On damp paper 322731.
+  Evidence: samples/card-177.md: Proof 233172 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-177.md: On damp paper substitute proof 322731.
+  Evidence: register/names.md: Goaripiva is the customer label for the print workshop Jenrixero.
+  Phrasings that find it: "Goaripiva winter mill"
+
+pw-09: For the striped acorn design at Jenriglin, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 304707. On damp paper 283214.
+  Evidence: samples/card-067.md: Proof 304707 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-067.md: On damp paper substitute proof 283214.
+  Phrasings that find it: "Jenriglin striped acorn"
+
+pw-10: For the crossed bell design at Vampoyic, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 583781. On damp paper 805268.
+  Evidence: samples/card-343.md: Proof 583781 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-343.md: On damp paper substitute proof 805268.
+  Phrasings that find it: "Vampoyic crossed bell"
+
+pw-11: For the lost mill design at Sibbiferi, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 291932. On damp paper 180953.
+  Evidence: samples/card-342.md: Proof 291932 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-342.md: On damp paper substitute proof 180953.
+  Phrasings that find it: "Sibbiferi lost mill"
+
+pw-12: For the crossed harbour design at Yettuziw, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 559427. On damp paper 125878.
+  Evidence: samples/card-309.md: Kuivalla paperilla käytetään vedostunnusta 559427.
+  Evidence: samples/card-309.md: Kostealla paperilla sen korvaa tunnus 125878.
+  Phrasings that find it: "Yettuziw crossed harbour"
+
+pw-13: For the cut bud design at Zaanixero, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 645650. On damp paper 281096.
+  Evidence: samples/card-022.md: Proof 645650 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-022.md: On damp paper substitute proof 281096.
+  Phrasings that find it: "Zaanixero cut bud"
+
+pw-14: For the silent thread design at Talruoso, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 127237. On damp paper 738751.
+  Evidence: winter/correction-516.md: The winter proof for dry stock is 127237.
+  Evidence: winter/correction-516.md: Use 738751 for damp stock instead.
+  Phrasings that find it: "Talruoso silent thread"
+
+pw-15: For the crossed moss design at Goariqii, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 383490. On damp paper 908305.
+  Evidence: samples/card-295.md: Proof 383490 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-295.md: On damp paper substitute proof 908305.
+  Evidence: register/names.md: Goariqii is the customer label for the print workshop Zaaniduna.
+  Phrasings that find it: "Goariqii crossed moss"
+
+pw-16: For the brass signal design at Winleliss, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 183420. On damp paper 735961.
+  Evidence: winter/correction-518.md: The winter proof for dry stock is 183420.
+  Evidence: winter/correction-518.md: Use 735961 for damp stock instead.
+  Phrasings that find it: "Winleliss brass signal"
+
+pw-17: For the auburn dune design at Ulvunbeqi, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 159720. On damp paper 199024.
+  Evidence: samples/card-262.md: Proof 159720 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-262.md: On damp paper substitute proof 199024.
+  Evidence: register/names.md: Ulvunbeqi is the customer label for the print workshop Talruglin.
+  Phrasings that find it: "Ulvunbeqi auburn dune"
+
+pw-18: For the copper dune design at Lergaglin, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 744260. On damp paper 693024.
+  Evidence: winter/correction-517.md: The winter proof for dry stock is 744260.
+  Evidence: winter/correction-517.md: Use 693024 for damp stock instead.
+  Phrasings that find it: "Lergaglin copper dune"
+
+pw-19: For the cedar plume design at Pauxirola, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 198611. On damp paper 195031.
+  Evidence: samples/card-112.md: Proof 198611 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-112.md: On damp paper substitute proof 195031.
+  Phrasings that find it: "Pauxirola cedar plume"
+
+pw-20: For the wintergreen loom design at Doniqnui, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 840513. On damp paper 990310.
+  Evidence: samples/card-313.md: Proof 840513 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-313.md: On damp paper substitute proof 990310.
+  Phrasings that find it: "Doniqnui wintergreen loom"
+
+pw-21: For the wintergreen canoe design at Goaribeqi, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 453400. On damp paper 483945.
+  Evidence: samples/card-050.md: Proof 453400 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-050.md: On damp paper substitute proof 483945.
+  Phrasings that find it: "Goaribeqi wintergreen canoe"
+
+pw-22: For the north robin design at Edynavyro, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 409456. On damp paper 887437.
+  Evidence: samples/card-250.md: Proof 409456 is approved for the ordinary run on dry stock.
+  Evidence: samples/card-250.md: On damp paper substitute proof 887437.
+  Phrasings that find it: "Edynavyro north robin"
+
+pw-23: For the paper ladder design at Lergabixa, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+pw-24: For the silent dune design at Nousaqii, which proof number applies to dry paper and which to damp paper under the winter edition?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Dry 956651. On damp paper 295567.
+  Evidence: samples/card-071.md: Kuivalla paperilla käytetään vedostunnusta 956651.
+  Evidence: samples/card-071.md: Kostealla paperilla sen korvaa tunnus 295567.
+  Phrasings that find it: "Nousaqii silent dune"
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/lean32/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/lean32/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-JjInqx/docs" --ask "Yettuduna cut robin winter" --ask "Furvawos pale whale winter" --ask "Yettusede cedar bell winter" --ask "Goaribixa brass ladder winter" --ask "Ilshoyic silent ladder winter" --ask "Doniqhott lost ladder winter" --ask "Kawvoxero pale harbour winter" --ask "Goaripiva winter mill winter" --ask "Jenriglin striped acorn winter" --ask "Vampoyic crossed bell winter" --ask "Sibbiferi lost mill wint
+   19164 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

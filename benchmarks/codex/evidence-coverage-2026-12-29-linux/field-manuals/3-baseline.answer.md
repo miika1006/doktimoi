@@ -1,0 +1,59 @@
+## em-01
+Answer: The delay starts when the last key is released (event 562242). If an upload is active, wait until it finishes, then start a full delay (event 707724). Previous idle time does not count.
+Sources: manuals/08/article-086.md:5-9
+
+## em-02
+Answer: NOT DOCUMENTED. The manuals describe archive restore for other models but provide no procedure or event numbers for Quorxzytdo.
+Sources: manuals/05/article-148.md:1-21, manuals/09/article-074.md:1-17
+
+## em-03
+Answer: Trace export writes a separate file to the removable card (event 628026). If the card is locked, keep the trace in memory and signal event 466612. Do not overwrite any previous export.
+Sources: manuals/06/article-201.md:5-11
+
+## em-04
+Answer: Badge printing uses the white strip from the inner reel (event 679431). If empty (event 564397), pause the job, insert a fresh white strip, then restart. The outer reel is reserved for test prints.
+Sources: manuals/03/article-237.md:15-21
+
+## em-05
+Answer: Pairing copies the number engraved on the sensor collar (event 947276). If another sensor already uses it, leave both assignments unchanged and record event 342290. An operator must resolve the conflict manually.
+Sources: manuals/05/article-200.md:15-21
+
+## em-06
+Answer: NOT DOCUMENTED. The manuals describe sleep delay for other models but provide no procedure or event numbers for Foudacrade.
+Sources: manuals/08/article-086.md:1-9, manuals/03/article-237.md:1-9
+
+## em-07
+Answer: Entries are sorted by capture time, earliest first (event 412402). Ties are resolved by ascending slot number (event 490232), retaining both entries.
+Sources: manuals/07/article-020.md:17-23
+
+## em-08
+Answer: The vertical scale fits the minimum and maximum observations (event 174399). For a constant series, retain the previous scale and place a dot at each end of the line (event 538970).
+Sources: manuals/02/article-145.md:15-21
+
+## em-09
+Answer: Alignment uses the blue arrow on the rim (event 957467). If obscured, align the two raised dots on the hub (event 710804). A pencil mark is invalid.
+Sources: manuals/08/article-268.md:5-11
+
+## em-10
+Answer: A single press of the round key wakes the panel (event 817556). In transport mode, hold the round key until the green light flashes, then release it (event 936766).
+Sources: manuals/08/article-060.md:5-9
+
+## em-11
+Answer: Rotation reuses the oldest unpinned page (event 271373). If all pages are pinned, defer the write until a page is released and record event 331757 without discarding the sample.
+Sources: manuals/11/article-245.md:17-21
+
+## em-12
+Answer: Calibration uses the amber target (event 611527). A cold lamp requires a warm-up cycle before taking a reading (event 377625). The previous calibration remains in effect until the cycle ends.
+Sources: manuals/01/article-157.md:5-11
+
+## em-13
+Answer: Filtering uses the median of the last three readings (event 761364). Missing input triggers event 110010. Show a gap until three fresh readings are available, without copying the last value into the gap.
+Sources: manuals/11/article-128.md:5-11
+
+## em-14
+Answer: Restore uses the most recent complete copy from the local drawer (event 944163). An unreadable date stops the restore (event 156927). Ask the operator to identify the copy before continuing. Never choose by file size.
+Sources: manuals/05/article-148.md:17-21
+
+## em-15
+Answer: NOT DOCUMENTED. The manuals describe buffer rotation for other models but provide no procedure or event numbers for Pelaqrayay.
+Sources: manuals/11/article-245.md:1-21, manuals/11/article-128.md:1-21

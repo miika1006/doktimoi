@@ -1,0 +1,11 @@
+1. **Failed, repeated or extra calls:** None. The first call was required by the user to read SKILL.md. The second followed its instruction to batch all questions using distinctive terms at the default budget. I expected each workshop and assembly combination to retrieve both references together. That worked for all 16 documented questions. For hk-01, hk-07, hk-15 and hk-20, the combination of “In no source as typed” and “No two-word form” justified stopping, as SKILL.md explicitly advised.
+
+2. **Fewer rounds:** The only remaining opportunity is eliminating the separate skill-reading round. Supply the essential skill instructions directly in the initial context, or expose a native batch tool whose description includes them. Suggested wording:
+
+   > For independent factual questions, submit one batch with one 2–4-term query per question. Include distinctive proper names and subject terms. Return cited excerpts, spelling variants, rename links and corpus-wide absence checks together. Stop when the evidence resolves every question, even if lower-ranked results were omitted.
+
+   This could reduce three rounds to two. Changing retrieval itself would not have saved another round here, since one batch already resolved everything.
+
+3. **Unneeded instructions and output:** Setup recovery, semantic models, structured data, Office extraction, OCR, draft checking, file listings and detailed follow-up procedures were unnecessary for this task. The output included many unrelated matches sharing only a material or component, such as silver calipers alongside silver tappets. Suppressing these when a stronger match exists would reduce context cost. The `partial output_cap` labels and suggested reads were also distracting when a rename or spelling variant already resolved the question. Separate answer coverage from result truncation, for example `evidence alias_match; additional_results_omitted`. Keep the absence checks, rename evidence, seasonal applicability and supersession notices. Those materially supported accuracy.
+
+4. **Key and checker:** I see no incorrect key or verdict. All 16 documented pairs match, and all four undocumented cases were correctly classified.

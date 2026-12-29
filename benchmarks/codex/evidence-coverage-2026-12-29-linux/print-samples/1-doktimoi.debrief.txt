@@ -1,0 +1,12 @@
+1. **Extra call:** Call 3 read the complete workshop register to verify that the five undocumented names (pw-02, pw-03, pw-05, pw-07, pw-23) had no alternative labels. The batch had demonstrated that aliases mattered for pw-08, pw-15 and pw-17. I wanted to rule out overlooked mappings. This was my own verification habit, reinforced by several `partial output_cap` results. The skill already explained that the two absence notices were sufficient, so the extra call was unnecessary. No calls failed or were repeated. All 24 questions were answered correctly.
+
+2. **Fewer rounds:** The initial batch contained sufficient evidence for every answer. Three model rounds and two tool calls would have sufficed. Suggested changes:
+   - Add to `SKILL.md` — “When both absence notices appear for a required name, the search has already covered alias registers and omitted passages. Do not reopen a register merely to confirm absence, even when other questions required aliases.”
+   - Distinguish missing required names from ordinary partial results with a status such as `required_name_absent`, explicitly stating whether the entire index was searched.
+   - For aliases, group the register entry and matching card together, prioritizing them above unrelated design matches.
+   - Allow `read --only-requested` to suppress supplementary passages.
+   - To reach two rounds, provide the essential skill instructions directly in the initial context, allowing the batch to be the first call.
+
+3. **Unneeded material:** The register read appended 95 unsolicited passages, accounting for most of its 19,214 characters. None contributed to the answers. The initial batch also contained many unrelated cards matching individual design words. The `read` suggestions accompanying already sufficient evidence added uncertainty. Skill sections covering setup failures, structured data, OCR, spreadsheets, draft checking and semantic models were unnecessary for this task, although useful elsewhere.
+
+4. **Checker verdicts:** All 24 verdicts agree with the retrieved evidence. I see no incorrect key or checker judgment.

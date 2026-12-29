@@ -1,0 +1,13 @@
+1. **No failed, repeated, or extra calls.** All 24 questions were answered correctly. The first call was required by the user's instruction to read SKILL.md. The second followed its explicit guidance to batch up to 40 questions at the default budget. For st-08, the `partial output_cap` warning required no follow-up because the exact station and desk were already covered. For st-20 through st-24, the two absence notices established that the required station names were missing.
+
+2. **Reducing three rounds to two would require making the skill instructions available before the first tool call.** Include the essential retrieval instructions directly in the initial context or automatically load SKILL.md when the skill is invoked. Suggested wording: “For independent factual questions, issue one `batch` with one `--ask` per question, using 2–4 distinctive terms. Exact subject matches with complete answers suffice. Both spelling-absence notices establish a missing proper name.” The existing batch interface already handled everything in one retrieval call. Changing search phrasing alone would not have saved a round.
+
+3. **Unnecessary content for this task:**
+   - The 50 excerpts about unrelated stations returned for the five absent names. The absence notices were sufficient. Consider suppressing these excerpts or returning one representative example per question.
+   - Repeated job-ticket and dispatcher instructions following the routing codes.
+   - The four additional Vesulon desk matches and expansion hint after the exact dispatch match.
+   - Skill instructions covering setup, semantic models, structured data, visual extraction, editing, and draft verification. These could remain in separately loaded references.
+   
+   The most valuable output improvement would be a distinct `required_term_absent` status with explicit search coverage. This would reduce output considerably and avoid labeling unrelated matches as `evidence`.
+
+4. **No incorrect keys or checker verdicts.** All 19 documented code pairs match the retrieved evidence, and all five undocumented verdicts agree with the reported corpus-wide name checks.
