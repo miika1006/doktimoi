@@ -33,7 +33,7 @@ The series stops after a task that fails, so receipts was not run.
 | **Kubernetes** | 5 | 696,273 (141,548) | 782,106 (159,243) | **+12.3% (+12.5%)** | 1 | 29 of 30 | 30 of 30 |
 
 The token figures were recomputed from the raw runs. Of the accuracy column, the disputed questions below and the
-six Kubernetes conditions were read again. The raw runs hold local paths and stay outside the repository.
+Kubernetes conditions that the automatic screen rejected were read again. The raw runs hold local paths and stay outside the repository.
 
 **Kubernetes is close to a draw, not a clear loss.** Five earlier runs of the same skill and nearly the same code (`fe683ae4`) used
 659,919 tokens, and the file runs of the first series 842,692. Ten runs of each arm together give −6.3% in total and +1.0%
@@ -44,7 +44,7 @@ tokens in the last one against 25,000).
 about 18,000 characters. The rest is read in a later round. It happened in 5 of 5 Kubernetes runs, 9 of 10 on PDF/Office and
 7 of 10 on Finnish law, and in none on Go, Node, notes and tabular records. A `batch` of more than 20 questions may already print
 28,000 bytes, because it replaces a second call. The same limit for a `read` of several places, tried on the 36 recorded
-reads that were cut in all series since the skill changed, drops 51 places instead of 160 and prints 16 of the reads whole. Whether it saves a round is not
+cut reads of PDF/Office, Finnish law and Kubernetes in this and earlier series, drops 51 places instead of 160 and prints 16 of the reads whole. Whether it saves a round is not
 known: the round after a cut read also asked for new places. It needs paired runs with both agents.
 
 What turned the seven losses of the first series (`198b85bb`):
