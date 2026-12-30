@@ -95,7 +95,7 @@ function validateQuestion(q) {
     q.paths = q.in.paths;
     delete q.in;
   }
-  object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
+  object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'calculate', 'asOf', 'editions'], 'question');
   literal(q.ask, 'ask');
   for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
   // Front-matter filters as on the command line (front-matter.mjs WHERE); kept here so the hook,
@@ -134,6 +134,13 @@ function validateQuestion(q) {
     label(q.join.right, 'right');
     // A target table with one row per year or category needs the same filter as the base action.
     if ('where' in q.join) recordFilter(q.join.where, 'join');
+  }
+  if ('calculate' in q) {
+    requireValue(q.join, 'calculate requires a join: left is a field of the first record, right one of the joined record');
+    object(q.calculate, ['op', 'left', 'right'], 'calculate');
+    requireValue(['divide', 'subtract'].includes(q.calculate.op), 'calculate.op must be divide or subtract');
+    label(q.calculate.left, 'calculate.left');
+    label(q.calculate.right, 'calculate.right');
   }
   requireValue(('asOf' in q) === ('editions' in q), 'Supply asOf and editions together');
   if ('asOf' in q) {

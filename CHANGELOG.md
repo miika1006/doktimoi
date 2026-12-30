@@ -12,6 +12,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - A lookup without an exact match shows the records whose longer value contains the wanted words (`Acme` in
   `Acme Corporation`, but never `AB-1` in `AB-1-2`), or the values the looked-up record does have for the `where`
   field (`Year 1960 to 2025`). It used to cite an unrelated first row, which cost another search.
+- `calculate` divides or subtracts a field of a record and a field of the record joined to it, exactly, and
+  shows both operands. A comparison of more than five records shows the five nearest the result instead of all.
+- A lookup with more matches than fit the output shows their number and those that fit. It used to show none.
 - A single `batch` accepts up to 40 questions. Above 20, its default ceilings
   rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
   An explicit `--budget` stays capped at 6,000 tokens.

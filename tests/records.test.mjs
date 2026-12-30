@@ -464,6 +464,45 @@ test('a lookup without a match shows the longer values that contain it, or the v
   assert.match((await run('Unit', 'Truck 7', { Colour: 'red' })).reason, /no_record_matches where Colour=red/);
 });
 
+test('calculate divides or subtracts fields of a record and the one joined to it', async t => {
+  const { write, project } = await archive(t);
+  await write('output.csv', 'Plant,Year,Amount\nNorth,2023,400.5\nNorth,2024,300.25\nSouth,2024,1000\nWest,2024,19.498\n');
+  await write('staff.csv', 'Plant,Year,Amount\nNorth,2024,7\nSouth,2024,0\nWest,2024,many\n');
+  const run = async (plant, op, table = 'staff.csv', year = '2024') => (await project.retrieve({ v: 1, questions: [{ ask: plant,
+    lookup: { in: { paths: ['output.csv'] }, field: 'Plant', value: plant, where: { Year: '2024' } },
+    join: { left: 'Plant', in: { paths: [table] }, right: 'Plant', where: { Year: year } },
+    calculate: { op, left: 'Amount', right: 'Amount' } }] })).questions[0];
+  const ratio = await run('North', 'divide');
+  assert.equal(ratio.status, 'complete', JSON.stringify(ratio));
+  assert.match(ratio.value, /; 300\.25 ÷ 7 ≈ 42\.8929$/);
+  const fall = await run('North', 'subtract', 'output.csv', '2023');
+  assert.match(fall.value, /; 300\.25 − 400\.5 = −100\.25 \(−25\.0312% of 400\.5\)$/);
+  assert.match((await run('West', 'subtract', 'output.csv')).value, /; 19\.498 − 19\.498 = 0 \(0% of 19\.498\)$/);
+  assert.match((await run('South', 'divide')).reason, /division_by_zero/);
+  assert.match((await run('West', 'divide')).reason, /invalid_quantity many/);
+  await assert.rejects(project.retrieve({ v: 1, questions: [{ ask: 'x', lookup: { in: { paths: ['output.csv'] }, field: 'Plant', value: 'North' }, calculate: { op: 'divide', left: 'Amount', right: 'Amount' } }] }), /calculate requires a join/);
+});
+
+test('a comparison of many records shows the five nearest the result', async t => {
+  const { write, project } = await archive(t);
+  await write('days.csv', 'Day,Load\n' + Array.from({ length: 40 }, (_, i) => `d${i + 1},${(i * 7) % 40}`).join('\n') + '\n');
+  const result = await project.retrieve({ v: 1, questions: [{ ask: 'busiest day', compare: { op: 'max', in: { paths: ['days.csv'] }, field: 'Load' } }] });
+  assert.equal(result.questions[0].status, 'complete');
+  assert.match(result.questions[0].value, /max 39 \(1\/40\).*\(nearest 5 shown\)$/);
+  assert.deepEqual(result.evidence.flatMap(e => [...e.text.matchAll(/"d\d+" \| 2="(\d+)"/g)]).map(m => Number(m[1])).sort(), [35, 36, 37, 38, 39]);
+});
+
+test('a lookup with more matches than fit shows their number and the first of them', async t => {
+  const { write, project } = await archive(t);
+  await write('parts.csv', 'Code,Group,Note\n' + Array.from({ length: 300 }, (_, i) => `P${i},valve,${'spare part for the long line '.repeat(3)}${i}`).join('\n') + '\n');
+  const { questions: [answer], evidence } = await project.retrieve({ v: 1, questions: [{ ask: 'valves', lookup: { in: { paths: ['parts.csv'] }, field: 'Group', value: 'valve' } }] });
+  assert.equal(answer.status, 'partial');
+  assert.equal(answer.reason, 'output_cap');
+  assert.equal(answer.value, '300/300');
+  assert.match(evidence.map(e => e.text).join('\n'), /"P0"/);
+  assert.match(answer.continuation, /^read parts\.csv:/);
+});
+
 test('a guessed sheet range points to the passage holding its first row or names the last row', async t => {
   const { default: xlsx } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-range-'));
