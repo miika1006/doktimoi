@@ -50,6 +50,23 @@ test('measured sessions require a clean init and only the intended checkout in t
   assert.throws(() => assertClaudeSession([{ ...base, mcp_servers: [{}] }]), /MCP/);
 });
 
+test('measured sessions refuse the skills, output style and hooks of the user', async t => {
+  const config = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-skills-'));
+  t.after(() => fs.rm(config, { recursive: true, force: true }));
+  await fs.mkdir(path.join(config, 'skills', 'my-notes'), { recursive: true });
+  await fs.writeFile(path.join(config, 'skills', 'my-notes', 'SKILL.md'), '');
+  const repo = path.resolve('plugin');
+  const init = { type: 'system', subtype: 'init', mcp_servers: [], plugins: [], skills: ['debug'], output_style: 'default' };
+  const plugin = { ...init, plugins: [{ name: 'doktimoi', path: repo }], skills: ['debug', 'doktimoi:doktimoi', 'doktimoi:search'] };
+  const hook = { type: 'system', subtype: 'hook_started' };
+  assert.doesNotThrow(() => assertClaudeSession([init], undefined, config));
+  assert.doesNotThrow(() => assertClaudeSession([hook, plugin], repo, config));
+  assert.throws(() => assertClaudeSession([{ ...init, skills: ['my-notes'] }], undefined, config), /my-notes/);
+  assert.throws(() => assertClaudeSession([{ ...plugin, skills: [...plugin.skills, 'other:docs'] }], repo, config), /other:docs/);
+  assert.throws(() => assertClaudeSession([{ ...init, output_style: 'Terse' }], undefined, config), /style/);
+  assert.throws(() => assertClaudeSession([hook, init], undefined, config), /hook/);
+});
+
 test('an installed doktimoi plugin elsewhere blocks measuring the checkout', async t => {
   const config = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-shadow-'));
   t.after(() => fs.rm(config, { recursive: true, force: true }));

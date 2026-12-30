@@ -8,7 +8,7 @@
  * assertNoShadowingPlugin(repo); // throws when ~/.claude has doktimoi@... installed elsewhere
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -52,10 +52,11 @@ export function claudeEnvironment(parent = process.env) {
  * Rejects a measurement when Claude reports extra context or a different plugin than requested.
  * @param {object[]} events Streamed events, including any hook events before initialization.
  * @param {string} [plugin] Checkout plugin directory, omitted for controls and explicit skill reads.
+ * @param {string} [configDir] Claude Code's configuration folder, whose own skills must not load.
  * @throws {Error} If initialization is missing or contradicts the intended arm.
  * @example assertClaudeSession(events, pluginDir);
  */
-export function assertClaudeSession(events, plugin) {
+export function assertClaudeSession(events, plugin, configDir = claudeConfigDir()) {
   const init = events.find(event => event.type === 'system' && event.subtype === 'init');
   if (!init || !Array.isArray(init.plugins) || !Array.isArray(init.skills)) throw new Error('Missing Claude init details');
   if (init.mcp_servers?.length !== 0) throw new Error('Expected no MCP servers');
@@ -68,6 +69,11 @@ export function assertClaudeSession(events, plugin) {
   if (plugin ? !init.skills.includes('doktimoi:doktimoi') : init.skills.some(name => /^doktimoi(?::|$)/i.test(name))) {
     throw new Error('Unexpected Doktimoi skill state');
   }
+  const personal = personalSkills(configDir);
+  const foreign = init.skills.filter(name => name.includes(':') ? !(plugin && name.startsWith('doktimoi:')) : personal.has(name));
+  if (foreign.length) throw new Error(`Unexpected skills: ${foreign.join(', ')}`);
+  if ((init.output_style ?? 'default') !== 'default') throw new Error('Unexpected output style');
+  if (!plugin && events.some(event => event.type === 'system' && /^hook_/.test(event.subtype))) throw new Error('Unexpected hook in a session without the plugin');
 }
 
 /**
@@ -134,6 +140,13 @@ export function shadowingPlugins(repo, configDir = claudeConfigDir()) {
     .filter(([name]) => name.split('@')[0] === 'doktimoi')
     .flatMap(([name, installs]) => (Array.isArray(installs) ? installs : []).map(install => ({ name, installPath: install?.installPath })))
     .filter(plugin => typeof plugin.installPath === 'string' && path.resolve(plugin.installPath).toLowerCase() !== own);
+}
+
+/** Names of the skills the user keeps in the configuration folder, which every isolated session must leave out. */
+function personalSkills(configDir) {
+  const folder = path.join(configDir, 'skills');
+  if (!existsSync(folder)) return new Set();
+  return new Set(readdirSync(folder).filter(name => existsSync(path.join(folder, name, 'SKILL.md'))));
 }
 
 /** Claude Code's configuration folder: CLAUDE_CONFIG_DIR, else ~/.claude. */
