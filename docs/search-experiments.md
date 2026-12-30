@@ -227,15 +227,116 @@ before any question was known, and ten recorded runs wrote their plan again with
 and in view, but the plans stated 5 of the 11 missing conditions with them and 7 without. Whether a plan states what its agent has read
 varies from one writing to the next, and neither more text nor an instruction has changed that so far.
 
-## A stop rule for the added passages (26 December 2026)
+## A stop rule and other rankings for the added passages (26 to 30 December 2026)
 
-Not built. A least worth, the same with each question's two best passages first, and passages that were shown in part all failed a rule written beforehand. The second held after the free test was mended, but built into the product it lost footnotes (1.2 of 46 places) and saved nothing there. Figures and next steps: [`stop-rule-plan.md`](stop-rule-plan.md).
+After the first `batch`, every call adds the best passages the session was not shown until 5,000 tokens are full
+([`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs)). Many ways to add fewer or better ones were tried, and none was built. The full
+account, with the two faults corrected on 28 December: `git show 1f22736b:docs/stop-rule-plan.md`.
 
-**Why needed places rank low,** traced in 104 recorded runs: of 27 passages that today's code still does not show, the agent had asked in other words for 8, the passage lacks the question's words for 11, and better passages crowded out 7. Not built after free tests: sharing a
-question's chance anew among its unread passages, the user's prompt as extra questions, other weights for headings and word pieces, adding up copies of a text, and words that stand in the next passage. The last one gained on recordings (38.3 instead of 35.7 of 47) but lost footnotes.
+### Why needed places rank low
 
-**Other words for the searches: not built** ([figures and plan](instruction-test-plan.md)). Replayed over 56 recorded runs, the agents' own words left 12.0 of 344 needed places never shown, dropped words added to later asks 12.3, dropped words added to every ask 15.5 to 16.4,
-and the user's sentence in the first batch 36.0. The cases that suggested the idea had been picked because the agent's words failed there.
+Traced on 26 December 2026 with today's code of the product on 104 recorded runs of eleven folders (the algorithm's own recordings with their additions taken out, those of the development branch, and the four folders). A place is listed when today's
+code does not show it in at least half of the runs that had missed it: 32 places in 27 passages. Finnish law, the mixed notes and the business files have none. The ranks are among all passages, the middle one of the runs, for the agent's best question.
+
+| Cause | Passages | Where |
+| --- | ---: | --- |
+| **The agent asked in other words:** in the first ten for the question as the user wrote it, below the tenth and at least twice as low for the agent's | 8 | `sa-14`, `sa-23`, `sa-25`, `go-10`, `rr-16`, `cf-12`, `cf-18`, `plan-zone` |
+| **The passage lacks words of the question:** below the tenth for the agent's question, and for the user's no better or hardly better | 11 | `sa-02`, `sa-20`, `go-04`, `go-11` (two), `go-16`, `na-18`, `rr-05`, `rr-13`, `rr-14`, `ep-15` |
+| **Crowded out:** 2nd to 8th for the agent's question, but others fit better | 7 | `go-19`, `rr-17`, `rr-23`, `cf-05`, `wf-14`, `wf-15`, `plan-cni` |
+| Not cut into a findable passage | 0 | |
+| Taken for shown | 0 | |
+| Fault of the test: the phrase of `wf-14` ends in the middle of a word ("kyttyräloht"), and places are compared by whole words, so it can never count as shown | 1 | |
+
+- **It is a matter of room more than of one wrong rank.** 26 to 45 questions wait for the 20 to 38 passages of one addition, and some 800 passages compete. A passage that is not among the first three unread ones of a question rarely gets in.
+- **The worth of a passage does not change while the better ones are printed.** `cf-05` is the best unread passage of its question in every call of five runs and is never printed: the first passage, long since shown, took most of the chance. The
+  obvious remedy failed ([below](#do-not-try-again)).
+- The words of the headings and the path are in the index of a passage already, so they are not a cause. Words that stand in the next passage are one for five places at least, but [counting them cost footnotes](#do-not-try-again).
+
+### Do not try again
+
+Each was tested by a rule written beforehand. The commits hold the full tables: `git show 6bfd918:docs/stop-rule-plan.md`.
+
+| Idea | Result |
+| --- | --- |
+| **Stop rule:** add only passages worth at least 0.025 (the sum of their chances over all questions) | 31.2 of 48 places as before and up to 22% fewer tokens, but the confirmation lost 0.5 of 1.5 in `course-fi`: a passage second best for its question had a worth of 0.020 |
+| The same, with each question's two best passages first | Held on recordings at the second try, then failed in the product: 1.2 of 46 fewer in `pointed-to.mjs`, no tokens saved, two tests of `leftovers.test.mjs` failed |
+| Other limits: 0.03, 0.033, 0.04 | 31.2, 30.4, 27.0 of 48 |
+| Room of 4,000 or 3,000 tokens instead of 5,000; 3,000 when nothing was asked since | 29.3, 25.9; 30.0 of 48 |
+| Stop at 50 to 80% of all unread worth | No effect: the room is always full first |
+| Chance by rank instead of by score | 28.7 to 30.9 of 48 |
+| A room that falls from call to call, a budget for the session, tokens per question, a question that is settled, adding only after calls that ask | Not better |
+| Count a passage as unread until 70% of it was shown | SQLAlchemy +0.6, `course-fi` -0.5: failed |
+| Share a question's chance anew among its unread passages, in full or by half | 36.0 and 35.4 instead of 35.7 of 47; single sets lost 0.8 to 1.0 |
+| The user's prompt as questions of its own, with 0.3, 0.5 or all of the chance | 35.5, 35.1, 33.9 instead of 35.7 of 47 |
+| Weights of path, heading, pieces and repeated words in `passages()` | 27.8 to 31.0 instead of 30.6: a plateau |
+| Four-letter pieces of a question also by their beginning | 35.3 instead of 35.7 |
+| **A question's word may stand in the next passage** (share 0.4, only the one after) | The only idea that lifted places in several folders: 38.3 instead of 35.7 of 47, confirmed with 25.4 instead of 23.5 of 35, all of it SQLAlchemy's. Built, it failed `pointed-to.mjs`: 34.2 instead of 35.0 of 46, twice. The four folders gained nothing |
+| One room of added passages shared by all calls of a round, instead of a room for each | 128 instead of 156 of 222 needed places on 30 December, for 4 to 5% fewer tokens in a run. The rule allowed 5% fewer places |
+
+- **Why stop rules fail:** a chance says how well a passage fits, not whether the first answer already held everything. In small folders, or with many passages alike, single worths are small although the passages fit. Passages that come first by rank push out
+  footnotes, which have a quarter of the chance of the text that points to them.
+- **Why ranking changes fail:** the room is fixed, so what lifts one place pushes out another.
+- **A new attempt needs a new reason,** and for the next-passage idea one why footnotes should keep their place, with new questions in a new folder.
+- **`sa-18`,** never printed in nine recorded runs, is no fault: today's code prints it in 7 of the 9.
+- **Printing a shared source or section line once** would save 1 to 3% of the added tokens. Not worth doing first.
+- **Do not overrate the cost.** On the [four folders](../benchmarks/claude/four-folders-2026-12-31-linux/README.md) a run cost 16% more at list price than without the algorithm but used fewer tokens in all, and much of the 31% rise in `course-fi` comes from one run of three.
+
+### How to test a change of the algorithm
+
+Write the rule before the run. The rule used so far: together at most 0.5 places fewer, no set over 0.5 fewer; for a change that is meant to find more, at least 1.0 more.
+
+1. **Recorded runs,** half a minute in all, everything is in the repository or its history. Restore the folders of 18, 19 and 22 December first with `git checkout 2221422f -- benchmarks/claude/NAME`, and remove them afterwards. `now` shows the places below; a variant of the choice is an option in `--variants`, a change of the search shows by itself.
+
+   ```sh
+   lv() { c=$1; shift; r=; for f; do r="$r --runs benchmarks/claude/$f"; done; node benchmarks/replay/leftovers-variants.mjs --corpus $c $r; }
+   lv sqlalchemy simple-core-2026-12-23-linux                                                     # 13.41 of 16
+   lv kubernetes kube-2026-12-22-linux/plugin kube-2026-12-22-linux/plugin-repeat                 # 1.80 of 4
+   lv mixed-notes mixed-notes-2026-12-22-linux/plugin mixed-notes-2026-12-22-linux/plugin-repeat  # 4.00 of 4
+   lv go-docs go-docs-2026-12-22-linux/plugin go-docs-2026-12-22-linux/plugin-repeat w2-go-docs-2026-12-18-linux/default w2-go-docs-2026-12-18-linux/default-repeat          # 8.89 of 13
+   lv node-api node-api-2026-12-22-linux/plugin node-api-2026-12-22-linux/plugin-repeat w2-node-api-2026-12-18-linux/default w2-node-api-2026-12-18-linux/default-repeat     # 6.19 of 8
+   lv rust-reference rust-reference-2026-12-25-linux/today rust-reference-2026-12-25-linux/today-2  # 5.10 of 7
+   lv fi-law fi-law-2026-12-18-linux/plugin                                                       # 2.00 of 2
+   ```
+
+   Before the patch of 28 December the row read 13.41, 2.80, 4.00, 8.83, 6.19, 5.10 and 2.00 (why Kubernetes lost a place: `git show 1f22736b:docs/stop-rule-plan.md`); with the first patch (`d4afa41`) 13.53, 2.90, 3.67, 9.51, 5.88, 5.40 and 2.00, and the footnote test below 34.6.
+   Windows and Linux give the same figures to the digit. `--never` in place of a variant lists the places never on screen, with their ranks. The older figures of Go and Node in this file used other sets of runs, so compare only with a run of your own.
+2. **Footnotes and links,** two minutes each. Now 35.0 of 46: Rust 8.4 footnotes of 9, 2.0 links of 10, 7.0 plain of 7; PEPs 9.6 of 12 and 8.0 of 8.
+
+   ```sh
+   git -c core.autocrlf=false clone https://github.com/python/peps ../peps && git -C ../peps checkout e003f7d714e00bf9432f4caffe9b7f8e3a69282d
+   node benchmarks/replay/pointed-to.mjs --folder rust --docs benchmarks/corpora/rust-reference/docs
+   node benchmarks/replay/pointed-to.mjs --folder peps --docs ../peps/peps
+   ```
+3. **The built code** with `leftovers.mjs`, same `--runs`, before and after; a confirmation on recordings that had no part in the idea;
+   tests on small made-up folders in English and Finnish. Write the questions of a new folder before any search.
+
+## Other words for the searches (26 December 2026)
+
+**Not built: no other wording beat the agents' own.** Agents are told to build each `--ask` from 2 to 4 distinctive words. They write about five, drop half of
+what the user said, and in 62% of the first asks add a word the question does not hold. Played over 56 recorded runs, needed places never shown by the end, of 344:
+
+| Wording | Never shown |
+| --- | ---: |
+| The agent's own words | 12.0 |
+| Dropped words of the question added to later asks | 12.3 |
+| At most three dropped words added to every ask | 15.5 |
+| All dropped words added to every ask | 16.4 |
+| The user's sentence in the first batch | 36.0 |
+
+- A question asked alone gains from the dropped words (+4.8 points, 95% interval 2.2 to 8.1). In a crowded first batch they cost 5.4 points.
+- The words that agents add help, although the instruction forbids them. Do not make the ban stricter.
+- The cases that suggested the idea had been picked because the agent's words failed there.
+- The first batch follows the hook, because agents send it before they have read `SKILL.md`. A change of `SKILL.md` alone reaches only the later calls.
+- One new folder of 25 ordinary questions cannot show such an effect, however often it is run: closing half of the gaps is seen in 3 to 4% of comparisons.
+
+The wordings, the plan of an agent comparison and its scripts: `git show 1f22736b:docs/instruction-test-plan.md`.
+
+## A search opening of its own for each host (29 December 2026)
+
+**Not kept: both hosts share one skill.** The startup hook gave Codex another opening message, with the skill's path, a first batch in the same round and plain
+tool output. It helped the agent start searching sooner. Over two tasks it used more tokens than the shared message, and shorter later searches lost evidence that
+had been visible. One failure passed the numeric check: a price was shown without the currency in its column heading. Compare each model with its own file control under
+the same settings.
 
 ## Finding exceptions in a different section (28 December 2026)
 
@@ -244,7 +345,7 @@ and the user's sentence in the first batch 36.0. The cases that suggested the id
 **Test before changing the search.** Try the structure of prose as a second signal. A paragraph that sets out several cases in parallel can give a condition and its consequence even when the question uses a different term. Give the best such passage some of the weight of the top match, as for a footnote. Keep the question, output limits, scope and first answer unchanged. The risk is that repetitive prose or examples displace better matches.
 
 - Use fresh examples about bicycle lockers and venue bookings, in English and Finnish. Ask what happens when the usual choice is unavailable. Check the last resort, ordinary prose with repeated words, an excluded source and the same session with little room.
-- Require both missing Go outcomes to return, including the error. On the seven recorded sets in [the replay protocol](stop-rule-plan.md#how-to-test-a-change-of-the-algorithm), require at least one more place in total, weighting each by the fraction of previously missing runs that see it. No set may lose more than half a place. Keep added tokens within 1% in aggregate.
+- Require both missing Go outcomes to return, including the error. On the seven recorded sets in [the replay protocol](#how-to-test-a-change-of-the-algorithm), require at least one more place in total, weighting each by the fraction of previously missing runs that see it. No set may lose more than half a place. Keep added tokens within 1% in aggregate.
 - Check the product on separate recordings and the link and footnote tests. Allow no more than 0.3 places lost on the separate recordings in total, and no more than 0.5 on the link and footnote tests. Test short and long calls. Keep failed attempts in the report.
 - Only a passing change goes on to paired runs with an independent task, five pairs per task and a repeat for a claimed gain. Check missed items by hand and every pair against ordinary file tools. An offline gain alone says nothing about answer accuracy.
 

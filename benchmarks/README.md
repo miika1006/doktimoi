@@ -26,7 +26,7 @@ Its design differs from the five paired runs per task used for release checks.
   did not repeat.
 
 Except for the Linux table of 30 December, the tables below predate the
-current shared search instructions, spelling checks and handling of scope on later calls. The [first-search experiment](../docs/first-search.md)
+current shared search instructions, spelling checks and handling of scope on later calls. The [first-search experiment](../docs/search-experiments.md#a-search-opening-of-its-own-for-each-host-29-december-2026)
 explains why both hosts use the same skill guidance.
 
 ## Choosing a check
@@ -88,7 +88,7 @@ check confirmed were not read, and claims were not checked against their cited p
 `2221422f`) used fewer tokens with the plugin on six of the eight tasks, most clearly on Kubernetes (164,039
 against 345,266) and the Finnish statutes (196,673 against 371,066). The model, Claude Code and the
 plugin all changed in between. Five runs of the released 0.21.0 under the conditions of 30 December used 326,728
-and 289,160, so most of the rise comes with the newer model and Claude Code ([details](../docs/todo.md#release-runs-of-30-december-2026)).
+and 289,160, so most of the rise comes with the newer model and Claude Code ([details](https://github.com/miika1006/doktimoi/blob/1f22736b/docs/todo.md#release-runs-of-30-december-2026)).
 
 ## Claude Code on Windows, development branch
 
@@ -186,7 +186,7 @@ Plugin arm only, five pairs per arm, Claude Code 2.1.352–2.1.353 on Linux, 18�
 2026, development branch. Mean provider tokens against a default arm on the same corpus and
 Claude Code version; accuracy equal unless noted.
 
-| Variant | [fi-law](claude/w2-fi-law-2026-12-18-linux/README.md) | [Kubernetes](claude/w2-kube-2026-12-18-linux/README.md) | [go-docs](claude/w2-go-docs-2026-12-18-linux/README.md) | [node-api](claude/w2-node-api-2026-12-18-linux/README.md) |
+| Variant | [fi-law](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-fi-law-2026-12-18-linux) | [Kubernetes](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-kube-2026-12-18-linux) | [go-docs](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-go-docs-2026-12-18-linux) | [node-api](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-node-api-2026-12-18-linux) |
 | --- | ---: | ---: | ---: | ---: |
 | w2a, wider condition words | −8.0% | +1.3%, qualifiers 23/30 against 24/30 | +7.7% | +16.7% |
 | w2b, lend spare output to questions that need a read | −2.1% | −3.5%, qualifiers 25/30 | 0.0% over ten pairs | +6.9% over ten pairs |
@@ -538,7 +538,7 @@ failure (a keyword screen and a spot check, not line by line); the agent-time sa
 
 The [pre-registered comparison](claude/prereg-2026-12-10-windows/README.md) with ripgrep-all,
 rgx, Recoll, QMD, bm25-search and bm25s on 0.17.1 was stopped after one run per arm on one to
-three held-out corpora (19 runs with its [pilot](claude/prereg-pilot-2026-12-10-windows/README.md)):
+three held-out corpora (19 runs with its [pilot](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/prereg-pilot-2026-12-10-windows)):
 every alternative used 1.3 to 5.7 times Doktimoi's tokens, so the remaining runs were not made
 and the pre-registered claim is untested. Doktimoi gave one wrong value on fi-law (fl-20) that
 every other arm got right. The older
