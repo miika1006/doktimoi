@@ -136,7 +136,20 @@ Codex at `7a202ef2`, the same plugin code: 295,985 in total and 59,181 in the me
 
 Claude Code at `4a45d576`, against the file runs of the same day: tabular −37.4%, receipts −59.6%, accuracy by hand unchanged. The other Claude runs of 30 December predate these changes; they send no record requests, but kube, notes and PDF/Office sessions can see the new sentences in `files`.
 
-Node API, Finnish law and tabular records now pass this screening. Not measured with Codex since the corrections: PDF/Office (+44.6% in the first series), Kubernetes (+28.9%), Go (+22.5%), notes (+7.5%) and receipts (never finished). Next: five Doktimoi runs on each of those, PDF/Office and Kubernetes first, and only when all pass the full series of paired runs. A file-tool baseline from an earlier runner is enough to screen, not to release.
+Codex at `9d4657ab`, the same plugin code, five Doktimoi sessions each against the earlier file runs:
+
+| Task | Files, total (median) | Doktimoi | Change, total (median) |
+| --- | ---: | ---: | ---: |
+| PDF and Office | 872,420 (181,798) | 851,974 (162,577) | −2.3% (−10.6%) |
+| Kubernetes | 842,692 (174,410) | 991,363 (196,198) | +17.6% (+12.5%) |
+
+PDF/Office passes, narrowly in total. Kubernetes fails, and the user's series stopped there as planned. Its answers hold 29 of 30 qualifiers by hand.
+
+- **Kubernetes: the `unread` step.** All five sessions ran `unread` near the end and then read 11,000 to 16,000 more characters, about two rounds of some 30,000 tokens each. `SKILL.md` says "Run it when asked for a check", and Codex takes "review this design" as such a request. The five sessions of the first series did the same. No Claude Code run of 30 December ran it, on any of the eight tasks. In folders without vectors the command failed its own rule (69% against the required 70%), which is why the session note does not ask for it there. By estimate the same five sessions without the step use about 763,000 tokens, 159,000 in the median: −9% on both. The risk is accuracy: two sessions saw one qualifier only in the passages after `unread`. Changing the sentence is the owner's decision, and needs runs on both hosts.
+- **po-05: the condition is left out again.** The question asks for two deadlines and their conditions. The deadlines are right in every answer, but the condition that a production system is in scope at publication is missing in 4 of 5, after 3 of 5 in the first series (file tools: 1 of 5). By the release rule this blocks until it is corrected or accepted. All five sessions had the condition on screen in their first batch, so a search change is unlikely to correct it. Claude Code states it in all ten answers.
+- **Lead: excerpts that end in a colon.** The excerpt of the directive itself stops at "The policy must include:", just before the list. 78 of 3,871 recorded Codex excerpts end this way. Adding the first items of the list would be a general correction, to be tried on the free bench first.
+
+Node API, Finnish law, tabular records and PDF/Office pass this screening, Kubernetes does not. Not measured with Codex since the corrections: Go (+22.5% in the first series), notes (+7.5%) and receipts (never finished). Next: Kubernetes again after a correction, then those three, and only when all pass the full series of paired runs. A file-tool baseline from an earlier runner is enough to screen, not to release.
 
 Leads from these sessions, not done: a question about a topic in no source prints ten or more unrelated rows; one wrong key refuses the whole batch (`read` for `refs`, one session); a workbook read whole returns its first sheet only.
 
