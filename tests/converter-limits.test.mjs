@@ -133,8 +133,8 @@ test('damaged parts and links give a result or an error that names them', async 
   }
 });
 
-test('nesting too deep to read gives a clear error, and a mail keeps what stands above it', async () => {
-  await assert.rejects(convert('deep.html', Buffer.from(nested('<div>', '</div>', 20000, 'x'))), /^Error: Invalid HTML: elements are nested too deeply/);
+test('deeply nested HTML is read, an SVG nested too deep gives a clear error, and a mail keeps what stands above it', async () => {
+  assert.equal(textOf(await convert('deep.html', Buffer.from(nested('<div>', '</div>', 20000, 'x')))), 'x');
   await assert.rejects(convert('deep.svg', Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg">${nested('<g>', '</g>', 20000, '<text>x</text>')}</svg>`)), /^Error: Invalid SVG: elements are nested too deeply/);
   let body = 'Content-Type: text/plain\n\nInnermost words';
   for (let i = 5000; i; i--) body = `Content-Type: multipart/mixed; boundary=b${i}\n\n--b${i}\n${i === 1 ? `\nOuter words\n--b1\n` : ''}${body}\n--b${i}--`;

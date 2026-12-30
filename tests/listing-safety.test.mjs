@@ -126,12 +126,12 @@ test('comments before the root element do not slow the draw.io check', async t =
 });
 
 test('a file that breaks its converter fails alone', async t => {
-  const root = await folder(t, { 'deep.html': '<div>'.repeat(20000), 'good.md': '# Good\n\nHEALTHY_TERM text.\n' });
+  const root = await folder(t, { 'deep.svg': `<svg xmlns="http://www.w3.org/2000/svg">${'<g>'.repeat(20000)}<text>x</text>${'</g>'.repeat(20000)}</svg>`, 'good.md': '# Good\n\nHEALTHY_TERM text.\n' });
   const project = await openProject(root);
   try {
     const { payload } = await project.search(['HEALTHY_TERM']);
     assert.deepEqual(payload.results.map(item => item.source), ['good.md']);
-    await assert.rejects(project.read('deep.html'), /deep\.html: failed: \S/);
+    await assert.rejects(project.read('deep.svg'), /deep\.svg: failed: \S/);
   } finally { await project.close(); }
 });
 

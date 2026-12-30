@@ -209,7 +209,7 @@ Models are cached in `~/.cache/qmd/models`, shared with QMD and earlier doktimoi
 report the actual backend when benchmarking.
 
 On Apple Silicon, the packaged backend includes Metal. With node-llama-cpp 3.20.0
-(not rechecked with 3.22.3), CPU mode can still initialize Metal when no CPU binary is
+(not rechecked with 3.22.5), CPU mode can still initialize Metal when no CPU binary is
 installed; a sandbox may reject this too. Do not keep retrying or call a lexical
 fallback semantic. To use CPU inside that sandbox, build the dependency's CPU
 backend from the semantic package's install folder (the `doktimoi-semantic-*` folder

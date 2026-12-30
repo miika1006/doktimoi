@@ -5,6 +5,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 
 ## Unreleased
 
+- Updated libraries: mammoth 1.13.1, ignore 7.0.18, node-llama-cpp 3.22.5 and tar 8.2.3, which closes the open
+  advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders, so existing indexes
+  stay valid. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
 - A single `batch` accepts up to 40 questions. Above 20, its default ceilings
   rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
   An explicit `--budget` stays capped at 6,000 tokens.
@@ -23,7 +26,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
   such file stopped the indexing of the whole folder.
 - No single file stops the searches of a folder any more. A file that another program holds locked, and a file that
-  breaks its converter in any way (HTML nested 20,000 levels deep, a Word file without its main part, an encrypted
+  breaks its converter in any way (an SVG nested 20,000 levels deep, a Word file without its main part, an encrypted
   `.xls`), is reported as failed and the rest is searched; only a fault of the installation, the disk or the index
   still stops an update. A `.docx` or `.xlsx` that unpacks to more than the Office limits is refused unread, repeated
   cells of an OpenDocument table add at most a million characters, and long runs of one sign no longer take seconds to read.
