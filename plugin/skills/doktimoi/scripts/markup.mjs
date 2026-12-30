@@ -143,9 +143,25 @@ function rst(lines) {
   };
 }
 
-const ADOC_ATX = /^(={1,6}|#{1,6})[ \t]+(\S.*?)(?:[ \t]+\1)?[ \t]*$/;
+const ADOC_ATX = /^(={1,6}|#{1,6})[ \t]+(\S.*)$/;
 const ADOC_SETEXT = { '=': 1, '-': 2, '~': 3, '^': 4, '+': 5 };
 const ADOC_FENCE = /^(?:-{4,}|\.{4,}|={4,}|\*{4,}|_{4,}|\+{4,}|\/{4,}|--|`{3}.*|[|,:!]={3,})[ \t]*$/;
+
+/** Drops spaces and tabs from the end in linear time, which a pattern ending in `[ \t]*$` does not. */
+function trimBlanks(text) {
+  let end = text.length;
+  while (end && (text[end - 1] === ' ' || text[end - 1] === '\t')) end--;
+  return text.slice(0, end);
+}
+
+/**
+ * Drops a repeated title marker after a blank, as in the symmetric `== Title ==`.
+ * @example withoutClosingMarker('Title ==', '==') // 'Title'
+ */
+function withoutClosingMarker(title, marker) {
+  const rest = title.endsWith(marker) ? title.slice(0, -marker.length) : '';
+  return trimBlanks(rest) === rest ? title : trimBlanks(rest);
+}
 
 /**
  * AsciiDoc titles as Asciidoctor reads them: `=`/`#` markers (one marker is the document title)
@@ -157,7 +173,7 @@ function adoc(lines) {
     title(i, blockStart) {
       if (!blockStart) return null;
       const atx = ADOC_ATX.exec(lines[i]);
-      if (atx) return { lines: 1, depth: atx[1].length, title: atx[2] };
+      if (atx) return { lines: 1, depth: atx[1].length, title: withoutClosingMarker(trimBlanks(atx[2]), atx[1]) };
       const line = lines[i].trimEnd(), next = lines[i + 1]?.trimEnd() ?? '';
       const level = ADOC_SETEXT[next[0]];
       if (!level || next.length < 2 || [...next].some(char => char !== next[0]) || !/[\p{L}\p{N}]/u.test(line) ||
@@ -228,10 +244,10 @@ function tex(lines) {
 function org(lines) {
   return {
     title(i) {
-      const headline = /^(\*+)[ \t]+(.*?)[ \t]*$/.exec(lines[i]);
-      if (headline) return { lines: 1, depth: headline[1].length + 1, title: headline[2].replace(/(?:^|[ \t]+):[\w@#%:]+:$/, '') };
-      const title = /^[ \t]*#\+title:[ \t]*(.*?)[ \t]*$/i.exec(lines[i]);
-      return title?.[1] ? { lines: 1, depth: 1, title: title[1] } : null;
+      const headline = /^(\*+)[ \t]+(.*)$/.exec(lines[i]);
+      if (headline) return { lines: 1, depth: headline[1].length + 1, title: trimBlanks(headline[2]).replace(/(?:^|(?<![ \t])[ \t]+):[\w@#%:]+:$/, '') };
+      const title = trimBlanks(/^[ \t]*#\+title:[ \t]*(.*)$/i.exec(lines[i])?.[1] ?? '');
+      return title ? { lines: 1, depth: 1, title } : null;
     },
     fence(i) {
       const name = /^[ \t]*#\+begin_(\S+)/i.exec(lines[i])?.[1].toLowerCase();

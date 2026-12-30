@@ -53,15 +53,23 @@ Five agents (Claude Opus 5.6) corrected the faults, each in files of its own and
 **Still open, each a known limit:**
 
 - Git still reads the folder's own `.git/config`. A prepared one can name a file on another computer (`core.excludesFile`, `include.path`), which Git then opens. No program runs, and every Git command in that folder does the same. Closing it means listing without Git.
-- The size check of `.docx` and `.xlsx` believes the sizes the archive states. An archive that lies about them is still unpacked.
 - The passages of a locked file leave the index until it can be read again, and the background server may notice up to a minute late that it can.
 - The hook approves `--ask` batches up to 16 KiB as before. A longer one, about forty questions of 200 characters, asks the user.
 - A short folder name that reads as an order still goes into the note. Putting names in quotes changes a text agents were measured with, so it waits for agent runs.
 - A line of nothing but `=` in a wiki file was a heading named `=` and is now text.
-- Found by the agents and not corrected: the first word of a query is never split into its parts (`select.mjs:202` passes the position where the parts belong; a correction changes scores and needs the free bench); a heading link in `retrieve.mjs`
-  (`linkedChunk`) is not decoded as in `references.mjs`; an MCP reference that starts with `-` fails; some patterns of AsciiDoc and Org titles and `xmldoc.mjs:155` may be slow on long runs of spaces; `push(...blocks)` and one `Math.max(...)` can still
+- Found by the agents and not corrected: the first word of a query is never split into its parts (`select.mjs:202` passes the position where the parts belong; a correction changes scores and needs the free bench);
+  `push(...blocks)` and one `Math.max(...)` can still
   overflow on a very long list; HTML nested 20,000 deep takes seven seconds to fail.
 - Not checked: text recognition on real pictures, search by meaning with a model, the paths that need LibreOffice.
+
+### Corrected on 30 December 2026
+
+Each fault was repeated first. None of the corrections changes what is indexed: the 13 Office files of the repository convert to the same bytes as before, and 600,000 random AsciiDoc and Org texts keep the same titles.
+
+- An Office or EPUB archive that states false sizes is refused at the limit of 64 MiB a part and 256 MiB in all. Before, 200 MiB were unpacked into memory first.
+- AsciiDoc and Org titles and DocBook listings with long runs of spaces are read in linear time.
+- An MCP reference that starts with `-` is read. It failed as an unknown option.
+- The heading link in `retrieve.mjs` was already decoded by `f3589cfa`.
 
 ## Faults, most serious first
 

@@ -349,11 +349,6 @@ export async function convert(source, buffer, extraction) {
   return result;
 }
 
-/** Refuses an Office archive that unpacks to more than the limits, before a converter unpacks it whole. */
-async function checkArchiveSize(buffer) {
-  await (await import('./archive.mjs')).openZip(buffer, 'Office');
-}
-
 async function convertFile(source, buffer, extraction) {
   const extension = path.extname(source).toLowerCase();
   if (extension === '.txt' || extension === '.text') {
@@ -421,7 +416,7 @@ async function convertFile(source, buffer, extraction) {
   if (wordFormats.has(extension)) {
     if (extension === '.rtf' && !/^\s*\{\\rtf/.test(buffer.subarray(0, 64).toString('latin1'))) throw new Error('Invalid RTF document');
     if (extension === '.doc' || extension === '.rtf') buffer = await legacyOffice(buffer, extension);
-    await checkArchiveSize(buffer);
+    await (await import('./archive.mjs')).checkArchiveSize(buffer);
     const [{ default: mammoth }, { default: Turndown }, { default: gfm }] = await Promise.all([
       import('mammoth'), import('turndown'), import('turndown-plugin-gfm'),
     ]);
@@ -485,7 +480,7 @@ async function convertFile(source, buffer, extraction) {
       !(buffer[0] === 9 && [0, 2, 4, 8].includes(buffer[1]))) throw new Error('Invalid XLS workbook');
     // OpenDocument images are read first: that also reports a password-protected sheet clearly.
     const odsImages = extension === '.ods' ? await (await import('./opendocument.mjs')).odsImages(buffer, extraction) : null;
-    if (!['.xls', '.ods'].includes(extension)) await checkArchiveSize(buffer);
+    if (!['.xls', '.ods'].includes(extension)) await (await import('./archive.mjs')).checkArchiveSize(buffer);
     const XLSX = await import('xlsx');
     // SheetJS logs every OpenDocument conditional number format it simplifies, used or not (LibreOffice
     // defines a dozen). Cell values stay exact, so the log is noise on the CLI's stderr.

@@ -3,7 +3,7 @@ import JSZip from 'jszip';
 import { DOMParser } from '@xmldom/xmldom';
 import { NO_TEXT, UNREADABLE_IMAGE, unreadableImage } from './extraction.mjs';
 
-const MAX_PART = 64 * 1024 * 1024;
+export const MAX_PART = 64 * 1024 * 1024;
 export const elements = (node, name) => Array.from(node.getElementsByTagName('*')).filter(n => n.localName === name);
 export const relationId = (node, name = 'id') => Array.from(node.attributes ?? []).find(a => a.localName === name && a.prefix)?.value;
 const DTD = /<!\s*(DOCTYPE|ENTITY)/i;
@@ -24,6 +24,25 @@ function decodeTarget(target) {
   try { return decodeURIComponent(target); } catch { return target; }
 }
 
+/**
+ * Unpacks one archive entry and stops as soon as it passes the size limit, so that an archive that
+ * states a false size cannot fill the memory. Rejects with `tooLarge` as the message.
+ */
+export function readPart(entry, tooLarge) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    const stream = entry.internalStream('nodebuffer');
+    stream.on('data', chunk => {
+      size += chunk.length;
+      if (size <= MAX_PART) { chunks.push(chunk); return; }
+      stream.pause();
+      chunks.length = 0;
+      reject(new Error(tooLarge));
+    }).on('error', reject).on('end', () => resolve(Buffer.concat(chunks))).resume();
+  });
+}
+
 async function archive(buffer) {
   const zip = await JSZip.loadAsync(buffer);
   let total = 0;
@@ -35,9 +54,7 @@ async function archive(buffer) {
   async function read(part) {
     const entry = zip.file(part);
     if (!entry) throw new Error(`Missing Office part: ${part}`);
-    const raw = await entry.async('nodebuffer');
-    if (raw.length > MAX_PART) throw new Error(`Office part is too large: ${part}`);
-    return raw;
+    return readPart(entry, `Office part is too large: ${part}`);
   }
   const document = async part => xml((await read(part)).toString('utf8'));
   async function relationships(part) {

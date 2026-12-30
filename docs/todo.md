@@ -16,15 +16,13 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 ## Faults found in the code review
 
-All 26 are corrected. What the corrections left open, from [`code-review.md`](code-review.md#corrected-on-28-december-2026):
+All 26 are corrected. On 30 December four of the points left open were corrected too ([list](code-review.md#corrected-on-30-december-2026)). What remains open, from [`code-review.md`](code-review.md#corrected-on-28-december-2026):
 
 - The first word of a query is never split into its parts when lines are chosen (`select.mjs:202`). A correction changes scores, so try it on the free bench first.
 - Git still reads the folder's own `.git/config`, which can name a file on another computer. Closing it means listing the files without Git.
-- The size check of `.docx` and `.xlsx` believes the sizes the archive states.
 - The passages of a locked file leave the index until it can be read. Keeping them while the file's size and time are unchanged would be kinder, and would show text that cannot be checked against the file.
 - The hook approves `--ask` batches up to 16 KiB; about forty questions of 200 characters ask the user.
 - Folder names in the session note are not in quotes, and `SKILL.md` says nothing about the passages added to later calls. Both change texts that agents were measured with, so they wait for agent runs.
-- A heading link in `retrieve.mjs` is not decoded as in `references.mjs`; an MCP reference that starts with `-` fails; some title patterns of AsciiDoc and Org may be slow on long runs of spaces.
 
 ## The draft check
 

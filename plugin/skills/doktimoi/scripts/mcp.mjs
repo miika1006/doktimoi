@@ -43,7 +43,8 @@ export const TOOLS = [
 
 /**
  * The CLI arguments of a tool call, or throws naming the invalid argument. They go to a process
- * without a shell, so no value is ever interpreted; `--ask=` takes a text that starts with a dash.
+ * without a shell, so no value is ever interpreted; `--ask=` and
+ * the references after `--` may start with a dash.
  */
 export function toolArgs(name, args, cwd = process.cwd()) {
   const tool = TOOLS.find(item => item.name === name);
@@ -62,7 +63,7 @@ export function toolArgs(name, args, cwd = process.cwd()) {
     }
   }
   const folder = path.resolve(cwd, args.folder);
-  if (name === 'doktimoi_read') return ['read', folder, ...args.refs, ...(args.from ? ['--from', String(args.from)] : [])];
+  if (name === 'doktimoi_read') return ['read', folder, ...(args.from ? ['--from', String(args.from)] : []), '--', ...args.refs];
   return ['batch', folder, ...args.asks.map(ask => `--ask=${ask}`), ...(args.budget ? ['--budget', String(args.budget)] : []),
     ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).map(value => `--${key}=${value}`))];
 }

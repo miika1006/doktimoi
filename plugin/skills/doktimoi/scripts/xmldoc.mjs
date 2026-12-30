@@ -152,7 +152,7 @@ export async function xmldoc(source, buffer, kind) {
       else if (PARAGRAPHS.has(name)) out.push(...paragraph(child));
       else if (LISTS.has(name)) out.push(...list(child, depth));
       else if (TABLES.has(name)) out.push(...table(child));
-      else if (CODE.has(name)) out.push(`\`\`\`\n${child.textContent.replace(/^\r?\n|\s+$/g, '')}\n\`\`\``);
+      else if (CODE.has(name)) out.push(`\`\`\`\n${child.textContent.replace(/^\r?\n/, '').trimEnd()}\n\`\`\``);
       else if (MEDIA.has(name)) out.push(image(child));
       else if (ADMONITIONS.has(name)) {
         const [first = '', ...rest] = content(child, depth);

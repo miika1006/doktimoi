@@ -49,6 +49,33 @@ test('long runs of spaces in quoted-printable mail and in code are read quickly'
   assert.equal(codeBlock('a:\n  b: 1 \n\t\n'), '\n\n```\na:\n  b: 1\n```\n\n');
 });
 
+test('long runs of blanks in AsciiDoc and Org titles and in XML listings are read quickly', async () => {
+  const blanks = ' \t'.repeat(50000);
+  for (const [name, text] of [['a.adoc', `== a${blanks}b`], ['a.org', `* a${blanks}b`], ['b.org', `#+title: a${blanks}b`],
+    ['a.dbk', `<article xmlns="http://docbook.org/ns/docbook"><programlisting>a${blanks}b</programlisting></article>`]]) {
+    assert.match(textOf(await quickly(() => convert(name, Buffer.from(text)))), /a\s+b/, name);
+  }
+  const headings = async (name, text) => (await convert(name, Buffer.from(text))).chunks.map(chunk => chunk.heading);
+  assert.deepEqual(await headings('b.adoc', '== Setup ==\n\nText\n\n=== a = b\t=== \n\nText\n\n== Uneven ===\n\nText\n'), ['Setup', 'Setup > a = b', 'Uneven ===']);
+  assert.deepEqual(await headings('c.org', '* Setup  :a:b: \nText\n** At 10:30:\nText\n'), ['Setup', 'Setup > At 10:30:']);
+});
+
+test('an archive that states false sizes is refused before it is unpacked whole', async () => {
+  const { default: JSZip } = await import('../plugin/skills/doktimoi/node_modules/jszip/lib/index.js');
+  const size = 65 * 1024 * 1024;
+  for (const [name, part, message] of [['a.docx', 'word/document.xml', /Office archive exceeds extraction size limit/],
+    ['a.xlsx', 'xl/workbook.xml', /Office archive exceeds extraction size limit/], ['a.pptx', 'ppt/presentation.xml', /Office part is too large/],
+    ['a.epub', 'META-INF/container.xml', /EPUB part is too large/]]) {
+    const archive = new JSZip();
+    archive.file(part, Buffer.alloc(size));
+    const buffer = await archive.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+    for (let at = buffer.indexOf('PK'); at >= 0; at = buffer.indexOf('PK', at + 1)) {
+      for (const field of [at + 22, at + 24]) if (field + 4 <= buffer.length && buffer.readUInt32LE(field) === size) buffer.writeUInt32LE(100, field);
+    }
+    await assert.rejects(convert(name, buffer), message, name);
+  }
+});
+
 test('repeated OpenDocument cells and rows are written up to a limit, and the cut is reported', async () => {
   const cell = (text, repeat = 1) => `<table:table-cell table:number-columns-repeated="${repeat}"><text:p>${text}</text:p></table:table-cell>`;
   const row = (cells, repeat = 1) => `<table:table-row table:number-rows-repeated="${repeat}">${cells}</table:table-row>`;
