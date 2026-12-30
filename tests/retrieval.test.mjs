@@ -1132,6 +1132,35 @@ test('a cut read of a converted passage names the read that goes on, until its l
   }
 });
 
+test('a few lines of a long converted passage are shown alone when the whole passage does not fit', async t => {
+  const { root, project } = await fixture(t);
+  const lines = Array.from({ length: 60 }, (_, i) => `Item ${i + 1} is due on the last working day of the month.`);
+  await fs.writeFile(path.join(root, 'list.eml'), `From: a@example.com\nSubject: Due items\n\n${lines.join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'small.md'), '# Small\n\nSMALL_TERM here.');
+  await project.sync();
+  const read = async (refs, budget) => (await execute(project, { command: 'read', refs, values: { budget } })).output;
+  const [, first, last] = /next: read "list\.eml:extracted-lines:(\d+)-(\d+)"/.exec(await read(['list.eml'], '6000')).map(Number);
+  const asked = `list.eml:extracted-lines:${last - 2}-${last - 1}`, items = text => text.match(/^Item \d+ is due on .*month\.$/gm) ?? [];
+  const whole = items(await read([asked], '6000'));
+  assert.ok(whole.length > 20, 'the whole passage when it fits');
+  const alone = await read([asked, 'small.md:1-3'], '800');
+  assert.deepEqual(items(alone), whole.slice(-3, -1));
+  assert.ok(alone.startsWith(`${asked}\n`), alone);
+  assert.match(alone, new RegExp(`Only the lines asked for; the passage around them: read "list\\.eml:extracted-lines:${first}-${last}"`));
+  assert.match(alone, /SMALL_TERM here/, 'room for the next reference');
+  // Lines that do not fit either are read on from the first one missing.
+  const shown = [];
+  let next = `list.eml:extracted-lines:${first + 5}-${last - 1}`;
+  for (let calls = 0; next; calls++) {
+    assert.ok(calls < 20);
+    const output = await read([next], '256');
+    shown.push(...items(output));
+    next = /Continue: read "([^"]+)"\]$/m.exec(output)?.[1];
+  }
+  assert.deepEqual(shown, whole.slice(whole.length - 1 - shown.length, -1));
+  assert.ok(shown.length > 15);
+});
+
 /** Renders a single read the way the CLI prints it. */
 function renderSingle(item) { return render({ results: [item], note: item.continuation }); }
 

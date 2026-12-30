@@ -810,7 +810,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const [, first, last] = item.source === source && pattern.exec(item.location) || [];
         return first && Number(first) <= Number(end) && Number(start) <= Number(last) ? [{ id, first: Number(first), last: Number(last), location: item.location }] : [];
       }).sort((a, b) => a.first - b.first);
-      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix, inside: overlapping[0].first <= Number(start) && Number(end) <= overlapping[0].last } }) : null;
+      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix, start: Number(start), end: Number(end), inside: overlapping[0].first <= Number(start) && Number(end) <= overlapping[0].last } }) : null;
     }
 
     /** The passages a snapped range overlaps, in order, under one location spanning them. */
@@ -818,7 +818,19 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const items = [];
       const verified = new Map();
       for (const chunk of chunks) items.push(await evidence(chunk.id, verified));
-      return { ...items[0], location: `${chunks.snapped.prefix}${chunks[0].first}-${chunks.at(-1).last}`, text: items.map(item => item.text).join('\n') };
+      return { ...items[0], location: `${chunks.snapped.prefix}${chunks[0].first}-${chunks.at(-1).last}`, text: items.map(item => item.text).join('\n'), asked: askedLines(chunks, items) };
+    }
+
+    /**
+     * The lines of a snapped range alone, with their numbers, or null when the passages are not numbered
+     * line by line (sheet rows) or hold nothing else.
+     */
+    function askedLines(chunks, items) {
+      const { prefix, start, end } = chunks.snapped;
+      if (!prefix.endsWith('lines:')) return null;
+      const all = items.flatMap((item, k) => item.text.split('\n').map((text, n) => ({ text, number: chunks[k].first + n, last: chunks[k].last })));
+      const asked = all.filter(line => line.number >= start && line.number <= end);
+      return asked.length && asked.length < all.length && all.every(line => line.number <= line.last) ? asked : null;
     }
 
     /**
@@ -1963,12 +1975,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const names = chunks.map(chunk => `"${reference({ source: chunks.snapped.source, location: chunk.location })}"`).join(', ');
         nextPassage = [`No passage has exactly this range; showing ${chunks.length > 1 ? 'the passages it overlaps' : 'the passage it overlaps'}: ${names}.`, nextPassage].filter(Boolean).join(' ');
       }
-      const joined = chunks.snapped ? await joinSnapped(chunks) : chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
-      const item = chunks.range ? clipLines(joined, chunks.range) : joined;
+      const { asked: alone, ...joined } = chunks.snapped ? await joinSnapped(chunks) : chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
       lines ??= chunks.range || chunks.rows || chunks.snapped ? Infinity : 40;
+      // Cut from its start, a long passage could end before the lines asked for and leave no room for the next references.
+      const asked = from === 1 && lines === Infinity && !fits(render({ results: [joined] }), budget - 50, maxBytes - 500) && alone;
+      const item = asked ? { ...joined, text: asked.map(line => line.text).join('\n') } : chunks.range ? clipLines(joined, chunks.range) : joined;
+      if (asked) nextPassage = `Only the lines asked for; the passage around them: read "${reference(joined)}".`;
       const all = item.text.split('\n');
       if (from > all.length) throw new Error(`Chunk has only ${all.length} lines`);
-      const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: from > 1 || from + lines - 1 < all.length };
+      const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: Boolean(asked) || from > 1 || from + lines - 1 < all.length };
       let cut = false;
       if (!fits(render({ results: [result] }), budget - 50, maxBytes - 500)) {
         result.excerpt = cut = true;
@@ -1985,9 +2000,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const shownLines = result.text.split('\n').length;
       const complete = shownLines - (cut ? 1 : 0);
       if (span) result.location = `lines:${first}-${first + shownLines - 1}`;
+      if (asked) result.location = `${chunks.snapped.prefix}${asked[0].number}-${asked[shownLines - 1].number}`;
       if (from + complete <= all.length) {
         const next = first + complete;
-        const continueFrom = line => span ? `Continue: read "${item.source}:${line}-${span[2]}"` : `Continue: read "${ref}" --from ${line}`;
+        const continueFrom = line => asked ? `Continue: read "${item.source}:${chunks.snapped.prefix}${asked[line - 1].number}-${asked.at(-1).number}"` : span ? `Continue: read "${item.source}:${line}-${span[2]}"` : `Continue: read "${ref}" --from ${line}`;
         if (complete) result.continuation = continueFrom(next);
         else if (budget < MAX_BUDGET) result.continuation = 'Line exceeds budget; increase --budget';
         else result.continuation = `Line ${next} exceeds the per-call output cap and is cut.${next < (span ? Number(span[2]) : all.length) ? ` ${continueFrom(next + 1)}` : ''}`;

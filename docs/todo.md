@@ -149,7 +149,20 @@ PDF/Office passes, narrowly in total. Kubernetes fails, and the user's series st
 - **po-05, accepted by the owner on 30 December as a known gap of this release with Codex.** The question asks for two deadlines and their conditions. The deadlines are right in every answer, but the condition that a production system is in scope at publication is missing in 4 of 5, after 3 of 5 in the first series (file tools: 1 of 5). All five sessions had the condition on screen in their first batch, so a search change is unlikely to correct it. Claude Code states it in all ten answers.
 - **Lead: excerpts that end in a colon.** The excerpt of the directive itself stops at "The policy must include:", just before the list. 78 of 3,871 recorded Codex excerpts end this way. Adding the first items of the list would be a general correction, to be tried on the free bench first.
 
-Node API, Finnish law, tabular records and PDF/Office pass this screening, Kubernetes does not. Not measured with Codex since the corrections: Go (+22.5% in the first series), notes (+7.5%) and receipts (never finished). Next: Kubernetes again after a correction, then those three, and only when all pass the full series of paired runs. A file-tool baseline from an earlier runner is enough to screen, not to release.
+Codex at `fe683ae4`, with the new sentence in `SKILL.md`, five Doktimoi sessions each, totals and rounds checked against the raw data:
+
+| Task | Files, total (median) | Doktimoi | Change, total (median) | Accuracy by hand (the user's review) |
+| --- | ---: | ---: | ---: | --- |
+| Kubernetes | 842,692 (174,410) | 659,919 (130,283) | −21.7% (−25.3%) | 29 of 30 conditions, no call of `unread` |
+| Go | 766,262 (148,143) | 716,659 (137,981) | −6.5% (−6.9%) | 120 of 120 main answers; the go-04 condition in 0 of 5 (file tools 2 of 5) |
+| Notes | 606,308 (120,788) | 520,236 (100,602) | −14.2% (−16.7%) | 120 of 120 |
+| Receipts | one run, 77,600 | 256,620 (51,305) | (−33.9%) | 45 of 45 |
+
+All eight tasks now pass this screening. It compares with file runs of an earlier runner, so it is no evidence for a release: that needs the full series of paired runs. Drawing five new runs per arm at random from the ones recorded, PDF/Office passes both limits in 57% of the draws, Finnish law in 85%, Go in 88% and the other four measured tasks in nearly all. The full series therefore starts with PDF/Office and gives it and Finnish law ten pairs, decided before the runs.
+
+**Corrected after `fe683ae4`: a narrow `read` that lost the lines asked for.** A request for lines 53 to 66 of a PDF table printed the passage from line 1, stopped at line 49 for lack of room, and left four other references unread. Four of the five Codex PDF/Office debriefs name it as the reason for another round. When the whole passage does not fit, `read` now shows the lines asked for alone. The rule was written first: every recorded read that lost asked lines shows them, and every read that was not cut stays the same to the byte. Of 311 different reads recorded on both hosts, on six corpora, 6 change and all show their lines, none of them from a Claude Code session, so its records stand. Whether Codex saves a round has not been measured.
+
+Lead: four of five sessions guessed worksheet rows past the end of the sheet, because an excerpt does not say that the sheet ends there.
 
 Leads from these sessions, not done: a question about a topic in no source prints ten or more unrelated rows; one wrong key refuses the whole batch (`read` for `refs`, one session); a workbook read whole returns its first sheet only.
 
