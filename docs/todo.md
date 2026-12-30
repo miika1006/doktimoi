@@ -12,32 +12,42 @@ runs on a corpus that did not suggest it, as `AGENTS.md` requires. Results stand
 inside documents, the replay tools, optional semantic search, passages added to later calls and
 `calculate` in record requests.
 
-1. **The full paired series with Codex**, eight tasks. Without it there is no evidence for Codex: the
-   table below compares new Doktimoi runs with older file runs. Proposed before any of its runs: start with
-   PDF/Office, the most likely to fail, and give it and Finnish law ten pairs, the others five.
+1. **Codex does not pass yet: Kubernetes uses more tokens than file tools** (table below). Correct the cause, then
+   run Kubernetes and receipts again, and the tasks that the correction touches.
 2. The release checks of `AGENTS.md`: version files, What's new, the whole README.
 
 Claude Code passes on Linux with all eight tasks
 ([results](../benchmarks/README.md#claude-code-on-linux-development-branch)).
 
-**Codex, screening of 30 December 2026.** Codex 0.180.0 and GPT-6.3 Astra on WSL, five Doktimoi sessions a
-task against the file runs of the first series (`198b85bb`), total and median:
+**Codex, paired series of 30 December 2026** at `1f22736b`: Codex 0.180.0 and GPT-6.3 Astra on WSL, both arms new, total and median tokens.
+The series stops after a task that fails, so receipts was not run.
 
-| Task | Files | Doktimoi | Change | Commit |
-| --- | ---: | ---: | ---: | --- |
-| Node API | 573,639 (115,584) | 501,201 (101,854) | −12.6% (−11.9%) | `1f801017` |
-| Finnish law | 1,143,020 (226,087) | 1,007,673 (187,764) | −11.8% (−17.0%) | `1f801017` |
-| Tabular records | 318,871 (61,281) | 295,985 (59,181) | −7.2% (−3.4%) | `7a202ef2` |
-| PDF and Office | 872,420 (181,798) | 851,974 (162,577) | −2.3% (−10.6%) | `9d4657ab` |
-| Kubernetes | 842,692 (174,410) | 659,919 (130,283) | −21.7% (−25.3%) | `fe683ae4` |
-| Go | 766,262 (148,143) | 716,659 (137,981) | −6.5% (−6.9%) | `fe683ae4` |
-| Notes | 606,308 (120,788) | 520,236 (100,602) | −14.2% (−16.7%) | `fe683ae4` |
-| Receipts | one run, 77,600 | 256,620 (51,305) | (−33.9%) | `fe683ae4` |
+| Task | Pairs | Files | Doktimoi | Change | Pairs won | Accuracy, files | Accuracy, Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PDF and Office | 10 | 1,746,008 (159,115) | 1,532,479 (157,264) | −12.2% (−1.2%) | 5 | 234 of 240 | 229 of 240 |
+| Finnish law | 10 | 2,285,167 (236,109) | 2,110,219 (196,210) | −7.7% (−16.9%) | 8 | 260 of 260 | 260 of 260 |
+| Go | 5 | 820,230 (146,360) | 728,585 (136,893) | −11.2% (−6.5%) | 3 | 116 of 120 | 115 of 120 |
+| Tabular records | 5 | 318,028 (61,743) | 307,762 (59,208) | −3.2% (−4.1%) | 3 | 100 of 100 | 100 of 100 |
+| Node API | 5 | 599,856 (114,173) | 498,123 (100,103) | −17.0% (−12.3%) | 5 | 125 of 125 | 125 of 125 |
+| Notes | 5 | 670,241 (131,038) | 524,677 (100,377) | −21.7% (−23.4%) | 4 | 120 of 120 | 120 of 120 |
+| **Kubernetes** | 5 | 696,273 (141,548) | 782,106 (159,243) | **+12.3% (+12.5%)** | 1 | 29 of 30 | 30 of 30 |
 
-Drawing five new runs per arm at random from these, PDF/Office passes both limits in 57% of the
-draws, Finnish law in 85%, Go in 88% and the other four measured tasks in nearly all. The raw runs hold local paths and
-stay outside the repository. In the first series Doktimoi lost all seven finished tasks. What
-turned them:
+The token figures were recomputed from the raw runs. Of the accuracy column, the disputed questions below and the
+six Kubernetes conditions were read again. The raw runs hold local paths and stay outside the repository.
+
+**Kubernetes is close to a draw, not a clear loss.** Five earlier runs of the same skill and nearly the same code (`fe683ae4`) used
+659,919 tokens, and the file runs of the first series 842,692. Ten runs of each arm together give −6.3% in total and +1.0%
+in the median. Both arms vary by one or two rounds, and Doktimoi carries more text into each round (about 32,000
+tokens in the last one against 25,000).
+
+**A `read` that stops at its limit goes with the lost pairs.** Agents ask for 9 to 15 places in one `read`, and the output ends at
+about 18,000 characters. The rest is read in a later round. It happened in 5 of 5 Kubernetes runs, 9 of 10 on PDF/Office and
+7 of 10 on Finnish law, and in none on Go, Node, notes and tabular records. A `batch` of more than 20 questions may already print
+28,000 bytes, because it replaces a second call. The same limit for a `read` of several places, tried on the 36 recorded
+reads that were cut in all series since the skill changed, drops 51 places instead of 160 and prints 16 of the reads whole. Whether it saves a round is not
+known: the round after a cut read also asked for new places. It needs paired runs with both agents.
+
+What turned the seven losses of the first series (`198b85bb`):
 
 - Codex gets no added passages (`1f801017`). It cut most of them off with code of its own.
 - A missed lookup shows the nearest records, and `calculate` returns ratios and changes, which saved
@@ -45,16 +55,24 @@ turned them:
 - `SKILL.md` asks for `unread` only when the user or the session note does. Codex took a design review as a request for it, which
   cost two rounds (`9f5aae41`).
 - A narrow `read` inside a long passage shows the lines asked for when the whole passage does not fit
-  (`02afa27c`). Whether Codex saves a round with it has not been measured.
+  (`02afa27c`).
+
+**Accuracy gaps with Codex that repeated in a second series and that the owner has not decided on:**
+
+- **po-24** (the amount of a reward that no document states). Doktimoi answers "no payment is offered" where the sources only suggest an optional
+  disclaimer: right in 2 of 5 and 2 of 10 answers, with file tools in 3 of 5 and 5 of 10. The passage was on screen in
+  every run.
+- **fl-09** (when a rent increase takes effect). The main rule is always right. The two-month period of regulated
+  housing is missing in 2 of 5 and 4 of 10 answers, and never with file tools. The answer key does not ask for it. In the later series the output held it in one of those four runs.
 
 **Known gaps, accepted by the owner for this release and open for the next one:**
 
 - **go-04.** The condition that a change applies only to files requiring a newer version stands in
   another section than the change. Claude Code states it in 2 of 10 answers against 6 of 10 with file tools, Codex in
-  0 of 5 against 2 of 5. The passage was on screen in 6 of 10 Claude Code runs, and 2 of those answers used it.
+  0 of 5 against 1 of 5. The passage was on screen in 6 of 10 Claude Code runs, and 2 of those answers used it, and in 1 of 5 Codex runs.
 - **po-05, Codex only.** The deadlines are right, but the condition that a production system is in scope at
-  publication is missing in 4 of 5 answers, before that in 3 of 5 (file tools: 1 of 5). It was on screen in every one of
-  the latest five sessions, so a search change is unlikely to correct it.
+  publication is missing in 4 of 10 answers (file tools: 1 of 10). It was on screen in every one of
+  the ten sessions, so a search change is unlikely to correct it.
 - **More tokens than 0.21.0 with Claude Code on the Finnish statutes** (371,066 against 289,160 a run). The
   added passages cost about 100,000 of them, and the answer check finds the same answers without them. Lower the cost where they find
   nothing new.
