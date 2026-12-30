@@ -109,12 +109,15 @@ Eight tasks with Claude Code and Opus 5.6 on Linux, five pairs each and five mor
   | Finnish statutes | 575,457 | 289,160 | 371,066 | 269,620 |
 
   Most of the rise since the record of December 17 to 22 is therefore not the plugin's: 0.21.0 itself rose from about 164,000 and 197,000 with the newer model and Claude Code. On the statutes the added passages cost about 100,000 tokens a run and
-  the automatic check finds the same answers without them. On Kubernetes they save nothing measurable, and the qualifier screen gives 22 of 30 for 0.21.0, 24 without them and 26 and 25 with them. No answer of these twenty runs was read by hand.
+  the automatic check finds the same answers without them. **The owner accepted this rise for the release** (30 December 2026). To do after it: lower the cost where the added passages find nothing new, for example with less room (see the free bench below), and confirm it with paired runs. On Kubernetes they save nothing measurable, and the qualifier screen gives 22 of 30 for 0.21.0, 24 without them and 26 and 25 with them. No answer of these twenty runs was read by hand.
 
 ### Codex, 30 December: does not pass
 
 The user ran the same tasks with Codex 0.180.0 and GPT-6.3 Astra at `198b85bb`, five pairs each. Doktimoi used more tokens in total on all seven finished tasks, from +7.5% (notes) to +82.3% (tabular), and won 9 of those 35 pairs. The main answers were equal; po-05 lacked a condition
 in 3 of 5 answers against 1 of 5. The raw runs hold local paths and stay outside the repository.
+
+Corrected on 30 December, not yet measured with agents: Codex gets no added passages, an empty `where` keeps every record, and the audit recognises a skill path held in a shell variable. Claude Code's output is unchanged. Next: five Doktimoi runs each on
+node-api, fi-law and open-records with Codex, before any larger series.
 
 - **Added passages.** Every later `batch` and `read` brings up to 5,000 tokens of them. In 22 of 30 sessions with a readable log the agent wrote code that cuts them off. By estimate, with the agent acting the same otherwise, Go would use 162,000 instead of 188,000 tokens
   (files 153,000), Node 113,000 instead of 133,000 (115,000) and the notes 107,000 instead of 130,000 (121,000). The statutes, PDF/Office and tabular tasks would still lose. The same estimate was wrong for Kubernetes on Claude Code, so only runs can tell.

@@ -41,7 +41,7 @@ as usual.
 - **Evidence near a match.** A prose batch can include a separate citation for
   a single mention of a term or the opening of a neighbouring section. Check
   that the extra passage applies to the same subject.
-- **Follow-up searches.** After a prose search, a later `batch` or `read` can
+- **Follow-up searches in Claude Code.** After a prose search, a later `batch` or `read` can
   add up to 5,000 tokens from earlier questions under “Not shown to you before”.
   They respect the current scope and use only the room left within
   29,500 bytes for the combined result.

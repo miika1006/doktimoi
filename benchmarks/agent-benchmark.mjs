@@ -19,6 +19,8 @@ import { assertRecordedDebrief, debriefAnswer, debriefPrompt, sessionId, transcr
 import { gradeAnswer, loadCorpus } from './corpora/check-answers.mjs';
 import { assertClaudeSession, assertCodexProfile, assertNoShadowingPlugin, assertRunAudit, benchmarkEnvironment, claudeEnvironment } from './shadowing-plugins.mjs';
 
+// A shell assignment of one plain path, such as S=/skills/doktimoi; or D="$PWD/docs";
+const ASSIGNMENT = /(?<=^|[\s;'"])([A-Za-z_]\w*)=["']*([^\s;"'&|`()]+)["']*(?=[\s;&]|$)/g;
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const pluginDir = path.join(repo, 'plugin');
 
@@ -491,7 +493,8 @@ function auditItems(events, mode, competitor, workspace) {
     }
     else if (treatment) {
       const metadata = windowsInfo(command, docs, sourcePath);
-      if (/\bcat\b/.test(command) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(command) && !command.includes('/docs/')) audit.referenceReads++;
+      const expanded = expandVariables(command);
+      if (/\bcat\b/.test(expanded) && /\/skills\/doktimoi\/(?:references\/|SKILL\.md)/.test(expanded) && !/(?:^|[\s"'/])docs(?:\/|$|[\s"'])/.test(expanded.replace(ASSIGNMENT, ' '))) audit.referenceReads++;
       else if (metadata) audit[metadata]++;
       else if (doktimoiInfo(command)) audit.referenceReads++;
       else if (/^cat "[^"]*\/docs\/\.doktimoi\/visuals\/[0-9a-f]+\.png"$/.test(command)) audit.visualReads++;
@@ -511,6 +514,18 @@ function auditItems(events, mode, competitor, workspace) {
     && (mode !== 'subagent' || audit.subagentCalls > 0)
     && (mode !== 'competitor' || audit.successfulCompetitorCommands > 0 && audit.skillReads > 0 && (competitor?.retrieval !== 'hybrid' || audit.successfulHybridCommands > 0));
   return audit;
+}
+
+/**
+ * Replaces the shell variables a command sets to plain paths with their values, so that a file is
+ * recognised however its path is written.
+ * @example expandVariables('S=/skills/doktimoi; cat $S/SKILL.md') // 'S=/skills/doktimoi; cat /skills/doktimoi/SKILL.md'
+ */
+function expandVariables(command) {
+  for (const [, name, value] of command.matchAll(ASSIGNMENT)) {
+    command = command.replace(new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`, 'g'), () => value);
+  }
+  return command;
 }
 
 /**

@@ -95,6 +95,16 @@ async function writePairReport(dir, totals, retrieval, audit = {}) {
   await fs.writeFile(path.join(dir, 'summary.json'), JSON.stringify(report));
 }
 
+test('the audit accepts a skill read through a shell variable, but no document read', () => {
+  const audit = command => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: `/bin/bash -lc "${command}"`, exit_code: 0 } }), 'doktimoi');
+  const setup = "N='/bin/node'; S=/p/skills/doktimoi; D=\"'$PWD/docs; ";
+  assert.deepEqual([audit(`${setup}cat $S/SKILL.md'`).referenceReads, audit(`${setup}cat $S/SKILL.md'`).violations], [1, []]);
+  assert.equal(audit(`${setup}cat \${S}/references/retrieve.md'`).referenceReads, 1);
+  for (const files of ['$S/SKILL.md $D/a.md', '$S/SKILL.md $D/*', '$D/a.md', '$S/SKILL.md docs/a.md']) {
+    assert.equal(audit(`${setup}cat ${files}'`).violations.length, 1, files);
+  }
+});
+
 test('Codex PowerShell traces allow one skill read and reject corpus or chained reads', () => {
   const skill = fileURLToPath(new URL('../plugin/skills/doktimoi/SKILL.md', import.meta.url));
   const command = `"C:\\Tools\\pwsh.exe" -Command "Get-Content -LiteralPath '${skill}'"`;

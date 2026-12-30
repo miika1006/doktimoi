@@ -39,6 +39,13 @@ const CITATION = new RegExp(`(?<![^\\s()[\\]<>"'\`,;])[^\\s()[\\]<>"'\`,;]+\\.(?
  */
 export const sessionId = (env = process.env) => env.CLAUDE_CODE_SESSION_ID || env.CODEX_THREAD_ID || undefined;
 
+/**
+ * Whether later calls of this session add passages it was not shown. Off without a record of what
+ * was shown, and in Codex: it cuts the joint output of parallel commands, so added passages push out
+ * the ones asked for, and in recorded runs most agents removed them.
+ */
+export const addsPassages = (env = process.env) => env.DOKTIMOI_USAGE !== '0' && !!env.CLAUDE_CODE_SESSION_ID;
+
 const lettersOf = line => line.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 const charsOf = lines => lines.reduce((sum, { letters }) => sum + letters.length, 0);
 

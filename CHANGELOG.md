@@ -8,6 +8,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - Updated libraries: mammoth 1.13.1, ignore 7.0.18, node-llama-cpp 3.22.5 and tar 8.2.3, which closes the open
   advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders, so existing indexes
   stay valid. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
+- An empty `where` in a lookup, comparison or join keeps every record. It used to refuse the whole request.
 - A single `batch` accepts up to 40 questions. Above 20, its default ceilings
   rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
   An explicit `--budget` stays capped at 6,000 tokens.
@@ -15,7 +16,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   operations start with `files` for field names. Search results distinguish a
   missing spelling from a possible two-word form and can show a single mention
   or a neighbouring section with its own citation.
-- After a prose query, later `batch` and `read` calls can add up to 5,000
+- In Claude Code, after a prose query, later `batch` and `read` calls can add up to 5,000
   tokens from earlier questions, including linked sections and footnotes.
   Source and metadata restrictions apply to these passages too. Session
   tracking stores hashes, locations and scores in `.doktimoi/`. Set

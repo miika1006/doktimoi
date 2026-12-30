@@ -439,6 +439,8 @@ test('batch and read print them in a session only, also with a budget, and not w
   assert.match(run(['batch', root, '--ask', 'boat rent', '--budget', '256'], 'b'), /^Q1 /);
   assert.match(run(['batch', root, '--ask', 'berries', '--budget', '400'], 'b'), new RegExp(LEAD));
   assert.doesNotMatch(run(['read', root, 'soup.md']), new RegExp(LEAD));
+  // Codex cuts the joint output of parallel commands, so it gets only what it asked for.
+  for (const ask of ['boat rent', 'berries']) assert.doesNotMatch(run(['batch', root, '--ask', ask, '--budget', '400'], undefined, { CODEX_THREAD_ID: 'd' }), new RegExp(LEAD));
   for (let i = 0; i < 2; i++) assert.doesNotMatch(run(['batch', root, '--ask', 'boat rent'], 'c', { DOKTIMOI_USAGE: '0' }), new RegExp(LEAD));
   assert.ok(!(await fs.readdir(path.join(root, '.doktimoi'))).includes(path.basename(sessionFile(root, 'c', 'asked-'))));
 });

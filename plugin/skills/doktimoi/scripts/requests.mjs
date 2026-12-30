@@ -16,11 +16,11 @@ const KEY_HINTS = {
   compare: { filter: 'use "where": {"<field>": "<value>"}' },
 };
 
-/** Only records whose fields hold these whole values take part (one year, one country). */
+/** Only records whose fields hold these whole values take part (one year, one country); an empty filter keeps all. */
 function recordFilter(where, key) {
   requireValue(where && typeof where === 'object' && !Array.isArray(where), `${key}.where must be an object of field: value`);
   const entries = Object.entries(where);
-  requireValue(entries.length >= 1 && entries.length <= 4, `${key}.where takes 1–4 fields`);
+  requireValue(entries.length <= 4, `${key}.where takes at most 4 fields`);
   for (const [field, value] of entries) {
     literal(field, `${key}.where field`);
     requireValue(typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)), `${key}.where values are strings or numbers`);

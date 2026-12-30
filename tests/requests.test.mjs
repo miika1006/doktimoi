@@ -48,10 +48,10 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
 });
 
 test('compare.where is bounded, and an unknown key names its fix and the valid keys', () => {
-  for (const where of [{ year: '2025' }, { year: 2025 }, { Year: '2025', 'Country Name': 'Norway' }]) {
+  for (const where of [{ year: '2025' }, { year: 2025 }, { Year: '2025', 'Country Name': 'Norway' }, {}]) {
     assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
   }
-  for (const where of [{}, [], 'year=2025', { year: true }, { year: '' }, { a: '1', b: '2', c: '3', d: '4', e: '5' }, { year: 'x'.repeat(513) }]) {
+  for (const where of [[], 'year=2025', { year: true }, { year: '' }, { a: '1', b: '2', c: '3', d: '4', e: '5' }, { year: 'x'.repeat(513) }]) {
     assert.throws(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
   }
   assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', lookup: { ...lookup, where: { Year: '2023' } } })));
@@ -72,7 +72,7 @@ test('join.where takes the same bounded filter', () => {
   const join = { in: { paths: ['b.csv'] }, left: 'id', right: 'id' };
   assert.doesNotThrow(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { Year: 2024 } } }] }));
   assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: [] } }] }), /join\.where must be an object/);
-  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { a: 1, b: 2, c: 3, d: 4, e: 5 } } }] }), /join\.where takes 1–4 fields/);
+  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { a: 1, b: 2, c: 3, d: 4, e: 5 } } }] }), /join\.where takes at most 4 fields/);
 });
 
 test('request-local token counts match whole o200k_base inputs at every proposed cut', () => {

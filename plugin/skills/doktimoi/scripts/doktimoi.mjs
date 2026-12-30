@@ -13,7 +13,7 @@ import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, where
 import { joinDashedAsks, parseBatch, passageQuestions, proseRequest, unreadOptions } from './requests.mjs';
 import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
 import { referenceFinder } from './references.mjs';
-import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
+import { addsPassages, citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { namesIn, queryTokens } from './terms.mjs';
@@ -2322,8 +2322,7 @@ async function main() {
   }
   const session = sessionId();
   const own = command === 'unread' ? { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] }
-    // Without a record of what was shown there is no telling what is left.
-    : process.env.DOKTIMOI_USAGE !== '0' && { session };
+    : addsPassages() && { session };
   const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...own }, input };
   const served = SERVED_COMMANDS.includes(command)
     && await viaServer(index.root, await scriptPath(), request).catch(() => null);
@@ -3089,7 +3088,8 @@ Options:
   --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, unread 2000, read ${MAX_BUDGET}); larger
                    values are capped so one call's output stays inline; batch and --next split
                    ${MAX_BUDGET} across their searches; a read of several references shares it in order;
-                   passages under "Not shown to you before" come on top, up to 5,000 tokens
+                   in Claude Code, passages under "Not shown to you before" come on top,
+                   up to 5,000 tokens
   --limit N        ranked results, 1-20 (default 10); exact matches use the output budget;
                    unread: passages per statement (default 3)
   --brief          search, batch: only the reference, heading path and one matching line per
