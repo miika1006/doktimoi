@@ -79,6 +79,17 @@ const literal = (text, value) => {
   return new RegExp('(?<![\\p{L}\\p{N}_])' + pattern + '(?![\\p{L}\\p{N}_])', 'u').test(folded(text));
 };
 
+/**
+ * Whether a longer value holds the wanted words next to each other. Only spaces, commas, semicolons
+ * and brackets separate words, so an identifier never matches a longer one.
+ * @example holdsWords('Acme Corporation', 'acme') // true
+ * @example holdsWords('AB-1-2', 'AB-1') // false
+ */
+function holdsWords(value, wanted) {
+  const spaced = text => ' ' + folded(text).split(/[\s,;()]+/u).filter(Boolean).join(' ') + ' ';
+  return spaced(wanted).trim() !== '' && spaced(value).includes(spaced(wanted));
+}
+
 export async function recordQuestion(q, ctx) {
   const answer = { status: 'complete', evidence: [], metrics: { examined: 0, matched: 0 } };
   const cited = new Set();
@@ -93,6 +104,7 @@ export async function recordQuestion(q, ctx) {
     same.text += item.text.split('\n').filter(line => !shown.has(line)).map(line => '\n' + line).join('');
   };
   const layoutExamples = [];
+  let lookupFilteredOut;
   const cite = async record => {
     const own = await ctx.recordEvidence(record);
     add(own);
@@ -133,6 +145,43 @@ export async function recordQuestion(q, ctx) {
       if (match[2].length !== 3) decimalPoint.add(match[1]);
     }
     return used.size === 1 && decimalPoint.size === 1 ? [...decimalPoint][0] : undefined;
+  }
+
+  /** Reports that no record passes `where`, citing one record to show the fields it could name. */
+  async function failWhere(operation, record) {
+    await cite(record);
+    fail('no_record_matches where ' + Object.entries(operation.where).map(([field, value]) => `${field}=${value}`).join(', '), at(record));
+  }
+
+  /**
+   * Answers a lookup that matched nothing with what the records do hold, so that the caller need not
+   * search again: first records whose longer values contain the wanted words ("Acme" in
+   * "Acme Corporation"), otherwise the values that the looked-up record has for the `where` fields.
+   * Returns false when there is neither.
+   */
+  async function citeNearest(lookup) {
+    const records = [];
+    for (const source of ctx.sources(lookup.in)) records.push(...(await ctx.records(source)).filter(r => r.kind !== 'header' && !r.ocr));
+    const where = Object.entries(lookup.where ?? {});
+    const has = (record, label, test) => fieldsFor(record, label).some(f => test(String(f.value ?? '')));
+    const containing = records.filter(r => [[lookup.field, lookup.value], ...where].every(([label, value]) => has(r, label, text => holdsWords(text, value))));
+    if (containing.length) {
+      for (const record of containing.slice(0, NEAREST_RECORDS)) await cite(record);
+      const shown = containing.length > NEAREST_RECORDS ? `, first ${NEAREST_RECORDS} shown` : '';
+      issue(answer, 'evidence', `no_exact_value, ${containing.length} longer values contain it${shown}`, q.join || q.editions ? 'repeat with the whole value' : '');
+      return true;
+    }
+    const same = records.filter(r => has(r, lookup.field, text => folded(text) === folded(lookup.value)));
+    const [label, wanted] = where.find(([name, value]) => !same.some(r => has(r, name, text => text.trim() === String(value).trim()))) ?? [];
+    const held = same.flatMap(record => fieldsFor(record, label ?? []).map(f => ({ record, value: String(f.value ?? '').trim() }))).filter(x => x.value);
+    if (!held.length) return false;
+    const ordered = held.every(x => decimal(x.value)) ? held.sort((a, b) => compare(decimal(a.value), decimal(b.value)))
+      : held.every(x => today(x.value)) ? held.sort((a, b) => a.value < b.value ? -1 : 1) : null;
+    const values = distinct(held.map(x => x.value));
+    const listed = ordered && values.length > 2 ? `${values[0]} to ${values.at(-1)}` : values.slice(0, NEAREST_RECORDS).join(', ') + (values.length > NEAREST_RECORDS ? ', …' : '');
+    for (const { record } of ordered ? [ordered[0], ordered.at(-1)] : held.slice(0, NEAREST_RECORDS)) await cite(record);
+    answer.value += ` (no ${label}=${wanted}; ${lookup.value} has ${label} ${listed})`;
+    return true;
   }
 
   async function scan(operation, joinValue) {
@@ -220,8 +269,8 @@ export async function recordQuestion(q, ctx) {
       }
     }
     if (!seen && filteredOut) {
-      await cite(filteredOut);
-      fail('no_record_matches where ' + Object.entries(operation.where).map(([field, value]) => `${field}=${value}`).join(', '), at(filteredOut));
+      if (operation === q.lookup) lookupFilteredOut = filteredOut;
+      else await failWhere(operation, filteredOut);
     }
     if (!bound && seen && !comparison) {
       // Citing every record shape overflowed the output and hid this reason behind output_cap.
@@ -389,6 +438,9 @@ export async function recordQuestion(q, ctx) {
       answer.value = `1/${answer.metrics.examined} (where ${narrowed.label}=${narrowed.value} from the ask)`;
     }
   }
+  if (q.lookup && !winners.length && answer.status === 'complete' && !await citeNearest(q.lookup) && lookupFilteredOut) {
+    await failWhere(q.lookup, lookupFilteredOut);
+  }
   if (!winners.length && answer.status === 'complete') answer.status = 'no_evidence';
   for (const winner of winners) await cite(winner);
   // With matches, the unknown_layout reason and its read hint stay, but the examples do not:
@@ -421,3 +473,5 @@ export async function recordQuestion(q, ctx) {
 
 /** How many unmatched record layouts a failed lookup, join or comparison cites as examples. */
 const LAYOUT_EXAMPLES = 3;
+/** How many records a lookup without a match cites as the nearest ones. */
+const NEAREST_RECORDS = 5;

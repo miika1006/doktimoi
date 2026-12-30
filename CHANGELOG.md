@@ -9,6 +9,9 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
   advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders, so existing indexes
   stay valid. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
 - An empty `where` in a lookup, comparison or join keeps every record. It used to refuse the whole request.
+- A lookup without an exact match shows the records whose longer value contains the wanted words (`Acme` in
+  `Acme Corporation`, but never `AB-1` in `AB-1-2`), or the values the looked-up record does have for the `where`
+  field (`Year 1960 to 2025`). It used to cite an unrelated first row, which cost another search.
 - A single `batch` accepts up to 40 questions. Above 20, its default ceilings
   rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
   An explicit `--budget` stays capped at 6,000 tokens.

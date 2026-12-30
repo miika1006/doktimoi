@@ -434,6 +434,36 @@ test('a lookup prefers an exact value, falls back to one equal but for case, and
   assert.match(doubt.reason, /unknown_layout/);
 });
 
+test('a lookup without a match shows the longer values that contain it, or the values its where field does have', async t => {
+  const { write, project } = await archive(t);
+  await write('fleet.csv', 'Unit,Depot,Inspected,State\nTruck 7,"Oulu, North",2019,open\nTruck 7,"Oulu, North",2020,open\nTruck 7,"Oulu, North",2021,closed\nVan AB-1-2,"Turku, South",2030,open\n');
+  const run = async (field, value, where) => {
+    const result = await project.retrieve({ v: 1, questions: [{ ask: value, lookup: { in: { paths: ['fleet.csv'] }, field, value, ...(where && { where }) } }] });
+    return { ...result.questions[0], text: result.evidence.map(e => e.text).join('\n') };
+  };
+  for (const near of [await run('Unit', 'van'), await run('Depot', 'Turku', { Inspected: '2030' }), await run('Inspected', '2030', { Depot: 'Turku' })]) {
+    assert.equal(near.status, 'evidence', JSON.stringify(near));
+    assert.match(near.reason, /^no_exact_value, 1 longer values contain it$/);
+    assert.match(near.text, /Van AB-1-2/);
+    assert.doesNotMatch(near.text, /Truck/);
+  }
+  // Part of an identifier is another identifier.
+  const identifier = await run('Unit', 'AB-1');
+  assert.equal(identifier.status, 'no_evidence', JSON.stringify(identifier));
+  assert.equal(identifier.text, '');
+  // The year exists for another unit or for none: either way the unit's own years are named.
+  for (const year of ['2030', '2044']) {
+    const missing = await run('Unit', 'Truck 7', { Inspected: year });
+    assert.equal(missing.status, 'no_evidence', JSON.stringify(missing));
+    assert.ok(missing.value.includes(`(no Inspected=${year}; Truck 7 has Inspected 2019 to 2021)`), missing.value);
+    assert.match(missing.text, /2019[^]*2021/);
+    assert.doesNotMatch(missing.text, /2020|Van/);
+  }
+  assert.match((await run('Unit', 'Truck 7', { State: 'sold' })).value, /has State open, closed\)/);
+  // A where field that the records lack is still an error of the request.
+  assert.match((await run('Unit', 'Truck 7', { Colour: 'red' })).reason, /no_record_matches where Colour=red/);
+});
+
 test('a guessed sheet range points to the passage holding its first row or names the last row', async t => {
   const { default: xlsx } = await import('../plugin/skills/doktimoi/node_modules/xlsx/xlsx.js');
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-range-'));

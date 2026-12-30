@@ -116,8 +116,19 @@ Eight tasks with Claude Code and Opus 5.6 on Linux, five pairs each and five mor
 The user ran the same tasks with Codex 0.180.0 and GPT-6.3 Astra at `198b85bb`, five pairs each. Doktimoi used more tokens in total on all seven finished tasks, from +7.5% (notes) to +82.3% (tabular), and won 9 of those 35 pairs. The main answers were equal; po-05 lacked a condition
 in 3 of 5 answers against 1 of 5. The raw runs hold local paths and stay outside the repository.
 
-Corrected on 30 December, not yet measured with agents: Codex gets no added passages, an empty `where` keeps every record, and the audit recognises a skill path held in a shell variable. Claude Code's output is unchanged. Next: five Doktimoi runs each on
-node-api, fi-law and open-records with Codex, before any larger series.
+Corrected at `1f801017`: Codex gets no added passages, an empty `where` keeps every record, and the audit recognises a skill path held in a shell variable. Claude Code's output is unchanged.
+
+The user then ran five Doktimoi sessions on each of three tasks, compared with the earlier file runs (screening, not pairs; 355 of 355 answers accepted by hand):
+
+| Task | Files, total (median) | Doktimoi at `1f801017` | Change in total |
+| --- | ---: | ---: | ---: |
+| Node API | 573,639 (115,584) | 501,201 (101,854) | −12.6% |
+| Finnish law | 1,143,020 (226,087) | 1,007,673 (187,764) | −11.8% |
+| Tabular records | 318,871 (61,281) | 447,080 (84,026) | +40.2% |
+
+Tabular records lost by one or two rounds. All five sessions searched again after a lookup that missed (`Chevron` for `Chevron Corporation`, a year the table does not have), and two read `retrieve.md` first because `files` pointed there. Corrected after `1f801017`: a missed lookup shows the longer values or the years the record has, and `files` says that its request shapes are complete. In a replay of the recorded batches the first answer holds what the second round fetched, at the same length. By estimate a session without that round uses about 58,000 tokens, a narrow win. Next: five Doktimoi runs on open-records with Codex, then the full series of all eight tasks.
+
+Still in that batch, if it is not enough: ten or more unrelated rows for a question whose topic is in no source, and one excerpt for every compared record.
 
 - **Added passages.** Every later `batch` and `read` brings up to 5,000 tokens of them. In 22 of 30 sessions with a readable log the agent wrote code that cuts them off. By estimate, with the agent acting the same otherwise, Go would use 162,000 instead of 188,000 tokens
   (files 153,000), Node 113,000 instead of 133,000 (115,000) and the notes 107,000 instead of 130,000 (121,000). The statutes, PDF/Office and tabular tasks would still lose. The same estimate was wrong for Kubernetes on Claude Code, so only runs can tell.
