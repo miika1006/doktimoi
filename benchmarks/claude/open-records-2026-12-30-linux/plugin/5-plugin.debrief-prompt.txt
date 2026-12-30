@@ -131,12 +131,12 @@ or-20: What was the inflation rate in Sweden in 2024?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi files "/tmp/document-task-JKEdT0/docs"
-   2249 characters returned
-3. Bash: doktimoi batch "/tmp/document-task-JKEdT0/docs" --requests '{"v":1,"questions":[{"ask":"Finland population 2024","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}},{"ask":"Finland GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Norway GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Cou
-   15896 characters returned
-4. Bash: doktimoi read "/tmp/document-task-JKEdT0/docs" "sp500/sector-counts.csv" "world-bank/top-economies.csv" "people/deaths.xlsx"
-   16160 characters returned
+2. Bash: doktimoi files "/tmp/document-task-vCqRMA/docs"
+   2285 characters returned
+3. Bash: doktimoi batch "/tmp/document-task-vCqRMA/docs" --requests '{"v":1,"questions":[{"ask":"Finland population 2024","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}},{"ask":"Finland GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Norway GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Cou
+   14473 characters returned
+4. Bash: doktimoi read "/tmp/document-task-vCqRMA/docs" "sp500/sector-counts.csv:1-15" "people/deaths.xlsx" "world-bank/top-economies.csv:1-30"
+   15624 characters returned
 
 ## Questions
 

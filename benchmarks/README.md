@@ -52,7 +52,7 @@ specified a retrieval strategy in each task prompt.
 ## Claude Code on Linux, development branch
 
 Claude Code 2.1.358, Opus 5.6 at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 December 2026.
-Doktimoi from the development branch at `b27d09c1` ran as a plugin with its hooks against the
+Doktimoi from the development branch at `b27d09c1` (receipts and the tabular set at `1b844037`) ran as a plugin with its hooks against the
 agent's own file tools. The poisoned-corpus task is a 0.20.1 run of 17 December with Claude Code
 2.1.351 and Opus 5.5. Mean provider tokens with cached input once; index setup separate. Every
 task passes the token check on its total and its median run.
@@ -61,9 +61,9 @@ task passes the token check on its total and its median run.
 | --- | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | by hand 27 → 26 of 30 conditions; the difference did not repeat |
 | [Finnish statutes](claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | equal: 105/105, absent 25/25 |
-| [Receipt question](claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 162,518 | 78,515 | −51.7% | every value right in both; exact format 4/5 → 5/5 |
+| [Receipt question](claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 88,187 | −51.8% | every value right in both; exact format 4/5 → 5/5 |
 | [PDF and Office set](claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | equal: 95/95, no absent fact invented |
-| [Tabular set](claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 126,125 | 83,074 | −34.1% | equal: 80/80, absent 20/20 |
+| [Tabular set](claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 124,630 | 81,820 | −34.4% | equal: 80/80, absent 20/20 |
 | [Go documentation set](claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
 | [Node API set](claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | equal: 100/100, absent 25/25 |
 | [Finnish/English notes set](claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |

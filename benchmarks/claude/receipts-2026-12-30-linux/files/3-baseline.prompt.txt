@@ -1,4 +1,4 @@
-The documentation corpus is in /tmp/document-task-ZXpklY/docs.
+The documentation corpus is in /tmp/document-task-qSCy9o/docs.
 
 Among the transfers covered by the photographed receiving slips, identify the one with the largest number of shipping packages. Reconstruct its dispatch and determine the disposition and handling fee under the rules that were in force when it shipped.
 

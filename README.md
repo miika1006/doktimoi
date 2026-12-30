@@ -98,7 +98,8 @@ output with cached input counted once. Negative changes mean fewer tokens.
 Arrows show file tools first and Doktimoi second. Index setup is separate.
 
 **Claude Code on Linux.** Opus 5.6 at medium effort, Claude Code 2.1.358, 30 December
-2026, with the plugin and hooks from the development branch at `b27d09c1`. The poisoned
+2026, with the plugin and hooks from the development branch at `b27d09c1`
+(receipts and the tabular set at `1b844037`). The poisoned
 folder is an older run: Opus 5.5, Claude Code 2.1.351 and Doktimoi 0.20.1 on 17 December.
 Accuracy was reviewed by hand where the automatic check could not confirm an answer.
 
@@ -106,19 +107,20 @@ Accuracy was reviewed by hand where the automatic check could not confirm an ans
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | [Kubernetes review](benchmarks/claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | 7.2 → 5.0 | by hand 27 → 26 of 30 conditions; the difference did not repeat |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | 6.2 → 4.8 | equal: 105/105, absent 25/25 |
-| [Receipt question](benchmarks/claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 162,518 | 78,515 | −51.7% | 6.4 → 3.6 | every value right in both; exact format 4/5 → 5/5 |
+| [Receipt question](benchmarks/claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 88,187 | −51.8% | 6.4 → 3.8 | every value right in both; exact format 4/5 → 5/5 |
 | [PDF and Office set](benchmarks/claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | 7.6 → 4.0 | equal: 95/95, no absent fact invented |
-| [Tabular set](benchmarks/claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 126,125 | 83,074 | −34.1% | 6.6 → 3.2 | equal: 80/80, absent 20/20 |
+| [Tabular set](benchmarks/claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 124,630 | 81,820 | −34.4% | 6.4 → 3.2 | equal: 80/80, absent 20/20 |
 | [Go documentation set](benchmarks/claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | 6.6 → 4.2 | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
 | [Node API set](benchmarks/claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | 5.8 → 3.0 | equal: 100/100, absent 25/25 |
 | [Finnish/English notes set](benchmarks/claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | 5.0 → 3.6 | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 
-Across the 40 pairs of 30 December, total tokens fell from 13.7 million to 8.0 million
-(42%). Every task used fewer tokens in total and in its median run, and 39 of the 40 pairs
-did. In the lost pair, on the notes, the file-tools run read 20 short pages in one round.
+Across the 40 pairs of 30 December, total tokens fell from 13.8 million to 8.0 million
+(42%). Every task used fewer tokens in total and in its median run, and 38 of the 40 pairs
+did. On the notes, one file-tools run read 20 short pages in one round. On the tabular set,
+one Doktimoi run needed an extra round for the second sheet of a workbook.
 Fewer tokens is not always a lower price: at list prices the Go task cost the same with
-both, and the tabular task cost $0.33 a run with Doktimoi against $0.27.
+both, and the tabular task cost $0.32 a run with Doktimoi against $0.28.
 
 **Known gap.** The Go answers explain the changed loop variable correctly, but often leave
 out that it applies only to files that require Go 1.22 or newer. File tools stated this in

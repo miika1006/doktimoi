@@ -1,19 +1,20 @@
-1. **Extra calls.** No question failed.
-   - **Call 5 (`population.csv:5015-5018`)** caused the only avoidable round. The or-18 lookup correctly returned `no_record_matches where Year=2030`. However, its excerpt (E31) and suggested read were the top of the file, which is Aruba. I wanted Finland's last available year so I could say what the documents do contain. The task format asked for that, but the verdict didn't need it.
-   - **Call 4** ran in parallel with the batch, so it added output but no round. Only `sector-counts.csv` was needed, for the or-09 tie, because I wasn't sure `compare max` would return second place. Reading `top-economies.csv` and `deaths.xlsx` was my own habit, and the batch already covered both. It also went against the hook's instruction to use one batch and the template's "do not re-read those sources".
+1. No question was missed and no call failed. The extra call was the `read` (call 4), which I sent in the same round as the batch, so it cost tokens but no round.
+   - **Why I sent it:** I had no request shape for "which sectors tie for second place" (or-09). I left that question out of the batch and read `sector-counts.csv` whole.
+   - **What was unnecessary:** adding `top-economies.csv` and `deaths.xlsx` was my own hedging. The batch already answered those questions. The hook also said not to re-read those sources, so this went against the instructions.
+   - **Extra lookups:** I also added a query for Finland's latest population year. The or-18 miss line already said "Finland has Year 1960 to 2025", so it was redundant.
 
-2. **Fewer rounds.** Three rounds were achievable: skill plus `files`, one batch, then the answer.
-   - **Failed `where`:** show the nearest rows for the matched key, e.g. `Finland: 66 rows, Year 1960-2025; last: 2025 = 5646436`. This would have removed call 5. Aruba 1985 (Q19) has the same gap: it returned only `no_evidence 0/213`, and the start year came from a separate question.
-   - **Ranking:** document how to request a ranking with ties, such as `"op":"rank","top":3`. If `compare` already lists runners-up, as Q10's output suggests, say so in the template: "compare returns the ranked rows, including ties".
-   - **Ratios:** accept a list of values in one lookup and a derived ratio, e.g. GDP ÷ population joined on Country Code and Year. I sent separate lookups and did the division by hand.
-   - **SKILL.md wording:** "If a lookup finds the subject but not the requested year, answer not documented; do not read neighbouring rows."
+2. Three rounds (load skill and list files, batch, answer) is probably the minimum while field labels must be seen first. Two would need the labels in the session-start hook, at least for small indexes like this one with 6 sources. Changes that would cut calls or output:
+   - **Ranking:** document a shape such as `"compare":{"op":"top","n":3}` that includes ties, or say that `max` already prints a ranking. My 2025 `max` query listed all ten countries, but I couldn't know that beforehand.
+   - **Several keys in one lookup:** accept `"value":["Norway","Sweden"]` and `"where":{"Year":["2023","2024"]}`. If this already works, the template should show it.
+   - **Ratios:** a per-capita operation across two joined tables would avoid hand arithmetic. I did the divisions by hand, which is error-prone.
 
-3. **Not needed.**
-   - The "Not shown to you before" passages (U1-U19 and U1-U18) were irrelevant, mostly United Arab Emirates rows and unrelated companies. They made up most of call 5's output and much of call 4's.
-   - The `min` result for Aruba listed all 39 rows when the first would have done.
-   - The `asOf`, `editions` and `charge` parts of the template, and SKILL.md's sections on `unread`, OCR and semantic setup, did not apply here.
+3. Not needed:
+   - Most of SKILL.md's prose guidance: `--ask` wording, `unread`, drafts and visuals. Its advice to skip file listings for named-subject facts also pulls against the hook's instruction to run `files`.
+   - The `asOf`, `editions` and `charge` parts of the template.
+   - "Not shown to you before" (U1–U19) after the `read`: payment companies and United Arab Emirates rows, all irrelevant. It was a large share of that output.
+   - `compare` min/max on Year printed every Aruba and Finland row. The winning row plus the range would do.
+   - Repeated header rows as separate excerpts (E2, E4, E22).
 
-4. **Key and verdicts.**
-   - **or-13:** the key is incomplete. The sheet lists two politicians: Fidel Castro (25 November 2016) and Jo Cox (16 June 2016). The question assumes one, and "he" may be meant to point to Castro, but the sheet has no gender column. I suggest rewording the question or accepting both. Doktimoi's `ambiguous multiple_records` was right and useful.
-   - **or-02 to or-05:** the keys say "current US dollars", but the rows and headers I saw don't state a currency or price basis. The values are right, but the unit comes from the question or outside knowledge.
-   - I see no other errors in the keys or verdicts.
+4. One key looks wrong or incomplete: or-13. The sheet lists two politicians, Fidel Castro (25 November 2016) and Jo Cox (row 11, 16 June 2016). The question's "which politician" and "he" assume one. The key should accept both or the question should be reworded. The tool's `ambiguous multiple_records` status was useful here.
+
+   A smaller point: the keys for or-02 to or-05 say "current US dollars", but the `gdp.csv` rows and headers I saw give no currency. I saw no source for that unit in the documents. The other verdicts look right to me.

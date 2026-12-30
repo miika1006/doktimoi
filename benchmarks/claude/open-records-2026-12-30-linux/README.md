@@ -4,33 +4,37 @@ Claude Code 2.1.358, `claude-opus-5-6` at medium effort, WSL 2 Ubuntu 26.04 on a
 Node 22.24.0, 30 December 2026. The pinned
 [open-records corpus](../../corpora/open-records/), tabular open data in CSV files and a spreadsheet, 16
 answerable and 4 unanswerable questions. `files` ran the agent's own file tools on an unindexed copy,
-`plugin` ran Doktimoi as a plugin with its hooks. Both arms ran at the same time from a clone of the
-development branch at `b27d09c1`, five pairs, without installed plugins, personal instructions or MCP
+`plugin` ran Doktimoi as a plugin with its hooks. Both arms ran on the same day, one after the other, from a clone of the
+development branch at `1b844037`, five pairs, without installed plugins, personal instructions or MCP
 servers. Other benchmark sessions ran on the computer, so times are not comparable. Totals count provider
 input and output, cached input once.
 The plugin arm ran with `--debrief`, after each measurement and not counted.
+The runs of the same day at `b27d09c1`, before missed lookups showed the nearest records, are in git history at `1b844037`.
 Replaces `open-records-2026-12-21-linux`, in git history at `2221422f`. That run used Opus 5.5 and an earlier Claude Code, so
 neither arm can be compared with it directly.
 The user name in paths and file listings is replaced with `user`.
 
 | Pair | Files tokens | Plugin tokens | Change |
 | --- | ---: | ---: | ---: |
-| 1 | 104,588 | 73,721 | −29.5% |
-| 2 | 132,646 | 113,395 | −14.5% |
-| 3 | 119,726 | 72,314 | −39.6% |
-| 4 | 140,811 | 80,492 | −42.8% |
-| 5 | 132,854 | 75,449 | −43.2% |
-| Total | 630,625 | 415,371 | −34.1% |
-| Median | 132,646 | 75,449 | −43.1% |
-| Mean | 126,125 | 83,074 | −34.1% |
+| 1 | 110,277 | 113,966 | +3.3% |
+| 2 | 95,423 | 74,511 | −21.9% |
+| 3 | 129,329 | 72,366 | −44.0% |
+| 4 | 146,144 | 73,611 | −49.6% |
+| 5 | 141,979 | 74,645 | −47.4% |
+| Total | 623,152 | 409,099 | −34.4% |
+| Median | 129,329 | 74,511 | −42.4% |
+| Mean | 124,630 | 81,820 | −34.4% |
 
-Means per run, files → plugin: model rounds 6.6 → 3.2, tool calls 12.0 → 3.4, list-price
-cost $0.27 → $0.33, denied attempts in all 12 → 0. Index setup 2.9 s.
+Means per run, files → plugin: model rounds 6.4 → 3.2, tool calls 13.8 → 3.4, list-price
+cost $0.28 → $0.32, denied attempts in all 12 → 0. Index setup 2.8 s.
 
-**Accuracy.** Checker, file tools → plugin: supported 75 → 78 of 80, value missing 5 → 2, no false absence,
-absent facts 20 of 20 in both. The items marked missing were read by hand without seeing the arm. All are
-per-capita figures computed correctly from the cited rows and rounded otherwise than the key: 80 of 80 in both.
-Answers the checker marked supported were not read by hand.
+**Accuracy.** Checker, file tools → plugin: supported 79 → 80 of 80, absent facts 20 of 20 in both, no false
+absence. The one value marked missing is the largest economy's GDP rounded
+from 30.7697 to 30.77 trillion: 80 of 80 in both. The five plugin answers were read by hand in full.
+
+Pair 1 is lost: the plugin session read the workbook without naming a sheet and needed another round for its second
+sheet, while the file tools had one of their shorter runs. Ten lookups of a year that the table lacks were answered with
+the years it has, and no session searched for them again.
 
 This is the one task where the plugin costs more at list prices although it uses fewer tokens: more of its
 input is new text, and cached input is cheap.

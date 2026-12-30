@@ -1,23 +1,24 @@
-1. **Failed, repeated or extra calls**
-   - No call failed. The final answer was one of the three rounds, so only two involved tools: skill plus `files`, then three parallel retrieval calls.
-   - Calls 4 and 5 overlapped: both returned the `arts` sheet. I expected a bare workbook read to show all sheets, but it returned the first passage and listed the others. I added the `--ask` batch as cover. SKILL.md says a bare workbook "lists its sheets", which I didn't apply carefully.
-   - Reading `top-economies.csv` was unnecessary, since the v1 compare already covered it. That was my own habit.
-   - In v1, I sent or-19 and or-20 as plain asks. They returned many irrelevant Finland and Sweden rows, although the "In no source as typed" notices were enough.
-   - or-03 and or-05 were found; see point 4.
+1. **Calls and rounds**
+   - No call failed, none repeated, and every question was found. The three rounds were skill plus `files`, then the queries, then the answer.
+   - The one extra call was `read` on sector-counts.csv and deaths.xlsx, sent in parallel with the batch, so it cost output but no round.
+   - I needed it for or-09, because I didn't know how to request a second-place tie. The template shows only `max`, and I never tried a ranking. All 12 sector rows answered it.
+   - The deaths.xlsx part was my own hedge, in case the profession lookup failed. It was unnecessary: the batch had already returned Berry, Rubin and both politicians. A bare workbook path returned only the first of 4 passages, from the `arts` sheet, not the `other` sheet with the politicians.
 
 2. **Fewer rounds**
-   - The `files` round supplied paths and field labels, so removing it means putting that output in the SessionStart context. That would leave one tool round plus the answer.
-   - The separate calls could fit in one v1 request. The `files` template could show a mixed example: a lookup, a plain `ask`, and a small-table read together. SKILL.md mentions "mixed searches and reads" only through a reference file.
-   - Two useful request shapes would be a lookup accepting several values and years (`"value":["Norway","Sweden"]`, `"Year":["2023","2024"]`), and a ratio across joined tables (`gdp.Value / population.Value`). I worked out the per-capita figures by hand.
-   - For workbooks, `files` could list sheet names with row counts, and a bare read could state "2 sheets, showing 1" at the top.
+   - Two rounds is probably the floor unless field labels arrive before the first call. The SessionStart hook could include the `files` output (2,285 characters) for small corpora, which would remove that call. The skill text would still need loading, or a short v1 template could go in the hook as well.
+   - Add a ranking shape, e.g. `"compare":{"op":"top","n":3,"field":"count"}` with ties included, or state in the template how to get all rows of a small table.
+   - Accept several values in one lookup, e.g. `"value":["Norway","Sweden"],"where":{"Year":["2023","2024"]}`. I wrote about 10 near-identical lookups for GDP and population.
+   - A derived ratio (GDP / population joined on Country Code and Year) would avoid my hand arithmetic.
+   - Let a join use the winning row's value with `where` Year. The template may already support this. I didn't use it for or-06 because I was unsure population had 2025, so I guessed "United States" and asked for its latest year.
 
 3. **Not needed**
-   - The "Not shown to you before" blocks added long runs of old Finland and Sweden rows. They did supply the remaining rows of the deaths sheets, which completed the politician check.
-   - The repeated header-only excerpts (E2, E4, E23) and full Aruba series for a `min` query.
-   - The charge/asOf/editions template, `unread`, and the index setup guidance, for this question set.
+   - The "Not shown to you before" block after `read`: 19 passages, mostly United Arab Emirates rows, none relevant. It was most of that call's output.
+   - `compare` on Year printed all 66 US population rows and all 39 Aruba rows. The winning row plus the count would do.
+   - Repeated CSV header excerpts (E2, E4, E25), since `columns:` already accompanies the rows.
+   - For this task: the asOf/editions/charge template, and the SKILL.md text on `unread`, OCR and semantic setup.
+   - Useful: "no Year=1985; Aruba has Year 1986 to 2024" and "In no source as typed" settled the unanswerable questions immediately.
 
-4. **Key and verdicts**
-   - or-03 is a format mismatch: I gave 53,155.5, and the key rounds to 53,156.
-   - or-05 is the same: I gave 68 043,5, and the key rounds to 68 044. Both used the same inputs as the key and cited the expected rows. A small numeric tolerance would fix this.
-   - or-13's key is incomplete: the `other` sheet also lists Jo Cox as a politician, who died 6/16/16. The question's "he" may point to Castro, but its premise of a single politician is wrong.
-   - For or-02, or-03 and or-05, the key says US dollars. I saw no currency label in `gdp.csv`, so that unit appears to come from outside the indexed text I read.
+4. **Keys and verdicts**
+   - or-13's key is incomplete. The sheet also lists Jo Cox as a politician, died 16 June 2016. "He" may point to Castro, but the question's "which politician" implies there is only one. I listed both.
+   - The keys for or-02 to or-05 say US dollars (current, in or-03 to or-05), but the columns I saw say only "Value". That unit seems to come from outside the files.
+   - I found no other wrong verdicts.

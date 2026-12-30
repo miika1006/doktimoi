@@ -1,26 +1,21 @@
-1. **Extra calls and what led to them**
-   - No call failed, and no question went unfound.
-   - The `read` ran in the same round as the batch, so it cost tokens but no round. It was partly my habit: I wanted the small tables as a safety net. It was also needed, because I put no question for or-09 (tied sectors) in the batch. I wasn't sure how to express a ranking with ties, and `read` was the simple way to see all the counts.
-   - Reading `people/deaths.xlsx` and `top-economies.csv` was unnecessary, since the batch covered both.
-   - I expected the bare workbook path to list its sheets, as SKILL.md says. It returned the first passage of `arts`, with the sheet names only in the footer.
-   - I sent or-06 twice, joining on 2025 and on 2024, because `files` doesn't show which years each table covers.
+1. **Extra calls:** No call failed or was repeated, and no question was missed. The `read` was partly extra.
+   - I needed it only for or-09, because I knew no request shape for "tied for second".
+   - I added `top-economies.csv` and `deaths.xlsx` out of habit, as a safety net. The batch already answered those questions. The bare workbook reference returned the `arts` sheet, which I didn't need.
+   - It ran in parallel with the batch, so it cost tokens, not a round.
+   - I looked up Chevron and Kinder Morgan by ticker (CVX, KMI) from memory, although SKILL.md says to add no codes from memory. I was unsure whether `lookup` on `Security` would match "Chevron" to "Chevron Corporation". The template should say whether matching is exact or partial.
 
-2. **What would reduce rounds or output**
-   - The three rounds were skill plus `files`, batch plus `read`, then the answer. The first could go only if the session hook supplied the field labels, row counts and v1 template itself. The batch could then be the first call.
-   - Add year ranges to `files`, for example `population.csv: Year 1960–2025`. That would have avoided the duplicate or-06 request and signalled that 2030 is absent.
-   - Document a ranking request, such as `"compare":{"op":"max","top":3}` with ties included. If it already exists, show it in the `files` template.
-   - Accept a ratio across two tables joined on country and year. Per-capita answers took six lookups and hand arithmetic.
-   - Accept several values in one lookup, such as `"value":["Norway","Sweden"]`.
-   - Make a bare workbook path list its sheets, or correct SKILL.md.
+2. **Fewer rounds:** The three rounds were skill plus `files`, then batch plus `read`, then the answer. Going lower means having the field labels before the first call, for example by putting the `files` output in the SessionStart context. That would allow two rounds. These changes would save tokens or reduce risk:
+   - **Ranking:** accept `"compare":{"op":"top","n":3}` with ties shown, or say in the `files` output that small tables can be read whole in the same turn.
+   - **Ratios and differences:** accept a computed ratio across two files joined on code and year, and a difference between two rows. I worked out GDP per capita and Norway's growth by hand, which is an avoidable error risk.
+   - **Several values:** let `lookup` take a list, such as `"value":["Norway","Sweden"]`. My request repeated nearly the same object many times.
 
-3. **What I didn't need**
-   - The "Not shown to you before" passages U1–U19 after the `read`. They were irrelevant: United Arab Emirates rows and payment companies. They made up much of that output.
-   - Aruba's full GDP series, when only the minimum row was needed.
-   - Nine runner-up rows for each largest-economy comparison.
-   - In SKILL.md: the prose `--ask` workflow, `unread`, visual/OCR guidance and index troubleshooting.
-   - The charge, editions and `asOf` parts of the template.
+3. **Not needed:**
+   - The "Not shown to you before" block after `read` (U1–U19) was irrelevant to every question. It was mostly United Arab Emirates rows and unrelated companies.
+   - The Aruba `min` query printed all 39 rows. The winning row and the row count would do. The 2025 `max` query likewise printed all ten countries.
+   - I didn't use the charge, editions and `asOf` template, or the SKILL.md parts on `unread`, drafts, images and semantic setup.
+   - The "no Year=1985; Aruba has Year 1986 to 2024" message was very useful. Keep it.
 
-4. **Keys and verdicts**
-   - The or-13 key is incomplete. The `other` sheet lists two politicians: Fidel Castro (row 9, 25 November 2016) and Jo Cox (row 11, 16 June 2016). The question's singular wording is also misleading. Doktimoi correctly reported `ambiguous multiple_records`.
-   - The or-02, or-03, or-04 and or-05 keys say current US dollars, but the parts of the files I saw label the column only "Value". That unit appears to come from outside the documents.
-   - I see no other errors in the keys or verdicts.
+4. **Key and verdicts:**
+   - **or-13 looks incomplete.** The `other` sheet lists two politicians: Fidel Castro (row 9, 25 November 2016) and Jo Cox (row 11, 16 June 2016). The question's "he" may be meant to select Castro, but the sheet has no gender field. I'd reword the question or accept both.
+   - **or-02, or-03, or-04 and or-05** state US dollars in the key. I saw no unit in `gdp.csv`, only "Value", so the unit comes from the question or from outside the text I saw. The numbers are right.
+   - I see no other errors.
