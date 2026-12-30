@@ -17,14 +17,14 @@ or-02: What was Sweden's GDP in 2024 in current US dollars?
   Phrasings that find it: "Sweden GDP 2024", "Sweden GDP"
 
 or-03: What was Finland's GDP per capita in 2024?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: 298729432711.719 / 5619911, about 53,156 current US dollars per person (join on Country Code FIN and Year 2024).
   Evidence: world-bank/gdp.csv: 1="Finland" | 2="FIN" | 3="2024" | 4="298729432711.719"
   Evidence: world-bank/population.csv: 1="Finland" | 2="FIN" | 3="2024" | 4="5619911"
   Phrasings that find it: "Finland GDP 2024", "Finland population 2024"
 
 or-04: Which had the higher GDP per capita in 2024, Norway or Sweden?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: Norway: about 89,889 versus Sweden about 57,223 current US dollars per person.
   Evidence: world-bank/gdp.csv: 1="Norway" | 2="NOR" | 3="2024" | 4="500886328034.123"
   Evidence: world-bank/population.csv: 1="Norway" | 2="NOR" | 3="2024" | 4="5572279"
@@ -33,7 +33,7 @@ or-04: Which had the higher GDP per capita in 2024, Norway or Sweden?
   Phrasings that find it: "Norway GDP 2024", "Sweden GDP 2024", "Norway Sweden population 2024"
 
 or-05: Kuinka suuri oli Tanskan bruttokansantuote asukasta kohti vuonna 2023?
-  Your result: found: the key value is in your answer with a cited expected source
+  Your result: key value not found in your answer (the checker compares numbers as written; say if you think it is a format mismatch)
   Key: 404651706117.557 / 5946952, noin 68 044 käypää Yhdysvaltain dollaria asukasta kohti.
   Evidence: world-bank/gdp.csv: 1="Denmark" | 2="DNK" | 3="2023" | 4="404651706117.557"
   Evidence: world-bank/population.csv: 1="Denmark" | 2="DNK" | 3="2023" | 4="5946952"
@@ -131,12 +131,12 @@ or-20: What was the inflation rate in Sweden in 2024?
 
 1. Skill: {"skill":"doktimoi:doktimoi"}
    34 characters returned
-2. Bash: doktimoi files "/tmp/document-task-8dGQQt/docs"
-   2285 characters returned
-3. Bash: doktimoi batch "/tmp/document-task-8dGQQt/docs" --requests '{"v":1,"questions":[{"ask":"Finland population 2024","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}},{"ask":"Finland GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Norway GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Cou
-   10495 characters returned
-4. Bash: doktimoi read "/tmp/document-task-8dGQQt/docs" "sp500/sector-counts.csv:1-15" "world-bank/top-economies.csv:1-30" "people/deaths.xlsx"
-   15624 characters returned
+2. Bash: doktimoi files "/tmp/document-task-RYzG7l/docs"
+   2536 characters returned
+3. Bash: doktimoi batch "/tmp/document-task-RYzG7l/docs" --requests '{"v":1,"questions":[{"ask":"Finland population 2024","lookup":{"in":{"paths":["world-bank/population.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}}},{"ask":"Sweden GDP 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Sweden","where":{"Year":"2024"}}},{"ask":"Finland GDP per capita 2024","lookup":{"in":{"paths":["world-bank/gdp.csv"]},"field":"Country Name","value":"Finland","where":{"Year":"2024"}},"join":{"left":"Country Name","in":{"paths":["world-bank/population.csv"]},
+   7976 characters returned
+4. Bash: doktimoi read "/tmp/document-task-RYzG7l/docs" "sp500/sector-counts.csv:1-20" "people/deaths.xlsx"
+   14270 characters returned
 
 ## Questions
 

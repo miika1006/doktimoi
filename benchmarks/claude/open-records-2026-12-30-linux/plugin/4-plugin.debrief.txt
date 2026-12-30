@@ -1,24 +1,22 @@
-1. **Calls and rounds**
-   - No call failed, none repeated, and every question was found. The three rounds were skill plus `files`, then the queries, then the answer.
-   - The one extra call was `read` on sector-counts.csv and deaths.xlsx, sent in parallel with the batch, so it cost output but no round.
-   - I needed it for or-09, because I didn't know how to request a second-place tie. The template shows only `max`, and I never tried a ranking. All 12 sector rows answered it.
-   - The deaths.xlsx part was my own hedge, in case the profession lookup failed. It was unnecessary: the batch had already returned Berry, Rubin and both politicians. A bare workbook path returned only the first of 4 passages, from the `arts` sheet, not the `other` sheet with the politicians.
+1. **Calls and misses**
+   - There were no failed or repeated calls.
+   - The `read` was my choice. I saw no v1 shape for a tie at second place, and I expected `compare` max to return only the top row. I needed `sector-counts.csv` for or-09.
+   - Adding `top-economies.csv` to that read was unnecessary, because the or-06 compare/join already covered it. The extra United States 2024 lookup was also an unused precaution, in case population had no 2025 row.
+   - The `read` ran in parallel with the batch, so it added output but no round.
+   - or-03 and or-05 were not retrieval misses. The tool returned the right rows and quotients, 53155.5451 and 68043.5467.
 
 2. **Fewer rounds**
-   - Two rounds is probably the floor unless field labels arrive before the first call. The SessionStart hook could include the `files` output (2,285 characters) for small corpora, which would remove that call. The skill text would still need loading, or a short v1 template could go in the hook as well.
-   - Add a ranking shape, e.g. `"compare":{"op":"top","n":3,"field":"count"}` with ties included, or state in the template how to get all rows of a small table.
-   - Accept several values in one lookup, e.g. `"value":["Norway","Sweden"],"where":{"Year":["2023","2024"]}`. I wrote about 10 near-identical lookups for GDP and population.
-   - A derived ratio (GDP / population joined on Country Code and Year) would avoid my hand arithmetic.
-   - Let a join use the winning row's value with `where` Year. The template may already support this. I didn't use it for or-06 because I was unsure population had 2025, so I guessed "United States" and asked for its latest year.
+   - The three rounds were skill plus `files`, then batch plus `read`, then the answer. With this workflow I see little to cut: the batch needs the field labels from `files`. Only having the `files` output in the session context at the start would remove a round.
+   - To remove the extra call, document a ranking shape, such as `"compare":{"op":"max","top":3}` with ties included. The output already says "nearest 5 shown", so the `files` template could say: "compare also shows the nearest 5 records, so use it for second place and ties." I would then have used compare for or-09.
+   - The template could also state that a v1 request can include `read` items, if it can. The skill text mentions "mixed searches and reads" but gives no example there.
 
 3. **Not needed**
-   - The "Not shown to you before" block after `read`: 19 passages, mostly United Arab Emirates rows, none relevant. It was most of that call's output.
-   - `compare` on Year printed all 66 US population rows and all 39 Aruba rows. The winning row plus the count would do.
-   - Repeated CSV header excerpts (E2, E4, E25), since `columns:` already accompanies the rows.
-   - For this task: the asOf/editions/charge template, and the SKILL.md text on `unread`, OCR and semantic setup.
-   - Useful: "no Year=1985; Aruba has Year 1986 to 2024" and "In no source as typed" settled the unanswerable questions immediately.
+   - The "Not shown to you before" block after `read` (U1–U19) was the largest waste. It held Autodesk, payment processors and decades of United Arab Emirates rows, none relevant. It made up most of the 13,254 characters. I suggest suppressing it for table rows, or when the batch has answered the questions.
+   - The charge, editions and `asOf` template, and the skill's sections on `unread`, `--small`, prose `--ask` and images, went unused here.
+   - Repeated header-row excerpts (E2, E4, E18) added little, since most excerpts already print their columns.
 
 4. **Keys and verdicts**
-   - or-13's key is incomplete. The sheet also lists Jo Cox as a politician, died 16 June 2016. "He" may point to Castro, but the question's "which politician" implies there is only one. I listed both.
-   - The keys for or-02 to or-05 say US dollars (current, in or-03 to or-05), but the columns I saw say only "Value". That unit seems to come from outside the files.
-   - I found no other wrong verdicts.
+   - **or-03 and or-05:** the "not found" verdicts look like format mismatches. I wrote 53,155.5 and 68 043,5; the keys are the same quotients rounded to 53,156 and 68 044. The checker should accept a rounding tolerance.
+   - **or-13:** the key is incomplete as a reading of the source. The sheet lists two politicians, Fidel Castro and Jo Cox (died 16 June 2016). "He" may point to Castro, but the file has no gender field. The tool's `ambiguous multiple_records` status was correct and useful. I'd reword the question or accept both.
+   - **Currency:** the keys for or-02 to or-05 say US dollars, but the parts of the GDP file I saw label the column only "Value". I flagged that in or-02, or-03 and or-05, but not in or-04.
+   - I see no other errors.

@@ -1,21 +1,22 @@
-1. **Extra calls:** No call failed or was repeated, and no question was missed. The `read` was partly extra.
-   - I needed it only for or-09, because I knew no request shape for "tied for second".
-   - I added `top-economies.csv` and `deaths.xlsx` out of habit, as a safety net. The batch already answered those questions. The bare workbook reference returned the `arts` sheet, which I didn't need.
-   - It ran in parallel with the batch, so it cost tokens, not a round.
-   - I looked up Chevron and Kinder Morgan by ticker (CVX, KMI) from memory, although SKILL.md says to add no codes from memory. I was unsure whether `lookup` on `Security` would match "Chevron" to "Chevron Corporation". The template should say whether matching is exact or partial.
+1. **Calls and misses**
+   - No call failed, and I count the three "not found" results as format mismatches (see 4).
+   - The `read` was partly wasteful. I added `sector-counts.csv` because the `files` output showed no shape for a ranking or tie (or-09). That part was needed, though a `compare` might have covered it, since it shows the nearest 5 records.
+   - Adding `people/deaths.xlsx` was my own unnecessary caution. SKILL.md says "a bare workbook lists its sheets", so I expected a short list. It returned the first sheet's rows, with the sheet names at the end. The batch already answered all three people questions.
+   - I sent or-06 twice, with 2025 and 2024 populations, because I didn't know whether population data reached 2025. The 2024 lookup was unnecessary.
 
-2. **Fewer rounds:** The three rounds were skill plus `files`, then batch plus `read`, then the answer. Going lower means having the field labels before the first call, for example by putting the `files` output in the SessionStart context. That would allow two rounds. These changes would save tokens or reduce risk:
-   - **Ranking:** accept `"compare":{"op":"top","n":3}` with ties shown, or say in the `files` output that small tables can be read whole in the same turn.
-   - **Ratios and differences:** accept a computed ratio across two files joined on code and year, and a difference between two rows. I worked out GDP per capita and Norway's growth by hand, which is an avoidable error risk.
-   - **Several values:** let `lookup` take a list, such as `"value":["Norway","Sweden"]`. My request repeated nearly the same object many times.
+2. **Fewer rounds**
+   - The three rounds were skill plus `files`, batch plus `read`, then the answer. The batch needed the field labels, so the realistic saving is to put the `files` output (fields and request shapes) in the SessionStart hook. That would allow two rounds.
+   - Add year ranges to `files`, e.g. `population.csv Year 1960–2025`, to avoid fallback lookups.
+   - Document a ranking shape, e.g. `"compare":{"op":"max","rank":2,"ties":true}`, or state: "For ranks and ties, use compare max; the nearest 5 are shown."
+   - Change the SKILL.md wording to "a bare workbook returns its first passage and sheet names", or make it return only the names.
+   - Let `calculate` accept `"round":0`, or print a rounded value beside the exact one.
 
-3. **Not needed:**
-   - The "Not shown to you before" block after `read` (U1–U19) was irrelevant to every question. It was mostly United Arab Emirates rows and unrelated companies.
-   - The Aruba `min` query printed all 39 rows. The winning row and the row count would do. The 2025 `max` query likewise printed all ten countries.
-   - I didn't use the charge, editions and `asOf` template, or the SKILL.md parts on `unread`, drafts, images and semantic setup.
-   - The "no Year=1985; Aruba has Year 1986 to 2024" message was very useful. Keep it.
+3. **Not needed**
+   - The "Not shown to you before" block (U1–U19) was the largest waste: payment companies and United Arab Emirates rows, none of them relevant. It should be suppressed when the batch has already answered the questions, or need a stronger match.
+   - I didn't use the `asOf`, `editions` and `charge` template, or the SKILL.md sections on `unread`, `--small`, semantic setup and images.
+   - Header-only excerpts such as E2, E4 and E18 repeated column names already shown.
 
-4. **Key and verdicts:**
-   - **or-13 looks incomplete.** The `other` sheet lists two politicians: Fidel Castro (row 9, 25 November 2016) and Jo Cox (row 11, 16 June 2016). The question's "he" may be meant to select Castro, but the sheet has no gender field. I'd reword the question or accept both.
-   - **or-02, or-03, or-04 and or-05** state US dollars in the key. I saw no unit in `gdp.csv`, only "Value", so the unit comes from the question or from outside the text I saw. The numbers are right.
-   - I see no other errors.
+4. **Keys and verdicts**
+   - or-03, or-04 and or-05 should count as found. I gave 53,155.55, 89,888.95 / 57,222.71 and 68 043,55, which round to the keys 53,156, 89,889 / 57,223 and 68 044. The checker should allow rounding.
+   - or-13: the key omits Jo Cox, whom the workbook also lists as a politician (died 16 June 2016). The question's "he" may be meant to select Castro, but the workbook has no gender field. I'd accept both names or reword the question.
+   - or-02 to or-05: the keys say current US dollars, but nothing I read in the files gives the currency or price basis. The number is supported; the unit seems to come from outside the documents.

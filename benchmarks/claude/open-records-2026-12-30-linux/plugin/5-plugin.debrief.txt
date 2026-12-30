@@ -1,23 +1,24 @@
-1. **Calls.** None failed, repeated or left a question unfound. The `read` ran in the same round as the batch, so it cost output, not a round.
-   - `sector-counts.csv` was needed for or-09: I had no clear request shape for "tied for second" and the file was small.
-   - `deaths.xlsx` and `top-economies.csv` were hedges, out of my own habit. The batch already covered both.
-   - The Finland "latest year" compare was also a hedge, and redundant: the failed 2030 lookup already reported "Finland has Year 1960 to 2025".
-   - I used the tickers CVX and KMI and the value "Pittsburgh, Pennsylvania" from memory, because I didn't know whether partial values match. They worked, but a wrong guess could have cost a round.
+1. **Calls and misses**
+   - **No failed calls and no unfound questions.** Call 5 was the only extra round.
+   - **Cause of call 5:** I read `people/deaths.xlsx` bare instead of sending Name and Profession lookups in the batch. That was my habit with small tables, although the hook and the `files` output both told me to use lookups. I expected the whole workbook, but got only `arts!rows:1-14`. Vera Rubin and the politicians were on the second sheet, `other`.
+   - **Conflicting wording:** SKILL.md says "a bare workbook lists its sheets", but the output was the first passage plus a sheet list at the end.
+   - **Redundant read:** `top-economies.csv:1-40` in call 4 added nothing, because the batch's `compare` already answered or-06.
 
-2. **Fewer rounds.** Three rounds (skill plus files, batch, answer) is close to the minimum here. Getting to two would need the field list and v1 template in the SessionStart context, so the batch could go out first. Other useful changes:
-   - Add a ranking shape, such as `"op":"top","n":3`, that returns ties.
-   - Document whether `lookup` accepts partial values ("Chevron" for "Chevron Corporation", "Pittsburgh" for a city and state), and add an example.
-   - Add a ratio or difference shape across two tables, for per-capita and growth questions. This would replace several lookups and my hand arithmetic.
-   - State in the `files` output that a failed `where` reports the available range, so no separate min/max query is needed.
-   - Show sample values for category fields, such as Profession and GICS Sector.
+2. **What would have saved a round**
+   - **Saving call 5:** three lookups in the batch (Name = Chuck Berry, Name = Vera Rubin, Profession = politician) should have been enough, giving three rounds. I did not test whether a lookup covers both sheets or returns every match.
+   - **`files` output:** show sheets and sizes, e.g. `people/deaths.xlsx: sheets arts (rows 1-19), other (rows 1-19)` and `sector-counts.csv: 12 rows`.
+   - **Bare workbook `read`:** return all sheets when they fit the output cap. This one had four short passages.
+   - **SKILL.md:** replace the bare-workbook phrase with "a bare workbook returns only its first passage; use lookup by field, which searches every sheet", if that is true.
+   - **Template:** state that a lookup returns all matching rows, and add a "list all rows of a small table" shape for ties such as or-09. I used `read` because I saw no shape for ties.
+   - **Skill plus `files`:** already ran in one round, so there was nothing to save there.
 
-3. **Not needed.**
-   - The "Not shown to you before" passages U1–U19 on the `read` were all irrelevant: United Arab Emirates rows and unrelated S&P 500 companies. They made up much of that output.
-   - The min/max compares printed every Aruba and Finland row, when the winning row and row count would do.
-   - The header-only excerpts E2, E4 and E23 repeated column names already given in the other excerpts.
-   - In SKILL.md, I didn't use the `unread`, `--small`, OCR/visual or semantic setup guidance. The editions and charge parts of the template didn't apply either.
+3. **Not needed**
+   - The "Not shown to you before" passages in calls 4 and 5. They were unrelated rows, such as United Arab Emirates data and random S&P companies, and made up most of call 5's output.
+   - The `asOf`, `editions` and charge parts of the template, and the prose-search, `unread` and OCR guidance.
+   - The separate header-row excerpts (E2, E4, E17), since the columns were already printed with each result.
+   - The `calculate` and `no Year=1985; Aruba has Year 1986 to 2024` outputs were very useful. Keep them.
 
-4. **Key and verdicts.**
-   - **or-13:** the key is incomplete. The same sheet also lists Jo Cox as a politician, who died on 16 June 2016 (row 11). The question's singular wording is therefore ambiguous, and an answer naming only Fidel Castro would miss a matching record.
-   - **or-02, or-03, or-04 and or-05:** the keys say "US dollars" or "current US dollars", but I saw no currency label in `gdp.csv`, whose columns are only name, code, year and value. The numbers match, but the unit seems to come from outside the documents.
-   - I see no error in the other keys, and the verdicts on my answers look right.
+4. **Key and checker**
+   - **or-03, or-04, or-05:** format mismatches, not wrong answers. I gave 53,155.55, 89,888.95, 57,222.71 and 68 043,55, which round to the key's 53,156, 89,889, 57,223 and 68 044. The checker should allow rounding tolerance.
+   - **or-13:** the key is incomplete. Jo Cox is also listed as a politician (died 16 June 2016). "He" may point to Castro, but the question's premise of a single politician is wrong.
+   - **or-02 to or-05:** the key says current US dollars, but nothing I saw in `gdp.csv` states a currency.
