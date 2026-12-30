@@ -158,11 +158,11 @@ Codex at `fe683ae4`, with the new sentence in `SKILL.md`, five Doktimoi sessions
 | Notes | 606,308 (120,788) | 520,236 (100,602) | −14.2% (−16.7%) | 120 of 120 |
 | Receipts | one run, 77,600 | 256,620 (51,305) | (−33.9%) | 45 of 45 |
 
-All eight tasks now pass this screening. It compares with file runs of an earlier runner, so it is no evidence for a release: that needs the full series of paired runs. Drawing five new runs per arm at random from the ones recorded, PDF/Office passes both limits in 57% of the draws, Finnish law in 85%, Go in 88% and the other four measured tasks in nearly all. The full series therefore starts with PDF/Office and gives it and Finnish law ten pairs, decided before the runs.
+All eight tasks now pass this screening. It compares with file runs of an earlier runner, so it is no evidence for a release: that needs the full series of paired runs. Drawing five new runs per arm at random from the ones recorded, PDF/Office passes both limits in 57% of the draws, Finnish law in 85%, Go in 88% and the other four measured tasks in nearly all. Proposed for the full series, before any of its runs: start with PDF/Office and give it and Finnish law ten pairs.
 
 **Corrected after `fe683ae4`: a narrow `read` that lost the lines asked for.** A request for lines 53 to 66 of a PDF table printed the passage from line 1, stopped at line 49 for lack of room, and left four other references unread. Four of the five Codex PDF/Office debriefs name it as the reason for another round. When the whole passage does not fit, `read` now shows the lines asked for alone. The rule was written first: every recorded read that lost asked lines shows them, and every read that was not cut stays the same to the byte. Of 311 different reads recorded on both hosts, on six corpora, 6 change and all show their lines, none of them from a Claude Code session, so its records stand. Whether Codex saves a round has not been measured.
 
-Lead: four of five sessions guessed worksheet rows past the end of the sheet, because an excerpt does not say that the sheet ends there.
+Lead: three of five PDF/Office sessions guessed worksheet rows past the end of the sheet, because an excerpt does not say that the sheet ends there.
 
 Leads from these sessions, not done: a question about a topic in no source prints ten or more unrelated rows; one wrong key refuses the whole batch (`read` for `refs`, one session); a workbook read whole returns its first sheet only.
 
