@@ -18,7 +18,7 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 
 All 26 are corrected. On 30 December four of the points left open were corrected too ([list](code-review.md#corrected-on-30-december-2026)). What remains open, from [`code-review.md`](code-review.md#corrected-on-28-december-2026):
 
-- The first word of a query is never split into its parts when lines are chosen (`select.mjs:202`). A correction changes scores, so try it on the free bench first.
+- The first word of a query is never split into its parts when word pairs are scored (`analyse` in `select.mjs`). Tried on the free bench on 30 December and not taken: the rule set beforehand asked for more needed places in both first and later calls and no folder losing any. 7 of 234 first batches changed, all on the Rust reference (rr-22 gained 5 places, rr-25 gained 4 and lost 4), and none of 267 later calls. A folder with more `snake_case` names could show more.
 - Git still reads the folder's own `.git/config`, which can name a file on another computer. Closing it means listing the files without Git.
 - The passages of a locked file leave the index until it can be read. Keeping them while the file's size and time are unchanged would be kinder, and would show text that cannot be checked against the file.
 - The hook approves `--ask` batches up to 16 KiB; about forty questions of 200 characters ask the user.
