@@ -10,7 +10,7 @@ import { missingPackages, packageHome, registerPackageResolution, requirePackage
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
-import { parseBatch, passageQuestions, proseRequest, unreadOptions } from './requests.mjs';
+import { joinDashedAsks, parseBatch, passageQuestions, proseRequest, unreadOptions } from './requests.mjs';
 import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
 import { referenceFinder } from './references.mjs';
 import { citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
@@ -2382,7 +2382,7 @@ JSON keys arrived unquoted. On Windows with PowerShell 5.1 or Legacy mode use & 
 function parseCommandLine() {
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, tokens: true, options: {
+    parsed = parseArgs({ args: joinDashedAsks(process.argv.slice(2)), allowPositionals: true, tokens: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string' },
       next: { type: 'boolean', multiple: true },
       requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' }, draft: { type: 'string' },

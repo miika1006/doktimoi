@@ -13,7 +13,7 @@
  */
 import fs from 'node:fs';
 import os from 'node:os';
-import { parseBatch, proseRequest, unreadOptions } from '../skills/doktimoi/scripts/requests.mjs';
+import { joinDashedAsks, parseBatch, proseRequest, unreadOptions } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
@@ -232,7 +232,7 @@ function smallInstruction(root, pluginRoot) {
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose and named facts, issue the batch alongside the skill as a separate call. Inspect the question lines and their cited excerpts together. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. For a procedure, include the object and what changes it. Add no codes, names or synonyms from memory. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose and named facts, issue the batch alongside the skill as a separate call. Inspect the question lines and their cited excerpts together. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. For a procedure, include the object and what changes it. Add no codes, names or synonyms from memory. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then search only the facts that no excerpt states, in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
 }
 
 /**
@@ -334,7 +334,7 @@ function namedChildren(cwd) {
 /** Parses doktimoi CLI options strictly; unknown options make the command ineligible. */
 function parseOptions(args) {
   try {
-    const parsed = parseArgs({ args, allowPositionals: true, strict: true, options: {
+    const parsed = parseArgs({ args: joinDashedAsks(args), allowPositionals: true, strict: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' }, next: { type: 'boolean', multiple: true },
       requests: { type: 'string' }, ask: { type: 'string', multiple: true }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },

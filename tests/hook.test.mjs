@@ -315,6 +315,11 @@ test('only validated --ask batches in an existing index qualify for approval', a
     assert.ok(approve(base + ' --ask abc'.repeat(19)));
     assert.ok(approve(base + ' --ask abc'.repeat(20)), '21 questions');
     assert.ok(approve(base + ' --ask abc'.repeat(39)), '40 questions');
+    assert.ok(approve(`${base} --ask "--max-old-space-size default" --ask "-n flag"`), 'a flag as the subject of a question');
+    for (const text of ['--path', '--mode=exact', '--', '--%', '"--% x"', '--help', '"--flag $(pwd)"', '"--flag `pwd`"', '--flag; pwd', '--flag | cat']) {
+      assert.equal(approve(`${base} --ask ${text}`), false, text);
+    }
+    assert.equal(approve(`search "${indexed}" --query "--flag"`), false, 'only --ask takes such a text');
     // Quoted ; & | < > are literal in Bash and PowerShell; terms like "S&P 500" are common.
     assert.ok(approve(`${base} --ask "S&P 500 energy" --ask 'R&D | Q&A' --ask "replicas > 3; min < 1"`), 'quoted shell punctuation');
     assert.ok(approve(`batch "${indexed}" --requests '{"v":1,"questions":[{"ask":"AT&T","queries":["AT&T"]}]}'`), 'quoted & in JSON');

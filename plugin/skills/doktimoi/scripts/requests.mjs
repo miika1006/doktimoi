@@ -246,3 +246,23 @@ export function parseBatch(input, options = {}) {
   }
   return request;
 }
+
+/**
+ * Lets the text after `--ask` start with a dash, as a question about a command-line flag does. Node's
+ * parser refuses that form and wants `--ask=TEXT`. The name of an option of this program stays an option.
+ * @example joinDashedAsks(['--ask', '--max-old-space-size default']) // ['--ask=--max-old-space-size default']
+ */
+export function joinDashedAsks(args) {
+  const joined = [];
+  for (let i = 0; i < args.length; i++) {
+    const text = args[i] === '--ask' ? args[i + 1] : undefined;
+    if (text && DASHED.test(text) && !OPTION.test(text)) { joined.push(`--ask=${text}`); i++; } else joined.push(args[i]);
+    if (args[i] === '--') return [...joined, ...args.slice(i + 1)];
+  }
+  return joined;
+}
+
+// A letter or digit follows the dashes, so PowerShell's own `--%` is never taken for a text.
+const DASHED = /^--?[\p{L}\p{N}]/u;
+// Every option of the command line, alone or with its value.
+const OPTION = /^(?:-h|--|--(?:query|mode|next|requests|ask|small|draft|path|exclude|budget|limit|brief|strict|from|lines|metrics|verify|usage|days|where|fields|help)(?:=[^]*)?)$/;

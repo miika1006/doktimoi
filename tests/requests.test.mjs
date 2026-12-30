@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, proseRequest, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
+import { joinDashedAsks, parseBatch, proseRequest, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
 import { createTokenCounter, execute, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { compactTables, packRetrieval, renderRetrieval, retrievalBudget } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
@@ -248,6 +248,13 @@ test('budget includes headings that repeat when excerpts return to question orde
   const result = packRetrieval(batch(...questions), raw, { ...options, budget: 256 });
   assert.ok(tokens(renderRetrieval(result)) <= 256);
   assert.ok(result.questions.every(q => q.evidence.length));
+});
+
+test('a question may start with a dash, and an option after --ask stays an option', () => {
+  assert.deepEqual(joinDashedAsks(['batch', 'docs', '--ask', '--max-old-space-size default', '--ask', '-n']), ['batch', 'docs', '--ask=--max-old-space-size default', '--ask=-n']);
+  for (const args of [['--ask', '--path', 'x'], ['--ask', '--mode=exact'], ['--ask', '-h'], ['--ask', '--%'], ['--ask'], ['--query', '--flag'], ['--', '--ask', '--flag'], ['--ask', 'plain', '--budget', '800']]) {
+    assert.deepEqual(joinDashedAsks(args), args);
+  }
 });
 
 test('a passage group too large for its question\'s share still shows its best piece, and the read hint spans the rest', () => {

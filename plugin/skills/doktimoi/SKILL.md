@@ -55,7 +55,11 @@ the change. Add no codes, names or synonyms from memory.
   Answer from the complete indexed text when the final marker confirms coverage.
   For restricted scope or missing coverage use normal v1 requests instead.
 
-Expand only missing evidence in one parallel round. Use focused batches of
+Before a second round, list the questions whose answer no excerpt states and search only
+those, in one parallel round. An excerpt that states the answer with its conditions is
+enough, also when marked `partial`: do not reopen it to confirm. When one focused search
+finds the subject but not the value asked for, report that instead of rephrasing. Do not
+search again for a name that is `In no source as typed`. Use focused batches of
 3–4 facts with `--budget 2400`. Prefer `--ask` for missing facts. Expand context
 with a single `read` only for paths copied from E1, E2 or other evidence
 headers. A link is not an indexed path. Search its topic with `--ask`.
