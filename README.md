@@ -99,13 +99,13 @@ Arrows show file tools first and Doktimoi second. Index setup is separate.
 
 **Claude Code on Linux.** Opus 5.6 at medium effort, Claude Code 2.1.358, 30 December
 2026, with the plugin and hooks from the development branch at `b27d09c1`
-(receipts and the tabular set at `4a45d576`). The poisoned
+(receipts and the tabular set at `4a45d576`, Kubernetes at `9f5aae41`). The poisoned
 folder is an older run: Opus 5.5, Claude Code 2.1.351 and Doktimoi 0.20.1 on 17 December.
 Accuracy was reviewed by hand where the automatic check could not confirm an answer.
 
 | Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | 7.2 → 5.0 | by hand 27 → 26 of 30 conditions; the difference did not repeat |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 594,554 | 345,266 | −41.9% | 6.8 → 5.0 | by hand 25 → 26 of 30 conditions |
 | [Finnish statutes](benchmarks/claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | 6.2 → 4.8 | equal: 105/105, absent 25/25 |
 | [Receipt question](benchmarks/claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 73,970 | −59.6% | 6.4 → 3.6 | every value right in both; exact format 4/5 → 5/5 |
 | [PDF and Office set](benchmarks/claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | 7.6 → 4.0 | equal: 95/95, no absent fact invented |
@@ -115,8 +115,8 @@ Accuracy was reviewed by hand where the automatic check could not confirm an ans
 | [Finnish/English notes set](benchmarks/claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | 5.0 → 3.6 | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
 
-Across the 40 pairs of 30 December, total tokens fell from 13.8 million to 7.9 million
-(43%). Every task used fewer tokens in total and in its median run, and 39 of the 40 pairs
+Across the 40 pairs of 30 December, total tokens fell from 13.5 million to 7.9 million
+(42%). Every task used fewer tokens in total and in its median run, and 39 of the 40 pairs
 did. In the lost pair, on the notes, the file-tools run read 20 short pages in one round.
 Fewer tokens is not always a lower price: at list prices the Go task cost the same with
 both, and the tabular task cost $0.30 a run with Doktimoi against $0.28.

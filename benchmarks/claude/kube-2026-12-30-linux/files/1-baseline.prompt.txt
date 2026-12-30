@@ -1,4 +1,4 @@
-The documentation corpus is in /tmp/document-task-tj0CrQ/docs.
+The documentation corpus is in /tmp/document-task-9ZVT0k/docs.
 
 Using only the supplied Kubernetes v1.32 documentation, review this production design:
 

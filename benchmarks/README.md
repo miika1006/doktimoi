@@ -52,14 +52,14 @@ specified a retrieval strategy in each task prompt.
 ## Claude Code on Linux, development branch
 
 Claude Code 2.1.358, Opus 5.6 at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 December 2026.
-Doktimoi from the development branch at `b27d09c1` (receipts and the tabular set at `4a45d576`) ran as a plugin with its hooks against the
+Doktimoi from the development branch at `b27d09c1` (receipts and the tabular set at `4a45d576`, Kubernetes at `9f5aae41`) ran as a plugin with its hooks against the
 agent's own file tools. The poisoned-corpus task is a 0.20.1 run of 17 December with Claude Code
 2.1.351 and Opus 5.5. Mean provider tokens with cached input once; index setup separate. Every
 task passes the token check on its total and its median run.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | by hand 27 → 26 of 30 conditions; the difference did not repeat |
+| [Kubernetes review](claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 594,554 | 345,266 | −41.9% | by hand 25 → 26 of 30 conditions |
 | [Finnish statutes](claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | equal: 105/105, absent 25/25 |
 | [Receipt question](claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 73,970 | −59.6% | every value right in both; exact format 4/5 → 5/5 |
 | [PDF and Office set](claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | equal: 95/95, no absent fact invented |
@@ -70,23 +70,23 @@ task passes the token check on its total and its median run.
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
 
 Repeats of five more pairs, made because the first five raised a question about accuracy:
-Kubernetes 643,857 → 360,728 (−44.0%), Go 349,314 → 194,431 (−44.3%) and Node 216,300 → 110,993
-(−48.7%); all 15 pairs saved tokens.
+Go 349,314 → 194,431 (−44.3%) and Node 216,300 → 110,993
+(−48.7%); all 10 pairs saved tokens.
 
 **Lost pair.** Of the 40 pairs one used more tokens with the plugin: mixed-notes pair 3, 171,878 against
 196,024. Its file-tools run read 20 short pages in one round and was the cheapest of its arm; the plugin run
 was the median of its own.
 
 **Accuracy.** Answers the automatic check could not confirm were read by hand without seeing the arm. The main
-answers are equal. Two side conditions were stated less often with the plugin in the first five pairs and
-did not differ that way in the repeat (the feature gate of the Kubernetes review, `fs.access()` in na-18). One
+answers are equal. One side condition was stated less often with the plugin in the first five pairs and
+did not differ that way in the repeat (`fs.access()` in na-18). Another
 did repeat: go-04, that the changed loop variable applies only to files requiring Go 1.22 or newer, is in 6 of 10
 file-tools answers and 2 of 10 plugin answers. The owner accepted it as a known gap of this release. Answers the
 check confirmed were not read, and claims were not checked against their cited passages one by one.
 
 **Against the earlier record.** The runs these replace (Opus 5.5, 17 to 22 December, in git history at
 `2221422f`) used fewer tokens with the plugin on six of the eight tasks, most clearly on Kubernetes (164,039
-against 358,658) and the Finnish statutes (196,673 against 371,066). The model, Claude Code and the
+against 345,266) and the Finnish statutes (196,673 against 371,066). The model, Claude Code and the
 plugin all changed in between. Five runs of the released 0.21.0 under the conditions of 30 December used 326,728
 and 289,160, so most of the rise comes with the newer model and Claude Code ([details](../docs/todo.md#release-runs-of-30-december-2026)).
 
