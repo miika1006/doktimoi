@@ -101,8 +101,27 @@ Eight tasks with Claude Code and Opus 5.6 on Linux, five pairs each and five mor
 
 - **go-04, accepted by the owner as a known gap of this release, to be fixed in the next one.** The condition that a change applies only to files requiring a newer version stands in another section than the change. It is in 2 of 10
   plugin answers against 6 of 10 with file tools. Two causes: the passage was on screen in 6 of 10 plugin runs, and of those only 2 answers used it (6 of 7 with file tools). In four plugin runs the main text of the release notes never appeared, only the FAQ.
-- **More tokens than the earlier record.** The plugin used 1.6 million tokens over one run of each task, against 1.1 million in the runs of 17 to 22 December, most of the rise on Kubernetes (+119%) and the Finnish statutes (+89%). The model changed from Opus 5.5
-  to 5.6 at the same time. `AGENTS.md` lets a release use more than the previous one only when accuracy rises, so the released plugin has to be measured with the same model on at least these two tasks before the release.
+- **More tokens than the released version on one of two tasks.** The released 0.21.0 and the development plugin without its added passages (`DOKTIMOI_USAGE=0`) were run five times each under the same conditions. Mean tokens a run:
+
+  | Task | File tools | 0.21.0 | Development | Development without added passages |
+  | --- | ---: | ---: | ---: | ---: |
+  | Kubernetes | 658,512 | 326,728 | 359,693 (ten runs) | 378,997 |
+  | Finnish statutes | 575,457 | 289,160 | 371,066 | 269,620 |
+
+  Most of the rise since the record of December 17 to 22 is therefore not the plugin's: 0.21.0 itself rose from about 164,000 and 197,000 with the newer model and Claude Code. On the statutes the added passages cost about 100,000 tokens a run and
+  the automatic check finds the same answers without them. On Kubernetes they save nothing measurable, and the qualifier screen gives 22 of 30 for 0.21.0, 24 without them and 26 and 25 with them. No answer of these twenty runs was read by hand.
+
+### Codex, 30 December: does not pass
+
+The user ran the same tasks with Codex 0.180.0 and GPT-6.3 Astra at `198b85bb`, five pairs each. Doktimoi used more tokens in total on all seven finished tasks, from +7.5% (notes) to +82.3% (tabular), and won 9 of those 35 pairs. The main answers were equal; po-05 lacked a condition
+in 3 of 5 answers against 1 of 5. The raw runs hold local paths and stay outside the repository.
+
+- **Added passages.** Every later `batch` and `read` brings up to 5,000 tokens of them. In 22 of 30 sessions with a readable log the agent wrote code that cuts them off. By estimate, with the agent acting the same otherwise, Go would use 162,000 instead of 188,000 tokens
+  (files 153,000), Node 113,000 instead of 133,000 (115,000) and the notes 107,000 instead of 130,000 (121,000). The statutes, PDF/Office and tabular tasks would still lose. The same estimate was wrong for Kubernetes on Claude Code, so only runs can tell.
+- **Cut results.** Commands run together in one `exec` share a limit of 10,000 tokens. Two or three outputs of 25,000 to 29,000 characters pass it, part of the evidence is never seen and the agent searches again.
+- **Tabular questions** spend rounds on the skill, `files`, `retrieve.md` and a `where` filter that is refused when empty (3 of 5 runs), where file tools need five short rounds in all.
+- **The receipt task stopped** after three sessions, because the runner's audit does not recognise the skill file when its path comes from a shell variable.
+- **Room for the added passages, free bench:** 3,000 tokens instead of 5,000 keep 12.1 of 13.4 places on SQLAlchemy and 4.5 of 5.1 on the Rust reference for about a third fewer added tokens; 2,000 keep 10.0 and 4.2.
 
 Leads from the 30 debriefs, each a general case to check offline first:
 

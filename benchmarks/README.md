@@ -87,7 +87,8 @@ check confirmed were not read, and claims were not checked against their cited p
 **Against the earlier record.** The runs these replace (Opus 5.5, 17 to 22 December, in git history at
 `2221422f`) used fewer tokens with the plugin on six of the eight tasks, most clearly on Kubernetes (164,039
 against 358,658) and the Finnish statutes (196,673 against 371,066). The model, Claude Code and the
-plugin all changed in between, and which of them causes the rise has not been measured.
+plugin all changed in between. Five runs of the released 0.21.0 under the conditions of 30 December used 326,728
+and 289,160, so most of the rise comes with the newer model and Claude Code ([details](../docs/todo.md#release-runs-of-30-december-2026)).
 
 ## Claude Code on Windows, development branch
 
