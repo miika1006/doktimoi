@@ -1,0 +1,474 @@
+{
+  "startedAt": "2026-12-30T05:06:43.357Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875,
+    "office": false
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/task.md",
+  "taskSha256": "29fdb63ef98b86d71a154204fca9ac89f86c028a2fdfc474a7eeb376302a45bb",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 93658,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "86121779-d30e-4fcc-9721-6b98a14072b3",
+      "usage": {
+        "input_tokens": 703385,
+        "cached_input_tokens": 538599,
+        "cache_write_input_tokens": 164772,
+        "output_tokens": 11825,
+        "cost_usd": 1.6624518,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 703385,
+            "cached_input_tokens": 538599,
+            "cache_write_input_tokens": 164772,
+            "output_tokens": 11825,
+            "cost_usd": 1.6624518
+          }
+        }
+      },
+      "totalTokens": 715210,
+      "uncachedInputTokens": 164786,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 703385,
+          "cached_input_tokens": 538599,
+          "cache_write_input_tokens": 164772,
+          "output_tokens": 11825,
+          "cost_usd": 1.6624518
+        }
+      },
+      "commands": 43,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 97244,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01G2UmjMcW24evjhX2pHnfc4",
+            "command": "cd /tmp/document-task-tj0CrQ/docs; find . -type f | wc -l; find . -type f -size +0 | xargs wc -l | sort -k2 | head -150"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 5,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 103494,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "ca0afd61-f619-4f0a-b8ed-8af51c90244e",
+      "usage": {
+        "input_tokens": 753468,
+        "cached_input_tokens": 609617,
+        "cache_write_input_tokens": 143835,
+        "output_tokens": 13186,
+        "cost_usd": 1.5363874,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 753468,
+            "cached_input_tokens": 609617,
+            "cache_write_input_tokens": 143835,
+            "output_tokens": 13186,
+            "cost_usd": 1.5363874
+          }
+        }
+      },
+      "totalTokens": 766654,
+      "uncachedInputTokens": 143851,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 753468,
+          "cached_input_tokens": 609617,
+          "cache_write_input_tokens": 143835,
+          "output_tokens": 13186,
+          "cost_usd": 1.5363874
+        }
+      },
+      "commands": 33,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 88197,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01PcgfRAxfTpFyaspj7rr7r9",
+            "command": "cd /tmp/document-task-DQxEHu/docs; for f in concepts/workloads/pods/disruptions.md tasks/run-application/configure-pdb.md concepts/scheduling-eviction/topology-spread-constraints.md; do echo \"=== $f\"; cat -n $f; done"
+          },
+          {
+            "id": "toolu_01Q7QqTgXqSxGiNVcuJmcrdk",
+            "command": "cd /tmp/document-task-DQxEHu/docs; p(){ echo \"=== $1\"; cat -n \"$1\" | sed -n \"$2\"; }\np reference/networking/virtual-ips.md '565,645p'; p concepts/architecture/nodes.md '190,265p'; p concepts/workloads/controllers/deployment.md '1122,1141p'; p concepts/configuration/secret.md '300,308p;450,460p'; p reference/kubernetes-api/workload-resources/pod-v1.md '278p;1008p'; p tasks/administer-cluster/encrypt-data.md '520,680p'; p concepts/security/security-checklist.md '50,75p;244,275p'"
+          },
+          {
+            "id": "toolu_01JUoRCteeiaokEDsu7gtdrC",
+            "command": "cd /tmp/document-task-DQxEHu/docs; p(){ echo \"=== $1\"; cat -n \"$1\" | sed -n \"$2\"; }\np tasks/administer-cluster/dns-debugging-resolution.md '40,60p;155,200p'; p reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1.md '116,124p'; ls reference/kubernetes-api/config-and-storage-resources; p concepts/scheduling-eviction/taint-and-toleration.md '255,320p'; grep -nE \"ReadWriteOnce|reclaimPolicy|WaitForFirst\" concepts/storage/*.md | cut -c1-250; grep -rniE \"dns\" concepts/services-networking/network-policies.md concepts/security/multi-tenancy.md concepts/security/security-checklist.md tasks/administer-cluster/nodelocaldns.md| grep -iE \"polic|egress\"; p concepts/security/multi-tenancy.md '255,290p'; p concepts/storage/storage-classes.md '30,75p'; ls -a tasks/administer-cluster | grep -i pol; p tasks/run-application/horizontal-pod-autoscale.md '560,613p'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01VWVbrCwBwdXVuKPsWNvc7Q",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 102009,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "b65ed5d9-4444-438b-9e33-cfebe32ff3c8",
+      "usage": {
+        "input_tokens": 597096,
+        "cached_input_tokens": 461200,
+        "cache_write_input_tokens": 135882,
+        "output_tokens": 12734,
+        "cost_usd": 1.434032,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 597096,
+            "cached_input_tokens": 461200,
+            "cache_write_input_tokens": 135882,
+            "output_tokens": 12734,
+            "cost_usd": 1.434032
+          }
+        }
+      },
+      "totalTokens": 609830,
+      "uncachedInputTokens": 135896,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 597096,
+          "cached_input_tokens": 461200,
+          "cache_write_input_tokens": 135882,
+          "output_tokens": 12734,
+          "cost_usd": 1.434032
+        }
+      },
+      "commands": 24,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 88956,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_015iHvQ7nWv5d5LgJZg2V8mp",
+            "command": "cd /tmp/document-task-Tg5NDI/docs; grep -nEi \"maxUnavailable|maxSurge|terminating|minReadySeconds|progressDeadline|replicas.*(hpa|autoscal)|autoscal\" concepts/workloads/controllers/deployment.md; sed -n '1180,1290p' concepts/workloads/controllers/deployment.md | cat -n | awk '{$1=$1+1179; print}'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_017K7djSxozST4mMHorbhDSR",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01Vi1LYTUX5kVYY7Hz5k63as",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 99866,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "dd2aff24-0481-4c15-bfc9-0948bc59a0b3",
+      "usage": {
+        "input_tokens": 635213,
+        "cached_input_tokens": 503543,
+        "cache_write_input_tokens": 131656,
+        "output_tokens": 12268,
+        "cost_usd": 1.3993726,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 635213,
+            "cached_input_tokens": 503543,
+            "cache_write_input_tokens": 131656,
+            "output_tokens": 12268,
+            "cost_usd": 1.3993726
+          }
+        }
+      },
+      "totalTokens": 647481,
+      "uncachedInputTokens": 131670,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 635213,
+          "cached_input_tokens": 503543,
+          "cache_write_input_tokens": 131656,
+          "output_tokens": 12268,
+          "cost_usd": 1.3993726
+        }
+      },
+      "commands": 21,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 85994,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01H1qBZ9L9kkhLurhXGBFBWV",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 92045,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "811a53d3-595e-4563-9599-471d0325bb91",
+      "usage": {
+        "input_tokens": 541752,
+        "cached_input_tokens": 419796,
+        "cache_write_input_tokens": 121942,
+        "output_tokens": 11633,
+        "cost_usd": 1.2922112000000001,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 541752,
+            "cached_input_tokens": 419796,
+            "cache_write_input_tokens": 121942,
+            "output_tokens": 11633,
+            "cost_usd": 1.2922112000000001
+          }
+        }
+      },
+      "totalTokens": 553385,
+      "uncachedInputTokens": 121956,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 541752,
+          "cached_input_tokens": 419796,
+          "cache_write_input_tokens": 121942,
+          "output_tokens": 11633,
+          "cost_usd": 1.2922112000000001
+        }
+      },
+      "commands": 23,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 78968,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Ln5vErxR7gEngMJzqjyhm3",
+            "command": "grep -nE 'maxUnavailable|maxSurge|minReadySeconds|terminating|progressDeadline' concepts/workloads/controllers/deployment.md; echo; cat -n concepts/workloads/controllers/deployment.md | sed -n '/Rolling Update Deployment/,/Progress Deadline Seconds/p'; grep -n -iE 'zone|outage|unavailable|scal|known limit' concepts/scheduling-eviction/topology-spread-constraints.md | tail -40; cat -n concepts/scheduling-eviction/topology-spread-constraints.md | sed -n 470,680p"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01RpY3HqMP7ZpdSPDchbfFFz",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

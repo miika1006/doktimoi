@@ -15,7 +15,7 @@ It needs Node and the skill's packages (`npm ci --prefix plugin/skills/doktimoi`
 
 ```sh
 node benchmarks/replay/replay.mjs law
-node benchmarks/replay/replay.mjs citations --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-22-linux/plugin
+node benchmarks/replay/replay.mjs citations --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-30-linux/plugin
 node benchmarks/replay/replay.mjs first --mode lexical
 node benchmarks/replay/replay.mjs later --mode lexical
 node benchmarks/replay/replay.mjs reworded --mode lexical

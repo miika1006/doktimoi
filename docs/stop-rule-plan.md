@@ -29,7 +29,7 @@ free tests that were still missing: [what was measured and decided](#the-patch).
 
 Write the rule before the run. The rule used so far: together at most 0.5 places fewer, no set over 0.5 fewer; for a change that is meant to find more, at least 1.0 more.
 
-1. **Recorded runs,** half a minute in all, everything is in the repository. `now` shows the places below; a variant of the choice is an option in `--variants`, a change of the search shows by itself.
+1. **Recorded runs,** half a minute in all, everything is in the repository or its history. Restore the folders of 19 and 22 December first with `git checkout 2221422f -- benchmarks/claude/NAME`, and remove them afterwards. `now` shows the places below; a variant of the choice is an option in `--variants`, a change of the search shows by itself.
 
    ```sh
    lv() { c=$1; shift; r=; for f; do r="$r --runs benchmarks/claude/$f"; done; node benchmarks/replay/leftovers-variants.mjs --corpus $c $r; }

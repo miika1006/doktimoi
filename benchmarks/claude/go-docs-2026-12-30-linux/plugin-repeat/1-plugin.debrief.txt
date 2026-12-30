@@ -1,0 +1,26 @@
+1. **Extra calls**
+   - **Call 3 (read):** partly needed. E9 gave the calling-convention section without the 5% line, E7 stopped before the Go 1.22 update, and no excerpt showed the `toolchain` directive. The `toolchain.md`, `version-numbers.md`, `go1.25.md` and `tutorial/fuzz.md` ranges were mostly confirmation, which SKILL.md says to skip. That was my habit.
+   - **Call 4:** the proxy fallback rule (go-16) was a real gap. The GOGC ask was reasonable. The register ask used platform names from memory, against SKILL.md, though it surfaced the Go 1.18 expansion.
+   - **Call 5:** mostly avoidable. Pre-release was already answered by E26, and the "deploying" and "machine learning" asks rephrased unsupported topics.
+   - **Call 6:** a second GOGC-default search after call 4 had found the subject but no value. SKILL.md says to report that instead. I was reluctant to declare a negative.
+   - **Call 7:** I wanted the go.mod grammar and Effective Go's wording. Optional polish.
+   - **go-04:** I cited the FAQ, which states the 1.22 change, and never searched the release notes. I also missed the key's condition about modules requiring Go 1.22.
+
+2. **Fewer rounds**
+   - Three rounds looked feasible: first batch, one gap round, answer. Two would need better first excerpts.
+   - When an excerpt starts mid-section, prefer the section's opening paragraph (go-06), and include a passage's announced "update" (go-04).
+   - For go-16, the hint named `ref/mod.md:2879-2913`, but the answer was at 303-311. Ranking that passage first would have closed the gap.
+   - For "default value of X", print something like "X found; no passage states a default". That might have stopped call 6, though it must not overclaim.
+   - SKILL.md could say: "After one focused search for a missing value, answer NOT DOCUMENTED; do not start another round for it."
+   - Also: "Put all gap reads and searches in one round, then answer."
+
+3. **Not needed**
+   - Most "Not shown to you before" passages. They took much of the output of calls 3-7, and many were unrelated (GDB, `os.UserCacheDir`). Some did help: Go 1.18 registers, `GOPROXY` resolution, and the Go 1.28 alias change. A stricter relevance cutoff would keep those.
+   - Repeated extraction notices, and near-universal `partial output_cap` labels, which did not separate answered from unanswered questions.
+   - The structured-data, `unread` and Office/OCR guidance, for this task.
+
+4. **Key and verdicts**
+   - **go-10:** I think the verdict is wrong. I gave `auto` and the `toolchain` directive. The only number in the key is 1.21, the release that added the directive, which the question did not ask for.
+   - **go-04:** "no expected source cited" is accurate, but `doc/faq.md` also supports the main answer and could be accepted. My missing module-version condition is a fair criticism.
+   - **go-06:** the key covers only Go 1.17; the 1.18 notes add platforms and 10% or more on ARM and PowerPC.
+   - **go-19:** the line I saw reads `go test -fuzz={FuzzTestName}`, with braces, so check the evidence string.

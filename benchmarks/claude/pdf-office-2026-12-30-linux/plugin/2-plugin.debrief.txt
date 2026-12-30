@@ -1,0 +1,25 @@
+1. **Calls**
+   - No call failed. After the first batch, these values were missing: DMARC deadlines (01), BOD 15-01's 30 days (02), publication and 2-year dates (05), NICS totals and Texas (08, 09), comment date (10), risk formula (14), 1-10 scale (15) and API requirement (16). Round 2 was needed.
+   - Round 2 overlapped: I ran reads and asks for the same facts (worksheets, comment date, NICS totals) in parallel as a hedge. That was my habit; SKILL.md says to search only missing facts.
+   - `[Output cap reached; not read: ...]` dropped four references. The "Not shown to you before" passages and the parallel batch covered most of that gap.
+   - Round 3 was avoidable. I wanted issuance dates to compute calendar deadlines, plus the rest of the worksheet 4 example. Its requirement cell had already appeared in round 2.
+   - Several first asks used words from memory ("Kaspersky", "NICS", "737 MAX", "15 days 30 days"), although the hook said not to. They may have made retrieval look better than the questions' own words would.
+
+2. **Fewer rounds**
+   - For tables, return the header plus matching row. The Texas ask returned the header, Alabama and Alaska; the Texas and Totals rows were only in a "read" hint.
+   - For "when" or "how many" asks, prefer passages containing a number or date. The DMARC ask returned a passage explaining "reject", while the deadlines were in the hint for page 3.
+   - Include the hinted range's text when it holds missing ask terms, at least for `First result lacks: deadline`.
+   - Put the "Not shown to you before" passages in the first batch. They appeared only from round 2, and included the 2-year scope rule and the worksheet 4 requirement.
+   - Suggested SKILL.md wording: "For one fact, use either a read or an ask, never both. Do not open cover pages to convert relative deadlines unless asked for a calendar date."
+   - Print an `Issued:` date beside directive excerpts, if extraction is reliable. BOD 20-01's date was garbled.
+
+3. **Not needed**
+   - Repeated `[Extraction: ...]` warnings and "No passage has exactly this range" lists.
+   - Many late "Not shown" passages, such as trim checklists and the Pilatus rule.
+   - SKILL.md's sections on `unread`, `--small`, structured JSON and setup.
+   - Read ranges expanding to whole passages: asking for NICS lines 50-75 returned the whole page.
+
+4. **Key and verdicts**
+   - po-04: the key relies on BOD 16-01, which BOD 18-02 revoked. The current rule is 7 days for a lead and backup contact, and 30 days to remediate major or critical weaknesses, or submit a remediation plan. The key should accept or prefer that. The question's "high-priority" wording does match BOD 16-01.
+   - po-03: "must stop using" is slightly strong. At 90 days agencies begin implementing removal, with reports every 30 days until complete.
+   - I see no wrong verdict. One of my po-07 citations (page 5, lines 41-42) appears to be off by one; the footnote seems to start at line 40.

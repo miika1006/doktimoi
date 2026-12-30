@@ -1,0 +1,29 @@
+1. **Extra calls**
+   - **Calls 3–4 (reads):** the first batch found the right laws but not the deciding lines for fl-02 (table row 15), fl-07 (24 §), fl-09 (27 §), fl-11 (13 §) and fl-20. The `read` hints for fl-09 and fl-11 pointed to 32 § and 24 §, not the main rules. I also reread sections already answered, such as fl-04 and fl-05, to look for exceptions. That was my habit, and SKILL.md advises against it.
+   - **Call 5 (batch):** I wrote the fl-21, fl-22 and fl-23 asks in English, although the session hint said to use the documents' language. That was my mistake. I also searched again for koiravero, lomaraha and etätyö with other words after "In no source as typed", which SKILL.md says not to do.
+   - **Call 6:** my ranges in call 3 were too wide, so the output cap dropped the rent and citizenship ranges. "Not shown to you before" had by then supplied 27 § and the eight-year rule, so this call mainly added exceptions.
+   - **Call 7:** checked which tax table was in force and the collective agreement exceptions.
+   - **Calls 8–9:** checked rent caps and transitional rules. Call 8 showed that older leases follow earlier provisions, and call 9 gave the date, 1.10.2026. Lines 481–489 in call 9 were redundant.
+
+2. **What would save rounds**
+   - Print the matching table row with its header when an ask contains a row value ("15").
+   - Prefer a chapter's general rule over special cases, or show both.
+   - When a cited section was amended, attach its commencement and transitional text. This would have removed most of calls 8–9.
+   - Show range sizes in `read` hints. When a read exceeds the cap, share the space across all ranges instead of dropping the last ones.
+   - If an English ask has almost no matches in a Finnish index, print: "Index language: Finnish; rephrase this ask in Finnish."
+   - In SKILL.md, put "Write every ask in the documents' language, even when the question is in another language" beside the batch example.
+   - Add: "Read only for a missing value or a named exception; keep ranges under about 40 lines."
+
+   With these, two retrieval rounds plus the answer looks realistic, though I have not tested that.
+
+3. **Not needed**
+   - Guidance on structured data, OCR, Office files, `unread` and index building.
+   - Many "Not shown to you before" passages were unrelated (seed law, crypto, fisheries), though that block also supplied several key answers.
+   - `partial output_cap` appeared on nearly every question, so it did not help me prioritise.
+
+4. **Keys and verdicts**
+   - I see no wrong verdicts.
+   - The fl-08 and fl-09 keys omit that leases made before 1.10.2026 follow the earlier provisions unless otherwise agreed later.
+   - The fl-12 key says "Ei yleensä", but 19 § bars citizenship outright until the restraining order ends.
+   - The fl-20 key should say the rate is for 2026, since indexed rates apply from 2027.
+   - The fl-05 key omits the exemption permit for up to 40 extra hours.

@@ -1,0 +1,30 @@
+1. **Extra calls**
+   - No call failed. Round 2 had four real gaps after the first batch:
+     - na-01: E1 stopped before "This is not a hard limit".
+     - na-08: the excerpts were `toWeb()` and `setEncoding()`, not the default.
+     - na-15: the alias table was missing, though the hint correctly gave util.md:1986-2011.
+     - na-19: only `run()` appeared, with its default of `false`. The CLI default was missing, so stopping there risked a wrong answer.
+   - The rest was mostly my habit. I re-read http.md, cluster.md, net.md and test.md ranges although the excerpts largely sufficed. SKILL.md says not to reopen for confirmation.
+   - Separate Writable and Readable searches were redundant. E44 already answered na-16.
+   - The WebSocket and body-limit searches were deliberate checks before saying "not documented".
+   - I also broke the "no names from memory" rule: `keepAliveTimeout`, `S_IWUSR`, `resolveCaa`, `maxOldGenerationSizeMb` and others were not in the questions. First-round success therefore overstates how well plain question wording works.
+
+2. **Fewer rounds**
+   - Finish the section when an excerpt ends just before a short remaining paragraph. That fixes na-01.
+   - For table matches, return the matching row plus its header. "Rare: latin2 (1 source)" shows the tool knew the term was rare, yet the row was not shown.
+   - For "default" questions, rank passages stating a default value above those merely mentioning the term. That would help na-08.
+   - When an option exists in both an API and a CLI page, show both. That would help na-19.
+   - Put the "Not shown to you before" passages in the first batch, within a small budget. In round 2 they supplied the `--test-concurrency` default unprompted.
+   - Replace the generic `partial output_cap` with the missing question words. It appeared on most questions, including answered ones, so it did not separate real gaps.
+   - SKILL.md could say: "For a suspected undocumented default, one search that finds the subject without the value is enough." It says this only for a focused search, and I was unsure whether the first batch counted.
+
+3. **Not needed**
+   - The index setup, Office/PDF/OCR, structured-data, `--small` and draft-checking guidance.
+   - The long "Not shown" lists in round 2: many entries were irrelevant (QUIC-style noise, link definitions, TLS), and some repeated text I had already seen.
+
+4. **Key and verdicts**
+   - I see no wrong verdict, but three key details deserve checking:
+     - na-16: the docs conflict. Some passages say "less than" half, others "less than or equal to". The key gives only the first.
+     - na-18: "`fs.access()` is preferred for existence checks" needs a qualifier. The docs also advise against `fs.access()` before opening, for the same race. The quoted reason for recommending it concerns callback parameters.
+     - na-12: I did not see the Windows restriction in my output, so I cannot confirm it, and my answer omitted it.
+   - The ungraded answers (na-09, 10, 11, 13, 17, 18) agree with the key's main points.

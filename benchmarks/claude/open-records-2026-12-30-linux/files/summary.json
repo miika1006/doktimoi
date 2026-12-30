@@ -1,0 +1,524 @@
+{
+  "startedAt": "2026-12-30T05:01:11.512Z",
+  "corpus": {
+    "manifestSha256": "991506a64cc6e338a1540df981079650bb6eaaac35e041834f5658206088d87d",
+    "files": 6,
+    "bytes": 1227106,
+    "office": true
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/corpora/open-records/task.md",
+  "taskSha256": "3fb53e904abd0018006159676d574c4cda78f6f4e7bc47aecd2debc4459b14ef",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 32838,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "6a027e91-cf18-4668-92bc-9cd964c000bd",
+      "usage": {
+        "input_tokens": 100661,
+        "cached_input_tokens": 83899,
+        "cache_write_input_tokens": 16750,
+        "output_tokens": 3927,
+        "cost_usd": 0.2293678,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 100661,
+            "cached_input_tokens": 83899,
+            "cache_write_input_tokens": 16750,
+            "output_tokens": 3927,
+            "cost_usd": 0.2293678
+          }
+        }
+      },
+      "totalTokens": 104588,
+      "uncachedInputTokens": 16762,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 100661,
+          "cached_input_tokens": 83899,
+          "cache_write_input_tokens": 16750,
+          "output_tokens": 3927,
+          "cost_usd": 0.2293678
+        }
+      },
+      "commands": 10,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 8849,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_017CfKHU8FQLTaB2zRYnGHsu",
+            "command": "cd docs; find . -type f | xargs wc; for f in $(find . -type f); do echo \"== $f\"; head -c 600 $f; done"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01YTa1JNfi3uQTNdFjb4mmsm",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 34970,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "14bf763a-2d88-4268-b118-f8e7cf8a7a72",
+      "usage": {
+        "input_tokens": 128495,
+        "cached_input_tokens": 110584,
+        "cache_write_input_tokens": 17897,
+        "output_tokens": 4151,
+        "cost_usd": 0.24836880000000003,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 128495,
+            "cached_input_tokens": 110584,
+            "cache_write_input_tokens": 17897,
+            "output_tokens": 4151,
+            "cost_usd": 0.24836880000000003
+          }
+        }
+      },
+      "totalTokens": 132646,
+      "uncachedInputTokens": 17911,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 128495,
+          "cached_input_tokens": 110584,
+          "cache_write_input_tokens": 17897,
+          "output_tokens": 4151,
+          "cost_usd": 0.24836880000000003
+        }
+      },
+      "commands": 12,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9745,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_018yiMmqM9RQAAdgkFDwFVPf",
+            "command": "cd /tmp/document-task-IOVI7n/docs; find . -type f | xargs wc; for f in $(find . -type f); do echo \"== $f\"; head -c 700 $f; done"
+          },
+          {
+            "id": "toolu_01BHNiS4z1vCY2dNhgFh5tff",
+            "command": "unzip -l /tmp/document-task-IOVI7n/docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_014Hoy4e3rSNcDhPgmjCtAnk",
+            "command": "unzip -p /tmp/document-task-IOVI7n/docs/people/deaths.xlsx xl/sharedStrings.xml xl/workbook.xml 'xl/worksheets/*.xml'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_014umsiRzbaRfffN71BLWjzv",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01BtiYJrwkAmoiNn64ZKkSgV",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 35993,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "0d4709ba-b82d-432b-99fa-15f1b50be4d3",
+      "usage": {
+        "input_tokens": 115362,
+        "cached_input_tokens": 91841,
+        "cache_write_input_tokens": 23509,
+        "output_tokens": 4364,
+        "cost_usd": 0.2937682,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 115362,
+            "cached_input_tokens": 91841,
+            "cache_write_input_tokens": 23509,
+            "output_tokens": 4364,
+            "cost_usd": 0.2937682
+          }
+        }
+      },
+      "totalTokens": 119726,
+      "uncachedInputTokens": 23521,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 115362,
+          "cached_input_tokens": 91841,
+          "cache_write_input_tokens": 23509,
+          "output_tokens": 4364,
+          "cost_usd": 0.2937682
+        }
+      },
+      "commands": 11,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 14359,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01TSAtpdH4GYgxnPMjtLBmaN",
+            "command": "cd /tmp/document-task-rCS9ug/docs; find . -type f | xargs wc; find . -type f | while read f; do echo \"== $f\"; head -c 700 \"$f\"; done"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01HBB8eoRsgkkvY3sBvZjpXW",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01RfKPe93mPVyg1Tw7qstwmi",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 42606,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "d0a0ac47-bdec-4383-ad8f-8277d543bb5f",
+      "usage": {
+        "input_tokens": 135869,
+        "cached_input_tokens": 113421,
+        "cache_write_input_tokens": 22434,
+        "output_tokens": 4942,
+        "cost_usd": 0.30105220000000005,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 135869,
+            "cached_input_tokens": 113421,
+            "cache_write_input_tokens": 22434,
+            "output_tokens": 4942,
+            "cost_usd": 0.30105220000000005
+          }
+        }
+      },
+      "totalTokens": 140811,
+      "uncachedInputTokens": 22448,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 135869,
+          "cached_input_tokens": 113421,
+          "cache_write_input_tokens": 22434,
+          "output_tokens": 4942,
+          "cost_usd": 0.30105220000000005
+        }
+      },
+      "commands": 14,
+      "failedCommands": 2,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 13234,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01WAxG8ns55W4MkiBm1yqa8p",
+            "command": "cd /tmp/document-task-aJRiwM/docs; find . -type f | xargs wc; for f in $(find . -type f); do echo \"== $f\"; head -c 700 $f; done"
+          },
+          {
+            "id": "toolu_01PuGwpJzyHPCkquposSDLyz",
+            "command": "unzip -l /tmp/document-task-aJRiwM/docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_01VvrEgDkvXeBVrDbCfWt2C7",
+            "command": "unzip -p /tmp/document-task-aJRiwM/docs/people/deaths.xlsx xl/sharedStrings.xml"
+          },
+          {
+            "id": "toolu_01WQGWMsuC9kRjogsHxa6JUT",
+            "command": "unzip -p /tmp/document-task-aJRiwM/docs/people/deaths.xlsx 'xl/worksheets/*.xml'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01TZUFrnKU2RBUEBG4w3E38U",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_0139FGtYQaieZCWwStodT53Z",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 37415,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "1df8e10f-245d-44f2-96d8-7d273ed66732",
+      "usage": {
+        "input_tokens": 128611,
+        "cached_input_tokens": 110155,
+        "cache_write_input_tokens": 18442,
+        "output_tokens": 4243,
+        "cost_usd": 0.25448299999999996,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 128611,
+            "cached_input_tokens": 110155,
+            "cache_write_input_tokens": 18442,
+            "output_tokens": 4243,
+            "cost_usd": 0.25448299999999996
+          }
+        }
+      },
+      "totalTokens": 132854,
+      "uncachedInputTokens": 18456,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 128611,
+          "cached_input_tokens": 110155,
+          "cache_write_input_tokens": 18442,
+          "output_tokens": 4243,
+          "cost_usd": 0.25448299999999996
+        }
+      },
+      "commands": 13,
+      "failedCommands": 3,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9982,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01GUVEkL87WBKVFRmEEmmWgE",
+            "command": "cd docs; find . -type f | xargs wc; find . -type f | while read f; do echo \"== $f\"; head -c 700 \"$f\"; done"
+          },
+          {
+            "id": "toolu_01BrPcpWW2bxKP7ZrgqqxWLh",
+            "command": "ls -la /tmp/document-task-HrSV8M/docs/people; unzip -l /tmp/document-task-HrSV8M/docs/people/deaths.xlsx"
+          },
+          {
+            "id": "toolu_01LvGrtaqYNL6bwQkU1di3FF",
+            "command": "unzip -p /tmp/document-task-HrSV8M/docs/people/deaths.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_017PAuCXMfh28NDCus2sezVS",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_014T7mnEAWnuxXhdCrHpWrUz",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01BHCcUdCBZFyTkMctFECdrw",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

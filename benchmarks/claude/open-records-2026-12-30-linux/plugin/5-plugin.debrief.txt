@@ -1,0 +1,25 @@
+1. **Extra calls and lookups**
+   - No question went unfound and no call failed or was repeated.
+   - Call 4 (`read`) was partly my habit. I needed `sector-counts.csv` for or-07, or-09 and or-14, but should have put it in the batch as a lookup on Energy and a compare on `count`.
+   - Reading `top-economies.csv` and `deaths.xlsx` was redundant, because the batch already covered them. The `files` output said "do not re-read those sources", and I sent the read in parallel anyway.
+   - Two batch items were also unnecessary: US population 2024 (the join returned 2025) and Finland's latest year (only context for or-18).
+
+2. **Fewer rounds**
+   - I used three: skill plus `files`, batch plus read, answer. Two would require field labels before the first call. The SessionStart hook could include the `files` output (2,249 characters here), or at least the field labels and template.
+   - Fewer calls and less output were possible within three rounds:
+     - Accept several values in one lookup, e.g. `"value":["Finland","Norway","Sweden"]`, and several `paths` sharing the same fields. My GDP and population lookups were nearly identical objects.
+     - Support a ratio across two files joined on country and year. I did the per-capita division by hand.
+     - Suggested `files` wording: "Tables of about 12 rows: use compare on the count field; do not read them separately." An inline print of very small tables would also work.
+     - Suggested SKILL.md wording: "Do not send `read` in parallel with the first batch."
+
+3. **Not needed**
+   - The "Not shown to you before" block after the read: 22 passages of unrelated companies, roughly half or more of that output, and none useful.
+   - Compare output listed every candidate row: 39 for Aruba and 66 for Finland. For a min or max, the winning row, a count and perhaps the runner-up would do.
+   - The T-Mobile to Teradyne rows returned for "inflation rate".
+   - In SKILL.md: the `unread`, `--small`, semantic setup and image/OCR guidance. The charge and editions parts of the template were also unused.
+   - Useful: "In no source as typed", `no_record_matches where Year=2030`, and `ambiguous multiple_records`, which exposed the second politician.
+
+4. **Keys and verdicts**
+   - **or-13:** the key is incomplete. The same sheet lists Jo Cox as a politician (row 11, died 16 June 2016). "He" may point to Castro, but the question assumes a single politician. I gave both, so "found" is fair, but the key should mention Cox or the question should be reworded.
+   - **or-02 to or-05:** the keys say current US dollars, but the text I saw labels the column only "Value". That unit appears to come from outside the documents, or from the question itself in or-02. The numbers are right.
+   - I see no error in the other keys or verdicts.

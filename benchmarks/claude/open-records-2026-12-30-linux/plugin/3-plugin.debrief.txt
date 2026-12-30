@@ -1,0 +1,26 @@
+1. **Extra calls and what led to them**
+   - No call failed, and no question went unfound.
+   - The `read` ran in the same round as the batch, so it cost tokens but no round. It was partly my habit: I wanted the small tables as a safety net. It was also needed, because I put no question for or-09 (tied sectors) in the batch. I wasn't sure how to express a ranking with ties, and `read` was the simple way to see all the counts.
+   - Reading `people/deaths.xlsx` and `top-economies.csv` was unnecessary, since the batch covered both.
+   - I expected the bare workbook path to list its sheets, as SKILL.md says. It returned the first passage of `arts`, with the sheet names only in the footer.
+   - I sent or-06 twice, joining on 2025 and on 2024, because `files` doesn't show which years each table covers.
+
+2. **What would reduce rounds or output**
+   - The three rounds were skill plus `files`, batch plus `read`, then the answer. The first could go only if the session hook supplied the field labels, row counts and v1 template itself. The batch could then be the first call.
+   - Add year ranges to `files`, for example `population.csv: Year 1960–2025`. That would have avoided the duplicate or-06 request and signalled that 2030 is absent.
+   - Document a ranking request, such as `"compare":{"op":"max","top":3}` with ties included. If it already exists, show it in the `files` template.
+   - Accept a ratio across two tables joined on country and year. Per-capita answers took six lookups and hand arithmetic.
+   - Accept several values in one lookup, such as `"value":["Norway","Sweden"]`.
+   - Make a bare workbook path list its sheets, or correct SKILL.md.
+
+3. **What I didn't need**
+   - The "Not shown to you before" passages U1–U19 after the `read`. They were irrelevant: United Arab Emirates rows and payment companies. They made up much of that output.
+   - Aruba's full GDP series, when only the minimum row was needed.
+   - Nine runner-up rows for each largest-economy comparison.
+   - In SKILL.md: the prose `--ask` workflow, `unread`, visual/OCR guidance and index troubleshooting.
+   - The charge, editions and `asOf` parts of the template.
+
+4. **Keys and verdicts**
+   - The or-13 key is incomplete. The `other` sheet lists two politicians: Fidel Castro (row 9, 25 November 2016) and Jo Cox (row 11, 16 June 2016). The question's singular wording is also misleading. Doktimoi correctly reported `ambiguous multiple_records`.
+   - The or-02, or-03, or-04 and or-05 keys say current US dollars, but the parts of the files I saw label the column only "Value". That unit appears to come from outside the documents.
+   - I see no other errors in the keys or verdicts.

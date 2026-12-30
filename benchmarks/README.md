@@ -6,7 +6,7 @@ start with [measurement](#measurement) and [reproduction](#reproduce).
 
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
-| Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-22-linux`, `claude/*-2026-12-21-linux`, `claude/*-2026-12-19-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
+| Claude Code, Linux | development branch; one task 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-30-linux`, `claude/poisoned-2026-12-17-linux` |
 | Claude Code, Windows | development branch (three tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
@@ -25,8 +25,8 @@ Its design differs from the five paired runs per task used for release checks.
   sign-flip test gave p = 0.058 against a limit of 0.05. The full result
   did not repeat.
 
-The tables below predate the current shared search instructions, spelling
-checks and handling of scope on later calls. The [first-search experiment](../docs/first-search.md)
+Except for the Linux table of 30 December, the tables below predate the
+current shared search instructions, spelling checks and handling of scope on later calls. The [first-search experiment](../docs/first-search.md)
 explains why both hosts use the same skill guidance.
 
 ## Choosing a check
@@ -51,31 +51,43 @@ specified a retrieval strategy in each task prompt.
 
 ## Claude Code on Linux, development branch
 
-Claude Code 2.1.353, Opus 5.5 at medium effort, Doktimoi from the development branch: Kubernetes,
-go-docs and node-api at `d55cd03`, mixed-notes at `fea0c95` (22 December 2026, WSL 2 Ubuntu), open-records at
-`32de312` (21 December, WSL 2), fi-law and pdf-office at `3dfe534` (19 December); the receipt and poisoned-corpus tasks are 0.20.1 runs of 17 December with
-Claude Code 2.1.351. Doktimoi ran as a
-plugin with its hooks against the agent's own file tools. Mean provider tokens with
-cached input once; index setup separate. The token columns pass the pair-wise check on
-every pair.
+Claude Code 2.1.358, Opus 5.6 at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 December 2026.
+Doktimoi from the development branch at `b27d09c1` ran as a plugin with its hooks against the
+agent's own file tools. The poisoned-corpus task is a 0.20.1 run of 17 December with Claude Code
+2.1.351 and Opus 5.5. Mean provider tokens with cached input once; index setup separate. Every
+task passes the token check on its total and its median run.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-22-linux/README.md) | 5 | 909,180 | 164,039 | −82.0% | qualifiers 23/30 → 47/60, phrases 81/100 → 147/200 (literal; most of the missing ones stated); ten plugin runs, tokens from the first five (repeat 197,775) |
-| [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 196,673 | −81.6% | equal: 70 supported, 0 false absence, 25/25 absent stated |
-| [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
+| [Kubernetes review](claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | by hand 27 → 26 of 30 conditions; the difference did not repeat |
+| [Finnish statutes](claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | equal: 105/105, absent 25/25 |
+| [Receipt question](claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 162,518 | 78,515 | −51.7% | every value right in both; exact format 4/5 → 5/5 |
+| [PDF and Office set](claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | equal: 95/95, no absent fact invented |
+| [Tabular set](claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 126,125 | 83,074 | −34.1% | equal: 80/80, absent 20/20 |
+| [Go documentation set](claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
+| [Node API set](claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | equal: 100/100, absent 25/25 |
+| [Finnish/English notes set](claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
-| [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 202,365 | −84.4% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out](claude/open-records-2026-12-21-linux/README.md), 21 Dec, WSL | 5 | 203,091 | 93,991 | −53.7% | by hand 77/80 → 80/80, 20/20 absent; every pair saved |
-| [Go docs](claude/go-docs-2026-12-22-linux/README.md) | 5 | 947,938 | 170,224 | −82.0% | by hand every graded item in both; go-16 "error when no proxy is left" in 5/5 → 6/10; go-18 from the right tutorial in 10/10; absent facts all stated; ten plugin runs, tokens from the first five |
-| [Node API](claude/node-api-2026-12-22-linux/README.md) | 5 | 315,687 | 98,871 | −68.7% | by hand 100/100 → 200/200, absent facts all stated; ten plugin runs, tokens from the first five |
-| [Mixed notes held-out](claude/mixed-notes-2026-12-22-linux/README.md) | 5 | 526,376 | 153,486 | −70.8% | by hand 100/100 → 199/200, three citations with a mistyped file name, absent facts all stated; ten plugin runs, tokens from the first five |
 
-In the Kubernetes review the StatefulSet feature gate is in 2/5 file-tools and 8/10 plugin
-answers (0.20.1, ten pairs: 6/10 in both). go-docs prompted three changes and
-node-api two on 22 December, so neither is a held-out set for them. The phrase check is literal, so some
-missing phrases are stated in other words (a 300-second default stated where the check looks for "5 minutes"). Claims
-were not checked against their cited passages one by one.
+Repeats of five more pairs, made because the first five raised a question about accuracy:
+Kubernetes 643,857 → 360,728 (−44.0%), Go 349,314 → 194,431 (−44.3%) and Node 216,300 → 110,993
+(−48.7%); all 15 pairs saved tokens.
+
+**Lost pair.** Of the 40 pairs one used more tokens with the plugin: mixed-notes pair 3, 171,878 against
+196,024. Its file-tools run read 20 short pages in one round and was the cheapest of its arm; the plugin run
+was the median of its own.
+
+**Accuracy.** Answers the automatic check could not confirm were read by hand without seeing the arm. The main
+answers are equal. Two side conditions were stated less often with the plugin in the first five pairs and
+did not differ that way in the repeat (the feature gate of the Kubernetes review, `fs.access()` in na-18). One
+did repeat: go-04, that the changed loop variable applies only to files requiring Go 1.22 or newer, is in 6 of 10
+file-tools answers and 2 of 10 plugin answers. The owner accepted it as a known gap of this release. Answers the
+check confirmed were not read, and claims were not checked against their cited passages one by one.
+
+**Against the earlier record.** The runs these replace (Opus 5.5, 17 to 22 December, in git history at
+`2221422f`) used fewer tokens with the plugin on six of the eight tasks, most clearly on Kubernetes (164,039
+against 358,658) and the Finnish statutes (196,673 against 371,066). The model, Claude Code and the
+plugin all changed in between, and which of them causes the rise has not been measured.
 
 ## Claude Code on Windows, development branch
 

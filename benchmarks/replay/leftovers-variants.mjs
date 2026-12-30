@@ -5,7 +5,7 @@
  * not the same; confirm a winner with leftovers.mjs, which runs the product's code.
  *
  *   node benchmarks/replay/leftovers-variants.mjs --corpus NAME --runs FOLDER... --variants JSON [--never] [--work FOLDER] [--save FILE]
- *   node benchmarks/replay/leftovers-variants.mjs --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-22-linux/plugin \
+ *   node benchmarks/replay/leftovers-variants.mjs --corpus go-docs --runs benchmarks/claude/go-docs-2026-12-30-linux/plugin \
  *     --variants '{"now":{},"before":{"room":6000,"density":true},"near":{"near":0.5}}'
  *
  * A variant sets any of: `room` tokens a call; `density` true to prefer the most chance for a passage's size; `sharp` how fast the

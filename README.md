@@ -88,8 +88,8 @@ on the same agent, operating system and material.
 
 ## Measured results
 
-The tables show **recorded versions and tasks**. The prompts and search
-code have since changed. For the current test method, see
+The tables show **recorded versions and tasks**. In most of them the prompts and
+search code have since changed. For the current test method, see
 [benchmark conditions](benchmarks/README.md#measurement).
 
 Each comparison pairs the same agent on the same task with and without
@@ -97,32 +97,33 @@ Doktimoi. Token columns show means per run, including provider input and
 output with cached input counted once. Negative changes mean fewer tokens.
 Arrows show file tools first and Doktimoi second. Index setup is separate.
 
-**Claude Code on Linux.** These are Opus 5.5 runs at medium effort using the
-plugin and hooks. Claude Code 2.1.353 ran Kubernetes, Go and Node at `d55cd03`
-and notes at `fea0c95` on 22 December 2026, tabular data at `32de312` on
-21 December, and statutes and PDF/Office at `3dfe534` on 19 December.
-Claude Code 2.1.351 ran the receipt and poisoned-folder tasks with 0.20.1 on
-17 December. Each of the 45 original pairs saved tokens. The table uses the
-first five pairs per task and includes follow-up accuracy checks where noted.
-All nine tasks predate the extra passages on later calls.
+**Claude Code on Linux.** Opus 5.6 at medium effort, Claude Code 2.1.358, 30 December
+2026, with the plugin and hooks from the development branch at `b27d09c1`. The poisoned
+folder is an older run: Opus 5.5, Claude Code 2.1.351 and Doktimoi 0.20.1 on 17 December.
+Accuracy was reviewed by hand where the automatic check could not confirm an answer.
 
 | Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 164,039 | −82.0% | 25.6 → 4.8 | qualifier screen 23/30 with file tools, 47/60 with a repeat, which used 197,775 tokens |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
-| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 658,512 | 358,658 | −45.5% | 7.2 → 5.0 | by hand 27 → 26 of 30 conditions; the difference did not repeat |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-30-linux/README.md), 26 questions | 5 | 575,457 | 371,066 | −35.5% | 6.2 → 4.8 | equal: 105/105, absent 25/25 |
+| [Receipt question](benchmarks/claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 162,518 | 78,515 | −51.7% | 6.4 → 3.6 | every value right in both; exact format 4/5 → 5/5 |
+| [PDF and Office set](benchmarks/claude/pdf-office-2026-12-30-linux/README.md), 24 questions | 5 | 409,589 | 200,351 | −51.1% | 7.6 → 4.0 | equal: 95/95, no absent fact invented |
+| [Tabular set](benchmarks/claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 126,125 | 83,074 | −34.1% | 6.6 → 3.2 | equal: 80/80, absent 20/20 |
+| [Go documentation set](benchmarks/claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | 6.6 → 4.2 | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
+| [Node API set](benchmarks/claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | 5.8 → 3.0 | equal: 100/100, absent 25/25 |
+| [Finnish/English notes set](benchmarks/claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | 5.0 → 3.6 | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
-| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out set](benchmarks/claude/open-records-2026-12-21-linux/README.md), 20 questions | 5 | 203,091 | 93,991 | −53.7% | 10.4 → 4.0 | by hand 77/80 → 80/80, 20/20 absent in both |
-| [Go documentation set](benchmarks/claude/go-docs-2026-12-22-linux/README.md), 24 questions | 5 | 947,938 | 170,224 | −82.0% | 28.4 → 5.2 | by hand every item in both; go-16 states "error when no proxy is left" in 5/5 with file tools, 6/10 with Doktimoi and a repeat; 25/25 absent |
-| [Node API set](benchmarks/claude/node-api-2026-12-22-linux/README.md), 25 questions | 5 | 315,687 | 98,871 | −68.7% | 13.0 → 3.4 | by hand 100/100 with file tools, 200/200 with a repeat; absent facts all stated |
-| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-22-linux/README.md), 24 questions | 5 | 526,376 | 153,486 | −70.8% | 14.4 → 4.4 | by hand 100/100 with file tools, 199/200 with a repeat; absent facts all stated |
 
-Across those 45 pairs, total tokens fell from 27.9 million to 5.9 million
-(79%). The receipt answer with a missing citation had the correct fee but cited
-only the price list. The Go answers omitted a final error condition in four of
-ten plugin runs. One notes answer hedged on a page size. Items left for review
-were ungraded. The screens do not verify every claim.
+Across the 40 pairs of 30 December, total tokens fell from 13.7 million to 8.0 million
+(42%). Every task used fewer tokens in total and in its median run, and 39 of the 40 pairs
+did. In the lost pair, on the notes, the file-tools run read 20 short pages in one round.
+Fewer tokens is not always a lower price: at list prices the Go task cost the same with
+both, and the tabular task cost $0.33 a run with Doktimoi against $0.27.
+
+**Known gap.** The Go answers explain the changed loop variable correctly, but often leave
+out that it applies only to files that require Go 1.22 or newer. File tools stated this in
+6 of 10 answers and Doktimoi in 2 of 10. The question does not ask for it, and the page says
+it in another section. The checks do not verify every claim.
 
 A separate [four-folder comparison](benchmarks/README.md#extra-passages-on-later-calls)
 tested follow-up passages. It met all four criteria on Linux. The Windows

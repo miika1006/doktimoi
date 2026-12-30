@@ -1,0 +1,25 @@
+1. **Extra calls and the question marked not found**
+   - **Round 2 (one read, two batches):** mostly necessary. The first batch did not show the answers for mn-02 (header text, but not the table row), mn-04, mn-06, mn-07, mn-11 and mn-13, or the 10 s location feed for mn-09. For mn-16 it showed the superseded 20.10.2026 date. The `read` hint for `road-deprecated-apis.md`, plus the SKILL.md rule about dates and hints naming another file, led me to the correction.
+   - **Unneeded reads:** SOAP, Port Call and the terms of service were already answered by excerpts. That was my habit of confirming, against SKILL.md. The terms range was also cut by the output cap.
+   - **mn-06 and mn-07:** I searched in English, but the sources are Finnish-only. "In no source as typed: capital" was a useful clue. My Finnish retry found both.
+   - **Round 3 (the "2027" and credentials batch):** my own caution. I wanted to rule out other 2027 removals and credential requirements. It changed no answer, so it was an avoidable round.
+
+2. **What would have saved rounds**
+   - **SKILL.md:** "If the folder contains several languages, ask each question in both languages in the first batch." The present advice to use the question's own words and add no synonyms steered me away from this.
+   - **Tables:** return the matching row with its header. mn-02 returned the paragraph above the table, and mn-11 the sentence above it.
+   - **Lists:** when an excerpt ends in a colon, include the list that follows. This would have helped mn-06.
+   - **Superseded dates:** show the newer page's date line beside the older excerpt, rather than only a `read` hint.
+   - **Page choice:** mn-13 returned the MQTT user section and snapshot URLs, but not the "Pagination" section.
+   - **Stopping rule:** "Do not run a final search only to confirm completeness" might have prevented round 3.
+
+   With these changes, two or three rounds looks realistic, though I have not tested that.
+
+3. **Not needed**
+   - Most of the "Not shown to you before" passages: many were old release notes or rail response schemas. Some were valuable, though: they supplied the AFIR page size and the mn-06 endpoint list. Fewer, better-ranked passages would be preferable to removing them.
+   - SKILL.md guidance on structured data, OCR, Excel, drafts and index building.
+   - Long "First result lacks" lists, which often named ordinary words.
+
+4. **Key and verdicts**
+   - **mn-06:** I think the verdict is a format mismatch. My answer gives "29 December 2017" where the key has "29.12.2017", and it lists all four fluency endpoints and the LAM exception. The key also omits `fluency-history/{id}`, whose history ends on 29.12.
+   - **mn-24:** my answer covers the key's content, but I did not cite `tukikanavat-en.md`.
+   - I see no other wrong verdicts.

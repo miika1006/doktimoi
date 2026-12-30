@@ -10,7 +10,7 @@ first, then with paired runs on a corpus that did not suggest it, as `AGENTS.md`
 - `main` contains the released 0.21.0. The development snapshot at `0ca8f67e` includes text recognition, diagrams, code inside documents, the replay tools, optional semantic search and passages added to later calls.
 - **The algorithm** passed its comparison on four unused folders, 28 agent runs: [all four rules hold](../benchmarks/claude/four-folders-2026-12-31-linux/README.md). **The repeat of 28 December, on Windows with that day's code, holds three of the four**
   ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)): 0 wrong answers against 8 and fewer tokens, but the places never on screen (1.33 against 2.17 a run) miss their limit, p 0.058 against 0.05.
-- **Waiting for the owner:** the release, what to make of the repeat, and whether the reminder to run `unread` stays automatic. Before a release the go-16 gap below must be fixed. Nothing accepted for an earlier release is accepted in this development version (the owner, 28 December 2026): each known gap is open until it is fixed or accepted anew.
+- **Waiting for the owner:** the release, what to make of the repeat, and whether the reminder to run `unread` stays automatic. The go-16 gap is closed: all 20 plugin and file-tools answers of 30 December state it. Nothing accepted for an earlier release is accepted in this development version (the owner, 28 December 2026): each known gap is open until it is fixed or accepted anew.
 - One damaged Word file stops the indexing of a whole folder in the released 0.21.0. It is corrected on the development branch.
 - The added passages fill their room even when nothing fits, which costs tokens where the first answer already holds everything (31% more on the Finnish Markdown folder of that comparison). A stop rule and changes of the ranking were tested and dropped; what could still help: [`stop-rule-plan.md`](stop-rule-plan.md).
 
@@ -94,9 +94,32 @@ An independent review of commit `f3589cfa` checked each suspected fault against 
 - **Code mode**, where the agent calls its tools from JavaScript, is planned for the version after the next release: [`code-mode-plan.md`](code-mode-plan.md). Ordinary file search gains much from it, and doktimoi only with an instruction of its own.
 - **ripgrep beside the index** has shown no gain so far. The plugin's instructions told the agent to use `rg` for exact spellings in later rounds (Claude Code, Opus 5.6, five runs per task). Go: 215,748 tokens a run against 227,874 without it, within the spread. Node.js: 125,963 against 106,224. The answer check found the same values. Both tasks leave almost nothing to find, so a gain in accuracy could not show; it needs a task where doktimoi misses something. With `rg` allowed, the file-search arm did not call it once in ten runs and used Claude Code's own Grep and `grep`.
 
+## Release runs of 30 December 2026
+
+Eight tasks with Claude Code and Opus 5.6 on Linux, five pairs each and five more on three of them
+([results](../benchmarks/README.md#claude-code-on-linux-development-branch)). All pass the token check, and the main answers are equal in both arms.
+
+- **go-04, accepted by the owner as a known gap of this release, to be fixed in the next one.** The condition that a change applies only to files requiring a newer version stands in another section than the change. It is in 2 of 10
+  plugin answers against 6 of 10 with file tools. Two causes: the passage was on screen in 6 of 10 plugin runs, and of those only 2 answers used it (6 of 7 with file tools). In four plugin runs the main text of the release notes never appeared, only the FAQ.
+- **More tokens than the earlier record.** The plugin used 1.6 million tokens over one run of each task, against 1.1 million in the runs of 17 to 22 December, most of the rise on Kubernetes (+119%) and the Finnish statutes (+89%). The model changed from Opus 5.5
+  to 5.6 at the same time. `AGENTS.md` lets a release use more than the previous one only when accuracy rises, so the released plugin has to be measured with the same model on at least these two tasks before the release.
+
+Leads from the 30 debriefs, each a general case to check offline first:
+
+- Return the table row that holds the asked value together with the header.
+- Show the general rule or the opening of a section before its exceptions or a continuation.
+- Print the newer date beside a value that a later document supersedes.
+- When most words of a question are in no source, ask the agent to put it in the language of the documents. An English question on Finnish documents was labelled `evidence`. In folders with two languages, ask in both.
+- Match the forms of a date: 3 October 2017, 3.10.2017 and 2017-10-03.
+- `partial output_cap` stands on most questions of a first batch, so it tells the agent nothing.
+- The passages added to later calls take 10,000 to 20,000 of about 28,000 characters. Most were not needed, a few decided an answer.
+- `read` drops the last ranges at its limit.
+- The hint for a setting's value takes a formula such as `GOGC / 100` for a value.
+- `files` could show the range of years in a table, and records could be ranked.
+
 ## Comparisons still needed on the development checkout
 
-- Claude Code on Windows, and on Linux the Finnish statutes, PDF and Office, and open-records tasks.
+- Claude Code on Windows.
 - A publishable comparison of the explicit Codex skill on the larger archived tasks with verified session isolation.
 - Any agent session on macOS (CI runs the unit tests there).
 - The section metadata line (added, changed and deprecated versions) on a second corpus.

@@ -1,0 +1,27 @@
+1. **Extra calls, by round** (no call failed)
+   - **Round 2, read:** needed for go-04 (the excerpt stopped before the Go 1.22 update) and go-06 (E11 began just after the 5% and platform lines). Most other ranges were habit: go-02, go-14 and go-19 were already answerable.
+   - **Round 2, batches:** go-15 and go-16 needed more context. The arm64/ppc64 terms came from my memory, against SKILL.md, though they found the Go 1.18 expansion. The go-20, go-22 and go-24 searches only confirmed gaps.
+   - **Round 3:** I wanted the `go.mod` grammar and a stated GOGC default. I rephrased the GOGC search three ways, although SKILL.md says to report the gap after one focused search. That was my error.
+   - **Round 4:** the hint `gogc=100 (only in doc/gc-guide.html)` suggested a literal default. The search showed no such string, only formulas and "GOGC value of 100". My guess is that normalization matched `GOGC / 100`. The parallel read was also unnecessary.
+   - **go-04:** I cited the FAQ, which states the 1.22 change, and never searched for `go1.22.md`. I therefore missed the condition about modules requiring Go 1.22 or newer.
+
+2. **What would have saved rounds**
+   - Two rounds after the first batch would probably have been enough, had I stopped on GOGC.
+   - **Excerpts:** when a passage says "see the end of this section for an update", include that end. Prefer the start of a section over its continuation (go-06).
+   - **Hint:** report `gogc=100` only for literal matches, or print the matching line.
+   - **No-value notice:** for "default" questions, print something like "GOGC found; no passage states a default; report the gap".
+   - **SKILL.md:** "One focused search per missing value, across all rounds. Rewording it counts as a repeat."
+   - **Budget:** `--budget 1500` still returned 26,902 characters, mostly from the "Not shown to you before" list. Count that list against the budget, or cap it at about five entries.
+
+3. **Not needed**
+   - Most "Not shown to you before" entries, such as weekly notes, gdb and contribute pages. A few did help: the Go 1.28 alias rule, the `go.mod` directive sections and `pgo.md`.
+   - Repeated HTML extraction notices.
+   - The structured-data, `files`, `--small`, OCR and Excel guidance.
+   - `partial output_cap` on nearly every question, which made it a weak signal.
+
+4. **Key and checker**
+   - **go-04:** "no expected source cited" is too strict, since `doc/faq.md` also supports the answer. My missing module-version condition is a real omission.
+   - **go-10:** I gave `auto` and `toolchain`, which is all the question asked. The checker probably wanted 1.21, which I cited only as a filename. This is an unrequested value, not a format mismatch.
+   - **go-06:** the key covers only Go 1.17; the 1.18 and 1.19 notes extend the platforms.
+   - **go-15:** "and others" should name `tool` and `ignore`.
+   - I see no other wrong verdicts.

@@ -1,0 +1,22 @@
+1. **Calls after the first batch**
+   - **Call 3 (read):** partly necessary. Batch 1 did not show the six-month rule (mn-04), the tanker row (mn-11), the page size (mn-13) or the 13.4.2027 dates (mn-15, mn-16). The `partial` hints pointed to most of these. I chose ranges that were too wide, so the output cap dropped two files. `tieliikenne.md:112-126` wasn't needed.
+   - **Call 4 (batch):** only mn-06 really needed it. My English ask missed a Finnish-only post, and the notice "In no source as typed: capital" was the useful clue. A Finnish ask then found it. The AFIR, deprecation and DATEX asks duplicated call 3, which I had sent in parallel. That was my habit, not an instruction.
+   - **Call 5 (batch):** a check for other 2027 removals and for credentials. It added no new removal, only the AFIR MQTT login in English, which I had already seen in Finnish.
+   - **Call 6 (read):** re-read the terms page dropped by the cap, plus the service overview for mn-21. The `lam.md` and deprecation-post ranges were unnecessary, since I already had those answers.
+
+2. **What would have saved rounds**
+   - **SKILL.md:** "If the documents mix languages, ask each question in both languages in the first batch." This would probably have found mn-06 in round one.
+   - **SKILL.md:** "Do not send a search for a fact that a parallel read already covers."
+   - **Excerpt choice:** for "how long", "page size" or "when" questions, prefer passages containing a number or date. For mn-04, mn-13 and mn-16 the right file was found or hinted, but not the line with the value.
+   - **Newer notices:** when a later post changes a date, show that line beside the older one. For mn-16, the excerpts showed 20.10.2026 and only the hint led to the correction.
+   - **`read` cap:** warn which ranges will not fit, or shorten every range instead of dropping the last files.
+
+3. **Not needed**
+   - Most of the "Not shown to you before" passages, which were long and mostly irrelevant. One exception: U10 in call 4 supplied the "free, no contract" text for mn-21.
+   - Long front matter in excerpts, and the word-by-word "First result lacks" lists.
+   - The SKILL.md parts on Office files, OCR, structured data and drafts.
+
+4. **Verdicts I question**
+   - **mn-06:** looks like a format mismatch. My answer lists every endpoint in the key and gives the date as "29 December 2017", while the key has "29.12.2017". It also says LAM data in `free-flow-speeds` keeps updating.
+   - **mn-21:** debatable. No per-call price is documented, but `palvelun-esittely-en.md` says using the data is free, and the terms allow commercial use. I think that answers the question. If the key means "no price list exists", NOT DOCUMENTED plus that sentence would also be fair.
+   - I see no error in the other verdicts. For the two ungraded questions, mn-19 and mn-24, my answers match the key.

@@ -50,7 +50,7 @@ Agents should find the relevant details in a folder of documents at least as rel
   place and two of them went the other way. By the outcomes written before the runs the gain is not repeated in full; what to make of it is the owner's decision. Every run with the skill used fewer tokens than the run without it. The
   folders were no longer unused in the repeat.
 - The four-folder comparison predates the current changes. Review its Windows repeat separately.
-  The larger archived tasks still need a comparison of the current code on both hosts.
+  The larger archived tasks are measured with Claude Code on Linux (30 December); Codex still needs the comparison.
   Check macOS and compare the released plugin on those four folders separately.
   Semantic search is off by default. Its [25 December trial](meaning-search-plan.md#agent-runs-of-25-december-not-passed) did not pass.
 
@@ -59,7 +59,8 @@ Agents should find the relevant details in a folder of documents at least as rel
 1. Keep the four-folder repeat and any new release comparison separate. The owner decides the release.
 2. Check the [exception retrieval experiment](search-experiments.md#finding-exceptions-in-a-different-section-28-december-2026) and [adjacent paragraphs](search-experiments.md#context-at-a-markdown-paragraph-boundary) in fresh paired runs. Review Go and Node answers for any details displaced by another paragraph. Check what the host actually displayed, including truncated tool results.
 3. Check the [Office fixes](todo.md#leads-of-the-repeat-on-windows-28-december) in the next paired Office run. Keep the existing approval boundary.
-4. **Before a release:** the release checks of `AGENTS.md` with the code to be released: at least five pairs a task, total and median tokens below ordinary files on every task, lost pairs explained, misses reviewed by hand. Then the root README against the code, one
+4. The [release runs of 30 December](todo.md#release-runs-of-30-december-2026) with Claude Code on Linux are recorded. Codex runs of the same tasks are under way.
+   **Before a release:** the release checks of `AGENTS.md` with the code to be released: at least five pairs a task, total and median tokens below ordinary files on every task, lost pairs explained, misses reviewed by hand. Then the root README against the code, one
    What's new section, and the three version files.
 5. **The added passages:** [`stop-rule-plan.md`](stop-rule-plan.md), from its step 3. A stop rule and several changes of the ranking were tested and dropped, so do not try them again. Write the questions of a new folder before any
    search; the four folders no longer count as unused.

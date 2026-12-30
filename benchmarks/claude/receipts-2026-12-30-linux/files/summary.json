@@ -1,0 +1,514 @@
+{
+  "startedAt": "2026-12-30T05:06:43.301Z",
+  "corpus": {
+    "revision": "kirjastokierto-fi-v1",
+    "manifestSha256": "ff3388d3445b862519b92aa3b346032748325b816cd73613247f00e11a307a67",
+    "files": 441,
+    "bytes": 12590557,
+    "office": true
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/finnish-dispatch/receipts.en.md",
+  "taskSha256": "4757ad859f4f2c2d3bc2659e0d113c958a2c39465cd4d3b91581f3b359e15bf3",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 24454,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "a9ec3e82-bd6a-4817-a67f-6d8fb82c3e5d",
+      "usage": {
+        "input_tokens": 138863,
+        "cached_input_tokens": 111887,
+        "cache_write_input_tokens": 26964,
+        "output_tokens": 2729,
+        "cost_usd": 0.2927174,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 138863,
+            "cached_input_tokens": 111887,
+            "cache_write_input_tokens": 26964,
+            "output_tokens": 2729,
+            "cost_usd": 0.2927174
+          }
+        }
+      },
+      "totalTokens": 141592,
+      "uncachedInputTokens": 26976,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 138863,
+          "cached_input_tokens": 111887,
+          "cache_write_input_tokens": 26964,
+          "output_tokens": 2729,
+          "cost_usd": 0.2927174
+        }
+      },
+      "commands": 12,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 14076,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01LQXBAGb1ctaqUK9o22s4Nj",
+            "command": "cd /tmp/document-task-cfyoMK/docs; find . -type f | wc -l; find . -type f | head -200 | xargs ls -la; which pandoc libreoffice tesseract pdftotext; python3 -c \"import openpyxl,docx\""
+          },
+          {
+            "id": "toolu_01QVwb1DnJ8AZ4KcyVPn68YD",
+            "command": "unzip -p /tmp/document-task-cfyoMK/docs/kiertokirjeet/K-03.docx word/document.xml"
+          },
+          {
+            "id": "toolu_01ApUnptgfGbyqW5EnZLEZPT",
+            "command": "unzip -p /tmp/document-task-cfyoMK/docs/kiertokirjeet/K-09.docx word/document.xml"
+          },
+          {
+            "id": "toolu_015ju897jqCeo2kv9WUtRkUi",
+            "command": "unzip -p /tmp/document-task-cfyoMK/docs/kiertokirjeet/K-12.docx word/document.xml"
+          },
+          {
+            "id": "toolu_0128zjmkeCpinaeryCpwRPcf",
+            "command": "unzip -l /tmp/document-task-cfyoMK/docs/liitteet/S-10.xlsx"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01HqeJXvRjNWw19PWuzGS3Mq",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 26953,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "8fd0583e-b5c2-47d6-ac97-e2ca5a27f8d1",
+      "usage": {
+        "input_tokens": 171956,
+        "cached_input_tokens": 147336,
+        "cache_write_input_tokens": 24606,
+        "output_tokens": 3030,
+        "cost_usd": 0.2869712,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 171956,
+            "cached_input_tokens": 147336,
+            "cache_write_input_tokens": 24606,
+            "output_tokens": 3030,
+            "cost_usd": 0.2869712
+          }
+        }
+      },
+      "totalTokens": 174986,
+      "uncachedInputTokens": 24620,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 171956,
+          "cached_input_tokens": 147336,
+          "cache_write_input_tokens": 24606,
+          "output_tokens": 3030,
+          "cost_usd": 0.2869712
+        }
+      },
+      "commands": 11,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 12078,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01EgacCTW7cT1a83yx5vFNPy",
+            "command": "cd /tmp/document-task-8VlH1K/docs; find . -type f | wc -l; find . -type f | head -150 | xargs ls -la; find . -type f | sed 's/.*\\.//' | sort | uniq -c; which libreoffice pdftotext tesseract"
+          },
+          {
+            "id": "toolu_012qQbmjXXyv7JZ9mf74XrEN",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/kiertokirjeet/K-03.docx word/document.xml"
+          },
+          {
+            "id": "toolu_0181jK6hcydQS12wSM5t5ePG",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/kiertokirjeet/K-09.docx word/document.xml"
+          },
+          {
+            "id": "toolu_01Vj2vzSbjnD1p4crtai9yrn",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/kiertokirjeet/K-12.docx word/document.xml"
+          },
+          {
+            "id": "toolu_01Nct84jKMdPqtvBMntfRBai",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/liitteet/S-04.xlsx \"xl/*.xml\" \"xl/worksheets/*.xml\""
+          },
+          {
+            "id": "toolu_01T3QfUwYU8Q9wTrA2isVe4f",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/liitteet/S-10.xlsx \"xl/*.xml\" \"xl/worksheets/*.xml\""
+          },
+          {
+            "id": "toolu_01CKxkZjc9DGGVnLBBbqfqGn",
+            "command": "unzip -p /tmp/document-task-8VlH1K/docs/liitteet/S-12.xlsx \"xl/*.xml\" \"xl/worksheets/*.xml\""
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01Lcxw4j192nwt4qzCP5LRW9",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 21521,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "b617e907-8083-4a3b-942d-b4f267a3f24e",
+      "usage": {
+        "input_tokens": 177299,
+        "cached_input_tokens": 153131,
+        "cache_write_input_tokens": 24154,
+        "output_tokens": 2134,
+        "cost_usd": 0.2665942,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 177299,
+            "cached_input_tokens": 153131,
+            "cache_write_input_tokens": 24154,
+            "output_tokens": 2134,
+            "cost_usd": 0.2665942
+          }
+        }
+      },
+      "totalTokens": 179433,
+      "uncachedInputTokens": 24168,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 177299,
+          "cached_input_tokens": 153131,
+          "cache_write_input_tokens": 24154,
+          "output_tokens": 2134,
+          "cost_usd": 0.2665942
+        }
+      },
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 12400,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_012JpuHihn3PxYkJGDMu2fVB",
+            "command": "cd /tmp/document-task-ZXpklY/docs; find . -type f | xargs ls -la | head -200; find . -type f | wc -l"
+          },
+          {
+            "id": "toolu_01PGtzQbc8EBpQUKzCsj4Em3",
+            "command": "grep -rhvE \"Vastaanotto vahvistettu. Siirtoluettelo toimitettu kuljettajalle.$\" /tmp/document-task-ZXpklY/docs/paivakirjat/Kide/2025-12.txt"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 27427,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "9da2216f-1a4b-46e6-9baa-3b589345bdd7",
+      "usage": {
+        "input_tokens": 161936,
+        "cached_input_tokens": 140360,
+        "cache_write_input_tokens": 21562,
+        "output_tokens": 2952,
+        "cost_usd": 0.259664,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 161936,
+            "cached_input_tokens": 140360,
+            "cache_write_input_tokens": 21562,
+            "output_tokens": 2952,
+            "cost_usd": 0.259664
+          }
+        }
+      },
+      "totalTokens": 164888,
+      "uncachedInputTokens": 21576,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 161936,
+          "cached_input_tokens": 140360,
+          "cache_write_input_tokens": 21562,
+          "output_tokens": 2952,
+          "cost_usd": 0.259664
+        }
+      },
+      "commands": 10,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 9974,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01A66LuLhCyHzonqj26aNEiG",
+            "command": "cd /tmp/document-task-2qEmOi/docs; for f in kiertokirjeet/*.docx; do echo \"== $f\"; unzip -l $f; unzip -p $f word/document.xml; echo; done; for f in liitteet/*.xlsx; do echo \"== $f\"; unzip -l $f; unzip -p $f xl/workbook.xml; echo; unzip -p $f xl/sharedStrings.xml | head -c 3000; echo; for s in $(unzip -Z1 $f | grep worksheets/); do echo \"-- $s\"; unzip -p $f $s | head -c 2500; echo; done; done"
+          },
+          {
+            "id": "toolu_01BJhRSkCDcGwMUiywzcjZg9",
+            "command": "grep -rhvE \"^[0-9]{3}\\. [0-9-]+ \\| Vuoro \\S+ \\| Sinetti [0-9-]+ \\| Lähettäjä \\S+ \\| Määränpää \\S+ \\| Niteitä [0-9]+ \\| Laatikko [0-9]+ \\| Vastaanotto vahvistettu\\. Siirtoluettelo toimitettu kuljettajalle\\.\\s*$\" /tmp/document-task-2qEmOi/docs/paivakirjat | grep -v \"aineistokuljetusten vuorokirja\" | sort | uniq -c | sort -rn | head -60"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01TyA7JE2R4weXaYeRRzeRDh",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 18905,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "88433083-ad9a-48d7-9128-6446c2ea3b41",
+      "usage": {
+        "input_tokens": 149762,
+        "cached_input_tokens": 107267,
+        "cache_write_input_tokens": 42485,
+        "output_tokens": 1928,
+        "cost_usd": 0.39993340000000005,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 149762,
+            "cached_input_tokens": 107267,
+            "cache_write_input_tokens": 42485,
+            "output_tokens": 1928,
+            "cost_usd": 0.39993340000000005
+          }
+        }
+      },
+      "totalTokens": 151690,
+      "uncachedInputTokens": 42495,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 149762,
+          "cached_input_tokens": 107267,
+          "cache_write_input_tokens": 42485,
+          "output_tokens": 1928,
+          "cost_usd": 0.39993340000000005
+        }
+      },
+      "commands": 9,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24328,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01V5EroPPg1RNqem3juBv1zs",
+            "command": "cd /tmp/document-task-IP5y4J/docs; find . -type f | wc -l; find . -type f | sed 's/.*\\.//' | sort | uniq -c; find . -type f | head -150 | xargs ls -la"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01HQYanV7oKjBv3Wn6frcQQv",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

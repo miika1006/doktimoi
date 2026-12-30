@@ -1,0 +1,527 @@
+{
+  "startedAt": "2026-12-30T04:41:50.236Z",
+  "corpus": {
+    "manifestSha256": "89c26050cc2aea04f483924df3bdb22ec87a63a2094f91efe6ed9b1a337e7ed1",
+    "files": 131,
+    "bytes": 2664283,
+    "office": false
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/corpora/go-docs/task.md",
+  "taskSha256": "c1442e8b30db4633cb70898511721fe942c3e3ecad968c413eb197d746a9b1a0",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 68569,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "3bb4ecb4-02d6-405b-a327-68bac1fd61ef",
+      "usage": {
+        "input_tokens": 249290,
+        "cached_input_tokens": 182598,
+        "cache_write_input_tokens": 66680,
+        "output_tokens": 8847,
+        "cost_usd": 0.7469476,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 249290,
+            "cached_input_tokens": 182598,
+            "cache_write_input_tokens": 66680,
+            "output_tokens": 8847,
+            "cost_usd": 0.7469476
+          }
+        }
+      },
+      "totalTokens": 258137,
+      "uncachedInputTokens": 66692,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 249290,
+          "cached_input_tokens": 182598,
+          "cache_write_input_tokens": 66680,
+          "output_tokens": 8847,
+          "cost_usd": 0.7469476
+        }
+      },
+      "commands": 9,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 40704,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01WCy4hFGtSHD3Y5UuYwizxu",
+            "command": "cd /tmp/document-task-4YavNN/docs; p(){ echo \"=== $1:$2\"; awk -v r=\"$2\" 'BEGIN{split(r,a,\"-\")} NR>=a[1]&&NR<=a[2]{print NR\": \"$0}' $1; }\np doc/faq.md 1300-1312; p doc/faq.md 1340-1370; p doc/faq.md 1520-1545; p doc/effective_go.html 2695-2745; p doc/go1.25.md 94-122; p doc/go1.13.md 30-62; p doc/go1.24.md 18-30; p doc/go1.23.md 36-46; p doc/go1.28.md 105-125; p doc/go1.19.md 150-185; p doc/gc-guide.html 416-500; p doc/gc-guide.html 640-650; p doc/pgo.md 50-85; p doc/go1.21.md 175-195; p doc/go1.20.md 145-180; p doc/database/manage-connections.md 38-75"
+          },
+          {
+            "id": "toolu_01NPY7jkzBUTBL87M2kRJYCd",
+            "command": "cd /tmp/document-task-4YavNN/docs; p(){ echo \"=== $1:$2\"; awk -v r=\"$2\" 'BEGIN{split(r,a,\"-\")} NR>=a[1]&&NR<=a[2]{print NR\": \"$0}' $1; }\np doc/go1.22.md 18-40; p doc/toolchain.md 10-62; p doc/toolchain.md 206-245; p doc/database/sql-injection.md 8-30; p doc/modules/version-numbers.md 70-82; p doc/modules/version-numbers.md 140-165; p doc/tutorial/getting-started.html 95-140; p doc/security/fuzz/index.md 72-110; p doc/security/fuzz/index.md 178-202; p doc/tutorial/fuzz.md 300-330; p ref/mod.md 120-140; p ref/mod.md 285-345; p ref/mod.md 3715-3765; grep -nE \"^### .*directive|^GoMod|^Directive|= \\\"(module|go|toolchain|tool|ignore|godebug)\" ref/mod.md; grep -niE \"keyword\" ref/mod.md doc/modules/gomod-ref.md\ngrep -rnE \"\\`clear\\`|calling convention|register.based|ABI\" doc/*.md | cut -c1-250; grep -rniE \"closures|for.?loop\" doc/faq.md doc/go1.2[0-9].md doc/effective_go.html doc/articles | cut -c1-200\ngrep -rniE \"django|\\brails|terraform|ansible|machine.learning|blockchain|tensorflow|provision|kubernetes|deploy\" . | cut -c1-250; grep -rniE \"mirror|how many modules|million\" ref doc --include=*.md | cut -c1-200|head -40; grep -rnE \"GOGC.*(100|default)|(default|100).*GOGC|SetGCPercent\" . | cut -c1-250"
+          },
+          {
+            "id": "toolu_014E1mCRzKjviWji2ByrgvM8",
+            "command": "cd /tmp/document-task-4YavNN/docs; p(){ echo \"=== $1:$2\"; cat -n $1 | sed -n \"$2p\"; }\np doc/faq.md 1300,1312; p doc/faq.md 1340,1370; p doc/faq.md 1520,1545; p doc/effective_go.html 2695,2745; p doc/go1.25.md 94,122; p doc/go1.13.md 30,62; p doc/go1.24.md 18,30; p doc/go1.23.md 36,46; p doc/go1.28.md 105,125; p doc/go1.19.md 150,185; p doc/gc-guide.html 416,500; p doc/gc-guide.html 640,650"
+          },
+          {
+            "id": "toolu_01BuCmB29a79TXHf8fBjYqPF",
+            "command": "cd /tmp/document-task-4YavNN/docs; p(){ echo \"=== $1:$2\"; cat -n $1 | sed -n \"$2p\"; }\np doc/pgo.md 50,85; p doc/go1.21.md 175,195; p doc/go1.20.md 145,180; p doc/database/manage-connections.md 38,75; p doc/go1.22.md 18,40; p doc/toolchain.md 10,62; p doc/toolchain.md 206,245; p doc/database/sql-injection.md 8,30; p doc/modules/version-numbers.md 70,82; p doc/modules/version-numbers.md 140,165; p doc/tutorial/getting-started.html 95,140"
+          },
+          {
+            "id": "toolu_01S4seN6RMNU9WYRgPchh5UM",
+            "command": "cd /tmp/document-task-4YavNN/docs; p(){ echo \"=== $1:$2\"; cat -n $1 | sed -n \"$2p\"; }\np doc/security/fuzz/index.md 72,110; p doc/security/fuzz/index.md 178,202; p doc/tutorial/fuzz.md 300,330; p ref/mod.md 120,140; p ref/mod.md 285,345; p ref/mod.md 3715,3765; grep -nE \"^### .*directive|^GoMod|^Directive\" ref/mod.md; grep -niE \"keyword\" ref/mod.md doc/modules/gomod-ref.md"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 71447,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "de822b69-53e7-4a45-95e2-720b275174d6",
+      "usage": {
+        "input_tokens": 323045,
+        "cached_input_tokens": 255796,
+        "cache_write_input_tokens": 67235,
+        "output_tokens": 9494,
+        "cost_usd": 0.7789752,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 323045,
+            "cached_input_tokens": 255796,
+            "cache_write_input_tokens": 67235,
+            "output_tokens": 9494,
+            "cost_usd": 0.7789752
+          }
+        }
+      },
+      "totalTokens": 332539,
+      "uncachedInputTokens": 67249,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 323045,
+          "cached_input_tokens": 255796,
+          "cache_write_input_tokens": 67235,
+          "output_tokens": 9494,
+          "cost_usd": 0.7789752
+        }
+      },
+      "commands": 12,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 40213,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_013PQnvTMTZq7N8na3Ph54jK",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p(){ echo \"=== $1 $2\"; sed -n \"$2p\" $1 | cat -n | awk -v s=${2%%,*} '{n=$1+s-1; $1=\"\"; print n\":\"$0}'; }\np faq.md 1296,1312; p faq.md 1338,1370; p faq.md 1440,1495; p faq.md 1520,1545; p effective_go.html 2700,2730; p go1.21.md 35,60; p go1.21.md 108,130; p go1.21.md 175,192; p go1.22.md 24,60; p go1.25.md 94,122; p go1.24.md 15,35; p go1.23.md 34,48; p go1.28.md 105,125; p go1.19.md 148,190; p go1.13.md 30,66; p toolchain.md 10,75; p toolchain.md 120,260; p pgo.md 50,75; p go1.20.md 150,170; p gc-guide.html 414,500"
+          },
+          {
+            "id": "toolu_01A2dQn56hMYNVuqPXJMZrg8",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p(){ echo \"=== $1 $2\"; sed -n \"$2p\" $1 | cat -n | awk -v s=${2%%,*} '{n=$1+s-1; $1=\"\"; print n\":\"$0}'; }\ngrep -nEi \"calling convention|register\" go1.17.md go1.18.md go1.19.md | head -30\ngrep -rnEi \"SetMaxIdle|idle\" database | head; p database/manage-connections.md 1,99; grep -rnEi \"placeholder|parameter marker|\\\\\\$1|driver\" database tutorial/database-access.md | cut -c1-300\np modules/version-numbers.md 1,234; p modules/gomod-ref.md 1,75; grep -nE \"^#\" modules/gomod-ref.md ../ref/mod.md\ngrep -rnEi \"default (value )?(of|is) .*100|100 by default|SetGCPercent\" . | cut -c1-250\ngrep -rnEi \"go mod init\" tutorial/getting-started.html\np security/fuzz/index.md 72,110; p security/fuzz/index.md 175,205\ngrep -rnEi \"\\bruby\\b|python web|deploy|artificial|tensorflow|crypto ?currenc|\\bAI\\b|infrastructure|kubernetes\" . | cut -c1-250 | head -50\ngrep -rnEi \"(million|thousand|number of|[0-9]+) (public )?modules|proxy.golang.org\" .. | cut -c1-260 | head -50"
+          },
+          {
+            "id": "toolu_01Yc69fdgASa1eACvVWizoiM",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p() { echo \"=== $1 $2\"; nl -ba -w1 $1 | sed -n \"$2p\"; }\np faq.md 1296,1312; p faq.md 1338,1370; p faq.md 1440,1495; p faq.md 1520,1545; p effective_go.html 2700,2730; p go1.21.md 35,60; p go1.21.md 108,130; p go1.21.md 175,192; p go1.22.md 24,60"
+          },
+          {
+            "id": "toolu_01QRnxuEsaVoo9kJtNnzDYG3",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p() { echo \"=== $1 $2\"; nl -ba -w1 $1 | sed -n \"$2p\"; }\np go1.25.md 94,122; p go1.24.md 15,35; p go1.23.md 34,48; p go1.28.md 105,125; p go1.19.md 148,190; p go1.13.md 30,66; p toolchain.md 10,75; p toolchain.md 120,262"
+          },
+          {
+            "id": "toolu_01Sbh3LHRjLyctUdJ9v6c3aq",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p() { echo \"=== $1 $2\"; nl -ba -w1 $1 | sed -n \"$2p\"; }\np pgo.md 50,75; p go1.20.md 140,170; p gc-guide.html 410,500; p gc-guide.html 640,660; p database/manage-connections.md 1,99; p modules/version-numbers.md 20,234"
+          },
+          {
+            "id": "toolu_01KT1eVwMv8hhaZEDLZczCyU",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p() { echo \"=== $1 $2\"; nl -ba -w1 $1 | sed -n \"$2p\"; }\ngrep -nEi \"calling convention|register-based|registers\" go1.17.md go1.18.md go1.19.md; p go1.17.md 355,410; p go1.18.md 465,500\ngrep -rnEi 'placeholder|parameter marker|different driver|depending on the d' database tutorial/database-access.md | cut -c1-300\np modules/gomod-ref.md 1,75; grep -nE \"^#\" modules/gomod-ref.md; p ../ref/mod.md 290,430; p ../ref/mod.md 470,492; p tutorial/getting-started.html 95,130"
+          },
+          {
+            "id": "toolu_015m26qCsTgzFgYWxi5JjuEg",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc; p() { echo \"=== $1 $2\"; nl -ba -w1 $1 | sed -n \"$2p\"; }\ngrep -rnEi 'GOGC.*(default|100)|default.*GOGC|100 by default|SetGCPercent|gcpercent' . | cut -c1-250\np security/fuzz/index.md 72,115; p security/fuzz/index.md 175,205\ngrep -rnEiw 'ruby|deploy|deployment|tensorflow|cryptocurrency|AI|infrastructure|kubernetes|neural|provision|provisioning|cloud|GPU|numerical' . | cut -c1-230 | head -70\ngrep -rnEi '(million|thousand|number of|[0-9]+) (public |go |distinct )?modules|proxy\\.golang\\.org' .. | cut -c1-260 | head -50; p ../ref/mod.md 2885,2915; p ../ref/mod.md 3720,3762; p ../ref/mod.md 3868,3892"
+          },
+          {
+            "id": "toolu_01TTXmb6zQRJtyU68rrGWfg9",
+            "command": "cd /tmp/document-task-v0ae5M/docs/doc\ngrep -n \"\" faq.md | sed -n '195,215p;1495,1520p'; grep -n \"\" go1.18.md | sed -n '468,500p'; grep -n \"\" go1.22.md | sed -n '129,150p'; grep -n \"\" gc-guide.html | sed -n '628,637p;704,710p;840,850p'\ngrep -n \"\" modules/gomod-ref.md | sed -n '219,252p;671,678p'; grep -n \"\" ../ref/mod.md | sed -n '632,665p;755,766p;4464,4512p'\ngrep -rlEi 'GOGC|gcpercent' ..; grep -rniE 'GOGC' devel diagnostics.html | head; grep -n \"\" database/querying.md | sed -n '57,64p'; grep -n \"\" database/sql-injection.md | sed -n '20,28p'\ngrep -rniE 'django|rails|terraform|ansible|machine.learning|blockchain|data science|web framework' .. | cut -c1-200\ngrep -rnE 'loopvar|lines? .go 1.22|per-iteration' .. | cut -c1-200 | head; grep -n \"\" tutorial/fuzz.md | sed -n '296,330p'\ngrep -rniE 'module (mirror|proxy).{0,80}[0-9]{3,}|modules (served|available)|index.golang' .. | cut -c1-200 | head"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 75641,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "625806fe-8cb2-4efc-9ee8-6d161cb11ccc",
+      "usage": {
+        "input_tokens": 288377,
+        "cached_input_tokens": 212811,
+        "cache_write_input_tokens": 75554,
+        "output_tokens": 10377,
+        "cost_usd": 0.8545822000000001,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 288377,
+            "cached_input_tokens": 212811,
+            "cache_write_input_tokens": 75554,
+            "output_tokens": 10377,
+            "cost_usd": 0.8545822000000001
+          }
+        }
+      },
+      "totalTokens": 298754,
+      "uncachedInputTokens": 75566,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 288377,
+          "cached_input_tokens": 212811,
+          "cache_write_input_tokens": 75554,
+          "output_tokens": 10377,
+          "cost_usd": 0.8545822000000001
+        }
+      },
+      "commands": 40,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 43771,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_011yW6mWBsjXimpoMKhEMjZe",
+            "command": "cd /tmp/document-task-MrCRgd/docs; find . -type f | wc -l; find . -type f | xargs wc -c | sort -k2 | head -300"
+          },
+          {
+            "id": "toolu_01DXk3c1Lbt3CSdSZbtWKncP",
+            "command": "cd /tmp/document-task-MrCRgd/docs; g(){ echo \"=== $1\"; grep -rnEi \"$1\" . | cut -c1-420 | head -${2:-15}; }; g '\\?:|ternary'; g 'by communicating'; g '\\bclear\\b.*(map|slice)'; g 'loop variable|per-iteration|each iteration'; g 'cgroup|CPU limit|CPU request' 20; g 'register-based' 20; g '0b|binary integer'; g 'generic type alias'; g 'GOMEMLIMIT|soft memory limit' 20; g 'GOTOOLCHAIN' 30"
+          },
+          {
+            "id": "toolu_018xXrNRrPe5q9xRqbRAHy8x",
+            "command": "cd /tmp/document-task-MrCRgd/docs; g(){ echo \"=== $1\"; grep -rnEi \"$1\" . | cut -c1-420 | head -${2:-15}; }; g 'default\\.pgo|-pgo' 20; g 'MaxIdleConns|idle connections'; g 'placeholder' 20; g 'pre-release|beta' 30; g 'fallback|404|410' 20; g 'GC roots|GOGC' 40; g 'go mod init' 20; g '\\-fuzz' 20; g 'django|rails|terraform|ansible|machine learning|blockchain|tensorflow' 20; g 'proxy.golang.org|module mirror' 20"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 4,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 71318,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "77d29eac-354e-405d-a815-ec279b4d7ad9",
+      "usage": {
+        "input_tokens": 302173,
+        "cached_input_tokens": 230749,
+        "cache_write_input_tokens": 71412,
+        "output_tokens": 9245,
+        "cost_usd": 0.8023937999999999,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 302173,
+            "cached_input_tokens": 230749,
+            "cache_write_input_tokens": 71412,
+            "output_tokens": 9245,
+            "cost_usd": 0.8023937999999999
+          }
+        }
+      },
+      "totalTokens": 311418,
+      "uncachedInputTokens": 71424,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 302173,
+          "cached_input_tokens": 230749,
+          "cache_write_input_tokens": 71412,
+          "output_tokens": 9245,
+          "cost_usd": 0.8023937999999999
+        }
+      },
+      "commands": 27,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 44768,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01W2gT11kM6pTR1dqGJJLkFb",
+            "command": "cd /tmp/document-task-4ZyNii/docs; find . -type f | wc -l; find . -type f | xargs wc -lc | sort -k3 | head -300"
+          },
+          {
+            "id": "toolu_01GzgvFzveMUk3Y6Rz2A3Giu",
+            "command": "p(){ echo \"=== $1 $2\"; sed -n \"$2p\" \"$1\" | cat; }\ncat -n doc/go1.25.md | sed -n '90,140p'; cat -n doc/go1.21.md | sed -n '34,75p;105,125p;1000,1012p'; cat -n doc/go1.22.md | sed -n '15,70p'; cat -n doc/go1.17.md | sed -n '365,425p'; cat -n doc/go1.18.md | sed -n '440,540p'; cat -n doc/go1.24.md | sed -n '15,35p'; cat -n doc/go1.23.md | sed -n '35,50p'; cat -n doc/go1.28.md | sed -n '15,130p'; cat -n doc/go1.19.md | sed -n '145,190p'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01WrEtnp8d5HWqFV5o25gaem",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 72143,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "3bd5ddba-9baf-43c3-ba99-163a75a07dc1",
+      "usage": {
+        "input_tokens": 372522,
+        "cached_input_tokens": 303389,
+        "cache_write_input_tokens": 69117,
+        "output_tokens": 9059,
+        "cost_usd": 0.7948578,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 372522,
+            "cached_input_tokens": 303389,
+            "cache_write_input_tokens": 69117,
+            "output_tokens": 9059,
+            "cost_usd": 0.7948578
+          }
+        }
+      },
+      "totalTokens": 381581,
+      "uncachedInputTokens": 69133,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 372522,
+          "cached_input_tokens": 303389,
+          "cache_write_input_tokens": 69117,
+          "output_tokens": 9059,
+          "cost_usd": 0.7948578
+        }
+      },
+      "commands": 29,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 40931,
+      "modelRounds": 8,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01QcnURybnhs15XW9jwvTC9G",
+            "command": "cd /tmp/document-task-upq7Et/docs; g(){ echo \"=== $1\"; grep -rnEi -- \"$1\" . | cut -c1-400 | head -${2:-15}; }\ng 'ternary|\\?:'; g 'share memory by communicating|by sharing memory'; g '\\bclear\\b.*(map|slice)|built-in.*clear'; g 'loopvar|per-iteration|loop variable' 20; g 'GOMAXPROCS' 40; g 'register-based|calling convention' 20; g '0b|binary (integer )?literal|digit separator'; g 'generic type alias|aliastypeparams'; g 'GOMEMLIMIT|soft memory limit' 20; g 'GOTOOLCHAIN' 40"
+          },
+          {
+            "id": "toolu_01A4cf85dCMVxzeqzJDsWtas",
+            "command": "cd /tmp/document-task-upq7Et/docs; g(){ echo \"=== $1\"; grep -rnEi -- \"$1\" . | cut -c1-400 | head -${2:-15}; }\ng 'default\\.pgo|-pgo' 30; g 'MaxIdleConns|idle connections' 20; g 'placeholder' 20; g 'pre-release|beta' 40; g 'GOPROXY' 40; g 'GC roots|root set|GOGC' 60; g 'go mod init' 20; g '-fuzz' 30; g 'django|rails'; g 'terraform|ansible'; g 'machine learning|blockchain'; g 'proxy.golang.org' 30"
+          },
+          {
+            "id": "toolu_01XFvF9fuXigh3kKSTmGknVd",
+            "command": "cd /tmp/document-task-upq7Et/docs\nfor p in 'ternary|\\?:' 'share memory by communicating|by sharing memory' 'built-in.*clear|<code>clear|`clear`' 'loopvar|per-iteration|loop variable' 'register-based|calling convention' '0b|binary integer literal|digit separator' 'generic type alias|aliastypeparams' 'GOMEMLIMIT|soft memory limit'; do echo \"=== $p\"; grep -rnEi -e \"$p\" . | cut -c1-350 | head -25; done"
+          },
+          {
+            "id": "toolu_01CeimTGaFpv4rirXqdTitP2",
+            "command": "cd /tmp/document-task-upq7Et/docs\nfor p in 'GOMAXPROCS' 'GOTOOLCHAIN' 'default\\.pgo|-pgo' 'MaxIdleConns|idle connections' 'placeholder' 'pre-release|beta version'; do echo \"=== $p\"; grep -rnEi -e \"$p\" . --exclude=weekly.html | cut -c1-330 | head -45; done"
+          },
+          {
+            "id": "toolu_01VQ8unsETyUF1Yr5Hn7piXr",
+            "command": "cd /tmp/document-task-upq7Et/docs\nfor p in 'GC roots|root set|GOGC' 'go mod init' '-fuzz' 'django|rails' 'terraform|ansible|kubernetes|provision' 'machine learning|blockchain|tensorflow' 'proxy.golang.org' 'GOPROXY'; do echo \"=== $p\"; grep -rnEi -e \"$p\" . --exclude=weekly.html | cut -c1-330 | head -45; done"
+          },
+          {
+            "id": "toolu_01UVMf3eUogQ6chw3xmA2rzM",
+            "command": "grep -rnE --exclude=weekly.html -e 'GOMAXPROCS|GOTOOLCHAIN|default\\.pgo|MaxIdleConns|idle connections|laceholder|`clear|>clear<' . | cut -c1-300"
+          },
+          {
+            "id": "toolu_01QyXQ9fELxz7RbJPDjYFNWB",
+            "command": "grep -rnEi --exclude=weekly.html -e 'by default.{0,40}100|GOGC.{0,20}(default|100)|default.{0,40}GOGC|SetGCPercent|gcpercent|GC percentage' ./doc"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 2,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

@@ -1,0 +1,23 @@
+1. **Failed, repeated or extra calls**
+   - No call failed and nothing was repeated. All questions were resolved.
+   - The three rounds were skill plus `files`, then batch plus read, then the answer.
+   - The separate `read` came from my own choice. For or-09 I needed a ranking of `sector-counts.csv` and wasn't sure `compare` would show ties or second place, so I read the 12-row file.
+   - Adding `top-economies.csv:1-20` to that read was a waste. The compare/join already covered or-06, and those lines held only US rows for 2000–2018.
+   - My "United States population 2024" lookup was also unnecessary. I added it as a fallback because I didn't know whether the population data reached 2025.
+
+2. **Fewer rounds**
+   - I see no safe way to drop a round here: I needed the field names before writing the batch. If the SessionStart hook included the `files` output (about 2,200 characters) and the v1 template, one round could go.
+   - In `files`, show the year range per table, such as `Year 1960–2025`. That would have removed my fallback lookup. It would also have hinted that 2030 is absent.
+   - Document a ranking form, such as `"compare":{"op":"max","top":3}` with ties included. Or state that `compare` already returns all rows for small tables, if it does. That would have removed the `read`.
+   - A `derive` option (ratio or difference of two lookups) would help with or-03, or-04, or-05 and or-15. I did that arithmetic by hand, which is an error risk rather than a round cost.
+
+3. **Not needed**
+   - The `read` output appended U1–U14, "passages that may answer", which were mostly historic Finland and Sweden rows. They made up most of that call's output and changed no answer, though U11 conveniently showed Finland's series ending in 2025.
+   - For or-19 and or-20, `In no source as typed: unemployment` / `inflation` was decisive. The roughly 20 excerpts that followed (E33–E51) were noise. When the key term is absent, one or two excerpts would do.
+   - For or-16, the `min` result returned all 39 Aruba rows; the first row would have been enough.
+   - In the template, `editions`, `charge` and `asOf` didn't apply to this corpus. In SKILL.md, the `unread`, draft-checking and OCR parts didn't apply either.
+
+4. **Key and verdicts**
+   - or-13's key is incomplete. The same sheet lists Jo Cox as a politician, died 16 June 2016 (row 11). The question's "he" may point to Castro, but the documents don't state gender, and the tool correctly reported `ambiguous multiple_records`. I'd reword the question or accept both.
+   - The keys for or-02 to or-05 say US dollars. The rows I saw label the column only "Value", so the unit comes from outside those rows. The numbers match.
+   - I saw no other errors in the keys or verdicts.

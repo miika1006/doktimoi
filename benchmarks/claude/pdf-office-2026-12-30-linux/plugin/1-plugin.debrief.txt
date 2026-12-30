@@ -1,0 +1,25 @@
+1. **Extra calls**
+   - **Call 5 (batch):** mostly redundant. I ran it alongside reads 3 and 4 as a hedge, and its DMARC, critical-vulnerability, comments and 180-day asks repeated ranges I was already reading. That was my habit; SKILL.md says to search only the gaps. It did return the risk formula, which read 4 dropped at the cap.
+   - **Call 6:** caused mainly by the output cap. Reads 3 and 4 left both BOD 18-02 pages and several worksheet ranges unread. For the key, I still needed only the 1-10 likelihood scale: E22 showed rows A6-A8 but omitted A5. I also wanted BOD 18-02 because it revokes BOD 16-01.
+   - **Call 7:** avoidable. I wanted issuance dates, which no question asked for, and BOD 20-01's was garbled.
+   - **First batch:** it often found the right document but showed a neighbouring passage. Missing were the DMARC deadlines, the 15/30-day limits, the Kaspersky deadlines, the NICS totals, the comments date, the 180 days and the risk formula. The `read` hints usually pointed to the right range. Some of my asks were long and mixed several facts.
+   - All questions with a documented key value were found.
+
+2. **What would have saved a round**
+   - **Excerpt choice:** when an ask contains "deadline", "days", "how many" or "total", prefer passages with numbers or dates. For tables, show the header plus the matching row and the Totals row.
+   - **Worksheet guidance:** keep adjacent guidance rows together (A4-A8).
+   - **Reads:** return the requested lines before anything else, and drop the "Not shown to you before" block while requested ranges remain unread. Some reads also expanded beyond my range: NICS lines 50-75 returned the whole page.
+   - **Cap planning:** state the `read` cap in SKILL.md and suggest splitting large reads across parallel calls.
+   - **SKILL.md wording:** "Do not search for a fact whose range you are reading in the same round. Do not fetch issue dates unless asked."
+   - With these changes, three rounds looks realistic: skill plus batch, one set of reads, answer.
+
+3. **Not needed**
+   - Most "Not shown to you before" passages, especially the Pilatus and flight-checklist ones. A few helped, such as the risk formula and late-comments rule.
+   - Repeated extraction warnings and "No passage has exactly this range" notices.
+   - SKILL.md's sections on structured data, `unread` drafts, semantic setup and index building.
+   - The "In no source as typed" notices were useful for po-20 to po-23.
+
+4. **Key and verdicts**
+   - **po-24:** I dispute this. The template's suggested statement says reporters have "no expectation of payment", which answers the question: no money is offered. Since that statement is optional, "no amount is stated" is also defensible, so I would accept either.
+   - **po-04:** the key is right for BOD 16-01's wording but should mention that BOD 18-02 revoked it and set the current rules.
+   - I see no other errors.

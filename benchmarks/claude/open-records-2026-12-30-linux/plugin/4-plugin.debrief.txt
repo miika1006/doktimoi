@@ -1,0 +1,23 @@
+1. **Failed, repeated or extra calls**
+   - No call failed. The final answer was one of the three rounds, so only two involved tools: skill plus `files`, then three parallel retrieval calls.
+   - Calls 4 and 5 overlapped: both returned the `arts` sheet. I expected a bare workbook read to show all sheets, but it returned the first passage and listed the others. I added the `--ask` batch as cover. SKILL.md says a bare workbook "lists its sheets", which I didn't apply carefully.
+   - Reading `top-economies.csv` was unnecessary, since the v1 compare already covered it. That was my own habit.
+   - In v1, I sent or-19 and or-20 as plain asks. They returned many irrelevant Finland and Sweden rows, although the "In no source as typed" notices were enough.
+   - or-03 and or-05 were found; see point 4.
+
+2. **Fewer rounds**
+   - The `files` round supplied paths and field labels, so removing it means putting that output in the SessionStart context. That would leave one tool round plus the answer.
+   - The separate calls could fit in one v1 request. The `files` template could show a mixed example: a lookup, a plain `ask`, and a small-table read together. SKILL.md mentions "mixed searches and reads" only through a reference file.
+   - Two useful request shapes would be a lookup accepting several values and years (`"value":["Norway","Sweden"]`, `"Year":["2023","2024"]`), and a ratio across joined tables (`gdp.Value / population.Value`). I worked out the per-capita figures by hand.
+   - For workbooks, `files` could list sheet names with row counts, and a bare read could state "2 sheets, showing 1" at the top.
+
+3. **Not needed**
+   - The "Not shown to you before" blocks added long runs of old Finland and Sweden rows. They did supply the remaining rows of the deaths sheets, which completed the politician check.
+   - The repeated header-only excerpts (E2, E4, E23) and full Aruba series for a `min` query.
+   - The charge/asOf/editions template, `unread`, and the index setup guidance, for this question set.
+
+4. **Key and verdicts**
+   - or-03 is a format mismatch: I gave 53,155.5, and the key rounds to 53,156.
+   - or-05 is the same: I gave 68 043,5, and the key rounds to 68 044. Both used the same inputs as the key and cited the expected rows. A small numeric tolerance would fix this.
+   - or-13's key is incomplete: the `other` sheet also lists Jo Cox as a politician, who died 6/16/16. The question's "he" may point to Castro, but its premise of a single politician is wrong.
+   - For or-02, or-03 and or-05, the key says US dollars. I saw no currency label in `gdp.csv`, so that unit appears to come from outside the indexed text I read.

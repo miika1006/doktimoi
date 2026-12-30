@@ -1,0 +1,27 @@
+1. No call failed. Round 1 was the skill plus the batch, round 2 was a second batch plus a read, and round 3 was the answer.
+   - **Needed in round 2:**
+     - na-01: E1 stopped just before "This is not a hard limit".
+     - na-05: the 8 to 16 KiB change was missing. The http.md and http2.md hits crowded out cli.md.
+     - na-15: "latin2 (only in util.md)" was reported, but the matching row was not shown.
+     - na-19: only `run()`'s default (`false`) appeared, not the CLI default. Answering from that would have been wrong.
+   - **Not needed:** the na-16 ask was a re-check of an adequate excerpt. The na-24 ask and the reads of `http.md`, `net.md`, `stream.md` and `util.md:1509-1533` mostly confirmed what I had. That was my habit, encouraged by `partial output_cap`, and SKILL.md already advises against it.
+   - **My wording:** I added names from memory (`setMaxListeners`, `schedulingPolicy`, `S_IWUSR`), although the hook said not to. For na-05 and na-19, I can't tell whether plainer wording would have ranked cli.md higher.
+
+2. These changes might have allowed two rounds:
+   - **Rare terms:** when a rare term occurs in only one source, always show its matching line. For na-15, that means the `latin2` table row with its header.
+   - **Excerpt endings:** extend an excerpt to the next paragraph when it directly qualifies the value, as in na-01.
+   - **Change history:** when an ask contains "changed" or "ever", favour passages whose section metadata records a change to that value.
+   - **Competing defaults:** if another file gives a default for the same concept, show one line from it, such as "also: cli.md:2283 `--test-concurrency`".
+   - **Output cap:** `partial output_cap` appeared on most questions, including fully answered ones, so it did not separate real gaps. Reserve it for cases where a query term or value is missing, or name what was omitted.
+   - **SKILL.md:** add "For two-part questions, use one `--ask` per part". I put both parts in one ask for na-01, na-05 and na-19.
+
+3. I did not need:
+   - Most of the "Not shown to you before" passages in round 2. U27 (`latin2`) and U1/U2 (the pool boundary) were useful, but many others were link lists, repeats or unrelated sections.
+   - The structured data, Office/OCR, `unread` and index-building instructions.
+   - Low-relevance excerpts, such as `v8.md` for body size and `tls.md` for WebSocket.
+
+4. I see no wrong verdict, with these notes on the key:
+   - **na-16:** the key says "below half", but `buffer.md` is inconsistent. Lines 826-830 and 867-872 say "less than", while 832-838 and 5479-5483 say "less than or equal to half". The key should accept either or mention the conflict.
+   - **na-12:** the key adds that only `S_IRUSR` and `S_IWUSR` are available on Windows. I did not see that passage and my answer omitted it.
+   - **na-19:** the key gives the CLI default. `run()` defaults to one file at a time, so the question should say "CLI" or the key should mention both.
+   - **Ungraded questions:** na-09, na-10, na-11, na-13, na-17 and na-18 agree with the key's main points.
