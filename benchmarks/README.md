@@ -141,7 +141,7 @@ the exit status or output and excludes it from completed command counts.
 Inspect these entries before using a run as evidence.
 
 Keep every pair in its original order, including expensive and failed runs.
-An average saving cannot offset a tie or loss. Review missing items against
+A saving on one task cannot offset a loss on another. Review missing items against
 the sources and what the model saw. If an item is missing more often with
 Doktimoi, repeat with five fresh pairs. A repeated deficit blocks release.
 Confirm a claimed accuracy gain in the same way. See the
