@@ -66,7 +66,7 @@ headers. A link is not an indexed path. Search its topic with `--ask`.
 Stop when covered.
 
 To check a plan or other draft, `unread` lists passages that fit it and that you have not
-seen. Run it when asked for a check, and when the session context says so, once before you finish:
+seen. Run it only when the user asks for unread passages or the session context says so, once before you finish:
 
 ```sh
 <doktimoi> unread "<folder>" --draft "plan.md"

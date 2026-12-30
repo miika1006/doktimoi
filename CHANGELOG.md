@@ -83,7 +83,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - A small table is shown whole when it fits, and an excerpt no longer ends at a table header
   without a row.
 - `doktimoi unread` checks a draft: it lists the passages that fit a plan (`--draft plan.md`) or a question with
-  its answer so far (`--ask`), and that this session has not been shown. The skill runs it when asked for a check. In a
+  its answer so far (`--ask`), and that this session has not been shown. The skill runs it when the user asks for unread
+  passages, not for every review. In a
   folder with semantic search the session note asks for it once before a plan, design or decision is final. To know
   what a session has read, the command keeps salted hashes of the lines it printed, no text and no file names, until
   a session that starts over two days later removes them; `DOKTIMOI_USAGE=0` turns that off.
