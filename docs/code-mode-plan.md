@@ -10,8 +10,10 @@ Code has it as an experiment that is off by default. Codex uses it by default wi
 - In Claude Code, code mode makes ordinary file search much cheaper, and doktimoi as it is today more expensive.
 - One added instruction turned that around in four tasks: fewer tokens than doktimoi without code mode (15% in total) and
   than file search with code mode (34%). The automatic answer check found no lost answers.
+- These are token totals. The cost has not been worked out, and elsewhere code mode used fewer tokens but cost more.
 - Codex already ran in its own code mode in the recorded runs, and long outputs were probably cut there too.
-- Next: hand review and a test of what the instruction leaves out, then a hook note for Claude Code and a separate test for Codex.
+- Next: cost, hand review and a test of what the instruction leaves out, then a hook note for Claude Code and a separate
+  test for Codex.
 
 ## How the two hosts work
 
@@ -19,14 +21,18 @@ Code has it as an experiment that is off by default. Codex uses it by default wi
 | --- | --- | --- |
 | Status | Experimental, off by default | On: 14 of the 15 models in its model list accept only code (`tool_mode: code_mode_only`), GPT-6.3 Astra among them |
 | Tool that runs the code | `REPL` | `exec` |
-| Turning it on | `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the shell or in `env` of `~/.claude/settings.json`, then "Yes, turn on Code Mode" once. Project settings are ignored, and we found no way for a plugin to turn it on | Nothing to do. The model's own setting wins over the user's |
-| Where it works | An interactive session in a terminal. Not the VS Code panel, the desktop app or cloud sessions | Wherever Codex runs such a model |
+| Turning it on | `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` in the shell or in `env` of `~/.claude/settings.json`, then "Yes, turn on Code Mode" once. Project settings are ignored, and we found no way for a plugin to turn it on | Nothing to do. The model's own setting wins over the user's, so `--disable code_mode` changes nothing for these models |
+| Where it works | An interactive session in a terminal, and `claude -p` with `--settings`. Not the VS Code panel, the desktop app or cloud sessions | Wherever Codex runs such a model |
 | What one program may show the model | About 30,000 characters (observed, not documented). The rest is saved to a file whose path is shown | 10,000 tokens by default. The program can ask for more, but the history cuts it again at about 12,000. Only the user's `tool_output_token_limit` raises that |
 | Values between programs | Variables stay for the session, not after a resume | `store()` and `load()` |
 | Permissions and hooks | Rules and `PreToolUse` hooks see each nested call under its usual name. A hook that times out refuses the call by default | Hooks see nested calls. Approval prompts for nested calls are untested |
 
-**`claude -p`:** the documentation says code mode needs a terminal. Text inside the program and one public report say that
-`--settings` turns it on in `-p` too. Five attempts with 2.1.358 all started with the ordinary tools and gave no notice.
+**`claude -p`:** the documentation says code mode needs a terminal. Text inside the program and a
+[public report](https://github.com/pingdotgg/t3code/discussions/36284) of a working session (2.1.330) say that `-p` starts it
+when the variable is in the `env` block of `--settings`; the shell variable alone does nothing. Our own attempts confirm it: all
+five sessions in WSL with 2.1.358 ran in code mode. `REPL` appears in neither the tool list nor the stream, so they were first
+taken for ordinary sessions. The sign is nested call ids that start with `toolu_cc_`: every tool call of those five has one, and
+none of the 110 ordinary benchmark sessions of 30 December does.
 
 ## What was measured
 
@@ -46,6 +52,13 @@ interactive terminal, without personal settings, memory, skills or other plugins
 - One Go session with C used 376,055 tokens in seven rounds, against 166,270 to 224,892 in the other four.
 - **Accuracy:** `check-answers.mjs` found no lost value and no false absence that sets C apart from the other arms. C had four
   answers without the expected source, doktimoi without code mode one. **No answer was read by hand**, so this is a screen.
+- **Cost was not worked out.** On Opus 5.6 a token read from the cache costs a twentieth of a new input token, and writing one to
+  the cache costs more than a new one ([prices](https://platform.claude.com/docs/en/about-claude/pricing)). A lower total can
+  therefore cost more if more of it is new text or output.
+- **Part of the gain may not be doktimoi's.** One [outside test](https://habr.com/ru/articles/1123946/) (2.1.357, Sonnet 5.6) saw
+  sessions start about 9,000 tokens smaller in code mode, because the tool descriptions are shorter. Every round sends them
+  again, so over four or five rounds that is about 40,000 tokens, as much as C saved on average against doktimoi without code
+  mode. This does not touch the comparison with files in code mode, which start equally small.
 - The recordings hold account details and are kept outside the repository.
 
 ### Why doktimoi lost its advantage
@@ -87,13 +100,22 @@ The recordings keep the commands but not the JavaScript.
 
 - Anthropic has published no savings for Claude Code's code mode. Small public tests report 29 to 55% fewer input tokens, with
   2 to 12 sessions each and mostly another model. A report of 85% more tokens in Codex tested another tool, not Codex's own mode.
+- Fewer tokens did not mean a lower cost. In the outside test above, 12 sessions with code mode used 12% less input and 22% more
+  output than 12 without, and cost $0.616 against $0.600; all 24 answers were right. The model already wrote one script
+  without code mode. The small Windows test reports 40% less input and over 40% higher cost for a link check, three runs each.
+- In Codex the same outside test used 13% less input with direct calls than with code mode, two runs per task. Direct calls
+  needed an edited model list (`model_catalog_json`), which an update can break.
+- In [35,641 `exec` programs](https://huggingface.co/blog/yuhangzang/code-mode-empirical-study) of one author's Codex sessions, 71% of
+  those that called a tool called only one. Our runs show the same habit.
 - OpenAI's API guide advises direct calls when a search adapts to each result or citations must be kept, unless the program keeps the
   original output. So the code must print doktimoi's excerpts unchanged and never a summary of them.
 
 ## Plan
 
-### 1. Settle accuracy first (Claude Code)
+### 1. Settle accuracy and cost first (Claude Code)
 
+- Work out from the existing recordings, for every arm, new input, cache writes, cache reads, output, list price and the size of
+  the first request. This needs no new sessions and shows whether C saves money and how much comes from the smaller start.
 - Read the answers of the 20 sessions with C by hand, next to those without code mode.
 - **Main risk:** C leaves out the added passages, yet doktimoi records them as shown and never offers them again. On the free
   bench, giving the calls of one round a shared room for them showed 128 needed places instead of 156 of 222. Test C on tasks that
@@ -119,7 +141,8 @@ with five more pairs. The cause of every lost pair is looked into.
 
 ### 3. Codex
 
-- Test an instruction for `exec`: one doktimoi command per program, printed whole, with more questions in one batch.
+- Test an instruction for `exec`: one doktimoi command per program, printed whole, with more questions in one batch. Keep it
+  short and expect no sure gain: in the small Windows test a general search instruction raised Codex's input by 28%.
 - Alternative: when commands are combined, `--budget` values that together stay below 10,000 tokens. Try it on the free bench first.
 - Do not raise `max_output_tokens`: the second cut comes at about 12,000 tokens.
 - Record the JavaScript or the visible output, so that cuts can be counted instead of estimated.
@@ -132,12 +155,20 @@ a condition or a citation, and sending text and structure together costs twice.
 
 ## Measuring it
 
-The benchmark runner uses `claude -p` and cannot start code mode. The sessions were driven in a terminal with `tmux`, with the
-runner's own prompt, tool rules and isolation, in permission mode `dontAsk`. Before step 1 that driver should become part of
-`benchmarks/`. It must count only model responses: calls made from code are logged as extra messages with zero tokens.
+The benchmark runner uses `claude -p` without `--settings`, so it does not start code mode. The sessions were driven in a
+terminal with `tmux`, with the runner's own prompt, tool rules and isolation, in permission mode `dontAsk`.
+
+`-p` can start it, so give the runner a code mode option that passes the variable through `--settings` and allows `REPL`. Accept a
+run only if it has `toolu_cc_` ids and no `code-mode-opt-in` notice, and check that the hook sees the variable. The program itself
+is not in the stream, so what it printed to the model has to be recorded in another way. If that fails, make the `tmux` driver
+part of `benchmarks/`.
+
+Count only model responses: calls made from code are logged as extra messages with zero tokens. Report cost next
+to tokens.
 
 ## Open questions
 
 - Does the gain hold for Office, PDF and record folders, small folders, and models other than Opus 5.6?
+- Should cost join the rule of step 1? It judges tokens only.
 - Why did one Go session with C take seven rounds?
 - Will the feature stay? Claude Code may change or remove it in any release.
