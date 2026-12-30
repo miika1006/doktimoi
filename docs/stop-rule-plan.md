@@ -209,6 +209,7 @@ Each was tested by a rule written beforehand. The commits hold the full tables: 
 | Weights of path, heading, pieces and repeated words in `passages()` | 27.8 to 31.0 instead of 30.6: a plateau |
 | Four-letter pieces of a question also by their beginning | 35.3 instead of 35.7 |
 | **A question's word may stand in the next passage** (share 0.4, only the one after) | The only idea that lifted places in several folders: 38.3 instead of 35.7 of 47, confirmed with 25.4 instead of 23.5 of 35, all of it SQLAlchemy's. Built, it failed `pointed-to.mjs`: 34.2 instead of 35.0 of 46, twice. The four folders gained nothing |
+| One room of added passages shared by all calls of a round, instead of a room for each | 128 instead of 156 of 222 needed places on 30 December, for 4 to 5% fewer tokens in a run. The rule allowed 5% fewer places |
 
 - **Why stop rules fail:** a chance says how well a passage fits, not whether the first answer already held everything. In small folders, or with many passages alike, single worths are small although the passages fit. Passages that come first by rank push out
   footnotes, which have a quarter of the chance of the text that points to them.

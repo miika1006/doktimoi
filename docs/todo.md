@@ -89,6 +89,11 @@ An independent review of commit `f3589cfa` checked each suspected fault against 
 - The sentence "a partial line ends with its next step" in the `files` output is stale for a source that is not fully indexed.
 - The limits of the late additions (140 and 90 tokens, two leads, 250 characters, eight lines, four opening words and the weights of the line score) were not compared with other values.
 
+## Trials of 30 December 2026
+
+- **Code mode**, where the agent calls its tools from JavaScript, is planned for the version after the next release: [`code-mode-plan.md`](code-mode-plan.md). Ordinary file search gains much from it, and doktimoi only with an instruction of its own.
+- **ripgrep beside the index** has shown no gain so far. The plugin's instructions told the agent to use `rg` for exact spellings in later rounds (Claude Code, Opus 5.6, five runs per task). Go: 215,748 tokens a run against 227,874 without it, within the spread. Node.js: 125,963 against 106,224. The answer check found the same values. Both tasks leave almost nothing to find, so a gain in accuracy could not show; it needs a task where doktimoi misses something. With `rg` allowed, the file-search arm did not call it once in ten runs and used Claude Code's own Grep and `grep`.
+
 ## Comparisons still needed on the development checkout
 
 - Claude Code on Windows, and on Linux the Finnish statutes, PDF and Office, and open-records tasks.
