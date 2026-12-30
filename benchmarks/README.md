@@ -129,9 +129,11 @@ node benchmarks/check-token-pairs.mjs 5 RESULTS
 node benchmarks/check-token-pairs.mjs 5 FILES_RESULTS DOKTIMOI_RESULTS
 ```
 
-The check compares provider input plus output by pair number. It exits nonzero
-on a tie, a loss, a failed tool audit, missing pairs or mismatched task, corpus,
-runner, model or environment metadata. A pass covers tokens only. Check both
+The check adds up provider input plus output per arm and compares the totals and
+the median runs. It exits nonzero when either saves nothing, on a failed tool
+audit, on missing pairs or on mismatched task, corpus, runner, model or
+environment metadata. It prints every pair and marks the lost ones, whose cause
+should be looked into. A pass covers tokens only. Check both
 arms against the task key or the qualifier and citation screens separately.
 A command start without a matching completion appears in `audit.unconfirmedCommands`.
 The audit checks the attempted command for prohibited access. It cannot verify

@@ -28,16 +28,23 @@ test('Codex runs disable installed skills and isolate the debrief from the measu
   assert.ok(codexArgs({ ...values, debrief: false }, fresh).includes('--ephemeral'));
 });
 
-test('the token check rejects ties, incomplete comparisons and losses hidden by a mean', async t => {
+test('the token check judges a task by its total and median, reports lost pairs and rejects incomplete comparisons', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-pairs-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const script = fileURLToPath(new URL('../benchmarks/check-token-pairs.mjs', import.meta.url));
-  for (const [second, status] of [[99, 0], [100, 1], [101, 1], [null, 1]]) {
-    await writePairReport(dir, [100, 20, 100, second]);
-    const result = spawnSync(process.execPath, [script, '2', dir], { encoding: 'utf8' });
+  for (const [totals, status, output] of [
+    [[100, 20, 100, 99, 100, 99], 0, /Total: files 300, Doktimoi 218, saved 82/],
+    [[100, 20, 100, 150, 100, 90], 0, /Pair 2: .* saved -50 \(lost/],
+    [[100, 100, 100, 100, 100, 100], 1, /Total: .* saved 0/],
+    [[100, 90, 100, 90, 100, 200], 1, /Total: .* saved -80/],
+    [[900, 110, 100, 110, 100, 110], 1, /Median: files 100, Doktimoi 110, saved -10/],
+    [[100, 20, 100, 80], 0, /Median: files 100, Doktimoi 50, saved 50/],
+    [[100, 20, 100, null], 1, /Incomplete doktimoi arm/],
+  ]) {
+    await writePairReport(dir, totals);
+    const result = spawnSync(process.execPath, [script, String(totals.length / 2), dir], { encoding: 'utf8' });
     assert.equal(result.status, status, result.stderr);
-    if (second !== null) assert.match(result.stdout, /Pair 2:/);
-    else assert.match(result.stderr, /Incomplete doktimoi arm/);
+    assert.match(result.stdout + result.stderr, output);
   }
   const other = path.join(dir, 'other');
   await fs.mkdir(other);

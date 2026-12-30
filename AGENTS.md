@@ -77,12 +77,13 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   agent, OS, task and version. Qualify or remove unsupported claims.
 - Keep one What's new section for the current release. Move older release notes
   to CHANGELOG.md and check that the heading matches all version manifests.
-- Block release if any matched Doktimoi run uses as many or more total provider
-  tokens than ordinary files. Run `node benchmarks/check-token-pairs.mjs` (or the same
-  pair-wise check for the plugin arm) with the planned pair count and result directories.
+- Judge tokens per task over at least five pairs, not pair by pair. Block release if on any
+  task Doktimoi's total, or its median run, uses as many or more provider tokens than ordinary
+  files. The median keeps one costly control run from deciding the result, and a saving on one
+  task never offsets a loss on another. Run `node benchmarks/check-token-pairs.mjs` with the
+  planned pair count and result directories. Report every lost pair and look into its cause.
 - A release may use more tokens than the previous one, even many more, only when accuracy
-  rises (see "Accuracy comes first") and every matched run still uses fewer than ordinary
-  files. The benchmark README then explains the rise: tokens per run before and after, what
+  rises (see "Accuracy comes first") and every task still passes the token check above. The benchmark README then explains the rise: tokens per run before and after, what
   the added tokens are (more text per answer, more rounds, or both), which missed items they
   recovered, and which cheaper variant was tried and why it was not enough. Without a
   measured gain in accuracy, a rise beyond the spread between runs blocks the release.

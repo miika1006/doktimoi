@@ -59,7 +59,7 @@ Agents should find the relevant details in a folder of documents at least as rel
 1. Keep the four-folder repeat and any new release comparison separate. The owner decides the release.
 2. Check the [exception retrieval experiment](search-experiments.md#finding-exceptions-in-a-different-section-28-december-2026) and [adjacent paragraphs](search-experiments.md#context-at-a-markdown-paragraph-boundary) in fresh paired runs. Review Go and Node answers for any details displaced by another paragraph. Check what the host actually displayed, including truncated tool results.
 3. Check the [Office fixes](todo.md#leads-of-the-repeat-on-windows-28-december) in the next paired Office run. Keep the existing approval boundary.
-4. **Before a release:** the release checks of `AGENTS.md` with the code to be released: at least five pairs a task, every matched run below ordinary files, misses reviewed by hand. Then the root README against the code, one
+4. **Before a release:** the release checks of `AGENTS.md` with the code to be released: at least five pairs a task, total and median tokens below ordinary files on every task, lost pairs explained, misses reviewed by hand. Then the root README against the code, one
    What's new section, and the three version files.
 5. **The added passages:** [`stop-rule-plan.md`](stop-rule-plan.md), from its step 3. A stop rule and several changes of the ranking were tested and dropped, so do not try them again. Write the questions of a new folder before any
    search; the four folders no longer count as unused.

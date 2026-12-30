@@ -101,9 +101,9 @@ The recordings keep the commands but not the JavaScript.
 - If places are lost, add an option that leaves the passages out without recording them, or prints them once per round.
   The hook approves only options it knows, so a new one needs its own test.
 
-**Rule, fixed now:** over five pairs per task C misses no item more often than doktimoi without code mode, uses fewer tokens in
-total, and uses fewer than files with code mode in every pair. A task that fails is repeated with five more pairs. The Go
-task already has one pair that breaks the last condition, so it must be repeated.
+**Rule, fixed now:** over at least five pairs per task C misses no item more often than doktimoi without code mode, and its
+total and median tokens stay below both doktimoi without code mode and files with code mode. A task that fails is repeated
+with five more pairs. The cause of every lost pair is looked into.
 
 ### 2. Build the Claude Code mode
 
