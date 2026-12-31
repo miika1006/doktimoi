@@ -3,7 +3,7 @@
 Written on 25 December 2026 before the first run. The owner approved ten runs.
 
 **Idea.** Agents put 20 to 28 questions into their first `batch`, and all of them share one answer of at most 28,000 bytes. Sent again in two
-halves, the recorded batches show 78.5% of the needed places instead of 67.7% ([plan](../../../docs/meaning-search-plan.md)). Two parallel calls in
+halves, the recorded batches show 78.5% of the needed places instead of 67.7% ([free test](../../../docs/search-experiments.md#the-same-questions-in-two-calls)). Two parallel calls in
 one turn need no extra model round.
 
 **Setup.** The plugin at `e3770d6` with only the wording of the skill and the session note changed ([wording.patch](wording.patch)): at most

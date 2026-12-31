@@ -1,6 +1,7 @@
 # Search experiments
 
-What was tried in place of today's search or beside it in December 2026, what it showed, and where its code is. None of it is in use.
+What was tried in place of today's search or beside it in December 2026, what it showed, and where its code is.
+Only the leftovers and, as an option, search by meaning with the unread list are in use.
 "Today" is the hand-tuned search at `e3770d6`. The branches `claude/simple-core` and `claude/coverage-search` are closed; their commits
 are in this repository's history, so every commit named here can be checked out.
 
@@ -9,8 +10,8 @@ are in this repository's history, so every commit named here can be checked out.
 | [Simple search](#simple-search) | Close, less accurate: 851 of 865 right, today 861 | `c23ca3d` |
 | [Coverage search](#coverage-search) | Not passed: 15 wrong answers per five runs, today 5.5 | `c658937` |
 | [Coverage search with lending](#lending-to-neighbours) | Not run: missed its free rule | `git show 55eef1e:docs/coverage-lending.patch` |
-| [Search by meaning and the unread list](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md) | Not passed, 1 of 4 rules; stays optional | in the plugin |
-| [Questions in two calls](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) | Not passed, 2 of 5 rules | `wording.patch` there |
+| [Search by meaning and the unread list](#search-by-meaning-and-the-unread-list) | Not passed, 1 of 4 rules; stays optional | in the plugin |
+| [Questions in two calls](#the-same-questions-in-two-calls) | Not passed, 2 of 5 rules | `wording.patch` in [its record](../benchmarks/claude/two-batches-2026-12-25-linux/README.md) |
 | [Leaving out what was shown](#leaving-out-what-the-session-was-shown) | Not run: no effect in the free test | not kept |
 | [**Leftovers of the whole session**](#leftovers-of-the-whole-session) | **Passed on four unused folders** ([record](../benchmarks/claude/four-folders-2026-12-31-linux/README.md)): 0 wrong answers against 10. Repeated on Windows with the code of 28 December: 3 of 4 rules, 0 wrong answers against 8 ([record](../benchmarks/claude/four-folders-2026-12-28-windows/README.md)). Before that: 3,000 tokens: not passed by one answer ([record](../benchmarks/claude/session-coverage-2026-12-25-linux/README.md)). 6,000: 3 of 5 rules ([record](../benchmarks/claude/session-room-2026-12-25-linux/README.md)). With footnotes and links, on a folder that had no part in it: 2 of 4 rules, 45% more tokens ([record](../benchmarks/claude/rust-reference-2026-12-25-linux/README.md)). Chosen anew, on failed runs that went on: 3 of 4 rules ([record](../benchmarks/claude/continued-2026-12-25-linux/README.md)). | [`leftovers.mjs`](../plugin/skills/doktimoi/scripts/leftovers.mjs) |
 
@@ -42,6 +43,107 @@ Runs: `git show 55eef1e:benchmarks/claude/coverage-search-2026-12-23-linux/READM
 
 A passage lends 0.3 of its chance to the ones before and after it, and an answer may have twice the room (`ALG_NEAR=0.3`). Three confirming folders
 together gained 5.6 points, but PDF and Office files lost 4.2, and the rule allowed 3.
+
+In twice the room, every batch that recorded runs of today's search had sent was sent again, reads left out. The rule and the setting
+were fixed before the last three folders were run, once each:
+
+| Needed places shown, tokens | Today, double room | Algorithm, double room | Algorithm with lending, double room |
+|---|---|---|---|
+| go-docs (chosen on) | 88.0 %, 22,172 | 86.7 % | 90.0 %, 23,013 |
+| node-api (chosen on) | 89.3 %, 18,082 | 86.3 % | 85.3 %, 19,718 |
+| sqlalchemy (chosen on) | 70.0 %, 31,670 | 73.0 % | 78.0 %, 32,841 |
+| mixed-notes (confirming) | 83.4 %, 21,230 | 84.5 % | 91.7 %, 23,892 |
+| fi-law (confirming) | 80.8 %, 22,289 | 95.4 % | 93.1 %, 24,191 |
+| pdf-office (confirming) | 92.4 %, 19,157 | 91.2 % | 88.2 %, 23,214 |
+
+- It prints 4 to 21% more tokens in the same room, so part of the gain is bought.
+- **Room matters more than the algorithm.** Today's search shows 80.0, 84.0 and 53.6% of the first three folders in its usual room and 88.0,
+  89.3 and 70.0% in twice that, for 1.9 times the tokens of the searches. Twice the room does not fit in one answer of a long batch.
+
+## Search by meaning and the unread list
+
+Built in December 2026 and optional: both need the local model for their best result. A stored passage is cut to pieces of whole lines, about 600
+characters each, and the model reads a piece with its heading path. `--mode hybrid` and `auto` use the pieces.
+[`unread`](../plugin/skills/doktimoi/references/retrieve.md#unread-passages-that-fit-a-draft) names the passages that fit a draft and that the session
+was not shown. The full plan: `git show a90f4174:docs/meaning-search-plan.md`.
+
+**Why it was tried.** In 372 recorded runs 1 of 6,297 answers is wrong when everything needed was on screen, and 67 of 995 when something never was.
+33 of the 67 are SQLAlchemy's, and 25 are about Excel files that the run's own tools could not open.
+
+### Free tests, with rules written first
+
+24 December, EmbeddingGemma 300M (Q8) on four processor cores, on recordings kept at `55eef1e`:
+
+| What | Rule | Result | Held |
+| --- | --- | --- | --- |
+| No vectors | The same bytes as `e3770d6` for every recorded first `batch` | 346 of 346 | yes |
+| First answer, 80 runs on five text folders | At least 8 points more needed places than words (54.7%), at most 5% more tokens, no folder over 5 points lower | Nearest piece first 59.2%, but Go 13.7 and Node 5.3 points lower. Words first in half of the room 53.8%, nearest pieces last 54.8% | **no**, all three |
+| Questions in other words, one a call | At least twice the share of words (6.2%) | 18.5% | yes |
+| Unread list, three titles a question, 262 runs that did not suggest it | Names the section of at least 70% of the 1,032 places never on screen, at most 30 tokens a title | With vectors 82.8%, by words 69.1%; 26 tokens a title | with vectors yes, by words **no** |
+| 25 questions, warm server, 2.2 million tokens | At most 1.5 s in a folder of a million | Words 1.1 s, nearest piece first 2.4 to 3.5 s | **no** |
+| One question a call, 85 new questions | At least 8 points more than words (48.9%), at most 10% more tokens, no folder over 5 points lower | 64.0%: 21 places added, none lost, 6.6% more tokens | yes |
+| Later batches of one to four questions, 337 calls | At least 10% more places not yet on screen, twice as many added as lost, at most 5% more tokens | 420 instead of 388 (+8%), 45 added and 13 lost, 15.3% more tokens | **no** |
+
+- **So a batch without `--mode` searches by words in every folder.** With 25 questions there is room for about one excerpt each, and the piece nearest in
+  meaning often takes the place of one that the words had right. `--mode hybrid` pays for one question at a time, most of all in other words than the documents'.
+- `--mode auto`, not named beforehand, showed 59.4% in the first answers with no folder more than 4 points lower. Still short of the rule.
+- **The list differs from folder to folder.** With vectors and by words: Go 65 and 54%, PDF and Office 77 and 65%, tables of public records 85 and 52%, Node 100
+  and 93%, mixed notes 99 and 100%. A draft that leaves a topic out altogether may not lead to it.
+- Because of the rule for the list, the session note asks for it only in folders with vectors.
+
+**With agents, 25 December: [not passed](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md), one of four rules.** The list was used in every design
+review, but no agent used either feature on the 25 SQLAlchemy questions. Whether search by meaning helps an agent with questions in its own words is still unknown.
+To find out, it has to work without the agent choosing it, for example as added passages against as many chosen by words.
+
+### Why details are missed
+
+From recorded runs, by the [steps for a miss](../benchmarks/replay/README.md#when-agents-miss-something). Two gaps known on 25 December had different faults:
+
+| Gap | What happened | What can fix it |
+| --- | --- | --- |
+| Kubernetes, a missing zone | On screen in 10 of 15 Doktimoi runs and all 5 with ordinary files, stated in 3 and 2 | Not the search. [Agents answered from another section and did not connect the rule](../benchmarks/claude/meaning-search-2026-12-25-linux/debrief/README.md) |
+| Go, no proxy left | Never on screen in 4 of 10 runs. All four had added the word "fallback"; without it two of the three tried again find the passage. The question as written finds it by meaning (`--mode hybrid`), not by words | The search, and the wording of the questions |
+
+**Most misses are near what was shown.** Of 111 places never on screen in 40 recorded runs, 39 stood within 15 lines of a shown excerpt, 51 elsewhere in a shown
+file and 21 in a file never shown.
+
+**More passages in the same answer** (`extra`): each batch also prints, for every question, the two best passages the run has not seen, chosen by words.
+
+| Folder | Never seen | Shown then | Tokens a run now | Then, at most | Cheapest run with ordinary files |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sqlalchemy | 72 | 55 | 278,565 | 538,575 | not measured |
+| go-docs | 36 | 23 | 173,977 | 265,594 | 751,335 |
+| node-api | 32 | 22 | 95,476 | 143,947 | 285,451 |
+| mixed-notes | 19 | 3 | 148,835 | 211,536 | 453,385 |
+| kubernetes | 15 | 10 | 180,907 | 279,777 | 759,392 |
+
+- With one passage instead of two it shows 23 of the 102 places outside SQLAlchemy, with two 58. Twelve more lines on both sides of every excerpt cost about
+  as much and show less (36 of 72 on SQLAlchemy).
+- **Here meaning may matter.** All 11 wrong SQLAlchemy answers of today's ten runs lacked a place on screen. Two more passages by words show all that was
+  missing for 3 of them, by meaning for 7.
+- The upper limit counts added text again in every later call.
+
+**An instruction that the agents proposed: not passed.** Ten recorded runs wrote their memo again: the zone rule is stated in 3 of 10 with it and in 6 of 10
+without. Three of the seven runs that had left it out stated it without any change, so that gap is largely chance
+([rewrites](../benchmarks/claude/meaning-search-2026-12-25-linux/rewrite/README.md)).
+
+### The same questions in two calls
+
+Every recorded batch of today's search, sent whole and in two halves (25 December, free, reads left out):
+
+| Needed places shown, tokens of the searches | Whole | Two halves |
+|---|---|---|
+| go-docs | 80.0 %, 11,588 | 84.0 %, 17,833 |
+| node-api | 84.0 %, 9,733 | 88.0 %, 13,696 |
+| sqlalchemy | 53.6 %, 16,314 | 64.5 %, 27,351 |
+| mixed-notes | 65.2 %, 11,517 | 74.1 %, 17,174 |
+| fi-law | 51.5 %, 11,142 | 76.2 %, 17,211 |
+| pdf-office | 71.8 %, 10,879 | 84.1 %, 15,352 |
+
+All six gain, 67.7 to 78.5% on average, for 1.4 to 1.7 times the tokens of the searches. No rule was written before this test.
+
+**With agents: [not passed](../benchmarks/claude/two-batches-2026-12-25-linux/README.md), two of five rules.** The first round showed more needed SQLAlchemy places
+(41.5% against 32.3%), but the agents then searched less and had fewer on screen at the answer (81.8% against 84.9%). The skill keeps its wording.
 
 ## Leaving out what the session was shown
 

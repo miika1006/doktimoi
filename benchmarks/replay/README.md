@@ -31,7 +31,7 @@ node benchmarks/replay/replay.mjs unread --mode lexical
 | `later` | How many needed places not yet on screen would the later batches of one to four questions show? |
 | `extra` | What if each batch had also printed the best passages the run had not seen, and what would that cost at most? |
 | `reworded` | How many needed places does one question a call show: as the documents word it, in words they do not use, and for the questions that have no such wording? |
-| `unread` | Would the [unread list](../../docs/meaning-search-plan.md#2-the-unread-list) have named the passages that hold what the run never saw? |
+| `unread` | Would the [unread list](../../docs/search-experiments.md#search-by-meaning-and-the-unread-list) have named the passages that hold what the run never saw? |
 
 | Option | Meaning |
 | --- | --- |

@@ -8,7 +8,7 @@ with default settings.
   models read the pages with commit `60d27e1`. The last change only orders the pieces that they found, so it was run on the
   kept pieces. 50 of the pages, some of every kind, were read again from the start and gave the same text.
 
-The rules were written down before the results, see [the plan](../../../docs/better-ocr-plan.md#rules-fixed-before-the-results).
+The rules were written down before the results, see [below](#rules-fixed-before-the-results).
 The reader [changed four times after the first ones](#changed-after-the-first-results), and three versions failed a rule on
 the way. The made pages below were made after the third change, which the fourth left as they were, or after the
 fourth. The numbers of each page are in [scores.txt](scores.txt).
@@ -172,3 +172,75 @@ pages. The receipts are `L-49.png` to `L-51.png` in the [finnish-dispatch corpus
 - The recorded agent runs with scans were made with the earlier reader. No agent was run with the present one.
 - `normal.png`, `small.png`, `skew.png` and `rotated.png` were made on macOS in November 2026 for the comparison that this one
   replaces (in the Git history at `e3770d6`).
+
+## Rules, fixed before the results
+
+The new reader replaces Tesseract only if all of these hold. "Today" is commit `e3770d6` on the same machine.
+
+1. **Made scans** (26 ordinary, 26 poor; through the PDF path): words and words with digits at least as good as today in
+   both groups, and at least 99 % of the words with digits on the ordinary ones.
+2. **The four recorded pictures**: no picture with fewer exact
+   strings or fewer joined rows than today.
+3. **Receipts** of the finnish-dispatch corpus: no fewer correct label and value pairs than today.
+4. **Layouts** made after the reader is finished: two and three columns, forms, tables, pages turned by 90, 180 and 270
+   degrees, skewed pages. No group worse than today.
+5. **Real scans:** pages of the public [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench) that were not
+   looked at while building (old scans, tiny print, several columns, tables). No group with a lower pass rate than today.
+6. **Time and memory** with default settings on an idle machine: a page takes no longer than today, and the process stays
+   under 1 GB.
+7. **Platforms:** GitHub's Linux, Windows and macOS machines read a picture with the native runtime and with the fallback.
+8. **Languages:** every language that works today is read, or refused with a message that says so.
+
+A rule that fails is reported here as failed. A general fix may follow; a setting chosen to pass one test set may not.
+
+## Design decisions
+
+The models are downloaded at the first picture from the makers' own `huggingface.co/PaddlePaddle`, pinned to a commit and
+checked by SHA-256. The earlier reader got its data from `cdn.jsdelivr.net`. The full plan: `git show a90f4174:docs/better-ocr-plan.md`.
+
+- **Own small reader in JavaScript** (`scripts/ocr-reader.mjs`) instead of a package around the models. The packages bring
+  OpenCV builds, their own downloads and their own reading order. The steps are few and published: scale the picture, run
+  the finder, take each connected area's smallest rectangle, cut the line out level, run the reader, pick the best letter at
+  each step. All settings are the ones in the models' own configuration files.
+- **Models:** tiny finder with small reader. The small finder is no more accurate and takes 2.4 times as long, the tiny
+  reader misses three times as many words. *Indra OCR* (Datalab) would be a candidate too, but its licence excludes
+  companies with more than USD 5 million of revenue, so it cannot be a default.
+- **A process of its own.** The recognizer needs about 0.7 GB while it works, up to 1.3 GB for the largest scans. The memory
+  returns to the system when it ends, searches in the background server keep their pace, and a crash in native code costs one
+  picture instead of the build.
+- **Fallback runtime.** The native library has no build for Intel Macs and musl Linux, and on Windows it needs the Microsoft
+  Visual C++ runtime, which a fresh Windows does not have. `doktimoi install` tries it, and where it does not load or crashes
+  while loading, the WebAssembly build takes its place. Same models, same text, about three times slower.
+- **No install scripts.** `onnxruntime-node` has one that can download GPU libraries; it is not needed and does not run.
+  Files for other platforms are deleted after the install.
+- **No usage reports.** The official builds of ONNX Runtime send some to Microsoft by default. Left alone, the native one
+  asked for `mobile.events.data.microsoft.com` three times in 30 seconds and stored a device number; a report held the
+  system, the processor and the library's version, no file name and no text. Every process that loads it gets
+  `ORT_DISABLE_TELEMETRY=1`; with that it asked for nothing and stored nothing. The WebAssembly build has none.
+- **Languages.** A letter outside the chosen languages must be clearly better than one inside them to win. That turns `ā`
+  back into `ä` on a poor scan and still reads `Dvořák` on a good one. Where poor print leaves a doubt, `ä` also wins over
+  a plain `a`, and inside a number a comma over a point, from a tenth of the other's probability on. Cyrillic, Greek, Korean,
+  Devanagari, Tamil, Telugu and Thai each use a reader of the same family next to the main one. Other languages are refused
+  with a message. So is Arabic script: the family's reader for it leaves out numbers written with 0-9.
+- **Look-alikes and spaces.** In many typefaces `I` and `l`, or `§` and `S`, look the same, so the word around them decides:
+  `API` (but `HCl`), `mg/l`, `7 §:n`. Two letters further apart than one and a half times the height of the line are of two
+  words, and the letters of a letter-spaced heading are joined.
+- **Order.** Boxes on the same height make one line, so a label stays with its value and a table row stays whole. Only
+  regions where both sides are running text are read column by column. Text goes on from line to line: lines start in lower
+  case, and their first word had no room on the line before. In the cells of a table that is chance. A long list, such as
+  references, counts too when the lines that end early end with a full stop.
+- **Close columns.** In an encyclopedia the gap between two columns can be narrower than a word space, and the finder then
+  takes two lines for one. So places where words start one above the other are tried too, if at least twelve rows part there.
+- **Cells.** The finder takes two cells for one box when they are closer than about a letter and a half, and cuts the stretched
+  lines of a narrow justified column into words. So a line is cut at every wide space first. A cut stays where the gap goes on
+  through the rows nearby, as between cells and columns; word spaces fall elsewhere on every line and are joined again. Three or
+  more cells in a row are separated by ` | `, two numbers always, and an empty cell keeps its place: `Travel |  | 15 | 15`.
+- **Tall and large areas.** Short cells close above each other, such as a column of single digits, come from the finder as one
+  tall area. It is read as upright text and cut at the lines beside it, and the reading that says most counts. Letters that
+  are too large for the finder, as on a photographed sign, are found in a copy of the picture a quarter as large.
+- **Turned pages** are recognized by the shape of the lines (a quarter turn) and by how well a few lines read (upside down).
+- **Certainty.** A line is as sure as its least sure word. An answer about a value asks for a look at the picture when the
+  value's line or its page is below 95, or a line of the same passage below 80.
+- **Ticks in boxes** are lost now and then, as before. The warning of a scan says so now, and a line that holds a box sign never
+  answers a question about a value by itself.
+- **Very large sheets.** A page over 40 megapixels at 180 dpi is drawn smaller. It used to fail the whole file.

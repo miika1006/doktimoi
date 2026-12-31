@@ -176,7 +176,7 @@ What turned the seven losses of the first series (`198b85bb`):
 - `push(...)` and `Math.max(...)` on a very long list can overflow, and HTML nested 20,000 deep takes seven
   seconds to fail.
 - Four of five agents kept their draft in Claude Code's scratch folder and got an approval prompt
-  ([runs of 25 December](meaning-search-plan.md#agent-runs-of-25-december-not-passed)). The hook now approves a draft there. Whether agents run the
+  ([runs of 25 December](../benchmarks/claude/meaning-search-2026-12-25-linux/README.md)). The hook now approves a draft there. Whether agents run the
   check without a prompt has not been measured.
 
 ## Benchmarks
