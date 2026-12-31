@@ -29,6 +29,11 @@ export const tabularFormats = new Set([...excelFormats, '.csv', '.tsv']);
 export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.dio', '.sduml', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
 /** Tells whether XML is a draw.io diagram, by its root element. */
 const isDrawio = head => /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<(?:mxfile|mxGraphModel)[\s>]/.test(head);
+/**
+ * The lowercase extension that decides how a file is read. A Caddyfile usually has none and is known by its name.
+ * @example formatOf('proxy/Caddyfile') // '.caddyfile'
+ */
+export const formatOf = source => /(?:^|\/)caddyfile$/i.test(source) ? '.caddyfile' : path.extname(source).toLowerCase();
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
 // Faults of the installation, the computer or the index, by error code; ERR_INVALID_STATE is a closed database.
@@ -195,7 +200,7 @@ export async function inventory(root) {
         }
       }
       else if (entry.isFile() && (!git || git.files.has(listed))) {
-        if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
+        if (supported.has(formatOf(entry.name)) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
         // XML is indexed only when its root names a document vocabulary or a draw.io diagram, never configuration or data.
         else if (path.extname(entry.name).toLowerCase() === '.xml' && isDocumentXml(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
         else unsupported.push(relative);
@@ -350,7 +355,7 @@ export async function convert(source, buffer, extraction) {
 }
 
 async function convertFile(source, buffer, extraction) {
-  const extension = path.extname(source).toLowerCase();
+  const extension = formatOf(source);
   if (extension === '.txt' || extension === '.text') {
     const text = utf8(buffer);
     // SequenceDiagram.org saves its diagrams as .txt.

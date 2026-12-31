@@ -5,6 +5,7 @@ import { folded, recordQuestion } from './records.mjs';
 import { analyse, applyPlan, focusedSteps, openingUnit, plan, proseSpan, queryTerms, runs, units } from './select.mjs';
 import { byMostAdded, cutText, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
+import { formatOf } from './sources.mjs';
 import { asksForSetting, codeNames, namesIn, queryTokens, settingNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
@@ -322,7 +323,7 @@ export async function retrieveQuestions(request, options, project) {
     // A where that no source in scope satisfies is not an absence of evidence: say which filter.
     if (where && !names.some(allow)) return { status: 'partial', reason: `no_source_matches where ${q.where.join(' ')}`, continuation: 'files ROOT --fields lists the values', evidence: [] };
     const selected = (s, source) => allow(source) && (!s?.paths || normalize(s.paths).some(p => under(source, p)))
-      && (!s?.formats || s.formats.some(format => source.toLowerCase().endsWith('.' + format)));
+      && (!s?.formats || s.formats.some(format => formatOf(source) === '.' + format || source.toLowerCase().endsWith('.' + format)));
     const finite = !!(q.compare || q.lookup || q.editions);
     const sources = sel => Object.keys(project.manifest.files).filter(source => selected(sel, source));
     const fileFor = source => project.manifest.files[source];

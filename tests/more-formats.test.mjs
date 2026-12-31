@@ -125,6 +125,32 @@ test('Org headlines, MediaWiki headings and Textile signatures head chunks witho
   assertExactLines(textileResult, textile);
 });
 
+test('a Caddyfile chunks by its sites, snippets and global options', async t => {
+  const text = [
+    '# Shared proxy', '{', '\temail ops@example.com', '}', '',
+    '(logging) {', '\tlog {', '\t\toutput file /var/log/access.log', '\t}', '}', '',
+    '# Shop and its alias', 'shop.example.com,', 'www.example.com { # public', '\timport logging', '', '\t# old API', '\treverse_proxy /api/* {$BACKEND}', '}', '',
+  ].join('\n');
+  for (const [name, content] of [['Caddyfile', text], ['proxy/caddyfile', text.replaceAll('\n', '\r\n')], ['dev.caddyfile', text]]) {
+    const result = await convert(name, Buffer.from(content));
+    assertExactLines(result, content);
+    assert.deepEqual(result.chunks.map(c => [c.location, c.heading]),
+      [['lines:1-4', 'Global options'], ['lines:6-10', '(logging)'], ['lines:12-19', 'shop.example.com, www.example.com']], name);
+  }
+  const single = await convert('Caddyfile', Buffer.from('example.com\n\nreverse_proxy localhost:9000\n'));
+  assert.deepEqual(single.chunks.map(c => [c.location, c.heading]), [['lines:1-3', '']], 'one site needs no braces');
+
+  const { root, project } = await folder(t, { 'proxy/Caddyfile': text, 'Dockerfile': 'FROM caddy', 'CaddyfileParser.cs': 'class A {}', 'Caddyfile.md': '# Notes\n\nText.' });
+  assert.deepEqual(await inventory(root), { files: ['Caddyfile.md', 'proxy/Caddyfile'], unsupported: ['CaddyfileParser.cs', 'Dockerfile'] });
+  const hit = (await project.search(['shop reverse proxy backend'])).payload.results[0];
+  assert.equal(hit.source, 'proxy/Caddyfile');
+  assert.match(hit.text, /reverse_proxy \/api\/\* \{\$BACKEND\}/);
+
+  const counts = await folder(t, { 'a.txt': 'Count: 950', 'proxy/Caddyfile': 'Count: 900', 'dev.caddyfile': 'Count: 7' });
+  const { questions: [largest] } = await counts.project.retrieve({ v: 1, questions: [{ ask: 'Largest count?', compare: { in: { formats: ['caddyfile'] }, field: 'Count', op: 'max' } }] });
+  assert.ok(largest.value.startsWith('max 900'), largest.value);
+});
+
 test('markup sources read back exact lines, report includes and fail alone when unreadable', async t => {
   const files = {
     'manual.rst': 'Manual\n======\n\nSetup\n-----\n\nRST_MARKER needs approval.\n\n.. include:: legal.rst\n',

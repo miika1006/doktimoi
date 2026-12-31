@@ -316,11 +316,29 @@ function textile(lines) {
   };
 }
 
-const dialects = { rst, adoc, tex, org, wiki, textile };
-export const markupFormats = new Map([['.rst', 'rst'], ['.adoc', 'adoc'], ['.asciidoc', 'adoc'], ['.tex', 'tex'], ['.latex', 'tex'],
-  ['.org', 'org'], ['.wiki', 'wiki'], ['.mediawiki', 'wiki'], ['.textile', 'textile']]);
+// A line that opens a block of its own: `{`, or a name or addresses before it. Directives inside a block are indented.
+const CADDY_BLOCK = /^(?:([^#\s].*?)[ \t]+)?\{[ \t]*(?:#.*)?$/;
 
-/** Converts reStructuredText, AsciiDoc, LaTeX, Org, MediaWiki or Textile source to chunks headed by its section titles. */
+/** The sites, snippets and global options of a Caddyfile; comments and further addresses right above a block belong to it. */
+function caddy(lines) {
+  return {
+    title(i) {
+      const match = CADDY_BLOCK.exec(lines[i]);
+      if (!match) return null;
+      let first = i;
+      while (/^[^#\s].*,[ \t]*$/.test(lines[first - 1] ?? '')) first--;
+      return { lines: 1, depth: 1, title: [...lines.slice(first, i).map(line => line.trim()), match[1]].filter(Boolean).join(' ') || 'Global options' };
+    },
+    attached: lead => lead.every(line => /^#|^\S.*,[ \t]*$/.test(line)),
+    warning: 'Caddyfile: indexed as source text; imports, snippets and placeholders are not resolved.',
+  };
+}
+
+const dialects = { rst, adoc, tex, org, wiki, textile, caddy };
+export const markupFormats = new Map([['.rst', 'rst'], ['.adoc', 'adoc'], ['.asciidoc', 'adoc'], ['.tex', 'tex'], ['.latex', 'tex'],
+  ['.org', 'org'], ['.wiki', 'wiki'], ['.mediawiki', 'wiki'], ['.textile', 'textile'], ['.caddyfile', 'caddy']]);
+
+/** Converts reStructuredText, AsciiDoc, LaTeX, Org, MediaWiki, Textile or Caddyfile source to chunks headed by its section titles. */
 export function markup(source, buffer, kind) {
   const text = utf8(buffer);
   const lines = text.split('\n').map(line => line.replace(/\r$/, ''));

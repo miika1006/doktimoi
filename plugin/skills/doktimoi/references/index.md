@@ -119,8 +119,8 @@ Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.
 `.pdf`, `.epub`, `.html`/`.htm`, `.ipynb`, `.eml`, `.mbox`, `.vtt`, `.srt`, `.png`,
 `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`/`.tiff`, `.drawio`/`.drawio.xml`/`.dio`,
 `.sduml`, `.mmd`, `.svg`, `.csv`, `.tsv`, `.yaml`/`.yml`, `.json`, `.dita`/`.ditamap`,
-`.dbk`/`.docbook`, and `.xml` whose root is draw.io, DocBook, DITA, JATS or Akoma Ntoso (other
-XML is unsupported). A `.txt` that is a SequenceDiagram.org diagram is read as one, and SVG and PNG
+`.dbk`/`.docbook`, `Caddyfile`/`.caddyfile`, and `.xml` whose root is draw.io, DocBook, DITA, JATS
+or Akoma Ntoso (other XML is unsupported). A `.txt` that is a SequenceDiagram.org diagram is read as one, and SVG and PNG
 exports that carry their draw.io diagram, or an SVG its SequenceDiagram.org source, are read from
 that. Code inside documents is indexed with its lines and indentation, in Word, OpenDocument and
 PDF where a fixed-width font or a style marks it; source files (`.py`, `.sh`) are not. Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
