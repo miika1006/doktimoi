@@ -8,7 +8,7 @@ runs on a corpus that did not suggest it, as `AGENTS.md` requires. Results stand
 
 ## Release 0.22.0
 
-`main` contains the released 0.21.0. The development branch holds 0.22.0, ready for the owner's decision to merge. All eight tasks pass the token
+`main` contains the released 0.22.0 (31 December 2026). All eight tasks pass the token
 check on Linux with both agents: [Claude Code](../benchmarks/README.md#claude-code-on-linux-development-branch) and
 [Codex](../benchmarks/codex/series-2026-12-31-linux/README.md).
 
@@ -121,6 +121,9 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
 
 ## Files, hooks and limits
 
+- **Pictures are read one at a time.** A first index of a folder with thousands of pictures takes tens of minutes and
+  uses a part of the processor. Reading several at once may shorten it; not measured.
+- `tests/evals.test.mjs` and `tests/injection.test.mjs` leave a folder each in the system's temporary folder on every run.
 - Git still reads the folder's own `.git/config`, which can name a file on another computer
   (`core.excludesFile`, `include.path`). No program runs. Closing it means listing the files without Git.
 - The passages of a locked file leave the index until it can be read again, and the background server may
