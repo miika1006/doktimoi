@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { atomicWrite } from './extraction.mjs';
-import { isRunning } from './server.mjs';
+import { isRunning, neutralFolder } from './server.mjs';
 
 /**
  * Runs an index update in a detached process and waits for it only as long as `updateWaitMs`.
@@ -21,7 +21,7 @@ import { isRunning } from './server.mjs';
  */
 export async function runDetached(root, script, request, { stopWithCaller = false, onWait } = {}) {
   const child = spawn(process.execPath, [script, WORKER_COMMAND, root, JSON.stringify(request)],
-    { cwd: path.dirname(script), detached: true, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+    { cwd: neutralFolder(script), detached: true, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
   const interrupt = () => { child.kill(); process.exit(130); };
   if (stopWithCaller) process.once('SIGINT', interrupt);
   let timer;

@@ -13,6 +13,7 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - Codex is told to read the skill's instructions once per session. It used to open `SKILL.md` again on every question,
   about 1,700 tokens each time. Claude Code already loaded it once, and its texts are unchanged.
 - `Caddyfile` and `*.caddyfile` are indexed, each site, snippet and the global options under a heading of their own.
+- On Windows a plugin update no longer fails with "Access is denied" while the search server or an index update runs.
 - Updated libraries: mammoth 1.13.1, ignore 7.0.18, node-llama-cpp 3.22.5 and tar 8.2.3, which closes the open
   advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
 - An empty `where` in a lookup, comparison or join keeps every record. It used to refuse the whole request.

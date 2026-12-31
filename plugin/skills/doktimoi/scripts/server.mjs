@@ -191,10 +191,15 @@ export async function serve(root, script, version, run, close, describe, idleMs 
   resetIdle();
 }
 
+/**
+ * The working folder of a process that outlives its command. Windows lets nobody move or delete a folder a process
+ * works in, so neither the caller's folder nor the plugin's will do: an update could not replace the plugin.
+ */
+export const neutralFolder = script => path.parse(script).root;
+
 /** Starts a detached server for the folder and returns its child process. */
 function start(root, script) {
-  // The caller's working directory would stay in use (undeletable on Windows) for the server's lifetime.
-  const child = spawn(process.execPath, [script, 'serve', root], { cwd: path.dirname(script), detached: true, windowsHide: true, stdio: 'ignore' });
+  const child = spawn(process.execPath, [script, 'serve', root], { cwd: neutralFolder(script), detached: true, windowsHide: true, stdio: 'ignore' });
   child.on('error', () => {});
   child.unref();
   return child;
