@@ -62,11 +62,11 @@ What turned the seven losses of the first series (`198b85bb`):
 
 **Accuracy gaps with Codex that repeated in a second series. The owner has not accepted them (31 December):**
 
-- **po-24** (the amount of a reward that no document states). Doktimoi answers "no payment is offered" where the sources only suggest an optional
-  disclaimer: right in 2 of 5 and 2 of 10 answers, with file tools in 3 of 5 and 5 of 10. The passage was on screen in
-  every run. In the later series an answer counted as right exactly when it opened with "NOT DOCUMENTED", which the task asks for. The others
-  give the same facts under "No payment is offered", with file tools too. With Claude Code such answers were accepted, and by the strict
-  count Doktimoi has 2 of 10 there and file tools none. Use one rule for both agents before the next series.
+- **po-24** (the amount of a reward that no document states). The sources only suggest an optional statement of no payment. Doktimoi is
+  right in 2 of 5 and 3 of 10 answers, file tools in 3 of 5 and 5 of 10. The passage was on screen in every run. The later series counts
+  "No payment is offered" as too strong, although those answers go on to describe the suggested statement. With Claude Code the same kind
+  of answer was accepted in both arms. "NOT DOCUMENTED", which the task asks for, stands there in 2 of 10 answers with Doktimoi and in none with
+  file tools. Use one rule for both agents before the next series.
 - **fl-09** (when a rent increase takes effect). The main rule is always right. The two-month period of regulated
   housing is missing in 2 of 5 and 4 of 10 answers, and never with file tools. The answer key does not ask for it. In the later series the output held it in one of those four runs.
 
