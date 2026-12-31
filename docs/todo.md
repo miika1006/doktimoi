@@ -24,7 +24,7 @@ The series stops after a task that fails, so receipts was not run.
 
 | Task | Pairs | Files | Doktimoi | Change | Pairs won | Accuracy, files | Accuracy, Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PDF and Office | 10 | 1,746,008 (159,115) | 1,532,479 (157,264) | −12.2% (−1.2%) | 5 | 234 of 240 | 229 of 240 |
+| PDF and Office | 10 | 1,746,008 (159,115) | 1,532,479 (157,264) | −12.2% (−1.2%) | 5 | 239 of 240 | 236 of 240 |
 | Finnish law | 10 | 2,285,167 (236,109) | 2,110,219 (196,210) | −7.7% (−16.9%) | 8 | 260 of 260 | 260 of 260 |
 | Go | 5 | 820,230 (146,360) | 728,585 (136,893) | −11.2% (−6.5%) | 3 | 116 of 120 | 115 of 120 |
 | Tabular records | 5 | 318,028 (61,743) | 307,762 (59,208) | −3.2% (−4.1%) | 3 | 100 of 100 | 100 of 100 |
@@ -32,8 +32,9 @@ The series stops after a task that fails, so receipts was not run.
 | Notes | 5 | 670,241 (131,038) | 524,677 (100,377) | −21.7% (−23.4%) | 4 | 120 of 120 | 120 of 120 |
 | **Kubernetes** | 5 | 696,273 (141,548) | 782,106 (159,243) | **+12.3% (+12.5%)** | 1 | 29 of 30 | 30 of 30 |
 
-The token figures were recomputed from the raw runs. Of the accuracy column, the disputed questions below and the
-Kubernetes conditions that the automatic screen rejected were read again. The raw runs hold local paths and stay outside the repository.
+The token figures were recomputed from the raw runs. Of the accuracy column, the disputed questions and the
+Kubernetes conditions that the automatic screen rejected were read again. On PDF and Office po-24 is judged by the
+[owner's rule of 31 December](../benchmarks/corpora/pdf-office/README.md), by which every answer of both arms is right in all series. What is left there is po-05. The raw runs hold local paths and stay outside the repository.
 
 **Kubernetes is close to a draw, not a clear loss.** Five earlier runs of the same skill and nearly the same code (`fe683ae4`) used
 659,919 tokens, and the file runs of the first series 842,692. Ten runs of each arm together give −6.3% in total and +1.0%
@@ -60,13 +61,8 @@ What turned the seven losses of the first series (`198b85bb`):
 - A narrow `read` inside a long passage shows the lines asked for when the whole passage does not fit
   (`02afa27c`).
 
-**Accuracy gaps with Codex that repeated in a second series. The owner has not accepted them (31 December):**
+**An accuracy gap with Codex that repeated in a second series. The owner has not accepted it (31 December):**
 
-- **po-24** (the amount of a reward that no document states). The sources only suggest an optional statement of no payment. Doktimoi is
-  right in 2 of 5 and 3 of 10 answers, file tools in 3 of 5 and 5 of 10. The passage was on screen in every run. The later series counts
-  "No payment is offered" as too strong, although those answers go on to describe the suggested statement. With Claude Code the same kind
-  of answer was accepted in both arms. "NOT DOCUMENTED", which the task asks for, stands there in 2 of 10 answers with Doktimoi and in none with
-  file tools. Use one rule for both agents before the next series.
 - **fl-09** (when a rent increase takes effect). The main rule is always right. The two-month period of regulated
   housing is missing in 2 of 5 and 4 of 10 answers, and never with file tools. The answer key does not ask for it. In the later series the output held it in one of those four runs.
 

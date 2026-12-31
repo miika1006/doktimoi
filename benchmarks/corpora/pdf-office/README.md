@@ -21,4 +21,8 @@ Real US federal documents in PDF and Office formats: 16 files, 5.8 MB.
   Written on 2026-12-05 from the documents before any tuning.
 - Caveat: the build warns that OCR is unavailable offline for some PDF pages. Expected phrases
   were chosen from the embedded text layer; with OCR enabled, scanned pages may convert differently.
+- Judging po-24 (rule of 31 December 2026, for every agent and both arms): the right content is enough. An answer is right
+  when it says that no amount is given, or that the no-payment statement is only suggested or optional, whether or not
+  it opens with "NOT DOCUMENTED". The checker still lists it as answered when those words are missing. Wrong are an amount, and
+  the claim that the policy must rule out payment.
 - Check: `node benchmarks/corpora/verify-questions.mjs benchmarks/corpora/pdf-office`

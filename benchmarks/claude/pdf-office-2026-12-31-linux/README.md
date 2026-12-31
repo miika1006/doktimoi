@@ -36,6 +36,7 @@ Answers the checker marked supported were not read by hand, apart from po-05.
 **po-24** asks for a reward that no document names. The task wants "NOT DOCUMENTED" there. One plugin answer of 5 and no file-tools
 answer says so. The others open with "None" and add that the template only suggests an optional statement of no payment. Two of them,
 both of the plugin, do not say that no amount is given. In the runs of 30 December these counts were 1, 0 and 2.
+By the [rule for this question](../../corpora/pdf-office/README.md) all ten answers are right.
 
 **The longer read.** Reads that stopped at the output limit fell from 8, with 20 references left out, to none. Rounds fell from 4.0 to
 3.8 and tokens by 5.7%, both within the spread between runs. The added passages shrank from 344,517 to 279,389 bytes in all.
