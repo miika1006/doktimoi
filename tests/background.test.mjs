@@ -45,7 +45,7 @@ async function finished(root) {
 async function pretendUpdate(root) {
   const cache = path.join(root, '.doktimoi');
   const release = await lockfile.lock(root, { realpath: false, lockfilePath: path.join(cache, 'write.lock') });
-  await fs.writeFile(path.join(cache, 'progress.json'), JSON.stringify({ pid: process.pid, startedAt: Date.now() - 60000, done: 140, total: 2702, leftMs: 2100000 }));
+  await fs.writeFile(path.join(cache, 'progress.json'), JSON.stringify({ pid: process.pid, startedAt: Date.now() - 60000, done: 140, total: 1200, leftMs: 2100000 }));
   return async () => { await fs.rm(path.join(cache, 'progress.json')); await release(); };
 }
 
@@ -79,9 +79,9 @@ test('while the first index is being built, a search and status say so at once',
   const release = await pretendUpdate(root);
   const search = run(['search', root, '--query', 'warranty item']);
   assert.equal(search.status, 1);
-  assert.match(search.stderr, /first index of this folder is being built in the background: 140 of 2702 files, about 35 min left/);
+  assert.match(search.stderr, /first index of this folder is being built in the background: 140 of 1200 files, about 35 min left/);
   assert.ok(search.ms < 15000);
-  assert.match(run(['status', root]).stdout, /^Index update: running, 140 of 2702 files, about 35 min left \(pid \d+\); searches work once it is finished\nNo doktimoi index in .* yet\./);
+  assert.match(run(['status', root]).stdout, /^Index update: running, 140 of 1200 files, about 35 min left \(pid \d+\); searches work once it is finished\nNo doktimoi index in .* yet\./);
   await release();
 });
 
@@ -92,11 +92,11 @@ test('a rebuild leaves the previous index searchable, and a second build reports
   const search = run(['search', root, '--query', 'warranty item 77']);
   assert.equal(search.status, 0, search.stderr);
   assert.match(search.stdout, /page-77\.md/);
-  assert.match(search.stderr, /being updated in the background: 140 of 2702 files, about 35 min left\. .*do not wait for the update/);
+  assert.match(search.stderr, /being updated in the background: 140 of 1200 files, about 35 min left\. .*do not wait for the update/);
   const build = run(['build', root]);
-  assert.match(build.stdout, /^The index is being updated in the background: 140 of 2702 files, about 35 min left\. .*Searches work now and answer from the previous index/);
+  assert.match(build.stdout, /^The index is being updated in the background: 140 of 1200 files, about 35 min left\. .*Searches work now and answer from the previous index/);
   assert.ok(build.ms < 15000, 'the second build started no update of its own');
-  assert.match(run(['status', root]).stdout, /\nIndex update: running, 140 of 2702 files.*searches answer from the previous index meanwhile\n/);
+  assert.match(run(['status', root]).stdout, /\nIndex update: running, 140 of 1200 files.*searches answer from the previous index meanwhile\n/);
   await release();
 });
 
@@ -172,11 +172,13 @@ test('an agent sandbox with a process namespace of its own is recognised, a cont
   for (const other of ['/usr/lib/systemd/systemd\0--system\0', 'node\0/srv/bwrap\0', 'bash\0', '']) assert.equal(endsWithCommand(other), false);
 });
 
-test('the time left follows the files finished lately', () => {
+test('the time left follows the bytes finished lately', () => {
   assert.equal(timeLeft([{ at: 0, done: 10 }, { at: 60000, done: 40 }], 100), 120000);
   assert.equal(timeLeft([{ at: 0, done: 10 }, { at: 60000, done: 10 }], 100), undefined);
-  assert.equal(timeLeft([], 100), undefined);
-  assert.equal(progressText({ done: 140, total: 2702, leftMs: 2100000 }), '140 of 2702 files, about 35 min left');
+  assert.equal(timeLeft([{ at: 0, done: 0 }], undefined), undefined);
+  assert.equal(timeLeft([{ at: 0, done: 0 }, { at: 60000, done: 4 }], 100), undefined, 'a few small files say too little');
+  assert.equal(progressText({ done: 140, total: 1200, leftMs: 2100000 }), '140 of 1200 files, about 35 min left');
+  assert.equal(progressText({ done: 140, total: 1200, pictures: 31, leftMs: 2100000 }), '140 of 1200 files, 31 pictures read, about 35 min left');
   assert.equal(progressText({ done: 9, total: 10, leftMs: 2000 }), '9 of 10 files, about a minute left');
   assert.equal(progressText({}), 'just started');
 });

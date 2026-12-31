@@ -68,24 +68,28 @@ export async function sendReply(reply) {
 
 /**
  * Keeps the progress file of one index update while the update runs. The caller sets `total` and
- * `done` (files); an update that ends before the first write leaves no trace.
+ * `done` (files), `pictures` (returns how many were read) and `sizes` (returns the bytes to convert of
+ * each file in order, asked once); an update that ends before the first write leaves no trace.
  * @param {string} cache the folder's `.doktimoi`
  */
 export function trackProgress(cache) {
   const file = path.join(cache, PROGRESS_FILE);
   const startedAt = Date.now();
-  const samples = [];
-  const progress = { done: 0, total: 0, close };
+  const samples = [{ at: startedAt, done: 0 }];
+  const progress = { done: 0, total: 0, pictures: () => 0, sizes: async () => [], close };
+  let bytesBefore;
   let writing = null;
   const timer = setInterval(() => { writing ??= write().catch(() => {}).finally(() => { writing = null; }); }, Math.min(WRITE_EVERY_MS, updateWaitMs() / 2));
   timer.unref();
 
   /** Writes the current state. A failed write (a reader has the file open on Windows) is made up for by the next one. */
   async function write() {
-    const { done, total } = progress;
-    samples.push({ at: Date.now(), done });
-    while (samples.length > 2 && samples[0].at < Date.now() - RATE_WINDOW_MS) samples.shift();
-    await atomicWrite(file, JSON.stringify({ pid: process.pid, startedAt, done, total, leftMs: timeLeft(samples, total) }));
+    const { total } = progress;
+    if (total) bytesBefore ??= runningSums(await progress.sizes());
+    const { done } = progress, bytes = bytesBefore?.[done] ?? 0;
+    if (bytes > samples.at(-1).done) samples.push({ at: Date.now(), done: bytes });
+    while (samples.length > 2 && samples[1].at < Date.now() - RATE_WINDOW_MS) samples.shift();
+    await atomicWrite(file, JSON.stringify({ pid: process.pid, startedAt, done, total, pictures: progress.pictures(), leftMs: timeLeft(samples, bytesBefore?.at(-1)) }));
   }
 
   /** Ends the tracking and removes the file. */
@@ -98,13 +102,22 @@ export function trackProgress(cache) {
 }
 
 /**
- * Estimates the time left from the files finished lately, since pictures already read pass much
- * faster than new ones. Undefined while no file was finished, as inside a long scan.
+ * The sum of the numbers before each place, and of all of them last.
+ * @example runningSums([5, 2]) // [0, 5, 7]
+ */
+function runningSums(numbers) {
+  let sum = 0;
+  return [0, ...numbers.map(number => sum += number)];
+}
+
+/**
+ * Estimates the time left from the bytes finished lately. Bytes, because one document can hold hundreds of
+ * pictures and take longer than a thousand text files. Undefined until enough is finished to tell.
  * @example timeLeft([{ at: 0, done: 10 }, { at: 60000, done: 40 }], 100) // 120000
  */
 export function timeLeft(samples, total) {
   const first = samples[0], last = samples.at(-1);
-  if (!first || last.done <= first.done) return undefined;
+  if (last.done <= first.done || last.done < total * TELLING_SHARE) return undefined;
   return Math.round((total - last.done) * (last.at - first.at) / (last.done - first.done));
 }
 
@@ -114,7 +127,7 @@ export async function noteFailure(cache, message) {
 }
 
 /**
- * Reads the progress file: `{ done, total, startedAt, pid, leftMs }` of a running update,
+ * Reads the progress file: `{ done, total, pictures, startedAt, pid, leftMs }` of a running update,
  * `{ error }` of a failed one, or null. An update that was killed counts as none.
  */
 export async function readProgress(root) {
@@ -124,9 +137,12 @@ export async function readProgress(root) {
     if (typeof state.error === 'string') return { error: state.error.replace(/\s+/g, ' ').slice(0, 300) };
     if (![state.pid, state.done, state.total, state.startedAt].every(Number.isInteger)) return null;
     const fresh = Date.now() - (await fs.stat(file)).mtimeMs < STALE_MS;
-    return fresh && isRunning(state.pid) ? { ...state, leftMs: Number.isInteger(state.leftMs) ? state.leftMs : undefined } : null;
+    return fresh && isRunning(state.pid) ? { ...state, pictures: wholeNumber(state.pictures), leftMs: wholeNumber(state.leftMs) } : null;
   } catch { return null; }
 }
+
+/** The value when it is an integer, else undefined. */
+function wholeNumber(value) { return Number.isInteger(value) ? value : undefined; }
 
 /** The progress of an update that has already run longer than a command waits for one, or null. */
 export async function longUpdate(root) {
@@ -136,11 +152,11 @@ export async function longUpdate(root) {
 
 /**
  * Says how far an update has come.
- * @example progressText({ done: 140, total: 2702, leftMs: 2100000 }) // '140 of 2702 files, about 35 min left'
+ * @example progressText({ done: 140, total: 1200, pictures: 31, leftMs: 2100000 }) // '140 of 1200 files, 31 pictures read, about 35 min left'
  */
-export function progressText({ done, total, leftMs }) {
+export function progressText({ done, total, pictures, leftMs }) {
   const left = leftMs === undefined ? '' : leftMs < 90_000 ? ', about a minute left' : `, about ${Math.round(leftMs / 60_000)} min left`;
-  return total ? `${done} of ${total} files${left}` : 'just started';
+  return total ? `${done} of ${total} files${pictures ? `, ${pictures} pictures read` : ''}${left}` : 'just started';
 }
 
 /** How long a command waits for an index update before leaving it to the background. */
@@ -150,6 +166,9 @@ export const WORKER_COMMAND = 'update-worker';
 export const PROGRESS_FILE = 'progress.json';
 const WRITE_EVERY_MS = 2000;
 const REPORT_EVERY_MS = 30_000;
-const RATE_WINDOW_MS = 60_000;
+// Short enough to forget pictures already read, which pass much faster; long enough to even out large files.
+const RATE_WINDOW_MS = 10 * 60_000;
+// Less finished work says too little: the small text files at the start pass much faster than pictures.
+const TELLING_SHARE = 0.05;
 // A single long scan keeps the file count still, but the file is written all the same.
 const STALE_MS = 60_000;

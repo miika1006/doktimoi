@@ -103,11 +103,13 @@ node "<skill>/scripts/doktimoi.mjs" build "<folder>"
 `install` runs `npm ci` into the per-user package folder it names, outside the plugin.
 
 A `build` or `sync` that takes over 20 seconds goes on in the background, and the command ends with
-how far it is. Tell the user and go on; do not wait or poll. `status` shows the files done and the
-estimated time left. An earlier index answers searches meanwhile; a folder's first index can be
-searched when it is finished. `--wait` waits to the end, for scripts, and so does `--strict`. Where
-an agent's sandbox on Linux ends background work with the command, the command keeps running
-instead and prints its progress: leave it running. To cancel an update, end the process that
+how far it is. Tell the user and go on; do not wait or poll. `status` shows the files done, the
+pictures read and, once enough is done to tell, the estimated time left. One document with hundreds
+of pictures can keep the file count still for minutes while the picture count rises. An earlier
+index answers searches meanwhile; a folder's first index can be searched when it is finished.
+`--wait` waits to the end, for scripts, and so does `--strict`. Where an agent's sandbox on Linux
+ends background work with the command, the command keeps running instead and prints its progress:
+leave it running. To cancel an update, end the process that
 `status` names; the previous index stays whole and pictures already read are kept.
 
 Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.adoc`,

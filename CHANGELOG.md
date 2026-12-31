@@ -6,8 +6,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 ## 0.22.0
 
 - A long index update no longer holds up the conversation. `build` and `sync` move to the background after 20 seconds
-  and say how far they are, `status` shows the files done and the estimated time left, and searches answer from the
-  previous index meanwhile. The first search after a plugin update used to rebuild the whole index before it answered.
+  and say how far they are, `status` shows the files done, the pictures read and the estimated time left, and searches
+  answer from the previous index meanwhile. The first search after a plugin update used to rebuild the whole index before it answered.
   `--wait` waits to the end, for scripts; `--strict` does too. In a Linux sandbox that ends background work with
   the command, the command keeps running and prints its progress.
 - Codex is told to read the skill's instructions once per session. It used to open `SKILL.md` again on every question,

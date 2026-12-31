@@ -645,6 +645,17 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
     const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
 
+    /** The size of each source that an update has to convert, 0 for one that it skips as unchanged or that is gone. */
+    async function bytesToConvert(sources, verify) {
+      const sizes = [];
+      for (const source of sources) {
+        const stat = await fs.stat(path.join(root, source), { bigint: true }).catch(() => null);
+        const unchanged = !verify && manifest.converter === converterVersion && stat && manifest.files[source]?.stamp === stamp(stat);
+        sizes.push(stat && !unchanged ? Number(stat.size) : 0);
+      }
+      return sizes;
+    }
+
     /** Synchronizes the index while other processes can see how far it has come. */
     async function sync(options) {
       const progress = trackProgress(cache);
@@ -664,6 +675,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       let changed = 0, touched = 0, hashedBytes = 0;
       const extraction = createExtraction(visualDir, ocrCache);
       progress.total = listing.files.length;
+      progress.pictures = () => extraction.stats.ocrCalls + extraction.stats.ocrCacheHits;
+      progress.sizes = () => bytesToConvert(listing.files, verify);
       try {
       for (const [at, source] of listing.files.entries()) {
         progress.done = at;
