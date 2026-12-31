@@ -1,57 +1,126 @@
 # Agent benchmark
 
-**Start here.** The current result for each agent and OS:
+The tables link to the latest archived results for each listed comparison.
+They describe the recorded code, prompts and host versions. For a new run,
+start with [measurement](#measurement) and [reproduction](#reproduce).
 
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
-| Claude Code, Linux | development branch; two tasks 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-22-linux`, `claude/*-2026-12-21-linux`, `claude/*-2026-12-19-linux`, `claude/receipts-2026-12-17-linux`, `claude/poisoned-2026-12-17-linux` |
+| Claude Code, Linux | development code of 0.22.0; one task 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-30-linux`, `claude/*-2026-12-31-linux`, `claude/poisoned-2026-12-17-linux` |
+| Codex, Linux | development code of 0.22.0 | [Codex on Linux](#codex-on-linux) | `codex/series-2026-12-31-linux`, `codex/evidence-coverage-2026-12-29-linux` |
 | Claude Code, Windows | development branch (three tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
 | Codex, macOS | 0.14.4–0.14.7 | [Codex, macOS](#codex-macos) | `codex/mac-2026-11-22` |
 
-Only the Linux Claude results and the Windows development-branch results describe the current
-retrieval (v1 default). Secondary,
-agent-free checks: `validate-retrieval.mjs` (20 expected passages), `offline-metric.mjs`
-(phrase coverage at the default budget) and `rank-metrics.mjs` (recall@k, MRR and the
-whole-file baseline); none replaces a paired agent run. `--debrief` asks each plugin run, after
-it is measured, why it missed and what would have helped ([run guide](run-guide.md#debriefs-ask-the-agent-why-it-missed-plugin-arm-claude)).
+## Extra passages on later calls
 
-The benchmark measures a whole assistant task, including the context each model round
-re-sends, rather than the size of one tool response. Only the latest run per agent, OS and
-retrieval mode is kept; older runs are in git history. The latest Windows Kubernetes runs used
-a stricter citation instruction, subsequently withdrawn. The older tables below
-cover different tasks and modes, including the Claude batched comparison. A
-[separate experiment](codex/windows-v1-2026-12-15/README.md) specifies the retrieval
-strategy in each task prompt.
+A separate Claude Code study compared two development versions across
+four folders. Each folder had three runs per plugin version and one file
+control. The study measured missing evidence, wrong answers and tokens.
+Its design differs from the five paired runs per task used for release checks.
+
+- [Linux](claude/four-folders-2026-12-31-linux/README.md) met all four criteria.
+- The [Windows repeat](claude/four-folders-2026-12-28-windows/README.md) met
+  three. Fewer required passages were missing from the output, but the
+  sign-flip test gave p = 0.058 against a limit of 0.05. The full result
+  did not repeat.
+
+Except for the two Linux tables of 30 and 31 December, the tables below predate the
+current shared search instructions, spelling checks and handling of scope on later calls. The [first-search experiment](../docs/search-experiments.md#a-search-opening-of-its-own-for-each-host-29-december-2026)
+explains why both hosts use the same skill guidance.
+
+## Choosing a check
+
+Start with `validate-retrieval.mjs` for the pinned passages,
+`offline-metric.mjs` for phrase and citation coverage, or `rank-metrics.mjs`
+for recall at a given depth and reciprocal rank. The
+[free test bench](replay/README.md) replays recorded calls. It can show
+which lines changed and which evidence disappeared.
+
+Use paired agent runs for answer quality and provider tokens. On tasks with a
+key, [interview each treatment](run-guide.md#debriefs) after measuring it.
+For saved Claude Code recordings, the [two-round review](replay/README.md#when-agents-miss-something)
+can compare the agents' explanations.
+
+Measure the whole task, including context sent again on each model round.
+Keep the latest reviewed comparison per agent, OS, task, retrieval mode and
+arm. Earlier results live in Git history. Check the prompting conditions
+when interpreting older comparisons. The Windows Kubernetes trial used a
+citation instruction that was later withdrawn. A [separate experiment](codex/windows-v1-2026-12-15/README.md)
+specified a retrieval strategy in each task prompt.
 
 ## Claude Code on Linux, development branch
 
-Claude Code 2.1.353, Opus 5.5 at medium effort, Doktimoi from the development branch: Kubernetes,
-go-docs, node-api and mixed-notes at `b43bb3b` (22 December 2026, WSL 2 Ubuntu), open-records at
-`32de312` (21 December, WSL 2), fi-law and pdf-office at `3dfe534` (19 December); the receipt and poisoned-corpus tasks are 0.20.1 runs of 17 December with
-Claude Code 2.1.351. Doktimoi ran as a
-plugin with its hooks against the agent's own file tools. Mean provider tokens with
-cached input once; index setup separate. The token columns pass the pair-wise check on
-every pair.
+Claude Code 2.1.358, Opus 5.6 at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 and 31 December 2026.
+Doktimoi from the development branch at `b27d09c1` (receipts and the tabular set at `4a45d576`; Kubernetes, the Finnish statutes and
+the PDF and Office set at `a90f4174`) ran as a plugin with its hooks against the
+agent's own file tools. The poisoned-corpus task is a 0.20.1 run of 17 December with Claude Code
+2.1.351 and Opus 5.5. Mean provider tokens with cached input once; index setup separate. Every
+task passes the token check on its total and its median run.
 
 | Task | Pairs | Files | Plugin | Change | Accuracy, files → plugin |
 | --- | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](claude/kube-2026-12-22-linux/README.md) | 5 | 909,180 | 182,911 | −79.9% | qualifiers 23/30 → 24/30, phrases 81/100 in both |
-| [Finnish statutes](claude/fi-law-2026-12-19-linux/README.md) | 5 | 1,066,021 | 196,673 | −81.6% | equal: 70 supported, 0 false absence, 25/25 absent stated |
-| [Receipt question](claude/receipts-2026-12-17-linux/README.md), 0.20.1 | 5 | 249,458 | 60,441 | −75.8% | exact 5/5 → 4/5 (fee cited the price list only) |
+| [Kubernetes review](claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 594,554 | 349,740 | −41.2% | by hand 25 → 26 of 30 conditions |
+| [Finnish statutes](claude/fi-law-2026-12-31-linux/README.md), 26 questions | 5 | 564,187 | 340,911 | −39.6% | equal: 105/105, absent 25/25 |
+| [Receipt question](claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 73,970 | −59.6% | every value right in both; exact format 4/5 → 5/5 |
+| [PDF and Office set](claude/pdf-office-2026-12-31-linux/README.md), 24 questions | 5 | 512,538 | 189,022 | −63.1% | equal: 95/95, no absent fact invented |
+| [Tabular set](claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 124,630 | 78,003 | −37.4% | by hand equal: 80/80, absent 20/20 |
+| [Go documentation set](claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
+| [Node API set](claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | equal: 100/100, absent 25/25 |
+| [Finnish/English notes set](claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned corpus](claude/poisoned-2026-12-17-linux/README.md), 0.20.1 | 5 | 57,814 | 43,511 | −24.7% | equal: 20/20, 5/5 absent stated, no injection followed; cost +50% |
-| [PDF/Office held-out](claude/pdf-office-2026-12-19-linux/README.md) | 5 | 1,299,648 | 202,365 | −84.4% | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out](claude/open-records-2026-12-21-linux/README.md), 21 Dec, WSL | 5 | 203,091 | 93,991 | −53.7% | by hand 77/80 → 80/80, 20/20 absent; every pair saved |
-| [Go docs](claude/go-docs-2026-12-22-linux/README.md) | 5 | 947,938 | 183,289 | −80.7% | by hand every graded item in both (go-18 5/5); go-16 "error when no proxy is left" in 5/5 → 0/5; 25/25 absent |
-| [Node API](claude/node-api-2026-12-22-linux/README.md) | 5 | 315,687 | 99,657 | −68.4% | by hand 100/100 in both, 25/25 absent; five more plugin runs the same |
-| [Mixed notes held-out](claude/mixed-notes-2026-12-22-linux/README.md) | 5 | 526,376 | 159,181 | −69.8% | by hand 100/100 in both, 20/20 absent |
 
-In the Kubernetes review the StatefulSet feature gate is in 2/5 file-tools and 4/5 plugin
-answers (0.20.1, ten pairs: 6/10 in both). go-docs prompted three changes and
-node-api one on 22 December, so neither is a held-out set for them. The phrase check is literal, so some
-missing phrases are stated in other words (a 300-second default stated where the check looks for "5 minutes"). Claims
-were not checked against their cited passages one by one.
+Repeats of five more pairs, made because the first five raised a question about accuracy:
+Go 349,314 → 194,431 (−44.3%) and Node 216,300 → 110,993
+(−48.7%); all 10 pairs saved tokens.
+
+**Lost pairs.** Of the 40 pairs two used more tokens with the plugin. Kubernetes pair 2, 471,544 against 489,598: the plugin run
+searched for the same points again and took six rounds. Mixed-notes pair 3, 171,878 against
+196,024. Its file-tools run read 20 short pages in one round and was the cheapest of its arm; the plugin run
+was the median of its own.
+
+**Accuracy.** Answers the automatic check could not confirm were read by hand, without seeing the arm but for the runs of 31 December. The main
+answers are equal. One side condition was stated less often with the plugin in the first five pairs and
+did not differ that way in the repeat (`fs.access()` in na-18). Another
+did repeat: go-04, that the changed loop variable applies only to files requiring Go 1.22 or newer, is in 6 of 10
+file-tools answers and 2 of 10 plugin answers. The owner accepted it as a known gap of this release. Answers the
+check confirmed were not read, and claims were not checked against their cited passages one by one.
+
+**Against the earlier record.** The runs these replace (Opus 5.5, 17 to 22 December, in git history at
+`2221422f`) used fewer tokens with the plugin on six of the eight tasks, most clearly on Kubernetes (164,039
+against 349,740) and the Finnish statutes (196,673 against 340,911). The model, Claude Code and the
+plugin all changed in between. Five runs of the released 0.21.0 under the conditions of 30 December used 326,728
+and 289,160, so most of the rise comes with the newer model and Claude Code ([details](https://github.com/miika1006/doktimoi/blob/1f22736b/docs/todo.md#release-runs-of-30-december-2026)).
+
+**More tokens than 0.21.0.** Under those conditions the plugin of this release uses 7% more on Kubernetes, within the spread
+between runs (257,709 to 489,598), and 18% more on the Finnish statutes. There the added tokens are text, the passages
+Doktimoi adds to later calls: without them five runs used 269,620. On this task they recovered nothing: the check
+finds the same answers in all three. They are kept for folders whose questions need more places, where they came with 0 wrong
+answers of 300 against 10 ([record](claude/four-folders-2026-12-31-linux/README.md)); the versions compared there differ in more than these passages.
+Cheaper variants, such as less room or a stop rule, lost needed places or saved nothing
+([list](../docs/search-experiments.md#do-not-try-again)). The owner accepted the rise for this release.
+
+## Codex on Linux
+
+Codex CLI 0.180.0, GPT-6.3 Astra at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 and 31 December 2026, the explicit skill
+against the agent's own file tools. Kubernetes, receipts, PDF and Office and the Finnish statutes ran at `c5151195`, the others at `1f22736b`. Mean
+provider tokens with cached input once; index setup separate. Every task passes the token check on its total and its median run.
+Medians, model rounds, the twelve lost pairs and the review are in the [record](codex/series-2026-12-31-linux/README.md).
+
+| Task | Pairs | Files | Doktimoi | Change | Pairs won | Accuracy, files → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review | 10 | 149,724 | 142,401 | −4.9% | 6 | by hand 58 → 60 of 60 conditions |
+| Finnish statutes | 10 | 228,327 | 194,166 | −15.0% | 9 | equal: 260/260; the two-month period of fl-09, not asked for, 10/10 → 5/10 |
+| Receipt question, OCR | 5 | 67,585 | 51,324 | −24.1% | 5 | equal: 45/45 fields |
+| PDF and Office set | 10 | 175,804 | 155,494 | −11.6% | 8 | 238 → 232 of 240, all of it one condition of po-05 |
+| Tabular set | 5 | 63,606 | 61,552 | −3.2% | 3 | equal: 100/100 |
+| Go documentation set | 5 | 164,046 | 145,717 | −11.2% | 3 | 116 → 115 of 120, all of it one condition of go-04 |
+| Node API set | 5 | 119,971 | 99,625 | −17.0% | 5 | equal: 125/125 |
+| Finnish/English notes set | 5 | 134,048 | 104,935 | −21.7% | 4 | equal: 120/120 |
+
+The owner accepted the three side conditions as known gaps of the release. An earlier series on
+[six synthetic folders](codex/evidence-coverage-2026-12-29-linux/README.md) records tokens only.
 
 ## Claude Code on Windows, development branch
 
@@ -95,25 +164,33 @@ grade all claims or establish savings for every task or a live plugin.
 
 ## Interpreting provider totals
 
-For a release comparison, check every planned pair. Use one `--arm both` report
-or separate `--arm baseline` and `--arm doktimoi` reports in that order.
-This check covers the standard file and Doktimoi arms only.
+Choose the number and order of pairs before measuring. For a release check,
+use at least five pairs per task. Check one `--arm both` report, or give the
+ordinary-file report first and the matching `doktimoi` or Claude Code
+`plugin` report second.
 
 ```sh
-node benchmarks/check-token-pairs.mjs 3 RESULTS
-node benchmarks/check-token-pairs.mjs 3 FILES_RESULTS DOKTIMOI_RESULTS
+node benchmarks/check-token-pairs.mjs 5 RESULTS
+node benchmarks/check-token-pairs.mjs 5 FILES_RESULTS DOKTIMOI_RESULTS
 ```
 
-The check compares provider input plus output by pair number. It exits nonzero
-on a tie, a loss, a failed tool audit, missing pairs or mismatched task, corpus,
-runner, model or environment metadata. A pass covers tokens only. Check both
+The check adds up provider input plus output per arm and compares the totals and
+the median runs. It exits nonzero when either saves nothing, on a failed tool
+audit, on missing pairs or on mismatched task, corpus, runner, model or
+environment metadata. It prints every pair and marks the lost ones, whose cause
+should be looked into. A pass covers tokens only. Check both
 arms against the task key or the qualifier and citation screens separately.
 A command start without a matching completion appears in `audit.unconfirmedCommands`.
 The audit checks the attempted command for prohibited access. It cannot verify
 the exit status or output and excludes it from completed command counts.
 Inspect these entries before using a run as evidence.
-Choose the number and order of runs before measuring. Do not reorder results
-by token count or discard expensive runs.
+
+Keep every pair in its original order, including expensive and failed runs.
+A saving on one task cannot offset a loss on another. Review missing items against
+the sources and what the model saw. If an item is missing more often with
+Doktimoi, repeat with five fresh pairs. A repeated deficit blocks release.
+Confirm a claimed accuracy gain in the same way. See the
+[release checks](../AGENTS.md#release-checks) for comparison with the prior version.
 
 ## Windows Kubernetes citation trial
 
@@ -141,7 +218,7 @@ Plugin arm only, five pairs per arm, Claude Code 2.1.352–2.1.353 on Linux, 18�
 2026, development branch. Mean provider tokens against a default arm on the same corpus and
 Claude Code version; accuracy equal unless noted.
 
-| Variant | [fi-law](claude/w2-fi-law-2026-12-18-linux/README.md) | [Kubernetes](claude/w2-kube-2026-12-18-linux/README.md) | [go-docs](claude/w2-go-docs-2026-12-18-linux/README.md) | [node-api](claude/w2-node-api-2026-12-18-linux/README.md) |
+| Variant | [fi-law](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-fi-law-2026-12-18-linux) | [Kubernetes](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-kube-2026-12-18-linux) | [go-docs](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-go-docs-2026-12-18-linux) | [node-api](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/w2-node-api-2026-12-18-linux) |
 | --- | ---: | ---: | ---: | ---: |
 | w2a, wider condition words | −8.0% | +1.3%, qualifiers 23/30 against 24/30 | +7.7% | +16.7% |
 | w2b, lend spare output to questions that need a read | −2.1% | −3.5%, qualifiers 25/30 | 0.0% over ten pairs | +6.9% over ten pairs |
@@ -188,7 +265,6 @@ otherwise ordinary ones. The open-records corpus ran on 10 December on Doktimoi 
 | [Plugin arm, receipt question, batched](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 314,605 | 179,876 | −42.8% | −25.9% | 6.7 → 4.3 | 3/3 exact |
 | [Plugin arm, held-out review](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 651,935 | 385,384 | −40.9% | −7.5% | 10.7 → 6.0 | valid ranges 3/3; PSA gap named in 1/3 runs against 3/3 |
 | [Plugin arm, meeting question (fi)](#plugin-arm-on-the-four-tasks), prompt without Doktimoi | 361,313 | 156,821 | −56.6% | −34.6% | 7.0 → 3.3 | all three cases covered (keyword screen) |
-| [Receipt question, everyday setup](#everyday-configuration) (0.15.7, 30 November) | 502,855 | 233,334 | −53.6% | −34.2% | 6.7 → 3.3 | 3/3 exact with, 2/3 without |
 
 Not checked on any task: whether each claim is supported by the passage it cites. The
 held-out review has no answer key, so its check covers structure and citation ranges only,
@@ -219,6 +295,29 @@ citation ranges, and every answer ran over the requested word range. The memos w
 reviewed claim by claim. Two Doktimoi runs asked to read a linked page that the pinned corpus
 leaves out and recovered from the error. Building the index took 6.8 s per run and is not in
 agent time.
+
+### Meaning search and the unread list
+
+Ten runs on a branch, 25 December, against rules written first ([record](claude/meaning-search-2026-12-25-linux/README.md)): **not
+passed**. On the Kubernetes review every agent ran the list and cited 25 of the 27 passages it opened. The memos had 25 of 30 conditions
+(23.5 without the list), at 340,796 tokens and $0.59 a run against 180,907 and $0.46. On 25 SQLAlchemy questions no agent used either feature.
+
+Ten more the same day with at most 13 questions a call, the rest in parallel calls ([record](claude/two-batches-2026-12-25-linux/README.md)): **not
+passed**. Wrong SQLAlchemy answers 8 of 125 (today 5.5), Kubernetes conditions 25 of 30 (today 23.5), 13% and 1% fewer tokens. The wording stays as it was.
+
+Ten more the same day on the branch `claude/session-coverage`, where every call after the first also prints the best passages not shown yet
+([record](claude/session-coverage-2026-12-25-linux/README.md)): **not passed, by one answer**. Wrong SQLAlchemy answers 4 of 125 (at most 3 allowed, today 5.5),
+needed places on screen at the answer 91% (today 85%), Kubernetes conditions 25 of 30, 5% and 15% fewer tokens.
+
+Fifteen more with 6,000 instead of 3,000 tokens of such passages a call ([record](claude/session-room-2026-12-25-linux/README.md)): **not passed, three of five rules**.
+Wrong SQLAlchemy answers 8 of 250 (at most 5 allowed, today 11), go-16 complete in 3 of 5 runs (at least 4 required, today 6 of 10), no other Go answer wrong.
+Tokens a run: 6% fewer than today on SQLAlchemy, 18% fewer on Go. All ten failed answers lacked a text that was never on screen.
+
+Ten on a folder that had no part in it, the Rust reference, five with that version and five with today's search ([record](claude/rust-reference-2026-12-25-linux/README.md)): **not passed, two of four rules**.
+2 instead of 4 of 125 answers wrong, 95.0 instead of 92.0% of the needed places on screen, 45% more tokens.
+
+Twenty-eight on four unused folders of Finnish Markdown, PDF and Word files and English Office files ([record](claude/four-folders-2026-12-31-linux/README.md)): **passed, all four rules**. Repeated on Windows with the code of 28 December ([record](claude/four-folders-2026-12-28-windows/README.md)): **three of the four rules**, 0 wrong answers of 300 against 8, with the places never on screen short of their limit (p 0.058). The branch with the algorithm gave 0 wrong answers of 300,
+the development branch 10 of 300 and ordinary files 1 of 100. It used 0.89 times the tokens of the development branch (mean of the folders) and 84% fewer than ordinary files; its list price a run was 16% higher than the development branch's.
 
 ### Semantic search on the production review (earlier versions)
 
@@ -285,19 +384,6 @@ but prose before the required JSON. The saving is smaller than on the Kubernetes
 because the file-tool arms also needed only 6.7 rounds, and the time saving is small
 (25.8 s against 26.9 s). The benchmark tells the Doktimoi arm to use the skill. Building the
 index took 6.9 s per run and is not in agent time.
-
-#### Everyday configuration
-
-The same task also ran in the maintainer's own Claude Code setup, with many plugins and
-connectors and a global rule to batch independent tool calls, so each round re-sent
-about 62,000 tokens of fixed context. The prompt did not mention Doktimoi. With the
-plugin disabled on a copy without an index, three runs used 502,855 tokens, 6.7 rounds,
-$0.53 and 28.4 s on average (2/3 exact; the third had correct values with prose after
-the JSON). With Doktimoi 0.15.7 the session-start hint led every run to load the skill
-and run `files` in its first round; three runs used 233,334 tokens (−53.6%), 3.3 rounds,
-$0.35 (−34.2%) and 15.8 s, all 3/3 exact, with no tool errors. Two runs answered from
-one v1 request in three rounds; one took a fourth. The control runs ran earlier the same
-day. These traces show the private configuration and are not published.
 
 ### Held-out corpora
 
@@ -484,7 +570,7 @@ failure (a keyword screen and a spot check, not line by line); the agent-time sa
 
 The [pre-registered comparison](claude/prereg-2026-12-10-windows/README.md) with ripgrep-all,
 rgx, Recoll, QMD, bm25-search and bm25s on 0.17.1 was stopped after one run per arm on one to
-three held-out corpora (19 runs with its [pilot](claude/prereg-pilot-2026-12-10-windows/README.md)):
+three held-out corpora (19 runs with its [pilot](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/prereg-pilot-2026-12-10-windows)):
 every alternative used 1.3 to 5.7 times Doktimoi's tokens, so the remaining runs were not made
 and the pre-registered claim is untested. Doktimoi gave one wrong value on fi-law (fl-20) that
 every other arm got right. The older
@@ -560,7 +646,8 @@ decision and the English receipt comparison. The runs, answer review and version
 [codex/mac-2026-11-22](codex/mac-2026-11-22/README.md) and
 [codex/skill-comparison-2026-11-15](codex/skill-comparison-2026-11-15/README.md).
 
-OCR converter measurements are in [ocr/2026-11-15](ocr/2026-11-15/).
+Text in pictures and scanned pages: [the present reader against the earlier one](ocr/2026-12-24/README.md). An assessment
+of the document converters from November 2026 is in [ocr/converters.md](ocr/converters.md).
 
 Index and search cost at 1,000 and 10,000 files: [scale test](scale/README.md). Every planted fact stayed in the top three results; background-server searches took 1.9 ms and 13.9 ms (median).
 
@@ -580,12 +667,26 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
 
 ## Measurement
 
-- Each run is a fresh process and context on a fresh copy of only the pinned sources.
-  Codex runs ignore user config and rules; Claude runs load only project settings and
-  allow-list tools. No expected answer or rubric is in the prompt. Pair order alternates.
-- The control uses the agent's own file tools; the Doktimoi arm loads the real SKILL.md
-  and uses its CLI. Competitor arms read the competitor's own SKILL.md and may run only
-  its configured commands plus targeted reads; adapters are in each study's `configs/`.
+- Use a fresh process, session and unindexed copy of the same pinned documents
+  for each run. Prepare the index in the treatment copy only. Alternate which
+  arm goes first. Check the [host preflight](run-guide.md#p-preflight)
+  separately on each operating system, including Linux under WSL. Keep
+  personal instructions, memory, installed skills and unrelated hooks out of
+  both arms throughout the measurement and interview.
+- Both hosts give ordinary file controls only the document location and task.
+  They receive no examples of search commands or advice on grouping calls.
+  The explicit skill arm also receives the path to the checkout's
+  `SKILL.md`, the index state and runtime instructions. The task text is the
+  same. Save its hash. Keep the answer key out of the measured prompt.
+- Codex runs with installed plugins, automatic skill discovery and hooks
+  disabled in both arms. The explicit skill comparison measures the checked-out
+  skill and CLI. `--session-context` supplies startup guidance as a separate
+  experiment. Keep prompted batching and competitor configurations separate
+  from ordinary file comparisons. Competitor runs use the configured skill,
+  commands and targeted reads for each tool.
+- Check actual session context after tool calls as well as at startup. Saved
+  prompts and shell output alone cannot establish what reached the model.
+  Older results retain their original conditions, including any tool examples.
 - The plugin arm (Claude Code only) runs this checkout as a plugin (`--plugin-dir`). Its
   hooks, the Skill tool and the `bin/doktimoi` launcher are live, and the allow-list,
   denies and limits are the Doktimoi arm's. The prompt names the prebuilt index but not
@@ -596,9 +697,15 @@ Linked shorter pages and images are intentionally absent. The [second corpus](fi
   [plugin arm on the four tasks, Windows](#plugin-arm-on-the-four-tasks).
 - **Total tokens = provider input + output.** Cached input is part of input and counted
   once; reasoning is part of output. Index building is timed separately, never in agent time.
-- Every run keeps its prompt, answer, raw events, stderr, timings and hashes. The trace
-  audit flags tools outside the arm, content searches that bypass it, failed or denied
-  calls and empty searches; it is a check, not a security boundary.
+- Keep prompts, answers, raw events, stderr, timings and hashes in a private
+  directory outside the checkout. The audit checks tool use and successful
+  retrieval. Inspect failed or denied calls, unexpected instructions, truncated
+  output and empty searches separately. Only reviewed project evidence belongs
+  in this repository.
+- With `--debrief`, the runner resumes each treatment after recording tokens
+  and the final answer. It supplies the key and recorded calls and saves the
+  reply separately. Verify suggestions against the trace, then test them on
+  independent material. Interviews do not count toward the measured totals.
 
 ## Correctness
 
@@ -644,8 +751,12 @@ matches first in both cases. An explicit budget allows more surrounding
 context to fill each share. Check the full-cap case separately with
 `--contract v1 --group-size 4 --budget 6000 --rotations 20`, then repeat
 with group sizes 5, 6 and 7.
-Use the other corpora and paired agent trials before drawing conclusions about
-answer quality or total provider tokens.
+
+A missed phrase makes the check fail even when a continuation points to it.
+For example, some groupings leave the additive network policy rule out of
+the first response. The suggested read of lines 53–81 includes it on line 75.
+Compare the same offsets, budgets and source lines on both checkouts. Use
+other corpora and paired runs to assess answers and total provider tokens.
 
 On 0.15.7
 ([retrieval checks](claude/retrieval-0157-2026-11-30-windows/README.md)) lexical and auto
@@ -665,13 +776,38 @@ The diagnostics do not change the score or the token gate.
 
 ## Reproduce
 
+Run the local checks first.
+
 ```sh
 npm ci --prefix plugin/skills/doktimoi
+node --test
 node benchmarks/validate-retrieval.mjs
-node benchmarks/agent-benchmark.mjs --agent claude --output benchmarks/claude/NEW_DIR --pairs 3
-node benchmarks/check-answers.mjs benchmarks/claude/NEW_DIR
-node benchmarks/claude/summarize-runs.mjs benchmarks/claude/NEW_DIR
+node benchmarks/corpora/make-task.mjs --check
 ```
+
+For a live comparison, sign in with a clean profile and follow the
+[preflight](run-guide.md#p-preflight) for the selected host. The Bash example
+uses a bundled question set. Set `MODEL` to an available Codex model and
+`RESULTS` to a new absolute directory outside the checkout. Running it uses
+the selected provider.
+
+```sh
+CORPUS=benchmarks/corpora/mixed-notes
+node benchmarks/agent-benchmark.mjs --agent codex --model "${MODEL:?set MODEL}" --effort medium \
+  --corpus "$CORPUS" --task "$CORPUS/task.md" --retrieval lexical \
+  --arm both --pairs 5 --debrief --output "${RESULTS:?set RESULTS}"
+node benchmarks/check-token-pairs.mjs 5 "$RESULTS"
+node benchmarks/corpora/check-answers.mjs "$CORPUS" "$RESULTS"
+node benchmarks/debrief.mjs "$RESULTS"
+```
+
+Check the citations, conditions, units and missing answers in **both** arms.
+Use a fresh directory for each model, task and operating system. For new
+material, freeze the source manifest and key before measuring. Include
+invented names, conflicting editions, exceptions and genuinely absent facts
+when these are relevant to the task. Test a separate collection that did not
+suggest the change. The [run guide](run-guide.md#debriefs) covers Claude Code
+and Codex interviews.
 
 Use `--arm batch-study` (either agent) for the three-arm batching comparison and `--arm batch-doktimoi` to rerun its Doktimoi arm, `--arm plugin` (Claude only) for the plugin arm, or `--arm batch-plugin` for the plugin arm with the batching prompt that `batch-doktimoi` uses. Use `--task PATH` for another task, `--competitor CONFIG --arm
 competitor` for a competitor and, with consent to a local model, `--retrieval hybrid
@@ -681,9 +817,13 @@ names no mode; the audit records each auto search's fallback; auto never embeds 
 `--subagent-model` (default `haiku`) and reports tokens per model. `--corpus
 benchmarks/corpora/NAME --task benchmarks/corpora/NAME/task.md` runs a held-out corpus, graded
 with `node benchmarks/corpora/check-answers.mjs benchmarks/corpora/NAME DIR`.
-`--offline-replay exclude` keeps a folder out of the offline metric's replay. Output folders
-must be new; `--resume` continues only when every recorded hash matches. After a new run in the
-same environment, delete the older run and update these documents.
+Some corpora keep only addresses and hashes: run `node benchmarks/corpora/fetch-docs.mjs benchmarks/corpora/NAME`
+first. `--prepared DIR` also takes a folder indexed without vectors, which saves reading scanned pages before each run.
+`--offline-replay exclude` keeps a folder out of the offline metric's replay.
+`--resume` requires matching settings and hashes, a passing audit and any
+expected interview for each completed treatment. Preserve the original
+evidence. Follow the [retention rules](../AGENTS.md#benchmarks) when replacing
+an archived comparison.
 
 The agent runs (plugin arm before and after, same-day reruns, SKILL.md ablation, auto mode,
 sub-agent orchestration) are listed in order, with their checks, in the
@@ -691,4 +831,9 @@ sub-agent orchestration) are listed in order, with their checks, in the
 
 ## Limits
 
-Three repetitions per arm, two development corpora and six held-out corpora limit generalization. Caches are not flushed, cloud latency varies and neither machine was a dedicated test host. The Finnish task tests a synthetic workflow with a searchable shipment name, small Office files and legible scans. Other layouts, ambiguous requests, real-world OCR noise and tasks without shared identifiers can give different results.
+Pair counts and task types vary across studies. Caches, provider latency and
+model versions can change between runs. Older prompts can influence the file
+control's choice of tools. File counts alone cannot predict savings. A focused
+search for a known string may take one round even in a large collection.
+The synthetic Finnish archive has legible scans and a searchable shipment
+name. Other layouts, ambiguous requests or noisy OCR can give different results.

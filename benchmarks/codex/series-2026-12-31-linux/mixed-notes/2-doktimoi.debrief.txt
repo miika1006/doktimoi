@@ -1,0 +1,20 @@
+1. **Why I made the extra calls**
+   - **Call 3:** The initial batch missed mn-06 and mn-07 because the relevant announcements were Finnish and the English queries matched unrelated documents. I translated the travel-time terms and reformatted the date. I also followed the output hint for mn-15/16, which correctly surfaced the postponed removal date.
+   - **Call 4:** My mistake. I intended a `read` but my JavaScript helper defaulted to `batch`. Doktimoi treated every document reference as a search query.
+   - **Call 5:** I wanted stronger evidence for the undocumented pricing and authentication questions. The skill encouraged focused searches for missing facts. Some results were irrelevant.
+   - **Call 6:** I needed the endpoint list for mn-06, AFIR pagination details, and recovery from call 4. Some additional reads were prompted by the skill’s instruction to follow date, limit and price hints, even when the suggested document was unrelated.
+   - **Call 7:** The AFIR read stopped at line 85, immediately before the decisive information. The continuation warning prompted another round.
+   - **Call 8:** My own completeness-checking habit. I wanted to ensure no other 2027 removals existed. It added no new facts.
+
+2. **Changes that would reduce rounds**
+   - Add to SKILL.md: “For multilingual corpora, include translated subject terms and localized date variants in the initial batch.”
+   - Automatically normalize dates across English, Finnish and ISO formats.
+   - Accept mixed requests such as `batch --ask "commercial" --read "pages/afir-en.md:46-114"`.
+   - Detect reference-shaped `--ask` arguments and automatically read them, or return a concise correction.
+   - Prefer complete short announcements and complete relevant subsections over truncated excerpts. Include contiguous lists with their introductory sentences.
+   - Change the mandatory hint-following rule to “Follow another-file hints for dates, limits or prices only when the file concerns the same subject.”
+   - Rank later announcements explicitly superseding earlier dates above the original announcements.
+
+3. **Unneeded material:** Structured-record instructions, pricing-join templates, setup guidance, visual extraction guidance, and the lengthy record-query help automatically returned after call 4. Repeated unrelated excerpts also consumed considerable context.
+
+4. **Checker verdict:** mn-06 is a false negative, likely a date-format mismatch. I wrote “29 December 2017” instead of “29.12.2017,” included all four endpoints, the LAM exception and the expected source. The other verdicts appear consistent.

@@ -3,7 +3,7 @@
  * Shared Claude Code / Codex retrieval and session reminder hook.
  *
  * Auto-approves doktimoi's usage text (`help`, `--help`) and its own `search`/inline `batch` (also exact mode and
- * several questions with --next), `read` (1-20 references), `files` and `status` commands on an already
+ * several questions with --next), `read` (1-20 references), `unread`, `files` and `status` commands on an already
  * indexed folder or a path inside one, so retrieval never stalls on a permission prompt and silently falls back to Grep. Hybrid mode is included: it only updates existing
  * embeddings and refuses to run when no semantic index was enabled. Adds a
  * doktimoi reminder to content lookups that bypass it inside an indexed folder:
@@ -12,23 +12,25 @@
  * Everything else passes through untouched.
  */
 import fs from 'node:fs';
-import { parseBatch, proseRequests } from '../skills/doktimoi/scripts/requests.mjs';
+import os from 'node:os';
+import { joinDashedAsks, parseBatch, proseRequest, unreadOptions } from '../skills/doktimoi/scripts/requests.mjs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { indexedChildren, indexedRoot, insideIndexData, hasDependencies, isFile, resolvePath, runHook } from './common.mjs';
 
 /**
  * Selects plugin context or a narrowly scoped permission decision, or null for unrelated calls.
+ * `tempFolders` replaces the system's folders for temporary files, in which a draft for `unread` is approved.
  * @example decide({ hook_event_name: 'SessionStart', cwd }, pluginRoot)
  */
-export function decide(input, pluginRoot) {
+export function decide(input, pluginRoot, tempFolders) {
   if (['SessionStart', 'SubagentStart'].includes(input.hook_event_name)) {
     const cwd = input.cwd && resolvePath(input.cwd);
     const root = cwd && indexedRoot(cwd);
     if (root && cwd === root && smallIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + smallInstruction(root, pluginRoot));
     if (root && recordsIndex(root)) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi and its sources are mostly tables. ${recordsFirst(root, pluginRoot)}`);
-    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For a record question (largest, latest, lookup or join by identifier), run files "${root}" first; it replaces a Glob listing.`);
-    const children = cwd ? indexedChildren(cwd) : [];
+    if (root) return sessionContext(input, missingDependencies(pluginRoot) + `${root} is indexed by doktimoi. ${firstSearch(root, pluginRoot)} For table operations (comparison, lookup or join by field), run files "${root}" first to get the fields.`);
+    const children = cwd ? namedChildren(cwd) : [];
     if (!children.length) return null;
     // Opened one level above the docs (the usual project layout): the same tabular start applies.
     if (children.length === 1 && recordsIndex(children[0])) return sessionContext(input, missingDependencies(pluginRoot) + `Doktimoi indexes ${children[0]}, whose sources are mostly tables. ${recordsFirst(children[0], pluginRoot)}`);
@@ -38,7 +40,7 @@ export function decide(input, pluginRoot) {
   if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
     // Codex accepts permissionDecision allow only with a rewritten input and reports a bare one as a
     // failed hook; its Windows shell is PowerShell although the tool is named Bash.
-    const approval = process.env.PLUGIN_ROOT ? null : approveDoktimoiCommand(input, pluginRoot);
+    const approval = process.env.PLUGIN_ROOT ? null : approveDoktimoiCommand(input, pluginRoot, tempFolders);
     return approval ?? remindOnShellSearch(input, pluginRoot) ?? remindOnShellRead(input, pluginRoot);
   }
   if (input.tool_name === 'Grep') return remindOnFolderGrep(input, pluginRoot);
@@ -47,11 +49,11 @@ export function decide(input, pluginRoot) {
 }
 
 /**
- * Returns an allow decision when the command is a single safe doktimoi help, search, batch, read, files or status.
+ * Returns an allow decision when the command is a single safe doktimoi help, search, batch, read, unread, files or status.
  * In Git Bash it also rewrites unquoted Windows paths, whose backslashes Bash would
  * strip (C:\Users -> C:Users), so the approved command does not fail with MODULE_NOT_FOUND.
  */
-function approveDoktimoiCommand(input, pluginRoot) {
+function approveDoktimoiCommand(input, pluginRoot, tempFolders) {
   const original = String(input.tool_input?.command ?? '').trim();
   // PowerShell also treats typographic quotes as delimiters, outside the literal parser's grammar.
   if (input.tool_name === 'PowerShell' && /[\u2018-\u201e]/u.test(original)) return null;
@@ -62,7 +64,7 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (isHelp(args)) return output({ permissionDecision: 'allow', permissionDecisionReason: 'doktimoi usage text', ...updated });
   if (args.length < 2) return null;
   const [command, root, ...rest] = args;
-  if (!['search', 'batch', 'read', 'status', 'files'].includes(command)) return null;
+  if (!['search', 'batch', 'read', 'unread', 'status', 'files'].includes(command)) return null;
   if (command === 'files' && rest.length && !(rest.length === 1 && rest[0] === '--fields')) return null;
   if (command === 'status' && rest.length && !usageOptions(rest)) return null;
   if ((command === 'status' || command === 'files') && rest.length) {
@@ -78,12 +80,16 @@ function approveDoktimoiCommand(input, pluginRoot) {
   if (!options || !['lexical', 'auto', 'hybrid', 'exact'].includes(options.values.mode)) return null;
   const references = options.positionals.length;
   if (command === 'read' ? references < 1 || references > MAX_REFS : references) return null;
-  if (options.values.ask) {
+  if (command === 'unread') {
+    // PowerShell may pass on other words than those judged here, and with them a draft from elsewhere: it ends
+    // a word at its closing quote, and version 5.1 does not escape a double quote or a last backslash.
+    if (input.tool_name === 'PowerShell' && !PLAIN_WORDS.test(line)) return null;
+    try { unreadOptions(options.values, { relativeFilters: true }); } catch { return null; }
+    if (options.values.draft !== undefined && !ownFile(options.values.draft, resolvePath(root, input.cwd), input.cwd, tempFolders)) return null;
+  } else if (options.values.draft !== undefined) return null;
+  else if (options.values.ask) {
     if (command !== 'batch') return null;
-    // An --ask list over the 20-question limit is approved when each 20-question part is valid:
-    // the CLI then names the limit, where a refusal shows only "requires approval" and agents fell
-    // back to running the script by path.
-    try { proseRequests(options.values, { relativeFilters: true }); } catch { return null; }
+    try { proseRequest(options.values, { relativeFilters: true }); } catch { return null; }
   } else if (options.values.requests !== undefined) {
     if (command !== 'batch') return null;
     try {
@@ -180,7 +186,7 @@ function promptReminder(input, pluginRoot) {
   const root = cwd && indexedRoot(cwd);
   if (root && cwd === root && smallIndex(root)) return sessionContext(input, smallInstruction(root, pluginRoot));
   if (root) return sessionContext(input, 'Docs here are indexed: if they may answer this, use the doktimoi skill before Grep or Read.');
-  const children = cwd ? indexedChildren(cwd) : [];
+  const children = cwd ? namedChildren(cwd) : [];
   if (!children.length) return null;
   // Relative names keep this per-prompt line short.
   const names = children.map(child => path.relative(cwd, child) + path.sep).join(', ');
@@ -211,7 +217,7 @@ function recordsIndex(root) {
  * first returned capped rows from the wrong years and cost every debriefed open-records run a round.
  */
 function recordsFirst(root, pluginRoot) {
-  return `${runtimeNote()}For questions its documents may answer, load the doktimoi skill and in the same turn run ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)}, before Grep, Glob or file reads. Then send one v1 batch request with every question: record questions as lookup or compare built from the fields: labels (one exact row is lookup plus "where" on its other keys), prose questions with "ask" and "queries". Use only Doktimoi to search, list and verify; the answer excerpts are the evidence.`;
+  return `${runtimeNote()}For questions its documents may answer, load the doktimoi skill and in the same turn run ${invocation(pluginRoot)} files "${root}"${fallback(pluginRoot)}, before Grep, Glob or file reads. Then send one v1 batch request with every question: record questions as lookup or compare built from the fields: labels (one exact row is lookup plus "where" on its other keys), prose questions with "ask" and "queries". Use only Doktimoi to search, list and verify; the answer excerpts are the evidence.${draftCheck(root, pluginRoot)}`;
 }
 
 /** Allows a single complete read for a whole-folder question while preserving narrower scopes. */
@@ -221,13 +227,21 @@ function smallInstruction(root, pluginRoot) {
 }
 
 /**
- * The session-start instruction that makes the first round a search, not a skill-only round: a
- * concrete, auto-approved command and the one query rule the first search needs before SKILL.md
- * is read. Record questions keep `files` first, since their v1 request is built from its labels.
+ * Gives the first search command alongside the skill so the agent can run both in one round.
+ * Table operations need the field labels from `files` before the agent can build a request.
  */
 function firstSearch(root, pluginRoot, above = false) {
   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic, at most 20 per batch (with more, send every batch now as parallel calls, not after the first results), with 2-3 distinctive words the documents contain, in their language, without $ or backticks (they block approval). When a question says which guide, policy or section it is about, keep that name in its ask as well: "daily limit in the travel policy" becomes "travel policy daily limit", not "daily limit". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose and named facts, issue the batch alongside the skill as a separate call. Inspect the question lines and their cited excerpts together. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. For a procedure, include the object and what changes it. Add no codes, names or synonyms from memory. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then search only the facts that no excerpt states, in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.${draftCheck(root, pluginRoot)}`;
+}
+
+/**
+ * Asks for the check of a draft where embeddings make its list good enough: replayed on recorded runs it named
+ * 83% of the places they had missed, by words alone 69%.
+ */
+function draftCheck(root, pluginRoot) {
+  const hint = fs.lstatSync(path.join(root, '.doktimoi', 'semantic-v1'), { throwIfNoEntry: false });
+  return hint?.isFile() ? ` Before a plan, design or decision is final, run ${invocation(pluginRoot)} unread "${root}" --draft "plan.md" once and read what could change it.` : '';
 }
 
 /**
@@ -284,12 +298,45 @@ function isHelp(args) {
   return args.length === 2 && CLI_COMMANDS.includes(first) && ['--help', '-h'].includes(second);
 }
 
+/**
+ * Tells whether a draft is a file of the session's own folder, of the index around `root` or of a folder for
+ * temporary files, where agents keep their notes. Links are resolved first, so an approval never covers a file elsewhere.
+ */
+function ownFile(draft, root, cwd, tempFolders) {
+  const file = resolvePath(draft, cwd);
+  const within = folder => {
+    const relative = folder && path.relative(folder, file);
+    return !!relative && !/^\.\.(?:[\\/]|$)/.test(relative) && !path.isAbsolute(relative);
+  };
+  return isFile(file) && ([resolvePath('.', cwd), indexedRoot(root)].some(within) || (tempFolders ?? systemTempFolders()).some(within));
+}
+
+/**
+ * The system's folders for temporary files in canonical form. Claude Code keeps a session's scratch folder below
+ * `/tmp` also where TMPDIR names another folder, as on macOS.
+ */
+function systemTempFolders() {
+  return [os.tmpdir(), ...(process.platform === 'win32' ? [] : ['/tmp'])].map(folder => resolvePath(folder));
+}
+
+/**
+ * Indexed folders below `cwd` that a note to the agent may name. A checkout prepared by someone else can hold a
+ * folder whose name does not read as a name: one with a quote, a backtick, a line break or the length of a sentence is left out.
+ * // shortcut: a short name that reads as an order still passes; put the names in quotes when the notes are next measured with agents.
+ */
+function namedChildren(cwd) {
+  return indexedChildren(cwd).filter(child => {
+    const name = path.relative(cwd, child);
+    return name.length <= MAX_NAME && !/["`\u0000-\u001f]/.test(name);
+  });
+}
+
 /** Parses doktimoi CLI options strictly; unknown options make the command ineligible. */
 function parseOptions(args) {
   try {
-    const parsed = parseArgs({ args, allowPositionals: true, strict: true, options: {
+    const parsed = parseArgs({ args: joinDashedAsks(args), allowPositionals: true, strict: true, options: {
       query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' }, next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' }, ask: { type: 'string', multiple: true },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, from: { type: 'string' }, lines: { type: 'string' },
       verify: { type: 'boolean' }, brief: { type: 'boolean' }, where: { type: 'string', multiple: true },
@@ -316,8 +363,18 @@ function samePath(value, expected, cwd) {
   return normalize(resolvePath(value, cwd)) === normalize(resolvePath(expected));
 }
 
+/** Wraps text for the agent as the hook's answer to a session or prompt event. */
 function sessionContext(input, context) {
-  return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
+  return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context + skillOnce() } };
+}
+
+/**
+ * Under Codex: keeps the agent from opening SKILL.md again on every question. Codex's own rules say not to
+ * carry a skill over to the next turn and to read a chosen skill completely, and each reminder names the
+ * skill. Claude Code loads it once per session without being told.
+ */
+function skillOnce() {
+  return process.env.PLUGIN_ROOT ? ' Read the doktimoi SKILL.md once per session: if you have read it and its instructions are still in your context, follow them for every later question without opening it again.' : '';
 }
 
 /**
@@ -351,8 +408,11 @@ const SHELL_SEARCH = /\b(rg|ag|ack)\s|\bgit\s+grep\b|\bgrep\b[^|;&\n]*\s(-\w*[rR
 const SHELL_READER = /^(cat|Get-Content|gc)$/i;
 // PowerShell accepts any unambiguous prefix of a parameter name and a -Name:value form.
 const PARTIAL_READ_OPTION = /^-(to|he|ta)\w*(:|$)/i;
-const CLI_COMMANDS = ['search', 'read', 'batch', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
+const CLI_COMMANDS = ['search', 'read', 'batch', 'unread', 'files', 'status', 'build', 'sync', 'embed', 'stop', 'disable-semantic'];
 const MAX_REFS = 20;
+const MAX_NAME = 80;
+// Unquoted words, and quoted ones, also as --option="...", without a double quote or a last backslash inside.
+const PLAIN_WORDS = /^(?:(?:[^\s"']+|(?:--\w+=)?(?:"[^"]*"|'[^'"]*(?<!\\)'))(?:\s+|$))+$/;
 // Documents the Read tool shows poorly or not at all: PDF, every Office variant, OpenDocument, RTF and EPUB.
 const DOCUMENT_FILE = /\.(?:pdf|doc[xm]?|dot[xm]|xls[xmb]?|xlt[xm]|ppt[xm]?|pot[xm]|pps[xm]|od[tsp]|rtf|epub)$/i;
 const LARGE_FILE_BYTES = 50_000;

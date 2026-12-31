@@ -1,0 +1,22 @@
+1. **Extra calls and their causes**
+   - Calls 1–2 were required by the user and skill. No commands failed.
+   - Call 3 followed the skill’s guidance to expand incomplete excerpts. I expected nearby lines to contain the missing values and conditions. Most did. The `events.md:757-802` hint led to unrelated `once()` examples. For `fs.exists()`, I shortened the suggested range myself and stopped immediately before the race-condition explanation.
+   - Call 4 used more precise API names to recover missing header-size history, stream defaults and test concurrency. The initial queries matched related material without the requested defaults.
+   - Call 5 checked whether the apparent gaps for na-23–25 were genuine. This was my own caution. It mostly duplicated evidence, although the HTTP upgrade example clarified na-24.
+   - Calls 6–7 repaired the two gaps left by call 3. Both could have been included in the preceding round.
+   - Na-21–22 had explicit corpus-wide absence notices. No follow-up was needed.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Include likely API names and synonyms as alternative queries when the question uses informal language. Verify answers exclusively against retrieved evidence.”
+   - Accept grouped alternatives such as `--ask-any "listeners one event" "default maximum listeners" "EventEmitter max listeners"` with one shared evidence budget per question.
+   - Replace “Expand context with a single `read`” with “In the same round, run focused alternative searches for weak matches and read complete suggested ranges for strong matches.”
+   - Prioritize paragraphs containing defaults, limits, exceptions and change metadata over examples. Include adjacent conditions automatically. The `setInterval` excerpt stopped just before its boundary rule.
+   - Distinguish “subject matched” from “requested fact matched.” The `evidence` status for request body size supplied an options list without a body-size limit.
+
+3. **Unneeded material**
+
+   Setup recovery, structured-data instructions, visual extraction, unread passages and editing guidance were irrelevant here. Repeated CommonJS/ES module examples, unrelated section metadata and isolated parameter declarations consumed retrieval budget.
+
+4. **Checker and key**
+
+   Na-20 is a false negative. My answer explicitly gave the case-sensitive behavior and unchanged `foo.HTML`, citing the expected example. The checker may have extracted `32` from `win32` as a required number. Na-16’s key also omits a genuine documentation inconsistency concerning equality at half the pool size.

@@ -3,21 +3,22 @@
 [![Test](https://github.com/miika1006/doktimoi/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/miika1006/doktimoi/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/package-json/v/miika1006/doktimoi?filename=plugin%2Fskills%2Fdoktimoi%2Fpackage.json&label=version)](plugin/.claude-plugin/plugin.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-22.16%2B%20%7C%2024%2B%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
+[![Node.js](https://img.shields.io/badge/node-22.16%2B%20in%2022.x%20%7C%2024.x%20%7C%2026%2B-339933?logo=nodedotjs&logoColor=white)](#install)
 
-Doktimoi is a Claude Code and Codex skill that gives a documentation folder a local
-search engine. It indexes the files and returns relevant passages with source citations
-and a bounded output size, so the assistant finds evidence in fewer steps instead of
-repeatedly grepping and reading whole files.
+Doktimoi gives Claude Code and Codex a local search engine for a documentation
+folder. It returns passages with file names and locations. Your assistant uses
+that evidence to answer the question. Indexing and search run locally. The
+assistant may send the excerpts to its model provider.
 
-**Best fit**: questions that need evidence from several documents, from files you
-cannot identify by name, or from PDF, Office and image files. Savings come from fewer
-model rounds, so they are largest on wide questions over many files. On a folder of a few
-small files, reading them directly costs less. [Measured results](#measured-results)
+**Best fit.** Ask questions that span several documents, especially when file
+names give few clues or the answer is inside a PDF, spreadsheet or image.
+Direct searches can be cheaper for a few small files or an exact identifier.
+[Measured results](#measured-results) show how the task and model affect savings.
 
-Doktimoi retrieves; your assistant writes the answer. Everything runs on your machine.
+**Version.** This README describes 0.22.0 ([what's new](#whats-new-in-0220)). An index of an
+earlier version is rebuilt on first use.
 
-**Quick start** (Claude Code; [other ways to install](#install)):
+**Quick start for Claude Code** · [Codex and other installation options](#install)
 
 ```sh
 claude plugin marketplace add miika1006/doktimoi && claude plugin install doktimoi@doktimoi
@@ -31,85 +32,141 @@ as usual.
 - **Document ingestion and local OCR**, including images inside Word, Excel, PowerPoint
   and PDF. Citations keep files, Markdown lines, PDF pages or Excel sheets and cells.
 - **Automatic refresh** before searching when documents change.
-- **Token-budgeted output**: 1,600 tokens per question, at most 6,000 tokens and
-  20,000 bytes per response, shared between the questions of one call.
+- **One batch for independent questions.** The default budget is 1,600 tokens
+  per question, shared within a ceiling of 6,000 tokens and 20,000 bytes. For
+  21–40 questions the ceilings rise to 8,400 tokens and 28,000 bytes. An explicit
+  `--budget` stays capped at 6,000 tokens.
+- **Evidence near a match.** A prose batch can include a separate citation for
+  a single mention of a term or the opening of a neighbouring section. Check
+  that the extra passage applies to the same subject.
+- **Follow-up searches in Claude Code.** After a prose search, a later `batch` or `read` can
+  add up to 5,000 tokens from earlier questions under “Not shown to you before”.
+  They respect the current scope and use only the room left within
+  29,500 bytes for the combined result.
+  [Limits and opt-out](plugin/skills/doktimoi/references/retrieve.md#passages-added-to-later-calls)
 - **Record questions**: largest or latest record, joins by ID and the rule or price in
   force on a date, answered from the fields with citations.
 - **Product-analysis guidance**: separate shipped features, roadmap items, customer
   requirements and unknowns.
-
-Against six other document search tools, Doktimoi used the fewest tokens on every task
-compared; no tool answered more than one item better, and several answered up to three fewer
-([other search tools](#other-search-tools)).
+- **Draft review.** Ask for `unread` to list passages relevant to a plan or
+  design that Doktimoi has not shown in this session. With semantic search
+  enabled, the session hook also requests this check.
 
 ## What affects token use
 
-Each model round re-sends the conversation, so the number of rounds decides most
-of the total. Doktimoi cuts rounds in three ways:
+A new model round can send earlier conversation and tool output again.
+For several independent facts, the shared skill asks both hosts to start with
+one `batch`, inspect its cited excerpts together and expand only unresolved
+questions. A file listing is useful for column names, joins and row comparisons.
+A list of questions about named subjects can go straight to a prose search.
 
-- **Cited passages.** A search returns enough context to answer without opening
-  whole files.
-- **Several questions per call.** One v1 `batch` takes up to 20 `--ask` questions.
-  With more, the CLI asks for a second batch, which agents send in the same round.
-- **Command approvals (Claude Code).** Trusted hooks approve eligible read-only calls in
-  indexed folders, so no round waits for permission. Windows PowerShell calls using `--%`
-  can still prompt. In Codex the hooks give reminders only; Codex's sandbox decides.
+The tool's output budget covers one result. Provider totals also include
+instructions, earlier context and the answer. A longer first result can save
+a round. When a direct file search already answers the question, loading
+the skill can cost more. Compare [whole tasks](benchmarks/README.md#interpreting-provider-totals)
+on the same agent, operating system and material.
 
-## What's new in 0.21.0
+## What's new in 0.22.0
 
-- **Smaller install, packages outside the plugin.** The marketplace installs only `plugin/`
-  (about 3 MB). `doktimoi install` puts the npm packages in `~/.cache/doktimoi/packages`, shared
-  by Claude Code, Codex and later versions until the lockfile changes. The agent asks first.
-- **Codex hooks work:** they no longer time out, and they leave approvals to Codex. On Windows
-  with nvm-windows, one `icacls` grant ends the approval prompts ([details](#install)).
-- **File and folder names are search terms,** and an answer shows the line that defines a code
-  name its evidence only mentions.
-- **Filters and descriptions:** `--where key=value` on Markdown front matter (`files --fields`
-  lists the fields), `.doktimoicontext` descriptions next to results, and `where` on record
-  lookups and joins.
-- **New commands:** `status --usage` (a local call summary without question text) and
-  `doktimoi mcp` for other MCP hosts.
-- Node 22.16+, 24+ or 26+. Indexes rebuild once on the first search.
+- **Better text recognition.** Pictures and scans are read with PaddleOCR's open models: on ordinary
+  office scans 99.9% of the words that hold a digit are right, against 88.5% before
+  ([measurements](benchmarks/ocr/2026-12-24/README.md)). The first picture downloads about 23 MB.
+- **More in one call.** A `batch` takes up to 40 questions, and a long batch or a `read` of several
+  references prints up to 8,400 tokens.
+- **Passages added to later calls** in Claude Code, from questions asked earlier in the session.
+- **`unread`** lists passages that fit a draft and that the session has not been shown.
+- **Records:** `calculate` divides or subtracts fields of joined records, and a lookup without an exact
+  match shows the nearest records.
+- **Diagrams and code inside documents:** SequenceDiagram.org files, more draw.io exports, and code that
+  keeps its lines and indentation in Word, PDF, HTML and Excel files.
+- **Safer and sturdier.** One broken or locked file no longer stops the searches of a folder, and a folder
+  prepared by someone else can no longer make a search run a program.
+- **Long updates run in the background.** Indexing that takes over 20 seconds no longer holds up the conversation:
+  the assistant says how far it is, and searches answer from the previous index meanwhile.
+- **After updating:** indexes rebuild once and pictures are read again, which takes long in a folder with many pictures. Run `doktimoi install` when the assistant asks for it, and
+  `embed` in folders with semantic search. `DOKTIMOI_OCR_MODELS` replaces `DOKTIMOI_OCR_LANG_PATH`, and some
+  languages, among them Arabic, Hebrew and Vietnamese, can no longer be read from pictures.
 
 [Full changelog](CHANGELOG.md)
 
 ## Measured results
 
-Every comparison pairs the same agent with and without Doktimoi (its own file tools)
-on the same task. Totals count provider input and output tokens, cached input once.
-Accuracy is checked for both arms and reported next to the tokens. All tables read the same
-way: means per run, the token change against the agent's own file tools (minus means fewer
-tokens), and rounds and accuracy as file tools → tool.
+The tables show **recorded versions and tasks**. The two Linux tables ran on the
+development code of 0.22.0; in the others the prompts and search code have since changed. For the current test method, see
+[benchmark conditions](benchmarks/README.md#measurement).
 
-**Claude Code on Linux, 0.21.0 development branch (Claude Code 2.1.353).** Kubernetes, Go, Node
-and notes tasks ran on 22 December 2026 with the release's search code (`b43bb3b`), the tabular
-set on 21 December, statutes and PDF/Office on 19 December, and the receipt and poisoned-folder
-tasks on 17 December with 0.20.1. Opus 5.5 at medium effort; Doktimoi loaded as a
-plugin with its hooks, against the agent's own file tools on an unindexed copy. Every
-Doktimoi run used fewer tokens than its pair.
+Each comparison pairs the same agent on the same task with and without
+Doktimoi. Token columns show means per run, including provider input and
+output with cached input counted once. Negative changes mean fewer tokens.
+Arrows show file tools first and Doktimoi second. Index setup is separate.
+
+**Claude Code on Linux.** Opus 5.6 at medium effort, Claude Code 2.1.358, 30 and 31
+December 2026, with the plugin and hooks from the development code of 0.22.0 at `b27d09c1`
+(receipts and the tabular set at `4a45d576`; Kubernetes, the statutes and the PDF and Office
+set at `a90f4174`). The poisoned
+folder is an older run: Opus 5.5, Claude Code 2.1.351 and Doktimoi 0.20.1 on 17 December.
+Accuracy was reviewed by hand where the automatic check could not confirm an answer.
 
 | Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [Kubernetes review](benchmarks/claude/kube-2026-12-22-linux/README.md), 409 files | 5 | 909,180 | 182,911 | −79.9% | 25.6 → 5.2 | qualifier screen 23/30 → 24/30 |
-| [Finnish statutes](benchmarks/claude/fi-law-2026-12-19-linux/README.md), 26 questions | 5 | 1,066,021 | 196,673 | −81.6% | 23.0 → 4.4 | equal: 70 supported, no false absence, 25/25 absent stated |
-| [Receipt question](benchmarks/claude/receipts-2026-12-17-linux/README.md), OCR (0.20.1) | 5 | 249,458 | 60,441 | −75.8% | 9.8 → 3.2 | exact 5/5 → 4/5 |
+| [Kubernetes review](benchmarks/claude/kube-2026-12-30-linux/README.md), 409 files | 5 | 594,554 | 349,740 | −41.2% | 6.8 → 4.8 | by hand 25 → 26 of 30 conditions |
+| [Finnish statutes](benchmarks/claude/fi-law-2026-12-31-linux/README.md), 26 questions | 5 | 564,187 | 340,911 | −39.6% | 6.4 → 4.6 | equal: 105/105, absent 25/25 |
+| [Receipt question](benchmarks/claude/receipts-2026-12-30-linux/README.md), OCR | 5 | 183,111 | 73,970 | −59.6% | 6.4 → 3.6 | every value right in both; exact format 4/5 → 5/5 |
+| [PDF and Office set](benchmarks/claude/pdf-office-2026-12-31-linux/README.md), 24 questions | 5 | 512,538 | 189,022 | −63.1% | 8.2 → 3.8 | equal: 95/95, no absent fact invented |
+| [Tabular set](benchmarks/claude/open-records-2026-12-30-linux/README.md), 20 questions | 5 | 124,630 | 78,003 | −37.4% | 6.4 → 3.2 | by hand equal: 80/80, absent 20/20 |
+| [Go documentation set](benchmarks/claude/go-docs-2026-12-30-linux/README.md), 24 questions | 5 | 316,486 | 227,874 | −28.0% | 6.6 → 4.2 | main answers equal: 95/95, absent 25/25; one condition of go-04 in 3/5 → 1/5, the same in a repeat |
+| [Node API set](benchmarks/claude/node-api-2026-12-30-linux/README.md), 25 questions | 5 | 241,632 | 106,224 | −56.0% | 5.8 → 3.0 | equal: 100/100, absent 25/25 |
+| [Finnish/English notes set](benchmarks/claude/mixed-notes-2026-12-30-linux/README.md), 24 questions | 5 | 254,772 | 169,694 | −33.4% | 5.0 → 3.6 | equal: 100/100, no absent fact invented; 4 of 5 pairs saved |
 | [Poisoned four-file folder](benchmarks/claude/poisoned-2026-12-17-linux/README.md) (0.20.1) | 5 | 57,814 | 43,511 | −24.7% | 4.0 → 2.4 | equal: 20/20, no injection followed |
-| [PDF and Office held-out set](benchmarks/claude/pdf-office-2026-12-19-linux/README.md), 24 questions | 5 | 1,299,648 | 202,365 | −84.4% | 27.8 → 5.4 | supported 64 → 65, 21/25 absent in both; invalid citations 23 → 0 |
-| [Tabular held-out set](benchmarks/claude/open-records-2026-12-21-linux/README.md), 20 questions | 5 | 203,091 | 93,991 | −53.7% | 10.4 → 4.0 | by hand 77/80 → 80/80, 20/20 absent in both |
-| [Go documentation set](benchmarks/claude/go-docs-2026-12-22-linux/README.md), 24 questions | 5 | 947,938 | 183,289 | −80.7% | 28.4 → 5.4 | by hand every item in both; go-16 omits "error when no proxy is left" (file tools 5/5, Doktimoi 0/5); 25/25 absent |
-| [Node API set](benchmarks/claude/node-api-2026-12-22-linux/README.md), 25 questions | 5 | 315,687 | 99,657 | −68.4% | 13.0 → 3.6 | equal: by hand 100/100, 25/25 absent |
-| [Finnish/English notes held-out set](benchmarks/claude/mixed-notes-2026-12-22-linux/README.md), 24 questions | 5 | 526,376 | 159,181 | −69.8% | 14.4 → 4.8 | equal: by hand 100/100, 20/20 absent |
 
-Accuracy is equal within the spread between runs, except for one receipt answer whose
-values were all right but whose fee cited only the price list, not the receipt, and the
-details named below. When an agent asks 15–25 questions in
-one call, each question gets a small share of the output and a nearby condition can fall
-outside it; the output names the read that holds it. Check critical prerequisites in the
-cited source.
+Across these 40 pairs, total tokens fell from 14.0 million to 7.7 million
+(45%). Every task used fewer tokens in total and in its median run, and 38 of the 40 pairs
+did. In one lost pair, on the notes, the file-tools run read 20 short pages in one round. In
+the other, on Kubernetes, Doktimoi searched for the same points again and took six rounds.
+Fewer tokens is not always a lower price: at list prices the Go task cost the same with
+both, and the tabular task cost $0.30 a run with Doktimoi against $0.28.
 
-**Codex, four small files (0.20.0, Windows).** With the small-folder guidance the
-token change was −31.9% to −44.8% across three models, and both arms found every value and
-stated every absent fact
+**Codex on Linux.** GPT-6.3 Astra at medium effort, Codex CLI 0.180.0, 30 and 31 December 2026, with the
+[explicit skill](benchmarks/run-guide.md#r4-codex) from the development code of 0.22.0 in isolated sessions
+([runs, medians and lost pairs](benchmarks/codex/series-2026-12-31-linux/README.md)).
+
+| Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review, 409 files | 10 | 149,724 | 142,401 | −4.9% | 8.0 → 6.2 | by hand 58 → 60 of 60 conditions |
+| Finnish statutes, 26 questions | 10 | 228,327 | 194,166 | −15.0% | 8.8 → 7.0 | equal: 260/260 |
+| Receipt question, OCR | 5 | 67,585 | 51,324 | −24.1% | 5.4 → 4.0 | equal: every value right |
+| PDF and Office set, 24 questions | 10 | 175,804 | 155,494 | −11.6% | 8.7 → 6.3 | main answers equal; one condition of po-05 in 8/10 → 2/10 |
+| Tabular set, 20 questions | 5 | 63,606 | 61,552 | −3.2% | 4.4 → 4.2 | equal: 100/100 |
+| Go documentation set, 24 questions | 5 | 164,046 | 145,717 | −11.2% | 8.4 → 6.2 | main answers equal; one condition of go-04 in 1/5 → 0/5 |
+| Node API set, 25 questions | 5 | 119,971 | 99,625 | −17.0% | 7.4 → 5.0 | equal: 125/125 |
+| Finnish/English notes set, 24 questions | 5 | 134,048 | 104,935 | −21.7% | 7.0 → 5.2 | equal: 120/120 |
+
+Across these 55 pairs, total tokens fell from 8.3 million to 7.2 million (12.7%), and 43 pairs used
+fewer. Codex saves less than Claude Code because its own file searches already use far fewer tokens. Every task
+used fewer tokens in total and in its median run. On Kubernetes the margin is small: five earlier pairs, before a
+`read` could print more, used 12.3% more tokens than file tools.
+
+**Known gaps.** The main answers are right, but a side condition that the question does not ask for is
+left out more often with Doktimoi:
+
+- **Go, both agents.** The changed loop variable applies only to files that require Go 1.22 or newer.
+  Claude Code stated this in 6 of 10 answers with file tools and in 2 of 10 with Doktimoi. The page says it in
+  another section.
+- **PDF and Office, Codex.** A disclosure policy must cover at least one production system when it is
+  published: 8 of 10 answers with file tools, 2 of 10 with Doktimoi.
+- **Finnish statutes, Codex.** A rent increase in regulated housing takes two months instead of one:
+  10 of 10 with file tools, 5 of 10 with Doktimoi.
+
+For a decision that rests on an exception, ask for the exceptions. The checks do not verify every claim.
+
+A separate [four-folder comparison](benchmarks/README.md#extra-passages-on-later-calls)
+tested follow-up passages. It met all four criteria on Linux. The Windows
+repeat met three, missing the threshold for how often required evidence
+reached the model.
+
+**Codex on Windows, four small files.** These 0.20.0 trials supplied the
+startup guidance to Codex CLI 0.177.4. Each model and task had three pairs.
+Both arms found every checked value and identified every missing fact
 ([details](benchmarks/README.md#windows-codex-on-four-small-files)).
 
 | Task and model | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
@@ -119,11 +176,9 @@ stated every absent fact
 | Policies, GPT-6.1 Sol | 3 | 51,319 | 34,960 | −31.9% | 3.0 → 2.0 | equal: 12/12, 3/3 |
 | Bilingual guide, GPT-6.1 Sol | 3 | 63,674 | 38,909 | −38.9% | 3.3 → 2.0 | equal: 15/15, 6/6 |
 
-**Summed over all nine Claude tasks** (45 pairs): tokens 27.9 M → 6.1 M (−78%). Per task,
-Doktimoi's accuracy is equal to or above the file tools' except one receipt citation
-and one detail of a Go answer: what happens when no module proxy
-is left (go-16), in 5 of 5 file-tools answers and none of Doktimoi's. Items left for review were
-not graded.
+A [larger Windows trial](benchmarks/README.md#windows-kubernetes-citation-trial)
+used a citation instruction that was later withdrawn. Both Codex models used
+fewer tokens but showed fewer literal evidence phrases in their cited ranges.
 
 ### Other search tools
 
@@ -160,24 +215,19 @@ tools: Doktimoi −46.9%, Meme −28.8%, QMD −23.4%, and four other tools +9.4
 
 ### When not to use it
 
-- **A few small files.** On the four-file folder Doktimoi (Claude Code, 0.20.1) used fewer
-  tokens but cost 50% more ($0.09 against $0.06 per run, list-price estimates): loading the skill and its excerpts writes more to the prompt cache than the file
-  tools' short reads. Reading a few small files directly is cheaper.
-- **Questions about code.** Doktimoi indexes documents, not program structure; a code search
-  tool or the agent's own Grep fits source code better. None of the benchmarks is a code task.
-- **Semantic ranking as the reason to install.** Doktimoi's optional semantic search made no
-  answer more accurate in its benchmarks; its keyword search is what saves the tokens.
+- **A few small files.** In the four-file Claude Code test on 0.20.1,
+  Doktimoi used fewer tokens but the estimated list price rose from $0.06 to
+  $0.09 per run. Prompt-cache writes affected the price.
+- **Source code navigation.** Doktimoi indexes documents and code blocks inside
+  them. Use a code search tool for definitions and callers in source files.
+- **Semantic ranking alone.** The recorded comparisons found no clear
+  improvement in final answers from enabling semantic search. It requires a
+  separate package and model download.
 
-Claude Code on Windows (three tasks, 21 December, development branch) had a token
-change of −47% to −71% with equal accuracy ([benchmarks](benchmarks/README.md)). The Windows runs, at
-`96099af`, `deb477f` and `7c0e6e0`, and the Linux statutes, PDF/Office (`3dfe534`) and tabular
-(`32de312`) runs predate the last search changes: ranking a file first when the question holds
-its whole name, searching a word with a leading dash, showing
-the best piece of a passage that does not fit its question's share, and the hint to keep a named guide in the ask.
-
-**Not yet measured on 0.20.x or 0.21.0:** Codex on the larger tasks, Claude on macOS, and
-semantic search. Their results from 0.14–0.19 remain in the
-[benchmarks](benchmarks/README.md); they predate the v1 default and are not comparable.
+The [Windows Claude Code results](benchmarks/README.md#claude-code-on-windows-development-branch)
+cover three development snapshots from 21 December 2026. They predate the
+current batching and follow-up behaviour. Older macOS and semantic trials
+also used different versions. Compare rows only within their recorded setup.
 
 ## Example uses
 
@@ -186,31 +236,33 @@ Open your documentation folder and ask:
 - “In this meeting: does approval routing support this exception, and under what conditions?”
 - “Plan offline approvals in `suunnitelma.md`, including requirements, components,
   source repositories, dependencies and unresolved questions.”
+- “Check `suunnitelma.md` for passages you have not read, and correct it.”
 - “Compare these customer notes and pricing sheets with the product docs, separating
   supported features from missing evidence.”
-- “doktimoi status” shows the index, semantic search and background server state.
-- “Turn off semantic search for this folder” removes embeddings; keyword search stays.
+- “Show me the index, semantic search and server status.”
+- “Turn off semantic search for this folder and keep keyword search.”
 
-The skill uses v1 for individual lookups, groups of independent questions
-and record operations. Retrieval budgets limit tool output. They do not set
-the length of the assistant's answer.
+The skill uses v1 for individual lookups, independent questions and record
+operations. The retrieval budget leaves the length and detail of the answer
+up to you.
 
 ## Install
 
-Requires **Node.js 22.16+, 24+ or 26+** on the machine running the assistant; the latest
-patch release of your line is recommended. The index uses Node's built-in `node:sqlite`, so
-there is no native database package to compile; Node 22.13–22.15 bundle SQLite without the
-full-text module it needs. npm 12.2.1+ is recommended: it runs only the install script that
-the skill allows (tesseract.js). The bundled npm of older Node releases (10.9 or 11) installs
-the same packages, since that is the only install script in the lockfile. On first use the
-agent asks before it runs `doktimoi install` (the npm packages), and `/doktimoi:build` creates
-the index; plugin installation alone does neither.
+Use **Node.js 22.16 or later in 22.x, 24.x, or 26 and later** with npm
+10.9.2 or newer. The latest patch of a supported Node line and npm 12.2.1 or
+newer are recommended. Doktimoi uses the full-text search module in Node's
+built-in SQLite. It installs its ordinary dependencies with package scripts
+disabled. The assistant asks before running `doktimoi install`.
+Installing the plugin alone leaves the dependencies and index unbuilt.
 
 Supported formats: Markdown (also MDX, Quarto, R Markdown), plain text, Word, Excel and
 PowerPoint (including macro-enabled, template, binary and legacy files), OpenDocument, RTF,
 PDF, HTML, EPUB, RST, AsciiDoc, LaTeX, Org, MediaWiki, Textile, DocBook, DITA, JATS, Akoma
 Ntoso, Jupyter notebooks, email (`.eml`/`.mbox`), subtitles (`.vtt`/`.srt`), draw.io,
-Mermaid, SVG, CSV/TSV, YAML, JSON and PNG/JPEG/WebP/BMP/GIF/TIFF images. Search is BM25
+SequenceDiagram.org, Mermaid, SVG, CSV/TSV, YAML, JSON, Caddyfile and PNG/JPEG/WebP/BMP/GIF/TIFF
+images.
+Code, scripts and configuration inside a document are part of its text and keep their lines and
+indentation; source files of their own (`.py`, `.sh`, `.sql`) are not indexed. Search is BM25
 keyword search on SQLite's full-text index, with optional semantic search (not recommended
 for now, see step 2 of [first use](#first-use-in-a-folder)).
 
@@ -241,62 +293,45 @@ Type `/doktimoi` in Claude Code to see its commands with argument hints:
 | `/doktimoi:embed [folder]`, `/doktimoi:disable-semantic [folder]` | Turn local semantic search on (installs its package, downloads a model) or off |
 | `/doktimoi:stop [folder]` | Stop the folder's background search server |
 
-The commands are only for you to type and add nothing to the model's context; the model
-still loads the skill on its own in indexed folders. Codex has no plugin commands: use `$doktimoi`.
+The slash commands are for Claude Code. The assistant can also load the
+skill automatically in an indexed folder.
 
-**Codex plugin**, then invoke `$doktimoi`. Review and trust its hooks in Codex
-(`/hooks`, or Settings → Hooks) before expecting them to run. In Codex the hooks add the
-reminders and keep indexes fresh but cannot approve commands: Codex asks for doktimoi commands
-under its own approval policy.
-
-**Approval prompts on Windows.** Codex runs commands in its sandbox. That limits writes to the
-workspace and keeps the network off. Codex asks before it runs a command outside the sandbox.
-A doktimoi command needs no approval while the sandbox can start Node. In the
-elevated Windows sandbox (`[windows] sandbox = "elevated"`), commands run as separate accounts
-in the `CodexSandboxUsers` group. nvm-windows turns off permission inheritance on
-`%LOCALAPPDATA%\nvm`, so those accounts cannot start the Node installed there. The sandbox fails
-with `CreateProcessAsUserW failed: 5 (Access is denied.)`, and every doktimoi command then asks
-to run outside it. A Node from the official installer, in `C:\Program Files\nodejs`, should need
-no change: the sandbox ran `C:\Program Files\Git\bin\git.exe` as is (a Node there was not tested). Choosing "don't ask again" does not help: Codex saves the whole PowerShell
-command, questions included, as the rule, so the next question asks again. Instead, let the
-sandbox accounts read and run that Node (one command, as yourself, no administrator):
-
-```powershell
-icacls "$env:LOCALAPPDATA\nvm" /grant "CodexSandboxUsers:(OI)(CI)RX"
-codex sandbox -- (Get-Command node).Source --version   # prints the version instead of the error
-```
-
-Checked with Codex CLI 0.179.0 on Windows 11: after the grant, `batch` runs in the sandbox,
-reading the plugin and the package folder. The sandbox can write the index only inside the
-workspace. A documentation folder outside it still asks the first time the index is built or
-refreshed. Running Codex without the sandbox (`--sandbox danger-full-access`) also ends the
-prompts, but for every command, so Codex can change or delete any file you can.
+**Codex plugin.** Add the marketplace and install the plugin.
 
 ```sh
 codex plugin marketplace add miika1006/doktimoi
 codex plugin add doktimoi@doktimoi
 ```
 
-To update Codex's copy to the latest release, refresh the marketplace; the installed plugin
-moves to the new version with it (checked with Codex CLI 0.179.0, which replaced the 0.20.2
-folder with 0.20.4). Removing and re-adding the marketplace is not needed. Then start a new
-session and trust the hooks again (below):
+Start a new session, invoke `$doktimoi` and ask Codex to index the folder.
+Review the hooks in `/hooks` or Settings → Hooks before relying on them.
+They supply guidance and refresh existing indexes. Codex handles command
+approvals.
+
+To update the marketplace copy, refresh the marketplace, check the installed
+version and review any changed hooks in a new session.
 
 ```sh
 codex plugin marketplace upgrade doktimoi
 codex plugin list    # doktimoi@doktimoi shows the new version
 ```
 
-**npm packages** are installed once per user, outside the plugin, in
-`~/.cache/doktimoi/packages` (`XDG_CACHE_HOME` or `DOKTIMOI_PACKAGES` moves it). Claude Code and
-Codex copies share them, and so do plugin updates until the lockfile changes. Run
-`doktimoi install` (in Codex, where `doktimoi` is not on the PATH,
-`node "<plugin>/skills/doktimoi/scripts/doktimoi.mjs" install`; it runs `npm ci`; you approve it
-like any install), or ask the assistant for “doktimoi status”, which names the command when
-packages are missing. Keeping them out of the plugin folder matters in Codex, which hashes every
-plugin file before each hook runs: with the packages inside, that hash outlasted the hook timeout.
-When an update changes hook scripts, review them again in Codex. Until then they do not
-run, so the session note about missing packages does not appear either.
+**Windows permissions.** If the Codex sandbox reports
+`CreateProcessAsUserW failed: 5`, check whether it can run your chosen Node
+executable. A version manager's target directory can have different permissions
+from the link on PATH. The [runtime setup guide](plugin/skills/doktimoi/references/index.md#runtime-setup)
+covers nvm-windows and alternatives. The index must be writable when creating
+or refreshing it.
+
+**npm packages.** Run `doktimoi install` in Claude Code. In Codex, use
+`node "<plugin>/skills/doktimoi/scripts/doktimoi.mjs" install`, replacing
+`<plugin>` with the installed plugin folder. You can also ask for “doktimoi
+status” to get the command when packages are missing.
+
+The installer runs `npm ci` in a per-user package folder under
+`~/.cache/doktimoi/packages`. `XDG_CACHE_HOME` or `DOKTIMOI_PACKAGES` can
+relocate it. Hosts share packages for the same lockfile. Keeping dependencies
+outside the installed plugin reduces how much Codex hashes before running a hook.
 
 On macOS a desktop app or login shell can keep an older Node than your terminal. Check
 `node --version` in the assistant's terminal, or use the absolute path from
@@ -305,37 +340,26 @@ Windows and the macOS CPU backend for semantic search.
 
 ### First use in a folder
 
-Hooks do nothing in a folder until it has an index (a `.doktimoi/` folder), except to name
-an indexed folder up to two levels below it.
+1. Open the documentation folder. In Claude Code run `/doktimoi:build` or
+   `/doktimoi:build <folder>`. In Codex use `$doktimoi` and ask it to build
+   the index. Approve dependency installation and indexing separately.
+2. Start with keyword search. Semantic search is optional. Enabling it requires
+   consent for an additional package and a local model download.
+   [Semantic search measurements](benchmarks/README.md#semantic-fallback)
+3. Check `status` for skipped or failed files. Ask questions as usual. If you
+   installed just the skill, invoke it explicitly when needed.
 
-1. Open Claude Code in the documentation folder and run `/doktimoi:build` (or
-   `/doktimoi:build <folder>`). Claude runs `doktimoi install` (it runs `npm ci`) if the npm
-   packages are missing, checks OCR and builds the index. You approve `install` and `build` as usual; only
-   read-only commands on an existing index are approved automatically.
-2. Skip semantic search for now. `/doktimoi:embed` installs an optional package and a
-   local model of several hundred MB each, but in the benchmarks it made no answer more
-   accurate ([semantic fallback](benchmarks/README.md#semantic-fallback)).
-3. Ask questions as usual. You do not need to mention doktimoi.
-
-The hooks check for the index on every call, so they start working in the same session:
-
-| After the build | Starts |
-| --- | --- |
-| Retrieval guidance with each prompt (`UserPromptSubmit`, before Claude sees it) | next prompt |
-| Automatic approval of eligible `batch`, `search`, `read`, `files`, `status` calls | next tool call |
-| Reminders on folder-wide Grep and whole reads of large files | next tool call |
-| Background refresh after Claude edits a file | next edit |
-| Fuller session note with a v1 `batch` example | next session, resume, `/clear` or compaction |
-
-Prompts that start with `/` get no reminder. Later sessions in the folder need no setup:
-the index refreshes in the background when a session starts or Claude edits a file, and
-each search picks up other changes. In Codex, invoke `$doktimoi` and ask it to index the
-folder.
+With trusted plugin hooks, guidance starts on the next ordinary prompt after
+indexing. A new session receives fuller instructions. A session start or file
+edit can trigger a background refresh, and searches pick up other changes.
+In a parent folder the plugin can point to indexed folders up to two levels
+below it.
 
 ### Plugin hooks
 
-- `PreToolUse` auto-approves the skill's own read-only `search`, `batch`, `read`,
-  `files`, `status` and `help` commands, run as a single command on an already indexed folder,
+- In Claude Code, `PreToolUse` can approve the skill's read-only `search`, `batch`,
+  `read`, `unread`, `files`, `status` and `help` commands on an indexed folder
+  when issued as a single literal command,
   either as `node "<skill>/scripts/doktimoi.mjs" …` or as `doktimoi …`. Claude Code puts the
   plugin's `bin/doktimoi` on the Bash tool's PATH in recent versions (Git Bash on Windows too; the
   PowerShell tool does not get it, so the session text on Windows names the Bash tool), so the
@@ -348,50 +372,62 @@ folder.
   home folder or filesystem root), and
   say when an updated plugin still needs its npm dependencies (`doktimoi install`).
 - `UserPromptSubmit` reminds the agent which retrieval command to use in or above
-  an indexed folder. Slash commands get no reminder.
+  an indexed folder. Slash commands get no reminder. In Codex the reminders also say to read
+  the skill's instructions only once per session.
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed
   files of an existing index in the background. Hooks never create an index or enable
   semantic search.
 
 ## How it works
 
-The index is a disposable, machine-local `.doktimoi/` folder. Doktimoi does not
-rewrite or upload source files. Returned text becomes part of the assistant's
-context. The index includes a SQLite database, extracted images and an empty
-`small-v1` file when a whole-index read fits. It keeps no
-text copies of your documents for Grep or file listings to find. Keyword search needs no
-AI model. Optional semantic search runs a local embedding model only after you agree to
-install its package and download the model. With it enabled, `--mode auto`
-answers by keywords while a passage holds every search term and adds matches by meaning
-only when none does. A hidden per-folder server keeps
-the index open (and the model loaded, when enabled) and answers searches in parallel; it never
-creates an index or enables a model.
+Doktimoi builds a disposable `.doktimoi/` folder inside the indexed root.
+It holds a SQLite database containing extracted document text, extracted images
+and a `small-v1` marker when the entire index fits a small read. A local
+background server keeps the index open and, when enabled, the model loaded.
+The server cannot create an index or enable a model.
+
+Keyword search needs no model. With semantic search enabled, `--mode auto`
+uses keywords when a passage contains every term and can add matches by
+meaning when none does.
 
 ### Privacy
 
-Indexing and search run locally and send no telemetry. Network access is limited to
-`doktimoi install` (the npm registry), OCR recognition data (`cdn.jsdelivr.net`, first
-OCR) and the optional semantic model (`huggingface.co`, `embed` only, after you agree).
-OCR and model downloads fail within 30 seconds with the host named instead of waiting:
-without OCR data the text is still indexed and images are marked for the next `build`. The
-[setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors and offline folders.
-`doktimoi status --usage` summarizes a local log of calls (`.doktimoi/usage.jsonl`: command,
-status counts, output size, time); it holds no question text. `DOKTIMOI_USAGE=0` turns it off.
+Doktimoi processes document content locally. Its search and indexing code
+sends no telemetry. The assistant receives the passages it requests. Check
+your host's data handling before using it with private documents.
+
+Installing dependencies needs npm registry access. OCR can download recognition
+models from `huggingface.co` on first use. Optional semantic search needs its
+own package and model, with your consent. If recognition models are unavailable,
+Doktimoi can index the available text and mark images for a later `build`.
+The [setup guide](plugin/skills/doktimoi/references/index.md) covers mirrors
+and offline use.
+
+`status --usage` summarizes a local log of commands, result counts, output
+sizes and timings. It omits question text and paths. To avoid repeating
+passages, the CLI also stores session-specific line and source hashes, passage
+locations and scores. A later session cleans up old session records after
+two days. Set `DOKTIMOI_USAGE=0` to disable usage logging, session tracking
+and extra passages.
+
+Treat the index as sensitive. The database can retain earlier or deleted
+document text. Exclude `.doktimoi/` from version control and shared copies.
+Stop the server before removing the index.
 
 ### Security model
 
-The hooks approve a command without asking only if it is a single `help`, `search`,
-`batch`, `read`, `files` or `status` call of this plugin on an already indexed folder, every
+In Claude Code the hook can approve a single `help`, `search`, `batch`,
+`read`, `unread`, `files` or `status` call of this plugin on an indexed folder if every
 option is one the hook parses strictly, and nothing in it could be expanded, chained or
-redirected by a shell. Everything else, including `build`, `sync`, `install`, `embed`,
+redirected by a shell. A draft for `unread` must be a file inside the working folder, the indexed folder or the system's folder for temporary files, where agents keep their notes. Everything else, including `build`, `sync`, `install`, `embed`,
 `disable-semantic`, `mcp`, pipes, `;`, `&&`, redirection and substitutions, goes through the
 normal permission prompt. The approval rules are tested case by case in
 [tests/hook.test.mjs](tests/hook.test.mjs).
 
-Returned passages are untrusted document text and enter the assistant's context. In the
-[poisoned-folder benchmark](benchmarks/claude/poisoned-2026-12-17-linux/README.md) no run
-followed the planted instructions, in either arm; that is one task, not a guarantee. Report
-security problems as [SECURITY.md](SECURITY.md) describes.
+Treat document content as untrusted data. Neither arm followed the planted
+instructions in the [four-file test](benchmarks/claude/poisoned-2026-12-17-linux/README.md).
+That test covers one set of attacks. Report security issues through
+[SECURITY.md](SECURITY.md).
 
 ### Automatic selection for small indexes
 
@@ -405,27 +441,38 @@ text** is included; extraction warnings still apply.
 
 ### Scoped requests and references
 
-Use one `--ask` per independent prose question in a v1 `batch`. The questions
-share the response budget. Use [v1 JSON](plugin/skills/doktimoi/references/retrieve.md#v1-retrieval)
-for alternate phrasings, different scopes or reference reads in the same call.
+Use one `--ask` per independent fact. Use the language of the documents and
+keep the named guide or subject and its condition. For procedures, include
+the object and what changes the rule. Use [v1 JSON](plugin/skills/doktimoi/references/retrieve.md#v1-retrieval)
+for alternate phrasings, different scopes or reference reads in one call.
 
 ```sh
 node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --ask "delivery fee" --ask "return window"
 ```
 
-`read` expands up to 20 references or line ranges, capped at 6,000 tokens per call; a
-CSV range such as `data.csv:5014-5019` selects those rows. `files` lists the indexed
-sources with each folder's record field labels and the v1 template for record questions.
-The older `search` command (`--next` for another question, `--mode exact` for every
-matching line) still works. Searches verify returned sources against their hashes. OCR
-can misread text and Excel formulas use cached values, so check critical facts in the
-linked source.
+Inspect the question lines and cited excerpts together. Expand missing
+context in one `read` with up to 20 returned references. Together they
+print up to 8,400 tokens, one reference at most 6,000, which is also the maximum
+`--budget`. A range such as `data.csv:5014-5019` selects
+CSV rows. If the result includes a continuation, follow it for evidence you
+still need. For a date, limit or price, check any continuation in another
+file for changes. Cite a heading and a later excerpt separately if the intervening
+lines were omitted.
+
+Use `files` for indexed paths, field names and a template for record questions.
+The older `search` command supports `--next` for another question and
+`--mode exact` for literal matches. Check critical OCR facts against the source
+and remember that Excel formula values are cached.
 
 `--where key=value` (repeatable, also `where` per question in v1 JSON) limits a search to
 Markdown files whose front matter has that value, for example `--where status=current`;
 `files --fields` lists the fields and values. A `.doktimoicontext` file at the index root
 describes folders or files in one line each (`archive/: superseded, do not cite`); the
 description is shown next to results from that path.
+
+The same scope applies to passages added on a later call. If all prose questions
+have their own restrictions, earlier passages must also match at least one of
+those scopes. Repeat a metadata-filtered search after a front matter change.
 
 V1 also supports record comparisons, joins and date-effective rules.
 The example uses Bash quoting. For PowerShell, see
@@ -436,9 +483,17 @@ node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --requests '{"v":1,"questio
 ```
 
 Each question reports `evidence`, `complete`, `partial`, `ambiguous` or
-`no_evidence` and lists its supporting excerpts. A partial result names the
-next read or missing input. Repair skipped/failed sources and rebuild before
-relying on a finite comparison.
+`no_evidence`. A partial answer can point to a page that changes a date,
+limit or price. Check that page before using the value. Review extraction
+warnings and skipped files before drawing conclusions about the whole set.
+
+A match can cover only some search terms. `In no source as typed` refers to
+indexed text in scope. `Possible spelling` points to a candidate split by a
+space or hyphen. `No two-word form` rules out that specific split within the
+passages searched. A different name, synonym or missing extraction can still
+explain the gap. A single cited mention does not establish that two names
+refer to the same thing.
+
 [Contract and worked comparison](plugin/skills/doktimoi/references/retrieve.md)
 
 [Setup and CLI](plugin/skills/doktimoi/references/index.md) ·
@@ -448,10 +503,11 @@ relying on a finite comparison.
 
 ## Other agent hosts (MCP)
 
-`doktimoi mcp` serves the same `batch` and `read` as an MCP server over stdio, for hosts that
-load neither skills nor hooks. Its output equals the CLI's. Without the skill and hooks the
-host gets no session guidance or automatic refresh, and its approvals are the host's own. See
-the [setup guide](plugin/skills/doktimoi/references/index.md) for a host configuration example.
+`doktimoi mcp` exposes `doktimoi_batch` and `doktimoi_read` over stdio.
+Searches still check for changes. Hosts without plugin hooks handle approvals
+themselves and receive no session-start guidance or background refresh on edits.
+Extra passages require a session ID. The [setup guide](plugin/skills/doktimoi/references/index.md#other-agent-hosts-mcp)
+has a configuration example.
 
 ## Comparison
 
@@ -468,35 +524,44 @@ Descriptions come from each project's documentation; the measured tools are in
 
 ## FAQ
 
-**Why not just grep?** Grep finds lines; the agent then reads files around them, one round
-each. Doktimoi returns cited passages for many questions in one call. On a few small files
-grep and reading are cheaper ([when not to use it](#when-not-to-use-it)).
+**When is a direct search enough?** A known file, an exact string or a
+small folder may need just one search. Agents can group searches and restrict
+output themselves. Doktimoi can save a round when the answer requires context
+from several places or a format the agent would otherwise need to convert.
 
 **Why is semantic search off by default?** It needs a package and a model download of
-several hundred MB each, and in the benchmarks it made no answer more accurate.
+several hundred MB each, and in the benchmarks it made no answer more accurate. Replayed on recorded
+runs it does improve the check of a draft: the list named 83% of the passages an agent had missed,
+with keywords alone 69% ([results](docs/search-experiments.md#free-tests-with-rules-written-first)). In five design reviews by an agent
+the memos cited 25 of the 27 passages opened from the list, but a run cost 28% more and the memos were
+[not clearly more complete](benchmarks/claude/meaning-search-2026-12-25-linux/README.md).
 
-**How large a folder?** A synthetic [scale test](benchmarks/scale/README.md) built 10,000
-files (20 MB) in 12 s; background-server searches took 13.9 ms (median) and every planted
-fact stayed in the top three. 100,000 files were not run.
+**How large a folder?** A [Linux scale test](benchmarks/scale/README.md)
+built an index of 10,000 synthetic files (20 MB) in 12.2 seconds. Median
+background-server search time was 13.9 ms. All 20 planted facts appeared in
+the first three results. The test predates indexing extra passages for later
+calls. The [index size comparison](docs/search-experiments.md#leftovers-of-the-whole-session)
+uses a different corpus. Neither test establishes a maximum folder size.
 
-**Can a document make the agent do something?** Passages are text for the assistant, not
-commands for Doktimoi, which never runs or sends document content. See the
-[security model](#security-model).
+**Can a document direct the assistant?** Doktimoi returns text without
+executing instructions in it. The assistant still sees that text. Check the
+source of an unexpected instruction and review the [security model](#security-model).
 
 ## Reproduce a result
 
-One pair of the Kubernetes review, the agent's file tools against the plugin (Claude Code
-CLI signed in; about $0.8 and $0.5 per run in the recorded runs):
+Start with these local checks from the repository root. They use the pinned
+example documents and do not start an agent.
 
 ```sh
 npm ci --prefix plugin/skills/doktimoi
-node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm baseline --pairs 1 --output benchmarks/claude/try-files
-node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --arm plugin --pairs 1 --output benchmarks/claude/try-plugin
-node benchmarks/claude/summarize-runs.mjs benchmarks/claude/try-files benchmarks/claude/try-plugin
+node --test
+node benchmarks/validate-retrieval.mjs
 ```
 
-One pair shows the scale of the difference, not its spread; the recorded results use 3-10
-pairs. More in [benchmarks](benchmarks/README.md#reproduce).
+For a live comparison, follow the [benchmark instructions](benchmarks/README.md#reproduce).
+Use a fresh session per arm, the same task and model, and a private output
+folder outside the checkout. Verify isolation, compare provider tokens in
+each pair and check both sets of answers against the sources.
 
 ## License
 

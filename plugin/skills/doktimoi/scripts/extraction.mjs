@@ -5,10 +5,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { gunzipSync } from 'node:zlib';
 import { resolvePackage } from './dependencies.mjs';
-import { download } from './network.mjs';
-import { boldFont, documentText, pageLines } from './pdftext.mjs';
+import { boldFont, documentText, monospaced, pageLines } from './pdftext.mjs';
 
 const run = promisify(execFile);
 export const MISSING_CONVERTER = 'DOKTIMOI_MISSING_CONVERTER';
@@ -18,8 +16,11 @@ export const unreadableImage = (message, cause) => Object.assign(new Error(messa
 export const NO_TEXT ='[Visual content; no readable text detected. Inspect the image.]';
 export const OCR_UNAVAILABLE = '[Visual content; OCR was unavailable when indexed. Inspect the image.]';
 export const hash = value => createHash('sha256').update(value).digest('hex');
+const UTF16 = { fffe: 'utf-16le', feff: 'utf-16be' };
+/** The text of a file in UTF-8, or in UTF-16 with a byte order mark, as Windows PowerShell 5.1 writes for `>`; `fatal`: throws on any other. */
+export const decode = (buffer, fatal) => new TextDecoder(UTF16[buffer.subarray(0, 2).toString('hex')] ?? 'utf-8', { fatal }).decode(buffer);
 // A lone CR (classic Mac) ends a line like LF, so it becomes LF; every other consumer splits on LF only.
-export const utf8 = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/\r(?!\n)/g, '\n');
+export const utf8 = buffer => decode(buffer, true).replace(/\r(?!\n)/g, '\n');
 /**
  * Escapes a pipe-table cell: each pipe, and a backslash directly before a pipe, which would
  * otherwise read as the escape itself and drop out of the cell. Other backslashes stay as written.
@@ -46,7 +47,7 @@ export async function atomicWrite(file, content) {
  * line, which can be a fragment that lost its qualifier.
  */
 export function additionalOcrLines(ocrText, nativeText) {
-  const normalize = text => text.trim().replace(/\s+/g, ' ').toLowerCase();
+  const normalize = text => text.replace(/\|/g, ' ').trim().replace(/\s+/g, ' ').toLowerCase();
   const fold = text => text.normalize('NFKC').toLowerCase().replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"').replace(/[\u2010-\u2015]/g, '-');
   // Words with their inner punctuation (10.00, 2018-23-51, a@b.gov) and a leading minus sign; single
   // letters are mostly misread bullets.
@@ -63,28 +64,14 @@ export function additionalOcrLines(ocrText, nativeText) {
     return !covered.every(Boolean);
   }).join('\n');
 }
+/** Pixels of a drawn PDF page at most, a little under the limit for pictures: rounding up adds a row and a column. */
+const LARGEST_PAGE = 39_900_000;
 export function extractionConfig() {
   const languages = process.env.DOKTIMOI_OCR_LANGUAGES ?? 'eng+fin';
   const mode = process.env.DOKTIMOI_OCR ?? 'auto';
-  if (!/^[a-z]{3}(?:\+[a-z]{3})*$/.test(languages)) throw new Error('OCR languages must be codes such as eng+fin');
+  if (!/^[a-z]{3}(?:_[a-z]+)?(?:\+[a-z]{3}(?:_[a-z]+)?)*$/.test(languages)) throw new Error('OCR languages must be codes such as eng+fin');
   if (!['auto', 'always', 'off'].includes(mode)) throw new Error('DOKTIMOI_OCR must be auto, always or off');
   return { languages, mode };
-}
-
-// Tesseract boxes refer to its deskewed image. If rotation or bounds are uncertain,
-// the original full-page visual remains the only reliable citation.
-export function ocrRegions(data, dimensions) {
-  if (!dimensions || data.rotateRadians !== 0) return [];
-  const [width, height] = dimensions;
-  const regions = [];
-  for (const block of data.blocks ?? []) {
-    for (const paragraph of block.paragraphs ?? []) for (const line of paragraph.lines ?? []) {
-      const { x0, y0, x1, y1 } = line.bbox ?? {};
-      if (![x0, y0, x1, y1].every(Number.isInteger) || x0 < 0 || y0 < 0 || x1 <= x0 || y1 <= y0 || x1 > width || y1 > height) continue;
-      regions.push({ text: line.text.trim(), bbox: [x0, y0, x1, y1] });
-    }
-  }
-  return regions;
 }
 
 /**
@@ -100,7 +87,7 @@ async function decodeImage(buffer) {
     if (image.width * image.height > 40_000_000) throw new Error('Image exceeds 40 megapixels; resize it before indexing');
     const canvas = createCanvas(image.width, image.height);
     canvas.getContext('2d').drawImage(image, 0, 0);
-    return { buffer: canvas.toBuffer('image/png'), dimensions: [image.width, image.height] };
+    return canvas.toBuffer('image/png');
   } catch (error) { throw unreadableImage(error.message, error); }
 }
 
@@ -109,9 +96,9 @@ async function decodeImage(buffer) {
  * citation and `ocrCache` ({ get(key), put(key, text) }, the index's OCR table) keeps results by
  * image hash and languages, so an unchanged image is never recognized again.
  */
-export function createExtraction(assetDir, ocrCache) {
+export function createExtraction(assetDir, ocrCache, start) {
   const { languages, mode } = extractionConfig();
-  let worker, unavailable;
+  let recognition, unavailable;
   let queue = Promise.resolve();
   const stats = { ocrCalls: 0, ocrCacheHits: 0 };
   const seen = new Map();
@@ -123,10 +110,10 @@ export function createExtraction(assetDir, ocrCache) {
   async function ocr(buffer) {
     const digest = hash(buffer);
     if (seen.has(digest)) { stats.ocrCacheHits++; return seen.get(digest); }
-    let visual, cacheKey, dimensions;
+    let visual, cacheKey;
     if (assetDir) {
       await fs.mkdir(assetDir, { recursive: true });
-      ({ buffer, dimensions } = await decodeImage(buffer));
+      buffer = await decodeImage(buffer);
       const imageHash = hash(buffer);
       visual = `.doktimoi/visuals/${imageHash}.png`;
       const dest = path.join(assetDir, `${imageHash}.png`);
@@ -135,7 +122,7 @@ export function createExtraction(assetDir, ocrCache) {
       const text = cacheKey && mode !== 'off' ? ocrCache.get(cacheKey) : undefined;
       if (text !== undefined) {
         const cached = JSON.parse(text);
-        if (cached.version === 3 && Array.isArray(cached.regions) && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
+        if (cached.version === 4 && Array.isArray(cached.regions) && typeof cached.text === 'string' && Number.isFinite(cached.confidence)) {
           const result = { text: cached.text, confidence: cached.confidence, regions: cached.regions, visual };
           stats.ocrCacheHits++; seen.set(digest, result); return result;
         }
@@ -144,25 +131,25 @@ export function createExtraction(assetDir, ocrCache) {
     if (mode === 'off') return { text: '', confidence: null, visual, disabled: true };
     // One failed download makes OCR unavailable for the rest of this run instead of retrying per image.
     if (unavailable) return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
-    if (!worker) {
-      const cachePath = process.env.DOKTIMOI_OCR_CACHE ?? path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'doktimoi', 'ocr');
-      await fs.mkdir(cachePath, { recursive: true });
-      try { await ensureLanguageData(languages, cachePath); }
+    if (!recognition?.running) {
+      start ??= (await import('./ocr.mjs')).startRecognition;
+      try { recognition = await start(languages); }
       catch (error) {
-        unavailable = `${error.message}; set DOKTIMOI_OCR_LANG_PATH to a mirror or folder with <lang>.traineddata.gz, or DOKTIMOI_OCR=off; build retries it`;
+        unavailable = `${error.message}, or DOKTIMOI_OCR=off; build retries it`;
         return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable };
       }
-      const { createWorker } = await import('tesseract.js');
-      // The data is cached locally now, so tesseract.js does not fetch. Its createWorker never settles
-      // when a download fails (7.0.0 only reports it to errorHandler), which hung builds offline.
-      worker = await createWorker(languages, 1, { cachePath, logger: () => {}, errorHandler: () => {} });
-      await worker.setParameters({ tessedit_pageseg_mode: '3' });
     }
     stats.ocrCalls++;
-    const { data } = await worker.recognize(buffer, { rotateAuto: true }, { text: true, blocks: true });
-    const regions = ocrRegions(data, dimensions);
-    const result = { text: data.text.trim(), confidence: data.confidence, regions, visual };
-    if (cacheKey) ocrCache.put(cacheKey, JSON.stringify({ version: 3, regions, text: result.text, confidence: result.confidence }));
+    let read;
+    try { read = await recognition.read(buffer); }
+    catch (error) {
+      if (recognition.running) throw error;
+      // A crash of native code costs this picture alone; the next one starts a new process.
+      return { text: OCR_UNAVAILABLE, confidence: null, visual, unavailable: `${error.message}; build retries it` };
+    }
+    const { lines, confidence } = read;
+    const result = { text: lines.map(line => line.text).join('\n'), confidence, regions: lines.filter(line => line.bbox), visual };
+    if (cacheKey) ocrCache.put(cacheKey, JSON.stringify({ version: 4, regions: result.regions, text: result.text, confidence }));
     seen.set(digest, result);
     return result;
   }
@@ -185,15 +172,16 @@ export function createExtraction(assetDir, ocrCache) {
         const content = await page.getTextContent();
         // Fonts reach commonObjs with the operator list; their names tell bold faces apart.
         const operations = await page.getOperatorList();
-        const isBold = fontName => { try { return boldFont(page.commonObjs.get(fontName)); } catch { return false; } };
-        const lines = pageLines(content.items, isBold);
+        const ofFont = test => fontName => { try { return test(page.commonObjs.get(fontName)); } catch { return false; } };
+        const lines = pageLines(content.items, ofFont(boldFont), ofFont(monospaced));
         const text = lines.map(line => line.text).join('\n');
         const entry = { number, lines };
         pages.push(entry);
         const hasImages = operations.fnArray.some(op => [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject].includes(op));
         if (mode === 'always' || (mode === 'auto' && (hasImages || !text))) {
-          const viewport = page.getViewport({ scale: 2.5 });
-          if (viewport.width * viewport.height > 40_000_000) throw new Error(`PDF page ${number} exceeds render size limit`);
+          // A drawing on a large sheet, or a scan whose every pixel counts as a point, is drawn at less than 180 dpi.
+          const wanted = page.getViewport({ scale: 2.5 });
+          const viewport = page.getViewport({ scale: 2.5 * Math.min(1, Math.sqrt(LARGEST_PAGE / (wanted.width * wanted.height))) });
           const surface = doc.canvasFactory.create(Math.ceil(viewport.width), Math.ceil(viewport.height));
           try {
             await page.render({ canvasContext: surface.context, viewport }).promise;
@@ -207,7 +195,7 @@ export function createExtraction(assetDir, ocrCache) {
               const extra = additionalOcrLines(result.text, text);
               if (extra || !text) entry.ocr = { text: extra || NO_TEXT,
                 location: `page:${number}:ocr-lines`, heading: `Page ${number} OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence };
-              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text; check the page for critical facts.`);
+              if (extra || !text) warnings.push(`PDF page ${number}: OCR may misread text or miss ticks in boxes; check the page for critical facts.`);
             }
           } finally { doc.canvasFactory.destroy(surface); }
         } else if (hasImages || !text) {
@@ -232,31 +220,8 @@ export function createExtraction(assetDir, ocrCache) {
     const job = queue.then(() => ocr(buffer));
     queue = job.catch(() => {});
     return job;
-  }, pdf, close: async () => { await queue; if (worker) await worker.terminate(); } };
+  }, pdf, close: async () => { await queue; await recognition?.close(); } };
 }
-
-/**
- * Puts each language's unzipped `<lang>.traineddata` into tesseract.js's cache, where it looks
- * before fetching, so every network access has doktimoi's timeouts and error messages.
- * shortcut: copies tesseract.js 7's default LSTM data URL (tests check it still matches);
- * revisit when upgrading tesseract.js.
- */
-async function ensureLanguageData(languages, cachePath) {
-  for (const lang of languages.split('+')) {
-    if (!/^[a-z_]{3,16}$/i.test(lang)) throw new Error(`Invalid OCR language: ${lang}`);
-    const file = path.join(cachePath, `${lang}.traineddata`);
-    if ((await ifMissing(fs.lstat(file)))?.isFile()) continue;
-    const base = process.env.DOKTIMOI_OCR_LANG_PATH || `${TESSDATA_URL}/${lang}/4.0.0_best_int`;
-    let data;
-    if (/^https?:\/\//i.test(base)) data = await download(`${base.replace(/\/$/, '')}/${lang}.traineddata.gz`);
-    else data = await ifMissing(fs.readFile(path.join(base, `${lang}.traineddata.gz`))) ?? await fs.readFile(path.join(base, `${lang}.traineddata`));
-    if (data[0] === 0x1f && data[1] === 0x8b) data = gunzipSync(data);
-    // A proxy or captive portal can answer with an HTML page instead of the model file.
-    if (data.length < 1024 || /^\s*</.test(data.subarray(0, 64).toString('latin1'))) throw new Error(`OCR language data for ${lang} from ${base} is not a traineddata file`);
-    await atomicWrite(file, data);
-  }
-}
-export const TESSDATA_URL = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data';
 
 // Use a private profile with macros disabled, so an open LibreOffice cannot intercept conversion.
 export async function legacyOffice(buffer, extension) {
@@ -272,14 +237,16 @@ export async function legacyOffice(buffer, extension) {
     await fs.writeFile(path.join(profile, 'user/registrymodifications.xcu'), '<?xml version="1.0"?><oor:items xmlns:oor="http://openoffice.org/2001/registry"><item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item><item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item><item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item></oor:items>');
     const input = path.join(temp, `input${extension}`);
     await fs.writeFile(input, buffer);
+    const missing = () => Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
     const executable = await findSoffice();
+    if (!executable) throw missing();
     // A fresh profile can make LibreOffice exit after initializing it without converting, so retry once.
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         await run(executable, [`-env:UserInstallation=${pathToFileURL(profile).href}`, '--headless', '--nologo', '--nodefault', '--norestore',
           '--convert-to', conversion[0], '--outdir', temp, input], { timeout: 120000, maxBuffer: 1024 * 1024, windowsHide: true });
       } catch (e) {
-        if (e.code === 'ENOENT') throw Object.assign(new Error(`${{ '.rtf': 'RTF', '.xlsb': 'An .xlsb with images' }[extension] ?? `Legacy ${extension}`} requires LibreOffice; install it or set DOKTIMOI_SOFFICE to its executable`), { code: MISSING_CONVERTER });
+        if (e.code === 'ENOENT') throw missing();
         throw e;
       }
       const output = await fs.readFile(path.join(temp, `input${conversion[1]}`)).catch(error => {
@@ -298,8 +265,28 @@ export function officeCandidates(platform = process.platform, env = process.env)
   return platform === 'darwin' ? ['/Applications/LibreOffice.app/Contents/MacOS/soffice', 'soffice'] : ['soffice'];
 }
 
+/** The LibreOffice executable to start, or null when there is none. */
 async function findSoffice() {
   const candidates = officeCandidates();
   for (const candidate of candidates.slice(0, -1)) if (await fs.stat(candidate).catch(() => null)) return candidate;
-  return candidates.at(-1);
+  const last = candidates.at(-1);
+  return path.basename(last) === last ? programOnPath(last) : last;
+}
+
+/**
+ * The absolute path of a program in the folders of PATH, or null. Started by its bare name, a program
+ * of that name in the working folder, which can be the indexed one, would run instead on Windows.
+ * @example await programOnPath('git') // 'C:\\Program Files\\Git\\cmd\\git.exe'
+ */
+export async function programOnPath(name, searchPath = process.env.PATH) {
+  const endings = process.platform === 'win32' && !path.extname(name) ? ['.exe', '.com'] : [''];
+  for (const entry of (searchPath ?? '').split(path.delimiter)) {
+    const folder = entry.replace(/^"(.*)"$/, '$1');
+    if (!path.isAbsolute(folder)) continue;
+    for (const ending of endings) {
+      const file = path.join(folder, name + ending);
+      if ((await fs.stat(file).catch(() => null))?.isFile() && await fs.access(file, fs.constants.X_OK).then(() => true, () => false)) return file;
+    }
+  }
+  return null;
 }

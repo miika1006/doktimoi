@@ -1,0 +1,25 @@
+1. **Why I made the extra calls**
+   - Call 1 was required to read SKILL.md.
+   - Call 2 followed its instruction to use the questions’ own words without synonyms. I expected Finnish inflections and ordinary phrasing to match statutory terminology. Several results instead matched unrelated provisions. English queries produced almost no useful evidence.
+   - Calls 3–4 expanded the identified statutes. I estimated nearby line ranges from headings and hints. Some estimates missed the relevant sections, especially overtime compensation and notification of a move.
+   - Calls 5–6 translated English questions into Finnish, searched for the beer tax table and checked missing terms. Rechecking dog tax was unnecessary.
+   - Call 7 corrected missed ranges and investigated exceptions and competing tax-table versions.
+   - Calls 8–9 checked commencement dates, transitional provisions and brewery reductions. These followed my own legal-verification habit and the skill’s warning about changed limits and prices.
+   - Call 10 recovered transitional provisions that my own output filtering had hidden and checked additional exceptions.
+   - No command failed. All five undocumented questions were correctly classified.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Translate queries into the corpus language and use likely domain terminology, including synonyms and base forms. Preserve the original wording as an alternative.”
+   - Accept grouped alternatives such as `{"id":"fl-04","any":["16-vuotias töitä iltaan","nuori työntekijä työajan sijoittelu"]}`.
+   - Return section headings and line ranges for neighboring sections alongside weak matches. This would eliminate guessed ranges.
+   - Prefer complete statutory provisions over isolated matching sentences. Include applicable commencement and transitional clauses automatically when amendments are detected.
+   - Return complete matching table rows with column headings, units and version dates.
+   - Allocate the batch budget by question, suppressing unrelated excerpts when distinctive terms are missing. Allow mixed searches and reads through one simple CLI request.
+
+3. **Unnecessary material**
+
+   The setup, semantic-model, OCR, spreadsheet, unread and editing instructions were irrelevant here. Repeated heading hierarchies, historical-version notices and lengthy unrelated excerpts consumed considerable context. The absence notices were useful, although repeated explanations of two-word matching were unnecessary.
+
+4. **Answer key and checker**
+
+   No graded verdict appears wrong. The seven ungraded answers also agree with the key. My fl-21 answer omitted the separate 60-hour calendar-week limit for drivers. The checker could recognize Finnish spelled-out numbers and distinguish missing secondary conditions from completely missing answers.

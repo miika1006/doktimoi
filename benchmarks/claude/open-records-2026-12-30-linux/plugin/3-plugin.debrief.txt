@@ -1,0 +1,22 @@
+1. **Calls and misses**
+   - No call failed, and I count the three "not found" results as format mismatches (see 4).
+   - The `read` was partly wasteful. I added `sector-counts.csv` because the `files` output showed no shape for a ranking or tie (or-09). That part was needed, though a `compare` might have covered it, since it shows the nearest 5 records.
+   - Adding `people/deaths.xlsx` was my own unnecessary caution. SKILL.md says "a bare workbook lists its sheets", so I expected a short list. It returned the first sheet's rows, with the sheet names at the end. The batch already answered all three people questions.
+   - I sent or-06 twice, with 2025 and 2024 populations, because I didn't know whether population data reached 2025. The 2024 lookup was unnecessary.
+
+2. **Fewer rounds**
+   - The three rounds were skill plus `files`, batch plus `read`, then the answer. The batch needed the field labels, so the realistic saving is to put the `files` output (fields and request shapes) in the SessionStart hook. That would allow two rounds.
+   - Add year ranges to `files`, e.g. `population.csv Year 1960–2025`, to avoid fallback lookups.
+   - Document a ranking shape, e.g. `"compare":{"op":"max","rank":2,"ties":true}`, or state: "For ranks and ties, use compare max; the nearest 5 are shown."
+   - Change the SKILL.md wording to "a bare workbook returns its first passage and sheet names", or make it return only the names.
+   - Let `calculate` accept `"round":0`, or print a rounded value beside the exact one.
+
+3. **Not needed**
+   - The "Not shown to you before" block (U1–U19) was the largest waste: payment companies and United Arab Emirates rows, none of them relevant. It should be suppressed when the batch has already answered the questions, or need a stronger match.
+   - I didn't use the `asOf`, `editions` and `charge` template, or the SKILL.md sections on `unread`, `--small`, semantic setup and images.
+   - Header-only excerpts such as E2, E4 and E18 repeated column names already shown.
+
+4. **Keys and verdicts**
+   - or-03, or-04 and or-05 should count as found. I gave 53,155.55, 89,888.95 / 57,222.71 and 68 043,55, which round to the keys 53,156, 89,889 / 57,223 and 68 044. The checker should allow rounding.
+   - or-13: the key omits Jo Cox, whom the workbook also lists as a politician (died 16 June 2016). The question's "he" may be meant to select Castro, but the workbook has no gender field. I'd accept both names or reword the question.
+   - or-02 to or-05: the keys say current US dollars, but nothing I read in the files gives the currency or price basis. The number is supported; the unit seems to come from outside the documents.

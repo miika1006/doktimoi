@@ -1,0 +1,1 @@
+Before you answer, look once more, in one call, for every claim that you would otherwise call inferred, unread or not stated: read the note or the section it depends on, or ask for that fact alone. Label only what is still open after that.

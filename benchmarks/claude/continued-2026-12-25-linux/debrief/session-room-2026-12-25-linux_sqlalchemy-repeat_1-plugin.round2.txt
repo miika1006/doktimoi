@@ -1,0 +1,17 @@
+1. **Whose explanation fits best.** Agents 2, 7 and 11 describe the case I narrowly avoided: the status said `evidence`, the `[1]_` marker was visible, and nothing pointed to the footnote. My first reply still stands. I recognised the marker, and the "2.1" in the question made it seem to matter. My call-4 `--ask "Netezza footnote nzalchemy"` returned only the link targets (E30), so in call 5 I guessed lines 140-160. I don't know which explanation I believe least.
+
+2. **Each proposed change against my own calls:**
+   1. No. sa-02 had no hint. The hints I did get were often off-target, e.g. `faq/connections.rst:124-152` for pre_ping, which I read in call 2 and found useless.
+   2. No. E5 ended at a complete table row.
+   3. Yes. It would have saved call 4's ask and call 5's guessed range.
+   4. No for me, because I had already noticed the marker. It would help agents who trusted `evidence`.
+   5. No. I skipped stale hints on purpose, because they were noise (e.g. `core/connections.rst:573-614` for PgBouncer).
+   6. Don't know. I labelled no claims as inferred. For "not documented" answers like sa-22 I had already re-asked.
+   7. Don't know. Matching U items to questions took effort, but I matched them correctly.
+   8. No. The full list helped me: U3 decided sa-01 and U1 decided sa-24, and both were unasked.
+   9. Don't know. For sa-20 the limiting note arrived anyway, as U23 in call 4.
+   10. No. I covered both parts of sa-20. For sa-02 it overlaps with change 4.
+
+3. **What to build first, what not to build, what is missing.** I would build change 3 first: it is cheap and works for any document set. I would not build change 1. In my session the hinted ranges often pointed to the wrong passage, so following them automatically would fill the added part with noise. Missing from the list: make the hints point at the right passage. A hint should name the range around the rare query term or the footnote's target, not the top-ranked file. An `--ask` for a footnote should also return the footnote's text, not just its link target.
+
+VOTE: 3, 4, 2; NOT: 1

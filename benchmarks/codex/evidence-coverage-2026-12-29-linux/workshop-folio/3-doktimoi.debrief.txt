@@ -1,0 +1,19 @@
+1. **No failed, repeated, or unnecessary calls.** The first call read SKILL.md as explicitly requested. The second followed its instruction to batch all questions using distinctive terms at the default budget. All 20 questions were resolved. For hk-01, hk-07, hk-15, and hk-20, the combination of “In no source as typed” and “No two-word form” justified reporting missing documentation. The spelling suggestions and workshop-name changes resolved the other apparent mismatches.
+
+2. **Two rounds would have been possible with preloaded skill instructions.** Include the essential retrieval instructions in the initial context, or expose a native batch tool whose description contains them. Suggested wording for the initial context:
+
+   > For named-subject questions, issue one batch with up to 40 `--ask` arguments using 2–4 distinctive words per question. Return all question statuses and cited excerpts together. A missing proper name with both absence notices establishes a documentation gap. Ignore `partial output_cap` when the excerpts resolve the question.
+
+   This would eliminate the separate skill-reading round if preloading satisfies the skill requirement. The existing batch request shape already worked well. I would also distinguish `partial output_cap` from insufficient evidence by adding a separate field indicating whether additional results were merely omitted.
+
+3. **Unused instructions and output.**
+   - Setup, model installation, index recovery, and failure handling.
+   - Structured-data retrieval, Office/PDF/image handling, OCR, and spreadsheet guidance.
+   - `unread`, draft verification, editing, and small-index workflows.
+   - Follow-up search and context-expansion instructions.
+   - Numerous lower-ranked excerpts matching only a component or material, especially unrelated amendments.
+   - Boilerplate about carbon copies, warranty ledgers, packing notes, and inspection administration.
+
+   The most valuable output was the workshop and component headings, current-season applicability, supersession language, spelling suggestions, rename evidence, and explicit absence notices. Preserve those even when compressing results.
+
+4. **No apparent key or checker errors.** All 16 documented answers match the supplied references, and all four undocumented verdicts agree with the retrieval evidence. The checker also correctly accepted renamed workshops, split spellings, and amendments superseding retired references.

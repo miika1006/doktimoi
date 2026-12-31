@@ -30,7 +30,7 @@ the removed `plans/` folder, in the git history.
 | [R1b. Bisect a loss](#r1b-bisect-a-loss-only-if-r1-shows-one) | 3 per commit | 5 min per commit | which work package caused an R1 loss | only if R1 loses |
 | [R2. Same-day Doktimoi vs file tools](#r2-same-day-doktimoi-vs-file-tools-readme-rows-and-ablation-reference) | 30 (min. 12) | 45 min (15) | the README rows; ablation reference B0 | ready |
 | [R3. SKILL.md ablation](#r3-skillmd-ablation) | 42 + up to 42 + 12 | 1 h + 1 h + 15 min | which SKILL.md blocks stay (T5 item 4) | pass 1 done on 0.17.0: every block stays |
-| [R4. Codex](#r4-codex-macos) | — | — | — | dropped 2026-12-08: Codex is no longer measured |
+| [R4. Codex](#r4-codex) | 10 per task and platform, then 10 for a repeat | varies | compare the explicit skill with ordinary files | requires an isolated profile |
 | [R5. Auto mode (opt-in)](#r5-auto-mode-opt-in-needs-consent) | 12 + 2 embeddings (+ 6 + 2 after R6) | 15 min + embedding time | keep or remove auto mode (plan 6.2) | ready after the consent step |
 | [R6. Held-out corpora](#r6-held-out-corpora-under-benchmarkscorpora) | 36 (min. 18) | 2–3 h (1–1.5 h) | generalization beyond the dev corpora (plan 5) | ready |
 | [R7. Sub-agent orchestration](#r7-sub-agent-orchestration-claude) | 1 pilot + 12 | 2 min + 20 min | whether a cheaper retrieval sub-agent keeps accuracy at a lower model-weighted cost (plan 6.2) | pilot done, negative; full step not run |
@@ -46,9 +46,16 @@ the removed `plans/` folder, in the git history.
 proxy is `cost_usd` in each `summary.json` (an API-price equivalent, not a charge on a
 subscription): about $0.57 per Kubernetes Doktimoi run, $0.98 per ordinary-file control, $0.65
 held-out, $0.30 meeting, $0.23 receipts. R1 is about $11 equivalent and 8 M total tokens
-(mostly cache reads), R2 about $16, R3 pass 1 about $26 for the original 11 units. Run one step per usage window. If a
-limit stops a run, the runner stops before recording it: wait for the reset, then repeat the
-same command with `--resume` (it continues only when every hash matches).
+(mostly cache reads), R2 about $16, R3 pass 1 about $26 for the original 11 units. Run one
+step per usage window. If a limit stops a run, preserve the incomplete attempt for review.
+After the reset, use `--resume` only with unchanged settings, hashes and completed runs.
+The runner checks the saved audit before skipping a run and verifies that the interview
+matches its recorded session. A Doktimoi run needs at least one retrieval that finished
+without an error. Failed attempts and unconfirmed commands remain in the audit. For older
+reports without a separate success count, the retrieval count must exceed the total number
+of operation errors. The token check also rejects failed semantic fallback and hybrid
+runs without a successful hybrid command.
+If a debrief failed, preserve the original answer and review the interview separately.
 
 ## Prerequisites (once)
 
@@ -80,23 +87,23 @@ same command with `--resume` (it continues only when every hash matches).
    python3 -m zipfile -e benchmarks/finnish-dispatch/corpus.zip "$DISPATCH"   # docs/ and sources.json; "python" on Windows
    ```
 
-4. **OCR language data.** The finnish-dispatch build OCRs its receipt scans (`eng+fin`), and the
-   receipts answer key needs them. On first use tesseract.js data is downloaded from
-   `cdn.jsdelivr.net` into `~/.cache/doktimoi/ocr` (or `DOKTIMOI_OCR_CACHE`). Warm it once and
+4. **OCR models.** The finnish-dispatch build OCRs its receipt scans (`eng+fin`), and the
+   receipts answer key needs them. On first use the models are downloaded from
+   `huggingface.co` into `~/.cache/doktimoi/ocr` (or `DOKTIMOI_OCR_CACHE`). Warm them once and
    check for OCR warnings:
 
    ```sh
-   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build "$DISPATCH/docs"
+   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build "$DISPATCH/docs" --wait
    node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs search "$DISPATCH/docs" --mode exact --query 152512-080
    rm -rf "$DISPATCH/docs/.doktimoi"            # the runner copies only manifest files; keep the source clean
    ```
 
    The exact search must list `kuitit/L-51.png` (the seal number is on that scan); "OCR
-   was unavailable" in the output means the language data is missing.
+   was unavailable" in the output means a model is missing.
 
-   Where the host is blocked, set `DOKTIMOI_OCR_LANG_PATH` to a folder with
-   `eng.traineddata.gz` and `fin.traineddata.gz`. Kubernetes tasks need no OCR. After each
-   receipts run, the run's `*.build.log` must show no OCR warning.
+   Where the host is blocked, set `DOKTIMOI_OCR_MODELS` to a folder with
+   `<model>/inference.onnx` and `<model>/inference.yml`, as in the setup guide. Kubernetes tasks
+   need no OCR. After each receipts run, the run's `*.build.log` must show no OCR warning.
 5. **Logins, on the subscription and not an API key:**
    - Claude Code: `claude --version`, then `claude` once and `/login` with your Claude account.
      Unset `ANTHROPIC_API_KEY` in the shell you run from (the runner passes the environment on,
@@ -125,9 +132,13 @@ node ../dk-after/benchmarks/plugin-smoke.mjs    # one real Claude Code session: 
 `--effort`). Save the `node --test` output as `$C/tests-<version>-$OS.log`; it replaces
 `benchmarks/claude/tests-0160-windows.log` (0.15.7 at `f80c8cc`).
 
-**Settings isolation.** The runner starts Claude with `--setting-sources project
---strict-mcp-config`, so user plugins, hooks and MCP servers stay out; user-level CLAUDE.md
-still loads, equally in both arms. After the first run of any step, check the init event (not always the first line: hook events can precede it):
+**Settings isolation.** Run each arm in a fresh folder outside any existing project. Keep the
+raw output outside the checkout. Verify each host separately, including Linux under WSL.
+Claude uses `--setting-sources project --strict-mcp-config` with
+`CLAUDE_CODE_DISABLE_CLAUDE_MDS=1` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. The runner drops
+inherited session IDs, checks initialization before accepting a result and uses the same
+environment for the debrief. Check the first run for unrelated skills, instructions or hooks.
+Hook events can precede the init event.
 
 ```sh
 node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const e=fs.readFileSync(f,"utf8").split("\n").filter(Boolean).map(JSON.parse).find(e=>e.type==="system"&&e.subtype==="init");console.log(f,"| claude",e.claude_code_version,"| auth",e.apiKeySource,"| mcp",e.mcp_servers.length,"| plugins",e.plugins.filter(p=>p.path!=="builtin").map(p=>p.name).join(",")||"none")}' $C/NEW_FOLDER/*.events.jsonl
@@ -136,11 +147,30 @@ node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const e=fs
 Expect `auth none` (subscription login, no key), `mcp 0`, and `plugins none` (Doktimoi and
 control arms) or only doktimoi (plugin arms). Anything else: stop and fix the settings.
 
+The ordinary-file baseline receives only the document location and task. Check the
+saved prompt before comparing results. Keep tool names, setup advice and search
+strategies out of the task. Record any prompted variant separately. Verify local
+readers and search tools before starting and inspect denials in both arms. Older
+controls included host-specific tool examples and require fresh matched runs.
+
+For Codex, start with a clean, signed-in profile and workspace. The runner checks for
+global guidance before creating the output directory and again before and after each
+measurement and debrief. It ignores user
+configuration and rules, disables plugins, hooks, apps, memory and the automatic skill
+catalog, and disables the installed Doktimoi skill in both arms. Only the treatment
+receives a path to the skill under test. Avoid copying credentials into test folders.
+
+Check the actual session context at startup, after tool calls and in the debrief.
+Global instructions can be loaded again while the session is running. CLI options alone
+cannot establish isolation. If unrelated guidance or an installed skill appeared, preserve
+the attempt separately, correct the environment and repeat the pair. For a visibility
+check use the output delivered to the model. The shell can return more than the model sees.
+
 **Installed copies shadow the checkout.** A Claude Code session puts the `bin/` of the user's
 installed plugins on its PATH, and a runner started from that session passes the PATH on to the
 measured sessions ahead of `--plugin-dir`, so an installed Doktimoi answers every bare `doktimoi`
 command with its own release. The runner and `plugin-smoke` refuse to start while one is
-installed or another `doktimoi` launcher is on PATH: uninstall it
+installed or another `doktimoi` launcher is on PATH. With the owner's permission, uninstall it
 (`claude plugin uninstall doktimoi@doktimoi`), start the runs from a fresh shell or session, and
 reinstall afterwards.
 
@@ -168,30 +198,35 @@ node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){const ev=f
 
 The recorded 0.15.7 Doktimoi runs print `Read` (SKILL.md alone) for every text task.
 
-## Debriefs: ask the agent why it missed (plugin arm, Claude)
+## Debriefs
 
-Add `--debrief` to a plugin-arm run on a held-out corpus (`benchmarks/corpora/NAME`, which has a
-`questions.json`). After each run has finished and its tokens are logged, the runner resumes the
-same Claude session once and sends `benchmarks/debrief.mjs`'s prompt:
+Use `--debrief` with a corpus that has `questions.json`. After recording the answer and
+provider usage, the runner resumes the same session once. This works with the Claude
+plugin arm and the explicit skill arm in both Claude and Codex. Ordinary file controls
+receive no interview. The follow-up asks about the following material.
 
-- the answer key: each question with its reference answer, the evidence lines and the recorded
-  query phrasings that find them, and the checker's verdict for this run;
-- the run's own call log, with every failed call (the error text) and every repeated call marked;
-- four questions: why each extra or failed call was made, what in the skill, the hint text or the
-  CLI would have saved rounds, which parts of the loaded instructions went unused, and which
-  verdicts the agent thinks the checker got wrong.
+- Each question, its reference answer, evidence lines, search phrasings and checker verdict.
+- The run's calls, including errors and repeated commands.
+- The reasons for extra calls, possible improvements, unused instructions and suspected
+  checker mistakes.
 
-The reply is capped at 400 words and the agent is told to run no more commands. The debrief
-starts after the measured run, so it never changes the run's tokens, rounds or answer; its own
-cost is not counted in any result. Files per run: `N-plugin.debrief-prompt.txt` (what was sent),
-`N-plugin.debrief.jsonl` (raw events) and `N-plugin.debrief.txt` (the reply). Print all replies
-of a folder with `node benchmarks/debrief.mjs DIR`.
+The prompt requests at most 400 words and no further commands. Check the events for
+deviations. Keep debrief costs separate. The runner checks the session ID and rejects
+failed or unfinished replies. For each run, `N-ARM.debrief-prompt.txt` holds the prompt,
+`N-ARM.debrief.jsonl` holds the events and `N-ARM.debrief.txt` holds the reply. Print
+the replies in a folder with `node benchmarks/debrief.mjs DIR`.
 
 ```sh
 node benchmarks/agent-benchmark.mjs --agent claude --model claude-opus-5-5 --effort medium --pairs 5 \
   --corpus benchmarks/corpora/open-records --task benchmarks/corpora/open-records/task.md \
-  --arm plugin --debrief --output DIR
+  --arm plugin --debrief --output CLAUDE_DIR
+node benchmarks/agent-benchmark.mjs --agent codex --effort medium --pairs 5 \
+  --corpus benchmarks/corpora/go-docs --task benchmarks/corpora/go-docs/task.md \
+  --arm both --debrief --output CODEX_DIR
 ```
+
+To ask recorded runs later about one missed fact, also those that got it right, and to show each agent what the others replied, use
+[`replay/why.mjs`](replay/README.md#when-agents-miss-something).
 
 How to use the replies:
 
@@ -390,24 +425,25 @@ new Doktimoi-arm result and supersede R2's `doktimoi` runs (same rule). Add
 replay variant SKILL.md runs as if they were the shipped skill (see "Offline replay set" in R2);
 the confirm runs of a shipped variant keep the default `include`.
 
-## R4. Codex (macOS)
+## R4. Codex
 
-The plan calls for Codex where results already exist: the README's Codex rows are Doktimoi
-0.14.4–0.14.7. Codex does not run the plugin arm, so T2 and the session-start text stay
-unmeasured on Codex; these runs measure SKILL.md and the CLI (T3–T7, T5 body).
+Measure the explicit skill and CLI separately on each target platform. Use the
+[paired example](#debriefs) with `--arm both --pairs 5 --debrief` on a corpus with an
+answer key. Repeat in a new output directory to confirm a gain or loss. Run
+`node benchmarks/check-token-pairs.mjs 5 DIR` on each directory, review every missing
+detail and check which cited lines reached the model. A tool can truncate output
+after a command succeeds.
 
-Why there is no Codex plugin arm (checked against the Codex source, not run): Codex plugins
-are installed per user (`codex plugin marketplace add`, `codex plugin add`) into `CODEX_HOME`
-and enabled through `config.toml`, while the runner passes `--ignore-user-config` so that user
-settings, rules and plugins stay out of both arms. A plugin arm would need a throwaway
-`CODEX_HOME` holding a copy of the login (`auth.json`, since auth also reads `CODEX_HOME`), a
-plugin installed there from a local marketplace pointing at this checkout (the installed copy
-must then be hashed, not the checkout), and hooks run with `--dangerously-bypass-hook-trust`
-(current Codex source; the hook trust is otherwise interactive). None of these is verifiable
-without Codex installed, and copying credentials is not a cheap change, so the runner keeps
-refusing `--arm plugin` with Codex. Lift it on a Mac with Codex once those three steps have been
-tried by hand. Same tasks as the recorded
-study, `--arm batch-study`, all arms the same day: 4 tasks × 9 = **36 runs**.
+The runner rejects the Codex plugin arm. For the explicit skill comparison, start with
+the isolated profile described in the preflight. A separate profile must be signed in
+normally. Verify that neither personal guidance nor an installed copy is active in either
+arm, and that only the treatment receives the skill file. Discard a comparison if its
+session context cannot be verified.
+
+### Historical macOS study
+
+The historical `--arm batch-study` measured all arms on the same day for four tasks
+with nine runs each, **36 runs** in total.
 
 ```sh
 R=../dk-after/benchmarks/agent-benchmark.mjs   # default model gpt-6-astra; the recorded study used gpt-6.1-sol
@@ -485,7 +521,7 @@ Prepare (after consent):
 npm ci --prefix ../dk-after/plugin/skills/doktimoi/semantic
 mkdir -p ../dk-sem && cp -r examples/kubernetes/docs ../dk-sem/kube && cp -r "$DISPATCH/docs" ../dk-sem/dispatch
 for d in kube dispatch; do
-  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$d
+  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$d --wait
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$d   # downloads the model once; Kubernetes took 5.1 min on the maintainer's machine, hours on CPU only
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$d
 done
@@ -514,7 +550,7 @@ negative questions. Embed two copies, the multilingual corpora where vocabulary 
 ```sh
 for N in fi-law mixed-notes; do
   cp -r benchmarks/corpora/$N/docs ../dk-sem/$N
-  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$N
+  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$N --wait
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$N
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$N
   node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/$N --pairs 3 --offline-replay exclude --corpus benchmarks/corpora/$N --task benchmarks/corpora/$N/task.md --output $C/corpus-$N-auto-$DATE-$OS
@@ -560,7 +596,7 @@ for N in go-docs open-records pdf-office fi-law mixed-notes node-api; do
 done
 ```
 
-pdf-office needs the OCR data from the prerequisites (44 OCR calls per build); its `*.build.log`
+pdf-office needs the OCR models from the prerequisites (44 OCR calls per build); its `*.build.log`
 must show no OCR warning. Each task holds 20–26 questions, so a run is longer than the memo
 tasks; expect 2–5 min per run (not measured yet).
 
@@ -745,13 +781,9 @@ qualifiers beyond the key value, ranges of converted formats.
 
    If the format check fails, fix `make-evals.mjs` before the five-run pass.
 
-## Optional: the everyday-setup row
+## Before publishing
 
-The root README's first row ran in the maintainer's own Claude Code (many plugins, a global
-batching rule), outside the runner, with private traces. Rerun it only by hand: the receipts
-prompt in your normal setup, three sessions with the plugin from `AFTER` on an indexed copy of
-`$DISPATCH/docs`, three with the plugin disabled on a copy without an index. Otherwise keep the
-row and keep its version label.
+Run benchmarks outside the checkout. Review results before staging any project evidence. Exclude private documents, personal session data, local paths and machine-specific settings. Keep raw logs private if they contain any of these.
 
 ## After the runs
 

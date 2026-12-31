@@ -18,8 +18,11 @@ function fieldsFor(record, label) {
 }
 const distinct = values => [...new Set(values)];
 const rank = { complete: 0, no_evidence: 0, evidence: 1, ambiguous: 2, partial: 3 };
-// shortcut: one fixed threshold for Tesseract's mean page confidence, calibrate per language if misreads above it appear.
-const LOW_OCR_CONFIDENCE = 85;
+// shortcut: one limit for every language, from 48 made scans in Finnish and English: each page with under 97 % of its words
+// right was below it. Calibrate per language if misreads above it appear.
+const LOW_OCR_CONFIDENCE = 95;
+// A passage always holds some line below that: from this limit on, a misread word in it is as rare (7 % of passages of 30 words).
+const HARD_TO_READ = 80;
 
 function issue(answer, status, reason, continuation) {
   if (rank[status] < rank[answer.status]) return;
@@ -32,13 +35,15 @@ function issue(answer, status, reason, continuation) {
 
 /**
  * Marks an answer that rests on OCR text, reporting the lowest recognition confidence among its
- * operands. Only an unknown or low confidence asks the reader to inspect the image; a confident
+ * operands. Both the operand's line and its page count: a sure-looking line on a hard page is wrong
+ * more often than on a clear one. So does a line of the same passage that was hard to read, because
+ * the answer may be read from it. Only an unknown or low confidence asks the reader to inspect the image; a confident
  * reading keeps its visual citation and says outright that no image check is needed, because agents
  * otherwise open every cited image after reading the generic OCR warning.
- * @example ocrOperand(answer, { confidence: 93 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 93'
+ * @example ocrOperand(answer, { confidence: 98 }, { confidence: 96 }, 'a.png:ocr-lines:1-3') // reason 'OCR operands confidence 96'
  */
-function ocrOperand(answer, record, ref) {
-  const confidence = Number.isFinite(record.confidence) ? record.confidence : -1;
+function ocrOperand(answer, record, field, ref) {
+  const confidence = Math.min(Number.isFinite(record.confidence) ? record.confidence : -1, field.confidence ?? 100, record.hardest < HARD_TO_READ ? record.hardest : 100);
   if (answer.ocrConfidence === undefined || confidence < answer.ocrConfidence) { answer.ocrConfidence = confidence; answer.ocrRef = ref; }
   issue(answer, 'evidence', 'OCR operands', '');
   if (!answer.reason.startsWith('OCR operands')) return;
@@ -67,12 +72,34 @@ function display({ n, scale }) {
   const s = String(n).padStart(scale + 1, '0');
   return scale ? (s.slice(0, -scale) + '.' + s.slice(-scale)).replace(/0+$/, '').replace(/\.$/, '') : s;
 }
+/**
+ * A quotient rounded half up to four decimals, or to more when it would keep fewer than six digits.
+ * @example quotient({ n: 1n, scale: 0 }, { n: 3n, scale: 0 }) // { text: '0.333333', exact: false }
+ */
+function quotient(a, b) {
+  const top = a.n * 10n ** BigInt(b.scale), bottom = b.n * 10n ** BigInt(a.scale);
+  let scale = 4;
+  while (top && scale < 30 && top * 10n ** BigInt(scale) / bottom < 100000n) scale++;
+  const shifted = top * 10n ** BigInt(scale);
+  return { text: display({ n: (2n * shifted + bottom) / (2n * bottom), scale }), exact: shifted % bottom === 0n };
+}
 const today = value => /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 const at = record => record.source + ':' + (record.line ?? record.location.replace(/^lines:/, ''));
 const literal = (text, value) => {
   const pattern = folded(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp('(?<![\\p{L}\\p{N}_])' + pattern + '(?![\\p{L}\\p{N}_])', 'u').test(folded(text));
 };
+
+/**
+ * Whether a longer value holds the wanted words next to each other. Only spaces, commas, semicolons
+ * and brackets separate words, so an identifier never matches a longer one.
+ * @example holdsWords('Acme Corporation', 'acme') // true
+ * @example holdsWords('AB-1-2', 'AB-1') // false
+ */
+function holdsWords(value, wanted) {
+  const spaced = text => ' ' + folded(text).split(/[\s,;()]+/u).filter(Boolean).join(' ') + ' ';
+  return spaced(wanted).trim() !== '' && spaced(value).includes(spaced(wanted));
+}
 
 export async function recordQuestion(q, ctx) {
   const answer = { status: 'complete', evidence: [], metrics: { examined: 0, matched: 0 } };
@@ -88,6 +115,7 @@ export async function recordQuestion(q, ctx) {
     same.text += item.text.split('\n').filter(line => !shown.has(line)).map(line => '\n' + line).join('');
   };
   const layoutExamples = [];
+  let lookupFilteredOut;
   const cite = async record => {
     const own = await ctx.recordEvidence(record);
     add(own);
@@ -111,7 +139,7 @@ export async function recordQuestion(q, ctx) {
       return;
     }
     for (const x of found) await cite(x.record);
-    for (const x of found) if (x.record.ocr || x.field.ocr) ocrOperand(answer, x.record, at(found[0].record));
+    for (const x of found) if (x.record.ocr || x.field.ocr) ocrOperand(answer, x.record, x.field, at(found[0].record));
     return found[0].field;
   };
 
@@ -130,6 +158,43 @@ export async function recordQuestion(q, ctx) {
     return used.size === 1 && decimalPoint.size === 1 ? [...decimalPoint][0] : undefined;
   }
 
+  /** Reports that no record passes `where`, citing one record to show the fields it could name. */
+  async function failWhere(operation, record) {
+    await cite(record);
+    fail('no_record_matches where ' + Object.entries(operation.where).map(([field, value]) => `${field}=${value}`).join(', '), at(record));
+  }
+
+  /**
+   * Answers a lookup that matched nothing with what the records do hold, so that the caller need not
+   * search again: first records whose longer values contain the wanted words ("Acme" in
+   * "Acme Corporation"), otherwise the values that the looked-up record has for the `where` fields.
+   * Returns false when there is neither.
+   */
+  async function citeNearest(lookup) {
+    const records = [];
+    for (const source of ctx.sources(lookup.in)) records.push(...(await ctx.records(source)).filter(r => r.kind !== 'header' && !r.ocr));
+    const where = Object.entries(lookup.where ?? {});
+    const has = (record, label, test) => fieldsFor(record, label).some(f => test(String(f.value ?? '')));
+    const containing = records.filter(r => [[lookup.field, lookup.value], ...where].every(([label, value]) => has(r, label, text => holdsWords(text, value))));
+    if (containing.length) {
+      for (const record of containing.slice(0, NEAREST_RECORDS)) await cite(record);
+      const shown = containing.length > NEAREST_RECORDS ? `, first ${NEAREST_RECORDS} shown` : '';
+      issue(answer, 'evidence', `no_exact_value, ${containing.length} longer values contain it${shown}`, q.join || q.editions ? 'repeat with the whole value' : '');
+      return true;
+    }
+    const same = records.filter(r => has(r, lookup.field, text => folded(text) === folded(lookup.value)));
+    const [label, wanted] = where.find(([name, value]) => !same.some(r => has(r, name, text => text.trim() === String(value).trim()))) ?? [];
+    const held = same.flatMap(record => fieldsFor(record, label ?? []).map(f => ({ record, value: String(f.value ?? '').trim() }))).filter(x => x.value);
+    if (!held.length) return false;
+    const ordered = held.every(x => decimal(x.value)) ? held.sort((a, b) => compare(decimal(a.value), decimal(b.value)))
+      : held.every(x => today(x.value)) ? held.sort((a, b) => a.value < b.value ? -1 : 1) : null;
+    const values = distinct(held.map(x => x.value));
+    const listed = ordered && values.length > 2 ? `${values[0]} to ${values.at(-1)}` : values.slice(0, NEAREST_RECORDS).join(', ') + (values.length > NEAREST_RECORDS ? ', …' : '');
+    for (const { record } of ordered ? [ordered[0], ordered.at(-1)] : held.slice(0, NEAREST_RECORDS)) await cite(record);
+    answer.value += ` (no ${label}=${wanted}; ${lookup.value} has ${label} ${listed})`;
+    return true;
+  }
+
   async function scan(operation, joinValue) {
     const winners = [];
     const shapes = new Map();
@@ -141,6 +206,7 @@ export async function recordQuestion(q, ctx) {
     const needle = comparison ? null : (joinValue ?? operation.value).trim();
     const locations = comparison ? null : ctx.exactCandidates(needle, operation.in);
     const units = new Set();
+    const compared = [];
     // Exact first, since identifiers can differ only by case; otherwise a value equal but for
     // case ("Politician" for "politician") is taken and the answer says so.
     const caseless = [];
@@ -193,20 +259,21 @@ export async function recordQuestion(q, ctx) {
           if (String(field.value).trim() === needle) {
             if (record.line && !locations.has(at(record))) throw new Error('Record disagrees with indexed evidence: ' + at(record));
             winners.push(record);
-            if (record.ocr || field.ocr) ocrOperand(answer, record, at(record));
+            if (record.ocr || field.ocr) ocrOperand(answer, record, field, at(record));
           } else if (folded(field.value) === folded(needle)) caseless.push(record);
           continue;
         }
-        await cite(record);
         const parts = /^(\d+(?:[.,]\d+)?)\s+([^\d\s].*)$/u.exec(field.value);
         const unit = field.unit ?? parts?.[2] ?? operation.unit;
         units.add(folded(unit ?? ''));
         if (units.size > 1 || unit && operation.unit && folded(unit) !== folded(operation.unit)) {
+          await cite(record);
           fail('mixed_units ' + [...units].join('|'), at(record), 'ambiguous'); continue;
         }
         const val = decimal(field.numeric ?? parts?.[1] ?? field.value, separators.get(source));
-        if (!val) { fail(record.ocr ? 'needs_visual ' + source : 'invalid_quantity ' + field.value, at(record)); continue; }
-        if (record.ocr || field.ocr) ocrOperand(answer, record, record.visual ?? at(record));
+        if (!val) { await cite(record); fail(record.ocr ? 'needs_visual ' + source : 'invalid_quantity ' + field.value, at(record)); continue; }
+        if (record.ocr || field.ocr) ocrOperand(answer, record, field, record.visual ?? at(record));
+        compared.push({ record, val });
         const order = best ? compare(val, best) : 0;
         if (best && order && (operation.op === 'max' ? order < 0 : order > 0)) continue;
         if (order) winners.length = 0;
@@ -214,9 +281,12 @@ export async function recordQuestion(q, ctx) {
         best = val;
       }
     }
+    const sign = operation.op === 'max' ? -1 : 1;
+    const nearest = new Set([...compared].sort((a, b) => sign * compare(a.val, b.val)).slice(0, NEAREST_RECORDS));
+    for (const entry of compared) if (nearest.has(entry)) await cite(entry.record);
     if (!seen && filteredOut) {
-      await cite(filteredOut);
-      fail('no_record_matches where ' + Object.entries(operation.where).map(([field, value]) => `${field}=${value}`).join(', '), at(filteredOut));
+      if (operation === q.lookup) lookupFilteredOut = filteredOut;
+      else await failWhere(operation, filteredOut);
     }
     if (!bound && seen && !comparison) {
       // Citing every record shape overflowed the output and hid this reason behind output_cap.
@@ -242,7 +312,7 @@ export async function recordQuestion(q, ctx) {
       answer.metrics.examined = seen;
       answer.metrics.matched = winners.length;
       answer.value = comparison
-        ? (best ? (['partial','ambiguous'].includes(answer.status) ? 'observed ' : '') + operation.op + ' ' + display(best) + (operation.unit ? ' ' + operation.unit : '') + ' ' : '') + '(' + winners.length + '/' + seen + ')' + (winners.length ? ' ' + winners.map(at).join(', ') : '')
+        ? (best ? (['partial','ambiguous'].includes(answer.status) ? 'observed ' : '') + operation.op + ' ' + display(best) + (operation.unit ? ' ' + operation.unit : '') + ' ' : '') + '(' + winners.length + '/' + seen + ')' + (winners.length ? ' ' + winners.map(at).join(', ') : '') + (compared.length > NEAREST_RECORDS ? ` (nearest ${NEAREST_RECORDS} shown)` : '')
         : winners.length + '/' + seen + (caseNote ? ` (${caseNote})` : '');
     }
     return winners;
@@ -371,6 +441,33 @@ export async function recordQuestion(q, ctx) {
     return selected;
   }
 
+  /** Divides or subtracts a field of the joined record from one of the first, printing both operands and the result. */
+  async function calculate(first, joined) {
+    const operands = [];
+    for (const [record, label] of [[first, q.calculate.left], [joined, q.calculate.right]]) {
+      const field = await getField([record], label);
+      if (!field) return;
+      const value = decimal(field.numeric ?? field.value, columnSeparator(await ctx.records(record.source), label));
+      if (!value) { fail('invalid_quantity ' + field.value, at(record)); return; }
+      operands.push({ ...value, unit: field.unit });
+    }
+    const [left, right] = operands;
+    const shown = sign => `; ${display(left)} ${sign} ${display(right)}`;
+    if (q.calculate.op === 'divide') {
+      if (!right.n) { fail('division_by_zero', at(joined)); return; }
+      const { text, exact } = quotient(left, right);
+      answer.value += `${shown('÷')} ${exact ? '=' : '≈'} ${text}`;
+      return;
+    }
+    if (folded(left.unit ?? '') !== folded(right.unit ?? '')) { fail(`mixed_units ${left.unit}|${right.unit}`, at(joined), 'ambiguous'); return; }
+    const scale = Math.max(left.scale, right.scale);
+    const difference = scaled(left, scale) - scaled(right, scale);
+    const minus = difference < 0n ? '−' : '';
+    const size = { n: difference < 0n ? -difference : difference, scale };
+    const percent = right.n ? ` (${minus}${quotient({ n: size.n * 100n, scale }, right).text}% of ${display(right)})` : '';
+    answer.value += `${shown('−')} = ${minus}${display(size)}${percent}`;
+  }
+
   if (!q.lookup && !q.compare) {
     answer.selected = await editions([], q.asOf);
     return answer;
@@ -384,12 +481,19 @@ export async function recordQuestion(q, ctx) {
       answer.value = `1/${answer.metrics.examined} (where ${narrowed.label}=${narrowed.value} from the ask)`;
     }
   }
+  if (q.lookup && !winners.length && answer.status === 'complete' && !await citeNearest(q.lookup) && lookupFilteredOut) {
+    await failWhere(q.lookup, lookupFilteredOut);
+  }
   if (!winners.length && answer.status === 'complete') answer.status = 'no_evidence';
   for (const winner of winners) await cite(winner);
   // With matches, the unknown_layout reason and its read hint stay, but the examples do not:
   // a record answer prints as one group, so the examples crowded out the matches themselves.
   if (!winners.length) for (const record of layoutExamples) await cite(record);
-  if (q.lookup && winners.length > 1) fail('multiple_records', at(winners[0]), 'ambiguous');
+  if (q.lookup && winners.length > 1) {
+    fail('multiple_records', at(winners[0]), 'ambiguous');
+    // Matches that do not fit together are printed as far as they do, with the number of them all.
+    answer.intermediates = answer.evidence.map((_, i) => ({ value: answer.value, evidence: answer.evidence.slice(0, i + 1) }));
+  }
   if (answer.status === 'partial' || answer.status === 'ambiguous') return answer;
   if (winners.length) answer.intermediates = [{ value: answer.value, evidence: [...answer.evidence] }];
   for (const winner of winners) {
@@ -405,6 +509,7 @@ export async function recordQuestion(q, ctx) {
       }
       records.push(joined[0]);
     }
+    if (q.calculate) await calculate(...records);
     if (q.editions) {
       const date = typeof q.asOf === 'string' ? q.asOf : (await getField(records, q.asOf.field))?.value;
       if (date && today(date)) await editions(records, date);
@@ -416,3 +521,5 @@ export async function recordQuestion(q, ctx) {
 
 /** How many unmatched record layouts a failed lookup, join or comparison cites as examples. */
 const LAYOUT_EXAMPLES = 3;
+/** How many records a lookup without a match, or a comparison of many records, cites as the nearest ones. */
+const NEAREST_RECORDS = 5;

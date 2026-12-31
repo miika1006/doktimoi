@@ -1,0 +1,23 @@
+1. **Why I made the calls**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to start with one default-budget batch covering every question. No command failed.
+   - Call 3 followed `partial output_cap` hints for missing limits, pagination and changed removal dates. The instruction to follow hints naming another file for dates, limits or prices also led me to irrelevant legacy WebSocket and API announcements.
+   - Call 4 sought explicit pricing and authentication guidance. Call 5 translated the travel-time query into Finnish, normalized the release date and checked the 2027 removals. These were my own retrieval choices.
+   - Call 6 was necessary because the AFIR excerpt stopped before the answer, despite requesting lines 46–90. The other reads were largely unnecessary.
+   - Call 7 sought Finnish evidence of free access and additional 2027 removals. The pricing search was useful context but led me to overgeneralize.
+   - mn-04 and mn-19 had sufficient evidence in the opposite language. SKILL.md discouraged reopening answered questions. mn-06 had the correct endpoints, but I omitted the shutdown date. mn-21 lacked an explicit per-call tariff.
+
+2. **Changes that would save rounds**
+   - Add to SKILL.md: “For multilingual corpora, include translated search alternatives and normalized dates in the initial batch. Prefer evidence in the question’s language when equivalent passages exist.”
+   - Accept grouped alternatives such as `--ask-any "capital region travel time" "pääkaupunkiseudun matka-aika"` under one question ID.
+   - Automatically include high-confidence hinted passages when the displayed results lack essential terms. Prioritize later announcements explicitly revising earlier dates.
+   - Make `read` honor requested ranges or automatically continue through the next short subsection. AFIR’s answer was immediately beyond the cutoff.
+   - Add: “General statements about free data use do not establish a specific API-call tariff.”
+   - These changes could plausibly eliminate the third retrieval round.
+
+3. **Unneeded material**
+   - Setup, semantic models, structured-data instructions, visual extraction and unread-draft workflows were irrelevant here. Long code examples, unrelated matches, repeated front matter and generic missing-word notices consumed substantial output budget.
+
+4. **Checker verdicts**
+   - mn-04 and mn-19 are citation-language false negatives. The cited translations directly support both answers.
+   - mn-06 is partially correct. The endpoint list and LAM exception were present. The omitted date was not explicitly requested.
+   - mn-21 should have been marked NOT DOCUMENTED under the key’s strict per-call interpretation.

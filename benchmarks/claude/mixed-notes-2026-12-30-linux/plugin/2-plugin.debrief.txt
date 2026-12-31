@@ -1,0 +1,24 @@
+1. **Extra calls**
+   - **Read, round 2:** mostly needed. The first batch stopped just before the answer for mn-02 (E3 ended above the limits table), mn-11 (E25 ended above the type table) and mn-13. For mn-16, E35 and E36 gave only the superseded date, 20.10.2026. The hint naming the 2026-10-27 post, plus SKILL.md's rule about dates and hints, led me to the right one. Re-reading the GTFS and SOAP passages was my habit; the excerpts already sufficed.
+   - **Batch, round 2:** needed for mn-06 and mn-07. I had asked in English, but both sources are Finnish-only. The mn-07 hint pointed to an unrelated 2018 post.
+   - **`files`, round 2:** unnecessary, and SKILL.md says to skip listings. I wanted a fallback for finding the 3.10.2017 post, which the parallel batch found anyway.
+   - **Round 3:** I was checking for other 2027 removals and for authentication or registration information. The read added little. The batch surfaced the "maksutonta" passage I used for mn-21, by luck, from an ask aimed at authentication.
+
+2. **Fewer rounds**
+   - Two rounds of calls looks feasible; one might be if excerpts were complete.
+   - **Tables:** when an excerpt introduces a table ("Taulukossa olevat rajoitukset", "seuraavan taulukon mukaisesti"), include the rows matching the ask, or the whole table if small.
+   - **Mixed languages:** the hook says "in the documents' language", which is unclear for a corpus that is 51% Finnish and 49% English. Suggested wording: "If the corpus is mixed-language, ask named events, dates and announcements once in each language." The first batch output could also print the language split.
+   - **Dates:** match "3 October 2017" to `3.10.2017` and `2017-10-03`, including in filenames.
+   - **Superseded dates:** if a newer post mentions the same subject and links to the older one, show its date line with the excerpt.
+   - **List questions:** mn-15 was marked `evidence` from one post, although a second post also had 2027 removals. For "which" questions, show matches from several files or note that others exist.
+
+3. **Not needed**
+   - Most "Not shown to you before" passages, especially the old release notes and rail response schemas. A few helped, such as the status page passage for mn-24, so a shorter, stricter list would be better.
+   - The records/JSON template after `files`.
+   - Long code samples, such as the Node.js camera script, which appeared twice.
+   - The SKILL.md parts on Office files, OCR, `unread` and structured data.
+
+4. **Key and verdicts**
+   - **mn-06:** I think this is a format mismatch. I listed all the key's endpoints, wrote "29 December 2017" rather than 29.12.2017, and said the LAM data continues to update.
+   - **mn-21:** I dispute the key. `pages/palvelun-esittely.md` says using the data is free ("maksutonta") and needs no contract, and the terms allow commercial use. No per-call price is listed, but "free" answers the question.
+   - **Others:** I see no errors.

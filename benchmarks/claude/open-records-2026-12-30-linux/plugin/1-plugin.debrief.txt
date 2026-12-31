@@ -1,0 +1,26 @@
+1. **Calls and misses**
+   - No call failed or was repeated.
+   - The `read` was partly wasteful. I needed `sector-counts.csv` for or-09 because I saw no request shape for "tied for second place", or for listing all rows of a small table. `top-economies.csv` was my own caution: I wasn't sure the 2025 comparison would resolve. It did, so those 30 rows added nothing.
+   - That `read` also appended U1–U19, "passages that may answer the questions asked so far". They were mostly United Arab Emirates rows and unrelated companies, none of which I used. They made up most of that call's 13,254 characters.
+   - or-03 and or-05 were found, not missed (see 4).
+   - or-13 came back `ambiguous multiple_records` with both rows shown. That was useful: it showed the question's premise of one politician was wrong.
+
+2. **Fewer rounds**
+   - Three rounds is one above the practical minimum here: skill plus `files`, then batch plus `read`, then the answer. That counts as three with the answer round, so I see little to gain unless `files` is avoided.
+   - To avoid it, the session hook could include the `files` output (paths and field labels) for small folders. The first round could then be the batch itself.
+   - Add a ranking shape, such as `"compare":{"op":"rank","field":"count","top":3}` with ties included, or a documented "all rows" lookup for small tables. Either would put or-09 in the batch and remove the `read`.
+   - `files` could print tables of about 15 rows or fewer in full. `sector-counts.csv` would have answered or-07 (the count), or-09 and or-14 immediately.
+   - Suppress the "Not shown to you before" block when `read` targets explicit ranges, or when the parallel batch has already answered the questions.
+
+3. **Not needed**
+   - The prose `--ask` guidance, `unread`, `--small`, budget advice, and visual/OCR notes.
+   - In the `files` template: `asOf`, `editions` and `charge`. The one-row lookup, `join` and `calculate` lines were what I used.
+   - For or-06, the nearest-five rows beyond the winner. They were cheap, though.
+   - The computed quotients on the status lines were very useful; keep them.
+
+4. **Key and verdicts**
+   - **or-03:** I think this is a format mismatch. I wrote "About 53,155.5"; the key is "about 53,156". The tool's quotient, 53155.5451, rounds to the key.
+   - **or-05:** same cause. I wrote "68 043,5"; the key is "68 044", and the quotient is 68043.5467. The checker should accept a rounding tolerance. I could also have rounded to whole units.
+   - **or-13:** the key looks incomplete. The sheet also lists Jo Cox as a politician, died 16 June 2016 (row 11). The question should allow both, or say "he" identifies Castro.
+   - **or-02, or-03, or-05:** the keys say current US dollars, but I saw no currency label in the CSVs. That unit appears to come from outside the documents.
+   - I see no problem with the other verdicts.

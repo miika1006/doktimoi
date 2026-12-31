@@ -3,13 +3,44 @@ import JSZip from 'jszip';
 import { DOMParser } from '@xmldom/xmldom';
 import { NO_TEXT, UNREADABLE_IMAGE, unreadableImage } from './extraction.mjs';
 
-const MAX_PART = 64 * 1024 * 1024;
+export const MAX_PART = 64 * 1024 * 1024;
 export const elements = (node, name) => Array.from(node.getElementsByTagName('*')).filter(n => n.localName === name);
 export const relationId = (node, name = 'id') => Array.from(node.attributes ?? []).find(a => a.localName === name && a.prefix)?.value;
+const DTD = /<!\s*(DOCTYPE|ENTITY)/i;
+// Comments, CDATA sections and processing instructions, where markup is only text. An unclosed one runs to the end; the parser refuses it.
+const LITERAL = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<\?[\s\S]*?(?:\?>|$)/g;
+/** Parses XML and refuses document type and entity declarations, which could expand without limit. */
 export function xml(text) {
   text = text.replace(/^\uFEFF/, '');
-  if (/<!\s*(DOCTYPE|ENTITY)/i.test(text)) throw new Error('XML DTDs/entities are not allowed');
-  return new DOMParser({ onError: (_level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(text, 'text/xml');
+  if (DTD.test(text) && DTD.test(text.replace(LITERAL, ''))) throw new Error('XML DTDs/entities are not allowed');
+  const document = new DOMParser({ onError: (_level, message) => { throw new Error(`Invalid XML: ${message}`); } }).parseFromString(text, 'text/xml');
+  // The parser has the last word on what is a declaration, should it ever read one where the check above saw only text.
+  if (document.doctype) throw new Error('XML DTDs/entities are not allowed');
+  return document;
+}
+
+/** Undoes the URL encoding of a part name; one with a percent sign of its own, such as `50%.xml`, stays as written. */
+function decodeTarget(target) {
+  try { return decodeURIComponent(target); } catch { return target; }
+}
+
+/**
+ * Unpacks one archive entry and stops as soon as it passes the size limit, so that an archive that
+ * states a false size cannot fill the memory. Rejects with `tooLarge` as the message.
+ */
+export function readPart(entry, tooLarge) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    const stream = entry.internalStream('nodebuffer');
+    stream.on('data', chunk => {
+      size += chunk.length;
+      if (size <= MAX_PART) { chunks.push(chunk); return; }
+      stream.pause();
+      chunks.length = 0;
+      reject(new Error(tooLarge));
+    }).on('error', reject).on('end', () => resolve(Buffer.concat(chunks))).resume();
+  });
 }
 
 async function archive(buffer) {
@@ -23,9 +54,7 @@ async function archive(buffer) {
   async function read(part) {
     const entry = zip.file(part);
     if (!entry) throw new Error(`Missing Office part: ${part}`);
-    const raw = await entry.async('nodebuffer');
-    if (raw.length > MAX_PART) throw new Error(`Office part is too large: ${part}`);
-    return raw;
+    return readPart(entry, `Office part is too large: ${part}`);
   }
   const document = async part => xml((await read(part)).toString('utf8'));
   async function relationships(part) {
@@ -36,7 +65,7 @@ async function archive(buffer) {
       const external = node.getAttribute('TargetMode') === 'External';
       let resolved;
       if (!external) {
-        const decoded = decodeURIComponent(target);
+        const decoded = decodeTarget(target);
         if (/[\\\0]/.test(decoded) || /^[a-z][a-z\d+.-]*:/i.test(decoded)) throw new Error('Invalid Office relationship target');
         resolved = path.posix.normalize(decoded.startsWith('/') ? decoded.slice(1) : path.posix.join(path.posix.dirname(part), decoded));
         if (resolved === '..' || resolved.startsWith('../')) throw new Error('Office relationship escapes archive');
@@ -112,7 +141,7 @@ async function images(pkg, doc, part, location, extraction, report, suffix = '')
     chunks.push({ location: `${location}${cell}:image:${index + 1}:ocr-lines`,
       heading: `${location}${cell} image ${index + 1} OCR (confidence ${Math.round(result.confidence ?? 0)})${suffix}`,
       text: result.text || NO_TEXT, visual: result.visual, regions: result.regions, confidence: result.confidence });
-    warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text: ${location}; inspect visuals for critical facts.`);
+    warnings.push(result.unavailable ? `Image OCR unavailable: ${location}; ${result.unavailable}.` : result.disabled ? `Image OCR disabled: ${location}` : `Image OCR may misread text or miss ticks in boxes: ${location}; inspect visuals for critical facts.`);
   }
   return chunks;
 }

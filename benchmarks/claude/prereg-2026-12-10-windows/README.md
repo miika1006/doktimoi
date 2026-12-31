@@ -13,7 +13,7 @@ settings.
 
 ## What was run
 
-- **Pilot** ([prereg-pilot-2026-12-10-windows](../prereg-pilot-2026-12-10-windows/README.md)):
+- **Pilot** ([prereg-pilot-2026-12-10-windows](https://github.com/miika1006/doktimoi/tree/1f22736b/benchmarks/claude/prereg-pilot-2026-12-10-windows)):
   one run per arm on mixed-notes (all eight arms) and pdf-office (five arms). 13 runs kept, six
   more discarded as adapter failures and rerun.
 - **Main run, round 1** (this folder): fi-law with control, Doktimoi, rga, rgx, Recoll and QMD.

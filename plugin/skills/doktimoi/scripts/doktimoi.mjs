@@ -10,13 +10,18 @@ import { missingPackages, packageHome, registerPackageResolution, requirePackage
 import { logUsage, readUsage, summarizeUsage, usageEntry } from './usage.mjs';
 import { contextLines, contextListing, readContext } from './context.mjs';
 import { FRONT_MATTER_SOURCE, frontMatterFields, matchesWhere, parseWhere, whereListing } from './front-matter.mjs';
-import { parseBatch, proseRequest } from './requests.mjs';
+import { joinDashedAsks, parseBatch, passageQuestions, proseRequest, unreadOptions } from './requests.mjs';
+import { askedBefore, followed, foundAgain, likely, lineMarks, noteAsked, passagesOf, renderLeftovers } from './leftovers.mjs';
+import { referenceFinder } from './references.mjs';
+import { addsPassages, citations, joinRanks, remember, renderUnread, searchText, seenBy, sessionId, statementsOf, unreadBy } from './unread.mjs';
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
-import { codeNames, queryTokens } from './terms.mjs';
-import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget } from './pack-retrieval.mjs';
+import { namesIn, queryTokens } from './terms.mjs';
+import { LONG_OUTPUT_BYTES, MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
-import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing } from './extraction.mjs';
+import { PROGRESS_FILE, WORKER_COMMAND, endsWithCommand, longUpdate, noteFailure, progressText, readProgress, runDetached, sendReply, trackProgress } from './background.mjs';
+import { NO_TELEMETRY } from './network.mjs';
+import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing, utf8 } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
 import { cellValues, cleanMarkup, createPass, nextQuestion, passItem, positionalRow } from './output.mjs';
 import { hasLegacyFiles, indexFormat, openDatabase, openIndex, openIndexReplacingLegacy, snippetLine } from './store.mjs';
@@ -96,14 +101,6 @@ function clipLines(item, [start, end]) {
 }
 
 /**
- * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
- * language, else its source's main one, else the folder's, when that language has a stemmer, and
- * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
- * language by themselves, yet their words inflect like the prose around them.
- * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
- * changes; converterVersion bumps rewrite every chunk.
- */
-/**
  * A chunk's name, which also lets a search check the stored text. The `path` tag marks chunks
  * whose full-text row holds the source path's words: an index update leaves an unchanged chunk's
  * row alone, so a new row layout needs new names.
@@ -112,6 +109,14 @@ function chunkId(source, location, body) {
   return hash(`path\0${source}\0${location}\0${body}`).slice(0, 32);
 }
 
+/**
+ * Sets the language of each chunk write's normalized keys (stem.mjs): the chunk's detected
+ * language, else its source's main one, else the folder's, when that language has a stemmer, and
+ * '' otherwise (English is stemmed by the main index). Tables and short chunks rarely tell their
+ * language by themselves, yet their words inflect like the prose around them.
+ * shortcut: an unchanged chunk keeps its fallback language when the folder's main language
+ * changes; converterVersion bumps rewrite every chunk.
+ */
 function assignKeyLanguages(writes, files) {
   const main = weights => Object.entries(weights ?? {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
   const folder = {};
@@ -163,6 +168,26 @@ function atWordStart(text, needle) {
   return false;
 }
 
+/**
+ * The first paragraph or list of a section, at most MAX_OPENING_LINES lines, skipping blank lines
+ * and an HTML comment. undefined when another heading, a table or a code block comes first.
+ * @example sectionOpening(['### `maxRetries`', '', '* Default: `3`', '', 'More.'], 1) // { start: 2, end: 2, text: '* Default: `3`' }
+ */
+function sectionOpening(lines, from) {
+  let start = from;
+  while (start < lines.length && !lines[start].trim()) start++;
+  if (/^\s*<!--/.test(lines[start] ?? '')) {
+    while (start < lines.length && !lines[start].includes('-->')) start++;
+    start++;
+    while (start < lines.length && !lines[start].trim()) start++;
+  }
+  if (start >= lines.length || /^\s*(?:#{1,6}\s|\||```|~~~|<!--)/.test(lines[start])) return undefined;
+  let end = start;
+  while (end + 1 < lines.length && end + 1 < start + MAX_OPENING_LINES && lines[end + 1].trim()) end++;
+  return { start, end, text: lines.slice(start, end + 1).join('\n') };
+}
+
+const MAX_OPENING_LINES = 4;
 // A heading or a table row: where documentation defines a name rather than mentions it.
 const DEFINING_LINE = /^\s*(?:#{1,6}\s|\|)/;
 
@@ -189,11 +214,21 @@ const under = (source, prefix) => {
   return source === prefix || source.startsWith(`${prefix}/`);
 };
 
+/** Names the references a read of several had no room for. */
+const notRead = refs => `Output cap reached; not read: ${refs.map(ref => `"${ref}"`).join(' ')}`;
+
 /** Creates the retryable error for a source written by someone else while it was being read. */
 function sourceChanged(message) { return Object.assign(new Error(message), { code: SOURCE_CHANGED }); }
 
 /** Turns ENOENT from a source deleted between listing and reading into the retryable source-changed error. */
 const vanished = source => error => { throw error.code === 'ENOENT' ? sourceChanged(`Source removed while reading: ${source}; retry`) : error; };
+
+/**
+ * The record of a source that cannot be read, usually because another program holds it open. Its empty stamp matches
+ * no file, so every sync tries it again.
+ */
+const unreadSource = error => ({ outcome: 'failed', hash: '', stamp: '', bytes: 0, chunks: [],
+  warnings: [`Could not be read (${error.code}): another program may hold it open, or access is denied. It is tried again at the next update of the index.`] });
 
 /**
  * Runs a search or read again (it syncs first) when another writer changed or deleted a source
@@ -221,19 +256,27 @@ const noMatchHint = (semantic, termless) => (termless ? "No query term is in any
 const PARTIAL_TEXT = /OCR|not (?:fully )?(?:indexed|represented|fetched|extracted)|Unextracted|only up to|deleted text/i;
 // A term in at most this many sources is reported as rare beside a weak match.
 const RARE_SOURCES = 2;
+const CANDIDATES = 20;
 const MAX_SIGNAL_TERMS = 12;
 const AUTO_FALLBACK = 'No passage has every term of a query; these match some terms or the meaning of the first query.';
 const OR_FALLBACK = 'No passage has every term of a query; these match some terms. Use fewer or rarer terms, or one --query per phrasing.';
 const SOURCE_CHANGED = 'DOKTIMOI_SOURCE_CHANGED';
 const SOURCE_CHANGE_ATTEMPTS = 6;
+// What reading a file gives when another program holds it open (Windows) or the user may not read it.
+const UNREADABLE = new Set(['EBUSY', 'EACCES', 'EPERM']);
 const SAFETY_SYNC_MS = 60000;
 // SQLite, I/O and permission errors are the index's own failures, never a semantic fallback note.
 const STORAGE_ERROR = /^(?:ERR_SQLITE_|SQLITE_|EIO|EACCES|EPERM)/;
+const SEMANTIC_MISSING = 'Semantic index missing; run embed before hybrid search';
+// Up to this many changed passages are embedded before a search answers, a few seconds on a processor. Only hybrid
+// waits for more: after an update of Doktimoi that can be all of them, half an hour in a large folder.
+const EMBED_FIRST = 50;
 const BRIEF_CHARS = 120;
 const MATCH_CHARS = 200;
 const MAX_REFS = 20;
 // Room kept in a multi-reference read for the notes after the last reference.
 const MULTI_READ_RESERVE = { tokens: 300, bytes: 1200 };
+const MULTI_READ_BUDGET = MAX_BUDGET * LONG_OUTPUT_BYTES / MAX_OUTPUT_BYTES;
 // Backslash escapes that HTML and Office conversion add to Markdown punctuation (turndown).
 const MARKDOWN_ESCAPE = /\\([\\`*_{}[\]()#+\-.!|~<>=])/g;
 // Only source-line chunks merge: read resolves a joined range for `lines:` alone, other kinds need an exact chunk reference.
@@ -337,7 +380,7 @@ export function render(payload, pass) {
   if (!payload.results.length) return (payload.more ? 'No evidence fits this budget; increase --budget.' : payload.empty ?? 'No matching evidence.') + (note ? `\n[${note}]` : '');
   if (payload.exact) return renderMatches(payload, pass);
   // Brief results keep the two innermost headings: the outer ones repeat the document title on every hit.
-  const warned = new Set();
+  const warned = new Map();
   let text = payload.brief ? payload.results.map(item => `${reference(item)}${item.heading ? ` — ${item.heading.split(' > ').slice(-2).join(' > ')}` : ''}\n  ${item.text}`).join('\n') : payload.results.map(item => {
     let heading = breadcrumb(item);
     let body = compactTables(guardMarkup(pass ? cleanMarkup(item.text) : item.text));
@@ -484,11 +527,11 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 40, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 47, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
-  for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
+  for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock', PROGRESS_FILE]) {
     await safePath(cache, name);
   }
   const indexFile = path.join(cache, 'index.sqlite');
@@ -530,7 +573,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   // fs.watch misses changes on network and WSL shares (\\server\share, \\wsl.localhost\...); sync on every call there.
   const changes = watchSources && !root.startsWith('\\\\') ? watchFolder(root) : null;
 
-  let index, engine, manifest, revision, metadata, lastUpdate, syncing = null, syncStartedAt = 0;
+  let index, engine, manifest, revision, metadata, lastUpdate, syncing = null, syncStartedAt = 0, upgrading = null;
 
   /** Reloads the manifest and chunk metadata when another process updated the index since this process last read or wrote it. */
   function loadManifest() {
@@ -602,8 +645,25 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
     const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
 
-    /** Synchronizes the index, then updates the routing hint from the committed inventory. */
-    async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
+    /** The size of each source that an update has to convert, 0 for one that it skips as unchanged or that is gone. */
+    async function bytesToConvert(sources, verify) {
+      const sizes = [];
+      for (const source of sources) {
+        const stat = await fs.stat(path.join(root, source), { bigint: true }).catch(() => null);
+        const unchanged = !verify && manifest.converter === converterVersion && stat && manifest.files[source]?.stamp === stamp(stat);
+        sizes.push(stat && !unchanged ? Number(stat.size) : 0);
+      }
+      return sizes;
+    }
+
+    /** Synchronizes the index while other processes can see how far it has come. */
+    async function sync(options) {
+      const progress = trackProgress(cache);
+      try { return await syncSources(progress, options); } finally { await progress.close(); }
+    }
+
+    /** Converts the changed sources, commits them, then updates the routing hint from the committed inventory. */
+    async function syncSources(progress, { verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
       const listing = await inventory(root);
@@ -614,8 +674,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const writes = [];
       let changed = 0, touched = 0, hashedBytes = 0;
       const extraction = createExtraction(visualDir, ocrCache);
+      progress.total = listing.files.length;
+      progress.pictures = () => extraction.stats.ocrCalls + extraction.stats.ocrCacheHits;
+      progress.sizes = () => bytesToConvert(listing.files, verify);
       try {
-      for (const source of listing.files) {
+      for (const [at, source] of listing.files.entries()) {
+        progress.done = at;
         const file = await safePath(root, source);
         const before = await fs.stat(file, { bigint: true }).catch(vanished(source));
         const signature = stamp(before);
@@ -624,7 +688,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const missing = !!old && ((old.recordsHash && !storedRecords.has(old.recordsHash)) || old.chunks.some(chunk => !active.has(chunk.id)));
         if (!missing && verify && old?.recordsHash) await loadRecords(source);
         if (!verify && !missing && old?.stamp === signature) { next.files[source] = old; continue; }
-        const raw = await fs.readFile(file).catch(vanished(source));
+        const raw = await fs.readFile(file).catch(error => UNREADABLE.has(error.code) ? unreadSource(error) : vanished(source)(error));
+        if (raw.outcome) {
+          const known = old?.warnings?.[0] === raw.warnings[0];
+          next.files[source] = known ? old : raw;
+          if (!known) changed++;
+          continue;
+        }
         hashedBytes += raw.length;
         const after = await fs.stat(file, { bigint: true }).catch(vanished(source));
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
@@ -648,7 +718,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             if (hash(index.record(recordsHash)) !== recordsHash) throw new Error(`Cached records for ${source} were modified; rebuild the cache`);
           } else newRecords.set(recordsHash, Buffer.from(bytes));
         }
-        const meta = FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(raw.toString('utf8'), requirePackage(skillDirectory(), 'yaml').parse) : undefined;
+        const meta = !result.outcome && FRONT_MATTER_SOURCE.test(source) ? frontMatterFields(utf8(raw), requirePackage(skillDirectory(), 'yaml').parse) : undefined;
         const unextracted = result.unextracted || result.warnings.some(warning => /OCR (?:is )?(?:disabled|unavailable)|not OCRed|External image not fetched/i.test(warning));
         // build retries files whose images could not be OCRed, e.g. once the language data is reachable.
         const ocrUnavailable = result.warnings.some(warning => /OCR unavailable/.test(warning));
@@ -667,6 +737,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }) };
         changed++;
       }
+      progress.done = progress.total;
       } finally { await extraction.close(); }
       assignKeyLanguages(writes, next.files);
       const removed = Object.keys(manifest.files).filter(source => !next.files[source]).length;
@@ -724,11 +795,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entries = [...metadata.entries()];
       const exact = entries.find(([, item]) => reference(item) === ref);
       if (exact) return [{ id: exact[0] }];
-      if (!strict) {
-        const snapped = snapToPassages(ref, entries);
-        if (snapped) return snapped;
-      }
+      const snapped = snapToPassages(ref, entries);
+      if (snapped && (!strict || snapped.snapped.inside)) return snapped;
       const [, source, csv, start, end = start, ranged] = /^(.+?)(:csv-lines)?:(\d+)(?:-((\d+)))?$/.exec(ref) ?? [];
+      if (!strict && ranged && Number(start) > Number(end)) throw new Error(`The range of ${ref} ends before it starts; put the smaller number first`);
       const ranges = kind => entries.flatMap(([id, item]) => {
         const [, first, last] = item.source === source && new RegExp(`^${kind}:(\\d+)-(\\d+)$`).exec(item.location) || [];
         return first ? [{ id, first: Number(first), last: Number(last) }] : [];
@@ -752,7 +822,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /**
      * A range on a page, OCR page, sheet or other numbered location that does not match a passage
      * (`page:4:extracted-lines:12-46` where the passages are 12-18 and 20-46): the passages of the
-     * same location kind that it overlaps. Every debriefed pdf-office run lost a round to the error.
+     * same location kind that it overlaps, with `inside` set when one passage holds the whole range, as
+     * the excerpts of a batch cite it. Every debriefed pdf-office run lost a round to the error.
      */
     function snapToPassages(ref, entries) {
       const source = Object.keys(manifest.files).filter(key => ref.startsWith(key + ':')).sort((a, b) => b.length - a.length)[0];
@@ -763,7 +834,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const [, first, last] = item.source === source && pattern.exec(item.location) || [];
         return first && Number(first) <= Number(end) && Number(start) <= Number(last) ? [{ id, first: Number(first), last: Number(last), location: item.location }] : [];
       }).sort((a, b) => a.first - b.first);
-      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix } }) : null;
+      return overlapping.length ? Object.assign(overlapping, { snapped: { source, prefix, start: Number(start), end: Number(end), inside: overlapping[0].first <= Number(start) && Number(end) <= overlapping[0].last } }) : null;
     }
 
     /** The passages a snapped range overlaps, in order, under one location spanning them. */
@@ -771,7 +842,19 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const items = [];
       const verified = new Map();
       for (const chunk of chunks) items.push(await evidence(chunk.id, verified));
-      return { ...items[0], location: `${chunks.snapped.prefix}${chunks[0].first}-${chunks.at(-1).last}`, text: items.map(item => item.text).join('\n') };
+      return { ...items[0], location: `${chunks.snapped.prefix}${chunks[0].first}-${chunks.at(-1).last}`, text: items.map(item => item.text).join('\n'), asked: askedLines(chunks, items) };
+    }
+
+    /**
+     * The lines of a snapped range alone, with their numbers, or null when the passages are not numbered
+     * line by line (sheet rows) or hold nothing else.
+     */
+    function askedLines(chunks, items) {
+      const { prefix, start, end } = chunks.snapped;
+      if (!prefix.endsWith('lines:')) return null;
+      const all = items.flatMap((item, k) => item.text.split('\n').map((text, n) => ({ text, number: chunks[k].first + n, last: chunks[k].last })));
+      const asked = all.filter(line => line.number >= start && line.number <= end);
+      return asked.length && asked.length < all.length && all.every(line => line.number <= line.last) ? asked : null;
     }
 
     /**
@@ -826,6 +909,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return { ...items[0], location: `lines:${chunks[0].first}-${chunks.at(-1).last}`, text };
     }
 
+    /** The hash of a source as it is now, null when it is gone. One that cannot be read is left to the next sync, which records it as failed. */
+    async function currentHash(source) {
+      try { return hash(await fs.readFile(await safePath(root, source))); }
+      catch (error) {
+        if (error.code === 'ENOENT') return null;
+        if (!UNREADABLE.has(error.code)) throw error;
+        manifest.files[source] = { ...manifest.files[source], stamp: '' };
+        changes?.changed();
+        throw sourceChanged(`${unreadSource(error).warnings[0]} Source: ${source}`);
+      }
+    }
+
     /**
      * Loads a chunk's text after checking its source, cache body and visual hashes. `verified` lets
      * one read share a single source read and hash across the chunks of that source.
@@ -834,8 +929,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const entry = metadata.get(id);
       // Callers resolve IDs from the metadata first, so only a read answered during this process's sync gets here.
       if (!entry) throw sourceChanged(`Index changed during read: ${id}; retry`);
-      const sourcePath = await safePath(root, entry.source);
-      if (!verified.has(entry.source)) verified.set(entry.source, ifMissing(fs.readFile(sourcePath), null).then(current => !!current && hash(current) === entry.hash));
+      if (!verified.has(entry.source)) verified.set(entry.source, currentHash(entry.source).then(current => current === entry.hash));
       if (!await verified.get(entry.source)) throw sourceChanged(`Source changed during search: ${entry.source}; retry`);
       if (entry.visual && hash(await fs.readFile(await safePath(root, entry.visual))) !== path.basename(entry.visual, '.png')) throw new Error('Cached visual was modified; rebuild the cache');
       return indexedItem(id);
@@ -896,19 +990,23 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (!eligible && present) await fs.unlink(marker);
     }
 
+    /** An empty file that tells the session hook, which never opens the index, what suits this folder. Only advice, never an approval. */
+    async function setHint(name, wanted) {
+      const marker = path.join(cache, name);
+      const present = await ifMissing(fs.lstat(marker));
+      if (wanted && !present) await fs.writeFile(marker, '', { flag: 'wx' });
+      if (!wanted && present?.isFile()) await fs.unlink(marker);
+    }
+
     /**
      * Marks a folder whose indexed sources are mostly tables, so the session hook can start with
      * `files`: the v1 record request is built from its field labels, and a prose batch first
-     * costs a round (every open-records debrief named it). Only advice, never an approval.
+     * costs a round (every open-records debrief named it).
      */
     async function updateRecordsHint() {
-      const marker = path.join(cache, 'records-v1');
       const sources = Object.keys(manifest.files);
       const tabular = sources.filter(source => tabularFormats.has(path.extname(source).toLowerCase())).length;
-      const eligible = sources.length > 0 && tabular * 2 > sources.length;
-      const present = await ifMissing(fs.lstat(marker));
-      if (eligible && !present) await fs.writeFile(marker, '', { flag: 'wx' });
-      if (!eligible && present?.isFile()) await fs.unlink(marker);
+      await setHint('records-v1', sources.length > 0 && tabular * 2 > sources.length);
     }
 
     /** Rechecks the selected source list, file identities and index revision before claiming coverage. */
@@ -932,13 +1030,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Builds the source predicate for a search, or null without filters. A `paths` prefix that
      * matches no indexed source is an error, so a typo does not look like missing evidence.
      */
-    function sourceFilter(scope, paths, exclude, outerPaths = []) {
+    function sourceFilter(scope, paths, exclude, outerPaths = [], where) {
+      if (!scope && !paths.length && !exclude.length && !outerPaths.length && !where) return null;
+      const fields = where && parseWhere(where);
       const [include, skip, outer] = [paths, exclude, outerPaths].map(list => list.map(prefixOf));
       const sources = [...Object.keys(manifest.files), ...manifest.unsupported ?? []];
       const unknown = [...include, ...outer].find(prefix => !sources.some(source => under(source, prefix)));
       if (unknown) throw Object.assign(new Error(`No indexed source under --path ${unknown}`), { code: 'UNKNOWN_SOURCE_PATH' });
-      if (!scope && !include.length && !outer.length && !skip.length) return null;
       return source => !!source && (!scope || under(source, scope))
+        && (!fields || matchesWhere(manifest.files[source]?.meta, fields))
         && (!outer.length || outer.some(prefix => under(source, prefix)))
         && (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
     }
@@ -970,10 +1070,14 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     async function embed(failure, fullBuild = false) {
       const semantic = await semanticEngine();
+      // What a piece is about, embedded with it: its nearest headings, or the file name where there are none.
+      // shortcut: a text without headings keeps the name it was first embedded with, also in a renamed file or a copy; hash the name with the text if such files are missed.
+      const titleOf = name => { const { heading, source } = metadata.get(name); return heading ? heading.split(' > ').slice(-3).join(' > ') : source; };
       // Explicit full builds can take hours; other updates stop after 30 minutes and resume later.
-      const embeddings = await semantic.embedPending(index, fullBuild ? { maxDurationMs: 0 } : {});
+      const embeddings = await semantic.embedPending(index, { titleOf, ...(fullBuild && { maxDurationMs: 0 }) });
       const pending = semantic.pending(index);
       if (embeddings.errors || pending) throw new Error(`${failure}: ${embeddings.errors} failure(s), ${pending} document(s) pending. Run embed again to resume.`);
+      await setHint('semantic-v1', true);
       return embeddings;
     }
 
@@ -1013,13 +1117,13 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           const verified = new Map();
           const participating = new Set();
           const verifySource = async source => {
-            if (!verified.has(source)) {
-              const file = await safePath(root, source);
-              verified.set(source, ifMissing(fs.readFile(file), null).then(raw => raw && hash(raw) === manifest.files[source].hash));
-            }
+            // A source that could not be read holds nothing to verify; the answer names it as failed.
+            if (manifest.files[source].hash === '') return;
+            if (!verified.has(source)) verified.set(source, currentHash(source).then(current => current === manifest.files[source].hash));
             if (!await verified.get(source)) throw sourceChanged('Source changed during request: ' + source);
             participating.add(source);
           };
+          const { near, notice } = ['auto', 'hybrid'].includes(options.mode) ? meaning(options.mode, request.questions.map(q => q.ask), vectorFailure) : {};
           const raw = await retrieveQuestions(request, options, {
             manifest, stale: update.stale, finalAttempt, prefixOf, available: [...Object.keys(manifest.files), ...(manifest.unsupported ?? [])],
             loadRecords: async source => { await verifySource(source); return loadRecords(source); },
@@ -1040,9 +1144,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             async hasLine(source, line) {
               const bytes = await fs.readFile(await safePath(root, source)).catch(vanished(source));
               if (hash(bytes) !== manifest.files[source].hash) throw sourceChanged('Source changed during request: ' + source);
-              return line <= bytes.toString('utf8').split(/\r\n?|\n/).length;
+              return line <= utf8(bytes).split('\n').length;
             },
-            rank: (queries, wanted) => rankCandidates(queries, options.mode ?? 'lexical', wanted, vectorFailure, update.stale),
+            rank: (queries, wanted) => rankCandidates(queries, 'lexical', wanted, vectorFailure, update.stale),
+            near,
             tokens: createTokenCounter(),
             checkInventory: wanted => checkInventory(wanted, participating, pinned),
           });
@@ -1050,7 +1155,95 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             proseBatch: options.proseBatch,
             metrics: { updateMs: update.ms, searchMs: since(started), verified: verified.size } });
           packed.metrics = { ...packed.metrics, resultTokens: tokens(renderRetrieval(packed)), tokenizer: 'o200k_base' };
+          packed.notice = notice?.();
           return packed;
+        });
+      },
+      /**
+       * Lists the unread passages that fit the statements of a draft (see unread.mjs).
+       * @param {{ label: string, text: string }[]} statements
+       * @param {{ session?: string, mode?: string, limit: number, budget: number, scope?: string, paths?: string[], exclude?: string[] }} options
+       * @returns {Promise<{ output: string, titles: { ref: string, labels: string[] }[], notice?: string }>}
+       */
+      async unread(statements, { session, mode, limit, budget, scope, paths = [], exclude = [] }) {
+        const unreadItem = await unreadBy(root, session);
+        return queryRead(await prepare(), async vectorFailure => {
+          const wanted = sourceFilter(scope, paths, exclude);
+          const searches = statements.map(({ text }) => searchText(text));
+          const { near, notice } = meaning(mode, searches.map(search => search.text), vectorFailure);
+          // Nothing is recorded of an unknown session; what the draft cites was read all the same.
+          const cited = new Set(unreadItem ? [] : statements.flatMap(({ text }) => citations(text)).flatMap(ref => chunksForReference(rootRelative(ref), true).map(chunk => chunk.id)));
+          const known = new Map();
+          const isUnread = id => {
+            if (!known.has(id)) known.set(id, unreadItem ? unreadItem(indexedItem(id)) : !cited.has(id));
+            return known.get(id);
+          };
+          const keep = row => metadata.has(row.id) && (!wanted || wanted(sourceOf(row))) && isUnread(row.id);
+          const listed = [];
+          for (const [i, { text, terms }] of searches.entries()) {
+            const lists = [await firstKept(count => index.anyTerm(terms, count), keep)];
+            if (near) lists.push(await firstKept(count => near(text, count, wanted), keep));
+            listed.push({ label: statements[i].label, ranked: joinRanks(lists.map(rows => rows.map(row => row.id))) });
+          }
+          const read = [...known.values()].filter(unread => !unread).length;
+          const notes = [unreadItem ? `${read} passages that fit are left out: this session has read them.`
+            : 'Nothing is recorded of this session, so only the places the draft cites are left out.', coverageNote(wanted)].filter(Boolean).map(note => `[${note}]`);
+          return { ...renderUnread(listed, indexedItem, { limit, budget, tokens, notes }), notice: notice?.() };
+        });
+      },
+      /**
+       * Finds unread passages for this session inside the current call's scope.
+       * Returns an empty string on the first call or when no passages qualify.
+       * @param {{ text: string, paths?: string[], exclude?: string[], where?: string[] }[]} questions
+       * @param {{ session: string, printed: string, scope?: string, paths?: string[], exclude?: string[], where?: string[] }} options
+       * @example await project.leftovers([], { session, printed })
+       */
+      async leftovers(questions, { session, printed, scope, paths = [], exclude = [], where }) {
+        return queryRead(await prepare(), async () => {
+          const sections = new Map(), section = id => {
+            if (!sections.has(id)) sections.set(id, metadata.has(id) ? indexedItem(id) : undefined);
+            return sections.get(id);
+          };
+          const linesOf = id => section(id)?.text.split('\n') ?? [];
+          const pointedTo = referenceFinder({ chunksOf: source => Object.hasOwn(manifest.files, source) ? manifest.files[source].chunks : undefined, linesOf, opening: lines => passagesOf(lines)[0] });
+          const allowed = sourceFilter(scope, paths, exclude, [], where);
+          const filters = questions.map(q => sourceFilter(undefined, q.paths ?? [], q.exclude ?? [], [], q.where));
+          const asked = questions.map((question, i) => {
+            const wanted = filters[i];
+            const keep = id => metadata.has(id) && (!allowed || allowed(sourceOf({ id }))) && (!wanted || wanted(sourceOf({ id })));
+            // shortcut: a scoped question walks all matches in order, about a second for a sentence in
+            // 10,000 files; filter in the query when scoped questions in such folders are common.
+            const passages = likely(index.passages(question.text, allowed || wanted ? -1 : 100), keep);
+            return [...passages, ...followed(passages, ([chunk, first, last]) => pointedTo(sourceOf({ id: chunk }), chunk, linesOf(chunk).slice(first, last + 1).join('\n')), keep)];
+          });
+          const [before, seen] = await Promise.all([askedBefore(root, session), seenBy(root, session)]);
+          // Hashes with the session's ID, because the record holds no names and no text.
+          const mark = text => hash(`${session}\n${text}`).slice(0, 12), marks = new Map();
+          /** A change of front matter invalidates a match made with a metadata filter. */
+          const fieldsOf = id => mark(JSON.stringify(manifest.files[sourceOf({ id })]?.meta));
+          /** Saves only session-specific hashes of the source, lines and any filtered metadata. */
+          const marked = (entry, filtered) => {
+            const [chunk, first, last] = entry, key = `${chunk}:${first}-${last}`;
+            if (!marks.has(key)) marks.set(key, [mark(sourceOf({ id: chunk })), lineMarks(linesOf(chunk).slice(first, last + 1), mark)]);
+            return [...entry, ...marks.get(key), ...(filtered ? [fieldsOf(chunk)] : [])];
+          };
+          if (asked.length) await noteAsked(root, session, asked.map((list, i) => list.map(entry => marked(entry, where || questions[i].where))));
+          if (!before || !seen) return '';
+          seen.show(printed);
+          const chunksOf = function* (sources) {
+            for (const [source, file] of Object.entries(manifest.files)) if (sources.has(mark(source))) for (const { id } of file.chunks) yield { id, source: mark(source), lines: linesOf(id) };
+          };
+          const described = await readContext(root).catch(() => []);
+          const previous = foundAgain(before, { has: id => metadata.has(id), chunksOf, mark });
+          const restricted = filters.length && filters.every(Boolean);
+          /** Earlier passages must fit the call and at least one of its current question scopes. */
+          const inScope = ([id, , , , , , fields]) => {
+            const source = sourceOf({ id });
+            return (!allowed || allowed(source)) && (!restricted || filters.some(filter => filter(source)))
+              && (!fields || fields === fieldsOf(id));
+          };
+          const visible = previous.map(list => list.filter(inScope));
+          return renderLeftovers([...visible, ...asked], section, seen, { printed, tokens, breadcrumb, contextOf: sources => contextLines(described, sources) });
         });
       },
       /**
@@ -1136,20 +1329,24 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         });
       },
       /**
+       * The sources in scope whose front matter satisfies `where`, and how many sources in scope
+       * lack one of its keys, so a filter on a key only some files carry says what it skipped.
+       * `paths` and `exclude` narrow the sources, not the count.
+       */
+      async whereSources(where, scope, paths = [], exclude = []) {
+        // The search that follows is limited to these sources, so its own sync would miss a document that is new or changed.
+        await prepare();
+        const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
+        const keys = Object.keys(where), [include, skip] = [paths, exclude].map(list => list.map(prefixOf));
+        const kept = source => (!include.length || include.some(prefix => under(source, prefix))) && !skip.some(prefix => under(source, prefix));
+        return { sources: inScope.filter(([source, file]) => matchesWhere(file.meta, where) && kept(source)).map(([source]) => source),
+          lacking: inScope.filter(([, file]) => keys.some(key => !file.meta?.[key])).length };
+      },
+      /**
        * The hint of a ranked search that found nothing for any question: the languages of the
        * indexed text in scope and its record field lines, sibling folders with the same fields
        * folded into one line, at most MAX_HINT_FIELDS lines.
        */
-      /**
-       * The sources in scope whose front matter satisfies `where`, and how many sources in scope
-       * lack one of its keys, so a filter on a key only some files carry says what it skipped.
-       */
-      whereSources(where, scope) {
-        const inScope = Object.entries(manifest.files).filter(([source]) => !scope || under(source, scope));
-        const keys = Object.keys(where);
-        return { sources: inScope.filter(([, file]) => matchesWhere(file.meta, where)).map(([source]) => source),
-          lacking: inScope.filter(([, file]) => keys.some(key => !file.meta?.[key])).length };
-      },
       async emptyHint(scope) {
         const sources = Object.keys(manifest.files).filter(source => !scope || under(source, scope));
         const language = languageLine(sources.map(source => manifest.files[source]));
@@ -1171,26 +1368,31 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         return gate.read(() => readReference(ref, from, lines, Math.min(budget, MAX_BUDGET)), { wait: !update.stale });
       },
       /**
-       * Reads several references in order as read() does, sharing one call's `budget` tokens
-       * (at most the per-call cap) and output bytes. Returns each read's rendered text (an
+       * Reads several references in order as read() does, sharing one call's tokens and output bytes.
+       * Without a `budget` they share the ceilings of a long batch, because what is left out costs another call;
+       * a given one is at most the per-call cap. Returns each read's rendered text (an
        * unreadable reference renders as its error) and the references left for another call.
        */
-      async readAll(refs, from = 1, lines, budget = MAX_BUDGET) {
+      async readAll(refs, from = 1, lines, budget) {
         if (!Array.isArray(refs) || !refs.length || refs.length > MAX_REFS) throw new Error(`read takes 1–${MAX_REFS} references`);
         if (!Number.isInteger(from) || from < 1 || (lines !== undefined && (!Number.isInteger(lines) || lines < 1))) throw new Error('from >= 1; lines >= 1');
-        if (!Number.isInteger(budget) || budget < 256) throw new Error('budget >= 256');
+        if (budget !== undefined && (!Number.isInteger(budget) || budget < 256)) throw new Error('budget >= 256');
         const update = await prepare();
-        return gate.read(() => readEach(refs, from, lines, Math.min(budget, MAX_BUDGET)), { wait: !update.stale });
+        return gate.read(() => budget === undefined ? readEach(refs, from, lines, MULTI_READ_BUDGET, LONG_OUTPUT_BYTES)
+          : readEach(refs, from, lines, Math.min(budget, MAX_BUDGET), MAX_OUTPUT_BYTES), { wait: !update.stale });
       },
       async refresh(options) {
         const update = await sync({ explicit: true, ...options });
         if (!index.semantic()) return { update };
-        const semantic = await semanticEngine().catch(error => { throw Object.assign(new Error(`Keyword index updated; ${error.message}`, { cause: error }), { code: error.code }); });
-        if (!semantic.pending(index)) return { update };
-        return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
+        try {
+          if (!(await semanticEngine()).pending(index)) return { update };
+          return { update, embeddings: await embed('Incremental embedding failed; semantic index is incomplete') };
+        } catch (error) { throw Object.assign(new Error(`Keyword index updated; ${error.message}`, { cause: error }), { code: error.code }); }
       },
       async embed() {
         const update = await sync();
+        // Also with nothing left to embed: the folder's vectors may come from another computer.
+        await (await semanticEngine()).fetchModel();
         return { update, embeddings: await embed('Embedding failed; semantic index is incomplete', true) };
       },
       /**
@@ -1204,7 +1406,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (semantic) await gate.read(() => semantic.warm());
       },
       /** Removes all embeddings and turns semantic search off; the keyword index stays as it is. */
-      async disableSemantic() { index.disableSemantic(); },
+      async disableSemantic() { index.disableSemantic(); await setHint('semantic-v1', false); },
+      upgrade,
       modelLoaded: () => !!engine?.loaded(),
       async close() { changes?.close(); await engine?.close(); index.close(); },
     };
@@ -1212,7 +1415,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const once = api[name];
       api[name] = (...args) => retryOnSourceChange(() => indexWrite(() => once(...args)));
     }
-    for (const name of ['search', 'read', 'readAll', 'retrieve']) {
+    for (const name of ['search', 'read', 'readAll', 'retrieve', 'unread', 'whereSources']) {
       const once = api[name];
       // A retry follows a source or index change that a lock-free query ran into; sync before it.
       api[name] = (...args) => retryOnSourceChange(attempt => {
@@ -1265,6 +1468,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     async function syncForQuery(verify) {
       const wait = verify || !usable();
+      if (!wait && !await upgrade()) return currentIndex();
       const running = !verify && syncing;
       const revision = changes?.revision();
       const run = running && changes?.fresh() !== false ? running : syncOrStale(verify, wait);
@@ -1278,11 +1482,29 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return run === running && changes?.revision() !== revision ? { ...update, stale: true } : update;
     }
 
+    /**
+     * Rebuilds a usable index of an earlier doktimoi version in a process of its own, since reading a
+     * folder's pictures again can take most of an hour. Waits only briefly: after that the queries
+     * answer from the index as it is, like during any other update. Resolves to false while the
+     * rebuild goes on.
+     */
+    async function upgrade() {
+      if (!usable() || manifest.converter === converterVersion) return true;
+      upgrading ??= (async () => !await longUpdate(root) && !!await runDetached(root, await scriptPath(), { command: 'update' }))()
+        .finally(() => { upgrading = null; });
+      return upgrading;
+    }
+
     /** Syncs under the lock; when another process holds it (and `wait` is off), returns a stale update instead. */
     async function syncOrStale(verify, wait) {
       changes?.syncing();
       const update = await indexWrite(() => sync({ verify }), { wait }).catch(error => { changes?.changed(); throw error; });
       if (update !== BUSY) return update;
+      return currentIndex();
+    }
+
+    /** Lets a query answer from the index as it is while another process updates it; the next query checks again. */
+    async function currentIndex() {
       changes?.changed();
       if (index.revision() !== revision) await gate.write(loadManifest);
       return staleUpdate();
@@ -1309,16 +1531,64 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return !!stat?.isFile() && stat.ctimeMs >= syncStartedAt;
     }
 
+    /**
+     * The search by meaning that joins a request's word search, or nothing in a folder without
+     * vectors and with --mode lexical. A model that fails costs the answer its search by meaning
+     * only, but hybrid promises both searches and fails with it.
+     * `texts` are all the texts the request may ask for, so that they are embedded together.
+     */
+    function meaning(mode, texts, failure) {
+      const strict = mode === 'hybrid';
+      if (!strict && (mode === 'lexical' || !index.semantic())) return {};
+      let notice, failed = false;
+      /** Embeds a few changed passages first, by throwing NEEDS_VECTORS to queryRead; many would keep an agent waiting. */
+      async function ready() {
+        if (!index.semantic()) throw new Error(SEMANTIC_MISSING);
+        if (failure && strict) throw failure;
+        const engine = await semanticEngine(), pending = engine.pending(index);
+        if (pending && !failure && (strict || pending <= EMBED_FIRST)) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
+        if (pending) notice = `${pending} changed passages are searched by their words only; run embed to add them to the search by meaning.`;
+        await engine.embedQueries(texts);
+        return engine;
+      }
+      const allowed = new Map();
+      const inScope = (row, wanted) => {
+        const source = sourceOf(row);
+        if (!allowed.has(source)) allowed.set(source, source !== undefined && (!wanted || wanted(source)));
+        return allowed.get(source);
+      };
+      return {
+        /** The `limit` pieces nearest in meaning to a text in the sources `wanted` accepts, as { id, pos }: a passage and the piece's first line in it. */
+        async near(text, limit, wanted) {
+          if (failed) return [];
+          try { return await (await ready()).nearest(index, text, limit, row => inScope(row, wanted)); }
+          catch (error) {
+            if (strict || error.code === 'NEEDS_VECTORS' || STORAGE_ERROR.test(error.code ?? '')) throw error;
+            failed = true;
+            notice = `Searched by words only: ${error.message}`;
+            return [];
+          }
+        },
+        /** What the search by meaning could not cover, to tell the reader. */
+        notice: () => notice,
+      };
+    }
+
+    /**
+     * The first 20 rows of a ranked search that pass `keep`. The index ranks all sources, so the
+     * search is asked for more rows until enough of them pass or the ranking ends.
+     */
+    async function firstKept(search, keep) {
+      for (let count = CANDIDATES; ; count *= 2) {
+        const rows = await search(count);
+        const selected = keep ? rows.filter(keep) : rows;
+        if (!keep || selected.length >= CANDIDATES || rows.length < count) return selected.slice(0, CANDIDATES);
+      }
+    }
+
     /** Ranks scoped candidates before either the legacy or v1 evidence renderer runs. */
     async function rankCandidates(queries, mode, wanted, vectorFailure, stale = false) {
-      // The index ranks all sources. Expand until enough eligible hits survive or the ranking is exhausted.
-      const ranked = async search => {
-        for (let count = 20; ; count *= 2) {
-          const rows = await search(count);
-          const selected = rows.filter(row => !wanted || wanted(sourceOf(row)));
-          if (!wanted || selected.length >= 20 || rows.length < count || count >= metadata.size) return selected.slice(0, 20);
-        }
-      };
+      const ranked = search => firstKept(search, wanted && (row => wanted(sourceOf(row))));
       const lexical = query => ranked(count => index.lexical(query, count));
       const lists = [];
       for (const query of queries) lists.push(await lexical(query));
@@ -1362,17 +1632,15 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const partialToo = !typed && lists.some(list => !list.length);
       // Auto is lexical search in a folder without a semantic index, so it is safe as a standing choice.
       const semantic = (mode === 'hybrid' || (mode === 'auto' && !matched)) && index.semantic();
-      if (mode === 'hybrid' && !semantic) throw new Error('Semantic index missing; run embed before hybrid search');
+      if (mode === 'hybrid' && !semantic) throw new Error(SEMANTIC_MISSING);
       let pending;
       const vector = () => ranked(async count => {
         if (vectorFailure) throw vectorFailure;
         const engine = await semanticEngine();
         pending ??= engine.pending(index);
+        if (pending > EMBED_FIRST && mode === 'auto') throw new Error(`${pending} changed passages are not embedded yet; run embed`);
         if (pending) throw Object.assign(new Error('Semantic index needs incremental embedding'), { code: 'NEEDS_VECTORS' });
-        const rows = await engine.search(index, queries[0], count);
-        // A query the model failed to embed yields []; do not label that a successful hybrid search.
-        if (!rows.length && metadata.size) throw new Error('Semantic search returned no candidates; check model/GPU availability');
-        return rows;
+        return engine.search(index, queries[0], count);
       });
       let note, meaningOnly, termless = false;
       if (mode === 'hybrid') lists.push(await vector());
@@ -1400,7 +1668,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
             meaningOnly = new Set(lists.at(-1).map(row => row.id).filter(id => !keyword.has(id)));
           } catch (error) {
             if (error.code === 'NEEDS_VECTORS' || STORAGE_ERROR.test(error.code ?? '')) throw error;
-            note = 'Vector fallback failed: ' + error.message;
+            note = `Vector fallback failed: ${error.message}.`;
           }
         }
       }
@@ -1441,11 +1709,34 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       // Terms of the queries no passage fully matched: say which are absent or rare, so an agent
       // can tell a missing fact from a wording mismatch without more searches.
       const open = queries.map((query, i) => [query, i + 1]).filter((_, i) => !lists[i].length || relaxed.has(i));
-      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale) : () => undefined;
+      const hints = !matched && !semantic && !stale && queries.length === 1 ? { spellings: new Map(), mentions: [] } : undefined;
+      const report = open.length ? termSignal(signalTerms(open.map(([query]) => query)), wanted, stale, hints) : () => undefined;
+      if (hints?.spellings.size) {
+        const first = new Map([...hints.spellings.keys()].map(id => [id, { id }]));
+        for (const row of found) first.set(row.id, row);
+        found.splice(0, found.length, ...first.values());
+        if (termless) note = 'A possible spelling differs in spacing or punctuation.';
+        termless = false;
+      }
       const prefix = matched ? `${open.length === 1 ? 'Query' : 'Queries'} ${open.map(([, n]) => n).join(', ')}: no passage has every term. ` : '';
       // The first shown result decides what it lacks; only a fallback ranking makes that worth saying.
       const signal = (shown = []) => { const text = report(matched ? [] : shown); return text && prefix + text; };
-      return { found, note, signal, termless, meaningOnly, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+      return { found, matched, note, signal, termless, meaningOnly, hints, vector: mode === 'hybrid' || note === AUTO_FALLBACK };
+    }
+
+    /** Locates two complete words joined by one space or hyphen in place of a single unbroken word. */
+    function spacedWord(term) {
+      if (!/^\p{L}[\p{L}\p{N}]{5,39}$/u.test(term)) return;
+      const letters = [...term], spellings = [];
+      for (let i = 1; i < letters.length; i++) {
+        spellings.push(letters.slice(0, i).join('') + '[\\p{Zs}\\u2010\\u2011-]' + letters.slice(i).join(''));
+      }
+      return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])(?:' + spellings.join('|') + ')(?![\\p{L}\\p{M}\\p{N}_])', 'u');
+    }
+
+    /** Finds a word also when spaces, line breaks or dashes split it anywhere: too loose to suggest, enough to not call a split form absent. */
+    function splitWord(term) {
+      return new RegExp('(?<![\\p{L}\\p{M}\\p{N}_])' + [...term].join('[\\s\\p{Pd}]*') + '(?![\\p{L}\\p{M}\\p{N}_])', 'u');
     }
 
     /**
@@ -1458,31 +1749,51 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * of the chunk IDs of the first shown result that gives the message, undefined when nothing is
      * worth reporting.
      */
-    function termSignal(terms, wanted, stale) {
+    function termSignal(terms, wanted, stale, hints) {
       if (!terms.length) return () => undefined;
       const stats = terms.map(term => {
         const sources = new Set();
+        let count = 0, only;
         for (const id of index.termChunks(term)) {
           const source = metadata.get(id)?.source;
-          if (source && (!wanted || wanted(source))) sources.add(source);
+          if (!source || wanted && !wanted(source)) continue;
+          sources.add(source);
+          count++;
+          only = id;
         }
+        if (hints && count === 1) hints.mentions.push({ id: only, term });
         return { term, sources: sources.size, only: sources.size === 1 ? [...sources][0] : undefined, inside: false };
       });
       const zero = stats.filter(stat => !stat.sources);
+      let complete = true;
       if (zero.length) {
         // The tokenizer misses compounds and splits some words otherwise; a literal scan decides.
-        const hits = new Map(zero.map(stat => [stat.term, { sources: new Set(), wordStart: false }]));
-        for (const { source, body } of scopedBodies(wanted)) {
-          if (body === undefined) continue;
+        const hits = new Map(zero.map(stat => {
+          const pattern = hints && spacedWord(stat.term);
+          return [stat.term, { sources: new Set(), wordStart: false, pattern, anySplit: pattern && splitWord(stat.term), gaps: new Map() }];
+        }));
+        for (const { source, chunk, body } of scopedBodies(wanted)) {
+          if (body === undefined) { complete = false; continue; }
           const text = literalText(body);
           for (const [term, hit] of hits) {
-            if (!text.includes(term)) continue;
+            if (!text.includes(term)) {
+              if (hit.pattern && !hit.sources.size && hit.gaps.size < CANDIDATES && text.includes(term[0])) {
+                if (!hit.anySplit.test(text)) continue;
+                hit.split = true;
+                const gap = hit.pattern.exec(text);
+                if (!gap) continue;
+                if (terms.every(word => word === term || index.chunkHasTerm(chunk.id, word))) hit.gaps.set(chunk.id, gap[0]);
+              }
+              continue;
+            }
             hit.sources.add(source);
             hit.wordStart ||= atWordStart(text, term);
           }
         }
         for (const stat of zero) {
           const hit = hits.get(stat.term);
+          stat.noSplit = !!hit.pattern && !hit.split;
+          if (!hit.sources.size) for (const [id, spelling] of hit.gaps) hints.spellings.set(id, spelling);
           stat.sources = hit.sources.size;
           stat.only = hit.sources.size === 1 ? [...hit.sources][0] : undefined;
           stat.inside = stat.sources > 0 && !hit.wordStart;
@@ -1498,6 +1809,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       if (inside.length) parts.push(`Only inside longer words: ${inside.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
       if (rare.length) parts.push(`Rare: ${rare.map(stat => `${stat.term} (${sourcesCount(stat.sources)})`).join(', ')}.`);
       const caveat = absent.length && partialTextNote(wanted);
+      if (hints && absent.length && complete && !caveat) hints.noSplit = zero.every(stat => stat.sources || stat.noSplit);
       return (ids = []) => {
         // A merged result spans several chunks: a term lacks only when none of them holds it.
         const texts = ids.map(id => index.body(id)).filter(Boolean).map(literalText);
@@ -1505,7 +1817,8 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
           && !texts.some(text => text.includes(stat.term)) && !ids.some(id => index.chunkHasTerm(id, stat.term)))
           // A lacking term held by one source: name it, so the agent can scope or read it directly.
           .map(stat => stat.only && !stat.inside ? `${stat.term} (only in ${stat.only})` : stat.term) : [];
-        return [...parts, lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
+        const spaced = ids.map(id => hints?.spellings.get(id)).find(Boolean);
+        return [...parts, spaced && 'Possible spelling: ' + spaced + '.', lacks.length && `First result lacks: ${lacks.join(', ')}.`, caveat].filter(Boolean).join(' ') || undefined;
       };
     }
 
@@ -1704,16 +2017,19 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         throw new Error(chunkId || manifest.files[source] ? `Unknown or obsolete chunk: ${ref}`
           : `Not an indexed source: ${source}. Copy paths from search results; linked pages may be absent.`);
       }
-      if (chunks.snapped) {
+      if (chunks.snapped && !chunks.snapped.inside) {
         const names = chunks.map(chunk => `"${reference({ source: chunks.snapped.source, location: chunk.location })}"`).join(', ');
         nextPassage = [`No passage has exactly this range; showing ${chunks.length > 1 ? 'the passages it overlaps' : 'the passage it overlaps'}: ${names}.`, nextPassage].filter(Boolean).join(' ');
       }
-      const joined = chunks.snapped ? await joinSnapped(chunks) : chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
-      const item = chunks.range ? clipLines(joined, chunks.range) : joined;
+      const { asked: alone, ...joined } = chunks.snapped ? await joinSnapped(chunks) : chunks.rows ? await csvRows(chunks) : chunks.length === 1 ? await evidence(chunks[0].id) : await joinChunks(chunks);
       lines ??= chunks.range || chunks.rows || chunks.snapped ? Infinity : 40;
+      // Cut from its start, a long passage could end before the lines asked for and leave no room for the next references.
+      const asked = from === 1 && lines === Infinity && !fits(render({ results: [joined] }), budget - 50, maxBytes - 500) && alone;
+      const item = asked ? { ...joined, text: asked.map(line => line.text).join('\n') } : chunks.range ? clipLines(joined, chunks.range) : joined;
+      if (asked) nextPassage = `Only the lines asked for; the passage around them: read "${reference(joined)}".`;
       const all = item.text.split('\n');
       if (from > all.length) throw new Error(`Chunk has only ${all.length} lines`);
-      const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: from > 1 || from + lines - 1 < all.length };
+      const result = { ...item, text: all.slice(from - 1, from - 1 + lines).join('\n'), excerpt: Boolean(asked) || from > 1 || from + lines - 1 < all.length };
       let cut = false;
       if (!fits(render({ results: [result] }), budget - 50, maxBytes - 500)) {
         result.excerpt = cut = true;
@@ -1723,24 +2039,22 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         result.text = truncate(result.text, available, maxBytes - 500 - Buffer.byteLength(empty));
       }
       if (chunks.rows) return clippedRows(result, item, cut);
+      // The lines of a text file have numbers; those of a converted passage count from its start.
       const span = /^lines:(\d+)-(\d+)$/.exec(item.location);
-      if (!span) {
-        if (nextPassage) result.continuation = nextPassage;
-        return result;
-      }
       // A cut last line is only partly shown: the location includes it and the continuation repeats it.
-      const first = Number(span[1]) + from - 1;
+      const first = span ? Number(span[1]) + from - 1 : from;
       const shownLines = result.text.split('\n').length;
       const complete = shownLines - (cut ? 1 : 0);
-      result.location = `lines:${first}-${first + shownLines - 1}`;
+      if (span) result.location = `lines:${first}-${first + shownLines - 1}`;
+      if (asked) result.location = `${chunks.snapped.prefix}${asked[0].number}-${asked[shownLines - 1].number}`;
       if (from + complete <= all.length) {
         const next = first + complete;
-        const continueFrom = line => `Continue: read "${item.source}:${line}-${span[2]}"`;
+        const continueFrom = line => asked ? `Continue: read "${item.source}:${chunks.snapped.prefix}${asked[line - 1].number}-${asked.at(-1).number}"` : span ? `Continue: read "${item.source}:${line}-${span[2]}"` : `Continue: read "${ref}" --from ${line}`;
         if (complete) result.continuation = continueFrom(next);
         else if (budget < MAX_BUDGET) result.continuation = 'Line exceeds budget; increase --budget';
-        else result.continuation = `Line ${next} exceeds the per-call output cap and is cut.${next < Number(span[2]) ? ` ${continueFrom(next + 1)}` : ''}`;
+        else result.continuation = `Line ${next} exceeds the per-call output cap and is cut.${next < (span ? Number(span[2]) : all.length) ? ` ${continueFrom(next + 1)}` : ''}`;
       }
-      if (nextPassage) result.continuation ??= nextPassage;
+      if (nextPassage) result.continuation = span ? result.continuation ?? nextPassage : [nextPassage, result.continuation].filter(Boolean).join(' ');
       return result;
     }
 
@@ -1751,11 +2065,12 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     function rootRelative(ref) {
       let value = String(ref).replaceAll('\\', '/').replace(/^(\.\/)+/, '');
-      const drive = process.platform === 'win32' && /^([a-z]:[^:]*)(.*)$/i.exec(value);
-      if (drive) value = canonical(drive[1]).replaceAll('\\', '/') + drive[2];
-      const base = `${root.replaceAll('\\', '/')}/`;
-      const inside = process.platform === 'win32' ? value.toLowerCase().startsWith(base.toLowerCase()) : value.startsWith(base);
-      return indexedSpelling(inside ? value.slice(base.length) : value);
+      const windows = process.platform === 'win32', base = `${root.replaceAll('\\', '/')}/`;
+      const inside = () => windows ? value.toLowerCase().startsWith(base.toLowerCase()) : value.startsWith(base);
+      const absolute = (windows ? /^([a-z]:[^:]*)(.*)$/i : /^(\/[^:]*)(.*)$/).exec(value);
+      // The folder may be named by a link to it, as every path below /tmp is on macOS.
+      if (absolute && (windows || !inside())) value = canonical(absolute[1]).replaceAll('\\', '/') + absolute[2];
+      return indexedSpelling(inside() ? value.slice(base.length) : value);
     }
 
     /**
@@ -1770,15 +2085,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return source ? source + typed.slice(source.normalize('NFC').length) : ref;
     }
 
-    /** Reads references in order for readAll() until the shared budget or byte cap runs out. */
-    async function readEach(refs, from, lines, budget) {
-      let tokensLeft = budget - MULTI_READ_RESERVE.tokens, bytesLeft = MAX_OUTPUT_BYTES - MULTI_READ_RESERVE.bytes;
+    /**
+     * Reads references in order for readAll() until the shared budget or byte cap runs out. No single
+     * reference gets more than it would alone, so that a long one leaves room for the others.
+     */
+    async function readEach(refs, from, lines, budget, maxBytes) {
+      // A small budget keeps room only for naming the other references, so that the first one gives text.
+      const small = Math.min(256, budget - tokens(notRead(refs.slice(1))) - 4);
+      let tokensLeft = Math.max(small, budget - MULTI_READ_RESERVE.tokens), bytesLeft = maxBytes - MULTI_READ_RESERVE.bytes;
       const pieces = [];
       const pass = createPass();
       for (const [index, ref] of refs.entries()) {
-        if (tokensLeft < 256 || bytesLeft < 2000) return { pieces, unread: refs.slice(index) };
+        if (index && (tokensLeft < 256 || bytesLeft < 2000)) return { pieces, unread: refs.slice(index) };
         // The share left is measured before the output pass, as in search.
-        const [piece, plain] = await readReference(ref, from, lines, tokensLeft, bytesLeft).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
+        const [piece, plain] = await readReference(ref, from, lines, Math.min(tokensLeft, MAX_BUDGET), Math.min(bytesLeft, MAX_OUTPUT_BYTES)).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
           if (error.code === SOURCE_CHANGED) throw error;
           return [`${ref}\n[Error: ${error.message}]`, `${ref}\n[Error: ${error.message}]`];
         });
@@ -1808,8 +2128,9 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
 
     /**
      * Finds the lines that define each code-like name: a heading or table row holding it as a whole
-     * name, in one scan of the indexed text of the sources `wanted` allows (all without it). Returns
-     * a map from each lowercased name to its lines.
+     * name, in one scan of the indexed text of the sources `wanted` allows (all without it). A
+     * heading gives the text that opens its section, where the type and default value stand, with
+     * itself as the context. Returns a map from each lowercased name to its lines.
      * shortcut: only sources with line-numbered chunks (Markdown, text) are scanned; extend when converted formats need it.
      * @example definingLines(['max_retry_count']) // Map { 'max_retry_count' => [{ source: 'docs/limits.md', line: 14, text: '| MAX_RETRY_COUNT | 5 |' }] }
      */
@@ -1819,12 +2140,17 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         const span = body && LINE_SPAN.exec(chunk.location ?? '');
         if (!span) continue;
         let fenced = false;
-        body.slice(body.indexOf('\n\n') + 2).split('\n').forEach((line, k) => {
+        body.slice(body.indexOf('\n\n') + 2).split('\n').forEach((line, k, lines) => {
           // A `# comment` inside a code sample is not a heading.
           if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced;
           if (fenced || !DEFINING_LINE.test(line)) return;
           const at = Number(span[2]) + k;
-          for (const name of codeNames(line)) found.get(name.toLowerCase())?.set(`${source}:${at}`, { source, line: at, text: line });
+          for (const name of namesIn(line)) {
+            const opening = found.has(name.toLowerCase()) && /^\s*#/.test(line) && sectionOpening(lines, k + 1);
+            found.get(name.toLowerCase())?.set(`${source}:${at}`, opening
+              ? { source, line: at + opening.start - k, end: at + opening.end - k, text: opening.text, context: [{ ref: `${source}:${at}`, text: line }] }
+              : { source, line: at, text: line });
+          }
         });
       }
       return new Map([...found].map(([name, lines]) => [name, [...lines.values()]]));
@@ -2014,12 +2340,19 @@ async function main() {
     if (process.argv.length !== 3 && !semantic) throw new Error('Use install, or install semantic for the optional semantic search package, without a folder or options');
     return install(semantic ? path.join(skillDirectory(), 'semantic') : skillDirectory());
   }
-  if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
+  if (command === 'unread') {
+    if (refs.length) throw new Error('unread takes no references, only --ask or --draft');
+    unreadOptions(values);
+  } else if (values.ask && (command !== 'batch' || refs.length)) throw new Error('Use batch ROOT --ask "terms" once per question, without extra arguments');
+  if (values.draft !== undefined && command !== 'unread') throw new Error('--draft requires unread');
+  if (command === 'search' && refs.length) throw new Error(`Not used: "${refs.join(' ')}". Put the whole query in quotes: search ROOT --query "two terms"`);
   if (command === 'serve' && root) return serveFolder(root);
+  if (command === WORKER_COMMAND && refs.length === 1) return updateWorker(root, JSON.parse(refs[0]));
   if (!CLI_COMMANDS.includes(command) || !root) {
-    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
+    throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|unread|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
+  if (values.wait && !UPDATE_COMMANDS.includes(command)) throw new Error('--wait requires build or sync');
   if (values.where && !['search', 'batch'].includes(command)) throw new Error('--where requires search or batch');
   if (values.fields && (command !== 'files' || process.argv.length !== 5)) throw new Error('Use files ROOT --fields without other options');
   if (values.where) parseWhere(values.where);
@@ -2028,7 +2361,7 @@ async function main() {
   if (values.small && (command !== 'batch' || process.argv.length !== 5 || process.argv[4] !== '--small')) {
     throw new Error('Use batch ROOT --small without any other options');
   }
-  const input = command === 'batch' && !values.small ? await readBatchInput(values) : undefined;
+  const input = command === 'batch' && !values.small ? await readBatchInput(values) : values.draft === undefined ? undefined : await readDraft(values.draft);
   const folder = await fs.realpath(root).catch(() => { throw new Error(`Folder not found: ${root}`); });
   if (command === 'build') await stopServer(folder);
   const index = command === 'build' ? { root: folder } : await findIndex(folder);
@@ -2042,6 +2375,9 @@ async function main() {
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
   const started = performance.now();
+  const queried = SERVED_COMMANDS.includes(command);
+  const building = queried && await longUpdate(index.root);
+  if (building && !await isSearchable(index.root)) throw new Error(firstBuildNote(building, index.root));
   if (values.small) {
     if (index.scope) throw new Error('--small requires the index root. Use scoped v1 requests here.');
     const project = await openProject(index.root);
@@ -2050,22 +2386,89 @@ async function main() {
       output = await project.readSmall() ?? '[Use normal v1 batch --requests for this folder. No evidence returned.]';
       console.log(output);
     } finally { await project.close(); }
+    await remember(index.root, sessionId(), output);
     await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions: 1 }));
     return;
   }
-  const request = { command, refs, values: index.scope ? { ...values, scope: index.scope } : values, input };
-  const served = ['search', 'read', 'batch'].includes(command)
-    && await viaServer(index.root, await scriptPath(), request).catch(() => null);
-  if (served?.error !== undefined) throw new Error(served.error);
+  const session = sessionId();
+  const own = command === 'unread' ? { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] }
+    : addsPassages() && { session };
+  const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...own }, input };
+  // --strict is a check whose exit code its caller needs, so it waits as --wait does.
+  const served = UPDATE_COMMANDS.includes(command) && !values.wait && !values.strict ? await updateInBackground(index.root, request)
+    : queried && await viaServer(index.root, await scriptPath(), request).catch(() => null);
+  if (served?.error !== undefined) throw Object.assign(new Error(served.error), { code: served.code });
   const { output, notices } = served || await runInProcess(index.root, request);
+  const updating = queried && await longUpdate(index.root);
+  if (updating) notices.push(`[The index is being updated in the background: ${progressText(updating)}. These results come from the previous index and can be used now; do not wait for the update.]`);
   for (const notice of notices) console.error(withoutControls(notice));
   console.log(withoutControls(output));
   // Bytes, not tokens: counting tokens would load the tokenizer in this client even when the
   // search server answered, which costs more than the search.
-  if (['search', 'read', 'batch'].includes(command)) {
+  if (queried) {
+    if (command !== 'unread') await remember(index.root, session, output);
     const questions = command === 'read' ? refs.length : values.questions?.length ?? (input === undefined ? 1 : (output.match(/^Q\d+\b/gm) ?? []).length || 1);
     await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions }));
   }
+}
+
+/**
+ * Runs `build` or `sync` in a process of its own and returns its report, or, when it takes longer
+ * than a moment, what to tell the user meanwhile. A second call during a long update reports that one.
+ */
+async function updateInBackground(root, request) {
+  const running = await longUpdate(root);
+  const searchable = await isSearchable(root);
+  let told = false;
+  /** Reports to the agent that has to leave this command running. */
+  async function report() {
+    const progress = progressText(await readProgress(root) ?? {});
+    console.error(told ? `[Index update: ${progress}]` : `[The index is being updated: ${progress}. ${SLOW_PART} This sandbox ends background work when a command ends, so leave this command running, tell the user and go on. ${searchable ? 'Searches work meanwhile and answer from the previous index.' : 'Searches work once it is finished.'}]`);
+    told = true;
+  }
+  const reply = running ? null : await runDetached(root, await scriptPath(), request, { stopWithCaller: true, ...(endsWithCommand() && { onWait: report }) });
+  if (reply) return reply;
+  const progress = running ?? await readProgress(root) ?? {};
+  if (!searchable) return { output: firstBuildNote(progress, root), notices: [] };
+  return { output: `The index is being updated in the background: ${progressText(progress)}. ${SLOW_PART} Searches work now and answer from the previous index. ${LEAVE_IT} ${statusHint(root)}`, notices: [] };
+}
+
+/** What to tell while a folder's first index is still being built and nothing can be searched. */
+function firstBuildNote(progress, root) {
+  return `The first index of this folder is being built in the background: ${progressText(progress)}. ${SLOW_PART} Searches work once it is finished. ${LEAVE_IT} ${statusHint(root)}`;
+}
+
+/** Names the command that shows the progress. */
+function statusHint(root) { return `Progress: ${commandName()} status "${root}"`; }
+
+/** Tells whether the folder has an index of this format with sources in it, so that searches can answer. */
+async function isSearchable(root) {
+  const state = await readIndexState(root).catch(() => null);
+  state?.close();
+  return !!state && !state.legacy && Object.keys(state.manifest.files ?? {}).length > 0;
+}
+
+/** Runs one index update for the command that started this process, which may have stopped waiting. */
+async function updateWorker(root, request) {
+  hideChildWindows();
+  const work = request.command === 'update' ? bringUpToDate(root) : runInProcess(root, request);
+  const reply = await work.catch(error => ({ error: error.message, code: error.code }));
+  // Another update held the lock all the time: that one brings the index up to date.
+  if (reply.error && reply.error !== LOCK_BUSY) await safeCache(root).then(cache => noteFailure(cache, reply.error)).catch(() => {});
+  await sendReply(reply);
+}
+
+/** Indexes what changed, without a report. */
+async function bringUpToDate(root) {
+  const project = await openProject(root);
+  try { await project.sync(); } finally { await project.close(); }
+  return { output: '', notices: [] };
+}
+
+/** The folder's `.doktimoi`, refused when it is a link to somewhere else. */
+async function safeCache(root) {
+  const { safePath } = await import('./sources.mjs');
+  return safePath(root, '.doktimoi');
 }
 
 /**
@@ -2110,19 +2513,21 @@ JSON keys arrived unquoted. On Windows with PowerShell 5.1 or Legacy mode use & 
 function parseCommandLine() {
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, tokens: true, options: {
-      query: { type: 'string', multiple: true }, mode: { type: 'string', default: 'lexical' },
+    parsed = parseArgs({ args: joinDashedAsks(process.argv.slice(2)), allowPositionals: true, tokens: true, options: {
+      query: { type: 'string', multiple: true }, mode: { type: 'string' },
       next: { type: 'boolean', multiple: true },
-      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' },
+      requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
-      strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
+      strict: { type: 'boolean' }, wait: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
       metrics: { type: 'boolean', default: false },
       verify: { type: 'boolean', default: false },
       usage: { type: 'boolean' }, days: { type: 'string' }, where: { type: 'string', multiple: true }, fields: { type: 'boolean' },
       help: { type: 'boolean', short: 'h', default: false },
     } });
   } catch (error) { throw new Error(`${error.message.replace(/\. To specify a positional argument.*$/s, '')}; run with --help for usage`, { cause: error }); }
+  // The last of two would win without a word, and the other plan stay unchecked.
+  if (parsed.tokens.filter(token => token.name === 'draft').length > 1) throw new Error('unread takes one --draft; run it once for each file');
   const { next, ...values } = parsed.values;
   if (next) values.questions = questionGroups(parsed.tokens);
   return { values, positionals: parsed.positionals };
@@ -2149,21 +2554,21 @@ export async function execute(project, { command, refs: given = [], id, values: 
   // A client from before multi-reference reads sends one `id`.
   const refs = given.length || id === undefined ? given : [id];
   const notices = [];
-  const filtered = requested.where?.length && project.whereSources ? whereFilter(project, requested) : null;
+  const filtered = requested.where?.length && project.whereSources ? await whereFilter(project, requested) : null;
   if (filtered?.empty) return { output: filtered.empty, notices };
   const values = filtered?.values ?? requested;
-  let result;
+  let result, requests;
   if (command === 'build') result = await project.sync({ verify: true, strict: values.strict, explicit: true, scope: values.scope, paths: values.path, exclude: values.exclude });
   if (command === 'sync') result = await project.refresh({ explicit: true, scope: values.scope });
   if (command === 'embed') result = await project.embed();
   if (command === 'batch') {
-    const requests = parseBatch(input ?? values.requests, values);
+    requests = parseBatch(input ?? values.requests, values);
     if (Array.isArray(requests)) {
       result = await searchEach(project, requests.map(request => ({ ...searchOptions({ ...values, brief: request.brief ?? values.brief }), ...request })), values, notices);
     } else {
       const retrieved = await project.retrieve(requests, {
         proseBatch: values.ask?.length > 1,
-        mode: values.mode ?? 'lexical', scope: values.scope, paths: values.path, exclude: values.exclude,
+        mode: values.mode, scope: values.scope, paths: values.path, exclude: values.exclude,
         budget: values.budget === undefined ? undefined : Number(values.budget), verify: values.verify, metrics: values.metrics,
       });
       result = renderRetrieval(retrieved);
@@ -2172,17 +2577,26 @@ export async function execute(project, { command, refs: given = [], id, values: 
       const prose = requests.questions.every(q => q.queries && !q.compare && !q.lookup);
       if (prose && retrieved.questions.every(q => q.status === 'no_evidence')) {
         const hint = await emptyHint(project, values, retrieved.questions.map(q => ({ results: [], termless: /In no source/.test(q.terms ?? '') && !/no passage has every term|Rare:/.test(q.terms ?? '') })));
-        const cap = retrievalBudget(requests, values.budget);
-        if (fits(result + hint, cap, MAX_OUTPUT_BYTES)) result += hint;
+        const cap = retrievalBudget(requests, values.budget), maxBytes = retrievalBytes(requests);
+        if (fits(result + hint, cap, maxBytes)) result += hint;
         else {
           const short = '\n[Run files for languages and record fields.]';
-          if (fits(result + short, cap, MAX_OUTPUT_BYTES)) result += short;
+          if (fits(result + short, cap, maxBytes)) result += short;
         }
       }
-      result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget));
+      result = await withContext(project, result, retrieved.evidence.map(item => item.source ?? item.ref.replace(/:[^:]*$/, '')), retrievalBudget(requests, values.budget), retrievalBytes(requests));
+      if (retrieved.notice) notices.push(`[${retrieved.notice}]`);
       if (values.metrics) notices.push(JSON.stringify({ ...retrieved.metrics, resultTokens: tokens(result) }));
       if (capNote(values)) notices.push(capNote(values));
     }
+  }
+  if (command === 'unread') {
+    const { session, scope, ...options } = values;
+    const statements = [...(values.ask ?? []).map((text, i) => ({ label: String(i + 1), text })), ...(input === undefined ? [] : statementsOf(input))];
+    if (!statements.length) throw new Error('The draft holds no statements');
+    const { output, notice } = await project.unread(statements, { ...unreadOptions(options), session, scope, mode: values.mode, paths: values.path, exclude: values.exclude });
+    if (notice) notices.push(`[${notice}]`);
+    result = output;
   }
   const lines = values.lines === undefined ? undefined : Number(values.lines);
   if (command === 'read' && refs.length === 1) {
@@ -2190,8 +2604,8 @@ export async function execute(project, { command, refs: given = [], id, values: 
     result = renderRead(item, capNote(values), createPass());
   }
   if (command === 'read' && refs.length !== 1) {
-    const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
-    const notes = [unread.length && `Output cap reached; not read: ${unread.map(ref => `"${ref}"`).join(' ')}`, capNote(values)].filter(Boolean);
+    const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, values.budget === undefined ? undefined : Number(values.budget));
+    const notes = [unread.length && notRead(unread), capNote(values)].filter(Boolean);
     result = [pieces.join('\n\n'), ...notes.map(note => `[${note}]`)].filter(Boolean).join('\n');
   }
   if (command === 'search' && values.questions) {
@@ -2220,7 +2634,26 @@ export async function execute(project, { command, refs: given = [], id, values: 
   }
   if (result === undefined) throw new Error(`Unsupported command: ${command}`);
   if (filtered?.note && typeof result === 'string') result += `\n${filtered.note}`;
+  if (values.session && ['batch', 'read'].includes(command)) result += await leftovers(project, requests, values, result);
   return { output: typeof result === 'string' ? result : JSON.stringify(result), notices };
+}
+
+/**
+ * The session's unread passages to print after a batch or read, or ''. They come on top of a
+ * call's --budget, which agents set on most later searches. Never throws: the call's own answer must come through.
+ */
+async function leftovers(project, requests, values, printed) {
+  try {
+    const questions = requests ? passageQuestions(requests) : [];
+    if (!questions) return '';
+    const text = await project.leftovers(questions, {
+      session: values.session, printed, scope: values.scope, paths: values.path, exclude: values.exclude, where: values.where,
+    });
+    return text && `\n\n${text}`;
+  } catch (error) {
+    process.stderr.write(`doktimoi: unread passages not added: ${error.message}\n`);
+    return '';
+  }
 }
 
 /**
@@ -2228,11 +2661,9 @@ export async function execute(project, { command, refs: given = [], id, values: 
  * only under the call's --path folders. Returns the narrowed values and a note naming how many
  * sources in scope lack a filtered key, or `empty` when no source matches.
  */
-function whereFilter(project, values) {
+async function whereFilter(project, values) {
   const where = parseWhere(values.where);
-  const { sources, lacking } = project.whereSources(where, values.scope);
-  const kept = sources.filter(source => (!values.path?.length || values.path.some(prefix => under(source, prefix)))
-    && !(values.exclude ?? []).some(prefix => under(source, prefix)));
+  const { sources: kept, lacking } = await project.whereSources(where, values.scope, values.path, values.exclude);
   const label = values.where.map(option => JSON.stringify(option)).join(' ');
   const skipped = lacking ? ` ${lacking} source(s) in scope lack ${Object.keys(where).join(' or ')} and were not searched.` : '';
   if (!kept.length) return { empty: `No indexed source in scope matches --where ${label}.${skipped}` };
@@ -2243,11 +2674,11 @@ function whereFilter(project, values) {
  * Appends the user's .doktimoicontext descriptions of the printed sources when they fit the
  * call's cap; they are dropped before any evidence, which was selected first.
  */
-async function withContext(project, output, sources, cap) {
+async function withContext(project, output, sources, cap, maxBytes = MAX_OUTPUT_BYTES) {
   if (!project.root || !sources.length) return output;
   const lines = contextLines(await readContext(project.root).catch(() => []), sources);
   let text = output;
-  for (const line of lines) if (fits(`${text}\n${line}`, cap, MAX_OUTPUT_BYTES)) text += `\n${line}`;
+  for (const line of lines) if (fits(`${text}\n${line}`, cap, maxBytes)) text += `\n${line}`;
   return text;
 }
 
@@ -2270,7 +2701,7 @@ async function searchEach(project, requests, values, notices, { whole = null, pa
     if (request.strictPaths) {
       options.outerPaths = values.path ?? [];
       options.exclude = [...new Set([...(values.exclude ?? []), ...(options.exclude ?? [])])];
-    }
+    } else if (values.where?.length && request.paths !== values.path) options.outerPaths = values.path; // The sources --where kept.
     let found, label = '';
     try {
       found = await project.search(request.queries, options);
@@ -2404,15 +2835,17 @@ export function warningBreakdown(warnings) {
 async function status(root, scope) {
   const cache = path.join(root, '.doktimoi');
   const state = await readIndexState(root);
-  if (!state) return `No doktimoi index in ${root}.`;
+  const update = updateLine(await readProgress(root), !!state);
+  if (!state) return [update, `No doktimoi index in ${root}${update ? ' yet' : ''}.`].filter(Boolean).join('\n');
   const { manifest } = state;
   state.close();
   const files = Object.values(manifest.files ?? {});
   const count = key => files.reduce((sum, file) => sum + (file[key]?.length ?? 0), 0);
   const lines = scope ? [`Indexed folder: ${root} (${scope} is inside it)`] : [];
   const missing = missingPackages(skillDirectory());
-  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so searches, reads and index updates fail. Install them: ${commandName()} install (runs ${installCommand()})`);
+  if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so ${missing.join() === 'onnxruntime-node' ? 'files with pictures or scanned pages are not fully extracted; searches of other text work' : 'searches, reads and index updates fail'}. Install them: ${commandName()} install (runs ${installCommand()})`);
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
+  if (update) lines.push(update);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
   const breakdown = warningBreakdown(files.flatMap(file => file.warnings ?? []));
@@ -2459,10 +2892,10 @@ const SEMANTIC_NOTE = 'Semantic search is on: when lexical hits lack a full matc
 function recordTemplate(root) {
   const request = '{"v":1,"questions":[{"ask":"<question>","compare":{"op":"max","in":{"paths":["<records>"]},"field":"<number>","unit":"<unit>"},"join":{"left":"<id>","in":{"paths":["<log>"]},"right":"<id>"},"asOf":{"field":"@date"},"editions":[{"in":{"paths":["<rules>"]},"start":"<effective date>","match":"<rule field>"},{"in":{"paths":["<prices>"]},"start":"<effective date>","charge":{"row":"<category>","rate":"<rate>","cap":"<cap>","currency":"<currency>","group":"<id>"}}]}]}';
   return [
-    'Record questions (largest, smallest or latest record, an identifier followed into another source, the rule or price in force on a date): send one v1 request built from the fields: labels above, unchanged and in the sources\' language, without reading sources first. Keep only the parts the question needs; lookup ("in", "field", "value") replaces compare for a known value, and one exact row is lookup plus "where" on its other keys ({"Year": "2024"}); compare takes the same "where" to keep one year or category. A charge needs unit, copied from the rate label (GBP / box -> box). The answer excerpts are the evidence: do not re-read those sources; open an image only when a line ends with inspect; a partial line ends with its next step, so take it (v1 section of references/retrieve.md for unclear lines).',
+    'Record questions (largest, smallest or latest record, an identifier followed into another source, the rule or price in force on a date): send one v1 request built from the fields: labels above, unchanged and in the sources\' language, without reading sources first. Keep only the parts the question needs; lookup ("in", "field", "value") replaces compare for a known value, and one exact row is lookup plus "where" on its other keys ({"Year": "2024"}); compare takes the same "where" to keep one year or category. A charge needs unit, copied from the rate label (GBP / box -> box). The answer excerpts are the evidence: do not re-read those sources; open an image only when a line ends with inspect; a partial line ends with its next step, so take it. The shapes below are complete: build the request from them without opening a reference file.',
     `<doktimoi> batch "${root}" --requests '${request}'`,
     // The debriefed runs read references/retrieve.md for this shape: the template had no lookup.
-    'One exact row (a lookup question): {"ask":"<question>","lookup":{"in":{"paths":["<records>"]},"field":"<key>","value":"<value>","where":{"<other key>":"<value>"}}}. A record followed into another table: add "join":{"left":"<its field>","in":{"paths":["<table>"]},"right":"<same values there, any label>","where":{"<other key>":"<value>"}}. Send the JSON on one line.',
+    'One exact row (a lookup question): {"ask":"<question>","lookup":{"in":{"paths":["<records>"]},"field":"<key>","value":"<value>","where":{"<other key>":"<value>"}}}. A record followed into another table: add "join":{"left":"<its field>","in":{"paths":["<table>"]},"right":"<same values there, any label>","where":{"<other key>":"<value>"}}. For a ratio or a change between the two records add "calculate":{"op":"divide","left":"<field of the first>","right":"<field of the joined>"}; "subtract" also gives the percentage. The result is computed exactly, so no separate calculation is needed. Send the JSON on one line.',
   ].join('\n');
 }
 
@@ -2589,7 +3022,7 @@ async function readIndexState(root) {
   const manifest = index?.manifest();
   if (manifest === undefined) { index?.close(); return null; }
   const semantic = index.semantic();
-  return { manifest: JSON.parse(manifest), updated: new Date(index.updated()), semantic, unembedded: semantic ? index.unembedded() : 0,
+  return { manifest: JSON.parse(manifest), updated: new Date(index.updated()), semantic, unembedded: semantic ? index.unembedded((await import('../semantic/index.mjs')).fingerprint) : 0,
     record: async digest => index.record(digest)?.toString('utf8'), close: () => index.close() };
 }
 
@@ -2599,7 +3032,7 @@ async function readIndexState(root) {
  */
 async function semanticLine({ semantic, unembedded }) {
   if (!semantic) return 'Semantic search: off (keyword only)';
-  const line = `Semantic search: on${unembedded ? `, ${unembedded} chunks not embedded yet (changed since the last hybrid search; the next hybrid search or sync embeds them)` : ''}`;
+  const line = `Semantic search: on${unembedded ? `, ${unembedded} chunks not embedded yet (changed since the last hybrid search or embedded by an earlier version; the next hybrid search or sync embeds them)` : ''}`;
   const { installed, installCommand } = await import('../semantic/index.mjs');
   return installed() ? line : `${line}; its optional package is not installed (with the user's consent: ${installCommand()})`;
 }
@@ -2607,6 +3040,13 @@ async function semanticLine({ semantic, unembedded }) {
 /** The error of semantic search without its optional package, which only the user may agree to install. */
 function semanticMissing(command) {
   return Object.assign(new Error(`Semantic search needs its optional package, which is not installed. With the user's consent (the setup guide's local AI search section), install it: ${command}. Keyword search keeps working`), { code: 'SEMANTIC_PACKAGE_MISSING' });
+}
+
+/** Describes a running or failed index update, or '' when there is none. */
+function updateLine(progress, searchable) {
+  if (!progress) return '';
+  if (progress.error) return `Last index update failed: ${progress.error}`;
+  return `Index update: running, ${progressText(progress)} (pid ${progress.pid}); ${searchable ? 'searches answer from the previous index meanwhile' : 'searches work once it is finished'}`;
 }
 
 /** Describes the index write lock: free, held for how long, or stale from a stopped process. */
@@ -2674,7 +3114,7 @@ async function serveFolder(directory) {
   const { version } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
   let opening, project, warming = null;
   await serve(root, await scriptPath(), version, async request => {
-    if (!['search', 'read', 'batch', 'warm'].includes(request.command)) throw new Error(`Unsupported server command: ${request.command}`);
+    if (![...SERVED_COMMANDS, 'warm'].includes(request.command)) throw new Error(`Unsupported server command: ${request.command}`);
     if (request.command === 'batch') parseBatch(request.input ?? request.values?.requests, request.values);
     // Requests run concurrently, so the first ones share one opening project.
     opening ??= openProject(root, { modelIdleMs: SERVER_MODEL_IDLE_MS, watch: true }).catch(error => { opening = null; throw error; });
@@ -2697,6 +3137,23 @@ async function readStdin() {
   return Buffer.concat(parts).toString('utf8').replace(/^\uFEFF/, '');
 }
 
+/** Reads the draft of `unread`. */
+async function readDraft(file) {
+  const raw = await fs.readFile(file).catch(error => { throw new Error(`Draft not readable: ${error.message}`); });
+  if (raw.length > 1024 * 1024) throw new Error('The draft exceeds 1 MB');
+  // An ANSI file read as UTF-8 would lose its ä and é, and with them the words the search needs.
+  let text = '\0';
+  try { text = utf8(raw); } catch { /* reported below */ }
+  if (text.includes('\0')) throw new Error('The draft is not a UTF-8 text file; save it as UTF-8, or give its statements with --ask');
+  return text;
+}
+
+/** A draft kept among the documents, as a path to leave out: it would fit its own statements best. */
+async function ownDraft(file, root) {
+  const relative = file === undefined ? '' : path.relative(root, await fs.realpath(file));
+  return !relative || /^\.\.(?:[\\/]|$)/.test(relative) || path.isAbsolute(relative) ? [] : [relative];
+}
+
 /** Canonical path of this script; the server records it so a different plugin version's server is ignored. */
 async function scriptPath() { return fs.realpath(fileURLToPath(import.meta.url)); }
 
@@ -2710,7 +3167,12 @@ const MAX_HINT_FIELDS = 8;
 const MAX_QUESTIONS = 20;
 const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
-const CLI_COMMANDS = ['build', 'sync', 'search', 'batch', 'read', 'files', 'embed', 'status', 'disable-semantic', 'stop'];
+// The commands that a folder's background server answers.
+const SERVED_COMMANDS = ['search', 'read', 'batch', 'unread'];
+const UPDATE_COMMANDS = ['build', 'sync'];
+const SLOW_PART = 'Pictures and scanned pages take the longest; each is read only once.';
+const LEAVE_IT = 'Tell the user this and go on: do not wait for the update or poll it. It continues by itself, also after this session.';
+const CLI_COMMANDS = ['build', 'sync', ...SERVED_COMMANDS, 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
 const MAX_FOLDER_LABELS = 10;
 // A form label is words, numbers and light punctuation; code (`x.y(`, `if err !`) and links are not.
@@ -2724,15 +3186,18 @@ Commands:
   search ROOT --query TERMS  Search the index; prints cited source passages
                              Several questions in one call: --query a --query "a alt" --next --query b
   read ROOT REFERENCE...     Print source text by 1-${MAX_REFS} references in order (see References)
-  batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 20 in one call
+  batch ROOT --ask TERMS     Ask one v1 question per --ask, up to 40 in one call
   batch ROOT                 Run v1 searches, reads or record questions from --requests JSON or stdin
   batch ROOT --small         Read all eligible indexed text at the root within ${SMALL_INDEX_TOKENS} tokens and ${MAX_OUTPUT_BYTES} bytes
+  unread ROOT --ask TEXT     After a draft: list passages that fit each statement (the question and
+                             the answer so far) and that this session has not read; or --draft FILE
   files ROOT                 List indexed sources and each folder's record field labels;
                              folders over ${FOLD_AT} files show a count
                              (pass that folder as ROOT to list it); changes nothing
   status ROOT                Show index, lock and background server state; changes nothing
                              --usage [--days N]: what this folder's searches returned (default 30 days)
-  build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
+  build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing);
+                             what takes over 20 seconds goes on in the background
   sync ROOT                  Index changed sources; updates embeddings if semantic search is on
   embed ROOT                 Turn semantic search on: downloads a local model (ask the user first)
   disable-semantic ROOT      Remove embeddings; keyword search keeps working
@@ -2744,17 +3209,19 @@ Commands:
 
 Options:
   --ask TERMS      batch: repeat for independent searches, e.g. --ask "delivery fee" --ask "return window"
+  --draft FILE     unread: take the statements from a text file, such as a plan
   --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
                    comparisons, joins and dated rules (files prints the template under field
                    labels); legacy [{"queries":["terms"]},...] arrays still work
-  --strict         build: fail on incomplete source coverage
+  --strict         build: fail on incomplete source coverage; waits like --wait
+  --wait           build, sync: wait until the update is finished, for scripts
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled
   --next           search: starts the next question; each gets its own section (Q1, Q2, …) and
                    a share of the output cap; other options apply to every question
   --mode MODE      lexical (default); auto (lexical, adding semantic matches of the first query
                    only when no passage holds every term; plain lexical if embed was never
-                   run); hybrid (needs embed; always fuses lexical and semantic);
+                   run); hybrid (needs embed; always uses lexical and semantic);
                    or exact: list every line holding the phrase, ignoring case, as FILE then
                    "  N: line" (Markdown/text source line N; read FILE:N) or "  LOCATION: line"
                    (Office, PDF, OCR; read FILE:LOCATION); repeated --query are alternatives
@@ -2764,10 +3231,14 @@ Options:
   --path PREFIX    search, batch: only sources under this folder or file (repeatable), relative
                    to the indexed folder like references
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)
-  --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, read ${MAX_BUDGET}); larger
+  --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, unread 2000, read ${MAX_BUDGET}); larger
                    values are capped so one call's output stays inline; batch and --next split
-                   ${MAX_BUDGET} across their searches; a read of several references shares it in order
-  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget
+                   ${MAX_BUDGET} across their searches; a read of several references shares it in order,
+                   or ${MULTI_READ_BUDGET} when no budget is given;
+                   in Claude Code, passages under "Not shown to you before" come on top,
+                   up to 5,000 tokens
+  --limit N        ranked results, 1-20 (default 10); exact matches use the output budget;
+                   unread: passages per statement (default 3)
   --brief          search, batch: only the reference, heading path and one matching line per
                    result (default budget 800); read the reference you need afterwards
   --from N         read: start at line N of the returned text, where line 1 is the first
@@ -2782,8 +3253,9 @@ References:
   file.md:N        Markdown, text: the chunk containing line N (or the next one)
   file.md:N-M      Markdown, text: source lines N-M (within indexed chunks), cut to --budget
   Read output starts with the source lines it shows, e.g. file.md:20-64. A cut read ends
-  with [Continue: read "file.md:65-120"], the range that reads on. References that did not
-  fit a multi-reference read are named in [Output cap reached; not read: ...].
+  with [Continue: read "file.md:65-120"], the range that reads on, or for a converted file
+  with [Continue: read "file.pdf:page:3:extracted-lines:1-60" --from 41]. References that did
+  not fit a multi-reference read are named in [Output cap reached; not read: ...].
   For converted files use a returned reference. A bare indexed filename gives its first passage.
   CSV/TSV csv-lines:N-M names the original physical lines; its field text is normalized.`;
 
@@ -2826,7 +3298,11 @@ async function install(packageDir, { run = spawnSync } = {}) {
   const staging = `${home}.partial-${process.pid}`;
   try {
     await stagePackageFiles(packageDir, staging);
-    const result = runNpmCi(staging, run);
+    let result = runNpmCi(staging, run, '--omit=dev');
+    if (result.status === 0 && !textRecognitionLoads(staging)) {
+      console.log('The native text recognition runtime does not load on this computer; adding its slower WebAssembly build.');
+      result = runNpmCi(staging, run, '--include=dev');
+    }
     // cmd reports a missing npm.cmd as a failed command (exit 1 or 9009), not an ENOENT error.
     if (process.platform === 'win32' && result.status !== 0 && !onPath('npm.cmd')) result.error = { code: 'ENOENT' };
     if (result.error?.code === 'ENOENT') throw new Error('npm was not found. Install Node.js with npm, then run install again');
@@ -2835,6 +3311,7 @@ async function install(packageDir, { run = spawnSync } = {}) {
       process.exitCode = 1;
       return console.error(`Install failed${missing.length ? `; still missing: ${missing.join(', ')}` : ''}. See the npm output above, then run install again.`);
     }
+    await dropOtherPlatforms(staging);
     await moveIntoPlace(staging, home, packageDir);
   } finally { await fs.rm(staging, { recursive: true, force: true }); }
   console.log('Doktimoi is ready: all npm packages are installed.');
@@ -2850,11 +3327,29 @@ async function stagePackageFiles(packageDir, staging) {
 }
 
 /** Runs `npm ci` in a folder. npm is npm.cmd on Windows, which only cmd runs; the folder is quoted because a profile path can hold spaces. */
-function runNpmCi(folder, run) {
-  const args = ['ci', '--prefix', folder, '--no-audit', '--no-fund'];
+function runNpmCi(folder, run, dev) {
+  const args = ['ci', '--prefix', folder, '--no-audit', '--no-fund', dev];
   return process.platform === 'win32'
     ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"npm.cmd ${args.map(arg => arg === folder ? `"${arg}"` : arg).join(' ')}"`], { stdio: 'inherit', windowsVerbatimArguments: true })
     : run('npm', args, { stdio: 'inherit' });
+}
+
+/**
+ * Whether a folder's native text recognition runtime loads, tried in a process of its own. It does not on Windows
+ * without the Visual C++ runtime, on Intel Macs and on musl Linux. npm cannot choose a package by that, so
+ * package.json lists the WebAssembly build as a development dependency, which only those computers install.
+ */
+function textRecognitionLoads(folder) {
+  if (!existsSync(path.join(folder, 'node_modules', 'onnxruntime-node'))) return true;
+  return spawnSync(process.execPath, ["-e", "import(\"onnxruntime-node\")"], { cwd: folder, windowsHide: true, env: { ...process.env, ...NO_TELEMETRY } }).status === 0;
+}
+
+/** Deletes the runtime's files for other systems, 250 of its 300 MB. */
+async function dropOtherPlatforms(folder) {
+  const binaries = path.join(folder, 'node_modules', 'onnxruntime-node', 'bin', 'napi-v6');
+  for (const platform of await ifMissing(fs.readdir(binaries), [])) for (const arch of await fs.readdir(path.join(binaries, platform))) {
+    if (platform !== process.platform || arch !== process.arch) await fs.rm(path.join(binaries, platform, arch), { recursive: true, force: true });
+  }
 }
 
 /**

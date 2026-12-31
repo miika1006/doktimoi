@@ -1,0 +1,50 @@
+{
+  "verified": true,
+  "rounds": [
+    {
+      "input_tokens": 10526,
+      "output_tokens": 178,
+      "cached_input_tokens": 8064
+    },
+    {
+      "input_tokens": 10879,
+      "output_tokens": 152,
+      "cached_input_tokens": 10523
+    },
+    {
+      "input_tokens": 13477,
+      "output_tokens": 133,
+      "cached_input_tokens": 10876
+    },
+    {
+      "input_tokens": 16126,
+      "output_tokens": 161,
+      "cached_input_tokens": 13474
+    },
+    {
+      "input_tokens": 19574,
+      "output_tokens": 213,
+      "cached_input_tokens": 16123
+    },
+    {
+      "input_tokens": 22225,
+      "output_tokens": 220,
+      "cached_input_tokens": 19571
+    },
+    {
+      "input_tokens": 25026,
+      "output_tokens": 204,
+      "cached_input_tokens": 22222
+    },
+    {
+      "input_tokens": 26926,
+      "output_tokens": 196,
+      "cached_input_tokens": 25023
+    },
+    {
+      "input_tokens": 27993,
+      "output_tokens": 2335,
+      "cached_input_tokens": 26923
+    }
+  ]
+}

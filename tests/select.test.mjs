@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, applyPlan, cleanText, display, focusedSteps, plan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
+import { analyse, applyPlan, cleanText, display, focusedSteps, gain, openingUnit, plan, proseSpan, queryTerms, termMatches, units } from '../plugin/skills/doktimoi/scripts/select.mjs';
 
 // A rough token count is enough here: the plan only compares sizes.
 const tokens = text => Math.ceil(text.length / 4);
@@ -17,6 +17,35 @@ test('tight prose selection retains adjacent exceptions, headings and alternativ
   assert.deepEqual([...new Set(steps[0].lines)], [0, 2, 4]);
   chunks[0].location = 'csv-lines:1-1';
   assert.deepEqual(focusedSteps(analyse(chunks, queries, tokens), queryTerms(queries)), []);
+});
+
+test('only the opening passage of a converted section inherits its heading', () => {
+  const text = '# Mittaukset\n## Äänenpaine (dB)\n\nAnturi 55\n\nKytkin 2';
+  for (const location of ['extracted-lines:8-13', 'page:2:ocr-lines:4-9', 'page:3:extracted-lines:1-6']) {
+    const [entry] = analyse([{ location, text }], ['anturi'], tokens);
+    assert.deepEqual(proseSpan(entry, 3, 3), [0, 3]);
+    assert.equal(proseSpan(entry, 5, 5), undefined);
+  }
+  for (const location of ['lines:1-6', 'csv-lines:1-6', 'sheet:A1-A6']) {
+    const [entry] = analyse([{ location, text }], ['anturi'], tokens);
+    assert.equal(proseSpan(entry, 3, 3), undefined);
+  }
+});
+
+test('only short, complete sentences in a single plain paragraph qualify for extra space', () => {
+  const lines = ['Kausikortti ei kelpaa.', 'Tämä koskee kaikkia.', 'Aamuvuoro alkaa kuudelta.',
+    ...Array(60).fill('Järjestäjä avaa ovet etuajassa.')];
+  const span = (body, source = 'hours.md') => {
+    const [entry] = analyse([{ source, location: 'lines:1-' + body.length, text: body.join('\n') }], ['aamuvuoro'], tokens);
+    return proseSpan(entry, 2, 3);
+  };
+  assert.deepEqual(span(lines), [0, 3]);
+  assert.equal(span(lines, 'hours.csv'), undefined);
+  for (const prefix of ['> ', '- ', '| ', '    ', '«']) assert.equal(span(lines.map(line => prefix + line)), undefined);
+  assert.equal(span(['~~~', ...lines, '~~~']), undefined);
+  assert.equal(span(['Kausikortti ei kelpaa.', '', ...lines.slice(2)]), undefined);
+  assert.equal(span(['No ' + 'entry '.repeat(100) + 'today.', ...lines.slice(1)]), undefined);
+  assert.equal(span([...lines.slice(0, 3), ...Array(12).fill('to be continued'), ...lines.slice(3)]), undefined);
 });
 
 test('terms match inflected and plural forms by a shared prefix, numbers only exactly', () => {
@@ -53,6 +82,28 @@ test('the plan shows the best row of a long table with its header, and the excep
   assert.match(display(permit[0], applyPlan(plan(permit, 300), small).get(0), name), /The QUOKKA permit lasts a year\.\n\nUnless revoked by the board\./);
 });
 
+test('a small table is offered whole, and no step holds a table header without a row', () => {
+  const planOf = (count, query) => {
+    const rows = Array.from({ length: count }, (_, i) => `| Berth ${i} | ${i * 7} | standard terms apply here |`);
+    const text = ['Harbour fees follow the berth list.', '', '| Berth | Fee | Note |', '| --- | --- | --- |', ...rows, '',
+      ...Array.from({ length: 30 }, (_, i) => `Filler paragraph ${i} about routine matters.\n`)].join('\n');
+    return plan(analyse([{ text }], [query], tokens), 300).map(step => new Set(step.lines));
+  };
+  const small = planOf(4, 'berth 2 fee');
+  const touching = small.findIndex(lines => lines.has(2));
+  assert.deepEqual([4, 5, 6, 7].filter(line => small[touching].has(line)), [4, 5, 6, 7]);
+  for (const steps of [small, planOf(4, 'harbour fees'), planOf(80, 'harbour fees'), planOf(80, 'note')]) {
+    assert.ok(steps.some(lines => lines.has(2)));
+    for (const lines of steps.filter(lines => lines.has(2))) assert.ok([...lines].some(line => line >= 4 && line < 84));
+  }
+});
+
+test('gain counts the terms a text adds before the terms it repeats', () => {
+  const weight = new Map([['fee', 2], ['ferry', 1]]);
+  assert.deepEqual(gain(weight, 'Ferry fee 5', 'The ferry'), [2, 3]);
+  assert.deepEqual(gain(weight, 'Ferry times', 'The ferry'), [0, 1]);
+});
+
 test('query words inside a snake_case or SCREAMING_CASE name count for its table row', () => {
   const rows = Array.from({ length: 60 }, (_, i) => `| ${5000 + i} | QUEUE_DEPTH_${i} | items | Routine counter ${i}. |`);
   rows[20] = '| 4101 | CACHE_SIZE_LIMIT_ZONE2 | MB | Upper bound of the shared store. |';
@@ -67,6 +118,13 @@ test('query words inside a snake_case or SCREAMING_CASE name count for its table
   assert.ok(!termMatches('ipv4', '4') && !queryTerms(['ipv4']).includes('4'), 'words without an underscore keep their digits');
   const code = analyse([{ text: '```python\nclient = Client(callback_api_version=2)\n```' }], ['api pricing'], tokens);
   assert.deepEqual(code[0].units[0].matched, [], 'names in code stay whole');
+});
+
+test('a name with an underscore before its last part counts where the text writes it, in prose and code', () => {
+  const matched = (text, query) => analyse([{ text }], [query], tokens)[0].units[0].matched;
+  for (const [text, query] of [['Call `crate_util.stack` first.', 'crate_util.stack'], ['Start it with MAX_CRATES=5 here.', 'MAX_CRATES=5'],
+    ['Use a_b.c_d.e_f now.', 'a_b.c_d.e_f'], ['```\ncrate_util.stack(1)\n```', 'crate_util.stack']]) assert.deepEqual(matched(text, query), [query.toLowerCase()], text);
+  for (const text of ['The crate_util module can stack.', 'crate util stack', 'crate_util.unstack']) assert.deepEqual(matched(text, 'crate_util.stack'), [], text);
 });
 
 test('display cleanup drops HTML comments but keeps links and every line', () => {
@@ -99,6 +157,34 @@ test('only the first three chunks are shown whole; lower chunks show their match
   const selection = applyPlan(plan(analysed, 1600), () => true);
   for (const k of [0, 1, 2]) assert.equal(selection.get(k).size, 13, `chunk ${k} whole`);
   for (const k of [3, 4]) assert.deepEqual([...selection.get(k)], [0], `chunk ${k} by its match`);
+});
+
+test('a match deep in a section brings the text that opens the section, and front matter the first text of the body', () => {
+  const filler = Array.from({ length: 12 }, (_, i) => `Routine paragraph ${i} about the staff rota and the weekly lunch menu of the office.`);
+  const planOf = (lines, query) => {
+    const [entry] = analyse([{ location: `lines:1-${lines.length}`, text: lines.join('\n') }], [query], tokens);
+    const best = entry.units.reduce((a, b) => (b.score > a.score ? b : a));
+    return { entry, best, opening: openingUnit(entry, best), steps: plan([entry], 300) };
+  };
+  const intro = 'A valve accepts 12 couplings unless configured otherwise.';
+  const match = 'The coupling warning names the valve that leaked:';
+  const section = planOf(['# Pumps', '', '## Valve', '', intro, '', ...filler.flatMap(line => [line, '']), match, '', '```sh', 'valve --trace', '```'], 'valve coupling warning');
+  assert.equal(section.entry.lines[section.best.start], match);
+  assert.equal(section.entry.lines[section.opening.start], intro);
+  // The opening text comes with its match, before the code example the match introduces.
+  const code = section.entry.lines.indexOf('```sh');
+  const at = section.steps.findIndex(step => step.lines.includes(section.opening.start));
+  assert.ok(section.steps[at].lines.includes(section.best.start) && !section.steps[at].lines.includes(code));
+  assert.ok(section.steps.findIndex(step => step.lines.includes(code)) > at);
+
+  const post = planOf(['---', 'title: Harbour gate retired', 'tags: gate', '---', '', 'Service ended on 4 May.', '', ...filler.flatMap(line => [line, ''])], 'harbour gate retired');
+  assert.equal(post.entry.lines[post.opening.start], 'Service ended on 4 May.');
+  assert.ok(post.steps[0].lines.includes(0) && post.steps[0].lines.includes(post.opening.start));
+
+  // An opening without a query term, one that only leads into a list, or one of another section is not shown.
+  assert.equal(planOf(['## Valve', '', 'To begin, sit down.', '', ...filler.flatMap(line => [line, '']), match], 'valve coupling warning').opening, undefined);
+  assert.equal(planOf(['## Valve', '', 'Follow these steps to check a valve:', '', ...filler.flatMap(line => [line, '']), match], 'valve coupling warning').opening, undefined);
+  assert.equal(planOf(['## Valve', '', intro, '', '## Alarms', '', match], 'coupling warning names').opening, undefined);
 });
 
 test('a condition stated elsewhere in the section of the best match follows it as its own step', () => {

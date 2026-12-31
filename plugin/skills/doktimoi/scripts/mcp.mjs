@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { MAX_REQUEST_QUESTIONS } from './requests.mjs';
 
 const CLI = fileURLToPath(new URL('doktimoi.mjs', import.meta.url));
 const PROTOCOL = '2025-06-18';
@@ -20,7 +21,7 @@ export const TOOLS = [
     description: 'Search an indexed documentation folder: one question per entry of asks, answered with cited source passages within a shared output cap. Read-only.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['folder', 'asks'], properties: {
       folder: { type: 'string', description: 'The indexed folder, or a folder inside it to search only that part' },
-      asks: strings('Independent questions in search terms, 1-20'),
+      asks: strings('Independent questions in search terms, 1-40', MAX_REQUEST_QUESTIONS),
       budget: { type: 'integer', minimum: 256, maximum: 6000, description: 'Output cap in tokens' },
       path: strings('Only sources under these index-relative folders or files'),
       exclude: strings('Leave out sources under these index-relative folders or files'),
@@ -34,14 +35,16 @@ export const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false, required: ['folder', 'refs'], properties: {
       folder: { type: 'string', description: 'The indexed folder' },
       refs: strings('References to read in order, 1-20'),
+      from: { type: 'integer', minimum: 1, maximum: 1e6, description: 'The line of each text to start at, when a Continue note says --from' },
     } },
     annotations: { readOnlyHint: true },
   },
 ];
 
 /**
- * The CLI arguments of a tool call, or throws naming the invalid argument. Option values are
- * passed as separate arguments to a process without a shell, so no value is ever interpreted.
+ * The CLI arguments of a tool call, or throws naming the invalid argument. They go to a process
+ * without a shell, so no value is ever interpreted; `--ask=` and
+ * the references after `--` may start with a dash.
  */
 export function toolArgs(name, args, cwd = process.cwd()) {
   const tool = TOOLS.find(item => item.name === name);
@@ -60,9 +63,9 @@ export function toolArgs(name, args, cwd = process.cwd()) {
     }
   }
   const folder = path.resolve(cwd, args.folder);
-  if (name === 'doktimoi_read') return ['read', folder, ...args.refs];
-  return ['batch', folder, ...args.asks.flatMap(ask => ['--ask', ask]), ...(args.budget ? ['--budget', String(args.budget)] : []),
-    ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).flatMap(value => [`--${key}`, value]))];
+  if (name === 'doktimoi_read') return ['read', folder, ...(args.from ? ['--from', String(args.from)] : []), '--', ...args.refs];
+  return ['batch', folder, ...args.asks.map(ask => `--ask=${ask}`), ...(args.budget ? ['--budget', String(args.budget)] : []),
+    ...['path', 'exclude', 'where'].flatMap(key => (args[key] ?? []).map(value => `--${key}=${value}`))];
 }
 
 /** Runs the CLI with `args` and resolves with its exit code, stdout and stderr. */

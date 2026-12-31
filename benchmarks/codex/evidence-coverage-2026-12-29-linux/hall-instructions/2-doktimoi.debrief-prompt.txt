@@ -1,0 +1,117 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 3 model rounds and 2 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+ko-01: Näyttelysarja Nuurookoina. Miten toimitaan aiheessa ”Peilisali”, ja mitkä kaksi tunnistetta siihen liittyvät?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ko-02: Näyttelysarja Piisetayju. Kuka asentaa valonauhan ja mitä muuttuu, kun kulkureitti vaihtuu? Kerro molemmat työn tunnukset.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Lavastaja asentaa valonauhan portaiden sisäreunaan. Työn tunnus on 979772. Kun kulkureitti vaihtuu, opas merkitsee uuden reitin ja lavastaja siirtää nauhan vasta tämän jälkeen. Käytä tunnusta 963341.
+  Evidence: saleja/11/kirje-429.md: Lavastaja asentaa valonauhan portaiden sisäreunaan. Työn tunnus on 979772.
+  Evidence: saleja/11/kirje-429.md: Kun kulkureitti vaihtuu, opas merkitsee uuden reitin ja lavastaja siirtää nauhan vasta tämän jälkeen. Käytä tunnusta 963341.
+  Phrasings that find it: "Piisetayju valonauhan", "Piisetayju kulkureitti vaihtuu"
+
+ko-03: Näyttelysarja Koakotiena. Miten toimitaan aiheessa ”Valonauha”, ja mitkä kaksi tunnistetta siihen liittyvät?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ko-04: Näyttelysarja Riupotaymi. Kuka tarkistaa puheputken ja mihin kirjataan, jos ääni säröytyy? Anna tarkistuksen ja jatkotoimen numerot.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Opas tarkistaa puheputken ennen ensimmäistä kierrosta numerolla 767498. Jos ääni säröytyy, sulje putki ja tee merkintä keltaiseen vihkoon numerolla 826072. Vihko jätetään aulan kaappiin.
+  Evidence: saleja/12/kirje-525.md: Opas tarkistaa puheputken ennen ensimmäistä kierrosta numerolla 767498.
+  Evidence: saleja/12/kirje-525.md: Jos ääni säröytyy, sulje putki ja tee merkintä keltaiseen vihkoon numerolla 826072. Vihko jätetään aulan kaappiin.
+  Phrasings that find it: "Riupotaymi puheputken", "Riupotaymi ääni säröytyy"
+
+ko-05: Näyttelysarja Koanelluvu. Miten kellotaulu puhdistetaan? Mitä muuttuu, jos numerot irtoavat? Kerro molempien menetelmien tunnukset.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Pyyhi kellotaulu pehmeällä liinalla ilman pesuainetta. Menetelmän tunnus on 657575. Jos numerot irtoavat, älä pyyhi pintaa. Kerää irronneet osat pussiin ja ilmoita asiasta kokoelmanhoitajalle tunnuksella 685614.
+  Evidence: saleja/14/kirje-413.md: Pyyhi kellotaulu pehmeällä liinalla ilman pesuainetta. Menetelmän tunnus on 657575.
+  Evidence: saleja/14/kirje-413.md: Jos numerot irtoavat, älä pyyhi pintaa. Kerää irronneet osat pussiin ja ilmoita asiasta kokoelmanhoitajalle tunnuksella 685614.
+  Phrasings that find it: "Koanelluvu kellotaulu", "Koanelluvu numerot irtoavat"
+
+ko-06: Näyttelysarja Riusitiela. Miten taikalyhty palautetaan kiertueelta ja mitä tehdään rikkoutuneelle linssille? Mainitse molemmat vastaanottokoodit.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Palauta taikalyhty kiertueelta omassa laatikossaan pääovelle koodilla 349895. Rikkoutunut linssi luovutetaan erikseen verstaalle koodilla 568676. Kääri se ensin paksuun paperiin.
+  Evidence: saleja/04/kirje-574.md: Palauta taikalyhty kiertueelta omassa laatikossaan pääovelle koodilla 349895.
+  Evidence: saleja/04/kirje-574.md: Rikkoutunut linssi luovutetaan erikseen verstaalle koodilla 568676. Kääri se ensin paksuun paperiin.
+  Phrasings that find it: "Riusitiela taikalyhty", "Riusitiela rikkoutuneelle linssille"
+
+ko-07: Näyttelysarja Loaseveuka. Milloin peilisali avataan ja mikä käytäntö on huoltopäivänä? Mitä vuoronumeroita käytetään?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Peilisali avataan auringonnousun jälkeen vuoronumerolla 650997. Huoltopäivänä vuoronumero on 721193. Avaus siirtyy iltapäivään ja vaatii valvojan luvan.
+  Evidence: saleja/09/kirje-503.md: Peilisali avataan auringonnousun jälkeen vuoronumerolla 650997.
+  Evidence: saleja/09/kirje-503.md: Huoltopäivänä vuoronumero on 721193. Avaus siirtyy iltapäivään ja vaatii valvojan luvan.
+  Phrasings that find it: "Loaseveuka peilisali", "Loaseveuka huoltopäivänä"
+
+ko-08: Näyttelysarja Ölikokusa. Miten lasikupu suojataan tavallisesti ja miten silloin, kun pinta on kostea? Anna molempien pakkaustapojen tunnukset.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Peitä lasikupu kuivalla pellavalla ja merkitse suojaukseen tunnus 501771. Kun pinta on kostea, pellavaa ei saa käyttää. Nosta kupu ilmavaan telineeseen ja kirjaa tunnus 809809.
+  Evidence: saleja/16/kirje-035.md: Peitä lasikupu kuivalla pellavalla ja merkitse suojaukseen tunnus 501771.
+  Evidence: saleja/16/kirje-035.md: Kun pinta on kostea, pellavaa ei saa käyttää. Nosta kupu ilmavaan telineeseen ja kirjaa tunnus 809809.
+  Phrasings that find it: "Ölikokusa lasikupu", "Ölikokusa pinta kostea"
+
+ko-09: Näyttelysarja Roinäsuupy. Minne leimasin palautetaan? Kuka kuittaa palautuksen, jos vahtimestari on poissa? Anna kummankin vaihtoehdon kuittinumero.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Palauta leimasin neuvontaan. Vahtimestari kuittaa sen numerolla 345521. Vahtimestarin poissa ollessa vie leimasin suljetussa kuoressa kassalle. Kassanhoitaja kuittaa sen numerolla 717517.
+  Evidence: saleja/02/kirje-420.md: Palauta leimasin neuvontaan. Vahtimestari kuittaa sen numerolla 345521.
+  Evidence: saleja/02/kirje-420.md: Vahtimestarin poissa ollessa vie leimasin suljetussa kuoressa kassalle. Kassanhoitaja kuittaa sen numerolla 717517.
+  Phrasings that find it: "Roinäsuupy leimasin", "Roinäsuupy vahtimestari poissa"
+
+ko-10: Näyttelysarja Kuupotieju. Mistä varjokuvat heijastetaan ja miten menetellään, jos valkokangas on rikki? Ilmoita myös kaksi tilavarausta.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Heijasta varjokuvat yläparvelta. Merkitse varaukseen 588860. Jos valkokangas on rikki, varaa sivusali numerolla 690066 ja käytä sen harmaata seinää. Yläparvi suljetaan.
+  Evidence: saleja/03/kirje-117.md: Heijasta varjokuvat yläparvelta. Merkitse varaukseen 588860.
+  Evidence: saleja/03/kirje-117.md: Jos valkokangas on rikki, varaa sivusali numerolla 690066 ja käytä sen harmaata seinää. Yläparvi suljetaan.
+  Phrasings that find it: "Kuupotieju varjokuvat", "Kuupotieju valkokangas rikki"
+
+ko-11: Näyttelysarja Hoilirpielo. Miten kuvakela vaihdetaan, ja millä ehdolla vaihdon saa tehdä kesken esityksen? Anna molemmat lupanumerot.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Vaihda kuvakela vasta väliajalla. Käytä lupanumeroa 224499. Kesken esityksen vaihto sallitaan vain kelan jumittuessa. Pysäytä laite ensin ja pyydä esitysmestarilta lupa numerolla 524496.
+  Evidence: saleja/09/kirje-560.md: Vaihda kuvakela vasta väliajalla. Käytä lupanumeroa 224499.
+  Evidence: saleja/09/kirje-560.md: Kesken esityksen vaihto sallitaan vain kelan jumittuessa. Pysäytä laite ensin ja pyydä esitysmestarilta lupa numerolla 524496.
+  Phrasings that find it: "Hoilirpielo kuvakela", "Hoilirpielo kesken esityksen"
+
+ko-12: Näyttelysarja Ohasillaimä. Kuka saa käynnistää soittorasian, ja mitä tehdään, jos viritin puuttuu? Mitkä ovat kummankin toimen koodit?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Vain esittelijä saa käynnistää soittorasian. Hän avaa näytöksen koodilla 142267. Jos viritin puuttuu, keskeytä näytös ja pyydä huoltaja paikalle koodilla 422008. Yleisön omaa viritintä ei hyväksytä.
+  Evidence: saleja/02/kirje-534.md: Vain esittelijä saa käynnistää soittorasian. Hän avaa näytöksen koodilla 142267.
+  Evidence: saleja/02/kirje-534.md: Jos viritin puuttuu, keskeytä näytös ja pyydä huoltaja paikalle koodilla 422008. Yleisön omaa viritintä ei hyväksytä.
+  Phrasings that find it: "Ohasillaimä soittorasian", "Ohasillaimä viritin puuttuu"
+
+ko-13: Näyttelysarja Hoiroosehu. Miten toimitaan aiheessa ”Kuvakelan vaihto”, ja mitkä kaksi tunnistetta siihen liittyvät?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ko-14: Näyttelysarja Yrilinpulki. Millä paperilla kaikukartta tulostetaan lukusaliin ja millä vierailijan mukaan? Anna myös vastaavat työnumerot.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Tulosta lukusaliin menevä kaikukartta valkoiselle paperille työnumerolla 899238. Vierailija saa mukaansa vain siniselle paperille tulostetun kartan. Työnumero on 584513, ja päivämäärä lisätään alareunaan.
+  Evidence: saleja/04/kirje-460.md: Tulosta lukusaliin menevä kaikukartta valkoiselle paperille työnumerolla 899238.
+  Evidence: saleja/04/kirje-460.md: Vierailija saa mukaansa vain siniselle paperille tulostetun kartan. Työnumero on 584513, ja päivämäärä lisätään alareunaan.
+  Phrasings that find it: "Yrilinpulki kaikukartta", "Yrilinpulki paperilla vierailijan"
+
+ko-15: Näyttelysarja Ikasilpulri. Mihin tuuliviiri asetetaan? Entä kun piha on suljettu? Anna paikkojen tunnisteet.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Tuuliviiri asetetaan portin viereen, paikkaan 442405. Kun piha on suljettu, viiri asetetaan eteisen telineeseen paikkaan 395144. Älä vie sitä portaikkoon.
+  Evidence: saleja/01/kirje-552.md: Tuuliviiri asetetaan portin viereen, paikkaan 442405.
+  Evidence: saleja/01/kirje-552.md: Kun piha on suljettu, viiri asetetaan eteisen telineeseen paikkaan 395144. Älä vie sitä portaikkoon.
+  Phrasings that find it: "Ikasilpulri tuuliviiri", "Ikasilpulri piha suljettu"
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/filean32/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/filean32/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-6kLor4/docs" --ask "Nuurookoina Peilisali" --ask "Piisetayju valonauhan kulkureitti" --ask "Koakotiena Valonauha" --ask "Riupotaymi puheputken säröytyy" --ask "Koanelluvu kellotaulu numerot" --ask "Riusitiela taikalyhty linssille" --ask "Loaseveuka peilisali huoltopäivänä" --ask "Ölikokusa lasikupu kostea" --ask "Roinäsuupy leimasin vahtimestari" --ask "Kuupotieju varjokuvat valkokangas" --ask "Hoilirpielo ku
+   10861 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

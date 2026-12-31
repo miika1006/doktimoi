@@ -1,0 +1,20 @@
+1. **Why I made the extra calls**
+   - Call 1 was required by the user. Call 2 followed SKILL.md’s instruction to batch all facts using the default budget.
+   - Calls 3, 5 and 6 followed the skill’s focused-search guidance. The initial excerpts omitted the actual remediation deadlines, table totals, aircraft count, labor estimate and worksheet formulas.
+   - Call 4 attempted to expand suggested references. My extraction regex accidentally captured prose containing “read” and misaligned the reference indices. That was my error. Some valid hints also led to incomplete OCR fragments or unrelated passages.
+   - Call 7 sought payment and incident-reporting evidence. Repeating the wiring search was unnecessary, although the concurrent searches meant I had not yet seen call 5’s results.
+   - Call 8 corrected the reference selection and retrieved missing evidence. Call 9 established the Kaspersky issuance date. The visual inspection followed the skill’s OCR verification guidance.
+   - For po-20–23, the searches established that the requested specifics were absent. For po-24, I interpreted the optional payment waiver as evidence that the sample offered no reward.
+
+2. **Changes that would reduce rounds**
+   - Return structured results with stable question IDs, evidence IDs and machine-readable expansion references. Accept requests such as `{"expand":["Q4","Q13","Q19"],"include_context":true}`.
+   - Automatically include complete sentences, governing headings, adjacent conditions and table headers with matching rows. The DMARC excerpt ended immediately before the policy value.
+   - Prefer complete extracted text over fragmentary supplemental OCR when both cover the same page.
+   - Change the skill to say: “For large batches, allocate enough evidence per question to include the requested value and its conditions. Expand incomplete matches automatically within the same request.”
+   - Permit source-derived terminology and alternative formulations in the initial batch when confidently known.
+
+3. **Unnecessary material**
+   Repeated extraction warnings, unrelated low-ranked matches, lengthy worksheet examples beyond the relevant formula, and detailed setup or troubleshooting instructions were unnecessary here. Consolidating warnings by document would save context.
+
+4. **Checker and key**
+   The po-24 verdict is defensible for an unspecified monetary amount, but the optional waiver is directly relevant evidence. I should have used “NOT DOCUMENTED” and explained the waiver. The other verdicts appear sound. My po-05 answer omitted the initial one-production-system minimum despite retrieving it.

@@ -1,0 +1,30 @@
+**1. Whose explanation fits my case, and which I believe least**
+
+Agent 4's case is closest to the trap I avoided. In my first batch, E37 and U13 also said "Literal → Enum", and the topic could have felt settled. The difference is that I noticed nothing in the evidence spoke to PostgreSQL. Then, in call 4, I re-asked using `native_enum VARCHAR`, words I took from my own background knowledge.
+
+One correction to my first reply: I credited only the gap I noticed. Outside knowledge did part of the work, so other agents can't count on getting there the same way.
+
+Which explanation I believe least: I don't know.
+
+**2. Would each change have altered what I did in my own calls?**
+
+1. **No.** My Q16 hint pointed at declarative_tables.rst:1483-1532, which stops before 1547-1563, where the answer is.
+2. **No.** E36 and E37 ended in code samples; adding a few lines would not have reached line 1547.
+3. **Yes.** For sa-02 I spent call 3 reading dialects/index.rst:140-175 to find footnote [1]. Printing the footnote would have saved that read.
+4. **No.** Q2 said `evidence`, and I read further anyway.
+5. **No.** I didn't track hints at all, and an extra line wouldn't have changed that.
+6. **Don't know.** sa-08 and sa-22 might have had one more lookup, but I had already re-asked both.
+7. **No.** Mapping the U items to questions by hand worked; labels would only have made it faster.
+8. **No.** I used many U items across sa-01, 05, 12, 20, 24 and 25.
+9. **Don't know.** For sa-15 the deciding text is a statement of a default, not a limit or negation.
+10. **Yes.** A flag like "nothing for: PostgreSQL" on sa-15 would have shown the gap without my outside terms.
+
+**3. What to build first, what not to build, and what's missing**
+
+- **Build first: 10.** It is the only change that targets my exact case.
+- **Would not build: 5.** One more trailing line of hints I already ignored is likely noise.
+- **Missing from the list:**
+  - When a hit is a code sample (E36), attach the explanatory prose from the same section, even if it sits about 50 lines further down.
+  - Let "First result lacks" check the question's qualifiers (PostgreSQL, 2.1), not only words from the query.
+
+VOTE: 10, 3, 2; NOT: 5

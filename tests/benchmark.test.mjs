@@ -7,20 +7,44 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { auditRun, samePath, commandWords, commandGroups, loadBenchmarkTask, hybridEvidence, verifyArtifacts, validateCompetitor, claudeToCodexEvents, claudeModelRounds,copyCorpus, summarizeEvents, verifiedRounds, verifyCorpus,
-  armInstructions, claudeArgs, doktimoiArgs, manifestFiles, autoOutcome, indexInstructions, semanticIndexState, subagentReturns, verifyExcerpts, subagentDefinition,
-  SUBAGENT_NAME, OFFLINE_REPLAY_FILE } from '../benchmarks/agent-benchmark.mjs';
+  armInstructions, benchmarkPrompt, claudeArgs, codexArgs, doktimoiArgs, manifestFiles, autoOutcome, indexInstructions, semanticIndexState, subagentReturns, verifyExcerpts, subagentDefinition,
+  SUBAGENT_NAME, OFFLINE_REPLAY_FILE, runnerHash } from '../benchmarks/agent-benchmark.mjs';
 import { discoverRuns } from '../benchmarks/offline-metric.mjs';
 
-test('the token check rejects ties, incomplete comparisons and losses hidden by a mean', async t => {
+test('Codex runs disable installed skills and isolate the debrief from the measured answer', () => {
+  const values = { model: 'sample', effort: 'medium', debrief: true };
+  const fresh = { workspace: 'folder', answer: 'answer.md' };
+  const task = codexArgs(values, fresh);
+  const followup = codexArgs(values, { resume: 'measured-session' });
+  for (const args of [task, followup]) {
+    for (const flag of ['--ignore-user-config', '--ignore-rules', 'skills.include_instructions=false',
+      'skills.config=[{name="doktimoi",enabled=false}]', 'project_doc_max_bytes=0', 'web_search="disabled"']) assert.ok(args.includes(flag), flag);
+    for (const feature of ['plugins', 'apps', 'hooks', 'memories']) assert.equal(args[args.indexOf(feature) - 1], '--disable');
+    assert.ok(!args.includes('--ephemeral'));
+  }
+  assert.ok(task.includes('answer.md') && !task.includes('resume'));
+  assert.deepEqual(followup.slice(-2), ['measured-session', '-']);
+  assert.ok(followup.includes('resume') && followup.includes('read-only') && !followup.includes('-o'));
+  assert.ok(codexArgs({ ...values, debrief: false }, fresh).includes('--ephemeral'));
+});
+
+test('the token check judges a task by its total and median, reports lost pairs and rejects incomplete comparisons', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-pairs-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const script = fileURLToPath(new URL('../benchmarks/check-token-pairs.mjs', import.meta.url));
-  for (const [second, status] of [[99, 0], [100, 1], [101, 1], [null, 1]]) {
-    await writePairReport(dir, [100, 20, 100, second]);
-    const result = spawnSync(process.execPath, [script, '2', dir], { encoding: 'utf8' });
+  for (const [totals, status, output] of [
+    [[100, 20, 100, 99, 100, 99], 0, /Total: files 300, Doktimoi 218, saved 82/],
+    [[100, 20, 100, 150, 100, 90], 0, /Pair 2: .* saved -50 \(lost/],
+    [[100, 100, 100, 100, 100, 100], 1, /Total: .* saved 0/],
+    [[100, 90, 100, 90, 100, 200], 1, /Total: .* saved -80/],
+    [[900, 110, 100, 110, 100, 110], 1, /Median: files 100, Doktimoi 110, saved -10/],
+    [[100, 20, 100, 80], 0, /Median: files 100, Doktimoi 50, saved 50/],
+    [[100, 20, 100, null], 1, /Incomplete doktimoi arm/],
+  ]) {
+    await writePairReport(dir, totals);
+    const result = spawnSync(process.execPath, [script, String(totals.length / 2), dir], { encoding: 'utf8' });
     assert.equal(result.status, status, result.stderr);
-    if (second !== null) assert.match(result.stdout, /Pair 2:/);
-    else assert.match(result.stderr, /Incomplete doktimoi arm/);
+    assert.match(result.stdout + result.stderr, output);
   }
   const other = path.join(dir, 'other');
   await fs.mkdir(other);
@@ -29,18 +53,57 @@ test('the token check rejects ties, incomplete comparisons and losses hidden by 
   const mixed = spawnSync(process.execPath, [script, '1', dir, other], { encoding: 'utf8' });
   assert.equal(mixed.status, 1);
   assert.match(mixed.stderr, /Expected arm baseline/);
+  if (process.platform !== 'win32') {
+    const link = path.join(dir, 'check.mjs');
+    await fs.symlink(script, link);
+    const tie = spawnSync(process.execPath, [link, '1', dir], { encoding: 'utf8' });
+    assert.equal(tie.status, 1);
+    assert.match(tie.stdout, /saved 0/);
+  }
 });
 
-/** Writes alternating control and treatment totals, omitting a missing final run. */
-async function writePairReport(dir, totals) {
+test('a cheaper audited answer still needs the requested retrieval to have worked', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-retrieval-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL('../benchmarks/check-token-pairs.mjs', import.meta.url));
+  for (const [retrieval, audit, valid] of [
+    ['lexical', { successfulDoktimoiCommands: 0 }, false],
+    ['lexical', { doktimoiCommands: 1, operationErrors: [{ exitCode: 1 }] }, false],
+    ['lexical', { doktimoiCommands: 2, operationErrors: [{ exitCode: 1 }] }, true],
+    ['lexical', { successfulDoktimoiCommands: 1, operationErrors: [{ exitCode: 1 }] }, true],
+    ['hybrid', { successfulHybridCommands: 0 }, false],
+    ['hybrid', { successfulHybridCommands: 1 }, true],
+    ['auto', { autoOutcomes: { failed: 1 } }, false],
+    ['auto', { autoOutcomes: { failed: 0, lexical: 1 } }, true],
+  ]) {
+    await writePairReport(dir, [100, 50], retrieval, audit);
+    const result = spawnSync(process.execPath, [script, '1', dir], { encoding: 'utf8' });
+    assert.equal(result.status, valid ? 0 : 1, retrieval + ' ' + result.stderr);
+    if (!valid) assert.match(result.stderr, /retrieval|hybrid|fallback/);
+  }
+});
+
+/** Writes alternating totals with optional retrieval evidence for the treatment only. */
+async function writePairReport(dir, totals, retrieval, audit = {}) {
   const runs = totals.filter(n => n !== null).map((totalTokens, i) => ({
     pair: Math.floor(i / 2) + 1, mode: i % 2 ? 'doktimoi' : 'baseline', totalTokens,
-    usage: { input_tokens: totalTokens - 1, output_tokens: 1 }, audit: { passed: true },
+    usage: { input_tokens: totalTokens - 1, output_tokens: 1 },
+    audit: { passed: true, ...(i % 2 ? { doktimoiCommands: 1, operationErrors: [], ...audit } : {}) },
   }));
   const report = { arm: 'both', platform: 'win32', node: '26', model: 'test', reasoningEffort: 'medium', codex: 'test',
-    taskSha256: 'task', runnerSha256: 'runner', corpus: { manifestSha256: 'docs' }, runs };
+    taskSha256: 'task', runnerSha256: 'runner', corpus: { manifestSha256: 'docs' }, retrieval, runs };
   await fs.writeFile(path.join(dir, 'summary.json'), JSON.stringify(report));
 }
+
+test('the audit accepts a skill read through a shell variable, but no document read', () => {
+  const audit = command => auditRun(JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: `/bin/bash -lc "${command}"`, exit_code: 0 } }), 'doktimoi');
+  const setup = "N='/bin/node'; S=/p/skills/doktimoi; D=\"'$PWD/docs; ";
+  assert.deepEqual([audit(`${setup}cat $S/SKILL.md'`).referenceReads, audit(`${setup}cat $S/SKILL.md'`).violations], [1, []]);
+  assert.equal(audit(`${setup}cat \${S}/references/retrieve.md'`).referenceReads, 1);
+  for (const files of ['$S/SKILL.md $D/a.md', '$S/SKILL.md $D/*', '$D/a.md', '$S/SKILL.md docs/a.md']) {
+    assert.equal(audit(`${setup}cat ${files}'`).violations.length, 1, files);
+  }
+});
 
 test('Codex PowerShell traces allow one skill read and reject corpus or chained reads', () => {
   const skill = fileURLToPath(new URL('../plugin/skills/doktimoi/SKILL.md', import.meta.url));
@@ -196,8 +259,30 @@ test('benchmark audit requires real Doktimoi calls and flags bypasses and partia
   }
   const search = { id: 'search', command: 'node "/skill/scripts/doktimoi.mjs" batch docs --requests \'[{"queries":["a"]}]\'', aggregated_output: 'Q1\nsource.md:1-3\nEvidence.' };
   assert.equal(auditRun(raw([search]), 'doktimoi').passed, true);
+  for (const failure of [{ exit_code: 1 }, { exit_code: null }, { aggregated_output: 'doktimoi: request failed' }]) {
+    const failed = { ...search, ...failure };
+    assert.equal(auditRun(raw([failed]), 'plugin').passed, false);
+    const retry = auditRun(raw([failed, { ...search, id: 'retry' }]), 'plugin');
+    assert.equal(retry.passed, true);
+    assert.equal(retry.doktimoiCommands, 2);
+    assert.equal(retry.successfulDoktimoiCommands, 1);
+    assert.equal(retry.operationErrors.length, 1);
+  }
   const files = { ...search, command: "/bin/zsh -lc \"rg --files docs -g '!**/.doktimoi/**' | head -70\"" };
   assert.equal(auditRun(raw([search, files]), 'doktimoi').filenameCommands, 1);
+  for (const runtime of ['/opt/node/bin/node', 'C:\\Program Files\\nodejs\\node.exe']) {
+    const listing = { command: `/bin/bash -lc '"${runtime}" "/skill/scripts/doktimoi.mjs" files "/w/docs"'` };
+    const checked = auditRun(raw([search, listing]), 'doktimoi');
+    assert.deepEqual([checked.passed, checked.filenameCommands], [true, 1], runtime);
+    assert.equal(auditRun(raw([listing]), 'doktimoi').passed, false);
+    assert.equal(auditRun(raw([listing]), 'baseline').passed, false);
+    for (const invalid of ['other', './node', '/bin/notnode']) {
+      const command = listing.command.replace(runtime, invalid);
+      assert.equal(auditRun(raw([search, { command }]), 'doktimoi').passed, false);
+    }
+    const chained = listing.command.replace('"/w/docs"', '"/w/docs" && cat docs/a.md');
+    assert.equal(auditRun(raw([search, { command: chained }]), 'doktimoi').passed, false);
+  }
   for (const command of ['rg --files | head -n 5 docs/secret.md', 'rg --files && rg secret docs', 'rg --files --pre cat docs']) {
     assert.equal(auditRun(raw([search, { ...files, command }]), 'doktimoi').passed, false);
   }
@@ -625,6 +710,27 @@ test('plugin arm adds this checkout as a Claude Code plugin and otherwise keeps 
   assert.ok(denied(plugin).includes('Grep') && denied(plugin).some(rule => /^Read\(.*\/guide\/\*\*\)$/.test(rule)) && !denied(plugin).some(rule => rule.includes('.doktimoi')));
   // Same model, limits, allow-list and denies: only the plugin directory and the Skill tool differ.
   assert.deepEqual(plugin.filter((arg, i) => i !== at && i !== at + 1), doktimoi.filter(arg => arg !== 'Skill'));
+  // With vectors the session note asks for a draft file; the documents themselves stay closed to edits.
+  const drafting = claudeArgs({ ...values, retrieval: 'auto' }, 'plugin', docs), edits = drafting.filter(arg => /^(?:Edit|Write)/.test(arg));
+  assert.equal(edits.length, 2);
+  assert.match(edits[0], /^Edit\(\/\/.*\/\*\.md\)$/);
+  assert.ok(drafting.indexOf(edits[0]) < drafting.indexOf('--disallowedTools') && denied(drafting).includes(edits[1]) && edits[1].endsWith(`${path.basename(docs)}/**)`));
+  assert.ok(claudeArgs({ ...values, retrieval: 'auto' }, 'doktimoi', docs).includes('Write'), 'every other arm keeps both tools denied');
+});
+
+test('ordinary file controls receive only the document location and the unmodified task on both hosts', () => {
+  const docs = path.join(path.sep, 'w', 'docs'), task = 'Which conditions apply?\n';
+  const expected = `The documentation corpus is in ${docs}.\n\n${task}`;
+  for (const agent of ['codex', 'claude']) {
+    const options = { agent, docs, task, runtime: 'custom-node', retrieval: 'lexical', office: true };
+    assert.equal(armInstructions('baseline', options), '');
+    assert.equal(armInstructions('batched', options), '');
+    assert.equal(benchmarkPrompt({ ...options, mode: 'baseline', batch: true }), expected);
+    const grouped = benchmarkPrompt({ ...options, mode: 'batched', batch: true });
+    assert.match(grouped, /Group independent searches/);
+    assert.doesNotMatch(grouped, /Node |custom-node|Grep|Glob|\brg\b|\bsed\b|zipfile|doktimoi/i);
+    assert.ok(grouped.endsWith('\n\n' + task));
+  }
 });
 
 test('plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md, and the Doktimoi arm prompt is unchanged', () => {
@@ -634,7 +740,6 @@ test('plugin arm prompt names the corpus index but neither doktimoi nor SKILL.md
   const hybrid = armInstructions('plugin', { ...options, retrieval: 'hybrid' });
   assert.match(hybrid, /^A semantic index is already built with user-approved local embeddings\./);
   assert.doesNotMatch(hybrid, /doktimoi|SKILL\.md|<skill>|<folder>/);
-  assert.equal(armInstructions('batched', options), 'Use ordinary local file tools such as Read, Grep and Glob. Do not use doktimoi or any prebuilt search index.');
 });
 
 test('plugin arm audit counts Skill loads and hook-approved launcher commands, and rejects other skills and bypasses', () => {
@@ -662,6 +767,12 @@ test('plugin arm audit counts Skill loads and hook-approved launcher commands, a
   assert.deepEqual([refused.passed, refused.deniedAttempts.length, refused.launcherCommands], [true, 1, 1], 'a refused launcher call is an attempt, not an approval');
   const help = auditRun(encode([use('i', 'Bash', { command: 'node "/repo/skills/doktimoi/scripts/doktimoi.mjs" help' }), result('i', 'Usage'), ...search]), 'doktimoi', null, '/w');
   assert.deepEqual([help.passed, help.referenceReads], [true, 1], 'usage text shows no document content');
+  const unread = auditRun(encode([...search, use('j', 'Bash', { command: 'doktimoi unread "/w/docs" --ask "Which pods? All."' }), result('j', 'pods.md\n5-9 — Pods [1]')]), 'plugin', null, '/w');
+  assert.deepEqual([unread.passed, unread.doktimoiCommands], [true, 2]);
+  const write = (file, mode = 'plugin') => auditRun(encode([...search, use('k', 'Write', { file_path: file, content: 'x' }), result('k', 'File created')]), mode, null, '/w');
+  assert.deepEqual([write('/w/plan.md').passed, write('/w/plan.md').drafts], [true, 1], 'a draft beside the documents, for unread --draft');
+  for (const file of ['/w/docs/plan.md', '/w/plan.sh', '/elsewhere/plan.md', '/w/docs/../../plan.md']) assert.equal(write(file).passed, false, file);
+  assert.equal(write('/w/plan.md', 'doktimoi').passed, false, 'only the plugin arm drafts');
   assert.deepEqual(doktimoiArgs(['C:\\repo\\bin\\doktimoi', 'read', 'C:/w/docs', 'a.md:1-2']), ['read', 'C:/w/docs', 'a.md:1-2']);
   assert.equal(doktimoiArgs(['node', 'other.mjs', 'search']), null);
 });
@@ -745,12 +856,15 @@ test('auto retrieval names no mode in the prompt and its audit records what each
     search('d', 'auto', 'Note: Vector fallback failed: model missing\npods.md:1-3'),
     search('e', null, 'pods.md:1-3'),
     JSON.stringify({ type: 'item.completed', item: { id: 'f', type: 'command_execution', exit_code: 0, command: `node "/repo/skills/doktimoi/scripts/doktimoi.mjs" batch /w/docs --requests '{"v":1,"mode":"auto","questions":[{"ask":"pod limits"}]}'`, aggregated_output: 'Q1 evidence\nE1 pods.md:1-3' } }),
+    // A batch prints what its search by meaning could not do beside the evidence.
+    ...['Searched by words only: model missing', '60 changed passages are searched by their words only; run embed to add them to the search by meaning.'].map((notice, i) => JSON.stringify({ type: 'item.completed', item: { id: `g${i}`, type: 'command_execution', exit_code: 0,
+      command: 'doktimoi batch /w/docs --mode auto --requests questions.json', aggregated_output: `Q1 evidence\nE1 pods.md:1-3\n[${notice}]` } })),
   ].join('\n');
   const audit = auditRun(raw, 'doktimoi');
   assert.equal(audit.passed, true);
-  assert.equal(audit.autoCommands, 5);
-  assert.deepEqual(audit.autoOutcomes, { lexical: 2, partial: 1, semantic: 1, failed: 1, meaningOnlyNotes: 1 });
-  assert.equal(audit.hybridCommands, 5, 'auto still counts as semantic retrieval as before');
+  assert.equal(audit.autoCommands, 7);
+  assert.deepEqual(audit.autoOutcomes, { lexical: 2, partial: 1, semantic: 1, failed: 3, meaningOnlyNotes: 1 });
+  assert.equal(audit.hybridCommands, 7, 'auto still counts as semantic retrieval as before');
   assert.deepEqual(autoOutcome('Q1 ... these match some terms or the meaning of the first query.\nQ2 ... these match some terms or the meaning of the first query.'), { semantic: 2, partial: 0, failed: 0, meaningOnlyNotes: 0 });
 });
 
@@ -859,4 +973,30 @@ test('offline replay skips run folders that opt out, unless a folder is named di
   assert.deepEqual(scanned.excluded.map(e => e.folder).sort(), ['ablation-kube-scope', 'auto-kube']);
   const named = await discoverRuns([path.join(root, 'auto-kube')]);
   assert.deepEqual([named.runs.length, named.excluded.length], [1, 0]);
+});
+
+test('the text of a question is not taken for a shell command', () => {
+  const passed = command => auditRun(JSON.stringify({ type: 'item.completed', item: { id: 'a', type: 'command_execution', command, exit_code: 0, aggregated_output: 'E1 a.md:1-2' } }), 'doktimoi').passed;
+  for (const command of [
+    'doktimoi batch "/docs" --ask "tail call recursion" --ask "sort head first"',
+    "doktimoi search '/docs' 'cat pictures'",
+    '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"tail call recursion\\""',
+  ]) assert.equal(passed(command), true, command);
+  for (const command of [
+    'doktimoi batch "/docs" --ask "tail call" | tail -5',
+    'doktimoi search "/docs" "x"; cat /docs/a.md',
+    'doktimoi search "/docs" "$(cat /docs/a.md)"',
+    'doktimoi search "/docs" "`tail /docs/a.md`"',
+    // A text that stays in must not make the shell's own words between two quoted texts look quoted.
+    'doktimoi batch "$D" --ask "a" | head -5; doktimoi read "$D" "a.md"',
+    `doktimoi batch "/docs" --ask "what's $X" | tail -5; echo 'done'`,
+    String.raw`doktimoi search /docs it\'s | tail -5; echo 'done'`,
+    '/bin/zsh -lc "node /p/scripts/doktimoi.mjs batch /docs --ask \\"x\\"; cat /docs/a.md"',
+  ]) assert.equal(passed(command), false, command);
+});
+
+test('the runner hash covers the isolation and audit rules', async () => {
+  const hash = createHash('sha256');
+  for (const file of ['agent-benchmark.mjs', 'shadowing-plugins.mjs']) hash.update(await fs.readFile(new URL('../benchmarks/' + file, import.meta.url)));
+  assert.equal(await runnerHash(), hash.digest('hex'));
 });

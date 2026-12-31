@@ -1,5 +1,8 @@
 // This module also runs in the synchronous permission hook. Keep it dependency-free.
-const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
+/** The file name extensions of the documents Doktimoi reads. */
+export const formats = new Set('md markdown txt text mdx qmd rmd rst adoc asciidoc tex latex org wiki mediawiki textile caddyfile ipynb epub eml mbox vtt srt docx docm dotx dotm doc rtf odt xlsx xlsm xltx xltm xlsb xls ods pptx pptm potx potm ppsx ppsm ppt odp pdf png jpg jpeg webp bmp gif tif tiff drawio drawio.xml dio sduml svg mmd csv tsv yaml yml json html htm xml dita ditamap dbk docbook'.split(' '));
+/** The most questions one v1 request takes; more would leave each a share too small to answer from. */
+export const MAX_REQUEST_QUESTIONS = 40;
 const legacyKeys = ['queries', 'paths', 'exclude', 'mode', 'limit', 'brief', 'budget', 'verify', 'strictPaths'];
 
 function requireValue(valid, message) {
@@ -13,11 +16,11 @@ const KEY_HINTS = {
   compare: { filter: 'use "where": {"<field>": "<value>"}' },
 };
 
-/** Only records whose fields hold these whole values take part (one year, one country). */
+/** Only records whose fields hold these whole values take part (one year, one country); an empty filter keeps all. */
 function recordFilter(where, key) {
   requireValue(where && typeof where === 'object' && !Array.isArray(where), `${key}.where must be an object of field: value`);
   const entries = Object.entries(where);
-  requireValue(entries.length >= 1 && entries.length <= 4, `${key}.where takes 1–4 fields`);
+  requireValue(entries.length <= 4, `${key}.where takes at most 4 fields`);
   for (const [field, value] of entries) {
     literal(field, `${key}.where field`);
     requireValue(typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)), `${key}.where values are strings or numbers`);
@@ -92,7 +95,7 @@ function validateQuestion(q) {
     q.paths = q.in.paths;
     delete q.in;
   }
-  object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'asOf', 'editions'], 'question');
+  object(q, ['ask', 'paths', 'exclude', 'where', 'queries', 'refs', 'lookup', 'compare', 'join', 'calculate', 'asOf', 'editions'], 'question');
   literal(q.ask, 'ask');
   for (const key of ['paths', 'exclude']) if (key in q) list(q[key], key, 20, prefix);
   // Front-matter filters as on the command line (front-matter.mjs WHERE); kept here so the hook,
@@ -132,6 +135,13 @@ function validateQuestion(q) {
     // A target table with one row per year or category needs the same filter as the base action.
     if ('where' in q.join) recordFilter(q.join.where, 'join');
   }
+  if ('calculate' in q) {
+    requireValue(q.join, 'calculate requires a join: left is a field of the first record, right one of the joined record');
+    object(q.calculate, ['op', 'left', 'right'], 'calculate');
+    requireValue(['divide', 'subtract'].includes(q.calculate.op), 'calculate.op must be divide or subtract');
+    label(q.calculate.left, 'calculate.left');
+    label(q.calculate.right, 'calculate.right');
+  }
   requireValue(('asOf' in q) === ('editions' in q), 'Supply asOf and editions together');
   if ('asOf' in q) {
     if (typeof q.asOf === 'string') {
@@ -146,11 +156,21 @@ function validateQuestion(q) {
   }
 }
 
+/**
+ * Refuses a v1 request over 16 KiB. Questions in the form --ask makes, which hold their text twice,
+ * do not count: their number and length limits bound them already.
+ */
+function limitSize(json, { questions }) {
+  const asks = Array.isArray(questions) ? questions.filter(q => q && Object.keys(q).length === 2 && q.queries?.length === 1 && q.queries[0] === q.ask) : [];
+  const exempt = asks.reduce((sum, q) => sum + Buffer.byteLength(JSON.stringify(q)), 0);
+  requireValue(Buffer.byteLength(json) - exempt <= 16384, 'v1 request exceeds 16 KiB');
+}
+
 export function validateV1(request, options = {}) {
   object(request, ['v', 'questions', 'fingerprints', 'known'], 'request');
   requireValue(request.v === 1, 'Unsupported batch request version (expected v:1)');
-  requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
-  list(request.questions, 'questions', 20, validateQuestion);
+  limitSize(JSON.stringify(request), request);
+  list(request.questions, 'questions', MAX_REQUEST_QUESTIONS, validateQuestion);
   if ('fingerprints' in request) requireValue(typeof request.fingerprints === 'boolean', 'fingerprints must be boolean');
   if ('known' in request) list(request.known, 'known', 20, entry => {
     object(entry, ['ref', 'sourceHash', 'conversionHash', 'excerptHash'], 'fingerprint');
@@ -168,8 +188,8 @@ export function validateV1(request, options = {}) {
 
 /**
  * Converts repeated --ask terms to independent v1 questions without shell-embedded JSON.
- * With relativeFilters, restricts automatic approval to filters copied from index-relative paths.
- * Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
+ * With relativeFilters, restricts automatic approval to filters copied from index-relative paths and
+ * to 16 KiB. Throws on mixed payloads, incompatible options or a request outside the usual v1 limits.
  * @example proseRequest({ ask: ['shipping charge', 'return window'] })
  */
 export function proseRequest(options, { relativeFilters = false } = {}) {
@@ -180,30 +200,49 @@ export function proseRequest(options, { relativeFilters = false } = {}) {
       if (options[key] !== undefined) list(options[key], key, 20, prefix);
     }
   }
-  requireValue(options.ask.length <= 20, `A batch takes at most 20 --ask values (got ${options.ask.length}); send the first 20 and the rest as a second batch in the same round`);
+  requireValue(options.ask.length <= MAX_REQUEST_QUESTIONS, `A batch takes at most ${MAX_REQUEST_QUESTIONS} --ask values (got ${options.ask.length}); send the first ${MAX_REQUEST_QUESTIONS} and the rest as a second batch in the same round`);
   const questions = options.ask.map(ask => ({ ask, queries: [ask] }));
-  return validateV1({ v: 1, questions }, options);
+  const request = { v: 1, questions };
+  // Automatic approval stays at the size of an ordinary request; a longer one is left to the user.
+  if (relativeFilters) requireValue(Buffer.byteLength(JSON.stringify(request)) <= 16384, 'v1 request exceeds 16 KiB');
+  return validateV1(request, options);
 }
 
-/** The most --ask values the hook approves in one command; more cannot be a single round's work. */
-export const MAX_ASKS = 40;
+/**
+ * Checks the options of `unread`: statements from --ask, a --draft file or both, and what to list.
+ * With relativeFilters, restricts automatic approval to filters copied from index-relative paths.
+ * @returns {{ limit: number, budget: number }} titles a statement, and tokens in all
+ * @example unreadOptions({ ask: ['Which port is open? Port 22.'] }) // { limit: 3, budget: 2000 }
+ */
+export function unreadOptions({ ask, draft, mode, limit = '3', budget = '2000', path, exclude, ...others }, { relativeFilters = false } = {}) {
+  const other = Object.keys(others).find(key => others[key]);
+  requireValue(!other, `--${other} does not apply to unread`);
+  requireValue(ask || draft, 'Use unread ROOT --ask "question and answer so far", once per question, or --draft FILE');
+  if (ask) list(ask, '--ask', MAX_REQUEST_QUESTIONS, value => requireValue(value.trim() && value.length <= 4000, 'Each --ask of unread takes 1–4000 characters'));
+  requireValue([undefined, 'lexical', 'hybrid'].includes(mode), 'unread takes --mode lexical or hybrid');
+  requireValue(/^\d+$/.test(limit) && limit >= 1 && limit <= 20, '--limit of unread takes 1–20 titles per statement');
+  requireValue(/^\d+$/.test(budget) && budget >= 256 && budget <= 6000, '--budget of unread takes 256–6000 tokens');
+  if (relativeFilters) for (const filters of [path, exclude]) if (filters) list(filters, 'path', 20, prefix);
+  return { limit: Number(limit), budget: Number(budget) };
+}
 
 /**
- * Validates an --ask list of any approvable length as consecutive 20-question v1 requests, so a
- * request that fails only on its count is told apart from one that fails on its content.
- * @example proseRequests({ ask: Array(25).fill('two terms') }).length // 2
+ * Preserves the terms and scope of prose searches. Returns undefined when the
+ * batch has no prose scope in which to offer earlier passages.
+ * @example passageQuestions({ questions: [{ ask: 'ticket', where: ['state=current'] }] })
  */
-export function proseRequests(options, settings = {}) {
-  requireValue(Array.isArray(options.ask) && options.ask.length <= MAX_ASKS, `At most ${MAX_ASKS} --ask values`);
-  const chunks = [];
-  for (let i = 0; i < options.ask.length; i += 20) chunks.push(proseRequest({ ...options, ask: options.ask.slice(i, i + 20) }, settings));
-  return chunks;
+export function passageQuestions(request) {
+  // Legacy batches record no questions and can override the call's paths per search.
+  if (Array.isArray(request)) return request.every(q => q.paths?.length || q.exclude?.length) ? undefined : [];
+  const prose = request.questions.filter(q => !q.lookup && !q.compare && !q.editions && (!q.refs || q.queries));
+  if (!prose.length) return;
+  return prose.map(({ ask, queries, paths, exclude, where }) => ({ text: (queries ?? [ask]).join(' '), paths, exclude, where }));
 }
 
 export function parseBatch(input, options = {}) {
   if (typeof input !== 'string') throw new Error('Expected a JSON batch payload');
-  if (input.trimStart().startsWith('{') && Buffer.byteLength(input) > 16384) throw new Error('v1 request exceeds 16 KiB');
   const request = JSON.parse(input);
+  if (input.trimStart().startsWith('{')) limitSize(input, request);
   if (!Array.isArray(request)) return validateV1(request, options);
   requireValue(request.length >= 1 && request.length <= 20, 'Batch requires 1–20 search requests');
   for (const item of request) {
@@ -214,3 +253,23 @@ export function parseBatch(input, options = {}) {
   }
   return request;
 }
+
+/**
+ * Lets the text after `--ask` start with a dash, as a question about a command-line flag does. Node's
+ * parser refuses that form and wants `--ask=TEXT`. The name of an option of this program stays an option.
+ * @example joinDashedAsks(['--ask', '--max-old-space-size default']) // ['--ask=--max-old-space-size default']
+ */
+export function joinDashedAsks(args) {
+  const joined = [];
+  for (let i = 0; i < args.length; i++) {
+    const text = args[i] === '--ask' ? args[i + 1] : undefined;
+    if (text && DASHED.test(text) && !OPTION.test(text)) { joined.push(`--ask=${text}`); i++; } else joined.push(args[i]);
+    if (args[i] === '--') return [...joined, ...args.slice(i + 1)];
+  }
+  return joined;
+}
+
+// A letter or digit follows the dashes, so PowerShell's own `--%` is never taken for a text.
+const DASHED = /^--?[\p{L}\p{N}]/u;
+// Every option of the command line, alone or with its value.
+const OPTION = /^(?:-h|--|--(?:query|mode|next|requests|ask|small|draft|path|exclude|budget|limit|brief|strict|from|lines|metrics|verify|usage|days|where|fields|help)(?:=[^]*)?)$/;

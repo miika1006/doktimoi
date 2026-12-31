@@ -56,8 +56,7 @@ const hasText = node => Array.from(node.childNodes ?? []).some(child => (child.n
  */
 export async function xmldoc(source, buffer, kind) {
   const [{ parseXml }, { utf8 }] = await Promise.all([import('./archive.mjs'), import('./extraction.mjs')]);
-  const text = buffer[0] === 0xff && buffer[1] === 0xfe ? new TextDecoder('utf-16le', { fatal: true }).decode(buffer)
-    : buffer[0] === 0xfe && buffer[1] === 0xff ? new TextDecoder('utf-16be', { fatal: true }).decode(buffer) : utf8(buffer);
+  const text = utf8(buffer);
   // Documents written against a DTD use its common character entities; only these are known without it.
   const doc = parseXml(text.replace(/&([a-z]+);/g, (match, name) => ENTITIES[name] ? `&#${ENTITIES[name]};` : match));
   const skip = SKIP[kind], includes = [];
@@ -130,7 +129,7 @@ export async function xmldoc(source, buffer, kind) {
       .map(cell => tableCell(content(cell, 0).join('<br>').replace(/\n/g, '<br>'))));
     const title = children(node).find(child => child.localName === 'title' || child.localName === 'caption');
     if (!rows.length) return title ? [clean(inline(title))] : [];
-    const width = Math.max(...rows.map(row => row.length));
+    const width = rows.reduce((most, row) => Math.max(most, row.length), 0);
     const line = row => `| ${Array.from({ length: width }, (_, i) => row[i] ?? '').join(' | ')} |`;
     return [...(title ? [clean(inline(title))] : []), [line(rows[0]), `| ${Array(width).fill('---').join(' | ')} |`, ...rows.slice(1).map(line)].join('\n')];
   }
@@ -153,7 +152,7 @@ export async function xmldoc(source, buffer, kind) {
       else if (PARAGRAPHS.has(name)) out.push(...paragraph(child));
       else if (LISTS.has(name)) out.push(...list(child, depth));
       else if (TABLES.has(name)) out.push(...table(child));
-      else if (CODE.has(name)) out.push(`\`\`\`\n${child.textContent.replace(/^\r?\n|\s+$/g, '')}\n\`\`\``);
+      else if (CODE.has(name)) out.push(`\`\`\`\n${child.textContent.replace(/^\r?\n/, '').trimEnd()}\n\`\`\``);
       else if (MEDIA.has(name)) out.push(image(child));
       else if (ADMONITIONS.has(name)) {
         const [first = '', ...rest] = content(child, depth);

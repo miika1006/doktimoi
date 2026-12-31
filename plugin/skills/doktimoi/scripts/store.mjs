@@ -11,15 +11,18 @@
  * lowercased and without diacritics, stay readable in the file.
  *
  * A second contentless table holds the stem keys (stem.mjs) of chunks in inflecting languages
- * other than English, searched only for queries the lexical index cannot match as typed.
+ * other than English, searched only for queries the lexical index cannot match as typed. Two more
+ * hold the words and the four-letter pieces of the short passages that a session's leftovers come from
+ * (leftovers.mjs).
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { passagesOf } from './leftovers.mjs';
 import { WORD, keyFunction, normalizeText } from './stem.mjs';
-import { isIdentifier } from './terms.mjs';
+import { composed, isIdentifier } from './terms.mjs';
 
 const require = createRequire(import.meta.url);
 // 'dkti': marks a database written by this module; QMD's index and empty files lack it.
@@ -113,6 +116,15 @@ const NORM_MIN_SHARE = 0.05;
 const FILEPATH_WEIGHT = 0.5;
 const pathTerms = source => source === undefined ? undefined : source.replace(/\.[^./\\]+$/, '').replace(/[\/\\._-]+/g, ' ');
 
+// The passages of the active chunks: the lines of its chunk's text each covers, a full-text row of its
+// words and one of their pieces. The list of indexed pieces tells how many passages hold one.
+const PASSAGE_SCHEMA = `
+  CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts USING fts5(path, heading, text, tokenize='unicode61', content='', contentless_delete=1);
+  CREATE VIRTUAL TABLE IF NOT EXISTS pieces_fts USING fts5(pieces, tokenize='unicode61', content='', contentless_delete=1);
+  CREATE VIRTUAL TABLE IF NOT EXISTS pieces_list USING fts5vocab(pieces_fts, 'row');
+  CREATE TABLE IF NOT EXISTS passages (id INTEGER PRIMARY KEY, chunk INTEGER NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS passages_by_chunk ON passages(chunk);`;
+
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL);
   CREATE TABLE chunks (
@@ -126,6 +138,7 @@ const SCHEMA = `
   CREATE INDEX chunks_by_active ON chunks(active, name);
   CREATE VIRTUAL TABLE chunks_fts USING fts5(filepath, title, body, tokenize='porter unicode61', content='', contentless_delete=1);
 ${NORMALIZED_SCHEMA}
+${PASSAGE_SCHEMA}
   CREATE TABLE records (hash TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE ocr (key TEXT PRIMARY KEY, data BLOB NOT NULL);
   CREATE TABLE vectors (
@@ -161,8 +174,9 @@ export function openIndex(file, { create = true, readOnly = false } = {}) {
     }
     const version = db.prepare('PRAGMA user_version').get().user_version;
     if (version !== SCHEMA_VERSION) throw new Error(`Index format ${version} is newer than this doktimoi supports; update the plugin, or remove the disposable .doktimoi folder and build again`);
-    // Indexes of earlier versions lack the normalized tables; the next full update fills them.
+    // Indexes of earlier versions lack the normalized or passage tables; the next full update fills them.
     if (!readOnly && !hasTable(db, 'chunk_norm')) transaction(db, () => db.exec(NORMALIZED_SCHEMA));
+    if (!readOnly && !hasTable(db, 'pieces_fts')) transaction(db, () => db.exec(PASSAGE_SCHEMA));
     return new Index(db);
   } catch (error) { if (db.isOpen) db.close(); throw error; }
 }
@@ -179,9 +193,9 @@ export async function hasLegacyFiles(cache) {
 
 /**
  * Opens a folder's index for writing, first replacing an index of doktimoi 0.15.15 and earlier
- * (QMD's database beside chunk, record and OCR files). Its OCR results move into the new
- * database and semantic search stays on if it was; the next sync rebuilds everything else from
- * the sources, and embeddings are created again. Call it holding the index lock.
+ * (QMD's database beside chunk, record and OCR files). Semantic search stays on if it was; the
+ * next sync rebuilds everything else from the sources, and embeddings are created again. Call it
+ * holding the index lock.
  * shortcut: QMD's vectors live in sqlite-vec shadow tables and are not carried over; read them
  * from `vectors_vec_vector_chunks00` if re-embedding after the upgrade costs users too much.
  */
@@ -200,21 +214,9 @@ export async function openIndexReplacingLegacy(cache) {
   const index = openIndex(file);
   try {
     if (semantic) index.enableSemantic();
-    if (await exists(path.join(cache, 'ocr'))) index.putOcr(await legacyOcr(path.join(cache, 'ocr')));
     for (const name of LEGACY_ENTRIES) await removeLegacy(path.join(cache, name));
     return index;
   } catch (error) { index.close(); throw error; }
-}
-
-/** Reads the OCR results an earlier version cached as `<image hash>-<languages>.json` files. */
-async function legacyOcr(dir) {
-  const entries = [];
-  for (const name of await fs.readdir(dir)) {
-    if (!/^[a-f0-9]{64}-[a-z+]+\.json$/.test(name) || !(await fs.lstat(path.join(dir, name))).isFile()) continue;
-    const text = await fs.readFile(path.join(dir, name), 'utf8');
-    try { if (JSON.parse(text).version === 3) entries.push([name.slice(0, -'.json'.length), text]); } catch { /* a torn file is just not reused */ }
-  }
-  return entries;
 }
 
 /** Deletes a legacy file or folder, retrying while another process (such as an old server) briefly holds it. */
@@ -334,7 +336,7 @@ class Index {
         const content = Buffer.from(body).toString('utf8');
         const digest = hash(content);
         const row = select.get(name);
-        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); continue; }
+        if (row?.active === 1 && row.hash === digest) { this.#normalize(row.id, content, digest, lang); this.#writePassages(row.id, content, source); continue; }
         let id = row?.id;
         if (row) {
           this.sql('UPDATE chunks SET hash = ?, body = ?, active = 1 WHERE id = ?').run(digest, pack(content), id);
@@ -345,6 +347,7 @@ class Index {
         this.sql('INSERT INTO chunks_fts (rowid, filepath, title, body) VALUES (?, ?, ?, ?)')
           .run(id, normalizeCjkForFTS(pathTerms(source) ?? `docs/${name}.md`), normalizeCjkForFTS(extractTitle(content, `${name}.md`)), normalizeCjkForFTS(withoutTableTags(content)));
         this.#normalize(id, content, digest, lang);
+        this.#writePassages(id, content, source);
       }
       for (const name of obsolete) {
         const row = select.get(name);
@@ -353,6 +356,8 @@ class Index {
         this.sql('DELETE FROM chunks_fts WHERE rowid = ?').run(row.id);
         this.#normalize(row.id);
       }
+      // Also those of chunks an earlier version, which knows no passages, removed in between.
+      this.#removePassages('chunk IN (SELECT id FROM chunks WHERE active = 0)');
       if (expected !== undefined) {
         const active = this.sql('SELECT COUNT(*) AS n FROM chunks WHERE active = 1').get().n;
         if (active !== expected) throw new Error(`Index update left ${active} active chunks instead of ${expected}`);
@@ -367,6 +372,66 @@ class Index {
       }
       return this.revision();
     });
+  }
+
+  /** Cuts a chunk's text to passages and indexes them in place of its earlier ones. Runs inside update's transaction. */
+  #writePassages(id, content, source = '') {
+    this.#removePassages('chunk = ?', id);
+    const start = content.indexOf('\n\n'), heading = content.slice(2, start), lines = content.slice(start + 2).split('\n');
+    for (const { first, last } of passagesOf(lines)) {
+      const text = lines.slice(first, last + 1).join('\n');
+      const { lastInsertRowid } = this.sql('INSERT INTO passages (chunk, first, last) VALUES (?, ?, ?)').run(id, first, last);
+      this.sql('INSERT INTO passages_fts (rowid, path, heading, text) VALUES (?, ?, ?, ?)')
+        .run(lastInsertRowid, ...[source, heading, text].map(normalizeCjkForFTS));
+      this.sql('INSERT INTO pieces_fts (rowid, pieces) VALUES (?, ?)').run(lastInsertRowid, piecesOf(`${source} ${heading} ${text}`).join(' '));
+    }
+  }
+
+  /** Removes the passages that a condition on the passages table selects. */
+  #removePassages(condition, ...values) {
+    for (const { id } of this.sql(`SELECT id FROM passages WHERE ${condition}`).all(...values)) {
+      for (const table of ['passages_fts', 'pieces_fts']) this.sql(`DELETE FROM ${table} WHERE rowid = ?`).run(id);
+      this.sql('DELETE FROM passages WHERE id = ?').run(id);
+    }
+  }
+
+  /**
+   * The passages holding any word or piece of a question, best first; equal scores keep index order.
+   * `limit` -1 gives them all, for a caller that filters and stops by itself.
+   *
+   * Two BM25 scores count the same, one over the question's words and one over their pieces, each as
+   * the share of what a passage holding every term could get. That makes scores comparable between
+   * questions. The weight counts every occurrence of a word eight times, so the first one gives nearly
+   * the whole score: in a text this short a second occurrence says little.
+   * @returns {Iterable<{ chunk: string, first: number, last: number, score: number }>} chunk name,
+   *   line indexes in its text and a score from 0 to 2
+   */
+  *passages(question, limit) {
+    // Each term with short words as they are, and with their beginnings.
+    const [own, begun] = [true, false].map(whole => typedWords(question).flatMap(word => passageTerms(word, whole)));
+    const words = new Map(own.map((term, i) => [term, begun[i]])), pieces = [...new Set(piecesOf(question))];
+    // An index opened for reading can still have the format of an earlier version.
+    if (!words.size || !pieces.length || !hasTable(this.db, 'pieces_fts')) return;
+    const all = this.sql('SELECT COUNT(*) AS n FROM passages').get().n;
+    // FTS5's BM25 gives a term at most 2.2 times its rarity, which it computes like this. A term that no passage holds
+    // counts too: without it a question about something else gets a full score for one stray word.
+    const most = counts => 2.2 * counts.reduce((sum, n = 0) => sum + Math.max(1e-6, Math.log((all - n + 0.5) / (n + 0.5))), 0);
+    const held = term => this.sql('SELECT COUNT(*) AS n FROM passages_fts WHERE passages_fts MATCH ?').get(term).n;
+    // A short word that only its longer forms are found for ("job": "Jobs stop") is not a word the folder lacks.
+    const wordMost = most([...words].map(([term, beginning]) => held(term) || held(beginning)));
+    const pieceMost = most(pieces.map(piece => this.sql('SELECT doc AS n FROM pieces_list WHERE term = ?').get(piece)?.n));
+    // The better of the two word scores counts. With beginnings alone "ram" is as common as "ramp" and says little, and
+    // with both added up a short word weighs double.
+    const byWords = 'SELECT rowid AS id, bm25(passages_fts, 8, 8, 8) AS score FROM passages_fts WHERE passages_fts MATCH ?';
+    // shortcut: every match is scored, about 1 ms a question for 1,000 passages; leave out the pieces
+    // that a fifth of the passages hold when folders of 100 MB of text are common.
+    const ranked = this.sql(`WITH
+        w AS MATERIALIZED (SELECT id, MIN(score) AS score FROM (${byWords} UNION ALL ${byWords}) GROUP BY id),
+        p AS MATERIALIZED (SELECT rowid AS id, bm25(pieces_fts) AS score FROM pieces_fts WHERE pieces_fts MATCH ?)
+      SELECT id, -SUM(share) AS score FROM (SELECT id, score / ? AS share FROM w UNION ALL SELECT id, score / ? FROM p)
+      GROUP BY id ORDER BY score DESC, id LIMIT ?`);
+    const place = this.sql('SELECT c.name AS chunk, p.first, p.last FROM passages p JOIN chunks c ON c.id = p.chunk WHERE p.id = ?');
+    for (const { id, score } of ranked.iterate([...words.keys()].join(' OR '), [...words.values()].join(' OR '), pieces.map(piece => `"${piece}"`).join(' OR '), wordMost, pieceMost, limit)) yield { ...place.get(id), score };
   }
 
   /**
@@ -593,28 +658,38 @@ class Index {
 
   /** Deletes the vectors of a text whose stored parts do not match its expected count, so it is embedded again. */
   removeIncompleteVectors(digest, model, expected) {
+    // An earlier version may have cut the text into more parts than this one.
+    this.sql('DELETE FROM vectors WHERE hash = ? AND seq >= ?').run(digest, expected);
     const count = this.sql('SELECT COUNT(*) AS n FROM vectors WHERE hash = ? AND model = ?').get(digest, model).n;
     if (count === 0 || count === expected) return 0;
     this.sql('DELETE FROM vectors WHERE hash = ? AND model = ?').run(digest, model);
     return count;
   }
 
+  /** Changes whenever this connection or another one changed the database. */
+  version() { return `${this.sql('PRAGMA data_version').get().data_version}.${this.sql('SELECT total_changes() AS n').get().n}`; }
+
   /**
-   * Iterates the vectors of active chunks from `model`: chunk name, part position and embedding.
+   * Iterates the vectors of active chunks from `model` with `fingerprint`, in index order: chunk
+   * name, part position and embedding.
    * @returns {Iterable<{ id: string, pos: number, embedding: Float32Array }>}
    */
-  *vectors(model) {
+  *vectors(model, fingerprint) {
     for (const row of this.sql(`SELECT c.name AS id, v.pos AS pos, v.embedding AS embedding FROM chunks c
-      JOIN vectors v ON v.hash = c.hash WHERE c.active = 1 AND v.model = ?`).iterate(model)) {
+      JOIN vectors v ON v.hash = c.hash WHERE c.active = 1 AND v.model = ? AND v.fingerprint = ? ORDER BY c.id, v.seq`).iterate(model, fingerprint)) {
       const bytes = row.embedding;
       yield { id: row.id, pos: row.pos, embedding: new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) };
     }
   }
 
-  /** Counts active chunks whose text lacks a complete set of vectors from any model. */
-  unembedded() {
+  /**
+   * Counts active chunks whose text lacks a complete set of vectors from any model.
+   * @param {(model: string) => string} fingerprint of a model's vectors in this version; a search ignores all others
+   */
+  unembedded(fingerprint) {
+    const usable = this.sql('SELECT DISTINCT model, fingerprint FROM vectors').all().filter(row => row.fingerprint === fingerprint(row.model)).map(row => row.fingerprint);
     return this.sql(`SELECT COUNT(*) AS n FROM chunks c WHERE c.active = 1 AND NOT EXISTS (
-      SELECT 1 FROM vectors v WHERE v.hash = c.hash GROUP BY v.hash HAVING COUNT(*) >= MAX(v.total))`).get().n;
+      SELECT 1 FROM vectors v WHERE v.hash = c.hash AND v.fingerprint IN (${usable.map(() => '?')}) GROUP BY v.hash HAVING COUNT(*) >= MAX(v.total))`).get(...usable).n;
   }
 
   close() { if (this.db.isOpen) this.db.close(); }
@@ -628,11 +703,6 @@ const TABLE_TAG_LINE = /^[ \t]*<\/?(?:table|thead|tbody|tfoot|tr|td|th)\b.*$/gim
 const SEPARATOR_RUN = /[^\p{L}\p{N}'_]+/u;
 
 /**
- * Spaces out every CJK character, which unicode61 does not segment, so that a CJK query can
- * match as a phrase of single characters while other text keeps the default tokenizer.
- * @example normalizeCjkForFTS('a日本b') // 'a 日 本 b'
- */
-/**
  * Removes the table tags of raw HTML lines from the text that is indexed for search, so an HTML
  * table in Markdown ranks like the same table written with pipes instead of being penalised for
  * the length its tags add. The stored chunk keeps the tags.
@@ -642,18 +712,72 @@ export function withoutTableTags(text) {
   return text.replace(TABLE_TAG_LINE, line => line.replace(TABLE_TAG, ' '));
 }
 
+/**
+ * Spaces out every CJK character, which unicode61 does not segment, so that a CJK query can
+ * match as a phrase of single characters while other text keeps the default tokenizer.
+ * @example normalizeCjkForFTS('a日本b') // 'a 日 本 b'
+ */
 export function normalizeCjkForFTS(text) {
   return text.replace(CJK_RUN, run => ` ${Array.from(run).join(' ')} `);
+}
+
+const WORD_PART = /[\p{L}\p{N}]+/gu;
+const MARK = /[\u0300-\u036f]/g;
+
+/**
+ * The words of a question as typed, lowercased and without the punctuation around them; text
+ * written without spaces stands apart from the words beside it.
+ * @example typedWords('Is `fs.exists` (S-10) set?') // ['is', 'fs.exists', 's-10', 'set']
+ */
+const typedWords = question => question.normalize('NFC').toLowerCase().replace(MARK, '').replace(CJK_RUN, ' $& ').split(/\s+/)
+  .map(word => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(Boolean);
+
+/**
+ * The FTS5 terms of one typed word: a word of three or more letters by its beginning, so that
+ * inflected forms match in any language; an identifier as its parts and as their sequence; text
+ * written without spaces as pairs of characters.
+ * @example passageTerms('policies') // ['"polic"*']
+ * @example passageTerms('job') // ['"job"*']
+ * @example passageTerms('job', true) // ['"job"'], a short word as it is
+ * @example passageTerms('fs.exists') // ['"fs"', '"exis"*', '"fs exists"']
+ */
+function passageTerms(word, whole = false) {
+  if (CJK_CHAR.test(word)) {
+    const chars = [...word];
+    return chars.length > 1 ? chars.slice(1).map((char, i) => `"${chars[i]} ${char}"`) : [`"${word}"`];
+  }
+  const parts = word.match(WORD_PART);
+  // One or two letters begin too many words, and "S-10" is another name than "S-100".
+  const term = part => part.length < (whole ? 5 : 3) || /\p{N}/u.test(part) ? `"${part}"` : `"${part.length > 4 ? part.slice(0, Math.max(4, part.length - 3)) : part}"*`;
+  return parts.length > 1 ? [...parts.filter(part => part.length > 1).map(term), `"${parts.join(' ')}"`] : [term(word)];
+}
+
+// More of one passage is a line of data, not of words.
+const PIECED = 100000;
+
+/**
+ * The four-letter pieces of a text's words, shorter words whole, without case and marks. Inflected,
+ * compound and misspelt words share most of them with the word meant, in any language (McNamee and
+ * Mayfield, Character n-gram tokenization, 2004).
+ * @example piecesOf('Refund fees') // ['refu', 'efun', 'fund', 'fees']
+ */
+function piecesOf(text) {
+  const plain = text.slice(0, PIECED).normalize('NFD').replace(MARK, '').normalize('NFC').toLowerCase();
+  return (plain.match(WORD_PART) ?? []).flatMap(word => {
+    const letters = [...word];
+    return letters.length > 4 ? letters.slice(3).map((_, i) => letters.slice(i, i + 4).join('')) : [word];
+  });
 }
 
 const sanitizeTerm = term => term.replace(/[^\p{L}\p{N}'_]/gu, '').toLowerCase();
 
 /**
  * Splits a query term where the tokenizer split the indexed text and sanitizes each part; a term
- * of punctuation only yields nothing.
+ * of punctuation only yields nothing, also of the _ and ' that parts keep: FTS5 finds no word in
+ * them, and ANDed with other terms that matches nothing.
  * @example splitCompoundTerm('PIO-1384') // ['pio', '1384']
  */
-const splitCompoundTerm = term => term.split(SEPARATOR_RUN).map(sanitizeTerm).filter(Boolean);
+const splitCompoundTerm = term => /[\p{L}\p{N}]/u.test(term) ? term.split(SEPARATOR_RUN).map(sanitizeTerm).filter(Boolean) : [];
 
 const sanitizePhrase = phrase => normalizeCjkForFTS(phrase).split(/\s+/).flatMap(splitCompoundTerm).join(' ');
 
@@ -686,11 +810,11 @@ export function buildFTS5Query(query) {
 }
 
 /**
- * Splits a lexical query into quoted phrases (trimmed) and whitespace-separated words.
+ * Splits a lexical query, its letters composed, into quoted phrases (trimmed) and whitespace-separated words.
  * @example parseQuery('a "b c"') // [{ quoted: false, text: 'a' }, { quoted: true, text: 'b c' }]
  */
 function parseQuery(query) {
-  return [...query.matchAll(/"([^"]*)"?|[^\s"]+/g)].map(([text, phrase]) => (
+  return [...composed(query).matchAll(/"([^"]*)"?|[^\s"]+/g)].map(([text, phrase]) => (
     phrase === undefined ? { quoted: false, text } : { quoted: true, text: phrase.trim() }));
 }
 
@@ -698,7 +822,7 @@ function parseQuery(query) {
  * Translates a lexical query to FTS5 on the normalized index: every word becomes its key from
  * `key` (see stem.mjs), a single word a prefix term and several words (quoted or joined by a
  * separator) a phrase. CJK text has no key and is left out.
- * @example buildNormalizedQuery('kaupan "uudet tarjoukset"', keyFunction('fi')) // '"kaup"* AND "uut tarjous"'
+ * @example buildNormalizedQuery('kaupan "uudet tarjoukset"', keyFunction('fi')) // '"kaup"* AND "ude tarjous"'
  */
 export function buildNormalizedQuery(query, key) {
   const terms = [];

@@ -1,0 +1,17 @@
+1. **No failed, repeated, or unnecessary calls.** The first call read SKILL.md, as explicitly requested. The second followed its instruction to batch up to 40 facts using 2–4 distinctive words per question. I expected each station, desk, and delay condition to retrieve both codes. All 19 documented answers appeared immediately. For st-20 through st-24, the explicit absence notices established that the station names were missing. For st-08, `partial output_cap` suggested another read, but the first excerpt already contained both requested codes. The skill explicitly allowed stopping there.
+
+2. **Reducing three rounds to two requires eliminating the separate skill-reading round.** Include the essential retrieval instructions and executable invocation directly in the initial context, or preload SKILL.md automatically. Suggested wording for an inline quick-start instruction:
+
+   > For named factual questions, immediately run one `batch` with up to 40 `--ask` arguments containing 2–4 distinctive words each. Return cited excerpts. When a required proper name is absent in both literal and split forms, report the question as undocumented. Follow output-cap hints only when requested evidence is missing.
+
+   A convenient additional request shape would accept an array of question IDs and natural-language questions, preserving IDs in the output. This would simplify query construction, although it would not itself save a round here.
+
+3. **Unneeded material included:**
+   - Setup recovery, semantic models, structured data, OCR, spreadsheets, draft checking, and editing instructions.
+   - The repeated job-ticket and dispatcher-signature sentences.
+   - Fifty unrelated excerpts for the five absent stations. The absence notices were sufficient. Returning one representative related passage per absent station would support the requested explanation and citations economically.
+   - Four other Vesulon desk excerpts and the additional read hint for st-08.
+
+   The most valuable output improvement would be suppressing unrelated matches when a required proper name is definitively absent. A status such as `no_evidence required_name_absent` would also be clearer than `evidence` followed by an absence notice.
+
+4. **No apparent key or checker errors.** All 19 routing-code pairs and expected source documents agree with the retrieved evidence. All five undocumented verdicts agree with the indexed absence notices.

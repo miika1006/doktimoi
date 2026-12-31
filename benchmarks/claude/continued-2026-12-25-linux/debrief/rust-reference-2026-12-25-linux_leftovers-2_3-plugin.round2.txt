@@ -1,0 +1,26 @@
+**1. Whose explanation fits my case best**
+
+Agent 15's case is closest to mine, but with the opposite result. Their excerpts E14 and E15 left out lines 720-721. My call 4 printed E1 as one block, lines 719-724, so I saw all four bullets together. That is why I got rr-06 right. I'd also correct my first reply: the read hint for Q6 in call 1 was macro-ambiguity.md:87-118, the appendix, so following it would not have helped. Asking again with the chapter's words is what worked. The explanation I find weakest is Agent 5's suggestion to preview hinted ranges. Their excerpts already looked complete, and I doubt a preview would have changed what they did. I'm not sure about that.
+
+**2. Would each change have changed what I did?**
+
+1. No. My hints that pointed somewhere useful (rr-13: 284-354; rr-23: 64-102) I ran myself in call 3. The hint for Q6 pointed at the appendix.
+2. Yes. In call 3, U12 stopped at "This means:", and the name-resolution read stopped at `assert!(AMBIG == 1);` with a Continue line. Finishing the unit would have saved me call 4's re-ask and a later read.
+3. No. None of my outputs had a footnote marker.
+4. No. My two `evidence` statuses (Q2 efiapi, Q24 move) were complete.
+5. No. The only hint I left unread was the Q4 one, external-blocks.md:324-367, and it was unrelated.
+6. Don't know. I had no answers labelled as inferred. I did ask again for the questions I marked not documented.
+7. Yes, mildly. Call 4's added part held 48 items. Tags would have pointed me faster to the r7 row (rr-12) and the Send rule (rr-03).
+8. Don't know. That part gave me rr-03, rr-09, rr-17 and rr-21. A tighter filter might have cut some of them.
+9. Don't know.
+10. No. I covered both halves of rr-13 and rr-23 through call 3's reads.
+
+**3. What to build first, what not to build, what's missing**
+
+- **Build first:** 2. Of all the changes, it is the only one that would clearly have helped me, and it would also have fixed the misses of Agents 4, 6 and 13.
+- **Don't build:** 8. In my run the "extra" passages were my main source of answers, and filtering them adds the risk of dropping the one that matters.
+- **Missing from the list:**
+  - When two excerpts from the same section leave a gap, mark it, e.g. "[lines 71-80 skipped: r[…allowed-positions]]". This would have caught the misses of Agents 15 and 16.
+  - Point the read hint at the passage that matches the most query terms, not at the first one found or the top of the section. Q4's hint pointed to external-blocks.md, and the hints of Agents 16 and 15 missed in the same way.
+
+VOTE: 2, 3, 7; NOT: 8

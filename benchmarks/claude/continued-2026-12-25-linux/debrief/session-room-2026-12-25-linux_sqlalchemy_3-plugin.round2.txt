@@ -1,0 +1,28 @@
+**1. Whose explanation fits me best, and which do I believe least?**
+
+Sqlalchemy Agent 8 fits best. Like me, they ignored a hint from the first batch, their first `read` hit the output cap, and they then accepted an answer they had labelled as inference.
+
+I believe least the explanations that blame a bare list item (sqlalchemy Agents 1 and 11). In my output, E54 came from dml.rst, not session_events.rst, so that can't explain my miss.
+
+I need to correct my first reply. I said the Q21 hint `read orm/session_events.rst:36-74` was "the file with the missing sentence". I don't know whether the sentence is inside lines 36-74. Agent 11 saw related text near lines 352-382, so following that read might not have shown it to me.
+
+**2. Would each change have altered what I did?**
+
+1. **Follow hints:** Don't know. In call 3 the added part would have printed session_events.rst:36-74, but the sentence may sit elsewhere in that file.
+2. **Never stop mid-unit:** No. None of my sa-20 excerpts was cut off.
+3. **Print footnotes:** Yes, but only a little. It would have saved the read of dialects/index.rst:150-175 in call 3.
+4. **Honest status:** No. Q21 was already `partial`.
+5. **Keep open hints in view:** Yes. A line saying "Q21 hinted read unread" in call 3's output would probably have made me run it.
+6. **Instruction before answering:** Yes. I had labelled sa-20 as inference, and this rule would have forced one more lookup.
+7. **Name the question:** Don't know. Matching U items to questions myself was easy.
+8. **Add less:** No, and it would have hurt. U4 and U5 decided sa-24 and sa-12.
+9. **Limits first:** Probably yes. The missing sentence is an "only … not" statement on the right topic, but I don't know whether it was ever a candidate.
+10. **Parts of a question:** Don't know. The output said "lacks: version_id_col". That covered one half; I can't tell whether it would also have flagged before_update.
+
+**3. What to build first, what not to build, what is missing**
+
+I would build #1 first, because it removes my excuse that "the read hit the cap". I would not build #8: the added part rescued several of my answers, and trimming it risks losing exactly those passages.
+
+Missing from the list: aim the read hint at the range around a rare term's hits, not at the top-ranked file. That is Agent 1's idea; Q21's rare term was before_update.
+
+VOTE: 1, 6, 9; NOT: 8

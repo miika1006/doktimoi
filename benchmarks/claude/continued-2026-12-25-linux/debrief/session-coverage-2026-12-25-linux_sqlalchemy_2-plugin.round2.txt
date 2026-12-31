@@ -1,0 +1,30 @@
+**1. Which explanation fits my case, and which I believe least**
+
+Agents 6 and 10 fit my case best. They got the same status line, `Q2 evidence E4 E5`, saw the same `[1]_` marker and got no hint. I correct my first reply on one point. I wrote that I treated `[1]_` as table markup, but I don't know whether I noticed it at all. The `evidence` status was enough on its own to make me stop.
+
+I believe least the explanations that put the miss down to a skipped hint. For sa-02 there was no hint to skip. Agent 2 found the footnote at lines 140–160, so it was far from E5. My errors did not leave a hint unfollowed.
+
+**2. Would each change have changed what I did?**
+
+1. No. Q2 had no read hint.
+2. No. E5 was a complete table row, and the footnote was about 30 lines away.
+3. Yes. "Supports version 1.3.x only" would have been printed next to the row.
+4. Yes. "open: note [1], "2.1" not found" would have stopped me from treating Q2 as finished.
+5. No. There was no hint for Q2.
+6. No. I hadn't labelled anything in sa-02 as inferred, so the check would not have included it.
+7. I don't know. I already matched U items to my questions without trouble (U1 to sa-24, U2 to sa-12).
+8. No, and it could have hurt. I used many U items: U1, U2, U11, U16, U18.
+9. No. A footnote isn't a warning or note block, so I don't know if it would have counted as a limit.
+10. I don't know. "From 2.1" is a condition, not a second thing the question names.
+
+**3. What to build first, what not to build, and what is missing**
+
+I would build 3 first. It is cheap, works for any document set, and is the only change that puts this text in front of me.
+
+I would not build 8. In this conversation the added part answered seven of my questions. Cutting it on a guess about what is "likely enough" risks losing those.
+
+Two things are missing from the list:
+- A table row should carry the footnotes and notes that belong to its table, even when they sit after the table rather than next to the row.
+- Change 4 should check every limiting phrase in the question, such as a version or a platform, against the excerpts shown. A footnote is only one case.
+
+VOTE: 3, 4, 2; NOT: 8

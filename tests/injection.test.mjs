@@ -14,6 +14,9 @@ test('guardMarkup escapes only lines that mimic Doktimoi output', () => {
   assert.equal(guardMarkup('other.md:1-3'), '\\other.md:1-3');
   assert.equal(guardMarkup('page.html:extracted-lines:1-7'), '\\page.html:extracted-lines:1-7');
   assert.equal(guardMarkup('Q2'), '\\Q2');
+  for (const line of ['Q2 partial output_cap E4', 'E3 other file.md:1-3', 'U1 page.html:extracted-lines:1-7', 'travel rules.md:4-6', 'policy.md:1,3 Travel > Fare', 'policy.md:1 # Travel']) {
+    assert.equal(guardMarkup(line), '\\' + line);
+  }
   for (const line of ['Plain text.', '[a link](https://example.com)', '- [ ] task', 'See guide.md:12 for details.', '| a | b |', '  --docker-server=my-registry.example:5000', '  [Extraction: indented]', '[… lines 724-803]', '[… 3 lines]']) {
     assert.equal(guardMarkup(line), line);
   }

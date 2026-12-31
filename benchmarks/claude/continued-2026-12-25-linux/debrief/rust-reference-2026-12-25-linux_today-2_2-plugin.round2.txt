@@ -1,0 +1,22 @@
+**1. Whose explanation fits my case, and which I believe least.** Agent 6 (found rr-13) fits my case best. I followed a `partial` read hint, added it to a bulk read because one half of the question had no evidence, and the answer was in that range. Agent 16's account changes how I see my own result. Their hint for rr-23 named `items/extern-crates.md:56-63`, while mine named `64-102`. So my success depended partly on the hint range I happened to get, not only on my choice to read it. I believe Agent 3's success account least as a general lesson, because their key search terms came from background knowledge. One more thing about my session: my outputs never had a "Not shown to you before" part. I can't judge changes that build on it.
+
+**2. Would each change have altered what I did?**
+1. Don't know. I never ran several hinted reads, such as `tokens.md:777-832` and `patterns.md:205-233` (the Continue line). I can't tell whether they held anything I missed.
+2. Don't know. For rr-06, E15 and E16 left lines 720-721 unshown, and I never checked them.
+3. No. None of my excerpts had footnote markers.
+4. No. Q2 and Q24 were marked `evidence`, and both answers were complete.
+5. No. I made only six calls and remembered which hints I hadn't followed.
+6. Yes. I answered rr-04, rr-10, rr-15 and rr-20 as NOT DOCUMENTED after one or two asks each. The instruction would have pushed me to make one more check.
+7. No. My session had no added part.
+8. No, for the same reason.
+9. Don't know. The rustc note for rr-23 and the "only if the type cannot be copied" condition for rr-16 are both limits. I can't tell whether they would have ranked into my first batch.
+10. No change in action. It would have flagged rr-23 and rr-13, but I had already read the ranges for both.
+
+**3. First build, not build, and what's missing.**
+- **Build first: 2 (never stop in the middle).** It is cheap and fixes a cause that recurs across many of the agents' misses.
+- **Don't build: 1 (follow hints automatically).** When a hint is wrong, as with Agent 16's 56-63, it fills the output with wrong text.
+- **Missing from the list:**
+  - Show the lines skipped between two excerpts from the same section. My E65 (66-70) and E66 (81-82) skipped the allowed-positions rule.
+  - Make the read hint cover the best-scoring section rather than a neighbouring range.
+
+VOTE: 2, 10, 9; NOT: 1

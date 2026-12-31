@@ -1,0 +1,14 @@
+1. I noticed it while writing the memo. The memo cites the range that contains it, `topology-spread-constraints.md:107-115`. Whether I registered it specifically when the output first came back, I don't know.
+
+2. The memo only touches it in this sentence: "`minDomains` changes the skew calculation and works only with `DoNotSchedule` (`topology-spread-constraints.md:107-115`)." That says a calculation changes but not what it changes to: the global minimum is treated as 0, so each zone can hold at most maxSkew Pods and the rest stay Pending. I think three things caused this:
+   - I built the zone-unavailable answer around the "Known limitations" passage, which said domains are discovered from existing nodes (`:614-619`).
+   - I treated `minDomains` as an optional extra rather than as part of the answer.
+   - I was cutting sentences to fit the word limit.
+
+   I also never worked out the consequence, or noticed that it only applies when `minDomains` is set above the number of zones still available. Without `minDomains`, the setting behaves as if it were 1.
+
+3. A few things would probably have helped:
+   - A question-specific hint in the batch output linking "zone unavailable" to the `minDomains` lines, instead of only the Known-limitations excerpt that Q5 returned.
+   - An instruction to state the effect of each rule I cite, not just name it.
+
+   More room in the memo would have helped less. The real gap was that I didn't follow the rule through to what it does.

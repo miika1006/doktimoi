@@ -165,7 +165,7 @@ test('Windows spellings of the index root and of absolute references name the sa
   }
 });
 
-test('the OCR data cache is DOKTIMOI_OCR_CACHE, else XDG_CACHE_HOME/doktimoi/ocr, else ~/.cache/doktimoi/ocr', async t => {
+test('the OCR model cache is DOKTIMOI_OCR_CACHE, else XDG_CACHE_HOME/doktimoi/ocr, else ~/.cache/doktimoi/ocr', async t => {
   const base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-ocr-cache-'));
   const saved = { ...process.env };
   t.after(async () => { process.env = saved; await fs.rm(base, { recursive: true, force: true }); });
@@ -174,7 +174,7 @@ test('the OCR data cache is DOKTIMOI_OCR_CACHE, else XDG_CACHE_HOME/doktimoi/ocr
   /** Starts an OCR that cannot download anything and returns where the cache folder was created. */
   const cacheFolderFor = async (name, env) => {
     for (const variable of ['DOKTIMOI_OCR_CACHE', 'XDG_CACHE_HOME']) delete process.env[variable];
-    Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: emptyMirror, HOME: path.join(base, name, 'home'), USERPROFILE: path.join(base, name, 'home') }, env);
+    Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: emptyMirror, HOME: path.join(base, name, 'home'), USERPROFILE: path.join(base, name, 'home') }, env);
     const extraction = createExtraction();
     try { assert.ok((await extraction.ocr(Buffer.from('not an image'))).unavailable); } finally { await extraction.close(); }
   };

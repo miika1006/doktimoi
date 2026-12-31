@@ -1,0 +1,53 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "89c26050cc2aea04f483924df3bdb22ec87a63a2094f91efe6ed9b1a337e7ed1",
+    "files": 131,
+    "bytes": 2664283
+  },
+  "sources": [
+    "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl"
+  ],
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 190301,
+      "costUsd": 0.6019426,
+      "seconds": 40
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117519,
+      "costUsd": 0.49740619999999997,
+      "seconds": 35
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117745,
+      "costUsd": 0.18359559999999997,
+      "seconds": 34
+    },
+    {
+      "pair": 4,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117702,
+      "costUsd": 0.184376,
+      "seconds": 33
+    }
+  ]
+}

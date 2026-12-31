@@ -1,0 +1,17 @@
+**1. What I did differently.** Less than it looks. My process was much like stated-agent 2's:
+- My Q5 batch returned only the limitations section and carried the hint "First result lacks: unavailable". The batch excerpts also didn't define the fields that Q2 named, so I picked a wide range myself (`:60-140`). It started before the definition list.
+- I then wrote one bullet for each field in that read, and minDomains got a bullet like the others.
+- I never searched for minDomains, and I didn't apply it to zone loss. My "When a zone is unavailable" bullet relied on `:605-623` and called the outcome "[N]", just as left-out agents 4 and 6 did.
+
+So the difference is probably that I summarised every field I read rather than only the ones the question named. Why I did that, I don't know.
+
+**2. The explanation I believe least.** The word-limit explanations from left-out agents 1, 2 and 5. Stating the rule takes one sentence, and the memos had up to 1,400 words. Agent 6 says word count wasn't the reason, and my own memo fit the rule in easily. Stated-agent 1 is the most credible, because their call-4 query is evidence recorded before they wrote anything.
+
+**3. One change to the instructions.** Add this wording:
+
+"Before writing that the docs don't establish what happens in a scenario the question names (a failure, outage, missing input or limit), check the definitions you already read for conditional rules ('when…', 'if…less than…') that decide it. Then state the rule and what it causes for that scenario."
+
+What it could make worse:
+- Agents might stretch loosely related conditions to fit a scenario and present inferences as documented.
+- Memos would get longer.
+- Some agents might never use "not established" even when it's correct.

@@ -84,3 +84,18 @@ test('a temporary folder path longer than a Unix socket path limit does not brea
   assert.equal(run(['search', root, '--query', 'SERVER_TOKEN'], env).stdout, SEARCH_ANSWER);
   assert.equal(run(['read', root, 'guide.md:1-3'], env).stdout, SEARCH_ANSWER);
 });
+
+test('the plugin can be replaced while its search server runs', { skip: process.platform !== 'win32' && 'only Windows locks the working folder of a process' }, async t => {
+  const root = await folder(t);
+  const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-plugin-')));
+  t.after(() => fs.rm(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }));
+  const skill = path.resolve(path.dirname(cli), '..'), installed = path.join(home, 'installed');
+  const packages = path.join(skill, 'node_modules');
+  await fs.cp(skill, installed, { recursive: true, filter: source => source !== packages });
+  await fs.symlink(packages, path.join(installed, 'node_modules'), 'junction');
+  const search = spawnSync(process.execPath, [path.join(installed, 'scripts', 'doktimoi.mjs'), 'search', root, '--query', 'SERVER_TOKEN'], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+  assert.equal(search.stdout, SEARCH_ANSWER);
+  const { pid } = await readInfo(root);
+  await fs.rename(installed, path.join(home, 'replaced'));
+  assert.ok(alive(pid), 'the server was running all the while');
+});

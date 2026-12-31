@@ -1,0 +1,20 @@
+1. **Why I made the extra calls**
+   - Call 1 was required by the user. Call 2 followed the skill’s initial batch instruction. No command failed.
+   - Calls 3–6 ran together. The initial batch often returned relevant documents without the requested values. I followed expansion hints for po-01–04, po-07–09 and po-19, sought worksheet guidance for po-14–16, and reformulated searches for po-11–12, po-20 and po-24. I separately scoped po-02 to the original directive to establish both deadlines.
+   - Call 7 was necessary for po-02 because the suggested page ended immediately before the remediation deadlines. The other reads were precautionary checks for qualifications and workbook structure.
+   - Call 8 was unnecessary. I wanted to distinguish proposed requirements from selected controls for po-16. The earlier worksheet excerpt already answered the question.
+   - For po-20–23, missing-term notices and related passages supported the documentation gaps. For po-24, the payment search found an explicit disclaimer, which I interpreted as answering the question.
+
+2. **Changes that would reduce rounds**
+   - Add to SKILL.md, “For large batches, prioritize answer-bearing sentences, numeric values, exceptions and complete table rows over introductory passages.”
+   - Automatically include the next passage when a result ends with a heading or incomplete sentence. This would have avoided the additional po-02 round.
+   - Support a batch request combining searches, scoped searches and reads, with automatic expansion of incomplete matches within a shared budget.
+   - For spreadsheets, return relevant guidance cells alongside examples. For tables, return matching rows, totals and column headers together.
+   - Add, “Once the requested example is documented, do not inspect subsequent worksheet tabs unless the question asks about implementation.”
+
+3. **Unneeded material**
+   - Setup recovery, semantic model instructions, unread checks and editing guidance were irrelevant here.
+   - Repeated extraction warnings, unrelated spreadsheet examples, entire neighboring passages and low-ranked matches consumed substantial context. A single warning per document would suffice.
+
+4. **Checker verdicts**
+   - Po-24 is ambiguous. The template explicitly suggests a no-payment disclaimer, but this is optional wording and establishes no specific award amount. The checker’s verdict is defensible under a strict amount-based interpretation. I would revise my answer to “NOT DOCUMENTED. The template suggests advising reporters that they should expect no payment.” The other verdicts appear sound.

@@ -1,0 +1,27 @@
+**1. Whose explanation fits my case best, and which I believe least**
+
+Agent 13 fits my case best. Our paths were nearly the same: the patterns.md:165-233 read cut off at line 204 with a `Continue` line, and the useful passage then appeared in the "Not shown" part. The difference is that I read on (call 6, patterns.md:330-359) and got the condition, "only if the type cannot be copied".
+
+I need to correct my first reply. That `Continue` hint (205-233) would not have reached the rule, which is at lines 343-345. Also, U24 started at line 345, two lines below the rule's own start, so it showed the example but not the rule above it.
+
+I believe Agent 6 (go) least. Its guess that the "+1 lower-ranked" hit "may have been the passage" is a guess it admits it can't check.
+
+**2. Would each change have altered what I did?**
+1. No. The hinted ranges in call 3 ended at line 233, so following them would not have reached 343.
+2. No. My problem was text before U24, not an excerpt that stopped mid-sentence.
+3. No. None of my results had footnotes.
+4. Don't know. Q16 was already marked `partial`.
+5. No. I had nothing left open that a reminder would have caught.
+6. Yes, a small change. My rr-11 answer said the crate was "presumably" on an older edition; I would have looked that up.
+7. Yes. Call 3 listed 31 U passages, and I matched U24 to rr-16 by hand.
+8. Don't know. U24 was useful, and it came up among a lot of noise.
+9. Don't know. "This applies only if…" is a limiting sentence, but it was at line 345, outside the U24 excerpt (345-359 began at the example).
+10. No. rr-16 asks about one thing only.
+
+**3. What to build first, what not to build, and what is missing**
+
+I would build 9 first, then 7. I would not build 5. In my run every hint I skipped was one I had decided against on purpose, so a standing list would only nag.
+
+What is missing: when an excerpt starts partway into a rule, extend it backwards to that rule's `r[...]` marker. An example without the rule above it drops the condition. That is exactly what U24 did, and it is what misled Agent 13.
+
+VOTE: 9, 7, 2; NOT: 5

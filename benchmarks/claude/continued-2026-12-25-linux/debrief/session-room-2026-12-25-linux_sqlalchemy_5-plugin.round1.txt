@@ -1,0 +1,24 @@
+**1. Did I think I had everything?** Yes. Batch 1 gave Q2 the status `Q2 evidence E4 E5`, with no `partial` and no read hint. E5 looked like a direct answer: `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`. I did notice the footnote marker: my answer says "The table has a footnote [1] that I did not read." So I knew something might be missing, but I treated it as a side detail rather than a condition on the answer.
+
+**2. Did the output point to the missing place?** The `[1]_` marker itself pointed to the footnote, but no read range or hint came with it. The excerpt stopped at line 113, and I didn't read further. I can't fully say why I skipped a one-line read. Probably the `evidence` status and the clean match gave me false confidence. The "from SQLAlchemy 2.1" wording should have made me check for a version condition.
+
+**3. What decided my follow-ups and when to stop?** I asked again only about questions marked `partial` whose excerpts didn't give a value: pre_ping retries, future=True, SQL Server, pool_timeout, mutable, version/events. I stopped once each of those had either a clear passage or two searches that came back empty. Q2 never qualified because of its status.
+
+**"Not shown to you before":** Yes, I read it. Used:
+- U4 (Identity on MSSQL)
+- U5 (future=True)
+- U17 (rowcount counts matched rows)
+- U2/U3 (insertmanyvalues page size)
+- U15 (selectinload with composite keys)
+- U14 (scalar association proxy)
+- U21 (mapper events only at flush)
+
+Noise:
+- the mssql automodule stubs (U8, U9)
+- the SQLite mode=memory lines
+- the composites, baked and examples passages
+- most of the third batch's list, e.g. U25 (aggregate functions)
+
+**Changes that would have brought me the text:**
+1. **Resolve footnote and citation markers.** When an excerpt contains a marker like `[1]_` or `[^1]`, append the footnote's text from the same file. Risk: longer output, and boilerplate footnotes add noise.
+2. **Don't mark an answer complete while a marker is unresolved.** Downgrade it to `partial` with a `read` hint pointing at the footnote's lines. More generally, also do this when the question names a version and the excerpt mentions none. Risk: more `partial` results, so more reads and a weaker signal from the status.

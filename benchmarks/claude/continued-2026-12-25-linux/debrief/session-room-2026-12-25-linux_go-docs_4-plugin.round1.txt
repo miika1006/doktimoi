@@ -1,0 +1,11 @@
+1. **How I got there:** I didn't ask again. I followed a hint and then read on. In call 4 (the second batch), the "Not shown to you before" section included U28 (ref/mod.md:294-300) and U29 (ref/mod.md:310-316). U29 contained the "tries the next entry… error is reported" sentence. In call 5 I read ref/mod.md:300-312 to fill the gap between those two passages.
+
+2. **What told me something was missing:** In call 2, Q16 said "First result lacks: package" and suggested reading ref/mod.md:269-301. E38 talked about HTTP 404/410 fallback, not about resolving a package to a module. I skipped that suggested read at first. Instead, call 4 included an extra ask ("GOPROXY … fallback list"), and that surfaced U28 and U29.
+
+3. **Changes that would help other agents:**
+   - When a "lacks" hint fires, add the nearest passage containing the missing term as an E-excerpt, instead of only naming a range to read.
+   - Merge neighbouring passages from the same section (like U28 and U29) into one excerpt.
+
+**The "Not shown to you before" section:** Yes, I read it and used it.
+- **Used:** U28/U29 (go-16), U35 on go.env defaulting to auto or local (go-10), U20/U29 on pre-release versions (go-14), U23 and U18 on the 1.23 preview and the 1.28 requirement (go-08), U8 on GOMEMLIMIT (go-09), U38 on the GOPROXY default, U5/U6 from Effective Go (go-02).
+- **Noise:** contribute.html, weekly.html, gdb.html, go1.12 assembler, go1.10 reflect, the index.html tutorial listings, and go1.8 GOPATH.

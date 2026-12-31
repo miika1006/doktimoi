@@ -1,0 +1,24 @@
+1. **Why I made the calls**
+   - Call 1 was required by the user. Call 2 followed SKILL.md’s instruction to batch all facts using the questions’ own words.
+   - The initial batch missed several answers because Finnish legal terminology differed from everyday wording. For example, `16-vuotias iltaan` retrieved an unrelated aviation passage. English queries also needed Finnish translations.
+   - Calls 3–6 addressed missing evidence using scoped searches, translations and broader reads. The beer-tax search returned several historical tables and truncated the current rate immediately before its value.
+   - Calls 7–10 checked the complete tax row, citizenship exceptions, youth overtime permits, working-time exceptions and rental-law commencement provisions. These followed source clues and my habit of verifying legal applicability. The rental-law check uncovered an important transitional rule.
+   - Call 11 completed truncated provisions and checked definitions and collective-agreement exceptions.
+   - Call 12 checked whether citizenship waiting periods affected restraining orders. This was unnecessary for the requested answer.
+   - No command failed technically. All five undocumented answers were correctly identified.
+
+2. **Changes that would reduce rounds**
+   - Replace “Build each `--ask` from its question's own words” and “Add no codes, names or synonyms from memory” with “Use likely document terminology, synonyms, grammatical variants and translations when they improve retrieval. Never treat query terms as evidence.”
+   - Support multiple alternative queries per question, sharing one evidence budget, for example `--ask-any "16-vuotias iltaan|nuori työntekijä työajan sijoittelu"`.
+   - Return complete table rows, including their units and version headings. Prioritize the applicable version.
+   - For statutes, return the relevant general provision alongside exceptions and linked commencement provisions.
+   - Permit one mixed follow-up request combining scoped searches, specified reads and automatic expansion of directly referenced sections.
+   - Allocate output by question coverage. Suppress lengthy unrelated matches when distinctive terms are absent.
+
+3. **Unneeded material**
+   - Setup, semantic-model, OCR, spreadsheet, draft-review and unread-passage instructions were irrelevant here.
+   - Repeated historical tables, unrelated evidence and generic `partial output_cap` hints consumed considerable context. Exact absence notices and relevant suggested ranges were useful.
+
+4. **Key and checker**
+   - I see no incorrect automated verdict. The ungraded answers also agree with the supplied keys.
+   - The fl-19 key’s opening “Ei” is potentially misleading because a 14-year-old can personally conclude a contract with guardian permission. The key subsequently explains this correctly.

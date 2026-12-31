@@ -292,8 +292,8 @@ test('old converters rebuild, missing records regenerate and altered records fai
   const index = database(t, root);
   const read = () => JSON.parse(index.manifest());
   const before = read();
-  assert.equal(JSON.parse(before.converter).version, 40);
-  const previous = { ...JSON.parse(before.converter), version: 27 };
+  assert.equal(JSON.parse(before.converter).version, 47);
+  const previous = { ...JSON.parse(before.converter), version: 46 };
   // Written as another process writes it, so the project sees a new revision.
   index.update({ manifest: JSON.stringify({ ...before, converter: JSON.stringify(previous) }) });
   assert.equal((await project.sync()).changed, 1);
@@ -375,4 +375,57 @@ test('a comparison under an outstanding writer returns partial when an old losin
     assert.equal(q.status, 'partial');
     assert.equal(q.reason, 'stale_inventory');
   } finally { await release(); }
+});
+
+test('a source that cannot be read is a failed source until it can be, and the others stay searchable', async t => {
+  const { root, project } = await folder(t, { 'a.md': '# A\n\nALPHA_TERM here.', 'b.md': '# B\n\nBETA_TERM here.', 'z.csv': 'Order,Amount\n001,17\n' });
+  await project.sync();
+  await writeFiles(root, { 'b.md': '# B\n\nBETA_TERM was changed.', 'c.md': '# C\n\nGAMMA_TERM is new.' });
+  const read = fs.readFile, locked = ['b.md', 'c.md'].map(name => path.join(root, name)), tried = [];
+  try {
+    // Stands in for a program that holds the files open, which only Windows can refuse.
+    fs.readFile = async (file, ...args) => {
+      if (!locked.includes(file)) return read(file, ...args);
+      tried.push(path.basename(file));
+      throw Object.assign(new Error('resource busy or locked'), { code: 'EBUSY' });
+    };
+    const first = await project.search(['ALPHA_TERM']);
+    assert.match(render(first.payload), /ALPHA_TERM here\.[^]*Incomplete coverage: failed b\.md \(\+1 other sources\)/);
+    assert.equal(first.metrics.changed, 2);
+    assert.equal((await project.search(['ALPHA_TERM'])).metrics.changed, 0);
+    assert.deepEqual(tried, ['b.md', 'c.md', 'b.md', 'c.md']);
+    // A record question reads all sources in its scope, the unreadable ones as well.
+    const compared = await project.retrieve({ v: 1, questions: [{ ask: 'most', compare: { op: 'max', in: { paths: ['b.md', 'z.csv'] }, field: 'Amount' } }] });
+    assert.match(JSON.stringify(compared.questions), /failed b\.md/);
+    await assert.rejects(project.read('c.md'), /^Error: c\.md: failed: Could not be read \(EBUSY\)/);
+  } finally { fs.readFile = read; }
+  assert.match(render((await project.search(['GAMMA_TERM'])).payload), /GAMMA_TERM is new\.$/);
+  assert.match(render((await project.search(['BETA_TERM'])).payload), /BETA_TERM was changed\.$/);
+});
+
+test('an unchanged source that cannot be read any more leaves the others searchable', async t => {
+  const { root, project } = await folder(t, { 'a.md': '# A\n\nALPHA_TERM in shared words.', 'b.md': '# B\n\nBETA_TERM in shared words.' }, { watch: true });
+  await project.sync();
+  const read = fs.readFile;
+  try {
+    fs.readFile = async (file, ...args) => {
+      if (file === path.join(root, 'b.md')) throw Object.assign(new Error('resource busy or locked'), { code: 'EBUSY' });
+      return read(file, ...args);
+    };
+    // Showing the whole folder gives up on such a source, and the search after it must know of it.
+    assert.equal(await project.wholeFolder({ budget: 1500 }), null);
+    assert.match(render((await project.search(['shared words'])).payload), /ALPHA_TERM[^]*Incomplete coverage: failed b\.md/);
+  } finally { fs.readFile = read; }
+  // Freeing a file is no change of it, so a watching project tries it again only with its next sync.
+  await project.sync();
+  assert.match(render((await project.search(['BETA_TERM'])).payload), /BETA_TERM in shared words\.$/);
+  const batch = { v: 1, questions: [{ ask: 'shared words', queries: ['shared words'] }] };
+  try {
+    fs.readFile = async (file, ...args) => {
+      if (file === path.join(root, 'b.md')) throw Object.assign(new Error('operation not permitted'), { code: 'EPERM' });
+      return read(file, ...args);
+    };
+    const { evidence } = await project.retrieve(batch);
+    assert.ok(evidence.length && evidence.every(item => item.ref.startsWith('a.md:')), JSON.stringify(evidence));
+  } finally { fs.readFile = read; }
 });

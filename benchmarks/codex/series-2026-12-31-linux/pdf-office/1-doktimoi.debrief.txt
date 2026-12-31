@@ -1,0 +1,23 @@
+1. **Why I made the extra calls**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to start with one default-budget batch covering every fact.
+   - Call 3 followed `partial output_cap` hints to recover missing deadlines, table values and spreadsheet guidance. I expected targeted excerpts. The Texas request returned almost the entire nationwide table.
+   - Call 4 ran alongside call 3 to recover missing remediation deadlines, aviation estimates and risk calculations. The risk query retrieved prioritization guidance instead of the calculation.
+   - Call 5 sought the risk formula, Kaspersky implementation exception, payment provisions and remediation timing. The last query was unnecessary verification on my part.
+   - Call 6 scoped payment evidence to the template because call 5 returned the directive instead. Call 7 checked surrounding conditions, partly from output hints and partly from my verification habit.
+   - Call 8 was unnecessary for the core answers. I pursued supersession language and intermediate disclosure deadlines when sufficient evidence was already available.
+   - No command failed. For po-20–23, missing-term notices and related passages supported abstention. For po-24, I incorrectly converted optional no-payment language into a definite answer.
+
+2. **Changes that would reduce rounds**
+   - Add to SKILL.md: “For large batches, preserve complete answer-bearing sentences, including adjacent numerical values, exceptions and governing negations. Prefer one complete passage per question over several fragments.”
+   - Support per-question scope, alternate queries and requested evidence types in one batch, for example `{"ask":"reporter payment","path":"office/...template.docx","type":"amount"}`.
+   - Return table headers plus matching rows and totals, with precise citations. For spreadsheets, prioritize calculation guidance and formulas when the question asks how something is calculated.
+   - Distinguish `subject_found_value_missing` from `evidence`. Add “Optional wording, examples and separate programs do not establish an actual payment amount.”
+   - Automatically expand truncated answer sentences within the initial batch budget.
+
+3. **Unneeded material**
+   - Repeated extraction warnings, unrelated table rows, blank spreadsheet labels, generic background passages and repeated evidence headers consumed context.
+   - Setup, semantic-model, editing and unread-passages instructions were unnecessary for this task.
+
+4. **Checker verdicts**
+   - I agree with the po-24 verdict. The template supplies optional waiver language without establishing a bounty amount. I should have answered `NOT DOCUMENTED`.
+   - No other verdict appears wrong. My po-05 answer omitted the initial one-production-system condition despite retrieving it.

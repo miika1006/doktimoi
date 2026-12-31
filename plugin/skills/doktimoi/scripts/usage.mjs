@@ -1,5 +1,5 @@
 // A local log of what doktimoi's retrieval calls returned, so a user can see whether it pays off
-// in their folder (`status --usage`). One JSON line per search, batch or read call in
+// in their folder (`status --usage`). One JSON line per search, batch, read or unread call in
 // .doktimoi/usage.jsonl. A line holds counts and sizes only: never query text or paths, because
 // the file sits next to the documents and may be shared or backed up.
 import fs from 'node:fs/promises';
@@ -69,7 +69,7 @@ export async function readUsage(root, days, now = Date.now()) {
 export function summarizeUsage(entries, days) {
   if (!entries.length) return `Usage, last ${days} days: no search, batch or read calls logged.`;
   const lines = [`Usage, last ${days} days: ${entries.length} calls on ${new Set(entries.map(entry => entry.t.slice(0, 10))).size} days`];
-  for (const command of ['batch', 'search', 'read']) {
+  for (const command of ['batch', 'search', 'read', 'unread']) {
     const calls = entries.filter(entry => entry.command === command);
     if (!calls.length) continue;
     const mean = key => Math.round(calls.reduce((sum, entry) => sum + (entry[key] ?? 0), 0) / calls.length);

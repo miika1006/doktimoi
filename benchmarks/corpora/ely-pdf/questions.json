@@ -1,0 +1,533 @@
+{
+  "corpus": "ely-pdf",
+  "role": "heldout",
+  "languages": [
+    "fi",
+    "sv"
+  ],
+  "written": "2026-12-25",
+  "sealed": "Kept from the search until the agent runs of the comparison are done.",
+  "questions": [
+    {
+      "id": "ep-01",
+      "ask": "Milloin maaseudun yritystuen loppumaksuhakemus on viimeistään jätettävä, ja mitä samalla on tallennettava Hyrrään?",
+      "lang": "fi",
+      "queries": [
+        "loppumaksuhakemus määräaika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "Loppumaksuhakemus on toimitettava neljän kuukauden kuluessa"
+        },
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "pitää tallentaa seurantatiedot Hyrrään"
+        }
+      ],
+      "answer": "Neljän kuukauden kuluessa tukipäätöksessä hankkeelle määritetystä loppupäivästä; samalla tallennetaan seurantatiedot.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-02",
+      "ask": "Paljonko perustamistuesta voi saada ensimmäisessä maksuerässä, ja mitä uudelta yritykseltä vaaditaan ennen sitä?",
+      "lang": "fi",
+      "queries": [
+        "perustamistuki ensimmäinen erä"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "Ensimmäinen erä voi olla enintään kolmasosa myönnetystä tuesta"
+        },
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "kun yritys on perustettu ja merkitty"
+        }
+      ],
+      "answer": "Enintään kolmasosa. Yrityksen on oltava perustettu ja merkitty kaupparekisteriin, arvonlisäverovelvollisten rekisteriin ja ennakkoperintärekisteriin.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-03",
+      "ask": "Mitä seuraa, jos maaseuturahaston maksuhakemuksessa on liikaa tukikelvottomia kuluja, ja voiko siltä välttyä?",
+      "lang": "fi",
+      "queries": [
+        "tukikelvottomat kustannukset sanktio maksuhakemus"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "yli 10 % suhteessa hyväksyttävin kustannuksiin"
+        },
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "Menettelyä ei käytetä, jos voidaan osoittaa"
+        }
+      ],
+      "answer": "Jos niitä on yli 10 % suhteessa hyväksyttäviin, hylätyn erän mukaan laskettu tuki jää lopullisesti saamatta. Ei käytetä, jos osoitetaan, ettei virhe ollut tuensaajan syytä.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-04",
+      "ask": "Kaakkois-Suomen yrityksen investointituki on 60 000 euroa, ja mukana on 3 000 euron hankinta. Mitä näiden summien takia pitää liittää maksuhakemukseen?",
+      "lang": "fi",
+      "queries": [
+        "maksuhakemuksen liitteet kohtuullisuus tiedotusjuliste"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "yli 2500 euron hankintoja"
+        },
+        {
+          "source": "Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+          "phrase": "jos tuki on yli 50000 euroa"
+        }
+      ],
+      "answer": "Selvitys kustannusten kohtuullisuudesta (yli 2 500 euron hankinnat, jos sitä ei selvitetty tukea myönnettäessä) ja kuva kohteeseen kiinnitetystä A3-tiedotusjulisteesta (tuki yli 50 000 euroa).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-05",
+      "ask": "Voiko Jyväskylän rajatulla kaupunkialueella toimiva yritys saada maaseutuohjelman yritystukea?",
+      "lang": "fi",
+      "queries": [
+        "Jyväskylä kaupunkialue yritystuki rajaus poikkeus"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Maaseutuohjelman yritystukea ei voida myöntää tämän rajauksen sisäpuolella"
+        },
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Poikkeuksen muodostavat maatilat ja maataloustuotteiden jalostusta"
+        }
+      ],
+      "answer": "Ei yleensä. Poikkeuksena maatilat ja maataloustuotteiden jalostusta ja kaupanpitämistä harjoittavat yritykset; lisäksi Killerin raviradan alue on kokonaan tukikelpoinen.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-06",
+      "ask": "Mikä on perustamistuen enimmäismäärä Keski-Suomessa, kun sitä haetaan JyväsRiihen kautta, ja paljonko se on muuten?",
+      "lang": "fi",
+      "queries": [
+        "perustamistuki enimmäismäärä JyväsRiihi"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Perustamistuki 5000 - 10 000 e"
+        },
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Tuen määrä on maksimissaan 35 000 euroa"
+        }
+      ],
+      "answer": "JyväsRiihestä 5 000-10 000 euroa; yleisesti enintään 35 000 euroa.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-07",
+      "ask": "Meillä on 7 000 euron laiteinvestointi maaseudulla Keski-Suomessa. Kannattaako tukea hakea ELY-keskuksesta?",
+      "lang": "fi",
+      "queries": [
+        "investointituki alle 10 000 euroa Leader"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Tukea ei myönnetä alle 10 000 euron investointiin silloin"
+        },
+        {
+          "source": "KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+          "phrase": "Leader-ryhmät voivat tukea myös pienempiä investointeja"
+        }
+      ],
+      "answer": "Ei: ELY-keskus ei tue alle 10 000 euron investointeja. Leader-ryhmä voi tukea pienempiäkin; pienin myönnettävä tuki on 2 000 euroa.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-08",
+      "ask": "Mihin aikaan Destian ratatöiden meluisimmat vaiheet pitää päätöksen mukaan ajoittaa, ja saako yöllä tehdä töitä?",
+      "lang": "fi",
+      "queries": [
+        "erityisen häiritsevä melu ajoitus määräys ratatyö"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "destia melu kvl Kotka 2021.pdf",
+          "phrase": "mahdollisuuksien mukaan ajoittaa arkipäiviin klo 7–18"
+        },
+        {
+          "source": "destia melu kvl Kotka 2021.pdf",
+          "phrase": "Pakottavista syistä johtuen työtä voidaan tehdä myös"
+        }
+      ],
+      "answer": "Mahdollisuuksien mukaan arkisin klo 7-18 (Kouvola ehdotti klo 7-22). Pakottavista syistä myös viikonloppuisin, iltaisin ja öisin, jolloin tiedotukseen on kiinnitettävä erityistä huomiota.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-09",
+      "ask": "Kenelle Destian on jaettava tiedote ratatöiden melusta, jos keskiäänitasoa on vaikea arvioida?",
+      "lang": "fi",
+      "queries": [
+        "tiedote melu tärinä kiinteistöt etäisyys"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "destia melu kvl Kotka 2021.pdf",
+          "phrase": "jotka sijaitsevat alle 300"
+        }
+      ],
+      "answer": "Melulle ja tärinälle herkille kiinteistöille alle 300 metrin päässä kohteesta; muuten niille, joilla keskiäänitaso ylittää päivällä 55 dB(A) tai yöllä 50 dB(A).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-10",
+      "ask": "Kuinka puhtaaksi maaperä on puhdistettava Tavastilantiellä ja kuinka puhtaaksi Kaihtulantiellä?",
+      "lang": "fi",
+      "queries": [
+        "Tavastilantie maaperä ohjearvo",
+        "Kaihtulantie maaperä ohjearvo pintamaa"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "PIMA-Päätös_Tavastilantie 385.pdf",
+          "phrase": "määriteltyjä ylempiä"
+        },
+        {
+          "source": "PIMA-Päätös_Kaihtulantie 605.pdf",
+          "phrase": "määriteltyjä alempia"
+        },
+        {
+          "source": "PIMA-Päätös_Kaihtulantie 605.pdf",
+          "phrase": "ettei siihen jää kynnysarvon ylittäviä haitta-ainepitoisuuksia"
+        }
+      ],
+      "answer": "Tavastilantiellä ylempien ohjearvojen alle, Kaihtulantiellä alempien; siellä päällystämättömien alueiden pintamaa (0-1 m) lisäksi kynnysarvon alle.",
+      "tags": [
+        "two-documents",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-11",
+      "ask": "Milloin Tavastilantien puhdistuksen loppuraportti on toimitettava ja kenelle?",
+      "lang": "fi",
+      "queries": [
+        "Tavastilantie loppuraportti"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "PIMA-Päätös_Tavastilantie 385.pdf",
+          "phrase": "kolmen (3) kuukauden kuluessa puhdistustoimenpiteiden"
+        }
+      ],
+      "answer": "Kolmen kuukauden kuluessa töiden päättymisestä Kaakkois-Suomen ELY-keskukselle ja Kotkan kaupungille.",
+      "tags": []
+    },
+    {
+      "id": "ep-12",
+      "ask": "Saako fysioterapeutin työluvan Pohjois-Karjalassa puoltaa ilman työvoiman saatavuusselvitystä?",
+      "lang": "fi",
+      "queries": [
+        "Pohjois-Karjala työlupalinjaus sosiaali- ja terveysala"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Pohjois-Karjala_alueellinen_tyolupalinjaus_kesakuu_2021.pdf",
+          "phrase": "lukien 3255 fysioterapeutti"
+        }
+      ],
+      "answer": "Ei: sosiaali- ja terveysalan nimikkeet on hyväksytty fysioterapeuttia lukuun ottamatta, joten paikka on ilmoitettava TE-palvelujen sivuilla vähintään kahdeksi viikoksi.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-13",
+      "ask": "Mitkä siivousalan työt on rajattu pois Pohjois-Savon työlupalinjauksesta?",
+      "lang": "fi",
+      "queries": [
+        "Pohjois-Savo työlupalinjaus siivoojat"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Alueellinen työlupalinjaus, Pohjois-Savo 2021.pdf",
+          "phrase": "lukien 91123 Sairaala- ja"
+        },
+        {
+          "source": "Alueellinen työlupalinjaus, Pohjois-Savo 2021.pdf",
+          "phrase": "Päiväkotiapulaiset"
+        }
+      ],
+      "answer": "Sairaala- ja laitosapulaiset (91123) sekä päiväkotiapulaiset (91124).",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-14",
+      "ask": "Pitääkö palveluntuottajan kertoa Etelä-Savon ELY-keskukselle, jos valmennukseen osallistuvalla on koronatartunta?",
+      "lang": "fi",
+      "queries": [
+        "koronavirustartunta ilmoittaminen palveluntuottaja karanteeni"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Ohje koulutuksenjärjestäjille ja palveluntuottajille 6.11.2020 Etelä-Savo.pdf",
+          "phrase": "Henkilön koronavirustartunta on terveystieto, jota ei saa ilmoittaa missään tilanteessa"
+        }
+      ],
+      "answer": "Ei, tartuntaa ei saa ilmoittaa. Karanteenissa olevien määrä ilmoitetaan ilman nimiä.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-15",
+      "ask": "Tarvitseeko Jarmo Toikka Ky:n käsittelykeskuksen muutos YVA-menettelyn?",
+      "lang": "fi",
+      "queries": [
+        "Toikka YVA-menettelyn soveltaminen päätös"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "PÄÄTÖS YVA_MENETTELYN SOVELTAMISESTA_JToikka Ky02062021.pdf",
+          "phrase": "ollen edellytä arviointimenettelyn soveltamista"
+        }
+      ],
+      "answer": "Ei hankeluettelon eikä yksittäistapauksen harkinnan (YVA-laki 3 § 2 mom.) perusteella.",
+      "tags": []
+    },
+    {
+      "id": "ep-16",
+      "ask": "Kuinka usein Saimaan kanavan fysikaalis-kemialliset näytteet otetaan, ja milloin biologisen tarkkailun tulokset raportoidaan?",
+      "lang": "fi",
+      "queries": [
+        "Saimaan kanava tarkkailu näytteet raportointi"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "21v880 SAIMAAN KANAVAN VESISTÖALUEEN YHTEISTARKKAILUOHJELMA.pdf",
+          "phrase": "tarkkailun näytteet otetaan 4 kertaa vuodessa"
+        },
+        {
+          "source": "21v880 SAIMAAN KANAVAN VESISTÖALUEEN YHTEISTARKKAILUOHJELMA.pdf",
+          "phrase": "vuoden toukokuun loppuun mennessä"
+        }
+      ],
+      "answer": "Neljä kertaa vuodessa (maalis-huhtikuu, toukokuu, elokuu, loka-marraskuu); biologiset seuraavan vuoden toukokuun loppuun mennessä.",
+      "tags": []
+    },
+    {
+      "id": "ep-17",
+      "ask": "Paljonko Riihimäen seutukunnassa oli työttömiä työnhakijoita tammikuussa 2019 ja joulukuussa 2020?",
+      "lang": "fi",
+      "queries": [
+        "Riihimäki työttömät työnhakijat seutukunnittain"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Työllisyyskatsaus tammikuu 2019.pdf",
+          "phrase": "Riihimäki 1 521"
+        },
+        {
+          "source": "Tyollisyyskatsaus_HameEly_joulukuu20.pdf",
+          "phrase": "Riihimäki 2 148"
+        }
+      ],
+      "answer": "1 521 tammikuussa 2019 ja 2 148 joulukuussa 2020.",
+      "tags": [
+        "table",
+        "two-documents"
+      ]
+    },
+    {
+      "id": "ep-18",
+      "ask": "Montako palkkaturvahakemusta ELY-keskuksissa käsiteltiin vuonna 2020, ja mikä selitti muutosta edellisvuodesta?",
+      "lang": "fi",
+      "queries": [
+        "palkkaturvahakemukset 2020 määrä kasvu"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Tilinpäätös 2020.pdf",
+          "phrase": "määrä (5 781) nousi huomattavasti edelliseen vuoteen (4 833) verrattuna"
+        }
+      ],
+      "answer": "5 781, edellisvuonna 4 833. Syynä lisääntyneet henkilöresurssit ja käsittelyprosessin uudistaminen ja sähköistäminen.",
+      "tags": []
+    },
+    {
+      "id": "ep-19",
+      "ask": "Mitkä pyydykset kiellettiin Rantasalmen Haapaselällä norpan takia, ja kuinka leveä katiskan nielu saa olla?",
+      "lang": "fi",
+      "queries": [
+        "Haapaselkä kalastusrajoitukset norppa katiska"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Uutisrysaa 1 2019.pdf",
+          "phrase": "kuten riimuverkot ja vahvalankaiset verkot"
+        },
+        {
+          "source": "Uutisrysaa 1 2019.pdf",
+          "phrase": "eivät saa levitä yli 15 cm leveäksi"
+        }
+      ],
+      "answer": "Ympäri vuoden riimuverkot ja vahvalankaiset verkot; verkkokalastus 30.6. asti muikkuverkkoja lukuun ottamatta. Nielu enintään 15 cm. Voimassa 31.12.2020 asti.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "ep-20",
+      "ask": "Kuinka pitkä aika tarjoajalla on hakea hankintaoikaisua ruotsinkielisen ohjeen mukaan, ja mihin mennessä oikaisun on oltava perillä?",
+      "lang": "fi",
+      "queries": [
+        "upphandlingsrättelse tidsfrist",
+        "hankintaoikaisu määräaika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Oikaisuohje_hankintamenettely_ruotsi101062012.pdf",
+          "phrase": "inom 14 dagar efter att parten har fått del"
+        },
+        {
+          "source": "Oikaisuohje_hankintamenettely_ruotsi101062012.pdf",
+          "phrase": "före tjänstetidens slut"
+        }
+      ],
+      "answer": "14 päivää päätöksen tiedoksisaannista; perillä määräajan viimeisenä päivänä ennen virka-ajan päättymistä.",
+      "tags": [
+        "cross-language"
+      ]
+    },
+    {
+      "id": "ep-21",
+      "ask": "Paljonko lemmikkieläimen tuontilupa maksaa?",
+      "lang": "fi",
+      "queries": [
+        "lemmikkieläin tuontilupa"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "lemmik"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "ep-22",
+      "ask": "Mikä on ELY-keskuksen työntekijöiden lounasedun arvo?",
+      "lang": "fi",
+      "queries": [
+        "lounasetu"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "lounasetu",
+        "lounasseteli"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "ep-23",
+      "ask": "Kuinka suuri on pysäköintivirhemaksu?",
+      "lang": "fi",
+      "queries": [
+        "pysäköintivirhemaksu"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "pysäköintivirhe",
+        "parkkisak"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "ep-24",
+      "ask": "Paljonko metsästyskortti maksaa?",
+      "lang": "fi",
+      "queries": [
+        "metsästyskortti hinta"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "metsästyskort",
+        "riistanhoitomaksu"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "ep-25",
+      "ask": "Miten haen kotitalousvähennystä remontista?",
+      "lang": "fi",
+      "queries": [
+        "kotitalousvähennys"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "kotitalousväh"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+1. **I don't know whether I noticed it.** The sentence was in the read of `topology-spread-constraints.md:76-126` in tool call 3. Nothing I wrote afterwards mentions `minDomains`, so I can't show that I registered it, either when reading or when writing.
+
+2. **The memo doesn't cover it.** The nearest thing is the inference in Q2: "with a hard zone constraint, replacement Pods for a lost zone may stay Pending." That sentence doesn't name `minDomains`, and it doesn't say that the global minimum is treated as 0. It's a vaguer guess than the documented rule. A likely reason, though I can't confirm it: I matched "zone unavailable" to the search that targeted it. That search sent me to the Known limitations section (605-623), so I answered from there. Question 2 listed maxSkew, topologyKey and the two `whenUnsatisfiable` values, but not `minDomains`, so I probably filed the field as an optional extra.
+
+3. **What would have helped:**
+   - The `--ask "topology spread zone unavailable known limitations"` returning lines 109-112 as their own evidence.
+   - A short excerpt that pairs "fewer eligible domains" with what happens to scheduling, without the feature-gate note in between.
+   - An instruction to look for rules covering the reduced-capacity condition inside field definitions, not only in limitations sections.
+
+   More room in the memo would not have changed this. It was the link from zone loss to this field that was missing.

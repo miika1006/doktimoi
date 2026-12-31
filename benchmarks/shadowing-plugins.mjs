@@ -7,9 +7,95 @@
  * @example
  * assertNoShadowingPlugin(repo); // throws when ~/.claude has doktimoi@... installed elsewhere
  */
-import { existsSync, readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+
+/**
+ * Prevents either host from reusing the outer agent's session or document history.
+ * @example const env = benchmarkEnvironment(process.env)
+ */
+export function benchmarkEnvironment(parent = process.env) {
+  const { CLAUDECODE, CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID, ...env } = parent;
+  return env;
+}
+
+/**
+ * Checks the first nonempty global instructions file, which can load even with user config disabled.
+ * @throws {Error} If the active profile would add guidance to the benchmark.
+ * @example assertCodexProfile()
+ */
+export function assertCodexProfile(home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex')) {
+  for (const name of ['AGENTS.override.md', 'AGENTS.md']) {
+    let text;
+    try { text = readFileSync(path.join(home, name), 'utf8').trim(); }
+    catch (error) {
+      if (error.code === 'ENOENT') continue;
+      throw new Error('Cannot verify the Codex profile for this benchmark');
+    }
+    if (!text) continue;
+    if (/^<!--\s*-->$/.test(text)) return;
+    throw new Error('Use a clean Codex profile without global instructions for the entire benchmark');
+  }
+}
+
+/**
+ * Keeps authentication while excluding personal instructions from measured Claude runs.
+ * @example const env = claudeEnvironment(process.env)
+ */
+export function claudeEnvironment(parent = process.env) {
+  return { ...benchmarkEnvironment(parent), CLAUDE_CODE_DISABLE_CLAUDE_MDS: '1', CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' };
+}
+
+/**
+ * Rejects a measurement when Claude reports extra context or a different plugin than requested.
+ * @param {object[]} events Streamed events, including any hook events before initialization.
+ * @param {string} [plugin] Checkout plugin directory, omitted for controls and explicit skill reads.
+ * @param {string} [configDir] Claude Code's configuration folder, whose own skills must not load.
+ * @throws {Error} If initialization is missing or contradicts the intended arm.
+ * @example assertClaudeSession(events, pluginDir);
+ */
+export function assertClaudeSession(events, plugin, configDir = claudeConfigDir()) {
+  const init = events.find(event => event.type === 'system' && event.subtype === 'init');
+  if (!init || !Array.isArray(init.plugins) || !Array.isArray(init.skills)) throw new Error('Missing Claude init details');
+  if (init.mcp_servers?.length !== 0) throw new Error('Expected no MCP servers');
+  if (init.additional_directories?.length) throw new Error('Unexpected additional directories');
+  if (Object.values(init.memory_paths ?? {}).some(Boolean)) throw new Error('Unexpected Claude memory');
+  const extra = init.plugins.filter(entry => entry.path !== 'builtin');
+  if (plugin ? extra.length !== 1 || extra[0].name !== 'doktimoi' || path.resolve(extra[0].path) !== path.resolve(plugin) : extra.length) {
+    throw new Error('Claude loaded a different plugin set than requested');
+  }
+  if (plugin ? !init.skills.includes('doktimoi:doktimoi') : init.skills.some(name => /^doktimoi(?::|$)/i.test(name))) {
+    throw new Error('Unexpected Doktimoi skill state');
+  }
+  const personal = personalSkills(configDir);
+  const foreign = init.skills.filter(name => name.includes(':') ? !(plugin && name.startsWith('doktimoi:')) : personal.has(name));
+  if (foreign.length) throw new Error(`Unexpected skills: ${foreign.join(', ')}`);
+  if ((init.output_style ?? 'default') !== 'default') throw new Error('Unexpected output style');
+  if (!plugin && events.some(event => event.type === 'system' && /^hook_/.test(event.subtype))) throw new Error('Unexpected hook in a session without the plugin');
+}
+
+/**
+ * Rejects failed isolation and incomplete retrieval before a run can be resumed or scored.
+ * @example assertRunAudit(report.runs[0], report.retrieval)
+ */
+export function assertRunAudit({ mode, pair, audit }, retrieval) {
+  const name = `${pair}-${mode}`;
+  assert.equal(audit?.passed, true, `Failed audit in ${name}. Review its recorded commands.`);
+  if (!['doktimoi', 'plugin', 'subagent'].includes(mode)) return;
+  // Older summaries counted all operations together, so subtract every error for a lower bound.
+  const successful = audit.successfulDoktimoiCommands ?? audit.doktimoiCommands - audit.operationErrors?.length;
+  assert.ok(Number.isSafeInteger(successful) && successful > 0 && successful <= audit.doktimoiCommands,
+    `${name} has no verified successful retrieval`);
+  if (retrieval === 'hybrid') {
+    assert.ok(Number.isSafeInteger(audit.successfulHybridCommands) && audit.successfulHybridCommands > 0,
+      `${name} has no successful hybrid command`);
+  }
+  if (retrieval === 'auto') {
+    assert.equal(audit.autoOutcomes?.failed, 0, `${name} has failed or unverified semantic fallback`);
+  }
+}
 
 /**
  * Throws when an installed doktimoi plugin other than `repo` would run in place of it.
@@ -54,6 +140,13 @@ export function shadowingPlugins(repo, configDir = claudeConfigDir()) {
     .filter(([name]) => name.split('@')[0] === 'doktimoi')
     .flatMap(([name, installs]) => (Array.isArray(installs) ? installs : []).map(install => ({ name, installPath: install?.installPath })))
     .filter(plugin => typeof plugin.installPath === 'string' && path.resolve(plugin.installPath).toLowerCase() !== own);
+}
+
+/** Names of the skills the user keeps in the configuration folder, which every isolated session must leave out. */
+function personalSkills(configDir) {
+  const folder = path.join(configDir, 'skills');
+  if (!existsSync(folder)) return new Set();
+  return new Set(readdirSync(folder).filter(name => existsSync(path.join(folder, name, 'SKILL.md'))));
 }
 
 /** Claude Code's configuration folder: CLAUDE_CONFIG_DIR, else ~/.claude. */

@@ -1,0 +1,24 @@
+1. **Why I made extra calls**
+   - Call 3 followed the initial batch’s `partial output_cap` hints. I expected the requested ranges to fit together. The NICS request expanded to nearly the entire table, exhausting the output cap before the FAA and worksheet references.
+   - Call 4 ran alongside call 3. I followed the skill’s focused-search advice to investigate missing topics and possible payment terminology. The incident and compromise searches added little.
+   - Call 5 recovered omitted references and looked for the successor directive’s actual deadlines. The FAA hint led to flightcrew training and a cost-table heading, without the figures.
+   - Call 6 followed the FAA table onto the next page. I also guessed a worksheet range to check whether the proposed requirements were selected. That was my own unnecessary verification habit. The range was invalid.
+   - Call 7 followed the error’s suggested valid reference. It returned generic worksheet instructions and was unnecessary.
+   - For po-24, I interpreted suggested no-payment language as establishing the sample policy’s actual payment terms. The wording was optional, so that inference was too strong.
+
+2. **Changes that would reduce rounds**
+   - Add to SKILL.md, “For large batches, group independent follow-up reads into parallel calls by document or topic to avoid a shared output cap.”
+   - Support exact-range reads for extracted PDF lines and spreadsheet rows. A request for Texas and Totals should return the header and those rows.
+   - Rank passages containing requested quantities, deadlines and operative requirements above introductory descriptions. Return adjacent table continuation rows when a cost heading matches.
+   - Include worksheet bounds in evidence headers, such as `Selected Controls!rows:1-6 (last populated row: 6)`.
+   - Add, “Optional template language does not establish an adopted policy or a definite amount. Distinguish an unspecified reward from an explicit zero-dollar reward.”
+   - Suggest answer-bearing follow-up queries alongside generic read hints.
+
+3. **What I did not need**
+   - Repeated extraction warnings, unrelated table rows, generic worksheet guidance and lower-ranked excerpts matching incidental words.
+   - Setup, model installation and editing instructions were irrelevant to this already-indexed, read-only task.
+   - The final worksheet verification added no evidence.
+
+4. **Checker verdicts**
+
+   I agree with the po-24 verdict under the requested documentation standard. The template suggests a disclaimer but specifies no reward amount. I should have marked it `NOT DOCUMENTED` and explained the optional disclaimer. I see no other incorrect verdict.

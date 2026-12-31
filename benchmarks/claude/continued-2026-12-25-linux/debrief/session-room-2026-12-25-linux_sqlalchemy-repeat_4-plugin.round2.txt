@@ -1,0 +1,19 @@
+**1. Whose explanation fits my case, and which I believe least.** Agent 10's fits best. Like me, they missed both questions in the same way: they saw `[1]_`, said in the answer that they hadn't read it, and wrote an inference label instead of checking. I believe Agent 3 (found sa-15) least as a lesson for the tool. They say they found the answer using `native_enum`, a term from outside knowledge, so their success says little about the output.
+
+Correction to my first reply: my one `read` call packed in nine ranges and hit `Output cap reached; not read: core/connections.rst:2351-2388`. That pushed me to save reads. Also, in my second batch I never asked about `before_update` on its own.
+
+**2. Would each change have changed what I did?**
+1. No. My sa-20 hint was `orm/versioning.rst:50-91`, and the hint I did follow, `dml.rst:1013-1052`, didn't contain the sentence.
+2. Don't know. E55 ends at "include:". Continuing it would have shown the list of unsupported operations, and I can't tell whether that includes the "only flush" sentence. E54 is a bare bullet, and the sentence that introduces it comes before it, not after.
+3. Yes. sa-02's footnote would have been printed right next to E5.
+4. Yes. "2.1 not found" next to Q2 would have made me check.
+5. No. The hints I skipped didn't point to either missing passage.
+6. Yes. I wrote both "inference" (sa-20) and "did not read that footnote" (sa-02). One lookup on those would probably have found both.
+7. Don't know. I already mapped the U-passages to questions myself without trouble.
+8. No. The U-passages supplied about ten of my answers, so cutting them would have hurt.
+9. Probably yes. The missing sentence is a negation ("only… not ORM-level"), so this ranking could have put it in a "Not shown" list.
+10. Don't know. E54 matched `before_update`, so the tool might have counted that part as covered.
+
+**3. What to build first, what not to build, and what's missing.** Build 3 first: it's cheap, it always does the same thing, and it would have fixed sa-02 directly. Don't build 8: the added part was my most productive source, and trimming it risks losing passages like U4 (pre_ping) and U1 (Identity). Missing from the list: when a hit is a bare list item, print the sentence that introduces the list. Change 2 only extends forward, so it wouldn't have helped with E54.
+
+VOTE: 3, 6, 4; NOT: 8

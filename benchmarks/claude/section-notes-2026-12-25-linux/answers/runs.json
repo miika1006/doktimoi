@@ -1,0 +1,15 @@
+{
+  "added": "notes.json",
+  "runs": [
+    "benchmarks/claude/kube-2026-12-22-linux/plugin/4-plugin.events.jsonl",
+    "benchmarks/claude/meaning-search-2026-12-25-linux/kubernetes/2-plugin.events.jsonl",
+    "benchmarks/claude/kube-2026-12-22-linux/plugin-repeat/5-plugin.events.jsonl",
+    "benchmarks/claude/two-batches-2026-12-25-linux/kubernetes/1-plugin.events.jsonl",
+    "benchmarks/claude/two-batches-2026-12-25-linux/kubernetes/4-plugin.events.jsonl",
+    "benchmarks/claude/session-coverage-2026-12-25-linux/kubernetes/3-plugin.events.jsonl",
+    "benchmarks/claude/session-coverage-2026-12-25-linux/kubernetes/4-plugin.events.jsonl",
+    "benchmarks/claude/session-coverage-2026-12-25-linux/kubernetes/5-plugin.events.jsonl",
+    "benchmarks/claude/kube-2026-12-22-linux/plugin/2-plugin.events.jsonl",
+    "benchmarks/claude/kube-2026-12-22-linux/plugin/5-plugin.events.jsonl"
+  ]
+}

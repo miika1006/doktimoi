@@ -1,0 +1,22 @@
+1. **Calls and misses**
+   - There were no failed or repeated calls.
+   - The `read` was my choice. I saw no v1 shape for a tie at second place, and I expected `compare` max to return only the top row. I needed `sector-counts.csv` for or-09.
+   - Adding `top-economies.csv` to that read was unnecessary, because the or-06 compare/join already covered it. The extra United States 2024 lookup was also an unused precaution, in case population had no 2025 row.
+   - The `read` ran in parallel with the batch, so it added output but no round.
+   - or-03 and or-05 were not retrieval misses. The tool returned the right rows and quotients, 53155.5451 and 68043.5467.
+
+2. **Fewer rounds**
+   - The three rounds were skill plus `files`, then batch plus `read`, then the answer. With this workflow I see little to cut: the batch needs the field labels from `files`. Only having the `files` output in the session context at the start would remove a round.
+   - To remove the extra call, document a ranking shape, such as `"compare":{"op":"max","top":3}` with ties included. The output already says "nearest 5 shown", so the `files` template could say: "compare also shows the nearest 5 records, so use it for second place and ties." I would then have used compare for or-09.
+   - The template could also state that a v1 request can include `read` items, if it can. The skill text mentions "mixed searches and reads" but gives no example there.
+
+3. **Not needed**
+   - The "Not shown to you before" block after `read` (U1–U19) was the largest waste. It held Autodesk, payment processors and decades of United Arab Emirates rows, none relevant. It made up most of the 13,254 characters. I suggest suppressing it for table rows, or when the batch has answered the questions.
+   - The charge, editions and `asOf` template, and the skill's sections on `unread`, `--small`, prose `--ask` and images, went unused here.
+   - Repeated header-row excerpts (E2, E4, E18) added little, since most excerpts already print their columns.
+
+4. **Keys and verdicts**
+   - **or-03 and or-05:** the "not found" verdicts look like format mismatches. I wrote 53,155.5 and 68 043,5; the keys are the same quotients rounded to 53,156 and 68 044. The checker should accept a rounding tolerance.
+   - **or-13:** the key is incomplete as a reading of the source. The sheet lists two politicians, Fidel Castro and Jo Cox (died 16 June 2016). "He" may point to Castro, but the file has no gender field. The tool's `ambiguous multiple_records` status was correct and useful. I'd reword the question or accept both.
+   - **Currency:** the keys for or-02 to or-05 say US dollars, but the parts of the GDP file I saw label the column only "Value". I flagged that in or-02, or-03 and or-05, but not in or-04.
+   - I see no other errors.

@@ -54,6 +54,16 @@ test('the small route never truncates text to fit or changes scoped v1 results',
   assert.match(renderRetrieval(await project.retrieve(request)), /five euros/);
 });
 
+test('a cut never splits a sign written as a surrogate pair', () => {
+  const evidence = [{ ref: 'a.md:1-1', text: '\u{1F6A4}'.repeat(900), context: [], warnings: [], sourceHash: 'a' }];
+  for (const budget of [400, 401]) {
+    const result = packRetrieval({ v: 1, questions: [{ ask: 'x' }] }, [{ status: 'evidence', evidence }], { budget, tokens: text => text.length, conversionSignature: 'c' });
+    assert.match(result.evidence[0].text, /^(?:\u{1F6A4})+\n\[Excerpt cut/u, String(budget));
+  }
+  const digest = shift => sectionMetadata(['<!-- YAML', 'added: ' + 'x'.repeat(shift) + '\u{1F6A4}'.repeat(200), '-->']);
+  for (const shift of [0, 1]) assert.ok(digest(shift).isWellFormed(), String(shift));
+});
+
 test('v1 rejects reversed, zero and past-end lines without losing valid blank-line ends', async t => {
   const { project, write } = await setup(t);
   await write('demo.md', '# Heading\n\nTax rate is five.\nAnother line.\nFinal line.');
@@ -323,6 +333,109 @@ test('local heading references retain other source paths and non-line locations'
   assert.ok(renderRetrieval(result).includes('\n\\[Lines 3,9] # Exceptions'));
 });
 
+test('a repeated extraction warning names the earlier excerpt with the same warning after renumbering', () => {
+  const request = { v: 1, questions: [{ ask: 'fittings' }, { ask: 'anchors' }] };
+  const entry = (source, n, warning) => ({
+    ref: source + ':extracted-lines:' + n + '-' + n, sourceHash: source, warnings: [warning], text: 'Reading ' + n,
+  });
+  const a = 'Some columns were hidden', b = 'Page labels were lost';
+  const answers = [
+    { status: 'evidence', evidence: [entry('a.html', 1, a), entry('b.pdf', 2, b)] },
+    { status: 'evidence', evidence: [entry('c.pdf', 3, b), entry('d.html', 4, a)] },
+  ];
+  const options = { budget: 1200, tokens, conversionSignature: 'test', proseBatch: true };
+  const text = renderRetrieval(packRetrieval(request, answers, options));
+  assert.deepEqual(text.match(/^\[Extraction:.*$/gm), [
+    '[Extraction: Some columns were hidden]', '[Extraction: Page labels were lost]', '[Extraction:E2]', '[Extraction:E1]',
+  ]);
+  assert.match(text, /E3 c\.pdf:extracted-lines:3-3\nReading 3\n\[Extraction:E2\]/);
+  assert.ok(tokens(text) <= options.budget);
+  assert.doesNotMatch(renderRetrieval(packRetrieval(request, answers, { ...options, proseBatch: false })), /\[Extraction:E/);
+});
+
+test('converted headings retain the units of a selected value and the exact source range', async t => {
+  const { project, write } = await setup(t);
+  await write('gauges.html', '<h1>Workshop</h1><p>Manual.</p><h2>Operating pressure (kPa)</h2><p>Amber regulator 260</p>');
+  await project.sync();
+  const request = { v: 1, questions: [{ ask: 'amber regulator' }] };
+  const result = await project.retrieve(request);
+  const item = result.evidence.find(entry => entry.text.includes('Amber regulator'));
+  assert.ok(item, renderRetrieval(result));
+  assert.match(item.text, /Operating pressure \(kPa\)[\s\S]*Amber regulator 260/);
+  const passage = await project.read(item.ref);
+  assert.equal(passage.text, item.text);
+});
+
+test('each excerpt of a converted document cites its own lines, and that reference reads back its passage', async t => {
+  const { project, write } = await setup(t);
+  const filler = k => `<p>Routine paragraph ${k} about the staff rota and the weekly lunch menu of the harbour office.</p>`;
+  await write('guide.html', `<html><body><h1>Harbour</h1><p>The ferry deposit is 40 euros.</p>${[1, 2, 3, 4, 5, 6, 7].map(filler).join('')}<p>A ferry deposit returns within 9 days.</p>${[8, 9, 10].map(filler).join('')}</body></html>`);
+  await project.sync();
+  const answer = await project.retrieve({ v: 1, questions: [{ ask: 'ferry deposit' }] }, { budget: 256 });
+  assert.equal(answer.evidence.length, 2, renderRetrieval(answer));
+  assert.equal(new Set(answer.evidence.map(item => item.ref)).size, 2);
+  const [whole] = (await project.read('guide.html')).text.split('\n[');
+  for (const { ref, text } of answer.evidence) {
+    const [, first, last] = /^guide\.html:extracted-lines:(\d+)-(\d+)$/.exec(ref);
+    assert.equal(whole.split('\n').slice(first - 1, last).join('\n'), text);
+    const read = await project.read(ref);
+    assert.match(read.text, /40 euros[\s\S]*9 days/);
+    assert.equal(read.continuation, undefined);
+    const again = await project.retrieve({ v: 1, questions: [{ ask: 'deposit', refs: [ref] }] });
+    assert.equal(again.questions[0].status, 'evidence');
+  }
+});
+
+test('spare room completes a wrapped sentence and its exception without changing the source lines', async t => {
+  const { project, write } = await setup(t);
+  const lines = Array.from({ length: 76 }, (_, i) =>
+    'The clerk checked the attendance list for class ' + i + ' and put it back in the register.');
+  lines.splice(34, 0, 'The evening workshop is open', 'to everyone who signs in', 'at the entrance before six.',
+    'Except on Fridays, when the building closes at four.');
+  await write('classes.md', ['# Admission', '', ...lines].join('\n'));
+  await write('hours.md', 'The snack bar opens at three.');
+  const question = { ask: 'Admission', queries: ['evening workshop'], paths: ['classes.md'] };
+  for (const budget of [400, 1200]) {
+    const request = { v: 1, questions: [question, { ask: 'Food', queries: ['snack bar'] }] };
+    const result = await project.retrieve(request, { budget });
+    const excerpt = result.evidence.find(item => item.text.includes('evening workshop'));
+    assert.match(excerpt.text, /before six\.\nExcept on Fridays/);
+    assert.equal((await project.read(excerpt.ref)).text.trim(), excerpt.text);
+    assert.match(renderRetrieval(result), /snack bar opens at three/);
+    assert.ok(tokens(renderRetrieval(result)) <= budget);
+  }
+  const first = await project.retrieve({ v: 1, questions: [question], fingerprints: true }, { budget: 400 });
+  const known = first.evidence.map(item => item.fingerprint);
+  assert.ok(known.length && known.every((entry, i) => entry.ref === first.evidence[i].ref));
+  const again = await project.retrieve({ v: 1, questions: [question], known }, { budget: 400 });
+  assert.ok(again.evidence.some(item => item.known && known.some(entry => entry.ref === item.ref)));
+});
+
+test('extra prose cannot overrun either cap or change text shared by several references', () => {
+  const first = { ref: 'visit.md:8-8', text: 'Visitors may borrow an umbrella from the information desk during opening hours and return it at any of the marked exits before closing.' };
+  const next = { ref: 'travel.md:4-4', text: 'The tram leaves at five.' };
+  const request = { questions: [{ ask: 'Visitors' }, { ask: 'Tram' }] };
+  const pack = (extra, other = next, options = {}) => packRetrieval(request,
+    [extra, other].map(item => ({ status: 'evidence', evidence: [item] })),
+    { tokens, conversionSignature: 'test', ...options });
+  const exception = 'On Saturdays the desk closes at noon and all umbrellas must be returned to the main entrance.';
+  const longer = { ...first, extended: { ref: 'visit.md:8-9', text: first.text + '\n' + exception } };
+  const before = pack(first);
+  assert.equal(pack(longer).evidence[0].ref, longer.extended.ref);
+  const budget = tokens(renderRetrieval(before));
+  assert.deepEqual(pack(longer, next, { budget }).evidence, before.evidence);
+  const spare = 20000 - Buffer.byteLength(renderRetrieval(before));
+  const large = { ...next, text: next.text + 'ö'.repeat(Math.floor((spare - 60) / 2)) };
+  const sizes = { tokens: () => 1 };
+  const limited = pack(first, large, sizes);
+  assert.equal(limited.evidence[1].text, large.text);
+  assert.deepEqual(pack(longer, large, sizes).evidence, limited.evidence);
+  const shared = pack(longer, { ...next, text: first.text });
+  assert.equal(shared.evidence.length, 1);
+  assert.deepEqual(shared.evidence[0].also, [next.ref]);
+  assert.equal(shared.evidence[0].ref, first.ref);
+});
+
 test('default groups keep precise prose matches and fall back for table rows or alternatives', async t => {
   const { project, write } = await setup(t);
   const names = ['orchid', 'basil', 'rose', 'fern'];
@@ -573,6 +686,191 @@ test('an unknown path names the nearest indexed paths, at the root and inside a 
   assert.equal((await ask('missing/deeper/file.md')).continuation, 'use an indexed path: other.md, plans');
 });
 
+test('stacked headings belong to the excerpt even when a previous chapter uses the same title', async t => {
+  const { project, write } = await setup(t);
+  await write('guide.md', '# Draft\n\n## Terms\n\nOpen in summer.\n\n# Current\n\n## Terms\n\nOpen in winter.');
+  const result = await project.retrieve({ v: 1, questions: [{ ask: 'winter', queries: ['winter'] }] });
+  assert.deepEqual(result.evidence[0].context.map(h => h.ref + ' ' + h.text), ['guide.md:7 # Current', 'guide.md:9 ## Terms']);
+});
+
+test('spelling checks keep scope, word boundaries and missing text distinct', async t => {
+  const { project, write } = await setup(t);
+  await write('desk.md', '# Zuniv Arpel\n\nKeräily alkaa aamulla.\n\nRöylä‑vinda avataan illalla.\n\nTilab freya.\n\nVizkon\nalpo.');
+  await write('archive.md', 'Keräily alkaa ensi viikolla. Kobar Mizli on jo suljettu.');
+  /** Sends a second question to use the prose batch output path. */
+  const ask = async (term, exclude = []) => {
+    const questions = [term, 'keräily'].map(ask => ({ ask, queries: [ask] }));
+    return project.retrieve({ v: 1, questions }, { proseBatch: true, exclude });
+  };
+  const joined = await ask('zunivarpel keräily');
+  assert.match(joined.questions[0].terms, /Possible spelling: zuniv arpel/);
+  assert.match(renderRetrieval(joined), /desk\.md:.*\n.*Zuniv Arpel/);
+  assert.match((await ask('röylävinda')).questions[0].terms, /Possible spelling: röylä‑vinda/);
+  assert.doesNotMatch((await ask('tilabfreya viikonloppu')).questions[0].terms, /No two-word form/);
+  assert.doesNotMatch((await ask('vizkonalpo')).questions[0].terms, /Possible spelling/);
+  await write('wrapped.md', 'Mirto\nsalve, dolpa  renki, kuvio–matka, tarvo-\nlinna, Orva-Lem 400.');
+  for (const term of ['vizkonalpo', 'mirtosalve', 'dolparenki', 'kuviomatka', 'tarvolinna', 'orvalem400']) {
+    assert.doesNotMatch((await ask(term)).questions[0].terms, /No two-word form|Possible spelling/);
+  }
+  assert.match((await ask('pohjoistorni')).questions[0].terms, /No two-word form/);
+  const local = await ask('kobarmizli', ['archive.md']);
+  assert.match(local.questions[0].terms, /In no source in scope as typed: kobarmizli.*No two-word form/);
+  assert.doesNotMatch(renderRetrieval(local), /archive\.md|Kobar Mizli/);
+  assert.match((await ask('kobarmizli')).questions[0].terms, /Possible spelling: kobar mizli/);
+  await write('unknown.unhandled', 'No reader');
+  const incomplete = await ask('pohjoistorni');
+  assert.doesNotMatch(renderRetrieval(incomplete), /No two-word form/);
+  assert.match(renderRetrieval(incomplete), /unsupported|partial/);
+});
+
+test('a spelling notice cannot displace an excerpt or a condition at the budget boundary', () => {
+  const request = { v: 1, questions: [{ ask: 'second phrase' }, { ask: 'other' }] };
+  const answers = [
+    { status: 'evidence', terms: 'In no source as typed: sandpiper.', evidence: [{ ref: 'a.md:1-1', text: 'General conditions.', sourceHash: 'a' }] },
+    { status: 'evidence', evidence: [{ ref: 'b.md:1-1', text: 'Use only in daylight.', sourceHash: 'b' }] },
+  ];
+  /** Uses character counts to hit an exact output boundary. */
+  const pack = budget => renderRetrieval(packRetrieval(request, answers, { budget, tokens: text => text.length, conversionSignature: 'c', proseBatch: true }));
+  const before = pack(6000);
+  answers[0].noSplit = true;
+  assert.match(pack(6000), /No two-word form/);
+  assert.equal(pack(before.length), before);
+});
+
+test('a short rule keeps its neighbouring restriction under the same topic', async t => {
+  const { project, write } = await setup(t);
+  const title = '# Rivermint trail';
+  const rule = 'Hang the brass lantern on the pine hook before sunset.';
+  const condition = 'In heavy rain use the sheltered oak stand instead.';
+  const notes = 'Keep the paper reports in the ranger station until the route closes. '.repeat(3).trim();
+  const body = [title, '', '## Evening route', '', rule, '', notes, '', '## Rainy days', '', condition, '', notes, '', '# Park notices', '', '## Contacts', '', 'Contact the guide office before departure.', '', notes];
+  await write('trail.md', body.join('\n'));
+  const questions = [{ ask: 'Rivermint brass lantern' }];
+  /** Reserves enough space for the linked section unless a check overrides the budget. */
+  const find = (options = {}) => project.retrieve({ v: 1, questions }, { proseBatch: true, budget: 1200, ...options });
+  const result = await find();
+  const text = renderRetrieval(result);
+  assert.match(text, /brass lantern/);
+  const target = result.evidence.find(item => item.text === condition);
+  assert.equal(target?.ref, 'trail.md:11-11', text);
+  assert.equal((await project.read(target.ref)).text.trim(), condition);
+  assert.ok(result.questions[0].evidence.includes(target.id));
+  assert.doesNotMatch(text, /Contact the guide office/);
+  const small = renderRetrieval(await find({ budget: 256 }));
+  assert.ok(tokens(small) <= 256);
+  assert.match(small, /brass lantern/);
+  assert.doesNotMatch(renderRetrieval(await find({ exclude: ['trail.md'] })), /sheltered oak/);
+  for (const other of ['~~~\n' + condition + '\n~~~', '<!--\n' + condition + '\n-->', '# Other path\n\n' + condition]) {
+    await write('trail.md', body.join('\n').replace(condition, other));
+    assert.doesNotMatch(renderRetrieval(await find()), /sheltered oak/);
+  }
+  await write('trail.md', body.join('\n'));
+  await write('west.md', body.join('\n').replace(title, title + ' west').replace('pine hook', 'iron ring').replace('oak stand', 'birch shelter'));
+  const tied = renderRetrieval(await find());
+  assert.match(tied, /pine hook/);
+  assert.match(tied, /iron ring/);
+  assert.doesNotMatch(tied, /sheltered oak|birch shelter/);
+  assert.match(renderRetrieval(await find({ exclude: ['trail.md'] })), /birch shelter/);
+});
+
+test('distinct openings get room before repeated introductions from another source', async t => {
+  const { project, write } = await setup(t);
+  const routes = ['Goldstone', 'Pinecrest', 'Sweetfern', 'Harbourmist', 'Winglake', 'Oaktower'];
+  const paths = ['boardwalk', 'gatehouse', 'fountain', 'footbridge', 'jetty', 'quarry'];
+  const filler = 'Keep a copy of the leaflet at the front desk and send receipts to the central office at the end of the tour. '.repeat(2).trim();
+  const questions = [];
+  for (const [i, route] of routes.entries()) {
+    await write(route + '.md', [
+      '# ' + route, '', '## Notes', '', 'All national trail permits apply at ' + route + ' from the third week of May.', '', filler, '',
+      '## Bicycles', '', 'Park the rental bicycle on the marked rack in zone ' + (10 + i) + ' before the start of the walk.', '', filler, '',
+      '## Diversion', '', 'Beyond the ' + paths[i] + ' leave it with the ranger instead.', '', filler,
+    ].join('\n'));
+    questions.push({ ask: route + ' rental bicycle' });
+  }
+  const result = await project.retrieve({ v: 1, questions }, { proseBatch: true, budget: 850 });
+  assert.ok(tokens(renderRetrieval(result)) <= 850);
+  for (const [i, route] of routes.entries()) {
+    const ids = result.questions[i].evidence;
+    const cited = result.evidence.filter(item => ids.includes(item.id));
+    assert.ok(cited.some(item => item.ref === route + '.md:17-17' && item.text.includes(paths[i])));
+    assert.ok(cited.some(item => item.text.includes('zone ' + (10 + i))));
+  }
+});
+
+test('a single prose mention can supply its own cited line, never a claim of equivalence', async t => {
+  const { project, write } = await setup(t);
+  const line = 'The old name Sawgrass still appears in the shipping ledger.';
+  const names = ['# Shipping', '', ...Array.from({ length: 10 }, (_, i) => 'Hold parcel ' + i + ' at the east gate until the clerk signs.'), line];
+  await write('ledger.md', names.join('\n'));
+  await write('parcel.md', '# Parcels\n\nCinnabar ribbon: tie the delivery note to the bag.');
+  const words = ['cinnabar ribbon Sawgrass'];
+  for (let i = 0; i < 12; i++) {
+    await write('room' + i + '.md', '# Department\n\nUse the blue ribbon for room' + i + ' with key' + i + '.');
+    words.push('room' + i + ' key' + i);
+  }
+  const questions = words.map(ask => ({ ask, queries: [ask] }));
+  /** Keeps the selected passage and leaves space for a single source line. */
+  const query = async (exclude = []) => project.retrieve({ v: 1, questions }, { proseBatch: true, exclude, budget: 1200 });
+  const result = await query();
+  const mention = result.evidence.find(item => item.text === line);
+  assert.equal(mention?.ref, 'ledger.md:13-13');
+  assert.ok(result.questions[0].evidence.includes(mention.id));
+  assert.equal((await project.read(mention.ref)).text.trim(), line);
+  assert.doesNotMatch(renderRetrieval(result), /defined at/);
+  assert.doesNotMatch(renderRetrieval(await query(['ledger.md'])), /ledger\.md|shipping ledger/);
+  await write('other.md', 'Sawgrass is an unrelated product.');
+  assert.ok(!(await query()).evidence.some(item => item.ref === mention.ref));
+  await write('other.md', 'Another product.');
+  await write('ledger.md', names.join('\n') + '\nSawgrass may also refer to the river.');
+  assert.ok(!(await query()).evidence.some(item => item.ref === mention.ref));
+  await write('ledger.md', [...names.slice(0, -1), '', '<!--', line, '-->'].join('\n'));
+  assert.ok(!(await query()).evidence.some(item => item.text === line));
+  for (let i = 0; i < 3; i++) {
+    await write('room' + i + '.md', '# Department\n\nUse the cinnabar ribbon for room' + i + ' with key' + i + '.');
+  }
+  const long = [...names.slice(0, -1), ...Array.from({ length: 32 }, (_, i) => 'Hold parcel ' + (10 + i) + ' near the south exit until sunset.')];
+  long.splice(27, 0, line);
+  await write('ledger.md', long.join('\n'));
+  assert.ok((await query()).evidence.some(item => item.ref === 'ledger.md:28-28' && item.text === line));
+});
+
+test('unrelated spellings cannot hide a later match for every term', async t => {
+  const { project, write } = await setup(t);
+  for (let i = 0; i < 21; i++) await write('a' + i + '.md', 'The Olden Mere booklet lists only walking tours.');
+  await write('z.md', 'Olden Mere also runs a meeting for weavers.');
+  const result = await project.search(['oldenmere weavers']);
+  assert.match(result.payload.signal, /Possible spelling: olden mere/);
+  assert.equal(result.payload.results[0].source, 'z.md');
+});
+
+test('a prose batch can restore a setting across a chunk boundary without dropping other answers', async t => {
+  const { project, write } = await setup(t);
+  const limit = 'The west wing closes when guestCount reaches six.';
+  const rule = 'This setting controls the evening shift. The reception clerk records guestCount on the last page of the register.';
+  const guide = '# Hall\n\n## Admissions\n\n### Rules\n\n' + 'Doors open at nine. '.repeat(114).trim();
+  await write('hall.md', [guide, limit, rule].join('\n\n'));
+  const questions = ['evening shift reception guestCount'];
+  for (let i = 0; i < 10; i++) {
+    await write('route' + i + '.md', '# Walks\n\nInfo.\n\n## Maps\n\nCheck dates.\n\n### Trail ' + i + '\n\nThe designated trail' + i + ' path is near lodge' + i + '.');
+    questions.push('trail' + i + ' lodge' + i + ' path');
+  }
+  const request = { v: 1, questions: questions.map(ask => ({ ask, queries: [ask] })) };
+  const full = await project.retrieve(request);
+  const batch = await project.retrieve(request, { proseBatch: true });
+  const excerpt = batch.evidence.find(e => e.text.includes(rule));
+  assert.equal(excerpt.text, limit + '\n\n' + rule);
+  assert.equal((await project.read(excerpt.ref)).text.trim(), excerpt.text);
+  assert.equal(full.evidence.find(e => e.text.includes(rule)).text, rule);
+  assert.deepEqual(batch.questions, full.questions);
+  assert.deepEqual(batch.evidence.slice(1), full.evidence.slice(1));
+  assert.ok(tokens(renderRetrieval(batch)) <= tokens(renderRetrieval(full)));
+  const filtered = await project.retrieve(request, { proseBatch: true, exclude: ['hall.md'] });
+  assert.ok(!renderRetrieval(filtered).includes(limit));
+  await write('hall.md', [guide, limit.replace('guestCount', 'seatLimit'), rule].join('\n\n'));
+  const other = await project.retrieve(request, { proseBatch: true });
+  assert.equal(other.evidence.find(e => e.text.includes(rule)).text, rule);
+});
+
 test('the heading breadcrumb cites the nearest preceding heading, also for repeated titles and fenced comments', async t => {
   const { root, project, write } = await setup(t);
   const fill = word => Array.from({ length: 40 }, (_, i) => `${word} sentence number ${i} describes routine matters at length.`).join(' ');
@@ -650,6 +948,28 @@ test('a status line points at the table row defining a code name the evidence on
   assert.equal(where.questions[0].defined, undefined, 'a where filter scopes definitions too');
 });
 
+test('a setting the question asks for brings the text that opens its section, also in a full batch', async t => {
+  const { project, write } = await setup(t);
+  const filler = word => Array.from({ length: 60 }, (_, k) => `${word} note ${k} covers lanes, labels and carts in enough words to fill the page.\n`).join('\n');
+  await write('depot.md', [
+    '# Depot', '', '## Sorting', '', 'The sorter reserves a lane only when a load is smaller than half of `Depot.shelfCount`.', '',
+    filler('Sorting'), '## Property: `Depot.shelfCount`', '', '<!-- YAML', 'added: v1.2.0', '-->', '', '* {integer} **Default:** `4096`', '', 'It may be modified.', '',
+    '## Property: `Depot.laneWidth`', '', '```js', 'depot.laneWidth = 7;', '```', '',
+  ].join('\n'));
+  await write('long.md', ['# Long pages', '', ...Array.from({ length: 5 }, (_, n) => `## Topic ${n}\n\n${filler('Topic' + n)}`)].join('\n'));
+  const sorter = { ask: 'sorter reserves lane load smaller shelfCount' };
+
+  const alone = await project.retrieve({ v: 1, questions: [sorter] });
+  assert.match(renderRetrieval(alone), /^E\d+ depot\.md:(\d+)-\1\ndepot\.md:\d+ ## Property: `Depot\.shelfCount`\n\* \{integer\} \*\*Default:\*\* `4096`$/m);
+
+  const others = Array.from({ length: 19 }, (_, n) => ({ ask: `Topic${n % 5} note ${n} lanes labels carts` }));
+  const batch = await project.retrieve({ v: 1, questions: [sorter, ...others] });
+  assert.ok(batch.evidence.some(item => batch.questions[0].evidence.includes(item.id) && item.text.includes('4096')), renderRetrieval(batch).slice(0, 2000));
+
+  const unasked = await project.retrieve({ v: 1, questions: [{ ask: 'sorter reserves lane when load is smaller' }] });
+  assert.ok(!renderRetrieval(unasked).includes('4096'), 'a setting the question does not ask for adds nothing');
+});
+
 test('the first excerpt of an answer carries the version metadata comment under its heading', async t => {
   const { project, write } = await setup(t);
   const filler = word => Array.from({ length: 40 }, (_, k) => `${word} note ${k} covers framing, encodings and proxies in enough words to fill a chunk.\n`);
@@ -681,4 +1001,20 @@ test('section metadata reads key-value comments and rejects other comments', () 
   assert.equal(sectionMetadata(['<!-- YAML', 'added: v1']), undefined, 'an unclosed comment');
   const long = sectionMetadata(['<!-- YAML', 'changes:', ...Array.from({ length: 20 }, (_, k) => `  - description: Change number ${k} to the default value.`), '-->']);
   assert.ok(long.length <= 240 && long.endsWith('…'));
+});
+
+test('an excerpt extended to its sentence end keeps the neighbouring section', async t => {
+  const { project, write } = await setup(t);
+  const lines = Array.from({ length: 76 }, (_, i) =>
+    'The clerk checked the attendance list for class ' + i + ' and put it back in the register.');
+  lines.splice(34, 0, 'The evening workshop is open', 'to everyone who signs in', 'at the entrance before six.',
+    'Except on Fridays, when the building closes at four.');
+  await write('classes.md', ['# Workshop', '', '## Admission', '', ...lines, '', '## Guests', '',
+    'Visitors register at the side gate one day earlier.', '', 'Unrelated note. '.repeat(30)].join('\n'));
+  await write('hours.md', 'The snack bar opens at three.');
+  const request = { v: 1, questions: ['evening workshop', 'snack bar'].map(ask => ({ ask, queries: [ask] })) };
+  const result = await project.retrieve(request, { proseBatch: true, budget: 1200 });
+  const excerpt = result.evidence.find(item => item.text.includes('evening workshop'));
+  assert.match(excerpt.text, /Except on Fridays/);
+  assert.ok(result.evidence.some(item => item.text.startsWith('Visitors register at the side gate')), renderRetrieval(result));
 });

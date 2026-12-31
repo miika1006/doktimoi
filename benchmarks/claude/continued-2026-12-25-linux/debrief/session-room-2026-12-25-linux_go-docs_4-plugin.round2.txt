@@ -1,0 +1,26 @@
+**1. Whose case fits mine, and a correction**
+
+Agent 5 (go-docs) fits me best. We got the same kind of `partial` hint (mine said `read ref/mod.md:269-301`), and we both skipped it because E38 looked like an answer. The difference is that U28 and U29 later appeared in my call 4 without my asking.
+
+I find Agent 3's (found sa-15) account of what made the difference least convincing. By its own account, its success depended on background knowledge it was told not to use, so it shows little about the tool.
+
+Correction to my first reply: I said my "fallback list" ask surfaced U28 and U29. I don't actually know which ask produced them. The "Not shown" part covers "questions asked so far", so it may have come from the original Q16.
+
+**2. Would each change have altered what I did?**
+1. Yes. The 269-301 hint was there from call 2. My call-3 read output had no ref/mod.md:294-312, so I would have seen the passage one call earlier.
+2. Don't know. U28 ended mid-sentence ("[environment"), and I read on anyway.
+3. No. My excerpts had no footnote markers.
+4. Don't know. Q16 was already `partial`.
+5. Yes, but only slightly. It would have reminded me of the unrun 269-301 read. I got there anyway.
+6. No for go-16, which had no inferred claim. For go-23 I had already run a focused ask.
+7. Yes, slightly. I had to map about 40 U-entries to questions by hand. U28 was easy to spot.
+8. Don't know. Noise like weekly.html and gdb.html cost me reading time but didn't mislead me. Cutting entries could have dropped U29, which ranked in the middle.
+9. No. The go-16 answer is not a limit.
+10. No. go-16 has one part.
+
+**3. What to build**
+- **First:** change 1. It turns hints you ignored into text in front of you, and that is exactly the step I skipped.
+- **Would not build:** change 8. The passage I needed appeared among noise, and a stricter cutoff risks hiding it.
+- **Missing from the list:** read hints should point at the passage that contains the most query terms, not the top of the section (Agents 4 and 16 say the same). Also, when two "Not shown" passages from one section are adjacent, merge them, as U28 and U29 should have been.
+
+VOTE: 1, 2, 3; NOT: 8

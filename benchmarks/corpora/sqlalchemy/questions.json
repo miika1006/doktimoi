@@ -1,0 +1,584 @@
+{
+  "corpus": "sqlalchemy",
+  "role": "heldout",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-23",
+  "questions": [
+    {
+      "id": "sa-01",
+      "ask": "If pool_pre_ping keeps failing, how many times does it try before I get the database error?",
+      "lang": "en",
+      "queries": [
+        "pool_pre_ping keeps failing",
+        "pool_pre_ping how many times"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "core/pooling.rst",
+          "phrase": "but is not able to respond to a \"ping\", the \"pre_ping\" will try up to three times before giving up"
+        },
+        {
+          "source": "core/pooling.rst",
+          "phrase": "If the database is still not available when \"pre ping\" runs, then the initial connect will fail"
+        }
+      ],
+      "answer": "Up to three times, in the case where the database accepts connections but does not answer the ping. If the database is not available at all, the initial connect fails and that error is passed on as usual.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-02",
+      "ask": "Which dialect package do I need to connect to IBM Netezza from SQLAlchemy 2.1?",
+      "lang": "en",
+      "queries": [
+        "IBM Netezza dialect",
+        "connect to Netezza"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "dialects/index.rst",
+          "phrase": "IBM Netezza Performance Server [1]_ | nzalchemy_"
+        },
+        {
+          "source": "dialects/index.rst",
+          "phrase": "Supports version 1.3.x only at the moment."
+        }
+      ],
+      "answer": "nzalchemy, but at the moment it supports only the 1.3.x series of SQLAlchemy, so it does not cover 2.1.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-03",
+      "ask": "One of my columns has a server_default, but for a particular object I want NULL stored. Setting the attribute to None still gives me the default, so what should I assign instead?",
+      "lang": "en",
+      "queries": [
+        "server_default store NULL",
+        "attribute None still default",
+        "assign NULL instead of default"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/persistence_techniques.rst",
+          "phrase": "on a per-instance level, we assign the attribute using the :obj:`_expression.null` SQL construct"
+        },
+        {
+          "source": "orm/persistence_techniques.rst",
+          "phrase": "obj = MyObject(id=1, data=null())"
+        },
+        {
+          "source": "orm/persistence_techniques.rst",
+          "phrase": "this is treated the **same** as though the value were never assigned"
+        }
+      ],
+      "answer": "The null() construct from sqlalchemy, for example data=null(). It goes into the INSERT directly and bypasses client-side and server-side defaults, whereas None is treated as if the attribute had never been set.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "sa-04",
+      "ask": "We have PgBouncer in transaction mode between our app and PostgreSQL. Which engine or pool settings do we have to change because of it?",
+      "lang": "en",
+      "queries": [
+        "PgBouncer transaction mode",
+        "PgBouncer pool settings"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "pgbouncer"
+      ],
+      "answer": "Not documented: PgBouncer is never mentioned. The docs only describe the connection pools of SQLAlchemy itself, including how to switch pooling off with NullPool.",
+      "tags": []
+    },
+    {
+      "id": "sa-05",
+      "ask": "If an UPDATE sets a column to the value it already had, does that row still count in result.rowcount?",
+      "lang": "en",
+      "queries": [
+        "UPDATE result.rowcount",
+        "rowcount value already had"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "tutorial/data_update.rst",
+          "phrase": "The value returned is the number of rows **matched** by the WHERE clause of the statement"
+        },
+        {
+          "source": "tutorial/data_update.rst",
+          "phrase": "It does not matter if the row were actually modified or not"
+        }
+      ],
+      "answer": "Yes. rowcount is the number of rows matched by the WHERE clause, no matter whether they were actually modified.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "sa-06",
+      "ask": "I turned on INFO logging for SQLAlchemy while the app was already running, but an open Session still doesn't print its SQL. When does the change take effect?",
+      "lang": "en",
+      "queries": [
+        "INFO logging app already running",
+        "open Session print SQL",
+        "logging change take effect"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "core/engines.rst",
+          "phrase": "It only checks this level when a new connection is procured from the connection pool"
+        },
+        {
+          "source": "core/engines.rst",
+          "phrase": "this is after the current transaction ends and a new one begins"
+        }
+      ],
+      "answer": "When the next connection is taken from the pool, because the level is only checked at that point. For a Session that is after its current transaction has ended and another has begun.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-07",
+      "ask": "How long can a constraint name from my naming convention get on PostgreSQL before SQLAlchemy shortens it?",
+      "lang": "en",
+      "queries": [
+        "naming convention constraint name",
+        "constraint name length PostgreSQL"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "core/constraints.rst",
+          "phrase": "On the PostgreSQL dialect, names longer than 63 characters will be truncated"
+        },
+        {
+          "source": "core/constraints.rst",
+          "phrase": "deterministically truncated using a 4-character suffix based on the md5 hash of the long name"
+        }
+      ],
+      "answer": "63 characters. A longer name is truncated deterministically and gets a 4-character suffix based on the md5 hash of the full name, so the result is the same every time.",
+      "tags": []
+    },
+    {
+      "id": "sa-08",
+      "ask": "My JSON column is wrapped with MutableDict.as_mutable(). Will the ORM also notice when I change a value inside a nested dictionary?",
+      "lang": "en",
+      "queries": [
+        "MutableDict nested dictionary",
+        "MutableDict.as_mutable() JSON column"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: the docs show MutableDict.as_mutable() as the way to get in-place changes of a JSON dictionary detected, but say nothing about dictionaries nested inside it.",
+      "tags": []
+    },
+    {
+      "id": "sa-09",
+      "ask": "My mapped dataclass fills a column through default_factory, but rows I add with a plain insert() statement don't get that value. What should I use instead?",
+      "lang": "en",
+      "queries": [
+        "default_factory insert() statement",
+        "mapped dataclass default_factory"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "faq/ormconfiguration.rst",
+          "phrase": "it **will not take effect** for a plain ``insert()`` statement that does not actually construct the object"
+        },
+        {
+          "source": "faq/ormconfiguration.rst",
+          "phrase": "For defaults that should apply to INSERT statements regardless of how they are invoked, use :paramref:`_orm.mapped_column.insert_default` instead"
+        },
+        {
+          "source": "faq/ormconfiguration.rst",
+          "phrase": "✖ (unit of work only)"
+        }
+      ],
+      "answer": "insert_default. default_factory only runs when an object is constructed, so a plain insert() never uses it, while insert_default applies to every INSERT statement.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "sa-10",
+      "ask": "What are the default batch sizes: how many parent keys does selectinload put into one query, and how many rows does insertmanyvalues put into one INSERT?",
+      "lang": "en",
+      "queries": [
+        "selectinload batch size",
+        "insertmanyvalues batch size",
+        "default batch sizes"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/queryguide/relationships.rst",
+          "phrase": "The strategy emits a SELECT for up to 500 parent primary key values at a time"
+        },
+        {
+          "source": "core/connections.rst",
+          "phrase": "The batch size defaults to 1000 for most backends"
+        },
+        {
+          "source": "core/connections.rst",
+          "phrase": "\"max number of parameters\" limiting factor that may reduce the batch size further on a per-statement basis"
+        }
+      ],
+      "answer": "500 parent keys per query for selectinload, and 1000 rows per INSERT for insertmanyvalues on most backends, fewer when the statement would exceed the dialect's maximum number of parameters.",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "sa-11",
+      "ask": "What happens to the association object in between when I set a scalar association proxy to None?",
+      "lang": "en",
+      "queries": [
+        "scalar association proxy None",
+        "association proxy association object"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/extensions/associationproxy.rst",
+          "phrase": "When :paramref:`.AssociationProxy.cascade_scalar_deletes` is not set, the association object ``a.ab`` above would remain in place"
+        },
+        {
+          "source": "orm/extensions/associationproxy.rst",
+          "phrase": "When this parameter is enabled, setting ``A.b`` to ``None`` will remove ``A.ab`` as well"
+        }
+      ],
+      "answer": "It stays in place, unless the proxy was created with cascade_scalar_deletes=True; then it is removed as well.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-12",
+      "ask": "We still pass future=True to create_engine from our 1.4 days. Is that a problem in 2.x, or can it stay?",
+      "lang": "en",
+      "queries": [
+        "create_engine future=True",
+        "future=True 2.x"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "core/future.rst",
+          "phrase": "the \"future\" parameter on :func:`_sa.create_engine` and :class:`_orm.Session`"
+        },
+        {
+          "source": "core/future.rst",
+          "phrase": "continues to remain available for backwards-compatibility support, however if specified must be left at the value of ``True``"
+        }
+      ],
+      "answer": "It can stay. The parameter is kept for backwards compatibility, but if it is given at all, its value has to be True.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-13",
+      "ask": "What is the oldest SQL Server version we can still use with SQLAlchemy 2.1?",
+      "lang": "en",
+      "queries": [
+        "oldest SQL Server version",
+        "SQL Server SQLAlchemy 2.1"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: the dialect overview explains the terms \"supported version\" and \"best effort\" and announces a table of supported database versions, but no SQL Server version number is given anywhere.",
+      "tags": []
+    },
+    {
+      "id": "sa-14",
+      "ask": "Which kind of bulk INSERT, UPDATE or DELETE through Session.execute() can't give me rows back with returning()?",
+      "lang": "en",
+      "queries": [
+        "Session.execute() bulk returning()",
+        "bulk INSERT UPDATE DELETE returning()"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/queryguide/dml.rst",
+          "phrase": "The RETURNING feature is not available when using the \"bulk UPDATE by primary key\" feature"
+        },
+        {
+          "source": "orm/queryguide/dml.rst",
+          "phrase": ":ref:`orm_queryguide_bulk_update` :func:`_dml.update` List of dictionaries to :paramref:`_orm.Session.execute.params` no"
+        }
+      ],
+      "answer": "Bulk UPDATE by primary key, that is update() executed with a list of dictionaries that contain the primary keys. All the other forms support RETURNING.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "sa-15",
+      "ask": "What column type do I get on PostgreSQL when I annotate an attribute as Mapped[Literal['new', 'done']]?",
+      "lang": "en",
+      "queries": [
+        "Mapped Literal column type",
+        "Literal PostgreSQL column type"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/declarative_tables.rst",
+          "phrase": "linked to a ``typing.Literal`` object, the :paramref:`.sqltypes.Enum.native_enum` parameter defaults to ``False``; no name is generated and ``VARCHAR`` is assumed"
+        },
+        {
+          "source": "orm/declarative_tables.rst",
+          "phrase": "To use ``typing.Literal`` with a PostgreSQL ``CREATE TYPE`` type, an explicit :class:`.sqltypes.Enum` must be used"
+        }
+      ],
+      "answer": "VARCHAR, not a native enum type, because native_enum defaults to False for typing.Literal. For a native type you have to supply an explicit sqlalchemy.Enum with a name.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-16",
+      "ask": "In our tests the Session is bound to a connection whose outer transaction gets rolled back at the end. How do I set up the Session so that the tested code can call commit() and rollback() without touching that outer transaction?",
+      "lang": "en",
+      "queries": [
+        "Session outer transaction tests",
+        "Session bound to connection",
+        "tests commit() rollback() Session"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/session_transaction.rst",
+          "phrase": "bind=self.connection, join_transaction_mode=\"create_savepoint\""
+        },
+        {
+          "source": "orm/session_transaction.rst",
+          "phrase": "which indicates that new SAVEPOINTs should be created in order to implement BEGIN/COMMIT/ROLLBACK for the :class:`_orm.Session`"
+        },
+        {
+          "source": "orm/session_transaction.rst",
+          "phrase": "which will leave the external transaction in the same state in which it was passed"
+        }
+      ],
+      "answer": "Pass join_transaction_mode=\"create_savepoint\" together with bind=connection. The Session then works with SAVEPOINTs for its own commit and rollback and leaves the external transaction as it was.",
+      "tags": [
+        "code"
+      ]
+    },
+    {
+      "id": "sa-17",
+      "ask": "What is the recommended way to get the result of a select() into a pandas DataFrame?",
+      "lang": "en",
+      "queries": [
+        "pandas DataFrame",
+        "select() result pandas DataFrame"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "pandas",
+        "dataframe"
+      ],
+      "answer": "Not documented: neither pandas nor DataFrames are mentioned. The docs only describe reading rows from a Result, for example as tuples or mappings.",
+      "tags": []
+    },
+    {
+      "id": "sa-18",
+      "ask": "I added ?mode=ro to the file URL of my SQLite database, but the option seems to be ignored. What is missing?",
+      "lang": "en",
+      "queries": [
+        "SQLite URL mode=ro",
+        "SQLite file URL option ignored"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "errors.rst",
+          "phrase": "This latter step takes place only when ``uri=true`` is also present"
+        },
+        {
+          "source": "errors.rst",
+          "phrase": "add ``uri=true`` to the URL if the arguments are intended for SQLite"
+        }
+      ],
+      "answer": "uri=true has to be in the URL as well, for example sqlite:///file:mydb?mode=ro&uri=true. Without it the name is treated as an ordinary filename and options such as mode have no effect.",
+      "tags": []
+    },
+    {
+      "id": "sa-19",
+      "ask": "We run several asyncio event loops in separate threads. Can they all share a single AsyncEngine?",
+      "lang": "en",
+      "queries": [
+        "AsyncEngine several event loops",
+        "share AsyncEngine threads"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/extensions/asyncio.rst",
+          "phrase": "should not share the same :class:`_asyncio.AsyncEngine` with different event loops when using the default pool implementation"
+        },
+        {
+          "source": "orm/extensions/asyncio.rst",
+          "phrase": "If the same engine must be shared between different loop, it should be configured to disable pooling using :class:`~sqlalchemy.pool.NullPool`"
+        }
+      ],
+      "answer": "Not with the default pool. To share it anyway, create it with poolclass=NullPool, so that no connection is used more than once.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-20",
+      "ask": "If I update rows with session.execute(update(User).where(...)) instead of changing loaded objects, is my version_id_col still checked, and do my before_update listeners run?",
+      "lang": "en",
+      "queries": [
+        "version_id_col update()",
+        "before_update listeners update()",
+        "session.execute update version check"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/versioning.rst",
+          "phrase": "the feature only applies to the :meth:`.Session.flush` process"
+        },
+        {
+          "source": "orm/versioning.rst",
+          "phrase": "It does **not** take effect when performing a multirow UPDATE or DELETE"
+        },
+        {
+          "source": "orm/session_events.rst",
+          "phrase": "these events apply **only** to the :ref:`session flush operation <session_flushing>` , and **not** to the ORM-level INSERT/UPDATE/DELETE functionality"
+        }
+      ],
+      "answer": "Neither happens. The version counter is only checked when the Session flushes individual objects, and mapper events such as before_update also run only during a flush.",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "sa-21",
+      "ask": "After switching from psycopg2 to psycopg, my INET columns come back as ipaddress objects. How do I get plain strings again?",
+      "lang": "en",
+      "queries": [
+        "INET columns ipaddress objects",
+        "psycopg INET plain strings"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "dialects/postgresql.rst",
+          "phrase": "To **normalize all the above DBAPIs to only return strings**, use the ``native_inet_types`` parameter, passing a value of ``False``"
+        }
+      ],
+      "answer": "Pass native_inet_types=False to create_engine(). The driver's own conversion is then disabled and only strings are returned, as with psycopg2.",
+      "tags": []
+    },
+    {
+      "id": "sa-22",
+      "ask": "By default, how many seconds does a request wait for a free connection from the pool before it fails with an error?",
+      "lang": "en",
+      "queries": [
+        "wait for free connection",
+        "connection pool wait seconds",
+        "pool default wait"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "fact",
+      "answer": "Not documented: the docs say that the pool blocks for a fixed period of time, which pool_timeout configures, but they give no default value.",
+      "tags": []
+    },
+    {
+      "id": "sa-23",
+      "ask": "My relationship has cascade=\"all, delete\" and passive_deletes=True, and the foreign key is ON DELETE CASCADE. When I delete a parent, for which children does the ORM still send its own DELETE?",
+      "lang": "en",
+      "queries": [
+        "passive_deletes ON DELETE CASCADE",
+        "passive_deletes delete parent children"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/cascades.rst",
+          "phrase": "all of the **currently loaded** items within the ``my_parent.children`` collection are deleted by the ORM"
+        },
+        {
+          "source": "orm/cascades.rst",
+          "phrase": "If the ``my_parent.children`` collection is **unloaded**, then no ``DELETE`` statements are emitted"
+        }
+      ],
+      "answer": "Only for those that are already loaded in the parent's collection. If the collection is not loaded, the ORM emits no DELETE for the children and the database cascade removes their rows.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "sa-24",
+      "ask": "Which options of Identity() can I actually use on SQL Server?",
+      "lang": "en",
+      "queries": [
+        "Identity() options SQL Server",
+        "SQL Server Identity"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "core/defaults.rst",
+          "phrase": "The :class:`.Identity` construct is currently known to be supported by"
+        },
+        {
+          "source": "core/defaults.rst",
+          "phrase": "MSSQL uses a custom syntax that only supports the ``start`` and ``increment`` parameters, and ignores all other"
+        }
+      ],
+      "answer": "Only start and increment; all other parameters are ignored on SQL Server.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "sa-25",
+      "ask": "Does selectinload work for models that have a composite primary key?",
+      "lang": "en",
+      "queries": [
+        "selectinload composite primary key"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "orm/queryguide/relationships.rst",
+          "phrase": "The only scenario in which selectin eager loading is not feasible is when the model is using composite primary keys"
+        },
+        {
+          "source": "orm/queryguide/relationships.rst",
+          "phrase": "and the backend database does not support tuples with IN, which currently includes SQL Server"
+        }
+      ],
+      "answer": "Yes, except on databases that do not support tuples with IN, where the query fails with a database error. That currently means SQL Server (and very old SQLite versions).",
+      "tags": [
+        "qualifier"
+      ]
+    }
+  ]
+}

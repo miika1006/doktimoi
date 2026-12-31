@@ -5,9 +5,11 @@ import { promisify } from 'node:util';
 import ignore from 'ignore';
 import { textRecords, tableRecords, FRONT_MATTER } from './source-records.mjs';
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { NO_TEXT, UNREADABLE_IMAGE, createExtraction, ifMissing, legacyOffice, tableCell, unreadableImage, utf8 } from './extraction.mjs';
+import { MISSING_CONVERTER, NO_TEXT, UNREADABLE_IMAGE, createExtraction, decode, ifMissing, legacyOffice, programOnPath, tableCell, unreadableImage, utf8 } from './extraction.mjs';
 import { markup, markupFormats } from './markup.mjs';
 import { vocabulary, xmlFormats } from './xmldoc.mjs';
+import { isSequence, sequence, sequenceFile } from './sequence.mjs';
+import { OVERSIZED, codeBlock, codeParagraphs, continued, cutCode } from './code.mjs';
 
 // Markdown variants whose embedded code or components are kept as source text.
 const markdownVariants = {
@@ -24,18 +26,36 @@ const MACROS = 'Macros are neither run nor indexed.';
 const imageFormats = new Set(['.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif']);
 /** Formats read as records with field labels; a folder made mostly of these starts with `files`. */
 export const tabularFormats = new Set([...excelFormats, '.csv', '.tsv']);
-export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+export const supported = new Set([...textFormats, ...markupFormats.keys(), ...xmlFormats.keys(), ...wordFormats, ...excelFormats, ...powerPointFormats, '.odt', '.odp', '.pdf', ...imageFormats, '.tif', '.tiff', '.drawio', '.dio', '.sduml', '.svg', '.mmd', '.csv', '.tsv', '.yaml', '.yml', '.json', '.html', '.htm', '.ipynb', '.epub', '.eml', '.mbox', '.vtt', '.srt']);
+/** Tells whether XML is a draw.io diagram, by its root element. */
+const isDrawio = head => /^\uFEFF?\s*(?:<\?xml[^>]*\?>\s*)?(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<(?:mxfile|mxGraphModel)[\s>]/.test(head);
+/**
+ * The lowercase extension that decides how a file is read. A Caddyfile usually has none and is known by its name.
+ * @example formatOf('proxy/Caddyfile') // '.caddyfile'
+ */
+export const formatOf = source => /(?:^|\/)caddyfile$/i.test(source) ? '.caddyfile' : path.extname(source).toLowerCase();
 const excluded = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage']);
 
-// Only recognized parser diagnostics are source-local. Runtime, dependency, storage
-// and OCR setup errors must continue to abort the update.
-export function documentError(source, error) {
+// Faults of the installation, the computer or the index, by error code; ERR_INVALID_STATE is a closed database.
+const HOST_CODES = new Set(['MODULE_NOT_FOUND', 'ERR_MODULE_NOT_FOUND', 'ERR_DLOPEN_FAILED', 'ENOSPC', 'EMFILE', 'ENFILE', 'ENOMEM', 'EROFS',
+  'ERR_INVALID_STATE', 'DOKTIMOI_SOURCE_CHANGED', MISSING_CONVERTER]);
+// The same faults where the error has no code. Anchored, since a parser's message can quote the document.
+const HOST_MESSAGES = /^(?:Index lock lost|Index busy|Symlink in \w+ cache|(?:Cannot find|Failed to load) native binding|(?:DOMMatrix|ImageData|Path2D) is not defined)/;
+
+/** Tells whether an error is a fault of the installation, the computer or the index, not of a document. */
+function hostFault({ code, syscall, message }) {
+  // Converters read documents from memory, so a failed file operation concerns the cache, a temporary folder or a package.
+  return HOST_CODES.has(code) || String(code).startsWith('ERR_SQLITE') || !!syscall && !syscall.startsWith('spawn') || HOST_MESSAGES.test(message);
+}
+
+/**
+ * Tells whether an error a converter threw costs only its own file. Host faults, also as the
+ * cause of another error, must abort the update: they would mark every healthy file as failed.
+ */
+export function documentError(_source, error) {
   if (error.code === UNREADABLE_IMAGE) return true;
-  if (error.code === 'InvalidArg' && /image (?:type|format)|decode.*image/i.test(error.message)) return true;
-  if (error.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' || error.code?.startsWith('CSV_') ||
-      ['InvalidPDFException', 'PasswordException', 'FormatError', 'ParseError'].includes(error.name)) return true;
-  if (source.toLowerCase().endsWith('.json') && error instanceof SyntaxError) return true;
-  return /^(?:Invalid (?:XML document|notebook|EPUB|email|mbox|subtitles|OpenDocument|RTF document|PPT presentation|structured document|(?:XLS[XMB]|XLT[XM]|ODS) archive|XLS workbook|compressed draw.io|Office relationship|legacy drawing|worksheet relationship|slide relationship|spreadsheet (?:image|drawing))|Expected (?:draw.io|SVG root)|Missing (?:or duplicate draw.io|Office part|image relationship)|Complex YAML mapping keys|Structured document nesting|XML DTDs|Office (?:archive exceeds|part is too large|relationship escapes)|(?:EPUB|OpenDocument) (?:archive exceeds|part is too large)|Missing (?:EPUB|OpenDocument) part|Legacy (?:workbook stream is missing|drawing nesting)|Image exceeds 40 megapixels|PDF page [0-9]+ exceeds render size|Can't find end of central directory|End of data reached.*Corrupted zip|Could not find the body element|Cannot find file \S+ in zip|Corrupted zip|Unsupported ZIP|Unsupported file|Bad compressed size|Invalid XML:|Invalid image:|LibreOffice produced no)/i.test(error.message);
+  for (let fault = error; fault; fault = fault.cause) if (hostFault(fault)) return false;
+  return true;
 }
 
 /**
@@ -59,13 +79,12 @@ export async function safePath(root, relative, { existingOnly = false } = {}) {
 /** Treats missing ignore files as empty, including files removed after the path check. */
 async function readIgnoreFile(root, relative) {
   const file = await safePath(root, relative, { existingOnly: true });
-  return file ? ifMissing(fs.readFile(file, 'utf8'), '') : '';
+  return file ? decode(await ifMissing(fs.readFile(file), Buffer.alloc(0))) : '';
 }
 
-/** Parses the root's additional exclusion rules, stripping a leading byte order mark. */
+/** Parses the root's additional exclusion rules. */
 async function readUserIgnore(root) {
-  const text = await readIgnoreFile(root, '.doktimoiignore');
-  return ignore().add(text.replace(/^\uFEFF/, ''));
+  return ignore().add(await readIgnoreFile(root, '.doktimoiignore'));
 }
 
 /** Reads the first 4 KiB of a file, enough for an XML declaration, comments, a document type and the root element. */
@@ -78,13 +97,45 @@ async function xmlHead(file) {
   } finally { await handle.close(); }
 }
 
-/** Asks Git about tracked and untracked paths unless no enclosing repository can apply. */
-async function gitInventory(root) {
-  if (!await mayUseGit(root)) return null;
+const isDocumentXml = head => isDrawio(head) || !!vocabulary(head);
+
+const GIT_LOCATIONS = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'];
+
+/**
+ * A listed name in the form names are compared in: Git keeps the old spelling of a file renamed only in case.
+ * shortcut: a case-sensitive volume on Windows or macOS counts as case-insensitive, so an ignored a.md beside a tracked A.md is indexed; upgrade if such folders appear.
+ */
+function foldName(name) {
+  const composed = name.normalize('NFC');
+  return ['win32', 'darwin'].includes(process.platform) ? composed.toLowerCase() : composed;
+}
+
+/**
+ * Asks Git about tracked and untracked paths unless no enclosing repository can apply. Returns the
+ * listed names and the folders above them, folded; a repository inside is listed by its folder's
+ * name alone. With `nested`, only a repository at `root` itself counts.
+ */
+async function gitInventory(root, { nested = false } = {}) {
+  if (!nested && !await mayUseGit(root)) return null;
+  const git = await programOnPath('git');
+  if (!git) return null;
+  // The folder's own .git/config is not trusted: core.fsmonitor names a command to run (empty is off in every Git
+  // version), and a missing object is fetched from a remote whose settings name one too.
+  const env = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' };
+  if (nested) {
+    for (const name of GIT_LOCATIONS) delete env[name];
+    env.GIT_CEILING_DIRECTORIES = path.dirname(root);
+  }
   try {
-    const { stdout } = await promisify(execFile)('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
-    return new Set(stdout.split('\0'));
+    const { stdout } = await promisify(execFile)(git, ['-c', 'core.fsmonitor=', 'ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '.'],
+      { cwd: root, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true });
+    const files = new Set(stdout.split('\0').map(foldName));
+    const dirs = new Set();
+    for (const file of files) {
+      let dir = path.posix.dirname(file);
+      while (dir !== '.') { dirs.add(dir); dir = path.posix.dirname(dir); }
+    }
+    return { files, dirs };
   } catch (error) {
     // A sandbox may refuse to start Git (Codex's unelevated Windows sandbox throws EPERM): treat it as absent.
     // shortcut: the fallback walk applies only .gitignore files inside the folder, not parent or global excludes; upgrade if sandboxed indexes diverge.
@@ -95,8 +146,7 @@ async function gitInventory(root) {
 
 /** A gitfile, worktree, bare repository, location override or uncertain filesystem check requires Git itself. */
 async function mayUseGit(root) {
-  const overrides = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR', 'GIT_INDEX_FILE', 'GIT_OBJECT_DIRECTORY'];
-  if (overrides.some(name => process.env[name] !== undefined)) return true;
+  if (GIT_LOCATIONS.some(name => process.env[name] !== undefined)) return true;
   try {
     let dir = await fs.realpath(root);
     if (dir !== path.resolve(root)) return true;
@@ -116,16 +166,13 @@ async function mayUseGit(root) {
  */
 export async function inventory(root) {
   const userIgnore = await readUserIgnore(root);
-  const gitFiles = await gitInventory(root);
   const files = [];
   const unsupported = [];
-  const gitDirs = new Set();
-  for (const file of gitFiles ?? []) {
-    let dir = path.posix.dirname(file);
-    while (dir !== '.') { gitDirs.add(dir); dir = path.posix.dirname(dir); }
-  }
-  /** Applies inherited ignore rules before descending into eligible subfolders. */
-  async function visit(dir, rules) {
+  /**
+   * Applies inherited ignore rules before descending into eligible subfolders. `git` is the listing
+   * of the repository whose folder is `repository`, relative to the root, or null without Git.
+   */
+  async function visit(dir, rules, git, repository) {
     const relativeDir = path.relative(root, dir).split(path.sep).join('/');
     const text = await readIgnoreFile(root, [relativeDir, '.gitignore'].filter(Boolean).join('/'));
     const localRules = [...rules, { base: relativeDir, matcher: ignore().add(text) }];
@@ -133,7 +180,8 @@ export async function inventory(root) {
       if (entry.name.startsWith('.') || entry.name.startsWith('~$') || excluded.has(entry.name) || entry.isSymbolicLink()) continue;
       const relative = [relativeDir, entry.name].filter(Boolean).join('/');
       if (userIgnore.ignores(relative + (entry.isDirectory() ? '/' : ''))) continue;
-      if (!gitFiles) {
+      const listed = git && foldName(repository ? relative.slice(repository.length + 1) : relative);
+      if (!git) {
         let ignored = false;
         for (const { base, matcher } of localRules) {
           const result = matcher.test((base ? relative.slice(base.length + 1) : relative) + (entry.isDirectory() ? '/' : ''));
@@ -142,17 +190,24 @@ export async function inventory(root) {
         if (ignored) continue;
       }
       if (entry.isDirectory()) {
-        if (!gitFiles || gitDirs.has(relative)) await visit(path.join(dir, entry.name), localRules);
+        const child = path.join(dir, entry.name);
+        if (!git || git.dirs.has(listed)) await visit(child, localRules, git, repository);
+        // Git names a repository inside this one, a submodule or not, but none of its files: its own Git lists them.
+        // shortcut: one Git process per nested repository on every listing; cache the listings if folders with hundreds of them appear.
+        else if (git.files.has(listed) || git.files.has(`${listed}/`)) {
+          const own = await ifMissing(fs.lstat(path.join(child, '.git')));
+          await visit(child, own ? [] : localRules, own ? await gitInventory(child, { nested: true }) : null, relative);
+        }
       }
-      else if (entry.isFile() && (!gitFiles || gitFiles.has(relative))) {
-        if (supported.has(path.extname(entry.name).toLowerCase()) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
-        // XML is indexed only when its root names a document vocabulary, never configuration or data.
-        else if (path.extname(entry.name).toLowerCase() === '.xml' && vocabulary(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
+      else if (entry.isFile() && (!git || git.files.has(listed))) {
+        if (supported.has(formatOf(entry.name)) || entry.name.toLowerCase().endsWith('.drawio.xml')) files.push(relative);
+        // XML is indexed only when its root names a document vocabulary or a draw.io diagram, never configuration or data.
+        else if (path.extname(entry.name).toLowerCase() === '.xml' && isDocumentXml(await xmlHead(path.join(dir, entry.name)))) files.push(relative);
         else unsupported.push(relative);
       }
     }
   }
-  await visit(root, []);
+  await visit(root, [], await gitInventory(root), '');
   return { files: files.sort(), unsupported: unsupported.sort() };
 }
 
@@ -169,7 +224,7 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
     const last = pending.at(-1).position;
     const body = text.slice(first.start.offset, last.end.offset);
     const heading = headings.filter(Boolean).join(' > ');
-    chunks.push({ source, location: `${locationKind}:${first.start.line}-${last.end.line}`, heading, text: body });
+    chunks.push({ source, location: `${locationKind}:${first.start.line}-${last.end.line}`, heading: pending[0].part ? continued(heading) : heading, text: body });
     pending = [];
     length = 0;
   }
@@ -178,7 +233,9 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
   // it blanked out (positions stay) and keep it as one block of the first chunk, headed by its title.
   let front = FRONT_MATTER.exec(text)?.[0];
   const parsed = fromMarkdown(front ? front.replace(/[^\r\n]/g, ' ') + text.slice(front.length) : text);
-  const blocks = parsed.children.flatMap(node => node.type === 'list' && sizeOf(node) > 2400 ? node.children : [node]);
+  const blocks = parsed.children.flatMap(node => node.type === 'list' && sizeOf(node) > 2400 ? node.children
+    : node.type === 'html' && sizeOf(node) > OVERSIZED ? splitLines(text, node)
+    : node.type === 'code' && sizeOf(node) > OVERSIZED ? codeParts(text, node) : [node]);
   if (front) {
     blocks.unshift({ type: 'frontMatter', position: { start: { line: 1, offset: 0 }, end: { line: front.split('\n').length, offset: front.length } } });
     headings[0] = /^title:[ \t]*["']?(.*?)["']?[ \t]*$/m.exec(front)?.[1];
@@ -191,7 +248,8 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
       headings[node.depth - 1] = text.slice(node.position.start.offset, node.position.end.offset).replace(/^#+\s*/, '');
     }
     const size = sizeOf(node);
-    if (length + size > 2400 && pending.some(block => block.type !== 'heading')) flush();
+    // A part of a long block stands alone: what follows it is no longer code.
+    if (node.part || pending.at(-1)?.part || length + size > 2400 && pending.some(block => block.type !== 'heading')) flush();
     pending.push(node);
     length += size;
   }
@@ -200,8 +258,39 @@ export function chunkMarkdown(text, source, locationKind = 'lines', headings = [
 }
 
 
-// Cells are often padded with runs of spaces for layout; shown text keeps one. Records keep the value.
-const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
+/** Cuts a long code block at its natural borders; all parts but the first are marked as such. */
+function codeParts(text, node) {
+  const { line, offset } = node.position.start, lines = text.slice(offset, node.position.end.offset).split('\n');
+  const starts = [offset];
+  for (const content of lines) starts.push(starts.at(-1) + content.length + 1);
+  return cutCode(lines).map(({ start, end }) => ({ type: 'code', part: start > 0,
+    position: { start: { line: line + start, offset: starts[start] }, end: { line: line + end, offset: starts[end + 1] - 1 } } }));
+}
+
+/** Cuts a long HTML block, usually a table, at line ends into blocks of about 2400 characters.
+ * @example splitLines(text, node) // [{ type: 'html', position: { start: { line: 4, offset: 90 }, end: { line: 40, offset: 2480 } } }, ...]
+ */
+function splitLines(text, node) {
+  const parts = [];
+  let { line, offset } = node.position.start;
+  let start = { line, offset };
+  const lines = text.slice(offset, node.position.end.offset).split('\n');
+  for (const [i, content] of lines.entries()) {
+    const end = { line, offset: offset + content.length };
+    const next = lines[i + 1];
+    if (next === undefined || end.offset + 1 + next.length - start.offset > 2400) {
+      parts.push({ type: node.type, position: { start, end } });
+      start = { line: line + 1, offset: end.offset + 1 };
+    }
+    line++;
+    offset = end.offset + 1;
+  }
+  return parts;
+}
+
+// Cells are often padded with runs of spaces for layout; shown text keeps one. The indentation of a
+// cell's later lines is code or an outline and stays. Records keep the value.
+const spaced = value => value.replace(/(?<![\n \t\u00a0])[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, '').trim();
 
 /**
  * Renders Word tables as pipe tables, one row per line with the first row as header. The GFM
@@ -209,22 +298,30 @@ const spaced = value => value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, 
  * Word tables have neither header markup nor single-paragraph cells.
  */
 function wordTables(converter) {
-  const cellText = content => tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
+  const cellText = (content, node) => {
+    const code = Array.from(node.childNodes).filter(child => child.textContent.trim());
+    return code.length && code.every(child => child.nodeName === 'PRE') ? tableCell(code.map(child => child.textContent.trimEnd()).join('\n').replace(/\n/g, '<br>'))
+      : tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
+  };
   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
     .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
   converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
     const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
-    return ` ${cellText(content)} |${' |'.repeat(span - 1)}`;
+    return ` ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
   } });
   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
     const table = tableOf(node);
     const rows = table ? Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table) : [];
-    const columns = Math.max(1, ...rows.map(width));
+    const columns = rows.reduce((most, row) => Math.max(most, width(row)), 1);
     const line = `|${content.replace(/\n+/g, ' ')}${' |'.repeat(Math.max(0, columns - width(node)))}`;
     return `\n${line}${rows[0] === node ? `\n|${' --- |'.repeat(columns)}` : ''}`;
   } });
   converter.addRule('word-table', { filter: 'table', replacement: content => `\n\n${content.replace(/\n{2,}/g, '\n').trim()}\n\n` });
+  // A frame around code is often a table of one cell. Turndown asks the rule added last first.
+  converter.addRule('word-frame', { filter: node => node.nodeName === 'TABLE' && node.querySelectorAll('td, th').length === 1 && !!node.querySelector('pre'),
+    replacement: (_, node) => Array.from(node.querySelector('td, th').childNodes).filter(child => child.textContent.trim())
+      .map(child => child.nodeName === 'PRE' ? codeBlock(child.textContent) : `\n\n${child.textContent.trim()}\n\n`).join('') });
 }
 
 // Images that could not be read lead the warnings, since a search result shows only their start,
@@ -258,11 +355,18 @@ export async function convert(source, buffer, extraction) {
 }
 
 async function convertFile(source, buffer, extraction) {
-  const extension = path.extname(source).toLowerCase();
+  const extension = formatOf(source);
+  if (extension === '.txt' || extension === '.text') {
+    const text = utf8(buffer);
+    // SequenceDiagram.org saves its diagrams as .txt.
+    if (isSequence(text)) return sequence(source, text);
+  }
   if (textFormats.has(extension)) return { chunks: chunkMarkdown(utf8(buffer), source), warnings: markdownVariants[extension] ? [markdownVariants[extension]] : [] };
   if (markupFormats.has(extension)) return markup(source, buffer, markupFormats.get(extension));
-  if (extension === '.xml' && !source.toLowerCase().endsWith('.drawio.xml') || xmlFormats.has(extension)) {
-    const kind = vocabulary((buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
+  const head = extension === '.xml' ? buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8') : '';
+  if (['.drawio', '.dio'].includes(extension) || source.toLowerCase().endsWith('.drawio.xml') || isDrawio(head)) return (await import('./drawio.mjs')).drawio(source, buffer);
+  if (extension === '.xml' || xmlFormats.has(extension)) {
+    const kind = vocabulary(head || (buffer[0] === 0xff && buffer[1] === 0xfe ? buffer.subarray(0, 8192).toString('utf16le') : buffer.subarray(0, 4096).toString('utf8')), extension);
     if (!kind) throw new Error('Invalid XML document: not DocBook, DITA, JATS or Akoma Ntoso');
     const result = await (await import('./xmldoc.mjs')).xmldoc(source, buffer, kind);
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings, ...(result.unextracted && { unextracted: true }) };
@@ -280,7 +384,7 @@ async function convertFile(source, buffer, extraction) {
   }
   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
-  if (extension === '.drawio' || source.toLowerCase().endsWith('.drawio.xml')) return (await import('./drawio.mjs')).drawio(source, buffer);
+  if (extension === '.sduml') return sequenceFile(source, buffer);
   if (extension === '.mmd') return (await import('./structured.mjs')).mermaid(source, buffer);
   if (extension === '.svg') {
     const result = (await import('./svg.mjs')).svg(source, buffer);
@@ -297,10 +401,15 @@ async function convertFile(source, buffer, extraction) {
     return { chunks: [...chunkMarkdown(result.text, source, 'extracted-lines'), ...segmentChunks(source, result.segments)], ...withSkippedImages(result.skippedImages, result.warnings) };
   }
   if (imageFormats.has(extension)) {
+    const diagram = extension === '.png' && (await import('./drawio.mjs')).embeddedDiagram(buffer);
+    if (diagram) {
+      const result = (await import('./drawio.mjs')).drawio(source, Buffer.from(diagram));
+      return { chunks: result.chunks, warnings: ['PNG: draw.io export indexed from its embedded diagram.', ...result.warnings] };
+    }
     const result = await extraction.ocr(buffer);
     return { chunks: segmentChunks(source, [{ text: result.text || NO_TEXT, location: 'ocr-lines',
       heading: `Image OCR (confidence ${Math.round(result.confidence ?? 0)})`, visual: result.visual, regions: result.regions, confidence: result.confidence }]),
-      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text; diagrams require visual inspection.',
+      warnings: [result.unavailable ? `Image OCR unavailable; ${result.unavailable}.` : result.disabled ? 'Image OCR is disabled.' : 'Image: OCR may misread text or miss ticks in boxes; diagrams require visual inspection.',
         ...(extension === '.gif' ? ['GIF: only the first frame is OCRed.'] : [])] };
   }
   // Scanned TIFF pages become PDF page images with the scan's own compressed data, rendered and OCRed page by page.
@@ -312,6 +421,7 @@ async function convertFile(source, buffer, extraction) {
   if (wordFormats.has(extension)) {
     if (extension === '.rtf' && !/^\s*\{\\rtf/.test(buffer.subarray(0, 64).toString('latin1'))) throw new Error('Invalid RTF document');
     if (extension === '.doc' || extension === '.rtf') buffer = await legacyOffice(buffer, extension);
+    await (await import('./archive.mjs')).checkArchiveSize(buffer);
     const [{ default: mammoth }, { default: Turndown }, { default: gfm }] = await Promise.all([
       import('mammoth'), import('turndown'), import('turndown-plugin-gfm'),
     ]);
@@ -322,7 +432,8 @@ async function convertFile(source, buffer, extraction) {
       includeEmbeddedStyleMap: false,
       // Word's built-in title styles are headings; comments are kept after the text, each marked
       // where it is anchored, since reviewers' remarks can qualify a passage.
-      styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
+      transformDocument: codeParagraphs,
+      styleMap: ["p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
@@ -349,6 +460,7 @@ async function convertFile(source, buffer, extraction) {
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     wordTables(converter);
+    converter.addRule('code', { filter: 'pre', replacement: (_, node) => codeBlock(node.textContent) });
     // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
     converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
       replacement: content => content.replace(/\[(\\?\[[^\]]*\]?)\]\([^)]*\)/, '$1') });
@@ -362,7 +474,7 @@ async function convertFile(source, buffer, extraction) {
       ...withSkippedImages(skippedImages, ['Word: layout and tracked changes are not fully represented.',
         ...(images.some(image => image.disabled) ? ['Word image OCR is disabled.'] : []),
         ...(images.find(image => image.unavailable) ? [`Word image OCR unavailable; ${images.find(image => image.unavailable).unavailable}.`] : []),
-        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text; inspect images for critical facts and diagram meaning.'] : []),
+        ...(images.some(image => !image.skipped && !image.unavailable && !image.disabled) ? ['Word images: OCR may misread text or miss ticks in boxes; inspect images for critical facts and diagram meaning.'] : []),
         ...(/m$/.test(extension) ? [MACROS] : []),
         // Mammoth's note that a format would not show in web browsers is about HTML output, never shown here.
         ...result.messages.map(m => m.message).filter(message => !/unlikely to display in web browsers/.test(message))]) };
@@ -373,6 +485,7 @@ async function convertFile(source, buffer, extraction) {
       !(buffer[0] === 9 && [0, 2, 4, 8].includes(buffer[1]))) throw new Error('Invalid XLS workbook');
     // OpenDocument images are read first: that also reports a password-protected sheet clearly.
     const odsImages = extension === '.ods' ? await (await import('./opendocument.mjs')).odsImages(buffer, extraction) : null;
+    if (!['.xls', '.ods'].includes(extension)) await (await import('./archive.mjs')).checkArchiveSize(buffer);
     const XLSX = await import('xlsx');
     // SheetJS logs every OpenDocument conditional number format it simplifies, used or not (LibreOffice
     // defines a dozen). Cell values stay exact, so the log is noise on the CLI's stderr.

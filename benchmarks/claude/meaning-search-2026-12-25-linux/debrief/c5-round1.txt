@@ -1,0 +1,9 @@
+1. **I came across it; I wasn't looking for it.** None of my `--ask` queries mentioned `minDomains`. The first batch's Q6 ("whenUnsatisfiable DoNotSchedule ScheduleAnyway") returned E10, which was lines 107-108 ("You can only specify `minDomains` in conjunction with `whenUnsatisfiable: DoNotSchedule`"). I then read the whole field definition (76-110) to cover maxSkew and DoNotSchedule properly. The global-minimum rule came along at the end of that read.
+
+2. **When writing, and only loosely.** In the memo I put it in the field-definitions bullet next to maxSkew and DoNotSchedule. I didn't tie it to the zone-unavailable bullet. That bullet relied on the Known limitations passage (605-623): zones are discovered only from existing nodes. I can't tell whether I thought of it as zone-failure behaviour while writing. I don't know.
+
+3. **Two things helped:**
+   - E10 pointed into that section. Its header ("Spread constraint definition") showed the rule sat inside a definition list, which made a full read worthwhile.
+   - The skill's advice to keep prerequisites, defaults and conditions led me to include conditional clauses like "only with DoNotSchedule" and "treated as 0".
+
+   Nothing in the output marked the rule as relevant to zone outages. The question's own words, "DoNotSchedule versus ScheduleAnyway", probably mattered most, because `minDomains` is tied to DoNotSchedule.

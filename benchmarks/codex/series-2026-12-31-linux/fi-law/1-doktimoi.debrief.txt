@@ -1,0 +1,24 @@
+1. **Why I made the extra calls**
+   - Call 2 followed SKILL.md’s instruction to use the question’s own words. Finnish inflections, age thresholds expressed in words, and English questions against Finnish documents produced weak matches. The shared output cap also omitted useful passages.
+   - Call 3 expanded promising source paths for fl-01, 03–08, 10–13 and 15–16. I guessed surrounding line ranges from headings and hints. Some guesses missed the relevant sections, and the output cap dropped the final document.
+   - Calls 4–6 followed the focused-search guidance. I needed the current beer tax table, Finnish equivalents for fl-22–23, and confirmation of missing topics. Call 6 mostly returned irrelevant material.
+   - Call 7 corrected missed ranges and retrieved omitted evidence.
+   - Calls 8–10 checked amendment applicability, tax versions, citizenship exceptions and working-time exceptions. These were motivated by dates, statutory cross-references and my preference for verifying qualifications.
+   - Calls 11–12 completed those checks because earlier excerpts stopped short of the relevant provisions.
+   - No command failed. No documented question remained unanswered.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Use natural legal terminology, translations, inflection variants and broader categories when literal wording is unlikely to occur. Verify answers exclusively against retrieved evidence.”
+   - Allow multiple alternative queries per question in one batch, with a stable question ID and optional document scope.
+   - Allocate evidence budgets per question. Suppress unrelated matches when distinctive terms are missing.
+   - Return section headings and line ranges for neighboring provisions, particularly when a result matches the correct statute but the wrong provision.
+   - Automatically include applicable commencement and transitional provisions, referenced exceptions and the current complete table row.
+   - Support mixed searches and section reads in one request. Automatically split oversized reads into independently budgeted responses.
+
+3. **Unnecessary material**
+
+   I did not need setup, semantic-model, structured-data, image, spreadsheet, or unread-draft instructions for this task. Repeated heading ancestry, unrelated excerpts matching generic words, historical tax tables without clear applicability, and low-relevance continuation hints consumed substantial context. I also spent extra model rounds displaying portions of previously stored output, which was my own orchestration choice.
+
+4. **Key and checker**
+
+   I see no incorrect key or checker verdict. The ungraded answers appear substantively correct. My fl-21 answer could have explicitly included the driver's 60-hour calendar-week limit. The rent-law transitional provisions are important qualifications absent from the abbreviated keys.

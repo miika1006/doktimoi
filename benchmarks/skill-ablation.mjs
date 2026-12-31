@@ -16,9 +16,9 @@ import { parseArgs } from 'node:util';
 export const UNITS = [
   { name: 'query-rule', start: 'Use only Doktimoi for document searches and verification.' },
   { name: 'refs', start: '- `[Same text ...]` identifies another location.' },
-  { name: 'records', start: '- **Record questions**' },
+  { name: 'records', start: '- For operations on **structured data**' },
   { name: 'statuses', start: '- Each question reports `evidence`' },
-  { name: 'read-and-stop', start: 'Expand only missing evidence' },
+  { name: 'read-and-stop', start: 'Before a second round, list the questions' },
   { name: 'reading', start: 'Markdown/text `file.md:N-M` reads original lines' },
   { name: 'citation', start: 'Use the requested citation format' },
   { name: 'shell', start: 'Run each call as one literal command' },

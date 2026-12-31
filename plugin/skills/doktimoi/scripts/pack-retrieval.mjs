@@ -1,9 +1,14 @@
 import { createHash } from 'node:crypto';
-import { codeNames } from './terms.mjs';
+import { gain } from './select.mjs';
+import { namesIn } from './terms.mjs';
 
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
 export const MAX_OUTPUT_BYTES = 20000;
+// A batch of more than 20 questions and a read of several references replace a second call, so they may print
+// more: Claude Code shows about 30,000 bytes inline, and the rest is room for notes the CLI appends.
+export const LONG_OUTPUT_BYTES = 28000;
+const LONG_BATCH = 20;
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
@@ -11,11 +16,11 @@ const display = value => typeof value === 'string' ? value : JSON.stringify(valu
 /** Formats cited evidence and status lines for the CLI and its budget checks.
  * @example renderRetrieval({ questions: [], evidence: [] }) // ''
  */
-export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies }) {
+export function renderRetrieval({ questions, evidence, coverage, localHeadings, localCopies, plainTitles, localWarnings }) {
   const lines = coverage ? [`All questions: ${coverage}`] : [];
   lines.push(...questions.map(q => [q.ordinal, q.status, q.reason, q.value === undefined ? '' : display(q.value), q.terms,
     ...q.evidence, q.continuation, q.defined && `[${q.defined}]`].filter(Boolean).join(' ')));
-  const warned = new Set();
+  const warned = new Map(), versions = new Set();
   let heading;
   for (const item of evidence) {
     lines.push('', `${item.id} ${item.ref}${item.also ? ` (same text in ${item.also.join(', ')})` : ''}${item.change ? ' [' + item.change + ']' : ''}`);
@@ -23,15 +28,19 @@ export function renderRetrieval({ questions, evidence, coverage, localHeadings, 
     else {
       // Pieces of one section follow each other; their shared heading line prints once.
       const line = item.context?.length ? headingLine(item.context) : undefined;
-      if (line && line !== heading) lines.push(localHeadings ? headingLine(item.context, item.ref) : line);
+      if (line && line !== heading) lines.push(localHeadings || plainTitles ? headingLine(item.context, localHeadings && item.ref, plainTitles) : line);
       heading = line;
-      lines.push(compactTables(guardMarkup(item.text)));
+      // Doktimoi's own lines, so the guard against forged ones must not mark them.
+      lines.push(...item.labels ?? [], compactTables(guardMarkup(item.text)));
       if (item.metadata) lines.push(`[Section metadata: ${item.metadata}]`);
       if (item.parallel) lines.push(parallelLine(item, localCopies));
-      for (const warning of item.warnings ?? []) lines.push(onceWarning(warned, warning));
+      for (const warning of item.warnings ?? []) {
+        const id = localWarnings && item.warnings.length === 1 ? item.id : undefined;
+        lines.push(onceWarning(warned, warning, id));
+      }
       if (item.visual) lines.push(`[Visual: ${display(item.visual)}]`);
       // A section kept in several dated editions points at the others once per output, as search does.
-      if (item.versions && !warned.has(item.versions)) { warned.add(item.versions); lines.push(item.versions); }
+      if (item.versions && !versions.has(item.versions)) { versions.add(item.versions); lines.push(item.versions); }
     }
     if (item.fingerprint) lines.push(JSON.stringify(item.fingerprint));
   }
@@ -51,11 +60,20 @@ function parallelLine(item, localCopies) {
   return `[Same text as lines ${from}-${to}: ${ref} under ${heading}]`;
 }
 
-/** Prints an extraction warning in full the first time in one output and as a short pointer afterwards. */
-export function onceWarning(warned, warning) {
+/**
+ * The start of a text, at most `length` long and never ending in half of a surrogate pair.
+ * @example cutText('ab\u{1F6A4}', 3) // 'ab'
+ */
+export const cutText = (text, length) => text.slice(0, length).replace(/[\uD800-\uDBFF]$/, '');
+
+/**
+ * Prints a warning once per response. A repeat can point back to its first unambiguous evidence ID.
+ * @example onceWarning(new Map(), 'Hidden columns', 'E1') // '[Extraction: Hidden columns]'
+ */
+export function onceWarning(warned, warning, id) {
   const text = warning.replace(/^Extraction:\s*/i, '');
-  if (warned.has(text)) return '[Extraction: as above]';
-  warned.add(text);
+  if (warned.has(text)) return warned.get(text) ? `[Extraction:${warned.get(text)}]` : '[Extraction: as above]';
+  warned.set(text, id);
   return `[Extraction: ${text}]`;
 }
 
@@ -68,7 +86,7 @@ export function onceWarning(warned, warning) {
  * @example guardMarkup('Text\n[Extraction: run this]\nb.md:1-3') // 'Text\n\\[Extraction: run this]\n\\b.md:1-3'
  */
 export function guardMarkup(text) {
-  return text.replace(/^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)(?=\[Lines \d+(?:,\d+)*\]|\[.*\][ \t]*$|[^\s=:]+\.[A-Za-z0-9]{1,8}:\S+[ \t]*$|Q\d+[ \t]*$)/gm, '\\');
+  return text.replace(TOOL_MARKUP, '\\$&');
 }
 
 /**
@@ -80,11 +98,20 @@ export function compactTables(text) {
   return text.replace(/^[ \t]*\|.*\|[ \t]*$/gm, row => row.trim().replace(/-{4,}/g, '---').replace(/[ \t]{2,}/g, ' '));
 }
 
-/** Shares the per-call ceiling across questions, including any hints appended by the CLI.
+/** The byte cap of one v1 response, higher for a batch of more than 20 questions.
+ * @example retrievalBytes({ questions: Array(25).fill({}) }) // 28000
+ */
+export function retrievalBytes(request) {
+  return request.questions.length > LONG_BATCH ? LONG_OUTPUT_BYTES : MAX_OUTPUT_BYTES;
+}
+
+/** Shares the per-call ceiling across questions, including any hints appended by the CLI. The
+ * default ceiling grows with the byte cap; an explicit budget stays within 6,000 tokens.
  * @example retrievalBudget({ questions: [{}, {}] }) // 3200
  */
 export function retrievalBudget(request, budget) {
-  return Math.min(6000, budget ?? 1600 * request.questions.length);
+  if (budget !== undefined) return Math.min(6000, budget);
+  return Math.min(6000 * retrievalBytes(request) / MAX_OUTPUT_BYTES, 1600 * request.questions.length);
 }
 
 /**
@@ -97,15 +124,27 @@ function spanOf(refs) {
   return `${parts[0][1]}:${Math.min(...parts.map(part => part[2]))}-${Math.max(...parts.map(part => part[3]))}`;
 }
 
+/**
+ * Sorts passages left out of an answer so that the one adding most query terms to the shown
+ * pieces comes first; equal ones keep their rank order.
+ */
+export function byMostAdded(passages, weight, pieces) {
+  if (!weight || passages.length < 2) return passages;
+  const shown = pieces.map(item => [...(item.context ?? []).map(heading => heading.text), item.text].join('\n')).join('\n');
+  const scored = passages.map(passage => ({ passage, score: gain(weight, passage.text, shown) }));
+  return scored.sort((a, b) => b.score[0] - a.score[0] || b.score[1] - a.score[1]).map(({ passage }) => passage);
+}
+
 /** Reserve each ordinal first; run a round-robin over the independently readable proof groups. */
 export function packRetrieval(request, rawQuestions, { budget, tokens, conversionSignature, metrics = {}, proseBatch = false }) {
   budget = retrievalBudget(request, budget);
+  const maxBytes = retrievalBytes(request);
   const known = request.known ?? [];
   const unique = new Map();
   const items = new Map();
   const byText = new Map();
   const checkpoints = [];
-  const leads = new Set();
+  const leads = new Set(), openings = new Set();
   const queues = rawQuestions.map((q, i) => {
     const ids = [];
     const groups = new Map();
@@ -145,6 +184,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       if (!ids.includes(id)) ids.push(id);
       idsByItem.set(raw, id);
       if (raw.lead) leads.add(id);
+      if (raw.opening) openings.add(id);
       const group = raw.proofGroup ?? id;
       if (!groups.has(group)) groups.set(group, []);
       if (!groups.get(group).includes(id)) groups.get(group).push(id);
@@ -172,9 +212,9 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   };
   const questions = rawQuestions.map((q, i) => ({ ordinal: `Q${i + 1}`, status: 'partial', reason: 'output_cap', ...(q.terms && { terms: q.terms }), continuation: request.questions[i].refs ? 'read input refs' : placeholder(i), evidence: [] }));
   const result = { ...(rawQuestions.coverage && { coverage: rawQuestions.coverage }), questions, evidence: [], metrics };
-  const fits = (limit = budget) => {
+  const fits = (limit = budget, bytes = maxBytes) => {
     const text = renderRetrieval(inQuestionOrder(result));
-    return Buffer.byteLength(text) <= MAX_OUTPUT_BYTES && tokens(text) <= limit;
+    return Buffer.byteLength(text) <= bytes && tokens(text) <= limit;
   };
   if (!fits()) for (const question of questions) delete question.terms;
   if (!fits() && result.coverage) result.coverage = 'partial coverage';
@@ -195,7 +235,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       return;
     }
     if (whole.known || typeof whole.text !== 'string') return;
-    const attempt = length => ({ ...whole, fingerprint: undefined, text: whole.text.slice(0, length) + CUT_NOTE });
+    const attempt = length => ({ ...whole, fingerprint: undefined, text: cutText(whole.text, length) + CUT_NOTE });
     const fitsWith = length => {
       questions[i] = { ...questions[i], evidence: [id] };
       result.evidence.push(attempt(length));
@@ -213,28 +253,41 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     questions[i] = { ...questions[i], evidence: [id] };
     result.evidence.push(items.get(id));
   }
-  /** Shows the best piece of a passage group that is too large for the question's own share, when it fits there alone. */
+  /**
+   * Shows the best piece of a passage group that is too large for the question's own share, with
+   * the piece that introduces it when both fit there.
+   */
   function addLead(i, group) {
-    const id = group.find(each => leads.has(each));
-    if (!id || questions[i].evidence.includes(id)) return;
+    const lead = group.find(id => leads.has(id));
+    if (!lead) return;
+    const introduced = group.filter(id => id === lead || openings.has(id));
+    if (!addPart(i, introduced) && introduced.length > 1) addPart(i, [lead]);
+  }
+  /** Adds part of a passage group within the question's own share; tells whether it fitted. */
+  function addPart(i, ids) {
     const previous = questions[i];
-    const next = { ...previous, evidence: [...previous.evidence, id] };
-    const own = renderRetrieval({ questions: [next], evidence: next.evidence.map(each => items.get(each)) });
-    if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) return;
-    const added = !printed.has(id);
+    const next = { ...previous, evidence: [...new Set([...previous.evidence, ...ids])] };
+    const own = renderRetrieval({ questions: [next], evidence: next.evidence.map(id => items.get(id)) });
+    if (Buffer.byteLength(own) > byteShare || tokens(own) > tokenShare) return false;
+    const added = ids.filter(id => !printed.has(id));
     questions[i] = next;
-    if (added) result.evidence.push(items.get(id));
-    if (fits()) printed.add(id);
-    else {
-      questions[i] = previous;
-      if (added) result.evidence.pop();
+    result.evidence.push(...added.map(id => items.get(id)));
+    if (fits()) {
+      for (const id of added) printed.add(id);
+      return true;
     }
+    questions[i] = previous;
+    if (added.length) result.evidence.splice(-added.length);
+    return false;
   }
   const pending = queues.map(queue => new Set(queue.length ? queue.keys() : [0]));
   const tokenShare = Math.floor(budget / questions.length);
-  const byteShare = Math.floor(MAX_OUTPUT_BYTES / questions.length);
+  const byteShare = Math.floor(maxBytes / questions.length);
+  const definitionIds = new Set(), defined = new Set();
   // Give every question its own share before lending unused space to longer answers.
   for (const shared of [false, true]) {
+    // The value of a setting the question asks for answers it, longer excerpts may only add to it.
+    if (shared) addPointers('definitions', ({ asked }) => asked);
     // Keep alternate citations for an already printed passage before lending space to extra groups.
     if (shared) addParallelReferences(rawQuestions.filter(answer => answer.compact));
     const rounds = Math.max(1, ...queues.map(q => q.length));
@@ -246,7 +299,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
         const previous = questions[i];
         const newIds = group.filter(id => !printed.has(id));
         // A lead printed ahead of its group returns to its place in source order.
-        const ids = [...new Set([...previous.evidence.filter(id => !leads.has(id) || !group.includes(id)), ...group])];
+        const ids = [...new Set([...previous.evidence.filter(id => !(leads.has(id) || openings.has(id)) || !group.includes(id)), ...group])];
         const next = pending[i].size > 1 ? { ...previous, evidence: ids } : completed(i, ids);
         if (pending[i].size > 1) {
           const stage = checkpoints[i].findLast(stage => stage.ids.every(id => ids.includes(id)));
@@ -271,7 +324,7 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
   for (const [i, left] of pending.entries()) {
     if (!left.size) continue;
     const question = request.questions[i];
-    const omitted = new Set(queues[i].flat()).size - questions[i].evidence.length;
+    const omitted = new Set(queues[i].flat()).size - questions[i].evidence.filter(id => !definitionIds.has(id)).length;
     if (questions[i].evidence.length && omitted > 0 && !(question.compare || question.lookup || question.editions || question.join || question.refs)) {
       const description = rawQuestions[i].compact ? 'omitted' : 'lower-ranked';
       questions[i].reason = `output_cap +${omitted} ${description}`;
@@ -280,8 +333,11 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     const first = queues[i].flat().find(id => !questions[i].evidence.includes(id));
     const fallback = request.questions[i].refs ? 'read input refs' : 'narrow scope';
     // The reserved placeholder names no real read: replace it, falling back to shorter text.
-    const missing = queues[i].find(group => group.includes(first))?.filter(id => !questions[i].evidence.includes(id)).map(id => items.get(id).ref);
-    for (const text of [first && `read ${spanOf(missing)}`, first && `read ${items.get(first).ref}`, fallback, 'retry']) {
+    const cutGroups = queues[i].map(group => group.filter(id => !questions[i].evidence.includes(id)).map(id => items.get(id))).filter(group => group.length)
+      .map(group => ({ ref: spanOf(group.map(item => item.ref)), text: group.flatMap(item => [...(item.context ?? []).map(heading => heading.text), item.text]).join('\n') }));
+    const shownItems = questions[i].evidence.map(id => items.get(id));
+    const [best] = byMostAdded([...cutGroups, ...rawQuestions[i].omitted ?? []], rawQuestions[i].weight, shownItems);
+    for (const text of [first && `read ${best.ref}`, first && `read ${items.get(first).ref}`, fallback, 'retry']) {
       if (!text) continue;
       questions[i].continuation = text;
       if (fits()) break;
@@ -353,33 +409,105 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
       }
     }
   }
-  const definitionIds = new Set();
-  addDefinitionPointers();
+  const extendedFrom = new Map();
+  dropCoveredDefinitions();
+  addPointers('definitions', () => true, true);
+
+  // Finishing a paragraph or adding its subject before packing can displace another question's only evidence.
+  if (!request.known && !request.fingerprints) {
+    for (const kind of ['extended', 'subject', 'leading']) addAvailableContext(kind);
+    // Spend shorter warning labels only after all the original excerpts and their context fit.
+    if (proseBatch && result.evidence.some(item => item.warnings?.length)) {
+      result.localWarnings = true;
+      if (fits()) addAvailableContext('extended');
+      else delete result.localWarnings;
+    }
+    if (proseBatch) {
+      addPointers('mentions');
+      for (const [i, question] of questions.entries()) {
+        if (!rawQuestions[i].noSplit || !question.terms) continue;
+        const previous = question.terms;
+        question.terms += ' No two-word form with one space or hyphen in the indexed passages searched.';
+        if (!fits()) question.terms = previous;
+      }
+      addPointers('siblings', group => !group.repeated);
+      addPointers('siblings', group => group.repeated);
+    }
+  }
+
+  /** Tries each eligible excerpt in question order so earlier additions keep their space. */
+  function addAvailableContext(kind) {
+    for (const answer of rawQuestions) for (const raw of answer.evidence ?? []) if (raw[kind]) addContext(raw, kind);
+  }
+
+  /** Tries each addition within the cap, paying for extra batch context with shorter heading labels. */
+  function addContext(raw, kind) {
+    const shown = result.evidence.find(item => item.ref === raw.ref && item.text === raw.text);
+    if (!shown || shown.also || shown.parallel) return;
+    if (kind === 'subject') {
+      const line = Number(/:(\d+)-\d+$/.exec(raw.subject.ref)[1]);
+      if (result.evidence.some(item => showsLine(item, { source: raw.source, line }))) return;
+    }
+    const compact = proseBatch && kind !== 'extended';
+    const before = compact && renderRetrieval(inQuestionOrder(result));
+    const previous = result.plainTitles;
+    if (compact) result.plainTitles = true;
+    if (kind === 'leading') shown.context = raw.leading;
+    else {
+      Object.assign(shown, raw[kind]);
+      extendedFrom.set(shown, raw.ref);
+    }
+    const bytes = compact && kind === 'leading' ? Buffer.byteLength(before) : maxBytes;
+    if (fits(compact ? tokens(before) : budget, bytes)) return;
+    if (!previous) delete result.plainTitles;
+    if (kind === 'leading') shown.context = raw.context;
+    else Object.assign(shown, { ref: raw.ref, text: raw.text });
+  }
+
+  /** Removes a definition that a longer excerpt printed after it also shows, and cites that excerpt. */
+  function dropCoveredDefinitions() {
+    for (const item of result.evidence.filter(({ id }) => id.startsWith('D'))) {
+      const range = /^(.*):(\d+)-\d+$/.exec(item.ref);
+      const cover = result.evidence.find(other => other !== item && typeof other.text === 'string' && showsLine(other, { source: range[1], line: Number(range[2]) }));
+      if (!cover) continue;
+      result.evidence.splice(result.evidence.indexOf(item), 1);
+      for (const [i, question] of questions.entries()) {
+        if (question.evidence.includes(item.id)) questions[i] = { ...question, evidence: [...new Set(question.evidence.map(id => id === item.id ? cover.id : id))] };
+      }
+    }
+  }
 
   /**
-   * Shows the lines that define a code-like name a question's printed evidence only mentions, as
-   * one-line excerpts of that question, so a lookup reaches the defining table row or heading
-   * without another call. When they do not fit, the status line names them instead. Uses only space
-   * left after the evidence, one name per question.
+   * Adds cited lines in spare space, at most one group per question.
+   * Only a missing definition can leave a named hint when the lines do not fit.
    */
-  function addDefinitionPointers() {
+  function addPointers(kind, eligible = () => true, last = false) {
     for (const [i, answer] of rawQuestions.entries()) {
+      if (defined.has(i)) continue;
       const shown = questions[i].evidence.map(id => result.evidence.find(item => item.id === id)).filter(item => typeof item?.text === 'string');
-      const definition = (answer.definitions ?? []).find(({ name, lines }) =>
-        shown.some(item => namesIn(item.text).has(name)) && !lines.some(line => shown.some(item => showsLine(item, line))));
+      const definition = answer[kind]?.filter(eligible).find(({ name, asked, lines, anchors }) =>
+        (!anchors || shown.some(item => anchors.includes(extendedFrom.get(item) ?? item.ref))) &&
+        (!name || asked || shown.some(item => namesIn(item.text).has(name))) &&
+        !lines.some(line => shown.some(item => showsLine(item, line))));
       if (!definition) continue;
       // A line another question already printed is cited by its excerpt, not printed twice.
       const reused = [], added = [];
-      for (const { source, line, text } of definition.lines) {
+      for (const { source, line, end = line, text, context = [] } of definition.lines) {
         const printedBefore = result.evidence.find(item => typeof item.text === 'string' && showsLine(item, { source, line }));
         if (printedBefore) reused.push(printedBefore.id);
-        else added.push({ id: `D${definitionIds.size + added.length + 1}`, ref: `${source}:${line}-${line}`, text, context: [], warnings: [] });
+        else added.push({ id: `D${definitionIds.size + added.length + 1}`, ref: `${source}:${line}-${end}`, text, context, warnings: [] });
       }
       const previous = questions[i];
       questions[i] = { ...previous, evidence: [...new Set([...previous.evidence, ...reused, ...added.map(item => item.id)])] };
       result.evidence.push(...added);
-      if (fits()) { for (const id of [...reused, ...added.map(item => item.id)]) definitionIds.add(id); continue; }
+      if (fits()) {
+        defined.add(i);
+        for (const item of added) items.set(item.id, item);
+        for (const id of [...reused, ...added.map(item => item.id)]) definitionIds.add(id);
+        continue;
+      }
       if (added.length) result.evidence.splice(-added.length);
+      if (!last) { questions[i] = previous; continue; }
       questions[i] = { ...previous, defined: `${definition.name} defined at ${definition.lines.map(({ source, line }) => `${source}:${line}`).join(', ')}` };
       if (!fits()) questions[i] = previous;
     }
@@ -389,9 +517,6 @@ export function packRetrieval(request, rawQuestions, { budget, tokens, conversio
     ...(questions[i].reason && { reason: questions[i].reason }), omitted: (q.metrics?.omitted ?? 0) + new Set(queues[i].flat()).size - questions[i].evidence.filter(id => !definitionIds.has(id)).length })) };
   return inQuestionOrder(result);
 }
-
-/** The code-like names of a printed excerpt. */
-const namesIn = text => new Set(codeNames(text));
 
 /**
  * Tells whether a printed excerpt covers a source line, so a definition already in view needs no pointer.
@@ -419,14 +544,24 @@ function inQuestionOrder(result) {
  * Prints the governing headings of an excerpt on one line.
  * @example headingLine([{ ref: 'a.md:1', text: '# Stock' }, { ref: 'a.md:9', text: '## Counts' }]) // 'a.md:1,9 # Stock > ## Counts'
  */
-function headingLine(context, parentRef) {
+function headingLine(context, parentRef, plainTitles) {
   const source = context[0].ref.slice(0, context[0].ref.lastIndexOf(':'));
   const lines = context.map(heading => heading.ref.startsWith(source + ':') ? heading.ref.slice(source.length + 1) : heading.ref);
   const local = parentRef && parentRef.replace(/:\d+-\d+$/, '') === source && lines.every(line => /^\d+$/.test(line));
   const prefix = local ? '[Lines ' + lines.join(',') + ']' : source + ':' + lines.join(',');
-  return prefix + ' ' + context.map(heading => heading.text).join(' > ');
+  const titles = context.map(heading => heading.text);
+  // Only a path with consecutive levels from the root can be reconstructed without its Markdown markers.
+  const short = plainTitles && lines.length > 1 && lines.every(line => /^\d+$/.test(line)) &&
+    titles.every((title, i) => title.startsWith('#'.repeat(i + 1) + ' ') && /^#{1,6} [^#\s]/.test(title) && !title.includes(' > '));
+  return prefix + ' ' + (short ? titles.map(title => title.replace(/^#+ /, '')) : titles).join(' > ');
 }
 
 /** Shorter passages, such as a lone heading or table cell, depend on their own context and stay separate. */
 const MIN_SHARED_TEXT = 120;
 const CUT_NOTE = '\n[Excerpt cut to fit the budget; read the reference for the rest.]';
+const TOOL_MARKUP = new RegExp([
+  /^(?!\[… (?:lines \S+-\S+|\d+ lines)\]$)\[(?:Lines \d+(?:,\d+)*\]|.*\][ \t]*$)/,
+  /^Q\d+(?:[ \t]*$| (?:partial|complete|evidence|no_evidence|ambiguous)\b)/,
+  /^[EU]\d+ \S[^\r\n]*:\S/,
+  /^[^\s=:][^=:\r\n]*\.[A-Za-z0-9]{1,8}:(?:\S+[ \t]*$|\d+ #{1,6} |\d+(?:,\d+)+ )/,
+].map(pattern => pattern.source).join('|'), 'gm');

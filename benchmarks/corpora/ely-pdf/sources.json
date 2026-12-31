@@ -1,0 +1,422 @@
+[
+  {
+    "local": "docs/10T_YSTS_aloituskuulutus_Kuusanlammentie (002)-1.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4652.zip#4652537.pdf",
+    "sha256": "96273e055f73a158bfda4bd4a749bbaebd65edaa2528950d2241a66af5442258",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/10T_YSTS_aloituskuulutusmalli_Käyhkää_Ruokolahti.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5160.zip#5160945.pdf",
+    "sha256": "a68d8004f5c9e1dce382365e33a53dbf11419a746f13b60d25f24103f86de32a",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/21v880 SAIMAAN KANAVAN VESISTÖALUEEN YHTEISTARKKAILUOHJELMA.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1565.zip#1565424.pdf",
+    "sha256": "327a554e3cbdc82dd581e83f9e99ccc28347520a121d506a1401b89f223ef68e",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Alueellinen työlupalinjaus, Pohjois-Savo 2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6334.zip#6334725.pdf",
+    "sha256": "cc6d3b00c93c028c7252dde4d97b59182f4b12460ad5dd8cc057c3f7ab3c5ac6",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Anvisningar om utbetalningsansökän för understöd för utvecklande av företag.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0996.zip#0996918.pdf",
+    "sha256": "202564fa59e9bed8269ce6debebc422c18056e22a33d4419c5e0e38473ab18e8",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Den immateriella produktionens betydelse för Finlands framgång tillställning 31 5 2016.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3347.zip#3347487.pdf",
+    "sha256": "6bffeb27811508f9b1355dcfc30745dd0f734a402044865a71a2a2644af459ba",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/ELY_Kuulutus Vt15_Kotka_Kouvola_muutoskohteet_20.1.2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7164.zip#7164689.pdf",
+    "sha256": "e73f45e3a8eb71d2cd3913e6240c0f984a287e5562a5a0b3c0b438acc3957285",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Etelä-Savon työllisyyskatsaus marraskuu 2017.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4893.zip#4893522.pdf",
+    "sha256": "9dec7241fae40f2d121095089e9c24638660b54348d6176dc6daa6de74e9e94f",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Heinäkuu 2015.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7155.zip#7155019.pdf",
+    "sha256": "e6f1298ef7d1e9ce464204cc24c6726fab8116172ce3cac5a320beeea12840bf",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Hellän_maantien_14754_parantaminen_Kiiskijärven_kohdalla.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6590.zip#6590915.pdf",
+    "sha256": "d4b3b55ece408dc9dac517fbabf1bb18189ce550d9fdde71db2218efd897df80",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Hämeen ELY-keskuksen ympäristöpolitiikka.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3793.zip#3793225.pdf",
+    "sha256": "7a68389f10377b0c5d12c92e61e2c83b59dc5fd5cba160391b809960f414a221",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/ILMOITUS tiesuunnitelman esittelytilaisuus verkossa_mt408_mt409_04032021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3226.zip#3226871.pdf",
+    "sha256": "681e4180d050f8c74ae0ec8e630618f820bea565d75f5a6865d3988b2d417a5f",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Infotilaisuus-tarjoajille-13_06_2017.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1166.zip#1166588.pdf",
+    "sha256": "25a10ddd55a8165d3ba273fe63cf87163e13a4849a20c9e9b2e0ef645773c943",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/JO-toimijakenttä_kartoitus_ Keski-Suomi_JO-kuvaus.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1448.zip#1448721.pdf",
+    "sha256": "2eb2ea3f080708df740d5605fb2bf75bceacbe5057f7da0e413a4950fd15ab30",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1101.zip#1101044.pdf",
+    "sha256": "2383a73fe2047cca572c8ded2cc21a88d9dab01db9b99e47eca22c76e66f5aa3",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Kaakkois-Suomen ELY-keskuksen palveluhakemisto ulkoinen.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4457.zip#4457789.pdf",
+    "sha256": "8fe0d08f00f71ef13e7786469fb4192d456e1c7b9540730d0c4316d8b673ab11",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Kantatien-62-parantaminen-rakentamalla-kevyen-liikenteen-vayla-valille-Kartiokuusenkatu -Venajan-raja-Imatra_tiesuunnitelma-2020-10-28.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2476.zip#2476346.pdf",
+    "sha256": "4fdf695f71ecbb9a0c6d7d5f846e41a5f69f6ab8bd1aa3a4acc792dde17be5b6",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Katsaus heinäkuu.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4435.zip#4435081.pdf",
+    "sha256": "8f252937f4d66b88b943a61b3c108f5a0da7bafb3bba17f79c47e9d812af23ce",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Keski-Suomen työllisyyskatsaus toukokuu 2017.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0620.zip#0620539.pdf",
+    "sha256": "1409c106f50b4f7f3231546578e27bd149eb452b1e13de345a9eab70dc624ff0",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Kesän 2015 leväseurannan katsaukset ja yhteenveto.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3116.zip#3116644.pdf",
+    "sha256": "648f5d368cd32bda02a0992f04d33fa8ce97fa3a8daa847b8754d1cb7d403ebe",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Kt_62_parantaminen_rakentamalla_kevyen_liikenteen_vayla_Kartiokuusenkatu_Venäjän_raja_Imatra.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7909.zip#7909309.pdf",
+    "sha256": "ff3d69c2079c190505cb3ce75bbcdb7e8345d9c11a8eb4a76728bc77b8774cbd",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Kuulutus _tiesuunnitelman_Maantien_14821_kevyen_liikenteen_jarjestelyt_valilla_Talpionmaentie_Latutie_Lappeenranta.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6599.zip#6599351.pdf",
+    "sha256": "d4f88bf57d91a6f0c86c64a921fd7d9ba4cb50a256db774498d7bd8e6d97dbd7",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Liite 1b. YVA- ja SOVA -menettelyihin liittyvien prosessien kuvaukset.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2889.zip#2889503.pdf",
+    "sha256": "5d35d88dab3d99fbe7b1c6264dc911b099885bd3a359d877c2b282e6417a3a84",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Liite12_asiakastyöpaja ja etukäteiskysely_yhden luukun ja asiakasvastaavuuden kehittäminen.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6401.zip#6401419.pdf",
+    "sha256": "ce9472e0e962d37ba5ce513c28b62a30d39eb4c96a84691959d8bcd53a3c0d40",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Liite2_case-kuvaukset.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2844.zip#2844707.pdf",
+    "sha256": "5bc3f7d646757bdf1b168449fc9b1c4236c561c321f26647fa0aac143d13b0a7",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Liite7a_Benchmarking-selvitys_Loppuraportti 26.3.2018.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6485.zip#6485773.pdf",
+    "sha256": "d14c770bee6bd40de6b75c3025e2863a255e092c9e198a198a7f48a13cdfa4a8",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Liite7b_Benchmarking-selvitys_Loppuraportin_esittely.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4744.zip#4744560.pdf",
+    "sha256": "9920e70e98d603cb83ad18e1cc55a7f0edf8a218574c944203e70da68a8585f1",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/MDK_16_taitettu_pdf.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4491.zip#4491350.pdf",
+    "sha256": "90f78669850e06d3091af0fde6ca5d5f262b09b74f5e2c1edd402a18cca60b53",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3115.zip#3115962.pdf",
+    "sha256": "64899c36cb32f9daaa702be12077c38eea5fed9f41c3a83060fcb261c38b6fbe",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Maaseutuyritysten ja maatilojen investoinnit lisääntyneet reippaasti 13112017.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1066.zip#1066807.pdf",
+    "sha256": "2267d76d9265f9cef7a7ac759ba978c2c32f0ec08eb786e76a14748dba798ebe",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Marke-hanke_infokirje_elokuu 2019.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1290.zip#1290537.pdf",
+    "sha256": "299db180bdbf6b8713b6ab8231bfb736a51f1ae1ab6e0f0d701cc465c7636983",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Marke-hanke_infokirje_huhtikuu 2019.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1653.zip#1653094.pdf",
+    "sha256": "3553092726ce77fcc4b4fe77e965c068db76901fb29153139bdcfb8617290969",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Marke-hanke_infokirje_joulukuu 2018.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3021.zip#3021243.pdf",
+    "sha256": "617c4fa38c3e0e297cb660147de88ad552c9f7c8ce317bcb56116f130dd9f373",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Mikkeli-Luonteri kalatalousalueen VHS luonnos-8_webinaariin.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0017.zip#0017009.pdf",
+    "sha256": "008d346b80dbd4d723ffcf9df0c056f4c3416ac6d890da39f7d547fddf3246a0",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Muut levähavainnot 2014_yhteenveto.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2858.zip#2858202.pdf",
+    "sha256": "5c32f10f2679649cdecd6675daae28e98960c34c702525ec4f9ba8d0476c5fc7",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Nuorisotakuu helmikuu 2016.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5118.zip#5118734.pdf",
+    "sha256": "a52f31231ec6fa225a01e75b5c5110bbf8f2e466dcd806e3f4bcd98f97f2f48d",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Nuorisotakuu maaliskuu 2016.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2504.zip#2504166.pdf",
+    "sha256": "50c3045a5df508313a2362526a41544a02ba1923f477acc9ecdafcd4a5467e6b",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Nuorisotakuu marraskuu 2015.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5119.zip#5119761.pdf",
+    "sha256": "a537e1f965bbb6bd310966ec4158a37dcc2c0b2da822a973a819bd740c08f3cf",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Nuorisotakuu syyskuu 2016.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3093.zip#3093087.pdf",
+    "sha256": "63ce2c632183ce6d29b6a57d69aa84d1572099202dd4096e34ec4acaaaf69597",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Nuorisotakuun seuranta marraskuu 2017.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6559.zip#6559856.pdf",
+    "sha256": "d3b4233eb2e063547123756878cb781cdfc4dc5e89c3903f9def099eaeab8365",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Ohje koulutuksenjärjestäjille ja palveluntuottajille 6.11.2020 Etelä-Savo.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0285.zip#0285222.pdf",
+    "sha256": "093b3843e2e2ad856a52d479c9f8a97b4558bf464bb543838db9ade9e340ae41",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Oikaisuohje_hankintamenettely_ruotsi101062012.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0557.zip#0557914.pdf",
+    "sha256": "12053645722e4b8a65a1d30072a25f6c36111eb8e229000d2b4a953eed83908e",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Oikaisuvaatimusosoitus YSL 64 korjattu ESAVIn osoite-2.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5159.zip#5159597.pdf",
+    "sha256": "a6824840dfb0eb7d7f8fe93d67f41ca25a1eeb8e05a84fcf4e596667cf95f960",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/PIMA-Päätös_Kaihtulantie 605.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7591.zip#7591266.pdf",
+    "sha256": "f502982675fa28544b19eacdcd6fabdeeef2163166903fb53e5ee107770e2d48",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/PIMA-Päätös_Tavastilantie 385.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4328.zip#4328726.pdf",
+    "sha256": "8bb1e956b05c09061984776d2363ee672bace8871ca18375be572b7d84d49ed1",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Pohjois-Karjala_alueellinen_tyolupalinjaus_kesakuu_2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0958.zip#0958155.pdf",
+    "sha256": "1ee67d886cc689b2358852bc7b132a2e053dd72b6fb8770fd2c18ab1d74c4c31",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/PÄÄTÖS YVA_MENETTELYN SOVELTAMISESTA_JToikka Ky02062021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6655.zip#6655361.pdf",
+    "sha256": "d6c872f04c21bbdeb0f5eebc75580403e879e1cdb22567d1666b054f062ef2c5",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Päätös Saimaan kanavan tarkkailuohjelman hyväksymisestä.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4775.zip#4775871.pdf",
+    "sha256": "9a21cd16730f84fffeb2cad86a593ba45495a2a7f6c1ecffe65163a2ee0a12c8",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Sanoista tekoihin_Keski-Suomen ympäristöohjelma 2015.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7292.zip#7292136.pdf",
+    "sha256": "eb57fadc716100f0435710529ef52d3b8ec130d56880a16816766c01c1f4691d",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Talouden ja tuottavuuden johtaminen 2016 Pohjanmaa ja Keski-Pohjanmaa.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2913.zip#2913979.pdf",
+    "sha256": "5e0105d40ef9a9a28763b3f6b85b0d8bee7942690606ebbf6d7656f9ee41c863",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Talouden_ja_tuottavuuden_johtaminen_2021_I_Uusimaa_ohjelma.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5752.zip#5752061.pdf",
+    "sha256": "b99f2ab0c24388d001ad9140f7f641e0e451f2919f5b17d467d4986c69b5f0b1",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Talous ja tuottavuus Länsi-Suomi 2021_1_tuotanto 2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0577.zip#0577442.pdf",
+    "sha256": "12a649ecd1620c090c9acaa3381132f20a4ddc512b887cf3008b06c5d5a85e3f",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Talous ja tuottavuus P-Pohjanmaa 2021 esite_10.6.2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/1000-1999/1092.zip#1092376.pdf",
+    "sha256": "233b43d6856e7e49f5dae49401fa4f0c0653ed1afd9169b244d3d2c731022437",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Tilinpäätös 2020.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4975.zip#4975744.pdf",
+    "sha256": "a08f35086c3f774cfe2c50b584ea28f7a068e0278f9e076e301c9b311bcfc25a",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Tulostavoiteasiakirja_2020_Varsinais-Suomen_ELY.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3395.zip#3395093.pdf",
+    "sha256": "6d8d40f4597ccac84b8352aac177da28749414e708dcd7bfdc47b76c87f0d277",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Tulostavoiteasiakirja_2021_Hämeen_ELY.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3790.zip#3790769.pdf",
+    "sha256": "7a5418b7e84750910a922c277a194a46ef0710cb6b1c10272d750e11bac6fc93",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Tulostavoiteasiakirja_2021_Varsinais-Suomen_ELY.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7093.zip#7093123.pdf",
+    "sha256": "e4f10411d173e3c8f8b05f2e8c946cb3e37f98b12bf08d7354a2937699366bd9",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Tyollisyyskatsaus_HameEly_joulukuu20.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6262.zip#6262498.pdf",
+    "sha256": "ca1796c39e81f3abbd3f8691d7138e0cc51e69877709805728ee4909e074bd5b",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Työllisyyskatsaus heinäkuu 2020.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4003.zip#4003098.pdf",
+    "sha256": "812fc83ff6f97ab939ef22fb7ee4915ab9ccd6aaf04d486d40a24f7ec969c7de",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Työllisyyskatsaus tammikuu 2019.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3729.zip#3729922.pdf",
+    "sha256": "785ab47bad37fdcee6f2109dbe99c6b6c6d05fdcce0d80e3ed550dc7a89dae57",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/UUDELY Työllisyyskatsaus tammikuu 2014.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2378.zip#2378208.pdf",
+    "sha256": "4cb5256f279e4e52e6f9dbd97cae2beb6880718dd86931cad4ad6cc32fd124de",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/UUDELY_palvelutaso21_24_final.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6025.zip#6025269.pdf",
+    "sha256": "c26ad537ff3ea2c96c55cf3131e6b528cf25748aa3daa96ea058d79a319ec1ee",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Uutisrysaa 1 2019.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4434.zip#4434003.pdf",
+    "sha256": "8f1bd57dd4e0dc8f3f46a73a5235109e70b83a62769ece9c76e576e87ea02f72",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/VAR ELY tulostavoiteasiakirja 2019.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/7000-7999/7302.zip#7302208.pdf",
+    "sha256": "ebac0f00aab1188cc5c456632a786463afa76e905abce8451be6a11f63b2154b",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/Verkkoesittely-Mt-14821-kevyen-liikenteen-jarjestelyt-valilla-Talpionmaentie-Latutie-Lappeenranta-2020-11-03.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/6000-6999/6681.zip#6681103.pdf",
+    "sha256": "d79ec8afb0d79bf584ad80731460320474a46f9083e9ab34c28378512eb748be",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/alueellinen-CAP_pohjanmaa_2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/0000-0999/0234.zip#0234821.pdf",
+    "sha256": "0799635aa9daa88d10a7d5e037ad4d181a8ca00c5691cbaba3bf81f33aec7604",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/destia melu kvl Kotka 2021.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/3000-3999/3490.zip#3490316.pdf",
+    "sha256": "70a26b3f4b93b35bb4b10a175f188495dcc053a06826f06da07360d6823f793e",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/final14022020 10T_TS_aloituskuulutus_VT13.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/5000-5999/5718.zip#5718473.pdf",
+    "sha256": "b88b47c38dd36f4b494c2f0e93b7becdea8b1d865eabe199270f4a5fef732990",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/hamely_työllisyyskatsauksen_tilastoliite_helmikuu-2019-03-26.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/4000-4999/4580.zip#4580401.pdf",
+    "sha256": "93d3cecc426abd6e71f4164ab4007e324d0ccc5183ff1a6bca5582745c4e4617",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  },
+  {
+    "local": "docs/seuranta toukokuu 2014.pdf",
+    "url": "https://digitalcorpora.s3.amazonaws.com/corpora/files/CC-MAIN-2021-31-PDF-UNTRUNCATED/zipfiles/2000-2999/2227.zip#2227265.pdf",
+    "sha256": "47d43c5ce6887472215468a8d20b2b3d4b05a142745c65b59af574e02b36fdcd",
+    "license": "not stated (ELY Centre, a Finnish public authority); not kept in this repository"
+  }
+]

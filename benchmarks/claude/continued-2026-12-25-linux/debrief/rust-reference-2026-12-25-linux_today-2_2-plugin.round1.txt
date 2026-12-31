@@ -1,0 +1,7 @@
+1. **How I found it:** I followed a hint. In my first batch, Q23 came back as `partial output_cap … read items/extern-crates.md:64-102`. In call 3, I added that exact read to a batch of reads, and lines 86-89 (allowed positions plus the rustc note) showed up there. I didn't search for it again.
+
+2. **What told me something was missing:** The question has two parts. E65, E66 and E70 covered "how to avoid linking" (`no_link` on `extern crate`), but none of them said anything about other positions. E65 ended at line 70 and E66 started at line 81, so I could see the excerpts skipped part of the section. The `partial` status gave me a ready-made range to read. I did the same with the other partial answers whose second half wasn't covered. I can't tell whether I'd have read it if the hint had named a different range.
+
+3. **Suggested changes:**
+   - **Show skipped rule markers.** When excerpts from one section leave a gap, list the rule IDs or headings inside it, e.g. "skipped: r[…no_link.allowed-positions], r[…no_link.duplicates]". That shows what a section leaves out without making the agent read it all.
+   - **Check each part of a question.** "First result lacks:" didn't fire here because all my query words matched. A check for which parts of a multi-part question have no matching excerpt would have flagged "other positions" directly.

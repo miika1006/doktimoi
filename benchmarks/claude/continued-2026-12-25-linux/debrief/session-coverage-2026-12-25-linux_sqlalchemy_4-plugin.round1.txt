@@ -1,0 +1,20 @@
+**1. Did I think I had everything?** No. I knew sa-20 was incomplete and marked the conclusion as inference. The closest evidence I had was indirect: E1, orm/queryguide/dml.rst:1013-1052 ("bypass ORM unit of work automation… use the SessionEvents.do_orm_execute event"), and U12, orm/declarative_config.rst ("updated and checked within the unit of work flush process"). Nothing I saw stated the rule directly.
+
+**2. Pointers I didn't follow.** In the first batch, Q21 said "Rare: before_update (2 sources). First result lacks: enabled, version_id_col. … read orm/versioning.rst:50-91". E51 showed orm/session_events.rst:381-382, "Operations that are not supported within these mapper-level persistence events include:", which is right next to the sentence you quoted. I followed neither. My one `read` call took ten ranges for other questions and hit the cap. In my third batch, the sa-20 query said "First result lacks: not, events, invoked" and pointed to core/defaults.rst:129-174, which is the wrong file. Both versioning passages I did see (lines 6-12 and 214-255) missed the "only applies to flush" text.
+
+**3. What decided re-asking and stopping?** I re-asked only for questions where I had no direct statement. I stopped after the third batch because the caveats section seemed good enough to support a labelled inference. That was a trade-off for speed, not a sign that the evidence was complete.
+
+**"Not shown to you before":** Yes, I read it and used several items:
+- U5, the three pre-ping retries (sa-01)
+- U2, Identity on SQL Server (sa-24)
+- U3, future=True (sa-12)
+- U15, composite keys (sa-25)
+- U17, rowcount (sa-05)
+- U12 (sa-20)
+- U11/U13, Literal (sa-15)
+
+Noise included U1 (monotonic functions), U10 (bound metadata), the mssql automodule and data-type lines, the associationproxy recipe fragments, and the logging example output.
+
+**Changes that would have helped:**
+1. **Quote the line instead of only giving a read hint.** When a query term occurs in only a few sources ("Rare: before_update"), show the line from those sources that contains the term together with a scope or negation word ("only", "not"). Downside: longer output that could crowd out other questions.
+2. **Report each part of a two-part question separately.** sa-20 asks about version_id_col and before_update; give each its own status and hint, so one weak combined "partial" doesn't hide both gaps. Downside: more lines and more follow-up calls.

@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseBatch, proseRequest, proseRequests, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
+import { joinDashedAsks, parseBatch, proseRequest, validateV1 } from '../plugin/skills/doktimoi/scripts/requests.mjs';
 import { createTokenCounter, execute, tokens } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
-import { compactTables, packRetrieval, renderRetrieval } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
+import { compactTables, packRetrieval, renderRetrieval, retrievalBudget } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
 
 const batch = (...questions) => ({ v: 1, questions });
 const select = { formats: ['xlsx'] };
@@ -38,7 +38,7 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
     assert.throws(() => validateV1(batch({ ask: 'Q', ...fields })), JSON.stringify(fields));
   }
   for (const input of [{ v: 2, questions: [] }, { ...batch({ ask: 'Q' }), fingerprints: 1 }, { ...batch({ ask: 'Q' }), known: [{ ...fingerprint, excerptHash: '!' }] },
-    { ...batch({ ask: 'Q' }), command: 'build' }, batch(...Array(21).fill({ ask: 'Q' }))]) assert.throws(() => validateV1(input));
+    { ...batch({ ask: 'Q' }), command: 'build' }, batch(...Array(41).fill({ ask: 'Q' }))]) assert.throws(() => validateV1(input));
   for (const [key, value] of [['brief', true], ['mode', 'exact'], ['limit', 4], ['next', true], ['from', 1], ['budget', 255]]) {
     assert.throws(() => parseBatch('{"v":1,"questions":[{"ask":"q"}]}', { [key]: value }), new RegExp('--' + key));
   }
@@ -48,10 +48,10 @@ test('strict grammar accepts both contracts and bounds, then rejects incompatibl
 });
 
 test('compare.where is bounded, and an unknown key names its fix and the valid keys', () => {
-  for (const where of [{ year: '2025' }, { year: 2025 }, { Year: '2025', 'Country Name': 'Norway' }]) {
+  for (const where of [{ year: '2025' }, { year: 2025 }, { Year: '2025', 'Country Name': 'Norway' }, {}]) {
     assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
   }
-  for (const where of [{}, [], 'year=2025', { year: true }, { year: '' }, { a: '1', b: '2', c: '3', d: '4', e: '5' }, { year: 'x'.repeat(513) }]) {
+  for (const where of [[], 'year=2025', { year: true }, { year: '' }, { a: '1', b: '2', c: '3', d: '4', e: '5' }, { year: 'x'.repeat(513) }]) {
     assert.throws(() => validateV1(batch({ ask: 'Q', compare: { ...compare, where } })), JSON.stringify(where));
   }
   assert.doesNotThrow(() => validateV1(batch({ ask: 'Q', lookup: { ...lookup, where: { Year: '2023' } } })));
@@ -72,7 +72,7 @@ test('join.where takes the same bounded filter', () => {
   const join = { in: { paths: ['b.csv'] }, left: 'id', right: 'id' };
   assert.doesNotThrow(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { Year: 2024 } } }] }));
   assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: [] } }] }), /join\.where must be an object/);
-  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { a: 1, b: 2, c: 3, d: 4, e: 5 } } }] }), /join\.where takes 1–4 fields/);
+  assert.throws(() => validateV1({ v: 1, questions: [{ ...base, join: { ...join, where: { a: 1, b: 2, c: 3, d: 4, e: 5 } } }] }), /join\.where takes at most 4 fields/);
 });
 
 test('request-local token counts match whole o200k_base inputs at every proposed cut', () => {
@@ -106,16 +106,18 @@ test('repeated --ask maps one fact to each v1 question and enforces the same lim
   const ask = ['shipping time', 'yön lämpötila', '運賃 上限'];
   assert.deepEqual(proseRequest({ ask, budget: '800', mode: 'auto', path: ['terms'] }),
     batch(...ask.map(term => ({ ask: term, queries: [term] }))));
-  assert.equal(proseRequest({ ask: Array(20).fill('fact') }).questions.length, 20);
-  for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(21).fill('fact')]) {
+  assert.equal(proseRequest({ ask: Array(40).fill('fact') }).questions.length, 40);
+  for (const invalid of [undefined, 'fact', [], ['  '], ['a'.repeat(513)], Array(41).fill('fact'), [...Array(24).fill('fact'), ' ']]) {
     assert.throws(() => proseRequest({ ask: invalid }), /ask|questions/);
   }
-  assert.throws(() => proseRequest({ ask: Array(10).fill('ä'.repeat(500)) }), /16 KiB/);
+  for (const letter of ['a', 'ä']) {
+    const longest = proseRequest({ ask: Array(40).fill(letter.repeat(512)) });
+    assert.deepEqual(parseBatch(JSON.stringify(longest)), longest, 'the server and the retrieval check it again');
+    assert.throws(() => proseRequest({ ask: Array(40).fill(letter.repeat(512)) }, { relativeFilters: true }), /16 KiB/, 'not approved automatically');
+  }
+  assert.throws(() => parseBatch(JSON.stringify(batch(...Array(10).fill({ ask: 'q', queries: ['ä'.repeat(500), 'b'.repeat(500), 'c'.repeat(500)] })))), /16 KiB/);
   // The count error tells the agent how to split, so an approved oversized command costs one retry.
-  assert.throws(() => proseRequest({ ask: Array(25).fill('fact') }), /at most 20 --ask values \(got 25\); send the first 20 and the rest as a second batch/);
-  assert.deepEqual(proseRequests({ ask: Array(25).fill('fact') }).map(r => r.questions.length), [20, 5]);
-  assert.throws(() => proseRequests({ ask: Array(41).fill('fact') }), /At most 40/);
-  assert.throws(() => proseRequests({ ask: [...Array(24).fill('fact'), ' '] }), /ask/);
+  assert.throws(() => proseRequest({ ask: Array(45).fill('fact') }), /at most 40 --ask values \(got 45\); send the first 40 and the rest as a second batch/);
   for (const extra of [{ requests: '[]' }, { small: true }, { query: ['x'] }, { next: true },
     { mode: 'exact' }, { brief: true }, { limit: '1' }, { budget: '255' }]) {
     assert.throws(() => proseRequest({ ask, ...extra }), /--/);
@@ -248,6 +250,13 @@ test('budget includes headings that repeat when excerpts return to question orde
   assert.ok(result.questions.every(q => q.evidence.length));
 });
 
+test('a question may start with a dash, and an option after --ask stays an option', () => {
+  assert.deepEqual(joinDashedAsks(['batch', 'docs', '--ask', '--max-old-space-size default', '--ask', '-n']), ['batch', 'docs', '--ask=--max-old-space-size default', '--ask=-n']);
+  for (const args of [['--ask', '--path', 'x'], ['--ask', '--mode=exact'], ['--ask', '-h'], ['--ask', '--%'], ['--ask'], ['--query', '--flag'], ['--', '--ask', '--flag'], ['--ask', 'plain', '--budget', '800']]) {
+    assert.deepEqual(joinDashedAsks(args), args);
+  }
+});
+
 test('a passage group too large for its question\'s share still shows its best piece, and the read hint spans the rest', () => {
   const questions = Array.from({ length: 10 }, (_, i) => ({ ask: String(i) }));
   const filler = 'filler '.repeat(60);
@@ -265,6 +274,31 @@ test('a passage group too large for its question\'s share still shows its best p
     if (refs.length < 4) assert.equal(question.continuation, `read options${i}.md:4-45`);
     else assert.deepEqual(refs.slice(1), [`options${i}.md:4-9`, `options${i}.md:20-25`, `options${i}.md:40-45`], 'source order');
   }
+});
+
+test('the best piece of a passage group brings the piece that introduces it when both fit the share', () => {
+  const questions = Array.from({ length: 10 }, (_, i) => ({ ask: String(i) }));
+  const pack = opening => {
+    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: ['4-5', '9-15', '20-25', '40-45'].map((range, k) => ({
+      ...item(`options${i}.md:${range}`, [opening + i, 'filler '.repeat(600) + i, `Strict mode warns ${i}.`, 'filler '.repeat(601) + i][k]),
+      proofGroup: 'chunk options', ...(k === 0 && { opening: true }), ...(k === 2 && { lead: true }) })) }));
+    const result = packRetrieval(batch(...questions), raw, { ...options, budget: 1000 });
+    assert.ok(tokens(renderRetrieval(result)) <= 1000);
+    return result.questions.map(question => question.evidence.map(id => result.evidence.find(each => each.id === id).ref.split(':')[1]));
+  };
+  for (const refs of pack('Strict mode is off by default ')) assert.deepEqual(refs, ['4-5', '20-25']);
+  for (const refs of pack('introduction '.repeat(150))) assert.ok(refs.includes('20-25'), 'a long introduction does not push out the match');
+});
+
+test('the read hint of a cut question names the passage that adds most to what is shown', () => {
+  const questions = Array.from({ length: 4 }, (_, i) => ({ ask: String(i) }));
+  const weight = new Map([['ferry', 1], ['refund', 2]]);
+  const pack = omitted => packRetrieval(batch(...questions), questions.map((_, i) => ({ status: 'evidence', weight, omitted, evidence: [
+    item(`a${i}.md:1-2`, `Ferry times ${i}.`), item(`a${i}.md:5-9`, 'ferry timetable '.repeat(500) + i), item(`b${i}.md:3-8`, 'refund rules '.repeat(500) + i)] })),
+  { ...options, budget: 1000 });
+  for (const [i, question] of pack([]).questions.entries()) assert.equal(question.continuation, `read b${i}.md:3-8`);
+  // A passage the selection left out before packing competes with the ones the packer cut.
+  for (const question of pack([{ ref: 'c.md:1-4', text: 'A ferry refund takes a week.' }]).questions) assert.equal(question.continuation, 'read c.md:1-4');
 });
 
 test('references to the same clipped excerpt share the output budget', () => {
@@ -392,6 +426,23 @@ test('one byte limit serves the CLI, packing and estimates', async () => {
     const text = await fs.readFile(new URL(`../plugin/skills/doktimoi/scripts/${name}`, import.meta.url), 'utf8');
     assert.equal(text.match(/\b20000\b/g)?.length ?? 0, name === 'pack-retrieval.mjs' ? 1 : 0, name);
   }
+});
+
+test('a batch of more than 20 questions may print more, up to the inline limit', () => {
+  const ask = count => {
+    const questions = Array.from({ length: count }, (_, i) => ({ ask: `topic ${i}` }));
+    // About 875 bytes each: it fits one share of a 20-question batch, not one of a 40-question batch.
+    const raw = questions.map((_, i) => ({ status: 'evidence', evidence: [item(`notes/topic-${i}.md:1-12`, `Topic ${i} holds a plain sentence of ordinary words. `.repeat(17).trim())] }));
+    const packed = packRetrieval(batch(...questions), raw, options);
+    return { bytes: Buffer.byteLength(renderRetrieval(packed)), statuses: packed.questions.map(q => q.status) };
+  };
+  const full = ask(20), longer = ask(27), longest = ask(40);
+  assert.ok(full.bytes <= 20000 && full.statuses.every(status => status === 'evidence'), JSON.stringify(full));
+  assert.ok(longer.bytes > 20000 && longer.bytes <= 28000 && longer.statuses.every(status => status === 'evidence'), JSON.stringify(longer));
+  assert.ok(longest.bytes > 20000 && longest.bytes <= 28000 && longest.statuses.includes('partial'), JSON.stringify(longest));
+  assert.equal(longest.statuses.length, 40);
+  assert.deepEqual([20, 25, 40].map(count => retrievalBudget(batch(...Array(count).fill({ ask: 'q' })))), [6000, 8400, 8400]);
+  assert.equal(retrievalBudget(batch(...Array(40).fill({ ask: 'q' })), 9000), 6000, 'an explicit budget keeps its documented maximum');
 });
 
 test('every cut question of a full batch keeps the read of its next passage, the last ones too', () => {

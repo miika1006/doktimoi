@@ -1,0 +1,19 @@
+1. **Extra calls and missed answers.** No command failed.
+   - Call 1 was required to read SKILL.md.
+   - Call 2 followed its instructions to batch every fact using the questions’ own wording and the default budget. Many excerpts identified the right document without including the answer. For example, po-01 stopped immediately before “reject,” and po-08/09 returned table headers without the requested figures.
+   - Call 3 followed up on po-20/21/23. I wanted relevant citations for undocumented answers and the U.S. aircraft count. The first two searches were largely redundant given the absence notices.
+   - Call 4 expanded promising passages following the skill’s instructions and output hints. The principal problem was that requesting NICS lines 53–68 returned lines 1–71, consuming the budget and leaving five references unread.
+   - Call 5 used focused searches for missing deadlines, risk calculations and compensation. This followed the skill’s recommendation for small follow-up batches.
+   - Call 6 recovered unread references and missing conditions. My initial selection of template lines also missed the preceding prohibited-testing section.
+   - For po-24, I interpreted optional no-payment language as an answer. I should have distinguished an unspecified reward amount from an explicit zero-dollar offer.
+
+2. **Changes that would save rounds.**
+   - Replace “Build each `--ask` from its question’s own words” with “Use distinctive question terms and likely document terminology, including synonyms and recognizable names.” This would permit “Kaspersky,” “registry,” and “work-hours” immediately.
+   - Add `batch --expand-hits --budget-per-ask 400`, returning complete sentences, neighboring conditions, and matching table rows with headers.
+   - Make `read` honor exact extracted-line ranges, or offer `--exact-lines`. Allocate space across all requested references before expanding any one.
+   - Include a machine-readable continuation request for omitted passages, allowing automatic retrieval within the same model round.
+   - Explicitly instruct that optional template wording does not establish an actual payment amount.
+
+3. **Unneeded material.** Repeated extraction warnings, unrelated lower-ranked passages, entire state tables, and repeated source-location explanations consumed substantial context. SKILL.md’s setup, drafting, semantic-model and visual-verification guidance had little relevance here.
+
+4. **Checker verdicts.** Po-24’s verdict is defensible because no amount is specified. My answer conveyed the relevant guidance but missed the required undocumented classification. I see no other incorrect verdict.

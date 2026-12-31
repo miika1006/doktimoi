@@ -1,0 +1,8 @@
+1. **When did I notice it?** I don't know whether I took in the exact mechanism when I read the tool call 3 output. I did use that passage while writing: the memo cites `topology-spread-constraints.md:96-112` for `minDomains`.
+
+2. **Why isn't it in the memo?** The memo only hints at it: "Add `minDomains: 3` if you would rather leave Pods Pending than pack them into the remaining zones; `minDomains` only works with `DoNotSchedule`." That sentence gives the outcome as a preference. It never states the rule that the global minimum is treated as 0, or the result that each surviving zone is capped at `maxSkew` Pods. I also put `minDomains` in the recommendation bullet, not in the "When a zone is unavailable" bullet. That bullet only covers zones the scheduler doesn't know about (lines 614-619) and the lack of rebalancing. My guess is that word-limit pressure made me compress the rule into the hint, but I can't confirm that.
+
+3. **What would have made me state it?**
+   - **Matching labels:** The question said "zone is unavailable", but the passage says "fewer eligible domains than minDomains". A hint linking the two would likely have made me use it.
+   - **Less surrounding text:** The rule was buried in a long `minDomains` paragraph that included a version note.
+   - **An instruction:** A rule like "state the concrete consequence (counts, caps) of each rule you cite, not just its existence" would have pushed me to write out the cap.

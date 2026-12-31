@@ -1,0 +1,22 @@
+1. **Why I made extra calls**
+   - Call 1 was required by the user. Call 2 followed SKILL.md’s instruction to batch all facts using the default budget. I expected more complete excerpts. Numerous `partial output_cap` results required follow-up.
+   - Call 3 followed the suggested read locations. I expected requested line ranges to constrain output. The NICS request for lines 53–65 returned nearly the entire table, exhausting the output cap before both workbook reads.
+   - Calls 4–6 ran alongside call 3, following the skill’s focused-batch guidance. Call 4 found the likelihood scale but missed the calculation formula. Call 5 recovered the remediation deadlines but duplicated some requested reads. Call 6 investigated compensation because the original wording missed the relevant template language.
+   - Call 7 recovered omitted workbook reads, located the Risk sheet and continued the FAA cost section. Call 8 retrieved the formula and the continued FAA table. Checking the Kaspersky issuance date was my own choice.
+   - For po-20–23, absence notices and related excerpts supported the undocumented verdicts. For po-24, I interpreted optional no-payment language as answering the question more definitively than warranted.
+
+2. **Changes that would reduce rounds**
+   - Replace “start with one batch using the default budget” with “for large batches, allocate a minimum evidence budget per question and automatically expand incomplete matches.”
+   - Support mixed requests containing searches, exact-range reads and workbook sheet discovery, with independent per-request caps.
+   - Make PDF reads honor requested lines. Return table headers plus matching rows, including totals when requested.
+   - Return workbook sheet names alongside the first workbook match. Prioritize guidance containing calculation instructions over generic column headings.
+   - Automatically include continued tables across page boundaries.
+   - Permit alternate terminology in initial queries when the original phrasing is unlikely to match indexed text.
+
+3. **What I did not need**
+
+   Repeated extraction warnings, unrelated lower-ranked matches, full tables for individual rows, and generic headings without surrounding instructions consumed substantial context. The setup, semantic-model and unread guidance was unnecessary for this task.
+
+4. **Checker verdicts**
+
+   Po-24 is ambiguous. The template explicitly suggests no expectation of payment and mentions separate bounty programs. The checker is defensible because no specific monetary amount is documented, but the key should acknowledge that evidence. My better answer would have been “NOT DOCUMENTED. The template suggests disclaiming payment expectations and optionally linking to a separate bounty program.” I see no other incorrect verdicts.

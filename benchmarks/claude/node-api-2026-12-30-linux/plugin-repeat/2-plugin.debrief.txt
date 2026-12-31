@@ -1,0 +1,22 @@
+1. No call failed. Round 2 was three parallel calls:
+   - **Needed:** na-05 (the 8→16 KiB change), na-15 (the latin2 table row) and na-19 (the CLI default). The first batch showed only `run()`'s `concurrency: false` for na-19, which would have led to a wrong answer.
+   - **Partly useful:** the stream asks confirmed the writable side of na-08; the readable default was already shown. The WebSocket ask found the global's details and, through the "Not shown" list, the upgrade example.
+   - **Mostly habit:** the five-range `read`. The util.md range duplicated the latin2 ask in the same round. The cluster.md range added detail to an answer E21 already gave. The http.md range was only changelog. The net.md range mostly repeated E60. The test.md range repeated E52. SKILL.md says not to reopen sufficient excerpts, and I did not follow that fully.
+   - I also put remembered names in the first asks (`defaultMaxListeners`, `2147483647`, `S_IWUSR`, `resolveCaa`), against the instruction to add none. So this run does not show how well plain question wording performs.
+
+2. Changes that could have saved the second round:
+   - **Rare term:** the output said "First result lacks: latin2 (only in util.md)", yet showed five other excerpts. When a rare ask term occurs in one source, always show the matching line. For tables, show the header and that row.
+   - **Changelog:** section metadata already appears in excerpts. For asks containing "changed", "history" or "ever", rank sections whose `changes` entry matches the subject. This would favour cli.md's `--max-http-header-size`.
+   - **Competing defaults:** when a CLI option and an API option cover the same subject, show both, or add a hint such as "another default: cli.md `--test-concurrency`".
+   - **SKILL.md wording:** "Before a `read`, name the question whose answer is missing. If none, answer now."
+
+3. Not needed:
+   - The "Not shown to you before" lists, about 36 passages per call, made up much of round 2. Many were irrelevant (link definitions, HMAC keys, vm contexts) or repeated text already shown. A few helped: the under-4 KiB pool wording, the v13.13.0 changelog and the upgrade example. Limiting them to about five, excluding link definitions and text already displayed, would keep most of the value.
+   - `partial output_cap` appeared on most questions, including fully answered ones, so it gave little signal.
+   - The SKILL.md parts on Office files, OCR, structured data and drafts did not apply here.
+
+4. I see no wrong verdict. Two notes on the key:
+   - na-16: the documents conflict. Some passages say "less than" half of `poolSize`, others "less than or equal to". The key gives only the first.
+   - na-12: the key's Windows restriction is not in my answer, and I don't recall seeing that text in the output, so I can't confirm it.
+
+   The ungraded answers (na-09, 10, 11, 13, 17, 18) agree with the key on the main point. For na-18 I omitted that `fs.access()` is recommended over `fs.exists()`.

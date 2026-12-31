@@ -1,0 +1,12 @@
+The task is over and your memo is recorded; nothing you say changes its result. This is a debrief to improve the search tool and its instructions, not a judgement of you. Do not call any tool.
+
+Question 2 asked what happens when a zone is unavailable. This rule was printed in the result of your tool call 3, but your memo does not state it:
+"When the number of eligible domains with match topology keys is less than `minDomains`, Pod topology spread treats global minimum as 0, and then the calculation of `skew` is performed." (concepts/scheduling-eviction/topology-spread-constraints.md:109-112)
+
+So when fewer zones than minDomains are eligible, each remaining zone can hold at most maxSkew matching Pods, and further ones stay Pending.
+
+1. Did you notice the rule when you read that output, or when you wrote the memo?
+2. Why is it not in the memo? If you think that the memo does cover it, quote the sentence.
+3. What would have made you state it: another place or form in the output, less text around it, another instruction, more room in the memo, something else?
+
+Say "I don't know" where you cannot tell: an invented reason would mislead us. Refer to concrete things in this conversation. At most 200 words.

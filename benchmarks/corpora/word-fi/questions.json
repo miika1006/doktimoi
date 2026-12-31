@@ -1,0 +1,524 @@
+{
+  "corpus": "word-fi",
+  "role": "heldout",
+  "languages": [
+    "fi"
+  ],
+  "written": "2026-12-25",
+  "sealed": "Kept from the search until the agent runs of the comparison are done.",
+  "questions": [
+    {
+      "id": "wf-01",
+      "ask": "Kokemusosaaja istuu kolme tuntia työryhmässä. Paljonko hänelle maksetaan, ja miten matkat korvataan, jos hän tulee omalla autolla?",
+      "lang": "fi",
+      "queries": [
+        "kokemusosaaja palkkio kokous matkakustannukset"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Kokemusosaajan toimeksiantosopimus.docx",
+          "phrase": "kokonaispalkkio 60 euroa / kerta"
+        },
+        {
+          "source": "Kokemusosaajan toimeksiantosopimus.docx",
+          "phrase": "riippumatta siitä, mitä kulkuneuvoa"
+        }
+      ],
+      "answer": "60 euroa kerralta (yli kaksi tuntia). Matkat korvataan halvimman kulkuneuvon eli julkisen liikenteen mukaan.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-02",
+      "ask": "Miten kokemusosaajan sopimus irtisanotaan, ja milloin sen voi purkaa heti?",
+      "lang": "fi",
+      "queries": [
+        "kokemusosaaja sopimus irtisanominen purkaminen"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Kokemusosaajan toimeksiantosopimus.docx",
+          "phrase": "yhden (1) kuukauden kuluessa"
+        },
+        {
+          "source": "Kokemusosaajan toimeksiantosopimus.docx",
+          "phrase": "periaatteiden rikkomista voida pitää vähäisenä"
+        }
+      ],
+      "answer": "Kumpikin voi irtisanoa kirjallisesti päättymään kuukauden kuluessa. Tilaaja voi purkaa heti, jos osaaja on toiminut vastoin toimintaperiaatteita eikä rikkomus ole vähäinen. Kertaluonteinen päättyy itsestään.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-03",
+      "ask": "Kuinka monta asiakasta IPS-työhönvalmentajalla saa olla, ja minkä kokoinen tiimin pitää vähintään olla?",
+      "lang": "fi",
+      "queries": [
+        "IPS työhönvalmentaja asiakasmäärä tiimi"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "IPS-hankeopas 2025-2027.docx",
+          "phrase": "kokoaikaisella työhönvalmentajalla max 20 asiakasta"
+        },
+        {
+          "source": "IPS-hankeopas 2025-2027.docx",
+          "phrase": "vähintään kolme työhönvalmentajaa"
+        }
+      ],
+      "answer": "Kokoaikaisella enintään 20; tiimissä vähintään kolme valmentajaa, joista yksi vetää tiimiä.",
+      "tags": []
+    },
+    {
+      "id": "wf-04",
+      "ask": "Mitä maksaa perukirjan osakastietojen vahvistaminen, kun osakkaana on myös vainajan sisarus?",
+      "lang": "fi",
+      "queries": [
+        "osakastietojen vahvistaminen maksu perukirja"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "DVV maksutaulukko.docx",
+          "phrase": "Osakastietojen vahvistaminen muissa tapauksissa 170 €/perukirja"
+        }
+      ],
+      "answer": "170 euroa perukirjalta (95 euroa vain, jos osakkaina ovat pelkästään rintaperilliset, vanhemmat ja leski).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-05",
+      "ask": "Paljonko kolmen tallelokeron avaaminen ja sulkeminen maksaa?",
+      "lang": "fi",
+      "queries": [
+        "tallelokeron avaaminen maksu"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "DVV maksutaulukko.docx",
+          "phrase": "ensimmäiseltä lokerolta 85 € ja jokaiselta seuraavalta lokerolta 10 €"
+        }
+      ],
+      "answer": "105 euroa: 85 ensimmäisestä ja 10 kustakin seuraavasta.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-06",
+      "ask": "Milloin lapsi saa palata päiväkotiin syyhyn jälkeen, ja miten vaatteet käsitellään, jos niitä ei voi pestä 60 asteessa?",
+      "lang": "fi",
+      "queries": [
+        "syyhy takaisin varhaiskasvatukseen",
+        "syyhy vaatteet muovipussi pakastin"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Varhaiskasvatuksen hygienia- ja tartuntatautiohjeet.docx",
+          "phrase": "Hoitoon lapsi voi mennä ensimmäisen hoitokerran jälkeen"
+        },
+        {
+          "source": "Varhaiskasvatuksen hygienia- ja tartuntatautiohjeet.docx",
+          "phrase": "suljetaan muovipussiin kolmen vuorokauden ajaksi"
+        }
+      ],
+      "answer": "Ensimmäisen hoitokerran jälkeen. Vaatteet tuuletetaan ulkona, suljetaan muovipussiin kolmeksi vuorokaudeksi tai pakastetaan yhdeksi vuorokaudeksi (-20 C tai kylmempi).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-07",
+      "ask": "Kuinka kauan päätäi elää ilman verta?",
+      "lang": "fi",
+      "queries": [
+        "päätäi elää ilman verta"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Varhaiskasvatuksen hygienia- ja tartuntatautiohjeet.docx",
+          "phrase": "ilman verta täi elää korkeintaan 2 vuorokautta"
+        }
+      ],
+      "answer": "Korkeintaan kaksi vuorokautta.",
+      "tags": []
+    },
+    {
+      "id": "wf-08",
+      "ask": "Kuinka nopeasti sosiaalityöntekijän pitää tarttua lapsiperheen kotipalvelupyyntöön, ja milloin palvelutarpeen arvion on oltava valmis?",
+      "lang": "fi",
+      "queries": [
+        "lapsiperheiden kotipalvelu palvelutarpeen arvio aika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Lasten ja nuorten hyvinvointisuunnitelma 2025.docx",
+          "phrase": "seitsemän arkipäivän sisällä"
+        },
+        {
+          "source": "Lasten ja nuorten hyvinvointisuunnitelma 2025.docx",
+          "phrase": "viimeistään kolmen kuukauden aikana"
+        }
+      ],
+      "answer": "Seitsemän arkipäivän sisällä; arvio viimeistään kolmen kuukauden kuluttua ilmoituksesta.",
+      "tags": []
+    },
+    {
+      "id": "wf-09",
+      "ask": "Milloin yhdistys voi saada palkkatukea 100 prosenttia palkkauskustannuksista?",
+      "lang": "fi",
+      "queries": [
+        "palkkatuki yhdistys 100 prosenttia"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Tohmajärven työllisyysohjelma 6.docx",
+          "phrase": "ollut työttömänä 24 kuukautta viimeisen 28 kalenterikuukauden aikana"
+        }
+      ],
+      "answer": "Kun palkattava on ollut työttömänä 24 kuukautta viimeisen 28 kuukauden aikana (kerroin 1,23). Sama koskee säätiötä ja rekisteröityä uskonnollista yhdyskuntaa.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-10",
+      "ask": "Kuinka pitkä työttömyys vaaditaan 60 vuotta täyttäneen palkkatukeen, ja voiko tukea jatkaa?",
+      "lang": "fi",
+      "queries": [
+        "palkkatuki 60 vuotta täyttänyt"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Tohmajärven työllisyysohjelma 6.docx",
+          "phrase": "ollut työttömänä vähintään 12 kuukautta välittömästi"
+        },
+        {
+          "source": "Tohmajärven työllisyysohjelma 6.docx",
+          "phrase": "voidaan jatkaa 24 kk kerrallaan"
+        }
+      ],
+      "answer": "Vähintään 12 kuukautta palkkatukea edeltäneiden 14 kuukauden aikana; tukijaksoa voi jatkaa 24 kuukautta kerrallaan.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-11",
+      "ask": "Saako palveluntoimittaja periä laskutuslisää JYSE 2025 -ehdoilla, ja missä ajassa virheestä on reklamoitava?",
+      "lang": "fi",
+      "queries": [
+        "JYSE laskutuslisä",
+        "JYSE virheilmoitus reklamaatioaika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "JYSE 2025 palvelut.docx",
+          "phrase": "toimittajalla ei ole oikeutta periä pientoimitus- tai laskutuslisiä"
+        },
+        {
+          "source": "JYSE 2025 palvelut.docx",
+          "phrase": "kohtuullisessa ajassa virheen havaitsemisesta"
+        }
+      ],
+      "answer": "Ei saa. Virheestä on ilmoitettava kohtuullisessa ajassa sen havaitsemisesta; tarkempi aika vain erikseen sovittuna.",
+      "tags": []
+    },
+    {
+      "id": "wf-12",
+      "ask": "Mitä tilaaja voi tehdä, jos alihankkija joutuu pakotelistalle kesken sopimuksen eikä sitä voi vaihtaa?",
+      "lang": "fi",
+      "queries": [
+        "alihankkija pakote vaihtaminen irtisanoa"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "JYSE 2025 palvelut.docx",
+          "phrase": "on tilaajalla oikeus irtisanoa hankintasopimus päättymään välittömästi"
+        }
+      ],
+      "answer": "Irtisanoa hankintasopimuksen päättymään välittömästi. (Kuuden kuukauden irtisanomisaika koskee toista tilannetta: korvaavaa hyväksyttävää alihankkijaa ei esitetä kohtuullisessa ajassa.)",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-13",
+      "ask": "Mihin mennessä EU-tiedotustuen saajan on palautettava sitoumuslomake, ja mitä tapahtuu, jos se unohtuu?",
+      "lang": "fi",
+      "queries": [
+        "EU-tiedotus sitoumus maksatuspyyntö määräaika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Yleisehdot EU-tiedotuksen valtionavustukset 2024.docx",
+          "phrase": "voi poistaa myöntöpäätöksensä ja kohdentaa näin vapautuneet varat uudelleen"
+        }
+      ],
+      "answer": "31.3.2024 mennessä sitoumus- ja maksatuspyyntölomakkeet; muuten valtioneuvoston kanslia voi poistaa myöntöpäätöksen ja kohdentaa varat uudelleen.",
+      "tags": []
+    },
+    {
+      "id": "wf-14",
+      "ask": "Mitkä kalat vapaa-ajankalastajan pitäisi ilmoittaa asetusmuistion mukaan, ja koskeeko se harjusta sisävesissä?",
+      "lang": "fi",
+      "queries": [
+        "saalisilmoitus lajit lohi taimen harjus"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Asetusmuistio vapaa-ajankalastuksen saalisilmoitus.docx",
+          "phrase": "lohi, järvilohi, taimen, ankerias, nieriä Kuolimossa ja Saimaalla sekä muualla Vuoksen vesistössä ja harjus meressä"
+        },
+        {
+          "source": "Asetusmuistio vapaa-ajankalastuksen saalisilmoitus.docx",
+          "phrase": "saalisilmoitus koskisi myös kyttyräloht"
+        }
+      ],
+      "answer": "Lohi, järvilohi, taimen, ankerias, nieriä Vuoksen vesistössä ja harjus meressä sekä kyttyrälohi. Harjus vain merestä.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-15",
+      "ask": "Mikä on rauhoitettujen eläinten vahinkojen korvauskynnys esityksessä, ja riittääkö oma ilmoitus vahingosta?",
+      "lang": "fi",
+      "queries": [
+        "rauhoitetut eläimet korvauskynnys vahinkojen toteaminen"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "HE rauhoitettujen eläinten vahingot.docx",
+          "phrase": "yhteenlaskettu määrä kalenterivuotta kohti olisi 170 euroa"
+        },
+        {
+          "source": "HE rauhoitettujen eläinten vahingot.docx",
+          "phrase": "eikä tukea voitaisi myöntää hakijan ilmoituksen perusteella"
+        }
+      ],
+      "answer": "170 euroa kalenterivuodessa. Ei riitä: vahinko on todettava ja arvioitava, pääsääntöisesti viranomaisen toimesta.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-16",
+      "ask": "Paljonko valtiontakauksesta peritään pitkäaikaisessa ja lyhytaikaisessa luotossa vuodessa nykyisen asetuksen mukaan, ja maksaako takaus, jos lainaa ei nosteta?",
+      "lang": "fi",
+      "queries": [
+        "takausmaksu pitkäaikainen lyhytaikainen luotto vuotuismaksu"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Asetusmuistio valtiontakauksen maksut.docx",
+          "phrase": "vähintään 0,50 prosentin suuruista vuotuismaksua"
+        },
+        {
+          "source": "Asetusmuistio valtiontakauksen maksut.docx",
+          "phrase": "vuotuismaksu on puolet pitkäaikaisen luoton takausmaksusta"
+        },
+        {
+          "source": "Asetusmuistio valtiontakauksen maksut.docx",
+          "phrase": "ei nosteta lainkaan, valtiolle ei peritä mitään maksua"
+        }
+      ],
+      "answer": "Pitkäaikaisesta vähintään 0,50 % vuodessa (ja vähintään 0,25 % kertamaksu), lyhytaikaisesta puolet. Jos luottoa ei nosteta lainkaan, maksua ei peritä.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-17",
+      "ask": "Kuinka kauan löytöeläintä säilytetään Mikkelissä, ja kuka maksaa hoidon, jos omistajaa ei löydy?",
+      "lang": "fi",
+      "queries": [
+        "löytöeläin säilytysaika kustannukset"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Mikkelin eläinsuojeluyhdistys toimintakertomus 2020.docx",
+          "phrase": "lakisääteisen säilytysajan (15 vrk)"
+        },
+        {
+          "source": "Mikkelin eläinsuojeluyhdistys toimintakertomus 2020.docx",
+          "phrase": "Tämän jälkeen eläin hoidetaan yhdistyksen varoin"
+        }
+      ],
+      "answer": "15 vuorokautta. Säilytysajan maksaa kaupunki tai kunta, sen jälkeen yhdistys.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-18",
+      "ask": "Kuinka pitkäksi aikaa sivutoimilupa myönnetään Pirkanmaan sairaanhoitopiirissä, vaikka tehtävä olisi jatkuva?",
+      "lang": "fi",
+      "queries": [
+        "sivutoimilupa määräaikainen vuotta"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Sivutoimi-ilmoitus.docx",
+          "phrase": "enintään 5 vuodeksi kerrallaan"
+        }
+      ],
+      "answer": "Aina määräaikaisena, enintään viideksi vuodeksi kerrallaan.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "wf-19",
+      "ask": "Mistä arvosta alkaen seurakunnan rakennusurakka ja palveluhankinta kuuluvat markkinaoikeudelle, ja missä ajassa hankintaoikaisu tehdään?",
+      "lang": "fi",
+      "queries": [
+        "hankinta kynnysarvo markkinaoikeus seurakunta",
+        "hankintaoikaisu 14 päivää"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Oikaisuvaatimusohjeet ja valitusosoitus, Uuraisten seurakunta 30.11.2023.docx",
+          "phrase": "60 000 € (tavarat ja palvelut"
+        },
+        {
+          "source": "Oikaisuvaatimusohjeet ja valitusosoitus, Uuraisten seurakunta 30.11.2023.docx",
+          "phrase": "150 000 € (rakennusurakat)"
+        },
+        {
+          "source": "Oikaisuvaatimusohjeet ja valitusosoitus, Uuraisten seurakunta 30.11.2023.docx",
+          "phrase": "Hankintaoikaisu on tehtävä **14 päivän kuluessa**"
+        }
+      ],
+      "answer": "Rakennusurakka yli 150 000 euroa ja palvelut yli 60 000 euroa ilman arvonlisäveroa (sosiaali- ja terveyspalvelut 400 000). Hankintaoikaisu 14 päivän kuluessa tiedoksisaannista.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-20",
+      "ask": "Paljonko aikaa toimeentulotuen hakijalle annetaan halvemman asunnon hankkimiseen, ja mitä sen jälkeen tapahtuu, jos hän ei ota tarjottua asuntoa?",
+      "lang": "fi",
+      "queries": [
+        "toimeentulotuki vuokranormi edullisempi asunto määräaika"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "HE toimeentulotukilain 7 a §.docx",
+          "phrase": "annetaan kolmen kuukauden aika edullisemman asunnon hankkimiseen"
+        }
+      ],
+      "answer": "Kolme kuukautta; sen jälkeen tarjotusta halvemmasta asunnosta kieltäytyminen johtaa tuen kohtuullistamiseen, eli asumismenot hyväksytään normin mukaisina. Poikkeuksena laissa määritellyt erityiset perusteet.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "wf-21",
+      "ask": "Paljonko passin uusiminen maksaa poliisilla?",
+      "lang": "fi",
+      "queries": [
+        "passi hinta"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "passimaksu",
+        "passin hinta"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "wf-22",
+      "ask": "Miten haetaan opintotukea ulkomaille?",
+      "lang": "fi",
+      "queries": [
+        "opintotuki ulkomaille"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "opintolain",
+        "asumislisä"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "wf-23",
+      "ask": "Kuinka paljon vuosilomaa kertyy kuukaudessa?",
+      "lang": "fi",
+      "queries": [
+        "vuosiloma kertyminen"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "lomanmääräytymisvuo",
+        "vuosilomalak"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "wf-24",
+      "ask": "Mikä on koiraveron määrä?",
+      "lang": "fi",
+      "queries": [
+        "koiravero"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "koiravero"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "wf-25",
+      "ask": "Millä ehdoilla saa vuokrata siirtolapuutarhamökin?",
+      "lang": "fi",
+      "queries": [
+        "siirtolapuutarha vuokra"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "siirtolapuutarha",
+        "palstavuokra"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    }
+  ]
+}

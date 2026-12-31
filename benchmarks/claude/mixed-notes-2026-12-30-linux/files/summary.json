@@ -1,0 +1,459 @@
+{
+  "startedAt": "2026-12-30T05:01:11.909Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951,
+    "office": false
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/corpora/mixed-notes/task.md",
+  "taskSha256": "fa4f92ce6df73b1242d12572bb29f1a83c126cd96aff76b334ddaa75e4eb6294",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 52232,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "c77c389c-4074-4fc8-9718-3929ecf30b9d",
+      "usage": {
+        "input_tokens": 320924,
+        "cached_input_tokens": 241365,
+        "cache_write_input_tokens": 79547,
+        "output_tokens": 6633,
+        "cost_usd": 0.817357,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 320924,
+            "cached_input_tokens": 241365,
+            "cache_write_input_tokens": 79547,
+            "output_tokens": 6633,
+            "cost_usd": 0.817357
+          }
+        }
+      },
+      "totalTokens": 327557,
+      "uncachedInputTokens": 79559,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 320924,
+          "cached_input_tokens": 241365,
+          "cache_write_input_tokens": 79547,
+          "output_tokens": 6633,
+          "cost_usd": 0.817357
+        }
+      },
+      "commands": 15,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 50360,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01ViSWU9pA72QM7zeqHiRQNg",
+            "command": "for f in _posts/2017-08-31* _posts/2017-12-22* _posts/2017-10-03* _posts/2026-1[01]* _posts/2026-0[78]* _posts/2026-03* _posts/2024-12-03* ; do echo \"=== $f\"; cat -n $f; done; ls _posts | tail -60; ls . pages _developments"
+          },
+          {
+            "id": "toolu_01LhKDPStLXsEYcM8Q4vx8uV",
+            "command": "cat -n 2026-10-27-road-deprecated-apis-en.md | sed -n 12,30p; for f in 2026-11-13* 2026-10-2[01]* 2026-05* 2026-08*3-7.md 2024-12-03* 2026-07* 2026-03*life.md; do echo \"== $f\"; cat -n $f | sed -n '12,$p'; done"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 52541,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "e8966e27-820c-4ea1-9c61-2d4e418a1200",
+      "usage": {
+        "input_tokens": 242731,
+        "cached_input_tokens": 167888,
+        "cache_write_input_tokens": 74833,
+        "output_tokens": 6578,
+        "cost_usd": 0.7638415999999999,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 242731,
+            "cached_input_tokens": 167888,
+            "cache_write_input_tokens": 74833,
+            "output_tokens": 6578,
+            "cost_usd": 0.7638415999999999
+          }
+        }
+      },
+      "totalTokens": 249309,
+      "uncachedInputTokens": 74843,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 242731,
+          "cached_input_tokens": 167888,
+          "cache_write_input_tokens": 74833,
+          "output_tokens": 6578,
+          "cost_usd": 0.7638415999999999
+        }
+      },
+      "commands": 9,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 48591,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Dh4FQcWwwBoZY2MPLVJVwM",
+            "command": "cd /tmp/document-task-ko421Q/docs/_posts; for f in 2017-08-31* 2017-12-22* 2017-10-03* 2026-11-13-port-call-v1.md 2026-10-27*  2026-10-21*; do echo \"=== $f\"; cat -n $f; done"
+          },
+          {
+            "id": "toolu_01LiGHU2MHXa4E617NoFcYp3",
+            "command": "cd /tmp/document-task-ko421Q/docs/_posts; for f in 2026-05-08* 2024-12-03* 2025-12-03-afir-apis-en.md 2026-03-19*-en.md; do echo \"=== $f\"; cat -n $f; done; cd ../pages; sed -n '386,435p' ohjeita.md | cat -n; echo; cat -n ohjeita-en.md | sed -n '336,387p'; cat -n afir-en.md | sed -n '40,112p;185,200p'; cat -n rautatieliikenne.md | sed -n '578,615p'; cat -n rautatieliikenne-en.md | sed -n '158,180p'; cat -n palvelun-esittely.md | sed -n '40,51p'; cat -n palvelun-esittely-en.md | sed -n '38,52p'; cat -n ../_developments/yleinen-digitraffic-user-management*.md ; cat -n lam.md | sed -n '30,50p' | cut -c1-300; cat -n meriliikenne.md | sed -n '105,125p'; cat -n ../_developments/yleinen-apien*; cat -n tieliikenne-en.md | sed -n '685,700p'; cat -n rautatieliikenne.md | sed -n '455,470p'; cat -n pysahdyssektorit.md | sed -n '26,33p'; grep -n \"\" ../_developments/rata-gtfs-rt.md"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01T5dTWxAqUh7hotWXYZ7veZ",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 49697,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "268346de-b832-42c5-bc31-f522d868165c",
+      "usage": {
+        "input_tokens": 165085,
+        "cached_input_tokens": 98947,
+        "cache_write_input_tokens": 66130,
+        "output_tokens": 6793,
+        "cost_usd": 0.6847213999999999,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 165085,
+            "cached_input_tokens": 98947,
+            "cache_write_input_tokens": 66130,
+            "output_tokens": 6793,
+            "cost_usd": 0.6847213999999999
+          }
+        }
+      },
+      "totalTokens": 171878,
+      "uncachedInputTokens": 66138,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 165085,
+          "cached_input_tokens": 98947,
+          "cache_write_input_tokens": 66130,
+          "output_tokens": 6793,
+          "cost_usd": 0.6847213999999999
+        }
+      },
+      "commands": 31,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 38332,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01D5MmBEd9FPt5QvGcz5fBs8",
+            "command": "cd /tmp/document-task-kIKh82/docs; find . -type f | xargs wc | sort -k4 | head -300; grep -rniE \"Digitraffic-User\" . | cut -c1-400 | head -60"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 43895,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "b671fae7-e10e-494b-bf96-4fc6ae23686a",
+      "usage": {
+        "input_tokens": 290933,
+        "cached_input_tokens": 198065,
+        "cache_write_input_tokens": 92858,
+        "output_tokens": 5725,
+        "cost_usd": 0.8970170000000001,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 290933,
+            "cached_input_tokens": 198065,
+            "cache_write_input_tokens": 92858,
+            "output_tokens": 5725,
+            "cost_usd": 0.8970170000000001
+          }
+        }
+      },
+      "totalTokens": 296658,
+      "uncachedInputTokens": 92868,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 290933,
+          "cached_input_tokens": 198065,
+          "cache_write_input_tokens": 92858,
+          "output_tokens": 5725,
+          "cost_usd": 0.8970170000000001
+        }
+      },
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 58749,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_017FFu5oXpWroM3RdVbUzu58",
+            "command": "cd /tmp/document-task-rqWuas/docs; for f in _posts/2026-1*.md _posts/2026-05*.md _posts/2024-12*.md _posts/2017-10* _posts/2021-03-30*.md; do echo \"=== $f\"; cat -n $f; done; cat -n pages/rajapintojen-muutokset.md pages/tukikanavat-en.md; find . -type f ! -path './_posts/*' ! -path './pages/*'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 50495,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "c5e75764-1c92-4092-b2d1-9a861f2995bd",
+      "usage": {
+        "input_tokens": 221890,
+        "cached_input_tokens": 145116,
+        "cache_write_input_tokens": 76764,
+        "output_tokens": 6569,
+        "cost_usd": 0.7745552,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 221890,
+            "cached_input_tokens": 145116,
+            "cache_write_input_tokens": 76764,
+            "output_tokens": 6569,
+            "cost_usd": 0.7745552
+          }
+        }
+      },
+      "totalTokens": 228459,
+      "uncachedInputTokens": 76774,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 221890,
+          "cached_input_tokens": 145116,
+          "cache_write_input_tokens": 76764,
+          "output_tokens": 6569,
+          "cost_usd": 0.7745552
+        }
+      },
+      "commands": 12,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 48097,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01TrXPxuCPBtXf4YqSGVNz8N",
+            "command": "cd /tmp/document-task-tlCZFu/docs/_posts; for f in 2021-03-30* 2024-12-03* 2026-05-08* 2026-10-2* 2026-11-13* 2017-08-31* 2017-07-15* 2017-10-03* 2017-12-22*; do echo \"=== $f\"; cat -n $f; done; ls | tail -40; ls ../_developments .."
+          },
+          {
+            "id": "toolu_01QB8CkKVe1nZUD5X9XBxqmR",
+            "command": "cd /tmp/document-task-tlCZFu/docs/pages; for f in pysahdyssektorit-en.md ais-kuvaus.md ais-kuvaus-en.md afir-en.md lam.md kayttoehdot-en.md meriliikenne.md; do echo \"=== $f\"; cat -n $f; done"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

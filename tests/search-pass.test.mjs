@@ -128,6 +128,9 @@ test('a v1 batch prints coverage shared by every question once, before the answe
     const output = renderRetrieval(result);
     assert.match(output, /^All questions: partial unsupported LICENSE[^\n]*\nQ1 evidence/);
     assert.equal(output.match(/unsupported LICENSE/g).length, 1);
+    assert.match(output, /unsupported LICENSE \(source not fully indexed\)/);
+    const single = await project.retrieve({ v: 1, questions: [{ ask: 'quokka port' }] }, { mode: 'lexical' });
+    assert.match(renderRetrieval(single), /partial unsupported LICENSE E1 \(source not fully indexed\)/);
     assert.match(output, /\nQ2 evidence/);
   } finally { await project.close?.(); }
 });

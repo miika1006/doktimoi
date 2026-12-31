@@ -1,0 +1,117 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 3 model rounds and 2 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+ar-01: For the Lailogaurich programme, an illustrated sheet has a binding defect. Where should it be sent, which label should it carry, and what changes when the illustration crosses the fold?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Send the sheet to the stitching desk with label 991109. Do not separate it from the jacket. When artwork runs across the fold the conservation bench takes the intact jacket and sheet together under label 881505. Never trim the fold.
+  Evidence: rooms/18/note-246.md: Send the sheet to the stitching desk with label 991109. Do not separate it from the jacket.
+  Evidence: rooms/18/note-246.md: When artwork runs across the fold the conservation bench takes the intact jacket and sheet together under label 881505. Never trim the fold.
+  Phrasings that find it: "Lailogaurich illustrated sheet", "Lailogaurich binding defect"
+
+ar-02: For the Quoberayto programme, for an evening visit, how do I open an upper gallery to a party of guests? Include the two badge references and the change for visitors without a host.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: For an evening group, the host activates upper gallery badge 812602 at the inner gate. If the group has no host, a steward must walk with the party for the whole visit using temporary badge 706450. A remote check is insufficient.
+  Evidence: rooms/03/note-554.md: For an evening group, the host activates upper gallery badge 812602 at the inner gate.
+  Evidence: rooms/03/note-554.md: If the group has no host, a steward must walk with the party for the whole visit using temporary badge 706450. A remote check is insufficient.
+  Phrasings that find it: "Quoberayto upper gallery", "Quoberayto evening access"
+
+ar-03: For the Laizumicto programme, who authorizes a loan of a brass charm, and under what condition can it be sent without their signature? Give the ordinary and exception docket numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: The custodian must countersign docket 353775 before anyone can lend a brass charm. Only a loan between two rooms on the same floor may proceed without the custodian. Both room keepers must sign transfer docket 240639 instead.
+  Evidence: rooms/16/note-567.md: The custodian must countersign docket 353775 before anyone can lend a brass charm.
+  Evidence: rooms/16/note-567.md: Only a loan between two rooms on the same floor may proceed without the custodian. Both room keepers must sign transfer docket 240639 instead.
+  Phrasings that find it: "Laizumicto brass charm", "Laizumicto loan approval"
+
+ar-04: For the Xeazozulle programme, when moving a rehearsal group between rooms, who updates the board? Which two register codes apply, and when must the move wait?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: The stage assistant changes the board and enters moving code 278099 before the rehearsal group leaves the old room. A fitted scenery track still on the wall suspends the move until a carpenter signs clearance 328036. Record the clearance before changing the board.
+  Evidence: rooms/01/note-039.md: The stage assistant changes the board and enters moving code 278099 before the rehearsal group leaves the old room.
+  Evidence: rooms/01/note-039.md: A fitted scenery track still on the wall suspends the move until a carpenter signs clearance 328036. Record the clearance before changing the board.
+  Phrasings that find it: "Xeazozulle rehearsal group", "Xeazozulle room transfer"
+
+ar-05: For the Xeapugaule programme, when the printed layout proof and the screen disagree about colour, which governs, and what exception applies to a metallic finish? Give both decision numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Use the signed printed proof when the display and print disagree about colour. Log the comparison under decision 903831. For metallic ink, compare a sample on the actual stock under daylight. Neither the screen nor a printed proof alone settles decision 981482. The press lead must approve the sample.
+  Evidence: rooms/18/note-512.md: Use the signed printed proof when the display and print disagree about colour. Log the comparison under decision 903831.
+  Evidence: rooms/18/note-512.md: For metallic ink, compare a sample on the actual stock under daylight. Neither the screen nor a printed proof alone settles decision 981482. The press lead must approve the sample.
+  Phrasings that find it: "Xeapugaule printed proof", "Xeapugaule colour comparison"
+
+ar-06: For the Vemlipitmi programme, how should an operator rotate a drying frame, and what changes if a corner seal comes loose? Specify the checklist entries.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: At the end of the morning shift turn the drying frame a quarter turn clockwise and complete checklist entry 852326. If a corner seal is loose, keep the frame still. Attach a red flag and notify the frame keeper using entry 645134. Resume only after the keeper removes the flag.
+  Evidence: rooms/01/note-115.md: At the end of the morning shift turn the drying frame a quarter turn clockwise and complete checklist entry 852326.
+  Evidence: rooms/01/note-115.md: If a corner seal is loose, keep the frame still. Attach a red flag and notify the frame keeper using entry 645134. Resume only after the keeper removes the flag.
+  Phrasings that find it: "Vemlipitmi drying frame", "Vemlipitmi corner seal"
+
+ar-07: Which instructions govern illustrated sheet matters in the Gaitadruoet programme, and which reference numbers should be used?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ar-08: Which instructions govern recital recording matters in the Belxozulki programme, and which reference numbers should be used?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ar-09: For the Penriframi programme, for a translated wall label, whose name is printed and how does a collective translation change it? Include the credit templates.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: On a translated wall label put the translator below the original author using template 273763. For a collective translation, use the group's chosen name in template 684043 and keep individual names only in the catalogue. The author still comes first.
+  Evidence: rooms/03/note-288.md: On a translated wall label put the translator below the original author using template 273763.
+  Evidence: rooms/03/note-288.md: For a collective translation, use the group's chosen name in template 684043 and keep individual names only in the catalogue. The author still comes first.
+  Phrasings that find it: "Penriframi translated wall label", "Penriframi credit template"
+
+ar-10: Which instructions govern printed proof matters in the Zeirxdruoet programme, and which reference numbers should be used?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+ar-11: For the Kardaniqoet programme, how does a clerk correct a misspelled patron name on a pass, and what if the pass was already scanned? Include the transaction references.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: For a spelling error before first use, the clerk amends the existing pass with transaction 844150. Its expiry stays unchanged. Once a gate has scanned it, the clerk must cancel the old pass and arrange a new one with transaction 480928. Transfer only the unused visits.
+  Evidence: rooms/02/note-439.md: For a spelling error before first use, the clerk amends the existing pass with transaction 844150. Its expiry stays unchanged.
+  Evidence: rooms/02/note-439.md: Once a gate has scanned it, the clerk must cancel the old pass and arrange a new one with transaction 480928. Transfer only the unused visits.
+  Phrasings that find it: "Kardaniqoet patron name", "Kardaniqoet pass correction"
+
+ar-12: For the Yribezytxi programme, how is an anonymous donation acknowledged, and what must happen if the donor later asks to be identified? Give the two receipt series.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Use a plain envelope and series 372917 for an anonymous gift. Leave the patron line blank. A later request for recognition requires written permission from the donor. Issue series 281228 and keep the original receipt in the closed ledger.
+  Evidence: rooms/11/note-106.md: Use a plain envelope and series 372917 for an anonymous gift. Leave the patron line blank.
+  Evidence: rooms/11/note-106.md: A later request for recognition requires written permission from the donor. Issue series 281228 and keep the original receipt in the closed ledger.
+  Phrasings that find it: "Yribezytxi anonymous gift", "Yribezytxi donation receipt"
+
+ar-13: For the Gairiniqpa programme, a guest asks to hear a recital recording before its embargo ends. Can staff let them listen? State the exception, the listening restrictions and both request numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Reject requests for an embargoed recital recording under request 516968, even when the visitor brought a ticket. A performer whose voice is on the recording may listen alone in the booth under request 934922. Copying is prohibited. Personal devices must remain outside the booth.
+  Evidence: rooms/06/note-348.md: Reject requests for an embargoed recital recording under request 516968, even when the visitor brought a ticket.
+  Evidence: rooms/06/note-348.md: A performer whose voice is on the recording may listen alone in the booth under request 934922. Copying is prohibited. Personal devices must remain outside the booth.
+  Phrasings that find it: "Gairiniqpa recital recording", "Gairiniqpa embargo"
+
+ar-14: For the Laidakoito programme, where are returned exhibition crates stored, and what if there is evidence of water inside? Give the two intake marks.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Place returned exhibition crates on the lower rack with intake mark 166563. Store the lids upright beside them. A crate showing water inside goes directly to the covered yard under mark 309795. Leave the lid open and record a photograph before unloading.
+  Evidence: rooms/18/note-208.md: Place returned exhibition crates on the lower rack with intake mark 166563. Store the lids upright beside them.
+  Evidence: rooms/18/note-208.md: A crate showing water inside goes directly to the covered yard under mark 309795. Leave the lid open and record a photograph before unloading.
+  Phrasings that find it: "Laidakoito exhibition crates", "Laidakoito intake mark"
+
+ar-15: For the Orodagaushi programme, how is an unfinished volunteer shift handed over, and when must the incoming volunteer refuse it? Include the two log entry numbers.
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Count the key rings together and have both volunteers initial log entry 399515 before the outgoing volunteer leaves. If any ring lacks its tag, the incoming volunteer must refuse the handover and call the duty officer using log entry 590683. Stay together until the officer arrives.
+  Evidence: rooms/10/note-048.md: Count the key rings together and have both volunteers initial log entry 399515 before the outgoing volunteer leaves.
+  Evidence: rooms/10/note-048.md: If any ring lacks its tag, the incoming volunteer must refuse the handover and call the duty officer using log entry 590683. Stay together until the officer arrives.
+  Phrasings that find it: "Orodagaushi volunteer shift", "Orodagaushi handover"
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/proclean32/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/proclean32/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-Cgub0U/docs" --ask "Lailogaurich illustrated sheet binding" --ask "Quoberayto upper gallery evening" --ask "Laizumicto brass charm loan" --ask "Xeazozulle rehearsal group rooms" --ask "Xeapugaule printed proof colour" --ask "Vemlipitmi drying frame rotate" --ask "Gaitadruoet illustrated sheet" --ask "Belxozulki recital recording" --ask "Penriframi translated wall label" --ask "Zeirxdruoet printed proof" --a
+   17841 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

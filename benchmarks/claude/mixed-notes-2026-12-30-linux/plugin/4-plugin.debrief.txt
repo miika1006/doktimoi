@@ -1,0 +1,21 @@
+1. **Extra calls.** There were no failed calls. The second round had three parallel calls:
+   - **Needed `read` parts:** round one's excerpts lacked the weather camera row (mn-02), the 10 s `gtfs-rt-locations` line (mn-09) and the 13.4.2027 postponement (mn-16). The mn-16 excerpts showed only the superseded 20.10.2026, but the hint named the right file, and SKILL.md's rule about dates made me follow it.
+   - **Unneeded `read` parts:** the AIS page and Port Call post were already covered. The AFIR news post came from a hint and only linked onward. I also read overly wide ranges of both guideline pages, my own habit, and the output cap then cut off the Port Call post.
+   - **First extra batch:** needed for mn-06, mn-07 and mn-13. My English asks missed the Finnish-only posts for mn-06 and mn-07. "3 October 2017" did not match "3.10.2017". For mn-13, round one returned AFIR excerpts without the pagination or snapshot sections.
+   - **Second extra batch:** mostly a completeness check for mn-15 and a confirmation that mn-20 has no number. It added little beyond the `read`.
+
+2. **Fewer rounds.** One retrieval round might have sufficed with these changes:
+   - **Dates:** match "3 October 2017", "3.10.2017" and the filename date `2017-10-03` as equivalents.
+   - **Language:** SKILL.md says "in the documents' language" and to use the question's own words. For mixed corpora, add: "If the folder has several languages, ask each named fact once in each language." The `In no source as typed: capital` notice could also suggest this.
+   - **Tables:** when a table's introduction matches, return the header plus the rows matching the ask. The mn-02 excerpt stopped just before the table.
+   - **Lists:** return short sibling bullets together. The mn-09 excerpt had one of the two feeds.
+   - **Superseded dates:** when a newer post links to a returned post and changes its date, include that passage. For mn-16 the output had space for the hint but not the answer.
+   - **Hints:** prefer a passage covering the missing terms over a page matching the topic.
+
+3. **Not needed.**
+   - The "Not shown to you before" lists were long and mostly irrelevant (cause codes, old release posts). U14, on AFIR paging, was relevant but duplicated the parallel batch.
+   - Release-post front matter and repeated code samples took space.
+   - The SKILL.md parts on structured data, OCR, Office files, drafts and `--small` did not apply here.
+   - `partial output_cap` appeared on most questions, including answered ones, so it discriminated poorly.
+
+4. **Verdicts.** mn-06 looks like a format mismatch. My answer listed all the keyed endpoints and the free-flow-speeds exception, and gave the date as "29 December 2017", while the key has "29.12.2017". It should count as found. I see no wrong keys. For mn-19 and mn-24, which were not graded automatically, my answers match the keys.

@@ -1,3 +1,4 @@
+import { OVERSIZED, cutCode } from './code.mjs';
 import { utf8 } from './extraction.mjs';
 
 // Line markup is indexed as its own source text: every chunk is an exact slice of the source cut
@@ -29,6 +30,11 @@ export function chunkBlocks(text, source, blocks, { location = 'lines', heading,
   const sizeOf = block => to(block.end) - from(block.start);
   const pieces = [];
   for (const block of blocks) {
+    if (!split && !block.depth && sizeOf(block) > OVERSIZED) {
+      const lines = text.slice(from(block.start), to(block.end)).split('\n');
+      pieces.push(...cutCode(lines).map(({ start, end }) => ({ start: block.start + start, end: block.start + end })));
+      continue;
+    }
     if (!split || block.depth || sizeOf(block) <= LIMIT) { pieces.push(block); continue; }
     let start = block.start;
     for (let line = block.start; line <= block.end; line++) {
@@ -137,9 +143,25 @@ function rst(lines) {
   };
 }
 
-const ADOC_ATX = /^(={1,6}|#{1,6})[ \t]+(\S.*?)(?:[ \t]+\1)?[ \t]*$/;
+const ADOC_ATX = /^(={1,6}|#{1,6})[ \t]+(\S.*)$/;
 const ADOC_SETEXT = { '=': 1, '-': 2, '~': 3, '^': 4, '+': 5 };
 const ADOC_FENCE = /^(?:-{4,}|\.{4,}|={4,}|\*{4,}|_{4,}|\+{4,}|\/{4,}|--|`{3}.*|[|,:!]={3,})[ \t]*$/;
+
+/** Drops spaces and tabs from the end in linear time, which a pattern ending in `[ \t]*$` does not. */
+function trimBlanks(text) {
+  let end = text.length;
+  while (end && (text[end - 1] === ' ' || text[end - 1] === '\t')) end--;
+  return text.slice(0, end);
+}
+
+/**
+ * Drops a repeated title marker after a blank, as in the symmetric `== Title ==`.
+ * @example withoutClosingMarker('Title ==', '==') // 'Title'
+ */
+function withoutClosingMarker(title, marker) {
+  const rest = title.endsWith(marker) ? title.slice(0, -marker.length) : '';
+  return trimBlanks(rest) === rest ? title : trimBlanks(rest);
+}
 
 /**
  * AsciiDoc titles as Asciidoctor reads them: `=`/`#` markers (one marker is the document title)
@@ -151,7 +173,7 @@ function adoc(lines) {
     title(i, blockStart) {
       if (!blockStart) return null;
       const atx = ADOC_ATX.exec(lines[i]);
-      if (atx) return { lines: 1, depth: atx[1].length, title: atx[2] };
+      if (atx) return { lines: 1, depth: atx[1].length, title: withoutClosingMarker(trimBlanks(atx[2]), atx[1]) };
       const line = lines[i].trimEnd(), next = lines[i + 1]?.trimEnd() ?? '';
       const level = ADOC_SETEXT[next[0]];
       if (!level || next.length < 2 || [...next].some(char => char !== next[0]) || !/[\p{L}\p{N}]/u.test(line) ||
@@ -222,10 +244,10 @@ function tex(lines) {
 function org(lines) {
   return {
     title(i) {
-      const headline = /^(\*+)[ \t]+(.*?)[ \t]*$/.exec(lines[i]);
-      if (headline) return { lines: 1, depth: headline[1].length + 1, title: headline[2].replace(/(?:^|[ \t]+):[\w@#%:]+:$/, '') };
-      const title = /^[ \t]*#\+title:[ \t]*(.*?)[ \t]*$/i.exec(lines[i]);
-      return title?.[1] ? { lines: 1, depth: 1, title: title[1] } : null;
+      const headline = /^(\*+)[ \t]+(.*)$/.exec(lines[i]);
+      if (headline) return { lines: 1, depth: headline[1].length + 1, title: trimBlanks(headline[2]).replace(/(?:^|(?<![ \t])[ \t]+):[\w@#%:]+:$/, '') };
+      const title = trimBlanks(/^[ \t]*#\+title:[ \t]*(.*)$/i.exec(lines[i])?.[1] ?? '');
+      return title ? { lines: 1, depth: 1, title } : null;
     },
     fence(i) {
       const name = /^[ \t]*#\+begin_(\S+)/i.exec(lines[i])?.[1].toLowerCase();
@@ -245,7 +267,8 @@ function org(lines) {
 function wiki(lines) {
   return {
     title(i) {
-      const match = /^(=+)(.+?)(=+)[ \t]*$/.exec(lines[i]);
+      // Both runs of = are matched whole, or a long one would be tried at every length.
+      const match = /^(=+)(?!=)(.+?)(?<!=)(=+)[ \t]*$/.exec(lines[i]);
       if (!match) return null;
       const level = Math.min(match[1].length, match[3].length, 6);
       const title = (match[1].slice(level) + match[2] + match[3].slice(level)).trim();
@@ -293,11 +316,29 @@ function textile(lines) {
   };
 }
 
-const dialects = { rst, adoc, tex, org, wiki, textile };
-export const markupFormats = new Map([['.rst', 'rst'], ['.adoc', 'adoc'], ['.asciidoc', 'adoc'], ['.tex', 'tex'], ['.latex', 'tex'],
-  ['.org', 'org'], ['.wiki', 'wiki'], ['.mediawiki', 'wiki'], ['.textile', 'textile']]);
+// A line that opens a block of its own: `{`, or a name or addresses before it. Directives inside a block are indented.
+const CADDY_BLOCK = /^(?:([^#\s].*?)[ \t]+)?\{[ \t]*(?:#.*)?$/;
 
-/** Converts reStructuredText, AsciiDoc, LaTeX, Org, MediaWiki or Textile source to chunks headed by its section titles. */
+/** The sites, snippets and global options of a Caddyfile; comments and further addresses right above a block belong to it. */
+function caddy(lines) {
+  return {
+    title(i) {
+      const match = CADDY_BLOCK.exec(lines[i]);
+      if (!match) return null;
+      let first = i;
+      while (/^[^#\s].*,[ \t]*$/.test(lines[first - 1] ?? '')) first--;
+      return { lines: 1, depth: 1, title: [...lines.slice(first, i).map(line => line.trim()), match[1]].filter(Boolean).join(' ') || 'Global options' };
+    },
+    attached: lead => lead.every(line => /^#|^\S.*,[ \t]*$/.test(line)),
+    warning: 'Caddyfile: indexed as source text; imports, snippets and placeholders are not resolved.',
+  };
+}
+
+const dialects = { rst, adoc, tex, org, wiki, textile, caddy };
+export const markupFormats = new Map([['.rst', 'rst'], ['.adoc', 'adoc'], ['.asciidoc', 'adoc'], ['.tex', 'tex'], ['.latex', 'tex'],
+  ['.org', 'org'], ['.wiki', 'wiki'], ['.mediawiki', 'wiki'], ['.textile', 'textile'], ['.caddyfile', 'caddy']]);
+
+/** Converts reStructuredText, AsciiDoc, LaTeX, Org, MediaWiki, Textile or Caddyfile source to chunks headed by its section titles. */
 export function markup(source, buffer, kind) {
   const text = utf8(buffer);
   const lines = text.split('\n').map(line => line.replace(/\r$/, ''));

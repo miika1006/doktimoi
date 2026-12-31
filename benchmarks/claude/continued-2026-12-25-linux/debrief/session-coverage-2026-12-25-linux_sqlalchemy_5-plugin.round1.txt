@@ -1,0 +1,24 @@
+**1. Did I think I had everything?** Yes. I saw "typing.Literal class are automatically linked to the SQLAlchemy :class:`.Enum` datatype" (E42) and the PostgreSQL `CREATE TYPE status AS ENUM` example. I took the enum.Enum example as also showing what Literal produces. In the second call's "Not shown" part, U8 said "To use typing.Literal with a PostgreSQL CREATE TYPE type, an explicit Enum must be used". I added that as a caveat. I did not see that it meant the default is *not* a native enum, so I never asked what the default is.
+
+**2. Did anything point to the missing place?** Yes, twice.
+- E43 (`orm/declarative_tables.rst:1548-1550`) broke off mid-list: "1. If the :class:`.sqltypes.Enum` is linked to an ``enum.Enum`` object,". Item 2, about Literal, was the answer.
+- The first batch's Q16 line said `read orm/declarative_tables.rst:1483-1532`. I read 1422-1490 instead and never went past 1550.
+
+I don't know exactly why I skipped them. Most likely the topic felt settled once I saw "Enum", so the cut-off list didn't look important.
+
+**3. What decided the re-asks and the stop?** I re-asked only where I had no value at all: pre_ping attempts, pool_timeout, SQL Server versions, pandas, versioning, nested mutation. sa-15 already looked answered, so it got no follow-up.
+
+**"Not shown to you before":** Yes, I read it. Useful items:
+- U5 (pre_ping tries three times; it decided sa-01)
+- U4 (future=True)
+- U13 (cascades with an unloaded collection)
+- U15 (versioning warning)
+- U13 (session_events note on mapper events)
+- U16 (selectin with composite keys)
+- U8 (Literal with CREATE TYPE)
+
+Noise: isolation levels, the glossary DQL entry, insertmanyvalues logging, collection_api key mutations, the GUID type example.
+
+**Changes that would have helped:**
+1. **When an excerpt ends partway through a numbered list or sentence, extend it to the end of the list, or attach a "continues: read X-Y" line to that item.** E43 would then have shown item 2. Downside: longer excerpts reach the output cap sooner and push out other evidence.
+2. **Rank higher any unread passage that has the question's distinguishing terms together** (Literal, PostgreSQL, default), not just neighbouring sections. Downside: it favours dense reference sections, and a wrong term match adds more noise.

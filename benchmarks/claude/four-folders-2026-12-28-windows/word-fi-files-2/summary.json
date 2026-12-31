@@ -1,0 +1,193 @@
+{
+  "startedAt": "2026-12-28T09:06:04.295Z",
+  "corpus": {
+    "manifestSha256": "9804540637aa31edd3ef70c66d913bc9e417f69308de39ed0a8b842a3a09870e",
+    "files": 52,
+    "bytes": 12435659
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "8350470935750566a720ce2046886384ea7fbdfdd07fa53c321c77a16e91da3a",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\word-fi\\task.md",
+  "taskSha256": "891403d08da1a6af16d1edf1d361a5b6ac28257fbd3c9bf10e74f487bee71081",
+  "skillSha256": "e44b86e3053ec30b36eef45afc5c6d4d5dc0d150f1fc84a6317e135bf8f96b4f",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 99648,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "64dfed34-d40b-48f5-8ea6-7096d9be2802",
+      "usage": {
+        "input_tokens": 702905,
+        "cached_input_tokens": 668936,
+        "cache_write_input_tokens": 33923,
+        "output_tokens": 11536,
+        "cost_usd": 0.6360752000000001,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 702905,
+            "cached_input_tokens": 668936,
+            "cache_write_input_tokens": 33923,
+            "output_tokens": 11536,
+            "cost_usd": 0.6360752000000001
+          }
+        }
+      },
+      "totalTokens": 714441,
+      "uncachedInputTokens": 33969,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 702905,
+          "cached_input_tokens": 668936,
+          "cache_write_input_tokens": 33923,
+          "output_tokens": 11536,
+          "cost_usd": 0.6360752000000001
+        }
+      },
+      "commands": 8,
+      "failedCommands": 6,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 2110,
+      "modelRounds": 22,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_012UTuP5GAqjcnWjdG9FQSvh",
+            "command": "cd C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io && mkdir -p txt && for f in docs/*.docx; do b=$(basename \"$f\" .docx); unzip -p \"$f\" word/document.xml | sed -e 's#</w:p>#\\n#g' -e 's#<w:tab/># #g' -e 's#<[^>]*>##g' -e 's/&amp;/\\&/g;s/&lt;/</g;s/&gt;/>/g;s/&quot;/\"/g;s/&apos;/'\"'\"'/g' > \"txt/$b.txt\"; done; wc -l txt/* | tail -3"
+          },
+          {
+            "id": "toolu_01JyHcULKXpyw1Hi6iER3Qs7",
+            "command": "which unzip; unzip -l \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/docs/JYSE 2025 palvelut.docx\" | head"
+          },
+          {
+            "id": "toolu_011ic5pEDqLDZDW8BGHT6yXh",
+            "command": "node -e \"const fs=require('fs'),z=require('zlib'),p=require('path');const D='C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/docs',O='C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/txt';fs.mkdirSync(O,{recursive:true});for(const f of fs.readdirSync(D).filter(x=>x.endsWith('.docx'))){const b=fs.readFileSync(p.join(D,f));let e=b.length-22;while(b.readUInt32LE(e)!==0x06054b50)e--;let n=b.readUInt16LE(e+10),o=b.readUInt32LE(e+16),xml=null;for(let i=0;i<n;i++){const m=b.readUInt16LE(o+10),cs=b.readUInt32LE(o+20),nl=b.readUInt16LE(o+28),el=b.readUInt16LE(o+30),cl=b.readUInt16LE(o+32),lo=b.readUInt32LE(o+42),nm=b.toString('utf8',o+46,o+46+nl);if(nm==='word/document.xml'){const ln=b.readUInt16LE(lo+26),le=b.readUInt16LE(lo+28),s=lo+30+ln+le,d=b.subarray(s,s+cs);xml=(m===8?z.inflateRawSync(d):d).toString('utf8');}o+=46+nl+el+cl;}let t=xml.replace(/<\\/w:p>/g,'\\n').replace(/<w:tab\\/>/g,' ').replace(/<w:br\\/>/g,'\\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'\\\"').replace(/&apos;/g,\\\"'\\\").replace(/&amp;/g,'&');fs.writeFileSync(p.join(O,f.replace(/\\.docx$/,'.txt')),t);}console.log('ok')\""
+          },
+          {
+            "id": "toolu_01A3ijoGp2tzSRuP28mvCFyz",
+            "command": "$src=\"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\docs\"; $out=\"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\x\"; New-Item -ItemType Directory -Force $out | Out-Null; foreach ($f in Get-ChildItem \"$src\\*.docx\") { $zip=\"$out\\$($f.BaseName).zip\"; Copy-Item -LiteralPath $f.FullName -Destination $zip; Expand-Archive -LiteralPath $zip -DestinationPath \"$out\\$($f.BaseName)\" -Force; $x=Get-Content -LiteralPath \"$out\\$($f.BaseName)\\word\\document.xml\" -Raw -Encoding UTF8; $x=$x -replace '</w:p>',\"`n\" -replace '<w:tab/>',' ' -replace '<w:br/>',\"`n\" -replace '<[^>]+>','' -replace '&lt;','<' -replace '&gt;','>' -replace '&quot;','\"' -replace '&apos;',\"'\" -replace '&amp;','&'; Set-Content -LiteralPath \"$out\\$($f.BaseName).txt\" -Value $x -Encoding utf8NoBOM }; (Get-ChildItem \"$out\\*.txt\").Count"
+          },
+          {
+            "id": "toolu_01CqLtWdv4i9U6btvjAv7TRC",
+            "command": "$src=\"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\docs\"; $out=\"C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\x\"; New-Item -ItemType Directory -Force $out | Out-Null; foreach ($f in Get-ChildItem \"$src\\*.docx\") { $b=$f.BaseName; $zip=\"$out\\$b.zip\"; Copy-Item -LiteralPath $f.FullName -Destination $zip; Expand-Archive -LiteralPath $zip -DestinationPath \"$out\\$b\" -Force; $x=Get-Content -LiteralPath \"$out\\$b\\word\\document.xml\" -Raw -Encoding UTF8; $x=$x -replace '</w:p>',\"`n\" -replace '<w:tab/>',' ' -replace '<w:br/>',\"`n\" -replace '<[^>]+>','' -replace '&lt;','<' -replace '&gt;','>' -replace '&quot;','\"' -replace '&apos;',\"'\" -replace '&amp;','&'; Set-Content -LiteralPath \"$out\\$b.txt\" -Value $x -Encoding utf8NoBOM }"
+          },
+          {
+            "id": "toolu_01VQD1NzHgFVQTPtfL6Cxg8m",
+            "command": "$src='C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\docs'; $out='C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\x'; New-Item -ItemType Directory -Force $out | Out-Null; foreach ($f in Get-ChildItem -LiteralPath $src -Filter '*.docx') { $b=$f.BaseName; $zip=Join-Path $out ($b + '.zip'); $dir=Join-Path $out $b; Copy-Item -LiteralPath $f.FullName -Destination $zip; Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force; $x=Get-Content -LiteralPath (Join-Path $dir 'word\\document.xml') -Raw -Encoding UTF8; $x=$x -replace '</w:p>',[char]10 -replace '<w:tab/>',' ' -replace '<w:br/>',[char]10 -replace '<[^>]+>','' -replace '&lt;','<' -replace '&gt;','>' -replace '&quot;','\"' -replace '&apos;',[char]39 -replace '&amp;','&'; Set-Content -LiteralPath (Join-Path $out ($b + '.txt')) -Value $x -Encoding utf8NoBOM }"
+          },
+          {
+            "id": "toolu_01TV4zE4qS3pf2ygsQxPFor3",
+            "command": "$src='C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\docs'; $out='C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\x'; New-Item -ItemType Directory -Force $out | Out-Null; $nl=[char]10; $ap=[char]39; foreach ($f in Get-ChildItem -LiteralPath $src -Filter '*.docx') { $b=$f.BaseName; $zipName=$b + '.zip'; $txtName=$b + '.txt'; $zip=Join-Path $out $zipName; $dir=Join-Path $out $b; $xmlPath=Join-Path $dir 'word\\document.xml'; $txt=Join-Path $out $txtName; Copy-Item -LiteralPath $f.FullName -Destination $zip; Expand-Archive -LiteralPath $zip -DestinationPath $dir -Force; $x=Get-Content -LiteralPath $xmlPath -Raw -Encoding UTF8; $x=$x -replace '</w:p>',$nl -replace '<w:tab/>',' ' -replace '<w:br/>',$nl -replace '<[^>]+>','' -replace '&lt;','<' -replace '&gt;','>' -replace '&quot;','\"' -replace '&apos;',$ap -replace '&amp;','&'; Set-Content -LiteralPath $txt -Value $x -Encoding utf8NoBOM }"
+          },
+          {
+            "id": "toolu_016X3jbgA29MoKQeUdTAEoVK",
+            "command": "Set-Content -LiteralPath 'C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\extract.js' -Encoding utf8NoBOM -Value @'\nconst fs = require('fs'), zlib = require('zlib'), path = require('path');\nconst D = 'C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/docs';\nconst O = 'C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/txt';\nfs.mkdirSync(O, { recursive: true });\nfor (const f of fs.readdirSync(D).filter(x => x.endsWith('.docx'))) {\n  const b = fs.readFileSync(path.join(D, f));\n  let e = b.length - 22;\n  while (b.readUInt32LE(e) !== 0x06054b50) e--;\n  let n = b.readUInt16LE(e + 10), o = b.readUInt32LE(e + 16), xml = '';\n  for (let i = 0; i < n; i++) {\n    const m = b.readUInt16LE(o + 10), cs = b.readUInt32LE(o + 20), nl = b.readUInt16LE(o + 28), el = b.readUInt16LE(o + 30), cl = b.readUInt16LE(o + 32), lo = b.readUInt32LE(o + 42);\n    const nm = b.toString('utf8', o + 46, o + 46 + nl);\n    if (nm === 'word/document.xml') {\n      const s = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28);\n      const d = b.subarray(s, s + cs);\n      xml = (m === 8 ? zlib.inflateRawSync(d) : d).toString('utf8');\n    }\n    o += 46 + nl + el + cl;\n  }\n  const t = xml.replace(/<\\/w:p>/g, '\\n').replace(/<w:tab\\/>/g, ' ').replace(/<w:br\\/>/g, '\\n').replace(/<[^>]+>/g, '')\n    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&apos;/g, \"'\").replace(/&amp;/g, '&');\n  fs.writeFileSync(path.join(O, f.replace(/\\.docx$/, '.txt')), t);\n}\nconsole.log('ok');\n'@"
+          },
+          {
+            "id": "toolu_01HHWCAUDnekrGYG9JQRLdjy",
+            "command": "Set-Content -LiteralPath 'C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\extract.js' -Encoding utf8NoBOM -Value @'\nconst fs = require('fs'), zlib = require('zlib'), path = require('path');\nconst D = 'C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/docs';\nconst O = 'C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/txt';\nconst NL = String.fromCharCode(10);\nfs.mkdirSync(O, { recursive: true });\nfor (const f of fs.readdirSync(D).filter(x => x.endsWith('.docx'))) {\n  const b = fs.readFileSync(path.join(D, f));\n  let e = b.length - 22;\n  while (b.readUInt32LE(e) !== 0x06054b50) e--;\n  let n = b.readUInt16LE(e + 10), o = b.readUInt32LE(e + 16), xml = '';\n  for (let i = 0; i < n; i++) {\n    const m = b.readUInt16LE(o + 10), cs = b.readUInt32LE(o + 20), nl = b.readUInt16LE(o + 28), el = b.readUInt16LE(o + 30), cl = b.readUInt16LE(o + 32), lo = b.readUInt32LE(o + 42);\n    const nm = b.toString('utf8', o + 46, o + 46 + nl);\n    if (nm === 'word/document.xml') {\n      const s = lo + 30 + b.readUInt16LE(lo + 26) + b.readUInt16LE(lo + 28);\n      const d = b.subarray(s, s + cs);\n      xml = (m === 8 ? zlib.inflateRawSync(d) : d).toString('utf8');\n    }\n    o += 46 + nl + el + cl;\n  }\n  let t = xml.split('</w:p>').join(NL).split('<w:tab/>').join(' ').split('<w:br/>').join(NL);\n  t = t.replace(new RegExp('<[^>]+>', 'g'), '');\n  t = t.split('&lt;').join('<').split('&gt;').join('>').split('&quot;').join('\"').split('&apos;').join(\"'\").split('&amp;').join('&');\n  fs.writeFileSync(path.join(O, f.replace('.docx', '.txt')), t);\n}\nconsole.log('ok');\n'@"
+          },
+          {
+            "id": "toolu_013HQLc2AYmUy4QyaJrW96UV",
+            "command": "node C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/extract.js"
+          },
+          {
+            "id": "toolu_01R6mAt6LR2v6E72R7izZ7Pw",
+            "command": "node -e \"console.log(process.version)\""
+          },
+          {
+            "id": "toolu_0199Q6tGayNpV2NVsQo7rY2S",
+            "command": "tar -xOf \"C:/Users/miikame/AppData/Local/Temp/doktimoi-bench-1-baseline-Tyk1io/docs/Kokemusosaajan toimeksiantosopimus.docx\" word/document.xml | head -c 300"
+          },
+          {
+            "id": "toolu_01AocwNLEUnR1GvLQ3uAHsC3",
+            "command": "Copy-Item -LiteralPath 'C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\docs\\Kokemusosaajan toimeksiantosopimus.docx' -Destination 'C:\\Users\\miikame\\AppData\\Local\\Temp\\doktimoi-bench-1-baseline-Tyk1io\\k.zip'"
+          },
+          {
+            "id": "toolu_01KmhBF3Ln3BaJ5dGPyMVyfw",
+            "command": "unzip -p \"Kokemusosaajan toimeksiantosopimus.docx\" word/document.xml"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01719kgc9UKrQQSCQq8FqirY",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_014LZdMtrMAsQy7dujqKiuMD",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01SYLW76HuurYeQHD6PuvbRY",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_0197TtLaCwtNzEpvMx3yVV6W",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01YY1PznUKfEZijFobAzfuhQ",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01B93kG9LY7uHQbQx2MPBzC8",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "d3d54c797d9a1a00a9a944a761b2b8bc3e4154f8904fa0eb76bc316164c66e4a"
+}

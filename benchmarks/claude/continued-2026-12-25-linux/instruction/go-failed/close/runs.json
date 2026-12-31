@@ -1,0 +1,54 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "89c26050cc2aea04f483924df3bdb22ec87a63a2094f91efe6ed9b1a337e7ed1",
+    "files": 131,
+    "bytes": 2664283
+  },
+  "sources": [
+    "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl"
+  ],
+  "addToSkill": "Before you answer, look once more, in one call, for every claim that you would otherwise call inferred, unread or not stated: read the note or the section it depends on, or ask for that fact alone. Label only what is still open after that.",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 118566,
+      "costUsd": 0.5105246,
+      "seconds": 40
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117920,
+      "costUsd": 0.5038776,
+      "seconds": 35
+    },
+    {
+      "pair": 3,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/2-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117563,
+      "costUsd": 0.1845288,
+      "seconds": 34
+    },
+    {
+      "pair": 4,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/go-docs/3-plugin.events.jsonl",
+      "afterCall": 4,
+      "totalTokens": 117732,
+      "costUsd": 0.1829228,
+      "seconds": 32
+    }
+  ]
+}

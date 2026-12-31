@@ -1,0 +1,35 @@
+{
+  "about": "Recorded runs that went on with live tools (benchmarks/replay/continue.mjs). Tokens and cost are those of the new part only.",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "claude": "2.1.353 (Claude Code)",
+  "corpus": {
+    "manifestSha256": "349b27b65cf492df03813f733b9adb62865e1f79bd5e2fa2cab669e529e53ab1",
+    "files": 152,
+    "bytes": 2153261
+  },
+  "sources": [
+    "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/3-plugin.events.jsonl",
+    "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy-repeat/1-plugin.events.jsonl"
+  ],
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-coverage-2026-12-25-linux/sqlalchemy/3-plugin.events.jsonl",
+      "afterCall": 2,
+      "totalTokens": 269138,
+      "costUsd": 0.6457740000000001,
+      "seconds": 46
+    },
+    {
+      "pair": 2,
+      "mode": "plugin",
+      "recording": "benchmarks/claude/session-room-2026-12-25-linux/sqlalchemy-repeat/1-plugin.events.jsonl",
+      "afterCall": 2,
+      "totalTokens": 356691,
+      "costUsd": 0.7576080000000001,
+      "seconds": 56
+    }
+  ]
+}

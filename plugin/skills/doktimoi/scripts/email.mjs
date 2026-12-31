@@ -3,6 +3,7 @@ import { html } from './html.mjs';
 
 // Forwarded messages nest; deeper ones are listed like other attachments.
 const MAX_DEPTH = 5;
+const MAX_MULTIPARTS = 100;
 const SHOWN_HEADERS = [['from', 'From'], ['to', 'To'], ['cc', 'Cc'], ['date', 'Date'], ['subject', 'Subject']];
 const MESSAGE_HEADERS = new Set(['from', 'to', 'cc', 'subject', 'date', 'message-id', 'mime-version', 'received', 'return-path', 'content-type', 'sender', 'reply-to']);
 const SIGNATURE = /^application\/(?:x-)?(?:pkcs7-signature|pgp-signature)$/;
@@ -116,7 +117,7 @@ function decodeBody(raw, encoding = '') {
   const kind = encoding.trim().toLowerCase();
   if (kind === 'base64') return Buffer.from(raw.replace(/[^A-Za-z0-9+/=]/g, ''), 'base64');
   if (kind === 'quoted-printable') {
-    return Buffer.from(raw.replace(/[ \t]+(?=\r?\n|$)/g, '').replace(/=\r?\n/g, '')
+    return Buffer.from(raw.replace(/(?<![ \t])[ \t]+(?=\r?\n|$)/g, '').replace(/=\r?\n/g, '')
       .replace(/=([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))), 'latin1');
   }
   return Buffer.from(raw, 'latin1');
@@ -152,13 +153,14 @@ function renderMessage(message, state, depth = 0) {
     if (value !== undefined) lines.push(`${label}: ${decodeWords(value, state.notes)}`);
   }
   const texts = [], attachments = [], messages = [];
-  function walk(part, defaultType = 'text/plain') {
+  function walk(part, defaultType = 'text/plain', level = 0) {
     const type = contentType(part, defaultType, state.notes);
     const disposition = parameters(header(part, 'content-disposition') ?? '', state.notes);
     const name = disposition.params.filename ?? type.params.name;
     const attached = disposition.value === 'attachment';
     if (type.value.startsWith('multipart/')) {
       if (!type.params.boundary) { state.notes.add('a multipart part has no boundary and was read as text'); texts.push(decodeText(decodeBody(part.body), 'utf-8', state.notes)); return; }
+      if (level >= MAX_MULTIPARTS) { state.notes.add(`parts nested deeper than ${MAX_MULTIPARTS} levels were not indexed`); state.unextracted = true; return; }
       const { parts, closed } = multipart(part.body, type.params.boundary);
       if (!closed) state.notes.add('a multipart body ends without its closing boundary; the message may be truncated');
       const children = parts.map(raw => {
@@ -173,10 +175,10 @@ function renderMessage(message, state, depth = 0) {
         const plain = children.find(child => contentType(child, childType, state.notes).value === 'text/plain' &&
           decodeBody(child.body, header(child, 'content-transfer-encoding')).toString('latin1').trim());
         const chosen = plain ?? children.at(-1);
-        if (chosen) walk(chosen, childType);
+        if (chosen) walk(chosen, childType, level + 1);
       } else if (type.value === 'multipart/signed') {
-        if (children[0]) walk(children[0], childType);
-      } else for (const child of children) walk(child, childType);
+        if (children[0]) walk(children[0], childType, level + 1);
+      } else for (const child of children) walk(child, childType, level + 1);
       return;
     }
     if (ENCRYPTED.test(type.value)) {

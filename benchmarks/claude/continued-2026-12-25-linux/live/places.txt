@@ -1,0 +1,14 @@
+go-failed old 2 runs; never seen 2.50 tokens 148286 calls 3.0 $ 1.03 | 1: go-16.1 go-16.2 go-19.1; 2: go-04.1 go-10.2
+go-failed new 2 runs; never seen 1.00 tokens 150016 calls 3.0 $ 1.05 | 1: go-19.1; 2: go-04.1
+go-right old 1 runs; never seen 1.00 tokens 147511 calls 3.0 $ 0.51 | 1: go-04.1
+go-right new 1 runs; never seen 2.00 tokens 255404 calls 4.0 $ 0.60 | 1: go-04.1 go-10.2
+rust-failed old 2 runs; never seen 3.00 tokens 202284 calls 4.0 $ 1.32 | 1: rr-05.1 rr-17.2; 2: rr-05.1 rr-13.1 rr-13.2 rr-17.2
+rust-failed new 2 runs; never seen 4.50 tokens 208670 calls 4.5 $ 1.35 | 1: rr-05.1 rr-13.1 rr-13.2 rr-16.1 rr-16.2; 2: rr-05.1 rr-13.1 rr-13.2 rr-14.1
+rust-right old 1 runs; never seen 3.00 tokens 169621 calls 4.0 $ 0.66 | 1: rr-05.1 rr-14.1 rr-17.2
+rust-right new 1 runs; never seen 2.00 tokens 156681 calls 3.0 $ 0.56 | 1: rr-05.1 rr-17.2
+sa-failed old 8 runs; never seen 3.50 tokens 232142 calls 4.3 $ 4.91 | 1: sa-14.2 sa-18.1 sa-20.1 sa-20.2 sa-20.3; 2: sa-14.2 sa-15.1 sa-25.1 sa-25.2; 3: sa-14.2 sa-18.1; 4: sa-03.1 sa-03.2 sa-14.2 sa-18.1; 5: sa-18.1 sa-20.1 sa-20.2; 6: sa-14.2 sa-15.1 sa-25.1 sa-25.2; 7: sa-14.2 sa-18.1 sa-20.1 sa-20.2; 8: sa-14.2 sa-18.1
+sa-failed new 8 runs; never seen 1.75 tokens 269546 calls 4.8 $ 5.67 | 1: ; 2: sa-14.2 sa-25.1 sa-25.2; 3: sa-20.1 sa-20.2; 4: sa-14.2; 5: sa-14.2 sa-20.1 sa-20.2; 6: sa-14.2; 7: sa-18.1; 8: sa-14.2 sa-20.1 sa-20.2
+sa-right old 2 runs; never seen 1.50 tokens 312915 calls 4.5 $ 1.40 | 1: sa-14.2 sa-20.1 sa-20.2; 2: 
+sa-right new 2 runs; never seen 3.00 tokens 236977 calls 3.5 $ 1.23 | 1: sa-14.2 sa-20.1 sa-20.2; 2: sa-09.3 sa-20.1 sa-20.2
+old 16 never seen a run 2.88 tokens 218827 $ 9.84
+new 16 never seen a run 2.19 tokens 234986 $ 10.46

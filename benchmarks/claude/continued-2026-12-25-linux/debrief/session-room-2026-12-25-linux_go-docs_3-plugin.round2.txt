@@ -1,0 +1,26 @@
+**1. Which explanation fits my case**
+
+Agent 5 (go-docs, missed go-16) fits me best. Like them, I read "no module" as a 404/410 response, and I treated the `partial output_cap` hint as optional because the excerpts looked sufficient. The one I believe least is Agent 7's idea of running `unread` on inferences. I never labelled go-16 as an inference, so it would not have caught my miss.
+
+I need to correct my first reply. Agent 4 found the text at ref/mod.md:294-316. My own Q15 line had hinted `read ref/mod.md:269-301`, which ends just short of that text, and I never ran that read. So the closest pointer was attached to a different question. My suggestion that continuing past line 4475 would have shown the missing text is probably wrong. I don't know what the "+1 lower-ranked" hit was.
+
+**2. Would each change have altered what I did?**
+
+1. **Yes, probably.** Change 1 would have printed my unread Q15 hint (269-301) for me. That range ends just before the passage, so I don't know whether it would have reached line 310.
+2. **Don't know.** My read of 4460-4475 stopped at "is determined". Finishing that sentence gives the comma/pipe rule, which may not include "no entries left".
+3. **No.** go-16 involved no footnote.
+4. **No.** Q16 was already marked `partial`, and I ignored that.
+5. **No.** I had run Q16's own hinted read. The reminder would have listed Q15, not Q16.
+6. **No.** I didn't consider go-16 inferred.
+7. **Don't know.** No added passage from lines 294-316 ever appeared, so there was nothing to label.
+8. **No.** It removes text; it doesn't bring any.
+9. **Don't know.** "An error is reported" is a consequence, not a limit or negation.
+10. **No.** The question has one part, and the "no entries left" case is not named in it.
+
+**3. What I would build, skip, and add**
+
+I would build change 1 first. Change 8 is the one I would not build: in this conversation the added part gave me U24 (`go.env`), U16, U9 and U5, which went into my answers for go-02, go-08, go-09 and go-10. Trimming it would have cost those.
+
+What's missing from the list: a check that names question words that no shown passage matches. Agent 4 got "First result lacks: package"; my Q16 line had no such note. Also missing: when a hinted range for one question overlaps another question's topic, the hint should be repeated under that other question too.
+
+VOTE: 1, 2, 7; NOT: 8

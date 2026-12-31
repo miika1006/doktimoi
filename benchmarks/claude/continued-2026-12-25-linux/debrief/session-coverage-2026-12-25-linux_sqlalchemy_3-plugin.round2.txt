@@ -1,0 +1,21 @@
+**1. Which explanation fits me best, and corrections to my first reply.** Agent 3 (go-16) fits my case best. Like me, they got the answer from the "Not shown" section after a second, differently worded ask, not from a hinted read. The one I believe least is Agent 8's guess that the events note "made it feel nearly answered". They say themselves that they can't tell, so it reads as a guess made afterwards.
+
+One correction to my first reply: the hint I was given for sa-20 was `orm/versioning.rst:50-91`. I asked for that range in call 3, but the output cap dropped it ("not read"), and I never asked again. That range also doesn't include lines 14-20, so following the hint would not have found the answer. I also have to admit that I found the sa-02 footnote by luck: I read `dialects/index.rst:60-160` in call 7 while looking for SQL Server versions.
+
+**2. Would each change have changed what I did?**
+1. Don't know. It would have brought back the versioning 50-91 range the cap dropped, but that range doesn't hold the warning.
+2. Yes. In call 3, `declarative_tables.rst:1548-1558` stopped at item 1 of the list, and I needed call 5 to get item 2 (Literal → VARCHAR).
+3. Yes. Call 1 showed `[1]_` for Netezza, and I didn't follow it. I only saw the footnote by chance in call 7.
+4. Yes. Q2 said `evidence`, so I never checked it on purpose.
+5. Don't know. I forgot the dropped read, but I can't say whether a reminder line would have made me run it.
+6. No. I had marked nothing as inferred.
+7. Yes. In call 3 I had to match about 16 passages to questions by their titles myself.
+8. No. The long "Not shown" lists supplied about eight of my answers. A shorter list could have lost them.
+9. Yes. versioning.rst:14-20 and session_events.rst:357-363 both limit what applies. Ranked first, they could have shown up in call 1.
+10. Yes, probably. Q21 said only "lacks: enabled, version_id_col", which didn't tell me the events half was missing.
+
+**3. What to build first, what not to build, and what's missing.** I would build 9 first, because it is the one that would have fixed sa-20. I would not build 8: in this conversation the long added sections were valuable, not noise.
+
+Missing from the list: when two excerpts from the same section skip only a few lines, show those lines or name the headings and rule IDs in the gap (Agents 15 and 16). Another gap is that an output-cap "not read" notice should come back automatically in the next call instead of being lost.
+
+VOTE: 9, 3, 2; NOT: 8

@@ -1,0 +1,13 @@
+1. **Which explanations fit my case.** Left-out agent 4 fits best. I also built the zone-unavailable bullet around the Known limitations passage (`:614-619`). My batch question 7 ("topology spread zone unavailable known limitations") pointed there, just as it did for agents 2 and 3. I put `minDomains` in a separate recommendation bullet. Left-out agent 1's "cited, not explained" also fits: I cited `:96-112` without stating what the rule does. Agent 6's point that the rule only applies when `minDomains` is set above 1 helps explain why I treated it as optional.
+
+   **Correcting my first answer:** I blamed word pressure first. Now I think anchoring on the search result that targeted "zone unavailable" mattered more, and I left that out. My answer differs from the left-out agents in one way: I did write "leave Pods Pending than pack them into the remaining zones". So I half-applied the rule but never stated it.
+
+2. **The explanation I believe least.** Stated agent 3 credits the skill's "preserve prerequisites, defaults, negation" instruction. Every agent had that same instruction, and most of them dropped the rule anyway, so it can't explain the difference.
+
+3. **One change.** I would add this instruction:
+
+   > "When a question asks what happens under a condition (failure, unavailability, absence, a limit), check every definition you read for clauses of the form 'when/if … fewer/less than/missing/not' and write each one's concrete effect into that answer, including counts or caps."
+
+   **What it could make worse:**
+   - Memos fill with conditional clauses that don't apply, such as `minDomains` rules when the field is unset, which squeezes word limits.
+   - Agents may apply such rules without checking that the triggering setting is actually used.

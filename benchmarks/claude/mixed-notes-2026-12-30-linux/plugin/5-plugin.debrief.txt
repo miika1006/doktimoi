@@ -1,0 +1,27 @@
+1. **Extra calls and mn-06**
+   - Round 1 left real gaps:
+     - mn-06 and mn-07: the sources are Finnish-only posts and I asked in English.
+     - mn-02 and mn-11: the excerpts stopped just before the table with the value.
+     - mn-13: a link line and MQTT credentials appeared instead of the page size.
+     - mn-15 and mn-16: the excerpts gave the old date, 20.10.2026. The newer post appeared only as a `read` hint. SKILL.md's rule about dates and hints naming another file made me open it, which prevented a wrong answer.
+   - Some of round 2 was my own over-checking. The SOAP post, the AFIR announcement and the AIS integration note were unnecessary reads; the last two came from hints. The fishing-vessel search repeated a fact already stated. I also read the Finnish and English versions of the limits section.
+   - The two AFIR lookups (a read and an ask) duplicated each other because I sent them in parallel.
+   - mn-06 was found in round 2, by the Finnish ask.
+
+2. **What would have saved a round**
+   - SKILL.md and the session hook say to use "the documents' language". In a mixed corpus, say: "If the folder has several languages, add a second ask in the other language for dated news or named events." My Finnish asks found both posts immediately.
+   - Normalize dates: "3 October 2017" should match `3.10.2017` and `2017-10-03` in filenames.
+   - When a passage introduces a table ("Taulukossa olevat rajoitukset", "seuraavan taulukon mukaisesti"), include the table or its matching row.
+   - When a newer post links to an older one and changes its date, show the newer passage first, or print "superseded by" with the line. For mn-16 this would have replaced a read.
+   - For mn-13, rank prose containing "page size" above link lists and the credentials block.
+   - With these changes, one batch might have been enough, giving two rounds. I can't confirm that without a rerun.
+
+3. **Not needed**
+   - The "Not shown to you before" lists were long and mostly irrelevant (release notes, rail schema fields, privacy text). A few entries helped: the full endpoint list for mn-06, the PII paragraph for mn-19 and the status page passage for mn-24. A cap of about five would suit me better.
+   - "First result lacks: …" was often noise, since it appeared even when the excerpt answered the question.
+   - Front matter in post excerpts used space without adding evidence.
+   - I did not need the SKILL.md sections on structured data, OCR, `unread` or index setup.
+
+4. **Verdicts**
+   - mn-06 looks like a format mismatch. My answer lists all four stopped endpoints, the date as "29 December 2017" (the key has `29.12.2017`), and says LAM free-flow speeds keep updating. It also includes `fluency-history/{id}`, whose history ended that day; the source lists it but the key omits it.
+   - I see no other wrong key or verdict. mn-19 and mn-24 were not graded, but my answers match their keys.

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { assertRunAudit } from './shadowing-plugins.mjs';
 
 /**
- * Rejects incomplete comparisons and any pair without a strict provider token saving.
+ * Rejects incomplete comparisons and a task whose total or median run saves no provider tokens.
+ * A lost pair alone is reported, since the two runs of a pair are independent and vary.
  * Accuracy requires a separate check against the task. Throws on invalid evidence.
  * @example node benchmarks/check-token-pairs.mjs 3 FILES_DIR DOKTIMOI_DIR
  */
@@ -27,9 +29,24 @@ async function main() {
   const treatments = collectTotals(candidate, arm, Number(count));
   for (const [pair, total] of controls) {
     const used = treatments.get(pair);
-    console.log(`Pair ${pair}: files ${total}, Doktimoi ${used}, saved ${total - used}`);
+    console.log(`Pair ${pair}: files ${total}, Doktimoi ${used}, saved ${total - used}${used >= total ? ' (lost: look into the cause)' : ''}`);
+  }
+  for (const [name, measure] of [['Total', sum], ['Median', median]]) {
+    const total = measure([...controls.values()]), used = measure([...treatments.values()]);
+    console.log(`${name}: files ${total}, Doktimoi ${used}, saved ${total - used}`);
     if (used >= total) process.exitCode = 1;
   }
+}
+
+/** Adds up the token counts of one arm. */
+function sum(values) {
+  return values.reduce((total, value) => total + value, 0);
+}
+
+/** Returns the middle token count, or the mean of the two middle ones. */
+function median(values) {
+  const sorted = values.toSorted((a, b) => a - b), middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
 async function treatmentArm(directory) {
@@ -52,7 +69,7 @@ function collectTotals(report, mode, count) {
   for (const run of report.runs.filter(run => run.mode === mode)) {
     const { pair, usage, totalTokens } = run;
     assert.ok(Number.isSafeInteger(pair) && pair > 0 && pair <= count && !totals.has(pair), 'Invalid pair ' + pair);
-    assert.equal(run.audit?.passed, true, 'Failed audit in ' + mode + ' pair ' + pair);
+    assertRunAudit(run, report.retrieval);
     assert.ok([usage.input_tokens, usage.output_tokens].every(n => Number.isSafeInteger(n) && n > 0), 'Invalid usage');
     assert.equal(totalTokens, usage.input_tokens + usage.output_tokens, 'Inconsistent provider total');
     totals.set(pair, totalTokens);

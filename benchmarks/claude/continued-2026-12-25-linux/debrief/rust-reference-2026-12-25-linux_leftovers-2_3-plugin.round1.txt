@@ -1,0 +1,17 @@
+1. I asked again. My second batch (tool call 4) included the query "macros by example follow-set restrictions repetition", and its E1 (macros-by-example.md:719-724) gave the rules. In call 3, which ran at the same time, the "Not shown" list included U12 (macros-by-example.md:716-717). It showed only the lead-in sentence, "When repetitions are involved… This means:", without the bullets.
+
+2. In the first batch, Q6 returned only macro-ambiguity.md: definitions and the formal FIRST/ALPHA_SET reasoning, plus "First result lacks: may". That was appendix theory, not a rule I could quote, so I searched again using the chapter's name. I can't tell how much the "lacks" hint itself mattered.
+
+3. Suggestions:
+   - When an excerpt ends at a colon or "This means:", extend it through the list that follows. U12 stopped just before the answer.
+   - When the top hits come from an appendix or formal spec, also show the matching normative section from the main chapter.
+
+On "Not shown": yes, I read it. Passages I used:
+- names/preludes.md, the no_std warning (rr-21)
+- use-declarations.md:91-104, associated items can't be imported (rr-09)
+- types/closure.md:733-735, the Send rule (rr-03)
+- crates-and-source-files.md, main (rr-17)
+- patterns.md, mixed bindings (rr-16)
+- inline-assembly.md, r7/r6 (rr-12)
+
+Noise: link-reference blocks (loop-expr, name-resolution, macros-by-example), the keyword grammar, types/array, the wasm feature links.

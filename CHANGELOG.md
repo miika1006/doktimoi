@@ -3,6 +3,131 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## 0.22.0
+
+- A long index update no longer holds up the conversation. `build` and `sync` move to the background after 20 seconds
+  and say how far they are, `status` shows the files done, the pictures read and the estimated time left, and searches
+  answer from the previous index meanwhile. The first search after a plugin update used to rebuild the whole index before it answered.
+  `--wait` waits to the end, for scripts; `--strict` does too. In a Linux sandbox that ends background work with
+  the command, the command keeps running and prints its progress.
+- Codex is told to read the skill's instructions once per session. It used to open `SKILL.md` again on every question,
+  about 1,700 tokens each time. Claude Code already loaded it once, and its texts are unchanged.
+- `Caddyfile` and `*.caddyfile` are indexed, each site, snippet and the global options under a heading of their own.
+- On Windows a plugin update no longer fails with "Access is denied" while the search server or an index update runs.
+- Updated libraries: mammoth 1.13.1, ignore 7.0.18, node-llama-cpp 3.22.5 and tar 8.2.3, which closes the open
+  advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
+- An empty `where` in a lookup, comparison or join keeps every record. It used to refuse the whole request.
+- `read` of a few lines inside a long passage of a converted file shows those lines alone when the whole passage does
+  not fit. It used to start from the top of the passage, could stop before the lines asked for and left no room for the
+  other references.
+- A `read` of several references prints up to 8,400 tokens and 28,000 bytes, as a long `batch` does, instead of 6,000 and
+  20,000. Each reference still gets at most what it would get alone, and an explicit `--budget` stays capped at 6,000 tokens.
+- A lookup without an exact match shows the records whose longer value contains the wanted words (`Acme` in
+  `Acme Corporation`, but never `AB-1` in `AB-1-2`), or the values the looked-up record does have for the `where`
+  field (`Year 1960 to 2025`). It used to cite an unrelated first row, which cost another search.
+- `calculate` divides or subtracts a field of a record and a field of the record joined to it, exactly, and
+  shows both operands. A comparison of more than five records shows the five nearest the result instead of all.
+- A lookup with more matches than fit the output shows their number and those that fit. It used to show none.
+- A single `batch` accepts up to 40 questions. Above 20, its default ceilings
+  rise from 6,000 tokens and 20,000 bytes to 8,400 tokens and 28,000 bytes.
+  An explicit `--budget` stays capped at 6,000 tokens.
+- Both hosts start prose questions about named subjects in one batch. Table
+  operations start with `files` for field names. Search results distinguish a
+  missing spelling from a possible two-word form and can show a single mention
+  or a neighbouring section with its own citation.
+- In Claude Code, after a prose query, later `batch` and `read` calls can add up to 5,000
+  tokens from earlier questions, including linked sections and footnotes.
+  Source and metadata restrictions apply to these passages too. Session
+  tracking stores hashes, locations and scores in `.doktimoi/`. Set
+  `DOKTIMOI_USAGE=0` to disable tracking, usage logging and these additions.
+  Existing indexes rebuild once. See [index sizes and replay results](docs/search-experiments.md#leftovers-of-the-whole-session).
+  Short words such as “job” also find “jobs”. Edits during a session retain
+  eligible passages.
+- A Word file whose link table is damaged is reported and left out, as other unreadable files are. Before, one
+  such file stopped the indexing of the whole folder.
+- No single file stops the searches of a folder any more. A file that another program holds locked, and a file that
+  breaks its converter in any way (an SVG nested 20,000 levels deep, a Word file without its main part, an encrypted
+  `.xls`), is reported as failed and the rest is searched; only a fault of the installation, the disk or the index
+  still stops an update. A `.docx` or `.xlsx` that unpacks to more than the Office limits is refused unread, repeated
+  cells of an OpenDocument table add at most a million characters, and long runs of one sign no longer take seconds to read.
+- A folder prepared by someone else can no longer make a search run a program or call another computer. Git and
+  LibreOffice are started from the folders of `PATH` only, never from the indexed folder; the listing of files ignores
+  the commands that the folder's own Git settings name; and a `.doktimoi/server.json` is believed only when it names
+  an address the background server itself makes.
+- A background server that accepts a request and never answers holds a command up for at most ten minutes, and `stop`
+  for twenty seconds. The command then does the work itself.
+- In a Git folder, the files of a repository or submodule inside it are indexed, by that repository's own ignore rules.
+  Before, they were left out without a note. A file renamed only in upper and lower case stays listed on Windows and macOS.
+- The passages added to later calls carry the `[Context: ...]` line of `.doktimoicontext`, as search results do. A file
+  edited during the session keeps its added passages also when lines were added above them, a word was changed in
+  them or the line ends changed: a passage is found again by most of its lines, not by its whole text. A rare short
+  word of a question, such as "RAM" in a folder that speaks of ramps, weighs in their choice as a word of its own again.
+- `--where` also holds in a batch of the older form whose request has its own `paths`, and with `--path sub/` or
+  `--path ./sub`. `read` of several references gives text also with `--budget 256`. A range that ends before it starts
+  (`a.md:40-10`) and words after an unquoted `--query` are errors instead of an empty or partial answer. Forty `--ask`
+  questions of 512 characters fit one batch; the hook still asks for approval when they exceed 16 KiB.
+- Searches find a name with an underscore before its last part (`path_util.join`) in running text, a question typed with
+  decomposed letters (`a` and two dots for `ä`), and a question that holds a lone `_` or `'`. A link to a section is
+  followed also when its fragment is percent-encoded or named as GitHub names headings with signs. A cut never splits
+  an emoji. A colon in a message of a sequence diagram with aliases is stored as it is, and a DocBook file whose code
+  example shows `<!DOCTYPE` in CDATA is indexed.
+- The hook approves a draft for `unread` also in the system's folder for temporary files, where agents keep their notes.
+  A session note no longer names an indexed folder whose name holds a quote, a backtick or a line break or is longer than 80 characters.
+- Existing indexes rebuild once.
+- When space is tight, an excerpt also shows where its subject starts. A match deep in a section comes
+  with the text that opens the section, where a default is usually stated, and a match in YAML front
+  matter with the first text of the body. This applies to the two best passages of a question and
+  stays within its share. It mostly changes batches of many questions.
+- The `read` hint of a cut answer names the passage that adds most query words to what is shown,
+  instead of the first one left out. Of a long passage it names only the lines left out.
+- An excerpt of a PDF, Office or other converted document cites its own lines (`page:3:extracted-lines:12-18`)
+  instead of the whole passage, so two excerpts of one passage no longer share a reference. Reading
+  such a reference returns the passage around it.
+- A `read` that ends before the last line of a passage from a PDF, Office or other converted document says how to go
+  on, as it does for text files: `[Continue: read "report.pdf:page:3:extracted-lines:1-60" --from 41]`. Until now the
+  rest was easy to miss. The MCP tool `doktimoi_read` takes `from` for it.
+- Agents build each search from the question's own words, the guide it names first, instead of codes or
+  synonyms they remember. They follow a read hint to another file when the answer is a date, limit or
+  price, and search once for a missing fact alone before calling it missing.
+- An HTML table or other HTML block of a Markdown file longer than 4,800 characters is indexed in parts,
+  so a search finds the rows it is about instead of the whole table. Existing indexes rebuild once.
+- When a question asks for a camelCase setting such as `Cache.maxEntries` and the excerpts only mention it,
+  the answer also shows the text that opens the setting's own section, where its default value usually stands.
+- A small table is shown whole when it fits, and an excerpt no longer ends at a table header
+  without a row.
+- `doktimoi unread` checks a draft: it lists the passages that fit a plan (`--draft plan.md`) or a question with
+  its answer so far (`--ask`), and that this session has not been shown. The skill runs it when the user asks for unread
+  passages, not for every review. In a
+  folder with semantic search the session note asks for it once before a plan, design or decision is final. To know
+  what a session has read, the command keeps salted hashes of the lines it printed, no text and no file names, until
+  a session that starts over two days later removes them; `DOKTIMOI_USAGE=0` turns that off.
+- Semantic search compares short pieces of about 600 characters instead of 900 tokens. In a `batch`, `--mode hybrid`
+  makes room for the piece nearest in meaning first, and `--mode auto` does so for questions whose words no passage
+  holds together. If the model fails, `auto` answers by words and says so. Folders with semantic search are embedded once
+  more: run `embed` after the update. Searches without `--mode` are unchanged.
+- Only `embed` downloads the embedding model. In a folder with embeddings, a search by meaning, `sync` or the start of
+  a session fetched a missing model file (334 MB) without asking. Now they do without it and name `embed`.
+- A file that `QMD_EMBED_MODEL` names is no longer deleted when it is not a GGUF model.
+- SequenceDiagram.org diagrams are indexed: `.sduml` files, `.txt` files that hold one, and SVG exports, which carry
+  their source. Messages and notes show the names of the participants instead of their aliases.
+- draw.io diagrams are also read from `.dio` and `.xml` files, from PNG exports that include the diagram (no text
+  recognition needed) and from SVG exports with a URL-encoded one.
+- Code, scripts and configuration inside Word, OpenDocument, PDF, HTML and Excel files keep their lines and
+  indentation, and names such as `SHED_TOKEN` are no longer escaped in Word files. A code block longer than 4,800
+  characters is indexed in parts that start at a function, service or other natural border. Existing indexes rebuild once.
+- `read` finds an absolute path also when the folder is named by a link to it, as every temporary folder is on macOS.
+- Text in pictures and scanned pages is read with PaddleOCR's open models instead of Tesseract. On ordinary office scans
+  99.9% of the words that hold a digit are right (88.5% before). Rows of forms and tables stay whole, and pages that lie on
+  their side or upside down are read. It still runs on your computer only. The first picture downloads about 23 MB from
+  `huggingface.co/PaddlePaddle`, and pictures already indexed are read again once.
+  ([Measurements](benchmarks/ocr/2026-12-24/README.md))
+- `DOKTIMOI_OCR_MODELS` (a mirror or a folder) replaces `DOKTIMOI_OCR_LANG_PATH`. Of the 102 language codes of the earlier
+  reader 65 still work. The others, among them Arabic, Hebrew and Vietnamese, are refused with a list of the codes to use.
+- `doktimoi install` runs no install script of any package. Where the native recognition library does not load (Intel Macs, musl
+  Linux, Windows without the Visual C++ runtime) it adds the WebAssembly build, which reads the same text about three
+  times slower.
+- A scanned page on a very large sheet no longer fails its whole PDF file: it is drawn smaller.
+
 ## 0.21.0
 
 - File and folder names are search terms: a name such as `population.csv` completes a

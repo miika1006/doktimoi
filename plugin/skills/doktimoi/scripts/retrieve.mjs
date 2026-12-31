@@ -1,18 +1,26 @@
 import path from 'node:path';
+import { isContinued } from './code.mjs';
 import { headingId, positionalRow } from './output.mjs';
 import { folded, recordQuestion } from './records.mjs';
-import { analyse, applyPlan, focusedSteps, plan, queryTerms, runs } from './select.mjs';
-import { MAX_OUTPUT_BYTES, renderRetrieval, retrievalBudget } from './pack-retrieval.mjs';
+import { analyse, applyPlan, focusedSteps, openingUnit, plan, proseSpan, queryTerms, runs, units } from './select.mjs';
+import { byMostAdded, cutText, renderRetrieval, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { matchesWhere, parseWhere } from './front-matter.mjs';
-import { codeNames } from './terms.mjs';
+import { formatOf } from './sources.mjs';
+import { asksForSetting, codeNames, namesIn, queryTokens, settingNames } from './terms.mjs';
 
 // Ranked chunks a prose question selects from, as many as search considers by default.
 const MAX_CHUNKS = 10;
+// The pieces nearest in meaning that a question chooses from.
+const NEAR_PIECES = 10;
 // A name defined in more lines than this is common vocabulary, not a lookup worth pointing at.
 const MAX_DEFINITIONS = 3;
 // A section metadata comment: longer ones are not metadata, longer digests are cut.
 const MAX_METADATA_LINES = 60;
 const MAX_METADATA_CHARS = 240;
+// A location counted in lines: of the source, or of the text converted from a document, page or image.
+const LINE_RANGE = /(?:^|:)(?:extracted-|ocr-)?lines:(\d+)-(\d+)$/;
+// A read hint names a passage up to this size whole, of a longer one only the lines left out.
+const WHOLE_READ_TOKENS = 600;
 // A top-level or listed `key: value` line of YAML-like metadata.
 const METADATA_PAIR = /^(?:\s*-\s+)?[\w-]+:(?:\s|$)/;
 
@@ -29,9 +37,18 @@ const cleanHeading = text => text.replace(/^#{1,6}\s*/, '').trim();
 function piece(item, text, { lineOffset, offset }) {
   const ref = item.ref;
   const line = /^(.*):(\d+)-(\d+)$/.exec(ref);
-  if (!line || !/^lines:/.test(item.location)) return { ...item, text };
+  if (!line || !LINE_RANGE.test(item.location)) return { ...item, text };
   const first = Number(line[2]) + (lineOffset ?? item.text.slice(0, offset).split('\n').length - 1);
   return { ...item, ref: line[1] + ':' + first + '-' + (first + text.split('\n').length - 1), text };
+}
+
+/**
+ * The reference of lines from..to (indexes) of a passage; the whole passage when it has no line numbers.
+ * @example rangeOf({ ref: 'a.pdf:page:2:extracted-lines:10-40', location: 'page:2:extracted-lines:10-40' }, 2, 5) // 'a.pdf:page:2:extracted-lines:12-15'
+ */
+function rangeOf(item, from, to) {
+  const first = Number(LINE_RANGE.exec(item.location)?.[1]);
+  return first ? item.ref.replace(/\d+-\d+$/, `${first + from}-${first + to}`) : item.ref;
 }
 
 /** Keeps each non-heading paragraph tied to its source lines. */
@@ -67,6 +84,7 @@ export async function retrieveQuestions(request, options, project) {
   const prepared = new Map();
   const overhead = 60;
   const budget = retrievalBudget(request, options.budget);
+  const maxBytes = retrievalBytes(request);
   const share = Math.floor(budget / request.questions.length);
   const singleSearch = request.questions.length === 1 && !request.questions[0].refs && !request.questions[0].editions &&
     !request.known && !request.fingerprints;
@@ -94,8 +112,9 @@ export async function retrieveQuestions(request, options, project) {
       }
     }
   }
-  attachDefinitions(result, project, request.questions.map(sourcesInScope));
+  attachDefinitions(result, project, request.questions, request.questions.map(sourcesInScope));
   attachMetadata(result);
+  prioritizeOpenings(result);
   return hoistCoverage(result);
 
   /** The sources a question may cite: the CLI scope, --path and --exclude of both levels, and its where. */
@@ -144,7 +163,7 @@ export async function retrieveQuestions(request, options, project) {
   }
 
   /** Tokens of one question's evidence rendered alone, as the packer prints it. */
-  function estimate(evidence, terms, byteLimit = MAX_OUTPUT_BYTES, status) {
+  function estimate(evidence, terms, byteLimit = maxBytes, status) {
     const items = evidence.map((item, k) => ({ id: 'E' + (k + 1), ref: item.ref, text: item.text, context: item.context, warnings: item.warnings, visual: item.visual }));
     const question = { ordinal: 'Q1', status: 'evidence', ...status, evidence: items.map(item => item.id), ...(terms && { terms }) };
     const text = renderRetrieval({ questions: [question], evidence: items });
@@ -156,26 +175,29 @@ export async function retrieveQuestions(request, options, project) {
    * tokens. Each piece is a run of whole source lines, so it reads back exactly; the pieces of one
    * chunk form one proof group and print in source order.
    */
-  async function selectPieces({ items, analysed, focused }, share, terms) {
+  async function selectPieces({ items, analysed, focused, near, byWords }, share, terms) {
     const contexts = [];
     for (const item of items) contexts.push(await headingOf(item));
     // Two terms alone often identify a topic without its conditions. Keep their surrounding text.
     let compact = focus && focused[0].termCount >= 3;
-    /** Applies compact CSV headers only on the final pass to keep the selected rows stable. */
-    const piecesOf = (selection, includeColumns = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
+    /** Defers compact headers and optional sentence endings until the selection is stable. */
+    const piecesOf = (selection, final = false) => (compact ? [...selection.keys()] : [...selection.keys()].sort((a, b) => a - b)).flatMap(index => {
       const entry = analysed[index], item = items[index];
       const own = new Set((item.heading ?? '').split(' > ').map(cleanHeading));
       // The heading line above the piece already names the chunk's own headings.
       const lines = [...selection.get(index)].filter(line => !(/^#{1,6}\s/.test(entry.lines[line]) && own.has(cleanHeading(entry.lines[line]))));
       return runs(entry, new Set(lines)).map(([from, to]) => {
         const shown = (entry.rows ?? entry.lines).slice(from, to + 1);
-        if (includeColumns && entry.rows && from === 0) shown[0] = positionalRow(shown[0], true) ?? shown[0];
-        return { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        if (final && entry.rows && from === 0) shown[0] = positionalRow(shown[0], true) ?? shown[0];
+        const result = { ...piece(item, shown.join('\n'), { lineOffset: from }), proofGroup: 'chunk ' + item.ref, context: contexts[index] };
+        const span = final && !request.known && !request.fingerprints && proseSpan(entry, from, to);
+        if (span) result.extended = { ref: rangeOf(item, ...span), text: entry.lines.slice(span[0], span[1] + 1).join('\n') };
+        return result;
       });
     });
-    const steps = plan(analysed, share);
+    const steps = plan(analysed.slice(0, byWords), share);
     // Offer spare candidates to the packer's second pass. Its first pass reserves each question's share.
-    const bytes = Math.floor(MAX_OUTPUT_BYTES / request.questions.length);
+    const bytes = Math.floor(maxBytes / request.questions.length);
     let selection;
     if (compact) {
       selection = applyPlan(focused, candidate => candidate.size === 1 &&
@@ -191,10 +213,17 @@ export async function retrieveQuestions(request, options, project) {
           estimate(piecesOf(candidate), terms, bytes * 0.7) <= Math.min(share, allowance - overhead), selection);
       }
     }
-    if (!selection?.size) selection = applyPlan(steps, candidate => estimate(piecesOf(candidate), terms) <= share);
-    // A share too small for any unit still gets the first one: the packer cuts it to fit, so the
-    // answer shows evidence or reports output_cap instead of looking like no evidence.
-    if (!selection.size && steps.length) selection.set(steps[0].chunk, new Set(steps[0].lines));
+    if (!selection?.size) {
+      const fits = candidate => estimate(piecesOf(candidate), terms) <= share;
+      // The piece nearest in meaning comes first: after the words' own plan no room was left for it.
+      selection = applyPlan(near.slice(0, 1), fits);
+      applyPlan(steps, fits, selection);
+      // A share too small for the best unit still gets it: the packer cuts it to fit, so the
+      // answer shows evidence or reports output_cap instead of looking like no evidence.
+      const best = steps[0] ?? near[0];
+      if (!selection.size && best) selection.set(best.chunk, new Set(best.lines));
+      applyPlan(near, fits, selection);
+    }
     const csvRows = singleSearch && [...selection.keys()].some(index => items[index].location.startsWith('csv-lines:'));
     if (csvRows) {
       // Keep every selected row before spending the space saved by positional cells.
@@ -204,14 +233,29 @@ export async function retrieveQuestions(request, options, project) {
       const remaining = steps.filter(step => !step.optional && items[step.chunk].location.startsWith('csv-lines:'));
       applyPlan(remaining, candidate => estimate(piecesOf(candidate), terms) <= share, selection);
     }
-    const pieces = piecesOf(selection, csvRows);
-    for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index].units);
+    const pieces = piecesOf(selection, true);
+    for (const [index, item] of items.entries()) markLead(pieces.filter(each => each.proofGroup === 'chunk ' + item.ref), item, analysed[index]);
     attachParallelReferences(pieces, analysed);
     /** Tests the tentative selection while the planner adds and rolls back lines. */
     const missing = step => !step.optional && step.lines.some(line => !selection.get(step.chunk)?.has(line));
-    const cut = steps.find(missing);
+    /**
+     * The matching passages a selection leaves out, one entry per chunk, the one adding most to
+     * the shown pieces first, so the read hint names what the answer lacks.
+     */
+    const leftOut = shown => {
+      const byChunk = new Map();
+      for (const { chunk, lines } of steps.filter(missing)) {
+        const left = byChunk.get(chunk) ?? byChunk.set(chunk, new Set()).get(chunk);
+        for (const line of lines) if (!selection.get(chunk)?.has(line)) left.add(line);
+      }
+      return byMostAdded([...byChunk].map(([index, left]) => {
+        const at = [...left].sort((a, b) => a - b), item = items[index];
+        return { ref: analysed[index].tokens <= WHOLE_READ_TOKENS ? item.ref : rangeOf(item, at[0], at.at(-1)), text: [item.heading ?? '', ...at.map(line => analysed[index].lines[line])].join('\n') };
+      }), analysed[0]?.weight, shown);
+    };
+    const omitted = leftOut(pieces);
     const first = compact ? selection.keys().next().value : Math.min(...selection.keys());
-    return { pieces, compact, cut: cut && items[cut.chunk].ref, tokens: pieces.length ? estimate(pieces, terms) : 0,
+    return { pieces, compact, omitted, weight: analysed[0]?.weight, tokens: pieces.length ? estimate(pieces, terms) : 0,
       first: selection.size ? first : undefined, fillContext };
 
     /** Offers another matching paragraph once the status, links and term hints have a known cost. */
@@ -225,9 +269,9 @@ export async function retrieveQuestions(request, options, project) {
             lines.includes(unit.start) && !selection.get(chunk).has(unit.start));
       });
       applyPlan(remaining, candidate => {
-        const omitted = steps.find(missing);
-        const status = omitted
-          ? { status: 'partial', reason: 'output_cap', continuation: 'read ' + items[omitted.chunk].ref }
+        const [first] = leftOut(piecesOf(candidate));
+        const status = first
+          ? { status: 'partial', reason: 'output_cap', continuation: 'read ' + first.ref }
           : { status: 'evidence', reason: undefined, continuation: answer.linked && 'read ' + answer.linked[0] };
         const expanded = piecesOf(candidate);
         if (pieces.some(item => !expanded.some(next => next.ref === item.ref))) return false;
@@ -236,6 +280,32 @@ export async function retrieveQuestions(request, options, project) {
         return true;
       }, selection);
     }
+  }
+
+  /**
+   * The pieces nearest in meaning to a question as steps of a plan: their lines, with the table
+   * header or list lead those need. A passage the word search did not find joins the candidates
+   * after the ones it found, unless another passage already holds the same text.
+   */
+  async function nearSteps(pieces, queries, { rows, items, analysed }, evidence) {
+    const { piecesOf: cut } = await import('../semantic/index.mjs');
+    const steps = [];
+    for (const { id, pos } of pieces) {
+      let chunk = rows.findIndex(row => row.id === id);
+      const item = items[chunk] ?? await evidence(id);
+      const { from, to } = cut(item.text).find(piece => piece.from === pos);
+      if (chunk < 0) {
+        const text = item.text.split('\n').slice(from, to + 1).join('\n');
+        if (items.some(other => other.text.includes(text))) continue;
+        rows.push({ id });
+        chunk = items.push(item) - 1;
+        analysed.push(...analyse([item], queries, project.tokens));
+      }
+      const shown = analysed[chunk].units.filter(unit => unit.start <= to && unit.end >= from && unit.kind !== 'comment' && unit.kind !== 'heading');
+      const lines = shown.flatMap(unit => [...unit.ctx, ...Array.from({ length: Math.min(unit.end, to) - Math.max(unit.start, from) + 1 }, (_, i) => Math.max(unit.start, from) + i)]);
+      if (lines.length) steps.push({ chunk, lines });
+    }
+    return steps;
   }
 
   /** Loads each question's ranked chunks once, even when a weak match cancels compact selection. */
@@ -253,7 +323,7 @@ export async function retrieveQuestions(request, options, project) {
     // A where that no source in scope satisfies is not an absence of evidence: say which filter.
     if (where && !names.some(allow)) return { status: 'partial', reason: `no_source_matches where ${q.where.join(' ')}`, continuation: 'files ROOT --fields lists the values', evidence: [] };
     const selected = (s, source) => allow(source) && (!s?.paths || normalize(s.paths).some(p => under(source, p)))
-      && (!s?.formats || s.formats.some(format => source.toLowerCase().endsWith('.' + format)));
+      && (!s?.formats || s.formats.some(format => formatOf(source) === '.' + format || source.toLowerCase().endsWith('.' + format)));
     const finite = !!(q.compare || q.lookup || q.editions);
     const sources = sel => Object.keys(project.manifest.files).filter(source => selected(sel, source));
     const fileFor = source => project.manifest.files[source];
@@ -289,7 +359,9 @@ export async function retrieveQuestions(request, options, project) {
         const fenced = fencedLines(lines);
         for (let offset = lines.length - 1; offset >= 0 && headings.length; offset--) {
           const depth = /^(#{1,6})\s/.exec(lines[offset])?.[1].length;
-          if (!depth || fenced.has(offset) || first + offset > start || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          if (!depth || fenced.has(offset) || depth >= level || cleanHeading(lines[offset]) !== headings.at(-1)) continue;
+          // A chunk can start with stacked headings. Retry from the selected lines before using a title in an earlier chapter.
+          if (first + offset > start) return [];
           // The section's own heading may carry a metadata comment (versions, status) that excerpts drop.
           const metadata = !context.length ? sectionMetadata(lines.slice(offset + 1)) : undefined;
           headings.pop();
@@ -400,17 +472,20 @@ export async function retrieveQuestions(request, options, project) {
       let candidates = prepared.get(q);
       if (!candidates) {
         const ranked = await project.rank(queries, wanted);
-        const items = [];
-        for (const row of ranked.found.slice(0, MAX_CHUNKS)) items.push(await evidence(row.id));
+        const rows = ranked.found.slice(0, MAX_CHUNKS), items = [];
+        for (const row of rows) items.push(await evidence(row.id));
         const analysed = analyse(items, queries, project.tokens);
-        candidates = { ...ranked, items, analysed, focused: preparing ? focusedSteps(analysed, queryTerms(queries)) : [] };
+        candidates = { ...ranked, rows, items, analysed, focused: preparing ? focusedSteps(analysed, queryTerms(queries)) : [], byWords: items.length };
+        // Hybrid always searches by meaning too, auto only where no passage has every term.
+        const byMeaning = project.near && (options.mode === 'hybrid' || !ranked.matched);
+        candidates.near = byMeaning ? await nearSteps(await project.near(q.ask, NEAR_PIECES, wanted), queries, candidates, evidence) : [];
         if (preparing) {
           prepared.set(q, candidates);
           return;
         }
       }
-      const { found, vector, note, signal, termless, items } = candidates;
-      const ranks = items.map((_, i) => i + 1);
+      const { found, rows, near, note, signal, termless } = candidates;
+      const ranks = rows.map((_, i) => i + 1);
       const share = shareFor();
       // The question line carries the term signal of the first shown chunk, usually the top one;
       // counting it keeps the packer from cutting the last selected piece.
@@ -419,9 +494,15 @@ export async function retrieveQuestions(request, options, project) {
       answer.evidence.push(...chosen.pieces);
       spent.push(chosen.tokens);
       // Matching passages left out for the budget: say so, and where to read on.
-      if (chosen.cut) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.cut; }
+      if (chosen.omitted.length) { answer.status = 'partial'; answer.reason = 'output_cap'; answer.continuation = 'read ' + chosen.omitted[0].ref; }
+      Object.assign(answer, { omitted: chosen.omitted, weight: chosen.weight });
       for (const seed of [...answer.evidence]) {
-        seed.context = await headingContext(seed);
+        const context = await headingContext(seed);
+        if (seed.context?.length === 0 && context.length) seed.leading = context;
+        else seed.context = context;
+        if (options.proseBatch && !request.known && !request.fingerprints) {
+          seed.subject = await precedingParagraph(seed, fileFor(seed.source).chunks, evidence, project.tokens);
+        }
         // Follow explicit dependencies only, and at most one reference for each hit.
         if (!/(?:except|prerequisit|requir|unless|subject to|depend|see also|poikkeu|edellyt)/iu.test(seed.text)) continue;
         const link = /\[[^\]]+\]\(([^()\s]+)(?:\s+"[^"]*")?\)/.exec(seed.text);
@@ -444,17 +525,26 @@ export async function retrieveQuestions(request, options, project) {
         else answer.linked = (answer.linked ?? []).concat(linked.ref);
       }
       if (answer.linked && !answer.continuation) answer.continuation = 'read ' + answer.linked[0];
-      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: vector ? 'hybrid' : 'lexical', vector, fallback: note, termless };
-      if (note?.startsWith('Vector fallback failed')) {
-        answer.status = 'partial'; answer.reason = note; answer.continuation = 'retry semantic search';
-      }
+      answer.metrics = { ...answer.metrics, ranks, omitted: Math.max(0,found.length-ranks.length), mode: near.length ? 'hybrid' : 'lexical', vector: !!near.length, fallback: note, termless };
       if (!answer.evidence.length && answer.status !== 'partial' && answer.status !== 'ambiguous') answer.status = 'no_evidence';
       else if (answer.status === 'complete') answer.status = 'evidence';
       // Absent and rare query terms tell a missing fact from a wording mismatch (see termSignal).
       // v1 shows paragraphs of a ranked chunk, so what the first shown chunk lacks they lack too.
       // The signal describes the first chunk the answer shows.
-      const terms = signal?.(chosen?.first !== undefined ? [found[ranks[chosen.first] - 1].id] : []);
+      const terms = signal?.(chosen?.first !== undefined ? [rows[chosen.first].id] : []);
       if (terms) answer.terms = terms;
+      if (options.proseBatch && !coverage && !project.stale && !request.known && !request.fingerprints) {
+        if (candidates.hints?.noSplit) answer.noSplit = true;
+        for (const { id, term } of candidates.hints?.mentions ?? []) {
+          const item = await evidence(id);
+          if (!wanted(item.source)) continue;
+          const line = soleMention(item, term, project.tokens);
+          if (!line) continue;
+          line.context = await headingContext(item);
+          (answer.mentions ??= []).push({ lines: [line] });
+        }
+        answer.siblings = await adjacentLeads(chosen.pieces, queryTerms(queries), fileFor, evidence, headingContext, project.tokens);
+      }
       if (singleSearch && !project.stale && !coverage) chosen.fillContext(answer);
       delete answer.linked;
       delete answer.selected;
@@ -465,26 +555,135 @@ export async function retrieveQuestions(request, options, project) {
       if (!finite && !project.stale) answer.uncovered = { status: answer.status, reason: answer.reason, continuation: answer.continuation, hasEvidence: !!answer.evidence?.length, refGap };
       answer.status = 'partial';
       answer.reason = project.stale ? 'stale_inventory' : (fileFor(coverage)?.outcome === 'indexed' ? 'unextracted' : fileFor(coverage)?.outcome ?? 'unsupported') + ' ' + coverage;
-      answer.continuation = project.stale ? 'retry after refresh' : 'inspect ' + coverage;
+      answer.continuation = project.stale ? 'retry after refresh' : '(source not fully indexed)';
     } else if (finite) checks.push({ ordinal: result.length, wanted: coverageWanted });
     return answer;
   }
 }
 
+/** Gives distinctive openings priority over repeated introductions to sections in different sources. */
+function prioritizeOpenings(answers) {
+  const groups = answers.flatMap(answer => answer.siblings ?? []);
+  const sources = new Map();
+  /** Groups similar wording without assuming the rest of the paragraph is identical. */
+  const opening = line => words(line.text).slice(0, 4).join(' ');
+  for (const { lines } of groups) for (const line of lines) {
+    const key = opening(line);
+    if (!sources.has(key)) sources.set(key, new Set());
+    sources.get(key).add(line.source);
+  }
+  for (const group of groups) {
+    const fresh = group.lines.filter(line => sources.get(opening(line)).size === 1);
+    if (fresh.length) group.lines = fresh;
+    else group.repeated = true;
+  }
+}
+
+/** Offers the opening of a neighbouring section when heading and passage identify a shared topic. */
+async function adjacentLeads(pieces, terms, fileFor, evidence, headingContext, tokens) {
+  let best, tied = false, weight = 0;
+  for (const piece of pieces) {
+    if (!piece.heading?.includes(' > ') || !piece.location.startsWith('lines:') ||
+        !/\.(?:md|markdown)$/i.test(piece.source) || piece.warnings || piece.visual || piece.versions) continue;
+    const topic = piece.heading.slice(0, piece.heading.lastIndexOf(' > '));
+    const title = words(topic), body = words(piece.text.split(/\n\s*\n/, 1)[0]);
+    const matches = terms.filter(term => term.length > 2 && title.includes(term));
+    if (!matches.length) continue;
+    const extra = terms.filter(term => !title.includes(term) && body.includes(term));
+    if (matches.length + extra.length < 2) continue;
+    const first = body.findIndex(word => extra.includes(word));
+    const score = matches.length * 2 + extra.length + (first < 0 ? 0 : 1 / (first + 1));
+    if (score === weight && best.piece.source !== piece.source) tied = true;
+    if (score <= weight) continue;
+    tied = false;
+    best = { piece, topic };
+    weight = score;
+  }
+  if (!best || tied) return;
+  const { piece, topic } = best, chunks = fileFor(piece.source).chunks;
+  const related = pieces.filter(item => item.source === piece.source && item.heading?.startsWith(topic + ' > '));
+  const shown = new Set(related.map(item => item.location));
+  const leads = [];
+  for (const [i, other] of chunks.entries()) {
+    if (shown.has(other.location) || !shown.has(chunks[i - 1]?.location) && !shown.has(chunks[i + 1]?.location)) continue;
+    if (other.heading?.split(' > ').slice(0, -1).join(' > ') !== topic || other.heading === piece.heading || !other.location.startsWith('lines:')) continue;
+    const item = await evidence(other.id);
+    if (item.visual || item.warnings || item.versions || !/^#{1,6}\s/.test(item.text)) continue;
+    const unitsHere = units(item.text, tokens, isContinued(item.heading));
+    const start = unitsHere.find(unit => unit.kind !== 'heading');
+    if (start?.kind !== 'text' || start.tokens > 90) continue;
+    const text = item.text.split('\n').slice(start.start, start.end + 1).join('\n');
+    if (/^\s*(?:[#>|]|<)|\||:\s*$/m.test(text)) continue;
+    const line = Number(LINE_RANGE.exec(item.location)[1]) + start.start;
+    const context = await headingContext(item);
+    leads.push({ source: item.source, line, end: line + start.end - start.start, text, context });
+    if (leads.length === 2) break;
+  }
+  if (leads.length) return [{ lines: leads, anchors: related.map(item => item.ref) }];
+}
+
+/** Returns an exact one-line occurrence from plain prose only when it is unambiguous. */
+function soleMention(item, term, tokens) {
+  if (item.warnings || item.visual || item.versions || !item.location.startsWith('lines:') ||
+      !/\.(?:md|markdown|txt)$/i.test(item.source)) return;
+  const range = LINE_RANGE.exec(item.location);
+  if (!range) return;
+  let found;
+  for (const [i, text] of item.text.split('\n').entries()) {
+    for (const word of queryTokens(text)) {
+      if (word.toLowerCase() !== term) continue;
+      if (found || text.length > 250 || text.includes('|') || text.includes('<!--')) return;
+      found = { source: item.source, line: Number(range[1]) + i, text };
+    }
+  }
+  if (!found) return;
+  const at = found.line - Number(range[1]);
+  const part = units(item.text, tokens, isContinued(item.heading)).find(unit => unit.start <= at && at <= unit.end);
+  if ((part?.paragraph ?? part)?.kind === 'text') return found;
+}
+
+/** Restores the preceding paragraph when an explanation refers back to a named setting across a chunk boundary. */
+async function precedingParagraph(item, chunks, evidence, count) {
+  if (!item.heading || !item.location.startsWith('lines:') || !/\.(?:md|markdown)$/i.test(item.source)) return;
+  if (!/^(?:\p{L}+ ){0,2}(?:this|these|such|tämä|tämän|tässä|tätä|nämä|näitä|näiden|tästä) /iu.test(item.text)) return;
+  const first = Number(LINE_RANGE.exec(item.location)?.[1]);
+  if (!item.ref.startsWith(item.source + ':' + first + '-')) return;
+  const prior = chunks[chunks.findIndex(chunk => chunk.location === item.location) - 1];
+  if (!prior || prior.heading !== item.heading || !prior.location.endsWith('-' + (first - 2))) return;
+  const names = namesIn(item.text);
+  if (!names.size) return;
+  const current = units(item.text, count);
+  if (current.length !== 1 || current[0].kind !== 'text') return;
+  const previous = await evidence(prior.id);
+  const lines = previous.text.split('\n'), last = units(previous.text, count).at(-1);
+  if (last?.kind !== 'text' || last.tokens > 140 || last.end !== lines.length - 1) return;
+  const before = lines.slice(last.start).join('\n');
+  if (![before, item.text].every(text => /[.!?]\s*$/.test(text) && !/^(?:\s|[#>+*|-]|\d+[.)] |<[!\w])|\|/m.test(text))) return;
+  if (![...namesIn(before)].some(name => names.has(name))) return;
+  const start = first - 2 - (last.end - last.start);
+  return { ref: item.ref.replace(/:\d+-(?=\d+$)/, ':' + start + '-'), text: before + '\n\n' + item.text };
+}
+
 /**
  * Gives each answer the code-like names its evidence mentions together with the lines that define
  * them (a heading or table row), so the packer can point at a definition the evidence only names.
+ * camelCase settings count only when the question asks for them, because API text is full of them;
+ * they are marked `asked`, so the packer shows their value before it lends space to longer answers.
  * Only lines in the answer's own scope (`inScope[i]`) count. Names defined nowhere in scope, or in
  * more than MAX_DEFINITIONS lines, carry no pointer.
  */
-function attachDefinitions(answers, project, inScope) {
+function attachDefinitions(answers, project, questions, inScope) {
   if (!project.definingLines) return;
-  const named = answers.map(answer => codeNames((answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n')));
-  const all = [...new Set(named.flat().map(name => name.toLowerCase()))];
+  const named = answers.map((answer, i) => {
+    const text = (answer.evidence ?? []).map(item => typeof item.text === 'string' ? item.text : '').join('\n');
+    const asked = [questions[i].ask, ...(questions[i].queries ?? [])].join(' ');
+    return [...settingNames(text).filter(name => asksForSetting(asked, name)).map(name => ({ name, asked: true })), ...codeNames(text).map(name => ({ name }))];
+  });
+  const all = [...new Set(named.flat().map(({ name }) => name.toLowerCase()))];
   if (!all.length) return;
   const lines = project.definingLines(all, source => inScope.some(allow => allow(source)));
   answers.forEach((answer, i) => {
-    const definitions = named[i].map(name => ({ name, lines: (lines.get(name.toLowerCase()) ?? []).filter(({ source }) => inScope[i](source)) }))
+    const definitions = named[i].map(({ name, asked }) => ({ name, asked, lines: (lines.get(name.toLowerCase()) ?? []).filter(({ source }) => inScope[i](source)) }))
       .filter(definition => definition.lines.length && definition.lines.length <= MAX_DEFINITIONS);
     if (definitions.length) answer.definitions = definitions;
   });
@@ -532,7 +731,7 @@ export function sectionMetadata(lines) {
     else if (segments.length && value) segments[segments.length - 1] += (/^\s*-/.test(line) && !segments.at(-1).endsWith(':') ? ';' : '') + ' ' + value;
   }
   const digest = segments.join('; ').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
-  return digest.length > MAX_METADATA_CHARS ? digest.slice(0, MAX_METADATA_CHARS - 1) + '…' : digest || undefined;
+  return digest.length > MAX_METADATA_CHARS ? cutText(digest, MAX_METADATA_CHARS - 1) + '…' : digest || undefined;
 }
 
 /** Resolves a heading slug or one literal Markdown ID, ignoring inherited headings and fenced examples. */
@@ -557,18 +756,24 @@ async function linkedChunk(chunks, fragment, evidence) {
 }
 
 /**
- * Marks the piece holding a chunk's best match, so a question whose share cannot take all of the
- * chunk's pieces still shows that one.
+ * Marks the piece holding a chunk's best match and the one holding the text that introduces it, so
+ * a question whose share cannot take all of the chunk's pieces still shows those.
  */
-function markLead(pieces, item, units) {
-  const start = Number(/^lines:(\d+)/.exec(item.location)?.[1]);
+function markLead(pieces, item, entry) {
+  const start = Number(LINE_RANGE.exec(item.location)?.[1]);
   if (pieces.length < 2 || !start) return;
-  const line = start + units.reduce((a, b) => (b.score > a.score ? b : a)).start;
-  const lead = pieces.find(each => {
+  const pieceWith = unit => unit && pieces.find(each => {
     const [, first, last] = /:(\d+)-(\d+)$/.exec(each.ref) ?? [];
-    return line >= first && line <= last;
+    return start + unit.start >= first && start + unit.start <= last;
   });
+  const best = entry.units.reduce((a, b) => (b.score > a.score ? b : a));
+  let lead = pieceWith(best), opening = pieceWith(openingUnit(entry, best));
+  // A table header says nothing without a row: when the match's piece ends there, a row leads instead.
+  const header = lead && entry.units.find(unit => unit.kind === 'header' && lead.ref.endsWith('-' + (start + unit.end)));
+  const rows = header ? entry.units.filter(unit => unit.table === header.start && unit !== header && pieceWith(unit)) : [];
+  if (rows.length) [lead, opening] = [pieceWith(rows.reduce((a, b) => (b.score > a.score ? b : a))), lead];
   if (lead) lead.lead = true;
+  if (lead && opening && opening !== lead) opening.opening = true;
 }
 
 /** Points to an identical matching passage omitted under another heading in the same source. */
@@ -596,7 +801,7 @@ function attachParallelReferences(pieces, analysed) {
  * per call too. Each question keeps its own status, except that a question without evidence stays
  * partial (`coverage`), because its miss is not exhaustive. Record questions keep the per-question
  * form: a missing record can change their computed value.
- * @example hoistCoverage([a, b]).coverage // 'partial unsupported LICENSE inspect LICENSE' when both share it
+ * @example hoistCoverage([a, b]).coverage // 'partial unsupported LICENSE (source not fully indexed)'
  */
 function hoistCoverage(result) {
   const line = answer => answer.uncovered && `partial ${answer.reason} ${answer.continuation}`;

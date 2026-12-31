@@ -1,0 +1,18 @@
+**rr-06**
+
+1. I thought I had everything. E14 gave line 719, "If the repetition includes a separator…", and E15 gave lines 722-724, "If the repetition can match zero times … whatever comes after must be able to follow whatever comes before." Those two read like a complete list of the rules.
+2. The line numbers did point to it, but I didn't notice: lines 720-721 between E14 and E15 were never shown. The only read hint was `macros-by-example.md:684-717`, which ends before line 719, so it would not have covered the gap anyway. I didn't follow it because the excerpts already looked on topic.
+
+**rr-23**
+
+1. I knew something could be missing. I even wrote that the documents "do not say what happens on other items". That was a sign of a gap, and I wrote it down instead of checking.
+2. Yes. The line `read items/extern-crates.md:64-102` was offered, and E64 (66-70) and E65 (81-82) left lines 71-80 out. I didn't follow it because E64's wording, "may be applied to an `extern crate` item", seemed to answer the question by implication.
+
+**3. What I re-asked and when I stopped**
+
+I searched again or read more only where the excerpts were off topic or held no answer: self, loop, c-string, Thumb, static, tail call, thread stack, version, HashMap. If an excerpt was on topic, I treated the question as done, and I ignored `partial output_cap` because the skill calls it optional. I stopped after one round of re-asking and one more batch.
+
+**Changes that would help**
+
+1. **Mark small gaps inside one section.** When two pieces of evidence from the same section skip only a few lines, show those lines or add a marker like "[2 lines omitted: 720-721]". The risk is longer output and more noise.
+2. **Point hints at the gap.** A read hint should cover the lines missing between the pieces shown, not a range that stops before them. When a section has an allowed-positions or exceptions rule, its first line should appear with the evidence. The risk is that the tool needs a hand-picked list of rule names that won't carry over to other document sets, and hints get longer.

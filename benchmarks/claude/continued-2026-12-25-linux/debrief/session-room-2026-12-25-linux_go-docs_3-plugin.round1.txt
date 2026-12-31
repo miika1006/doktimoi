@@ -1,0 +1,20 @@
+**1. Did I think I had everything?** Yes. For Q16 the batch gave E38 (ref/mod.md:2895-2906), which explains the comma and pipe fallback, after "a 404 (Not Found) or 410 (Gone) response". My follow-up read of ref/mod.md:4460-4475 added "contacts each proxy in the list in sequence until it receives a successful response or a terminal error". Together these seemed to answer "what happens when the first proxy lacks the module", so I didn't notice that the no-entries-left error case was missing.
+
+**2. Did anything point to the missing place?** Two signals, and I followed neither:
+- The Q16 line said "partial output_cap +1 lower-ranked". I don't know where that lower-ranked hit was. It may have been the passage you quote. I skipped it because the excerpts already looked like an answer.
+- My read stopped mid-sentence: "The `go` command's error fallback behavior is determined". That should have told me to keep reading. I treated it as the comma/pipe rule I'd already seen.
+
+**3. Why I re-asked what I did, and why I stopped:** I only searched again for answers that still lacked their key fact: the toolchain directive, the GOGC default, and machine learning. Everything else, including Q16, looked covered, so I stopped after one extra batch.
+
+**"Not shown to you before":** Yes, I read it. What I used:
+- U24: the `GOTOOLCHAIN` default in `go.env` (toolchain.md:205-214)
+- U16: the Go 1.23 preview of generic type aliases
+- U5/U6: the FAQ on sharing memory
+- U9: `GOMEMLIMIT` in the GC guide
+- U2: placeholders in querying.md
+
+Noise: U4 (exceptions), U11/U12 (scanners), U13 (crypto/rand), U3 (weekly notes), U14 (go1.2 godoc). None of it held the go-16 text.
+
+**Changes that would have helped:**
+1. **Don't let a read end mid-sentence.** Extend it to the end of the paragraph, or print "truncated, continues at line N". Downside: longer output and more budget used.
+2. **Show what "+N lower-ranked" refers to:** at least the path, heading and first line of each lower-ranked hit, especially when it's another section of the same file. Here that file was ref/mod.md, with module-proxy text in several sections. Downside: more noise per question, and it may tempt extra reads on large batches.

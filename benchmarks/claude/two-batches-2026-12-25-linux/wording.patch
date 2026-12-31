@@ -1,0 +1,27 @@
+diff --git a/plugin/hooks/pretooluse.mjs b/plugin/hooks/pretooluse.mjs
+index 3e55869..d0a8ae3 100644
+--- a/plugin/hooks/pretooluse.mjs
++++ b/plugin/hooks/pretooluse.mjs
+@@ -224,7 +224,7 @@ function smallInstruction(root, pluginRoot) {
+  */
+ function firstSearch(root, pluginRoot, above = false) {
+   const lead = above ? 'Load the skill and run the first search in the same turn' : 'For anything its documents may answer, load the doktimoi skill and run the first search in the same turn, before Grep, Glob or file reads, also when the user does not mention doktimoi';
+-  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic in this one batch, up to 40, in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. Add no codes, names or synonyms you remember; they lead to a neighbouring passage. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
++  return `${runtimeNote()}${lead}. Use only Doktimoi to search, list and verify. For prose issue the batch alongside the skill as a separate call. ${invocation(pluginRoot)} batch "${root}" --ask "name condition" --ask "other terms"${fallback(pluginRoot)}. Include every topic, at most 13 in one batch, since each batch has its own room; with more topics send two or three such batches in this same turn, as separate parallel calls. Write them in the documents' language, without $ or backticks (they block approval). Build each ask from its question's own words: first the guide, tutorial, policy or section it names, if any, then 2-4 distinctive words. Add no codes, names or synonyms you remember; they lead to a neighbouring passage. "What happens in the depot guide when the first courier has no van for a parcel?" becomes "depot guide courier no van parcel", not "courier fallback error". Then verify missing facts in one parallel round. Combine reads of missing context with ${invocation(pluginRoot)} read "${root}" "returned.md:20-45" "other.md:7-22". Use paths from E1, E2 etc. only. Never open link targets by guessing filenames. For repeated text cite the line under the correct heading.`;
+ }
+ 
+ /**
+diff --git a/plugin/skills/doktimoi/SKILL.md b/plugin/skills/doktimoi/SKILL.md
+index 0cce26c..37627cc 100644
+--- a/plugin/skills/doktimoi/SKILL.md
++++ b/plugin/skills/doktimoi/SKILL.md
+@@ -17,7 +17,8 @@ directly. Never enable/download a model without consent.
+ ## Retrieve evidence in few calls
+ 
+ Use only Doktimoi for document searches and verification. For prose begin
+-with one v1 batch at the default budget. Include every separate fact, up to 40.
++with v1 batches at the default budget. Include every separate fact, at most 13 in one
++batch: each has its own room. Send all batches of a round in the same turn, as parallel calls.
+ Build each `--ask` from its question's own words: the guide, tutorial, policy or
+ section it names, then a name with its condition in 2–4 distinctive words. Add no
+ codes, names or synonyms you remember: they lead to a neighbouring passage.

@@ -1,0 +1,463 @@
+Here is what the other agents answered. They searched other or the same documents with the same tool.
+
+## Agents whose answer lacked a place
+
+### Agent 1 (sqlalchemy, missed sa-20)
+
+## sa-20 debrief
+
+**1. Did I think I had everything?** No, I knew part could be missing. For `before_update` I had no direct statement, so I labelled that part "my inference". What I relied on was `orm/queryguide/dml.rst:1048-1049`: "In order to intercept ORM-enabled UPDATE and DELETE operations with event handlers, use the :meth:`_orm.SessionEvents.do_orm_execute` event." For versioning I used the warning that it "only applies to the :meth:`.Session.flush` process". That text names `Query.update()`, not `session.execute(update())`, so I flagged that link as inference too.
+
+**2. Did the output point to the missing place?** Yes. In the first batch, Q21 showed E53 `orm/session_events.rst:352-353` ("* :meth:`.MapperEvents.before_update`") and E54 `orm/session_events.rst:381-382` ("Operations that are not supported within these mapper-level persistence events include:"). The line "Rare: before_update (2 sources)" also hinted at it. The sentence you quote probably sits just around those lines. But Q21's own hint said "read orm/versioning.rst:50-91", and I followed hints like that instead. E53 was a bare bullet with no lead-in, so it looked like a list of event names rather than a rule.
+
+**3. Why I re-asked and when I stopped.** I asked again about facts with no value yet (pool_timeout, SQL Server version, nested mutation) and one focused query, "ORM-enabled UPDATE version counter not supported". I stopped once the `do_orm_execute` line was on screen, because it seemed to answer the events half.
+
+**"Not shown to you before" sections:** Yes, I read them.
+- **Used:** U3 `core/future.rst` (sa-12), U2 Identity on MSSQL (sa-24), U15 rowcount counts matched rows (sa-05), U14 create_savepoint (sa-16), U12 tuple IN (sa-25), U11 cascade.
+- **Noise:** U1 autocommit logging, U13 isolation levels, U5 Oracle error codes, baked IN, nested sets, collection key mutations.
+
+**Changes that would have helped**
+1. **Show the lead-in for list hits.** When a hit is a list item, also show the heading and the sentence that introduces the list. Downside: longer excerpts, so the output cap is reached sooner and fewer questions fit.
+2. **Point the read hint at rare terms.** When the query has a rare term, make the `partial` read hint name the file and range around that term's hit, not the top-ranked file. Downside: rare terms are sometimes incidental, so the hint could lead away from the passage that really answers.
+
+### Agent 2 (sqlalchemy, missed sa-02)
+
+**1. Did I think I had everything?** Yes. The batch output marked Q2 `evidence` rather than `partial`, with no "First result lacks" hint. E5 looked like a complete answer: `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`. I treated the `[1]_` as table markup. It is actually a footnote reference, and I didn't think about what the footnote might say. I also didn't check that "SQLAlchemy 2.1" in the question was covered by anything in the excerpt.
+
+**2. Did anything point to the missing text?** Only the `[1]_` marker itself. No read hint, line range or reference pointed to the footnote's location. Since the status was `evidence`, I saw no reason to run a read on dialects/index.rst. I didn't follow the marker because I didn't recognise it as a pointer.
+
+**3. What decided my follow-ups, and when I stopped?** I asked again only about questions marked `partial` whose excerpts lacked the key fact: pre_ping retries, pool_timeout, the mutable nesting, Literal/Enum, mapper events, cascades. I stopped once each of those had a direct statement or I had decided it was not documented. Q2 never got a second look.
+
+**The "Not shown to you before" sections:** I read them.
+- **Used:** U1 (MSSQL Identity supports only start/increment), U2 (future=True), U11 (the cascades steps), U16 (create_savepoint), U18 (mapper events apply only to flush), U12/U14 (scalar association proxy), U15 (selectinload and composite keys), U8/U9 (default_factory chart).
+- **Noise:** the mode=memory pool items (U9–U11 in the second batch), the collection_api key mutations, baked queries, the Oracle sequence INSERT, the QueuePool explanation lines and the deprecation fragments.
+
+**Changes that would have brought me the text:**
+1. **Expand footnote markers.** When an excerpt contains a footnote reference such as `[1]_`, `[^1]` or `[#]_`, add the footnote's text and line from the same file to the excerpt. Downside: more output, and auto-numbered `[#]` footnotes can be matched to the wrong text.
+2. **Check the question's version qualifiers.** If the question names a version ("2.1") that doesn't appear in the excerpt, downgrade the status from `evidence` to `partial` with "First result lacks: 2.1". Downside: false alarms when the docs take the version for granted, which would trigger more needless reads.
+
+### Agent 3 (sqlalchemy, missed sa-20)
+
+**1. Did I think I had everything?** No. I knew sa-20 was incomplete and marked the conclusion as inference. The closest evidence I had was indirect: E1, orm/queryguide/dml.rst:1013-1052 ("bypass ORM unit of work automation… use the SessionEvents.do_orm_execute event"), and U12, orm/declarative_config.rst ("updated and checked within the unit of work flush process"). Nothing I saw stated the rule directly.
+
+**2. Pointers I didn't follow.** In the first batch, Q21 said "Rare: before_update (2 sources). First result lacks: enabled, version_id_col. … read orm/versioning.rst:50-91". E51 showed orm/session_events.rst:381-382, "Operations that are not supported within these mapper-level persistence events include:", which is right next to the sentence you quoted. I followed neither. My one `read` call took ten ranges for other questions and hit the cap. In my third batch, the sa-20 query said "First result lacks: not, events, invoked" and pointed to core/defaults.rst:129-174, which is the wrong file. Both versioning passages I did see (lines 6-12 and 214-255) missed the "only applies to flush" text.
+
+**3. What decided re-asking and stopping?** I re-asked only for questions where I had no direct statement. I stopped after the third batch because the caveats section seemed good enough to support a labelled inference. That was a trade-off for speed, not a sign that the evidence was complete.
+
+**"Not shown to you before":** Yes, I read it and used several items:
+- U5, the three pre-ping retries (sa-01)
+- U2, Identity on SQL Server (sa-24)
+- U3, future=True (sa-12)
+- U15, composite keys (sa-25)
+- U17, rowcount (sa-05)
+- U12 (sa-20)
+- U11/U13, Literal (sa-15)
+
+Noise included U1 (monotonic functions), U10 (bound metadata), the mssql automodule and data-type lines, the associationproxy recipe fragments, and the logging example output.
+
+**Changes that would have helped:**
+1. **Quote the line instead of only giving a read hint.** When a query term occurs in only a few sources ("Rare: before_update"), show the line from those sources that contains the term together with a scope or negation word ("only", "not"). Downside: longer output that could crowd out other questions.
+2. **Report each part of a two-part question separately.** sa-20 asks about version_id_col and before_update; give each its own status and hint, so one weak combined "partial" doesn't hide both gaps. Downside: more lines and more follow-up calls.
+
+### Agent 4 (sqlalchemy, missed sa-15)
+
+**1. Did I think I had everything?** Yes. I saw "typing.Literal class are automatically linked to the SQLAlchemy :class:`.Enum` datatype" (E42) and the PostgreSQL `CREATE TYPE status AS ENUM` example. I took the enum.Enum example as also showing what Literal produces. In the second call's "Not shown" part, U8 said "To use typing.Literal with a PostgreSQL CREATE TYPE type, an explicit Enum must be used". I added that as a caveat. I did not see that it meant the default is *not* a native enum, so I never asked what the default is.
+
+**2. Did anything point to the missing place?** Yes, twice.
+- E43 (`orm/declarative_tables.rst:1548-1550`) broke off mid-list: "1. If the :class:`.sqltypes.Enum` is linked to an ``enum.Enum`` object,". Item 2, about Literal, was the answer.
+- The first batch's Q16 line said `read orm/declarative_tables.rst:1483-1532`. I read 1422-1490 instead and never went past 1550.
+
+I don't know exactly why I skipped them. Most likely the topic felt settled once I saw "Enum", so the cut-off list didn't look important.
+
+**3. What decided the re-asks and the stop?** I re-asked only where I had no value at all: pre_ping attempts, pool_timeout, SQL Server versions, pandas, versioning, nested mutation. sa-15 already looked answered, so it got no follow-up.
+
+**"Not shown to you before":** Yes, I read it. Useful items:
+- U5 (pre_ping tries three times; it decided sa-01)
+- U4 (future=True)
+- U13 (cascades with an unloaded collection)
+- U15 (versioning warning)
+- U13 (session_events note on mapper events)
+- U16 (selectin with composite keys)
+- U8 (Literal with CREATE TYPE)
+
+Noise: isolation levels, the glossary DQL entry, insertmanyvalues logging, collection_api key mutations, the GUID type example.
+
+**Changes that would have helped:**
+1. **When an excerpt ends partway through a numbered list or sentence, extend it to the end of the list, or attach a "continues: read X-Y" line to that item.** E43 would then have shown item 2. Downside: longer excerpts reach the output cap sooner and push out other evidence.
+2. **Rank higher any unread passage that has the question's distinguishing terms together** (Literal, PostgreSQL, default), not just neighbouring sections. Downside: it favours dense reference sections, and a wrong term match adds more noise.
+
+### Agent 5 (go-docs, missed go-16)
+
+1. **Did I think I had everything?** Yes. E39 (go1.15.md), E40 (managing-dependencies.md) and E41 (ref/mod.md:4467-4473) all say the go command tries the next proxy after a 404 or 410 response. E41 also says "it contacts each proxy in the list in sequence until it receives a successful response or a terminal error." I took "proxy has no module" to mean a 404 or 410 and treated the question as answered. I didn't notice that the error case for when no entries are left was missing.
+
+2. **Did anything point to the missing place?** Yes: "Q16 partial output_cap E39 E40 E41 read ref/mod.md:303-335." That range is probably where the module-lookup sentences are. I didn't read it. The skill says a `partial output_cap` hint is optional when the excerpts suffice, unless the answer is a date, limit or price. Neither exception applied, and the excerpts looked complete.
+
+3. **What decided my follow-ups, and when I stopped?** I asked again only where I saw a gap: "First result lacks: …" notes, or a fact I knew was missing (loop variables in 1.22, the calling-convention percentage, GOMEMLIMIT, the toolchain directive, the GOGC default, PGO). I stopped once every question had a plausible answer. go-16 never looked like it had a gap.
+
+**"Not shown to you before":** I read it. I used:
+- U5 and U9 (faq.md) for go-02 and go-04
+- U16 (go1.18) for go-06
+- U35 (toolchain go.env) for go-10
+- U34 (the `toolchain` directive) for go-15
+- U27 (version-numbers) for go-14
+- U30 (pgo.md) for go-11
+- U37 (`-fuzztime`) for go-19
+- U23 (layout.md) for go-20
+
+Noise: crypto/rand on Plan 9, go/ast, arm64 R18, the index.html tutorial links, the godoc move, go.work, and private-proxy credentials. U40 and U43 on GOPROXY only reinforced the 404/410 framing.
+
+**Changes that would have helped:**
+- **Preview the hinted range.** When a `partial` hint names a range that no excerpt covered, show its heading and first two or three sentences inline. Risk: more output and pressure on the cap.
+- **Flag unmatched question phrases.** Say which phrases from the question, such as "has no module", match no sentence in the evidence shown. Risk: false alarms when the documents use different words, leading to extra reads.
+
+### Agent 6 (go-docs, missed go-16)
+
+**1. Did I think I had everything?** Yes. For Q16 the batch gave E38 (ref/mod.md:2895-2906), which explains the comma and pipe fallback, after "a 404 (Not Found) or 410 (Gone) response". My follow-up read of ref/mod.md:4460-4475 added "contacts each proxy in the list in sequence until it receives a successful response or a terminal error". Together these seemed to answer "what happens when the first proxy lacks the module", so I didn't notice that the no-entries-left error case was missing.
+
+**2. Did anything point to the missing place?** Two signals, and I followed neither:
+- The Q16 line said "partial output_cap +1 lower-ranked". I don't know where that lower-ranked hit was. It may have been the passage you quote. I skipped it because the excerpts already looked like an answer.
+- My read stopped mid-sentence: "The `go` command's error fallback behavior is determined". That should have told me to keep reading. I treated it as the comma/pipe rule I'd already seen.
+
+**3. Why I re-asked what I did, and why I stopped:** I only searched again for answers that still lacked their key fact: the toolchain directive, the GOGC default, and machine learning. Everything else, including Q16, looked covered, so I stopped after one extra batch.
+
+**"Not shown to you before":** Yes, I read it. What I used:
+- U24: the `GOTOOLCHAIN` default in `go.env` (toolchain.md:205-214)
+- U16: the Go 1.23 preview of generic type aliases
+- U5/U6: the FAQ on sharing memory
+- U9: `GOMEMLIMIT` in the GC guide
+- U2: placeholders in querying.md
+
+Noise: U4 (exceptions), U11/U12 (scanners), U13 (crypto/rand), U3 (weekly notes), U14 (go1.2 godoc). None of it held the go-16 text.
+
+**Changes that would have helped:**
+1. **Don't let a read end mid-sentence.** Extend it to the end of the paragraph, or print "truncated, continues at line N". Downside: longer output and more budget used.
+2. **Show what "+N lower-ranked" refers to:** at least the path, heading and first line of each lower-ranked hit, especially when it's another section of the same file. Here that file was ref/mod.md, with module-proxy text in several sections. Downside: more noise per question, and it may tempt extra reads on large batches.
+
+### Agent 7 (sqlalchemy, missed sa-02)
+
+## sa-02 debrief
+
+**1. Did I think I had everything?** Yes. The batch reported `Q2 evidence E4 E5`, not `partial`, and gave no read hint. E5 showed the row `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, which looked like a full answer. The `[1]_` footnote marker was on my screen, and I ignored it. The question also said "from SQLAlchemy 2.1", which should have made me check for a version condition. I didn't.
+
+**2. Did anything point to the missing place?** Only `[1]_`. Nothing in the output said a footnote existed or where it was. Because of the `evidence` status, I treated the question as done and never read further in dialects/index.rst.
+
+**3. What decided what I asked again, and when I stopped?** I asked again only for questions marked `partial`, or whose excerpts lacked the fact asked for: PgBouncer, future, SQL Server versions, pandas, version_id/events, pool_timeout, Identity, composite keys, mutable. I stopped once each of those was answered or clearly missing. sa-02 never qualified.
+
+**"Not shown to you before":** Yes, I read it.
+- **Used:** the Identity/MSSQL limits, the `future` admonition, rowcount counting matched rows, `create_savepoint`, versioning not applying to multi-row UPDATE, mapper events applying only to flush, the cascade steps, `cascade_scalar_deletes`, and the Literal → VARCHAR rule.
+- **Noise:** isolation-level resets, HSTORE, the autocommit log line, the glossary CREATE TABLE, composites, the MySQL "gone away" entry, and the dialect autodoc stubs.
+
+**Changes that would have brought me this text:**
+1. **Resolve footnote references inline.** When an excerpt contains a footnote reference like `[1]_` or `[#]_`, add the footnote's text right after the excerpt, e.g. `[Footnote 1: Supports version 1.3.x only at the moment.]`. Risk: longer output, and possibly the wrong footnote when files reuse labels.
+2. **Don't mark a question `evidence` while a condition from it is unmatched.** Version numbers, dates or limits in the question (here "2.1") that appear nowhere in the excerpts should give `partial` plus a read hint to the rest of the section or table. Risk: more `partial` flags, and more reads, on questions that are really answered.
+
+### Agent 8 (sqlalchemy, missed sa-20)
+
+**1. Did I know something was missing?** Yes. For the version check I labelled my answer as inference and said no document states it directly. I based it on U14 in my third call, from `orm/declarative_config.rst`: a counter that is "updated and checked within the :term:`unit of work` flush process." For the listener part, U27 said the events "apply **only** to the session flush operation… and **not** to the ORM-level INSERT/UPDATE/DELETE." That felt complete, so I treated only the version half as open.
+
+**2. Did anything point to the missing place?** Yes, twice in my first batch. The Q21 line said "First result lacks: bulk, version_id_col" and gave the hint `read orm/versioning.rst:50-91`. Also, E12 called rowcount "essential for the ORM versioning feature." Later outputs showed `versioning.rst` lines 50-64 and 139-146 (U35, U36), right next to the passage I needed. I didn't run that read. In my first `read` call I put other ranges first and hit the output cap. After that I asked a new question about DML caveats rather than reading the versioning file. I can't fully say why I dropped the hint. Probably the U27 events note made the question feel nearly answered, and an inference felt acceptable.
+
+**3. What decided my follow-ups and when I stopped?** I re-asked questions whose excerpts lacked the core fact (sa-13, sa-22, sa-04, sa-17, sa-08). sa-20 had a plausible answer, so it got lower priority. I stopped after one last batch because I judged everything else covered or not documented.
+
+**"Not shown to you before":** Yes, I read it. I used U13/U14 (create_savepoint, sa-16), U15 (rowcount, sa-05), U1 (Identity on SQL Server, sa-24), U2 (future=True, sa-12), U8/U9 (default_factory, sa-09), U14 (sa-20 inference) and U27 (events, sa-20). Noise: the logging-token examples, the baked queries, the glossary, the association-proxy creator passages and most of the DML sync strategies.
+
+**Changes to the search tool:**
+- When an answer contains an inference, have `unread` run on it and rank the passages it would add or change, or flip, first. The risk is more output and false alarms.
+- When a batch answer is partial and its read hint names a file that no excerpt came from, show the hinted lines' best-matching sentence inline. The risk is more tokens, and wrong snippets taken as answers.
+
+### Agent 9 (sqlalchemy, missed sa-20)
+
+**1. Did I think I had everything?** No. I wrote the before_update half as a guess: "That suggests (my inference) that before_update listeners don't run." I based it on only one line, E54: "use the `SessionEvents.do_orm_execute` event." For the version counter I felt sure, because of U34 (orm/versioning.rst:14-20).
+
+**2. Was there a pointer to the missing place?** Yes. In my first batch, the Q21 line (my ask "ORM-enabled update version_id_col events") said: "First result lacks: version_id_col. E54 E55 E56 read orm/session_events.rst:36-74". That is the file with the missing sentence. I didn't run that read. My first `read` call hit the output cap, and I spent later reads on other questions. Once U34 settled the version counter, I accepted a guess for the events half. The skill says to run the read a `partial` line names before calling a fact missing. I treated an inference as an answer instead, so I didn't count it as missing. I also never ran `unread` with my draft.
+
+**3. What decided re-asks and stopping?** I re-asked when the excerpts lacked a concrete value, such as a footnote, a default or a version number. I stopped once every question had some evidence or an inference I felt comfortable with.
+
+**The "Not shown to you before" part:** Yes, I read it, and it was very useful:
+- **Used:** U4 core/defaults.rst (Identity on SQL Server, sa-24), U5 core/future.rst (sa-12), U9 cascades.rst (unloaded children, sa-23), U14 session_transaction.rst (sa-16), U16 data_update.rst (rowcount, sa-05), U34 versioning.rst (sa-20).
+- **Noise:** the autocommit logging lines, the `_error_squa` label, glossary tables, composites, and the persistence_techniques "Case 1–5" passages.
+
+**Changes that would have helped:**
+1. Show the 2–3 best-matching lines of a hinted range inline, not just its path, especially lines with "only" or "not" plus query terms. Here that would have put "apply **only** to the session flush… **not** to the ORM-level… UPDATE" in front of me. Risk: longer output and more cap hits.
+2. Keep repeating hints I haven't followed in later outputs, flagged per question, e.g. "Q21: hinted read still unread." Risk: nagging about hints that don't matter, and agents running reads just to clear the warning.
+
+### Agent 10 (sqlalchemy, missed sa-02, sa-20)
+
+**sa-02**
+1. I knew something might be missing. E5 ended with `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, and in my answer I said I hadn't read footnote [1]. The status was plain `Q2 evidence E5`, with no `partial` flag.
+2. Only the `[1]_` marker pointed anywhere. There was no read hint and no line range for the footnote. I didn't look for it because I assumed a footnote would be a side note, not a version limit. That was a judgement error.
+3. Because the status said `evidence`, I never asked about it again.
+
+**sa-20**
+1. I knew it was incomplete, and I labelled the version check as inference. The second batch showed only versioning.rst headings (E15–E21). Then U37 (`orm/versioning.rst:3-12`) ended exactly at `.. warning::`, and that warning was the missing text.
+2. Yes: U37 cut off right at the start of the warning. I didn't follow it because I read it as an intro paragraph. The read hints sent me to `dml.rst:776-822` and `1103-1146` instead, so I read `dml.rst:1010-1050`.
+3. I stopped after three batches and one read. Most questions were answered, and I judged that an inference I had labelled as such was good enough.
+
+**"Not shown to you before"**
+I read it each time. Useful parts:
+- U2: Identity options on MSSQL
+- U3: future=True
+- U17: rowcount counts matched rows
+- U15: Literal maps to a non-native enum
+- U11/U12: cascade steps
+- U33: tuple IN for composite keys
+- U22: mapper events apply only to flush
+
+Noise: glossary entries, isolation-level passages, profiling, the SQLite memory-pool deprecation, and associationproxy `creator`.
+
+**Changes**
+1. Resolve references in the source: put the footnote body after a `[1]_` marker, and keep a `.. warning::` or `.. note::` block whole with the passage that introduces it. Risk: longer excerpts that use up budget and push out other evidence.
+2. When an excerpt ends at a directive or footnote marker, mark it `partial` and give a `read` hint for the lines that follow, even if the status would otherwise be `evidence`. Risk: more hints to read, and some will be noise that costs extra reads.
+
+### Agent 11 (sqlalchemy, missed sa-02)
+
+**1. Did I think I had everything?** Yes. Batch 1 gave Q2 the status `Q2 evidence E4 E5`, with no `partial` and no read hint. E5 looked like a direct answer: `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`. I did notice the footnote marker: my answer says "The table has a footnote [1] that I did not read." So I knew something might be missing, but I treated it as a side detail rather than a condition on the answer.
+
+**2. Did the output point to the missing place?** The `[1]_` marker itself pointed to the footnote, but no read range or hint came with it. The excerpt stopped at line 113, and I didn't read further. I can't fully say why I skipped a one-line read. Probably the `evidence` status and the clean match gave me false confidence. The "from SQLAlchemy 2.1" wording should have made me check for a version condition.
+
+**3. What decided my follow-ups and when to stop?** I asked again only about questions marked `partial` whose excerpts didn't give a value: pre_ping retries, future=True, SQL Server, pool_timeout, mutable, version/events. I stopped once each of those had either a clear passage or two searches that came back empty. Q2 never qualified because of its status.
+
+**"Not shown to you before":** Yes, I read it. Used:
+- U4 (Identity on MSSQL)
+- U5 (future=True)
+- U17 (rowcount counts matched rows)
+- U2/U3 (insertmanyvalues page size)
+- U15 (selectinload with composite keys)
+- U14 (scalar association proxy)
+- U21 (mapper events only at flush)
+
+Noise:
+- the mssql automodule stubs (U8, U9)
+- the SQLite mode=memory lines
+- the composites, baked and examples passages
+- most of the third batch's list, e.g. U25 (aggregate functions)
+
+**Changes that would have brought me the text:**
+1. **Resolve footnote and citation markers.** When an excerpt contains a marker like `[1]_` or `[^1]`, append the footnote's text from the same file. Risk: longer output, and boilerplate footnotes add noise.
+2. **Don't mark an answer complete while a marker is unresolved.** Downgrade it to `partial` with a `read` hint pointing at the footnote's lines. More generally, also do this when the question names a version and the excerpt mentions none. Risk: more `partial` results, so more reads and a weaker signal from the status.
+
+### Agent 12 (sqlalchemy, missed sa-02, sa-20)
+
+**sa-02**
+1. I knew something might be missing. E5 showed `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, and my answer even said I hadn't read the footnote. I still treated the answer as complete because the package name was right there.
+2. The `[1]_` marker pointed to the footnote, and the question's "2.1" hinted that the version mattered. But no read hint named the footnote's lines, and E6 (lines 163-166) showed only the link targets. I counted the marker as formatting and didn't take the time to look.
+3. I re-asked only where I had no value at all, such as pool_timeout, mutable and SQL Server. Q2 was marked `evidence`, so I never revisited it.
+
+**sa-20**
+1. I knew it was incomplete. My answer labels the `before_update` part as "inference".
+2. Yes. The first batch showed E54 `orm/session_events.rst:352 * MapperEvents.before_update` and E55 `:381-382 Operations that are not supported within these mapper-level persistence events include:`. That is a nearby range in a file I never read. The `partial` line pointed to `orm/versioning.rst:50-91` instead. My second ask, "ORM UPDATE with WHERE criteria version counter events not invoked", returned dml.rst:1048 (`do_orm_execute`), which I took as enough.
+3. I stopped once each question had some citable passage. I accepted a labelled inference rather than spend another round.
+
+**"Not shown to you before"**
+I read it and used it heavily: U4 (pre_ping three tries), U1 (Identity on MSSQL), U2 (future=True), U11–U13 (default_factory and insert_default), U9–U11 (Literal → VARCHAR), U15/U16 (create_savepoint), U13 (composite primary keys), U17/U14 (passive_deletes), U19/U20 (association proxy). Noise: U14 isolation levels, U6/U7 logging examples, the baked-query passages, and most of the fourth batch.
+
+**Changes**
+1. When an excerpt contains a footnote or reference marker (`[1]_`, `[#]_`), append the footnote text inline. This could make output longer and drag in irrelevant footnotes.
+2. When a hit is a bare list item, such as E54, prepend the sentence that introduces the list or opens the section (here, "these events apply only to the flush operation"). This uses more of the budget on context and could push out other hits.
+
+### Agent 13 (rust-reference, missed rr-16)
+
+**1. Did I think I had everything?** Mostly, yes. My answer came from U28 in the second call's "Not shown to you before" block: patterns.md:345-359, which says *"`name` is moved out of `person`. Trying to use `person` as a whole or `person.name` would result in an error because of *partial move*."* It matched the question closely, so I treated it as complete. Nothing told me there was a condition missing. I never saw the "only if the type cannot be copied" exception, so I didn't know it existed.
+
+**2. Did anything point to the missing place?** Yes, twice. In the first batch, Q16 said *"First result lacks: ref. … read patterns.md:165-233"*. When I ran that read, it cut off at line 204 with *"[Excerpt; expand before relying on omitted conditions.]"* and *"[Continue: read "patterns.md:205-233"]"*. I didn't follow it. U28 had just shown me an on-topic example, so the rest of the range seemed redundant. The Continue line gives no hint of what those lines contain, so it lost out to text I could already see.
+
+**3. What decided my follow-ups and when I stopped?** I re-asked only where I had no direct statement at all: rr-04, 09, 10, 11, 12, 13, 15, 18 and 20. For rr-16 I already had a matching passage, so I stopped.
+
+**"Not shown to you before" block:** Yes, I read it. I used U28 (rr-16), U2 (export_name edition), U25/U26 (no_std), U7 (main), U34 (closure Send), U20 (macro repetition) and U13 (enumerations). Noise: link-reference lists (U14, U17, U23), x87 and other inline-assembly rules, Windows raw-dylib, wasm target features.
+
+**Changes that would have helped:**
+1. **Say what a cut-off read is missing.** Instead of a bare Continue line, name the rule IDs in the omitted lines and flag condition words, e.g. "205-233 omitted: patterns.ident.move…, contains 'cannot be used afterwards', 'only if'". Risk: longer output, and rule IDs alone may still look skippable.
+2. **Put the defining rule next to an example.** When a "Not shown" passage is an example, add the rule paragraph it illustrates (the one stating the condition). Risk: duplicated text and less room for other questions' passages.
+
+### Agent 14 (rust-reference, missed rr-13)
+
+**1. Did I think I had everything?** No, I knew the constant half was a gap. My answer said "That this means no error for the constant is my inference from the scope of the rule, not something the documents state directly." In the second batch, the glob-vs-outer rule said "Names in imports and macro invocations may not be resolved…". That covered macros but said nothing about constants, which is how I knew.
+
+**2. Did the output point to the missing place?** Yes, twice. The first batch's Q13 line said "read names/name-resolution.md:73-146", and the second batch's Q5 line said "read names/name-resolution.md:284-354". I read 150-200 and 229-284 instead, because I was looking for the rule text itself. Once glob-vs-outer turned up, I took it as enough and labelled the rest as inference. I don't know which of those two ranges holds the missing sentences.
+
+**3. What decided re-asking and stopping?** I re-asked only about questions with no matching passage at all (thread stack, tail calls, HashMap, use of associated items, Thumb registers). I stopped each one as soon as some passage answered it. A partial answer I could cover with an inference label didn't get another query.
+
+**The "Not shown to you before" part:** I read it, and it helped:
+- U24 paths.md:244-262 (`S::self` is an error) changed my rr-05 answer.
+- U25 (the Person example), U7 (main return examples), U29 (closure Send rule), U2 (export_name edition note) and U22/U23 (no_std) all became citations.
+
+Noise included link-definition blocks (constant-items.md:111-120, types.md:157-176, name-resolution.md:574-583), wasm/RISC-V feature tables and directive lists.
+
+**Changes that would have brought me this text:**
+1. When a returned rule sits in a subsection whose parent heading limits its scope (here "Expansion-time name resolution"), show the parent section's scope sentences next to it, and its counterpart from the other stage. Downside: longer output, and it could crowd out other evidence under the output cap.
+2. Rank passages in the unread pass partly by whether they qualify or negate the draft's claim ("is not considered an error", "specific to"), and run it whenever an answer contains an inference label. Downside: more false positives from generic negations, which costs reading time.
+
+### Agent 15 (rust-reference, missed rr-06, rr-23)
+
+**rr-06**
+
+1. I thought I had everything. E14 gave line 719, "If the repetition includes a separator…", and E15 gave lines 722-724, "If the repetition can match zero times … whatever comes after must be able to follow whatever comes before." Those two read like a complete list of the rules.
+2. The line numbers did point to it, but I didn't notice: lines 720-721 between E14 and E15 were never shown. The only read hint was `macros-by-example.md:684-717`, which ends before line 719, so it would not have covered the gap anyway. I didn't follow it because the excerpts already looked on topic.
+
+**rr-23**
+
+1. I knew something could be missing. I even wrote that the documents "do not say what happens on other items". That was a sign of a gap, and I wrote it down instead of checking.
+2. Yes. The line `read items/extern-crates.md:64-102` was offered, and E64 (66-70) and E65 (81-82) left lines 71-80 out. I didn't follow it because E64's wording, "may be applied to an `extern crate` item", seemed to answer the question by implication.
+
+**3. What I re-asked and when I stopped**
+
+I searched again or read more only where the excerpts were off topic or held no answer: self, loop, c-string, Thumb, static, tail call, thread stack, version, HashMap. If an excerpt was on topic, I treated the question as done, and I ignored `partial output_cap` because the skill calls it optional. I stopped after one round of re-asking and one more batch.
+
+**Changes that would help**
+
+1. **Mark small gaps inside one section.** When two pieces of evidence from the same section skip only a few lines, show those lines or add a marker like "[2 lines omitted: 720-721]". The risk is longer output and more noise.
+2. **Point hints at the gap.** A read hint should cover the lines missing between the pieces shown, not a range that stops before them. When a section has an allowed-positions or exceptions rule, its first line should appear with the evidence. The risk is that the tool needs a hand-picked list of rule names that won't carry over to other document sets, and hints get longer.
+
+### Agent 16 (rust-reference, missed rr-23)
+
+**1. Did I think I had everything?** No. I knew something might be missing, and I said so in the answer itself: "The documents describe it only as applicable to an `extern crate` item and do not say what happens if it is placed elsewhere." The batch output marked this question as incomplete: `Q23 partial output_cap +1 lower-ranked E69 E70 E71 E72 E73 read items/extern-crates.md:56-63`. The evidence also skipped lines. E69 was `items/extern-crates.md:66-70` (the intro and the note), and E70 jumped to `:81-82` (the syntax line). Lines 71–80, which presumably held the allowed-positions rule, were never shown.
+
+**2. Did anything point to the missing place?** Indirectly. The gap between E69 and E70 was a clear sign. The read hint, however, named `:56-63`, which comes before the `no_link` section and looks like the end of the previous one. So the hint led away from 71–80. I didn't follow it because it looked irrelevant, and I didn't read 66-82 myself. The skill says to "run the read its `partial` line names and an `--ask` for that fact alone" before calling a fact missing. I did neither. I treated the gap as silence in the documents rather than text I hadn't been shown.
+
+**3. What decided the re-asks and the stop?** I re-asked only where my answer would otherwise have been empty or vague: Thumb1, C strings, static vs const, `self`, tail calls, stack size, rust-version, HashMap. Q23 already had a usable core answer (`no_link`), so I ranked it as covered and stopped there. That was a judgement about effort, not something the output told me.
+
+**Changes that would have helped:**
+1. **Close small gaps between excerpts from the same file.** When two excerpts from one file are only a few lines apart under the same heading, show the lines in between, or say how many lines were skipped and under which heading. Risk: longer output and more noise when the gap really is irrelevant.
+2. **Make the read hint cover the best-scoring section.** For Q23 that would have been `items/extern-crates.md:64-82`, not a nearby range. Alternatively, flag rule-like markers in the skipped lines, such as `r[...allowed-positions]`. Risk: the hint can pick the wrong section when several score close together, and flags could clutter the output.
+
+### Agent 17 (rust-reference, missed rr-07)
+
+1. **Did I think I had everything?** Yes. E23 seemed to answer the question directly: "Negation (e.g. `-1`) is supported as a part of integer and floating point literals." E21 gave the contrast with `macro_rules`: "negation (e.g. `-1`) is never a part of such literal tokens". Two matching passages under the same heading felt complete. I didn't notice that the question asks what the *receiving* code sees, which is a conversion between the two token models rather than a property of either one. I don't know whether more doubt would have changed my reading.
+
+2. **Did anything point to the missing place?** Yes. Q7 in the first batch said `partial output_cap ... read procedural-macros.md:334-362`. The excerpts I saw stopped at line 355, so the suggested read went further into the same section. The skill calls that hint optional "when the excerpts suffice", and I decided they did. Q7 also listed E18 and E19 (`macro_rules` scopes, syntax index), which were noise and made the hint look generic.
+
+3. **What decided my follow-ups and when I stopped?** I only searched again for questions that had no direct statement: thread stack size, `rust-version`, tail calls, HashMap order, `use` of associated items, the r7 register, and the glob/outer scope rules. rr-07 looked answered, so it never came up again. I stopped once every question had either a direct quote or a failed targeted search.
+
+**Changes to the search output:**
+- **Show where an excerpt sits in its section.** For example: "E23 ends at line 355; section continues to 362 (7 lines)", along with the next sub-heading or rule ID if there is one. A short unread tail of the very section that answered me would have been cheap to read. Downside: more output, and agents may read every tail and use up the budget.
+- **Auto-attach the rest of the section when it is short.** Return the remaining lines (say, up to 10) inline instead of a hint. Downside: it crowds out other evidence under the cap and can pull in unrelated text where sections are long or badly split.
+
+## Agents that found such a place
+
+### Agent 1 (sqlalchemy, found sa-20)
+
+1. It came from asking again, but the answer turned up without my asking for it. My focused re-ask in call 6 ("ORM-enabled UPDATE DELETE does not invoke session events before_update") returned E6–E9, and none of those stated it. The deciding passages were in that call's "Not shown to you before" section: U16 (orm/session_events.rst:350-363) and U18 (orm/versioning.rst:14-20).
+
+2. In call 1, Q21 reported "First result lacks: enabled, version_id_col" and showed only a before_update recipe. In call 4, the versioning excerpts (E14–E17) described flush-time UPDATEs and never mentioned statement-level UPDATE. So I had nothing on the negation itself, and I re-asked using "not" wording.
+
+3. Changes that would help:
+- Rank warning, note and caveat passages that limit a feature (".. warning::", "only applies", "does not take effect") above descriptive passages on the same topic. U18 sits at lines 14-20, inside a warning near the top of the file, yet it never ranked as E.
+- When the query names an event or option, say which other files mention it in a restricting sentence.
+
+On the "Not shown" section: yes, I read it. From call 3 I used U5 (three pre-ping tries), U3 (future), U2 (Identity on SQL Server), U16 (create_savepoint), U12/U13 (Literal) and U14 (selectin). From call 6 I used U16 and U18. Noise: U1 (autocommit logging) and U6 (Oracle errors) in call 3, and U4 (HSTORE) and U3 (pool autoclass list) in call 6.
+
+### Agent 2 (sqlalchemy, found sa-02)
+
+1. **How I found it.** I went looking for it. The first batch's E5 showed the table row `IBM Netezza Performance Server [1]_ | nzalchemy_`. In call 4 I ran an `--ask "Netezza footnote nzalchemy"`, but it only returned the link targets (E30, lines 162-165). In call 5 I read `dialects/index.rst:140-160`, guessing that the footnote body sits just above those link targets. It did.
+
+2. **What told me something was missing.** The `[1]_` marker. It meant a condition was attached to the row, and no excerpt showed what it was.
+
+3. **Changes that would help other agents:**
+   - When a returned line contains a footnote or reference marker (`[1]_`, `[#]_`, `^1`), add the text it points to as an extra line in that evidence block.
+   - Return table rows together with the table's footnotes, just as section headings are attached now.
+
+**The "Not shown to you before" sections.** Yes, I read them. I used:
+- U3 (pre_ping "up to three times") for sa-01
+- U1 (Identity on SQL Server: only `start` and `increment`) for sa-24
+- U2 (`future` must stay True) for sa-12
+- U16 (rowcount counts matched rows) for sa-05
+- U12 (selectinload and tuple IN) for sa-25
+- U13/U14 (the `default_factory` chart) for sa-09
+
+Noise: the logging output examples, the baked IN example, the isolation and sessionmaker passages, the HSTORE passage, the insertmanyvalues SQL Server output, the transaction events, and the association proxy creator passages.
+
+### Agent 3 (go-docs, found go-16)
+
+1. **How I got there:** I didn't ask again. I followed a hint and then read on. In call 4 (the second batch), the "Not shown to you before" section included U28 (ref/mod.md:294-300) and U29 (ref/mod.md:310-316). U29 contained the "tries the next entry… error is reported" sentence. In call 5 I read ref/mod.md:300-312 to fill the gap between those two passages.
+
+2. **What told me something was missing:** In call 2, Q16 said "First result lacks: package" and suggested reading ref/mod.md:269-301. E38 talked about HTTP 404/410 fallback, not about resolving a package to a module. I skipped that suggested read at first. Instead, call 4 included an extra ask ("GOPROXY … fallback list"), and that surfaced U28 and U29.
+
+3. **Changes that would help other agents:**
+   - When a "lacks" hint fires, add the nearest passage containing the missing term as an E-excerpt, instead of only naming a range to read.
+   - Merge neighbouring passages from the same section (like U28 and U29) into one excerpt.
+
+**The "Not shown to you before" section:** Yes, I read it and used it.
+- **Used:** U28/U29 (go-16), U35 on go.env defaulting to auto or local (go-10), U20/U29 on pre-release versions (go-14), U23 and U18 on the 1.23 preview and the 1.28 requirement (go-08), U8 on GOMEMLIMIT (go-09), U38 on the GOPROXY default, U5/U6 from Effective Go (go-02).
+- **Noise:** contribute.html, weekly.html, gdb.html, go1.12 assembler, go1.10 reflect, the index.html tutorial listings, and go1.8 GOPATH.
+
+### Agent 4 (rust-reference, found rr-16)
+
+1. It showed up without my asking for it. My call-3 `read` covered patterns.md:165-204. That range only had the general identifier-pattern rules and ended with a `Continue` notice. In the same output, under "Not shown to you before:", entry U24 (patterns.md:345-359) showed the `let Person { name, ref age } = person;` example with "would result in an error because of *partial move*". In call 6 I read patterns.md:330-359 to get the rule above it, including the "cannot be copied" condition.
+
+2. The first batch's Q16 evidence (E43 closure capture, E44 wildcard) was off-topic, and its hint said "First result lacks: ref". The suggested read gave me the start of the identifier-pattern section, but nothing about mixing move and `ref` bindings. That told me the answer wasn't there yet.
+
+3. Two changes would help:
+- Point the suggested read at the passage that contains all the query terms (here 330-359, which has move, ref and struct), not at the top of the section.
+- When an excerpted example matches, include the `r[...]` rule just above it. That is where the conditions are.
+
+On "Not shown to you before": yes, I read it. I used U24 (patterns), U3 (main return types), U22/U23 (no_std), U26 (negative literals), U31 (closure Send) and U1 (unsafe attributes list). The noise was mostly closure-capture internals, token grammar, keyword lists and assembler directives.
+
+### Agent 5 (rust-reference, found rr-13)
+
+1. **How I got there:** I followed a hint. In the first batch, rr-13 came back as `partial output_cap … read names/name-resolution.md:284-354`. Call 3 ran that read, and the note ("These ambiguity errors are specific to expansion-time resolution…", with the `AMBIG == 1` example) was in it. I did not search again for this question.
+
+2. **What told me something was missing:** E34 covered macro reexports against textual macros, which is a neighbouring rule, not glob against outer scope. Nothing in the batch spoke to the "constant" half of the question. So I added the suggested read to the bulk read I was already doing for other thin answers.
+
+3. **Changes that would help:**
+   - When a question has two parts (macro vs constant), name the part with no evidence, e.g. "First result lacks: constant". That makes the gap obvious.
+   - When a matched rule has a `[!NOTE]` right after it that limits the rule, show that note in the batch excerpt instead of leaving it to a later read.
+
+**"Not shown to you before":** Yes, I read it.
+- **Used:**
+  - in call 3's output: U19 (glob-vs-outer, which I cited), U16 (r7/r6 table), U27 (proc-macro negative literals), U32 (closure Send), U4 (non_exhaustive cast), U22/U23 (no_std), U6 (main), U25 (S::self), U17 (repetition rules), U26 (partial move)
+  - in call 5's output: U14 (loop without break)
+- **Noise:** lists of link references (U2, U13, U20, U33, U35), inline-assembly stack passages, numeric and type-layout snippets.
+
+### Agent 6 (rust-reference, found rr-06)
+
+1. I asked again. My second batch (tool call 4) included the query "macros by example follow-set restrictions repetition", and its E1 (macros-by-example.md:719-724) gave the rules. In call 3, which ran at the same time, the "Not shown" list included U12 (macros-by-example.md:716-717). It showed only the lead-in sentence, "When repetitions are involved… This means:", without the bullets.
+
+2. In the first batch, Q6 returned only macro-ambiguity.md: definitions and the formal FIRST/ALPHA_SET reasoning, plus "First result lacks: may". That was appendix theory, not a rule I could quote, so I searched again using the chapter's name. I can't tell how much the "lacks" hint itself mattered.
+
+3. Suggestions:
+   - When an excerpt ends at a colon or "This means:", extend it through the list that follows. U12 stopped just before the answer.
+   - When the top hits come from an appendix or formal spec, also show the matching normative section from the main chapter.
+
+On "Not shown": yes, I read it. Passages I used:
+- names/preludes.md, the no_std warning (rr-21)
+- use-declarations.md:91-104, associated items can't be imported (rr-09)
+- types/closure.md:733-735, the Send rule (rr-03)
+- crates-and-source-files.md, main (rr-17)
+- patterns.md, mixed bindings (rr-16)
+- inline-assembly.md, r7/r6 (rr-12)
+
+Noise: link-reference blocks (loop-expr, name-resolution, macros-by-example), the keyword grammar, types/array, the wasm feature links.
+
+### Agent 7 (rust-reference, found rr-23)
+
+1. **How I found it:** I followed a hint. In my first batch, Q23 came back as `partial output_cap … read items/extern-crates.md:64-102`. In call 3, I added that exact read to a batch of reads, and lines 86-89 (allowed positions plus the rustc note) showed up there. I didn't search for it again.
+
+2. **What told me something was missing:** The question has two parts. E65, E66 and E70 covered "how to avoid linking" (`no_link` on `extern crate`), but none of them said anything about other positions. E65 ended at line 70 and E66 started at line 81, so I could see the excerpts skipped part of the section. The `partial` status gave me a ready-made range to read. I did the same with the other partial answers whose second half wasn't covered. I can't tell whether I'd have read it if the hint had named a different range.
+
+3. **Suggested changes:**
+   - **Show skipped rule markers.** When excerpts from one section leave a gap, list the rule IDs or headings inside it, e.g. "skipped: r[…no_link.allowed-positions], r[…no_link.duplicates]". That shows what a section leaves out without making the agent read it all.
+   - **Check each part of a question.** "First result lacks:" didn't fire here because all my query words matched. A check for which parts of a multi-part question have no matching excerpt would have flagged "other positions" directly.
+
+## Proposed changes
+
+1. **Follow the hints for the agent.** From the second call on, the added part ("Not shown to you before") first prints the lines that earlier `read` hints named and that you have not read, best ones first, instead of leaving it to you to run the read.
+2. **Never stop in the middle.** An excerpt that ends in mid-sentence, at a colon, inside a list, or right before a warning or note that belongs to it goes on to the end of that unit (a few lines at most).
+3. **Print footnotes.** When a shown line has a footnote marker, the note's text is printed with the added part.
+4. **An honest status.** In place of `evidence`, which only means that the selected text was printed, the question's line says `shown` and names what is visibly open, for example `open: note [1], "2.1" not found`.
+5. **Keep open hints in view.** Every later output ends with one line that lists the questions whose hinted read you have not made.
+6. **An instruction before the answer.** The skill says: before you answer, look up once, in one call, every claim that you would call inferred, unread or not stated; label only what is still open after that.
+7. **Name the question.** Each added passage says which of your questions it is for.
+8. **Add less.** The added part prints only passages that are likely enough to answer something still open, so it is short or empty when little is left, instead of filling its room every time.
+9. **Limits first.** Among passages of similar rank, those that limit or negate something (warnings, notes, "only", "not", in any language as far as the markup shows it) come first.
+10. **Parts of a question.** When a question names two things, the output says for which of them it has nothing.
+
+## Questions to you
+
+1. Whose explanation fits your own case best, and which one do you believe least? Correct your first reply if you now see it differently.
+2. For each proposed change: would it have changed what you did in this conversation? Answer "yes", "no" or "don't know" with one concrete reason. Go through your own calls; do not judge whether it sounds good.
+3. Which one would you build first, and which one would you not build? What is missing from the list?
+
+End with one line in exactly this form, with your three best by number and the one you would not build:
+VOTE: 1st, 2nd, 3rd; NOT: n
+
+Say "I don't know" where you cannot tell: an invented reason would mislead us. Refer to concrete calls and output of this conversation. At most 350 words.

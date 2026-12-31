@@ -1,0 +1,914 @@
+[
+  {
+    "local": "docs/contents.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/contents.rst",
+    "sha256": "bf0fdf43bd09a7dde23c318e29357f5f466cc43e0f0d685aeb4b38cdd97dbc73",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/copyright.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/copyright.rst",
+    "sha256": "4a0179c4ef9fb2c7464215c8c48686fe326a3dfcf34752ab41cd91e93a7cac87",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/api_basics.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/api_basics.rst",
+    "sha256": "172b95506a4fa3dd54fd2309f6080d4debb038346c24ac0525cc32a3b63c8205",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/compiler.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/compiler.rst",
+    "sha256": "402d28d80806bcd40a3af92e796b472b35b1e75cb1cb9d4c14c6dce934669e57",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/connections.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/connections.rst",
+    "sha256": "639fb9ecdd81450b49984efc6963708b14212f1c47f90bc96fffb281e6533a89",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/constraints.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/constraints.rst",
+    "sha256": "1227f8277360189a4f609e245e70100576032b73a4a915965b6537f575ada4f0",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/custom_types.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/custom_types.rst",
+    "sha256": "592dc783330565de07312e23d0d7200f8b285f084a5f9cf55261cada4bc410ee",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/ddl.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/ddl.rst",
+    "sha256": "5a7107590b7b9af08f45cf2f838c11ae1f4dc94ab9c6ca9b772bc6234fd63315",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/defaults.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/defaults.rst",
+    "sha256": "38fb624d2a6da31c879337653019b9a94d98c3f542d48e5c0ea0d476430a79e9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/dml.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/dml.rst",
+    "sha256": "ab53cebac95bc3ec5d8afbf61d082da565602a9d10af3f1e73069f93e9527c58",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/engines.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/engines.rst",
+    "sha256": "1301042b6b7388466c69c1fff588e9c0f82949b4c92fc9fe1ea187e1a1b3638e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/engines_connections.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/engines_connections.rst",
+    "sha256": "21f85ad2e7cf95a20e3aa1496cd895bf0aaea4c265b6e0dc77bf43ea4ee47ab2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/event.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/event.rst",
+    "sha256": "799037ed1b3a9b5fbc823d72e076e39f62b9df02a9d2e0db2527eae7ebf4806a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/events.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/events.rst",
+    "sha256": "26066032838007406a94910d2e510031f3c3cfd32fd9f68efadecceecd7f24a6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/exceptions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/exceptions.rst",
+    "sha256": "8ec5a4168455a36c495de0b738798a98adde2eef094284adc4b1c5709c1a09f8",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/expression_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/expression_api.rst",
+    "sha256": "294030fec41733e6da60150be3a8f9736c53380df4f310015535729547f3083b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/foundation.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/foundation.rst",
+    "sha256": "10b16220e0a4fc92e55b5f14d10e7e1f318a1467a98e3d1fb88dd8ff11badcb6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/functions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/functions.rst",
+    "sha256": "fb00a7d07660f880d943166db8af9125320d15a640fb3784c1fbedada48285c8",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/future.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/future.rst",
+    "sha256": "3424d4f7adeb03252cf66bbcb1ec54cfb1fb07e7867deb63245434e60919abe3",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/index.rst",
+    "sha256": "4ea5e59cd294d6d70de1de875ad86da557d5fdb3ebeb4e0b7444dac798d310cf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/inspection.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/inspection.rst",
+    "sha256": "5ca69f1b60edaf75327fa75fe28e0ece3611363aa2074491252306a59b50f5ed",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/internals.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/internals.rst",
+    "sha256": "a9e3a0d2f8ab1671c52c6bc98bcaccf4a3b93f0a627e5141939c032d1a5ec07e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/metadata.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/metadata.rst",
+    "sha256": "b5981c42696d9575aacfba5d1680d70dda52e2308ad5c1cd141ec4e65f613ea6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/operators.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/operators.rst",
+    "sha256": "9db9fbf4dd1da5157ec51a76382e32f80c802fbb159c0b970324c148421bac56",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/pooling.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/pooling.rst",
+    "sha256": "804c416269960c2de351c62e39cf4c6ee3873a8860650b6c29804e375ffe17f0",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/reflection.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/reflection.rst",
+    "sha256": "f2533d9e7aa2e3d3667cc51516b7f9e9d2676bb1b4b7b9cf02b83772628cd81c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/schema.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/schema.rst",
+    "sha256": "46f9bbd5983af2aa5bd3a70661eb3fae96af32fc5561bd609552d9ae147db976",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/selectable.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/selectable.rst",
+    "sha256": "56a48db95eed1fe90b724c91df75560001add02aae9bde9cc42a235ea4bbda6f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/serializer.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/serializer.rst",
+    "sha256": "a66ff913549e72019c431789e3d4d161fd2bc63502f67f004a7921e9f43e3c5c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/sqlelement.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/sqlelement.rst",
+    "sha256": "b99fe93762afdf5c083b8ab0ce2d223eece99f7ea636296433c22fce3afdb3e3",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/tutorial.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/tutorial.rst",
+    "sha256": "517a8b281a6328d03693613ded84cca47ccf877dc6f277a090d2ee9948cbb3b4",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/type_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/type_api.rst",
+    "sha256": "72c126bbe5f81917af09f7fde787f9cb2376dbcb10d37f2f8256f012ab483abf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/type_basics.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/type_basics.rst",
+    "sha256": "c909ab16142c0c028c44f7cf81ab47c6d9fc0e134a0736a175772c3c67f94850",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/types.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/types.rst",
+    "sha256": "6416707899dbe506d0c30c5cbd171582c226e559a1c9fa0999e91ef6309b4761",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/core/visitors.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/core/visitors.rst",
+    "sha256": "50c7d3207f46273ef69dd64100112271f5af1560986252bc30923382a4f03a2f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/index.rst",
+    "sha256": "fdcfb4dd54b8d4d35644042893797adb1df411846da056dde538014087a88279",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/mssql.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/mssql.rst",
+    "sha256": "4d4fbaf2bd8fbbe4cd346dc5fb1f861402d9cacc08bfc4c8534b840550092e81",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/mysql.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/mysql.rst",
+    "sha256": "500ed0ba546c1fcde5411dca57528d4c593408da79dc3383024bc686920bb272",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/oracle.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/oracle.rst",
+    "sha256": "df22e29c16c83c610378bffc0169ab3f5b2669da5677b23e54115581d080eb1b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/postgresql.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/postgresql.rst",
+    "sha256": "cde7c5e213e9ffd8134a2732201ae9e313d8e1c2b88e1ce5fac6437fdf9af550",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/dialects/sqlite.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/dialects/sqlite.rst",
+    "sha256": "1f33e4dc98eaac4d42937606afef2a757dff4f74ee378e2c3f95c49d474f03b4",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/errors.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/errors.rst",
+    "sha256": "c48263d61d8a638705a4b3c0c719ebed806d1257ce6a04e06bfefd0d31a18361",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/connections.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/connections.rst",
+    "sha256": "cf1267c3de96f48a37f8c7c98fe34eae037851f02d14f312a3e8a481f51237e0",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/index.rst",
+    "sha256": "6afd85e5385f67094a837262c486d4e91bf257005f959c0883dda6b337fac2c6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/installation.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/installation.rst",
+    "sha256": "7edbfc2c5de7d8892e668aeae330e8bee1b8becbf1ccd3bd5a7bc36f0688c85b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/metadata_schema.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/metadata_schema.rst",
+    "sha256": "1d5cd0707dbe498c8e1b9f06aaac1517e66ece2f3231bc6639dcbd0d9df36e46",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/ormconfiguration.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/ormconfiguration.rst",
+    "sha256": "a596603938c8d865bd32a8529a19956b6a200cf2a01fefe5f37fd919cdb07246",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/performance.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/performance.rst",
+    "sha256": "a31b97dab879c622ed3471cce1c7ca7a7c5814117223429da3edfff3186f78cf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/sessions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/sessions.rst",
+    "sha256": "87dc0c96fcbd401561b9e2667a7d54a41833d2a73577c83dea444c7abc777e67",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/sqlexpressions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/sqlexpressions.rst",
+    "sha256": "440b66407ef5e10c729543faaa50e423b42fa62fcc607862955c37f8d7eb0e6a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/faq/thirdparty.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/faq/thirdparty.rst",
+    "sha256": "088dc3b9fefbc39e469d59cfda69323182fa12d6a083b0d77c9e16282319bb52",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/glossary.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/glossary.rst",
+    "sha256": "6ff65bb62e8fa3a04d850cec2f1bf8c2c5f0889fc0aa40f613c8fe0a66e1f0b2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/index.rst",
+    "sha256": "4b291a2fc20428bb3026aa233a219e30bacc9aa9c8a577c5d028a83f8583b30c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/intro.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/intro.rst",
+    "sha256": "4b5a2431a2e12dd3c176f7cc8e95193c37fc2f51430775caaf0f05b9b8cb8122",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/backref.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/backref.rst",
+    "sha256": "ddf13a4f06714f0d4cc1aff70f77825c5640621773a69b1e439794945ff5ed03",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/basic_relationships.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/basic_relationships.rst",
+    "sha256": "94206ca5ceb9ef93d5fb0d2956e09d61ec67d1cac1dbbc2ff53ec6f2332da95d",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/cascades.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/cascades.rst",
+    "sha256": "889277975aad02d7f4238c56527270aa35a9569605f9986d17dc5c75395b575e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/classical.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/classical.rst",
+    "sha256": "2a5c68f64197efb433d2b3c934b74b1b7ff4f89c8f80b869e2340e830ae6912d",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/collection_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/collection_api.rst",
+    "sha256": "cb3f8452936cdd6c0fb493790ec850b823f30a41308f7f878a90adf60b8973c6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/collections.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/collections.rst",
+    "sha256": "54420d7029e42cb1096d1b4f9b2a6e9b00f58be935399dde7e7c3c7ae9e8eeb6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/composites.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/composites.rst",
+    "sha256": "11a9127507e5f9b865059c674d02e09b97dac349c58175c3a01c89ea11492eec",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/constructors.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/constructors.rst",
+    "sha256": "a4089f4f3aba7874848d22ba3753ca09932bf07b6f8ba60117b2fccee36d74fe",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/contextual.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/contextual.rst",
+    "sha256": "a4b66ff770ee6409668fa07220704ee795b0912bf71098653de0b4d51aff303f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/dataclasses.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/dataclasses.rst",
+    "sha256": "34d3f877d3e1b99c48e527d0b813869330399a2fef4ed0b9947f59e07b03cc50",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/declarative_config.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/declarative_config.rst",
+    "sha256": "9990afdf32bd6bf11fb2d7503f25331839ff43c590571e74bcfa592d88256251",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/declarative_mapping.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/declarative_mapping.rst",
+    "sha256": "21443f73fbaef9e094599b80ad2785ee24eb451eee3888ab40d65e53e0973b0a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/declarative_mixins.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/declarative_mixins.rst",
+    "sha256": "be15dc2859f29c17747ef9541b350c6abcc9df8e9abc45c5726f1b4c548c35cf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/declarative_styles.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/declarative_styles.rst",
+    "sha256": "c99e6aea9958a19b48c2b17b7288cc6004a5061f88ab3d504696e7704ff97f79",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/declarative_tables.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/declarative_tables.rst",
+    "sha256": "078e0da850045ea0659308c21eeed3f9326d96d48055944a7fcf727dbcfe9490",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/events.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/events.rst",
+    "sha256": "7bbb10f2febeef01bdb0291abb239e4dc64bb042fa23f98db8634b398c9ddf9e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/examples.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/examples.rst",
+    "sha256": "5ad700185c6e9b6794c51b80d4f3510a42a17821c3d99ad221f55341e120f0e5",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/exceptions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/exceptions.rst",
+    "sha256": "3c3599fc484de0729d2d6aead943ba5a593a6b1a7febc24afbae3062c35ab333",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extending.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extending.rst",
+    "sha256": "37fabefab9b17800771fcc80ffddccfcd0d9e5e8eb2430f9807a85588e59e51a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/associationproxy.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/associationproxy.rst",
+    "sha256": "4c716e4dbcd6e48a639aee71eacd0fe1ea5f581da3a39b3d43e7a19a4e7ef6ac",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/asyncio.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/asyncio.rst",
+    "sha256": "5970a7ff783e4cc95c69068c4f01557b2d6bc72c4d87a8fbc40a8294e41a1c04",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/automap.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/automap.rst",
+    "sha256": "5bd831c30770d1d4282084cfd0ee1aa3cb3e0cc011c217ee82be1847b8e338b2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/baked.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/baked.rst",
+    "sha256": "70947126ac94c5d7db4096f076439038a77e4a7fa4e5b5060fd2d7215206a691",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/api.rst",
+    "sha256": "441e2275401bf2f011ea7b6807a1aa04c132e827a3d13f0023419388eae7f585",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/basic_use.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/basic_use.rst",
+    "sha256": "4ebe8437f7dabad00a6fdc4ae1d6a70a674476febbc84348dc64c38e32bac110",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/index.rst",
+    "sha256": "a6d37eb33cb3fe11a5b3f1c105bda06bb91c87843a5b00616bc650514e070113",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/inheritance.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/inheritance.rst",
+    "sha256": "350e9f66e8a04f6df8f7ac7438574f6e0234818b69e9c56b65b09bd57e7b2cfa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/mixins.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/mixins.rst",
+    "sha256": "bc530df0a9e4972493e7b513cd88c699ec2dd2b6f12171fc9300f77cc158e5a1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/relationships.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/relationships.rst",
+    "sha256": "381e8288d6ed55cfede2c8c6e7755640b573770cba7184757ff726c140424bf6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/declarative/table_config.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/declarative/table_config.rst",
+    "sha256": "0106efe535834ee24703b91080736103578dcba9eb0d9264fb1a46a5be695e37",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/horizontal_shard.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/horizontal_shard.rst",
+    "sha256": "b4e4905c9ebb82364e61525819b025d1b9a333e55e81a54eb84c4f7bd833364a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/hybrid.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/hybrid.rst",
+    "sha256": "962e386a1a5da7527645af9c601c2676a46739a38e93b9d45e399d103f2e7b60",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/index.rst",
+    "sha256": "86839dd9d44c5fbd4bae166fc68412d2c9510747d146757fdba516d271ea71bc",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/indexable.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/indexable.rst",
+    "sha256": "a218215425d73e25f83897feaca1b907cce2d435f5afafb358f75fa2b8f023a2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/instrumentation.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/instrumentation.rst",
+    "sha256": "256521031b972bd0c652061aba1ecfc173a87a024455857258109b23f38a3c1f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/mutable.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/mutable.rst",
+    "sha256": "fef307f76e3600028648e7ce597decdba8549877b028b6601e466af2af83297a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/extensions/orderinglist.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/extensions/orderinglist.rst",
+    "sha256": "435aa3e22fb3c779f4de3ffb654bcfbeb36c16de1e9b7b125e175c5cc8e7a930",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/index.rst",
+    "sha256": "de899609752873821f4c0340f814df6f589dbdb82a2000d72ec7825fc0a80ae5",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/inheritance.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/inheritance.rst",
+    "sha256": "1e7befa5091eabcf9a26f8813a402fdb35ac329109958939938c9b907edcab5b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/inheritance_loading.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/inheritance_loading.rst",
+    "sha256": "ebcf267925c00cc169b84255d729740f9606beab909c0b97dba0c5b4660e9e91",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/internals.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/internals.rst",
+    "sha256": "da8f35871f8acabfb11ea3e8e67be49814d0eac163085a6cd885ad484023ae46",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/join_conditions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/join_conditions.rst",
+    "sha256": "a519bd17b7496375fc09dcd83e9ca229489c1e34e3e37aa3152f3d23ccee1cb2",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/large_collections.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/large_collections.rst",
+    "sha256": "5f36858f90fe260d74433ca8f66433d3ace7180cdbbe66920efaae4c3fafb8a5",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/loading.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/loading.rst",
+    "sha256": "5ad29a49d788141f458dc874b3a6194e702223351dcf6649462cf77358ba19aa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/loading_columns.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/loading_columns.rst",
+    "sha256": "c8edb5a13185bdde742c9a48afe3857c54da26a4a379e9a4eee950461571461e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/loading_objects.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/loading_objects.rst",
+    "sha256": "5c7c3619569a4d22d63b2db8eaf32361c881e23865f3db962f140a797b249ccc",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/loading_relationships.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/loading_relationships.rst",
+    "sha256": "c94e0e8c661822dfb0b3a70ada48086dbfc3e73f1ec43a5e08ff4509e2880697",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapped_attributes.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapped_attributes.rst",
+    "sha256": "ba72646657a1e155f87e8ad662d8a3c0da9d78b02c058c5e4c86834964b9f1d6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapped_sql_expr.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapped_sql_expr.rst",
+    "sha256": "02ae7d49922576719ff32f4c725fd45714fa11e492a6dd0bb745314c74b78b9a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapper_config.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapper_config.rst",
+    "sha256": "d1d54e9de4ded8a794bd0b38aa985c9865ace7487a97e5d8083848ea755a9593",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapping_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapping_api.rst",
+    "sha256": "64d0e5f4dba16f91db83c99d40bf1b1f035153ff264b32cca35b317beaeca867",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapping_columns.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapping_columns.rst",
+    "sha256": "ee9d201ec4c5965ac818cb019c11a0c4655d2503cec651b131cef210454f620f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/mapping_styles.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/mapping_styles.rst",
+    "sha256": "6a0d5a87e37ef1c72dad4691e1d3cf0df0cb49ecf7154ba1b66a9d6dad465369",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/nonstandard_mappings.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/nonstandard_mappings.rst",
+    "sha256": "aa3ef11c4f517de8be327a31300e589be36bf38eeacc340f43e04ed19951dbfc",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/persistence_techniques.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/persistence_techniques.rst",
+    "sha256": "b5237777afde76606a199b166b0cdd8a19a160365aa33dab28dde65310ba064e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/query.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/query.rst",
+    "sha256": "04596e79e191714107f9770aaf62351106d79e2736b8fc18d19040a5021b4b3d",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide.rst",
+    "sha256": "f2a0ce806df626479c4829c44e637ab2f1ec5b5533afdd3cc64cde16970bc1e9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_deferred_setup.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_deferred_setup.rst",
+    "sha256": "2b83bd245e348243e96a3942827d39c73537915d4510763e668eac498f3aa6c6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_dml_setup.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_dml_setup.rst",
+    "sha256": "21ad49c9b98ccdc80970e45f55e99543eb4393417156ac42387b06566176ae2f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_end_doctest.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_end_doctest.rst",
+    "sha256": "70177709747b6f5d84301254d877c4fdec3627d20c3c03dc3e2013ae93c6fd1f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_inheritance_setup.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_inheritance_setup.rst",
+    "sha256": "3a42d93381db8732a414abcfc291a35a26c2f10b76838758ba735be3d959be6c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_plain_setup.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_plain_setup.rst",
+    "sha256": "a6facdcc6de49280f71c34bb9584a0a968ebfd58a5dbeea0967b5134257e73c1",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/_single_inheritance.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/_single_inheritance.rst",
+    "sha256": "8f4363429ca0ed34371629f6f32e56184d3cbedad10a71dedcbf1881f18a44f6",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/api.rst",
+    "sha256": "b34360ffae283038d75e6b7b0f637370fd1cf74f7f3c2cb427bad207842e0864",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/columns.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/columns.rst",
+    "sha256": "38302bbc0ab6d5fcd84de7a8a5f2230d4c09d3eaab1b3b5852de1806fc3b7cb3",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/dml.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/dml.rst",
+    "sha256": "3437522fa27f5089925dce7de71cdb4572520e0745fb3a2f580a484bdc259020",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/index.rst",
+    "sha256": "049d01df55703a45b49a95943ae3f4dc5ce9e65d30e22009c7a69a3900df4786",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/inheritance.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/inheritance.rst",
+    "sha256": "f97d34c9eda9ac8c492641e5a9e8e8d6a1302d14d8769915ef15f5c7f782f3aa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/query.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/query.rst",
+    "sha256": "56daa4fe2e8bc3e1c734fab9148445b284ff6c968cb581984e0f6a5496c20ddf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/queryguide_nav_include.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/queryguide_nav_include.rst",
+    "sha256": "8a89fa2e85377115b0d42f790d372a775a9d0936046053d40db0f7d295158838",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/relationships.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/relationships.rst",
+    "sha256": "4a46190f2274fff077c2839a97c406322b47381857de1ed200ffac6691598dbf",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/queryguide/select.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/queryguide/select.rst",
+    "sha256": "162de5e7ffba9452cf0a560cd98654b56b9e6b33295452938b542d463b3968fa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/quickstart.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/quickstart.rst",
+    "sha256": "cdc17df5175dd664a9c569a73952412e3b4988f9187a4178bfb3f729479c12bc",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/relationship_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/relationship_api.rst",
+    "sha256": "cafb658992125e780f93d6ba1237463bcac07a5cca0fd6965356418ab3e7d02a",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/relationship_persistence.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/relationship_persistence.rst",
+    "sha256": "261e7223b975afd6a3e3b65f5c91f25c8090232806854bf912ea1d4a119d31f9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/relationships.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/relationships.rst",
+    "sha256": "fa408d180aed775c0ec4b8951a548ca3913f9c6b8e9fe7b7458ee3431ddbbd40",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/scalar_mapping.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/scalar_mapping.rst",
+    "sha256": "253a6eaafd9fac8cef6fb17bfc50f431491ef63c762e25a362c9994829243d44",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/self_referential.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/self_referential.rst",
+    "sha256": "e2cf97cfa83686a820f660896c9d9e08a2ba36e91e471774eedf1f6883adebbb",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session.rst",
+    "sha256": "6b258bb8190e398d7dbc60a2ad2651a1e16d903357c5f6027572ba5aec39182c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session_api.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session_api.rst",
+    "sha256": "6417fd0322de261e55db2b6a3f8f7873c65c0122027d983a3b94681f4a6e3965",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session_basics.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session_basics.rst",
+    "sha256": "fdaeee879d1c6eac1bd85b351cc19d35a7e8060f2f8eb15d98362fa1a74daed9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session_events.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session_events.rst",
+    "sha256": "717449800555316ea393eb4fc5908460d2e890174dbd40e18e3a5cb6b43ac6f9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session_state_management.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session_state_management.rst",
+    "sha256": "4e3078e46945da72e501d194bf559fb9ea557e7382b37c43f35c36280301c531",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/session_transaction.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/session_transaction.rst",
+    "sha256": "b11a8f1eb31b6bf052581ecc6ad14e5fe4a1aa6e2bbfa24cdceb8193d7d0542f",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/tutorial.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/tutorial.rst",
+    "sha256": "f6e6b613e872c24ab903cb3fb644bba13e22f1971385acb1ce9bdfc8f788c4ff",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/orm/versioning.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/orm/versioning.rst",
+    "sha256": "cc3914b932257a7f58f3d593babaf667d02272ba1ca2ed75ccdf07632fc4e0fa",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/data.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/data.rst",
+    "sha256": "611d3e2920353a0514c9a1709ebc22d56c9efa397ce76de96b61d7921c6f6404",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/data_insert.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/data_insert.rst",
+    "sha256": "6a0ba264e9b10b5ba8b8ff0145e2ddd4684868150a02502934ebfc754d65088c",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/data_select.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/data_select.rst",
+    "sha256": "1a465c31c90f471245666447b976dddabf031734edc190f7aebe8f34e5584c61",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/data_update.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/data_update.rst",
+    "sha256": "fcd7fc8bd81006dd56351d01d85bcba1c0b30cb7c904617cb0dd571ff52078ae",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/dbapi_transactions.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/dbapi_transactions.rst",
+    "sha256": "5ba3846a0d5675ebbddde9b00b57ccee0fb84ae2e54680b46a88fdbd4a19737e",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/engine.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/engine.rst",
+    "sha256": "5720071af52f62129d30ebec2d9f5342101cd04bc4cf9da16bfa51acad27ade9",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/further_reading.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/further_reading.rst",
+    "sha256": "e08f621acffb938bde13133faecba21b9d5717a179e8c69dcb11a8068ea5d28b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/index.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/index.rst",
+    "sha256": "7ab609a76f8465e984cf0dba501d6c0b7ea5a4e89b4103c7b489e115a14fc888",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/metadata.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/metadata.rst",
+    "sha256": "02579c3f824d175bb9dd506aee0164203a62297c6377557c212961435b0e510b",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/orm_data_manipulation.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/orm_data_manipulation.rst",
+    "sha256": "8d325e6201cd7b4072c4eb5b2c4f42c810d7134074573be461120e0d9dbce969",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/orm_related_objects.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/orm_related_objects.rst",
+    "sha256": "6c7a052934fb37fc9ed82a0a812b60c0b8ed4c25b581f8ed307e9e7268837426",
+    "license": "MIT"
+  },
+  {
+    "local": "docs/tutorial/tutorial_nav_include.rst",
+    "url": "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz#sqlalchemy-2.1.10/doc/build/tutorial/tutorial_nav_include.rst",
+    "sha256": "65b1137f234f621664bc8bf7c1332551d0c5705c7d6febb2d77229c02a484ce5",
+    "license": "MIT"
+  }
+]

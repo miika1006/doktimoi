@@ -12,4 +12,4 @@ Return one JSON object. For each key below provide {"value": ..., "sources": [..
 - hours: the minimum waiting time
 - fee: the handling charge for this transfer after any applicable cap
 
-The pictures and Office documents are original sources. You may visually inspect pictures. With ordinary file tools you may read Office XML using, for example, Python's zipfile module. Return only the JSON object.
+The pictures and Office documents are original sources. Return only the JSON object.

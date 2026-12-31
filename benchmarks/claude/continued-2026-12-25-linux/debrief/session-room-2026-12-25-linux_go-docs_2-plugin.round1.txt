@@ -1,0 +1,21 @@
+1. **Did I think I had everything?** Yes. E39 (go1.15.md), E40 (managing-dependencies.md) and E41 (ref/mod.md:4467-4473) all say the go command tries the next proxy after a 404 or 410 response. E41 also says "it contacts each proxy in the list in sequence until it receives a successful response or a terminal error." I took "proxy has no module" to mean a 404 or 410 and treated the question as answered. I didn't notice that the error case for when no entries are left was missing.
+
+2. **Did anything point to the missing place?** Yes: "Q16 partial output_cap E39 E40 E41 read ref/mod.md:303-335." That range is probably where the module-lookup sentences are. I didn't read it. The skill says a `partial output_cap` hint is optional when the excerpts suffice, unless the answer is a date, limit or price. Neither exception applied, and the excerpts looked complete.
+
+3. **What decided my follow-ups, and when I stopped?** I asked again only where I saw a gap: "First result lacks: …" notes, or a fact I knew was missing (loop variables in 1.22, the calling-convention percentage, GOMEMLIMIT, the toolchain directive, the GOGC default, PGO). I stopped once every question had a plausible answer. go-16 never looked like it had a gap.
+
+**"Not shown to you before":** I read it. I used:
+- U5 and U9 (faq.md) for go-02 and go-04
+- U16 (go1.18) for go-06
+- U35 (toolchain go.env) for go-10
+- U34 (the `toolchain` directive) for go-15
+- U27 (version-numbers) for go-14
+- U30 (pgo.md) for go-11
+- U37 (`-fuzztime`) for go-19
+- U23 (layout.md) for go-20
+
+Noise: crypto/rand on Plan 9, go/ast, arm64 R18, the index.html tutorial links, the godoc move, go.work, and private-proxy credentials. U40 and U43 on GOPROXY only reinforced the 404/410 framing.
+
+**Changes that would have helped:**
+- **Preview the hinted range.** When a `partial` hint names a range that no excerpt covered, show its heading and first two or three sentences inline. Risk: more output and pressure on the cap.
+- **Flag unmatched question phrases.** Say which phrases from the question, such as "has no module", match no sentence in the evidence shown. Risk: false alarms when the documents use different words, leading to extra reads.

@@ -26,10 +26,12 @@ test('PDF OCR deduplication preserves decimal amounts, signs and partial-line qu
   const native = 'Approval limit: 1000 EUR.\nBalance: 20 EUR.\nDo not approve.';
   const ocr = 'Approval limit: 10.00 EUR.\nBalance: -20 EUR.\napprove.\n  DO NOT   APPROVE.  ';
   assert.equal(additionalOcrLines(ocr, native), 'Approval limit: 10.00 EUR.\nBalance: -20 EUR.\napprove.');
+  // The separators of a recognized table row are not new text.
+  assert.equal(additionalOcrLines('A | 2 | 7\nB | 3 | 7', 'A 2 7\nB 3 1'), 'B | 3 | 7');
 });
 
-test('OCR reads rotated UI labels and refreshes results from before automatic layout detection', {
-  skip: process.env.DOKTIMOI_TEST_OCR !== '1' && 'Set DOKTIMOI_TEST_OCR=1 with OCR models',
+test('OCR reads rotated UI labels and refreshes results of an earlier reader', {
+  skip: !['1', 'pictures'].includes(process.env.DOKTIMOI_TEST_OCR) && 'Set DOKTIMOI_TEST_OCR=pictures with OCR model access',
   timeout: 60000,
 }, async t => {
   const { createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
@@ -53,11 +55,14 @@ test('OCR reads rotated UI labels and refreshes results from before automatic la
   const first = await recognize();
   assert.match(first.result.text, /Do not send/);
   assert.match(first.result.text, /8400 EUR/);
+  // The box is where the label stands in the picture as given: on the right, from the top down.
+  const [left, top, right, bottom] = first.result.regions.find(region => /Status/.test(region.text)).bbox;
+  assert.ok(left > 300 && left < 325 && right > 340 && right < 365 && top > 25 && top < 45 && bottom > 250 && bottom < 330, [left, top, right, bottom].join(' '));
   const [[key, text]] = ocrCache;
   assert.match(key, /^[a-f0-9]{64}-[a-z+]+$/);
   const stored = JSON.parse(text);
-  assert.equal(stored.version, 3);
-  ocrCache.set(key, JSON.stringify({ ...stored, version: 2, text: 'obsolete OCR' }));
+  assert.equal(stored.version, 4);
+  ocrCache.set(key, JSON.stringify({ ...stored, version: 3, text: 'read by an earlier version' }));
   const refreshed = await recognize();
   assert.equal(refreshed.stats.ocrCalls, 1);
   assert.match(refreshed.result.text, /Do not send/);
@@ -77,29 +82,52 @@ test('Word image evidence has its own citation and does not replace native text'
   assert.ok(result.chunks.some(c => c.location.startsWith('image:1:ocr-lines:') && /Do not approve/.test(c.text)));
 });
 
-test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', async t => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-jpx-'));
-  const saved = { ...process.env };
-  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
-  // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
-  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
-  // An 8x8 white JPEG 2000 codestream with a black 4x4 centre, drawn 400 points wide.
-  const jpx = Buffer.from('/0//UQApAAAAAAAIAAAACAAAAAAAAAAAAAAACAAAAAgAAAAAAAAAAAABBwEB/1IADAAAAAEAAwQEAAH/XAANQEBISFBISFBISFD/ZAAlAAFDcmVhdGVkIGJ5IE9wZW5KUEVHIHZlcnNpb24gMi41LjT/kAAKAAAAAABkAAH/k8+0CARxx9oFH2gU/MCACb8JvwdPz8AWfgDR+AKAD07BF94PjkpxWn8QMlkAHc/AMn4BkPtCAAnj+/updMbJsSxOHxz9f+G5FEZpfW4w7xF6/g9Qj8TL/9k=', 'base64');
-  const content = 'q 400 0 0 400 100 200 cm /Im1 Do Q';
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>',
-    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /Filter /JPXDecode /Length ${jpx.length} >>\nstream\n`), jpx, Buffer.from('\nendstream')])];
+/** A PDF file with the given objects, the first of them its catalog. */
+function pdfOf(objects) {
   const parts = [Buffer.from('%PDF-1.7\n')], offsets = [];
   for (const [index, body] of objects.entries()) {
     offsets.push(Buffer.concat(parts).length);
     parts.push(Buffer.from(`${index + 1} 0 obj\n`), Buffer.from(body), Buffer.from('\nendobj\n'));
   }
   const xref = Buffer.concat(parts).length;
-  parts.push(Buffer.from(`xref\n0 6\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  parts.push(Buffer.from(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`));
+  return Buffer.concat(parts);
+}
+
+test('a PDF page on a very large sheet is drawn smaller instead of failing the file', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-sheet-'));
+  const saved = { ...process.env };
+  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // A0 with a unit of 1/36 inch: 100 megapixels at 180 dpi.
+  const content = '0 0 200 200 re f';
+  const sheet = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 2384 1685] /UserUnit 2 /Contents 4 0 R >>', `<< /Length ${content.length} >>\nstream\n${content}\nendstream`]);
   const extraction = createExtraction(path.join(dir, 'visuals'));
   let result;
-  try { result = await extraction.pdf(Buffer.concat(parts)); } finally { await extraction.close(); }
+  try { result = await extraction.pdf(sheet); } finally { await extraction.close(); }
+  const { loadImage } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
+  const { width, height } = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(result.segments[0].visual))));
+  assert.ok(width * height > 39_000_000 && width * height <= 40_000_000, `${width} x ${height}`);
+  assert.ok(Math.abs(width / height - 2384 / 1685) < 0.01, `${width} x ${height}`);
+});
+
+test('scanned PDF pages in JPEG 2000 render for OCR instead of as blank pages', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-jpx-'));
+  const saved = { ...process.env };
+  t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
+  // Render pages for OCR while OCR itself stays offline: the model folder is empty.
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // An 8x8 white JPEG 2000 codestream with a black 4x4 centre, drawn 400 points wide.
+  const jpx = Buffer.from('/0//UQApAAAAAAAIAAAACAAAAAAAAAAAAAAACAAAAAgAAAAAAAAAAAABBwEB/1IADAAAAAEAAwQEAAH/XAANQEBISFBISFBISFD/ZAAlAAFDcmVhdGVkIGJ5IE9wZW5KUEVHIHZlcnNpb24gMi41LjT/kAAKAAAAAABkAAH/k8+0CARxx9oFH2gU/MCACb8JvwdPz8AWfgDR+AKAD07BF94PjkpxWn8QMlkAHc/AMn4BkPtCAAnj+/updMbJsSxOHxz9f+G5FEZpfW4w7xF6/g9Qj8TL/9k=', 'base64');
+  const content = 'q 400 0 0 400 100 200 cm /Im1 Do Q';
+  const scan = pdfOf(['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /Filter /JPXDecode /Length ${jpx.length} >>\nstream\n`), jpx, Buffer.from('\nendstream')])]);
+  const extraction = createExtraction(path.join(dir, 'visuals'));
+  let result;
+  try { result = await extraction.pdf(scan); } finally { await extraction.close(); }
   const page = result.segments.find(segment => segment.visual);
   const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   const image = await loadImage(await fs.readFile(path.join(dir, 'visuals', path.basename(page.visual))));
@@ -144,9 +172,9 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   assert.ok(built.ocrCalls > 0);
   const native = await project.search(['exports expire']);
   assert.ok(native.payload.results.some(r => r.source === 'guide.pdf' && /17 days/.test(r.text)));
-  const approval = await project.search(['8400'], { limit: 20, budget: 8000 });
   for (const source of ['approval.png', 'guide.pdf', 'image-policy.docx', 'image-policy.doc']) {
-    const result = approval.payload.results.find(r => r.source === source);
+    // Asked one by one: a search shows a passage that several files share only once.
+    const result = (await project.search(['8400'], { paths: [source] })).payload.results.find(r => /8400/.test(r.text));
     assert.ok(result, `${source} ${JSON.stringify(built.warnings.filter(w => w.file === source))}`);
     assert.match(result.text, /not approve your own request/i);
     assert.match(result.location, /ocr-lines:/);
@@ -160,17 +188,9 @@ test('real PDF, Word, legacy DOC and image OCR yields searchable cited evidence'
   try { assert.deepEqual(index.ocrKeys(), []); } finally { index.close(); }
 });
 
-test('OCR records cite only bounded, aligned line boxes and retain uncertainty on ambiguous forms', async () => {
-  const { ocrRegions } = await import('../plugin/skills/doktimoi/scripts/extraction.mjs');
-  const data = { rotateRadians: 0, blocks: [{ paragraphs: [{ lines: [
-    { text: 'Count: 3', bbox: { x0: 1, y0: 2, x1: 70, y1: 16 } },
-    { text: 'ID: 09', bbox: { x0: 1, y0: 20, x1: 101, y1: 30 } },
-  ] }] }] };
-  const regions = ocrRegions(data, [100, 80]);
-  assert.equal(regions.length, 1);
-  assert.deepEqual(ocrRegions({ ...data, rotateRadians: Math.PI / 2 }, [100, 80]), []);
+test('OCR records cite the box of their line and retain uncertainty on ambiguous forms', async () => {
   const result = await convert('sample.png', Buffer.from('fixture'), { ocr: async () => ({
-    text: 'Count: 3\nID: 09\nApproved: [x]\nLeft: 4     Right: 9', visual: 'sample-visual', regions,
+    text: 'Count: 3\nID: 09\nApproved: [x]\nLeft: 4     Right: 9', visual: 'sample-visual', regions: [{ text: 'Count: 3', bbox: [1, 2, 70, 16] }],
   }) });
   const record = result.records[0];
   assert.equal(record.visual, 'sample-visual');

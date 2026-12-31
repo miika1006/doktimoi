@@ -1,0 +1,134 @@
+{
+  "startedAt": "2026-12-28T09:03:34.224Z",
+  "corpus": {
+    "manifestSha256": "84d5615f4afff09b5b59a2644369eaae2ddfb0d2b0ed886bf2ab975710d19dab",
+    "files": 70,
+    "bytes": 77804900
+  },
+  "node": "v26.13.0",
+  "platform": "win32-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "8350470935750566a720ce2046886384ea7fbdfdd07fa53c321c77a16e91da3a",
+  "taskPath": "c:\\TEMP\\doktimoi\\benchmarks\\corpora\\ely-pdf\\task.md",
+  "taskSha256": "74f0843336a4c249880e5a712905fa26bff9122107e322db3c5c164d1fd0074a",
+  "skillSha256": "e44b86e3053ec30b36eef45afc5c6d4d5dc0d150f1fc84a6317e135bf8f96b4f",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 177228,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "af4c7037-3f1d-409d-926b-0e80dc87b608",
+      "usage": {
+        "input_tokens": 3029825,
+        "cached_input_tokens": 2865304,
+        "cache_write_input_tokens": 164465,
+        "output_tokens": 14677,
+        "cost_usd": 2.1825447999999996,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 3029825,
+            "cached_input_tokens": 2865304,
+            "cache_write_input_tokens": 164465,
+            "output_tokens": 14677,
+            "cost_usd": 2.1825447999999996
+          }
+        }
+      },
+      "totalTokens": 3044502,
+      "uncachedInputTokens": 164521,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 3029825,
+          "cached_input_tokens": 2865304,
+          "cache_write_input_tokens": 164465,
+          "output_tokens": 14677,
+          "cost_usd": 2.1825447999999996
+        }
+      },
+      "commands": 26,
+      "failedCommands": 3,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 29392,
+      "modelRounds": 28,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01TeuBW3A3mkhkCeVPLg8YmZ",
+            "command": "mkdir -p ../txt && for f in *.pdf; do pdftotext -layout \"$f\" \"../txt/${f%.pdf}.txt\" 2>/dev/null; done; ls ../txt | wc -l; wc -l ../txt/*.txt | sort -n | head -5"
+          },
+          {
+            "id": "toolu_01S2twoiSai88WkCVEKE4mhe",
+            "command": "pdftotext -layout \"Maaseudun yritystuen maksatuksen hakeminen - ohje tuensaajille.pdf\" - | grep -n -i -E \"viimeistään|loppumaksu|hyrr|perustamistu|ensimmäi|tukikelvot|50 000|5 000|alennus|seuraamus|10 %|kolme\" | head -80"
+          },
+          {
+            "id": "toolu_01Cxk9Sc52fRcUTe4ZxTsN1K",
+            "command": "pdftotext -layout \"KS YRITYSRAHOITUKSEN SUUNTAAMINEN 2021 ja 2022_ (1).pdf\" -"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01BytwcwfG5MEqEpseQ8ZT35",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_018hB5DcvwyFAz4cvui4s5Wd",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01KypJXedm4Yf5vdjA3ZhEDV",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "d3d54c797d9a1a00a9a944a761b2b8bc3e4154f8904fa0eb76bc316164c66e4a"
+}

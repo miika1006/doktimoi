@@ -1,0 +1,15 @@
+## sa-20 debrief
+
+**1. Did I think I had everything?** No, I knew part could be missing. For `before_update` I had no direct statement, so I labelled that part "my inference". What I relied on was `orm/queryguide/dml.rst:1048-1049`: "In order to intercept ORM-enabled UPDATE and DELETE operations with event handlers, use the :meth:`_orm.SessionEvents.do_orm_execute` event." For versioning I used the warning that it "only applies to the :meth:`.Session.flush` process". That text names `Query.update()`, not `session.execute(update())`, so I flagged that link as inference too.
+
+**2. Did the output point to the missing place?** Yes. In the first batch, Q21 showed E53 `orm/session_events.rst:352-353` ("* :meth:`.MapperEvents.before_update`") and E54 `orm/session_events.rst:381-382` ("Operations that are not supported within these mapper-level persistence events include:"). The line "Rare: before_update (2 sources)" also hinted at it. The sentence you quote probably sits just around those lines. But Q21's own hint said "read orm/versioning.rst:50-91", and I followed hints like that instead. E53 was a bare bullet with no lead-in, so it looked like a list of event names rather than a rule.
+
+**3. Why I re-asked and when I stopped.** I asked again about facts with no value yet (pool_timeout, SQL Server version, nested mutation) and one focused query, "ORM-enabled UPDATE version counter not supported". I stopped once the `do_orm_execute` line was on screen, because it seemed to answer the events half.
+
+**"Not shown to you before" sections:** Yes, I read them.
+- **Used:** U3 `core/future.rst` (sa-12), U2 Identity on MSSQL (sa-24), U15 rowcount counts matched rows (sa-05), U14 create_savepoint (sa-16), U12 tuple IN (sa-25), U11 cascade.
+- **Noise:** U1 autocommit logging, U13 isolation levels, U5 Oracle error codes, baked IN, nested sets, collection key mutations.
+
+**Changes that would have helped**
+1. **Show the lead-in for list hits.** When a hit is a list item, also show the heading and the sentence that introduces the list. Downside: longer excerpts, so the output cap is reached sooner and fewer questions fit.
+2. **Point the read hint at rare terms.** When the query has a rare term, make the `partial` read hint name the file and range around that term's hit, not the top-ranked file. Downside: rare terms are sometimes incidental, so the hint could lead away from the passage that really answers.

@@ -1,0 +1,9 @@
+1. It showed up without my asking for it. My call-3 `read` covered patterns.md:165-204. That range only had the general identifier-pattern rules and ended with a `Continue` notice. In the same output, under "Not shown to you before:", entry U24 (patterns.md:345-359) showed the `let Person { name, ref age } = person;` example with "would result in an error because of *partial move*". In call 6 I read patterns.md:330-359 to get the rule above it, including the "cannot be copied" condition.
+
+2. The first batch's Q16 evidence (E43 closure capture, E44 wildcard) was off-topic, and its hint said "First result lacks: ref". The suggested read gave me the start of the identifier-pattern section, but nothing about mixing move and `ref` bindings. That told me the answer wasn't there yet.
+
+3. Two changes would help:
+- Point the suggested read at the passage that contains all the query terms (here 330-359, which has move, ref and struct), not at the top of the section.
+- When an excerpted example matches, include the `r[...]` rule just above it. That is where the conditions are.
+
+On "Not shown to you before": yes, I read it. I used U24 (patterns), U3 (main return types), U22/U23 (no_std), U26 (negative literals), U31 (closure Send) and U1 (unsafe attributes list). The noise was mostly closure-capture internals, token grammar, keyword lists and assembler directives.

@@ -1,0 +1,562 @@
+{
+  "corpus": "course-fi",
+  "role": "heldout",
+  "languages": [
+    "fi"
+  ],
+  "written": "2026-12-25",
+  "sealed": "Kept from the search until the agent runs of the comparison are done.",
+  "questions": [
+    {
+      "id": "cf-01",
+      "ask": "Olen palauttanut osista 0–5 yhteensä 100 tehtävää. Minkä arvosanan ja montako opintopistettä niillä saa, ja nostaako hyvä koetulos arvosanaa?",
+      "lang": "fi",
+      "queries": [
+        "osat 0-5 arvosana tehtävien määrä",
+        "vaikuttaako koe arvosanaan"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "0/osa0a.md",
+          "phrase": "| 94 | 5 | 3 |"
+        },
+        {
+          "source": "0/osa0a.md",
+          "phrase": "Hyväksytty suoritus edellyttää kokeen läpäisemistä, koe ei kuitenkaan vaikuta arvosanaan"
+        }
+      ],
+      "answer": "Arvosana 3 ja 5 op (raja 94, seuraava 105). Koe ei vaikuta arvosanaan, mutta se pitää läpäistä, jos haluaa virallisen suoritusmerkinnän.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-02",
+      "ask": "Lisäsin Viten .env-tiedostoon muuttujan BACKEND_URL, mutta selaimessa se on tyhjä. Miksi?",
+      "lang": "fi",
+      "queries": [
+        "Vite ympäristömuuttuja ei näy selaimessa",
+        ".env etuliite Vite"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "7/osa7d.md",
+          "phrase": "täytyy alkaa etuliitteellä <i>VITE_</i>"
+        },
+        {
+          "source": "7/osa7d.md",
+          "phrase": "Muuttujat ilman tätä etuliitettä pysyvät vain palvelinpuolella"
+        }
+      ],
+      "answer": "Selaimelle näkyvän muuttujan nimen pitää alkaa VITE_; muut jäävät tarkoituksella pois bundlesta, etteivät salaisuudet vuoda. Nimeksi siis VITE_BACKEND_URL.",
+      "tags": []
+    },
+    {
+      "id": "cf-03",
+      "ask": "Vie Fly.io myös .env-tiedostoni palvelimelle, vaikka se on .gitignoressa? Miten sen estää ja miten tietokannan osoite annetaan silloin?",
+      "lang": "fi",
+      "queries": [
+        "Fly.io .env tiedosto palvelimelle",
+        "fly secrets ympäristömuuttuja"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "3/osa3c.md",
+          "phrase": "Koska Fly.io ei hyödynnä gitiä, menee myös .env-tiedosto Fly.io:n palvelimelle"
+        },
+        {
+          "source": "3/osa3c.md",
+          "phrase": "tekemällä hakemiston juureen tiedosto _.dockerignore_"
+        },
+        {
+          "source": "3/osa3c.md",
+          "phrase": "fly secrets set MONGODB_URI="
+        }
+      ],
+      "answer": "Kyllä vie, koska Fly.io ei käytä gitiä. Estä se .dockerignore-tiedostolla, jossa on rivi .env, ja aseta arvo komennolla fly secrets set MONGODB_URI=...",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-04",
+      "ask": "Käyttäjältä pitää pystyä poistamaan pääsy heti, vaikka hänellä on vielä voimassa oleva kirjautumistoken. Riittääkö lyhyt voimassaoloaika, ja mitä haittaa on toisesta tavasta?",
+      "lang": "fi",
+      "queries": [
+        "tokenin käyttöoikeus poistaa heti",
+        "palvelinpuolen sessio haitat"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "4/osa4d.md",
+          "phrase": "Tällöin tokenin voimassaolo voidaan tarvittaessa poistaa välittömästi"
+        },
+        {
+          "source": "4/osa4d.md",
+          "phrase": "Tämän ratkaisun negatiivinen puoli on sen backendiin lisäämä monimutkaisuus sekä hienoinen vaikutus suorituskykyyn"
+        }
+      ],
+      "answer": "Ei riitä: lyhyt aika vain rajaa käyttöä. Välitön poisto vaatii palvelinpuolen session: tokenit tietokantaan ja tarkistus jokaisella pyynnöllä. Haittana backendin monimutkaisuus ja hieman heikompi suorituskyky.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-05",
+      "ask": "React-testi ei löydä getByText-komennolla tekstiä, joka on samassa elementissä muun tekstin perässä. Miten haen osalla tekstistä?",
+      "lang": "fi",
+      "queries": [
+        "getByText ei löydä elementtiä",
+        "getByText sisältää tekstin"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "5/osa5c.md",
+          "phrase": "etsii oletusarvoisesti elementtiä, joka sisältää ainoastaan <i> parametrina annetun tekstin</i>"
+        },
+        {
+          "source": "5/osa5c.md",
+          "phrase": "{ exact: false }"
+        }
+      ],
+      "answer": "getByText hakee oletuksena elementtiä, jossa on vain annettu teksti. Lisää optio { exact: false }.",
+      "tags": []
+    },
+    {
+      "id": "cf-06",
+      "ask": "Playwright-testimme käyttävät samaa tietokantaa ja kaatuilevat satunnaisesti. Mitkä asetukset laitan, että ne ajetaan yksi kerrallaan?",
+      "lang": "fi",
+      "queries": [
+        "Playwright testit yksi kerrallaan",
+        "Playwright rinnakkain tietokanta ongelma"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "5/osa5d.md",
+          "phrase": "fullyParallel: false, // highlight-line workers: 1,"
+        },
+        {
+          "source": "5/osa5d.md",
+          "phrase": "rinnakkainen suoritus aiheuttaa ongelmia"
+        }
+      ],
+      "answer": "playwright.config.js: fullyParallel: false ja workers: 1. Oletuksena testit ajetaan rinnakkain.",
+      "tags": []
+    },
+    {
+      "id": "cf-07",
+      "ask": "Haen muistiinpanot fetchillä Zustand-sovelluksessa. Palvelin vastaa 404, mutta catch-lohkoni ei laukea. Miksi?",
+      "lang": "fi",
+      "queries": [
+        "fetch 404 ei heitä virhettä"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "6/osa6b.md",
+          "phrase": "<i>fetch</i> ei automaattisesti heitä virhettä, vaikka vastauksen statuskoodi olisi esimerkiksi 404"
+        }
+      ],
+      "answer": "fetch ei heitä virhettä virhekoodista, vaan virheenkäsittely pitää tehdä itse (tarkista response.ok ja heitä virhe).",
+      "tags": []
+    },
+    {
+      "id": "cf-08",
+      "ask": "TanStack Query hakee datan uudelleen aina, kun palaan selainikkunaan. Mistä se johtuu ja miten sen saa pois?",
+      "lang": "fi",
+      "queries": [
+        "TanStack Query hakee uudelleen ikkunaan palatessa"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "6/osa6c.md",
+          "phrase": "päivitetään kun <i>window focus</i> vaihtuu"
+        },
+        {
+          "source": "6/osa6c.md",
+          "phrase": "refetchOnWindowFocus: false"
+        }
+      ],
+      "answer": "Se on oletus: stale-tilassa olevat kyselyt päivitetään ikkunan fokuksen vaihtuessa. Pois asetuksella refetchOnWindowFocus: false.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-09",
+      "ask": "Ajoin npm audit fix, mutta yli sata haavoittuvuutta jäi. Miksi se ei korjannut niitä, ja mitä riskiä niiden päivittämisessä on?",
+      "lang": "fi",
+      "queries": [
+        "npm audit fix jäljelle jääneet haavoittuvuudet"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "7/osa7e.md",
+          "phrase": "ei tee oletusarvoisesti versiopäivitystä kirjastolle, jonka <i>major</i>-versionumero on kasvanut"
+        },
+        {
+          "source": "7/osa7e.md",
+          "phrase": "saattaa aiheuttaa sovelluksen hajoamisen"
+        }
+      ],
+      "answer": "Se ei oletuksena päivitä kirjastoa, jonka major-versio muuttuisi. Tällainen päivitys (npm audit fix --force) voi rikkoa sovelluksen.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-10",
+      "ask": "Supertest-testini .expect('Content-Type', 'application/json') epäonnistuu, vaikka palvelin palauttaa JSONia. Mikä on vikana?",
+      "lang": "fi",
+      "queries": [
+        "supertest Content-Type merkkijono epäonnistuu",
+        "application/json charset regex"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "4/osa4b.md",
+          "phrase": "käytettäessä merkkijonoa, tulee headerin arvon olla täsmälleen sama"
+        },
+        {
+          "source": "4/osa4b.md",
+          "phrase": "Headerin todellinen arvo on <i>application/json; charset=utf-8</i>"
+        }
+      ],
+      "answer": "Merkkijonon pitää täsmätä kokonaan, mutta headerissa on myös charset=utf-8. Käytä säännöllistä lauseketta /application\\/json/.",
+      "tags": []
+    },
+    {
+      "id": "cf-11",
+      "ask": "Miten kytken Apollo Clientin välimuistin pois vain yhdeltä kyselyltä?",
+      "lang": "fi",
+      "queries": [
+        "Apollo välimuisti pois päältä kysely"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "8/osa8d.md",
+          "phrase": "joko koko sovelluksesta tai yksittäisiltä kyselyiltä määrittelemällä välimuistin käyttöä kontrolloivalle"
+        },
+        {
+          "source": "8/osa8d.md",
+          "phrase": "arvo <em>no-cache</em>"
+        }
+      ],
+      "answer": "Anna kyselylle fetchPolicy: 'no-cache'. Saman voi tehdä koko sovellukselle.",
+      "tags": []
+    },
+    {
+      "id": "cf-12",
+      "ask": "GraphQL-skeemassani henkilöllä on kenttä address, mutta tallennetuissa olioissa on vain street ja city. Riittääkö Apollon oletusresolveri, ja pitääkö muillekin kentille kirjoittaa omat?",
+      "lang": "fi",
+      "queries": [
+        "GraphQL oletusresolveri address kenttä",
+        "oma resolveri yksittäiselle kentälle"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "8/osa8a.md",
+          "phrase": "oletusarvoinen resolveri ei enää riitä"
+        },
+        {
+          "source": "8/osa8a.md",
+          "phrase": "määritellä ainoastaan joillekin tyypin yksittäisille kentille oma resolverinsa"
+        }
+      ],
+      "answer": "Ei riitä addressille: sille tarvitaan oma resolveri, joka kokoaa kadun ja kaupungin. Muut kentät (name, phone, id) hoitaa yhä oletusresolveri.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-13",
+      "ask": "Montako tehtävää GraphQL-osasta pitää tehdä, jotta siitä saa suorituksen, ja mitä muuta merkintä vaatii?",
+      "lang": "fi",
+      "queries": [
+        "GraphQL osa 8 suoritus tehtävien määrä",
+        "osa 8 suoritusmerkintä ilmoittautuminen"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "8/osa8e.md",
+          "phrase": "tarviset suoritukseen vähintään 22 tehtävää"
+        },
+        {
+          "source": "8/osa8e.md",
+          "phrase": "suoritusmerkintää ei voida kirjata, ellet ole ilmoittautunut tätä osaa vastaavaan"
+        }
+      ],
+      "answer": "Vähintään 22 tehtävää. Merkintää varten pitää olla ilmoittautunut kyseistä osaa vastaavaan kurssiin (ja merkitä kurssi suoritetuksi palautussovelluksessa).",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-14",
+      "ask": "Lisäsin Mongoose-skeeman username-kenttään unique: true, mutta kantaan menee silti samoja nimiä. Mistä se voi johtua?",
+      "lang": "fi",
+      "queries": [
+        "Mongoose unique ei toimi",
+        "yksikäsitteisyysindeksi olemassa olevat dokumentit"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "4/osa4c.md",
+          "phrase": "Jos tietokannassa on jo dokumentteja jotka rikkovat yksikäsitteisyysehdon, [ei indeksiä muodosteta]"
+        }
+      ],
+      "answer": "Kannassa on todennäköisesti jo kaksoiskappaleita, jolloin indeksiä ei muodosteta. Poista ne, niin indeksi syntyy.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-15",
+      "ask": "Projektin build:ui-skripti kopioi frontendin backendiin, mutta Windows-koneellani se ei toimi. Mitä teen?",
+      "lang": "fi",
+      "queries": [
+        "build:ui Windows ei toimi",
+        "PowerShell skripti dist kopiointi"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "3/osa3b.md",
+          "phrase": "eivät toimi natiivisti Windowsilla"
+        },
+        {
+          "source": "3/osa3b.md",
+          "phrase": "@powershell Remove-Item -Recurse -Force dist"
+        },
+        {
+          "source": "3/osa3b.md",
+          "phrase": "tarkista, että terminaalisi sovelluskehitysympäristössäsi on Powershell eikä esimerkiksi Command Prompt"
+        }
+      ],
+      "answer": "Käytä PowerShell-versiota skriptistä (Remove-Item, Copy-Item). Tarkista, että terminaali on PowerShell eikä Command Prompt; Git Bashissa Linux-komennot voivat toimia.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-16",
+      "ask": "ESLint valittaa Windowsissa rivinvaihdoista: Expected linebreaks to be LF but found CRLF. Mitä kurssi neuvoo?",
+      "lang": "fi",
+      "queries": [
+        "ESLint rivinvaihdot CRLF Windows"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "3/osa3d.md",
+          "phrase": "Rivinvaihtojen tyypiksi on tyylisäännössä määritelty _unix_"
+        },
+        {
+          "source": "3/osa3d.md",
+          "phrase": "Konfiguroi tällöin Visual Studio Code käyttämään Unix-tyyppisiä rivinvaihtoja"
+        }
+      ],
+      "answer": "Tyylisääntö vaatii Unix-rivinvaihdot. Aseta VS Code käyttämään niitä (LF) käyttöjärjestelmästä riippumatta.",
+      "tags": []
+    },
+    {
+      "id": "cf-17",
+      "ask": "Kannattaako kirjautumistoken tallettaa local storageen, ja ovatko httpOnly-evästeet varmasti turvallisempi vaihtoehto?",
+      "lang": "fi",
+      "queries": [
+        "token local storage turvallisuus",
+        "httpOnly eväste XSS"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "5/osa5a.md",
+          "phrase": "ei tokenia kannata tallettaa local storageen ainakaan niissä tapauksissa"
+        },
+        {
+          "source": "5/osa5a.md",
+          "phrase": "httpOnly-evästeisiinkään perustuva ratkaisu ei ole vedenpitävä"
+        }
+      ],
+      "answer": "Pieni riski, jos sovelluksessa on XSS-aukko; älä käytä, jos tokenin vuotaminen olisi vakavaa. httpOnly-evästekään ei ole vedenpitävä, ja se on SPA:ssa hankalampi. Tärkeintä on estää XSS.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-18",
+      "ask": "Lisäsin GraphQL-mutaatiolla uuden henkilön, mutta lista ei päivity ennen sivun lataamista. Työkaveri ehdotti pollausta – mitä haittoja siinä on?",
+      "lang": "fi",
+      "queries": [
+        "Apollo lista ei päivity mutaation jälkeen",
+        "pollInterval haitat"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "8/osa8b.md",
+          "phrase": "Apollo Client ei osaa automaattisesti päivittää sovelluksen välimuistia"
+        },
+        {
+          "source": "8/osa8b.md",
+          "phrase": "Ikävänä puolena pollauksessa on tietenkin sen aiheuttama turha verkkoliikenne"
+        }
+      ],
+      "answer": "Apollo ei päivitä välimuistia itse. Pollaus (pollInterval) tuo kaikkien lisäykset näkyviin, mutta aiheuttaa turhaa verkkoliikennettä ja sivu voi välkkyä. Vaihtoehto on refetchQueries.",
+      "tags": []
+    },
+    {
+      "id": "cf-19",
+      "ask": "Saanko createSlice-reducerissa kutsua state.push(...), vaikka Reduxin tilaa ei saa muuttaa?",
+      "lang": "fi",
+      "queries": [
+        "createSlice state push sallittu",
+        "Immer reducer mutatointi"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "6/osa6d.md",
+          "phrase": "joka mahdollistaa <em>state</em>-argumentin mutatoinnin reducerin sisällä"
+        },
+        {
+          "source": "6/osa6d.md",
+          "phrase": "Immer muodostaa mutatoidun tilan perusteella uuden, immutablen tilan"
+        }
+      ],
+      "answer": "Saat, createSlicella määritellyssä reducerissa: Immer tekee muutoksesta uuden muuttumattoman tilan. Vaihtoehtoisesti voi palauttaa uuden tilan.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "cf-20",
+      "ask": "Miksi komponentin määrittely toisen komponentin sisällä on huono idea, ja voinko käyttää taulukon indeksiä key-attribuuttina?",
+      "lang": "fi",
+      "queries": [
+        "komponentti toisen komponentin sisällä",
+        "taulukon indeksi avaimena key"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "1/osa1d.md",
+          "phrase": "on Reactin näkökulmasta jokaisen renderöinnin yhteydessä aina uusi komponentti"
+        },
+        {
+          "source": "2/osa2a.md",
+          "phrase": "**ei kuitenkaan ole suositeltavaa** ja voi aiheuttaa ongelmia"
+        }
+      ],
+      "answer": "Sisällä määritelty komponentti on Reactille joka renderöinnissä uusi, joten optimointi ei onnistu ja syntyy ongelmia. Indeksi avaimena poistaa varoituksen, mutta sitä ei suositella, koska se voi aiheuttaa ongelmia.",
+      "tags": [
+        "multi-source"
+      ]
+    },
+    {
+      "id": "cf-21",
+      "ask": "Miten toteutan kirjautumisen Google-tunnuksella?",
+      "lang": "fi",
+      "queries": [
+        "Google-kirjautuminen",
+        "OAuth"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "OAuth",
+        "Google-tunnuk"
+      ],
+      "answer": "Ei kerrota. Materiaalissa on vain oma käyttäjätunnus- ja tokenkirjautuminen.",
+      "tags": []
+    },
+    {
+      "id": "cf-22",
+      "ask": "Miten rajoitan, kuinka monta pyyntöä sama käyttäjä saa tehdä Express-palvelimelle minuutissa?",
+      "lang": "fi",
+      "queries": [
+        "pyyntöjen määrän rajoittaminen Express"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "rate limit",
+        "express-rate",
+        "pyyntöjen määrää rajo"
+      ],
+      "answer": "Ei kerrota: materiaalissa ei ole pyyntöjen määrän rajoittamista.",
+      "tags": []
+    },
+    {
+      "id": "cf-23",
+      "ask": "Miten käyttäjän lähettämä kuvatiedosto tallennetaan Express-backendissä?",
+      "lang": "fi",
+      "queries": [
+        "tiedoston lataaminen palvelimelle Express",
+        "kuvan tallennus backend"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "multer",
+        "multipart"
+      ],
+      "answer": "Ei kerrota: tiedostojen vastaanottoa ei käsitellä.",
+      "tags": []
+    },
+    {
+      "id": "cf-24",
+      "ask": "Miten teen sovelluksesta monikielisen, niin että käyttäjä voi vaihtaa kieltä?",
+      "lang": "fi",
+      "queries": [
+        "monikielisyys React",
+        "kielen vaihto"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "i18n",
+        "monikieli",
+        "lokalisoin"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    },
+    {
+      "id": "cf-25",
+      "ask": "Miten otan MongoDB-kannasta varmuuskopion ja palautan sen?",
+      "lang": "fi",
+      "queries": [
+        "MongoDB varmuuskopio",
+        "tietokannan palautus"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "varmuuskopi",
+        "mongodump"
+      ],
+      "answer": "Ei kerrota.",
+      "tags": []
+    }
+  ]
+}

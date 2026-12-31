@@ -1,0 +1,316 @@
+{
+  "startedAt": "2026-12-25T08:00:20.136Z",
+  "corpus": {
+    "manifestSha256": "8c4f312a4db76c84c64bc994044e5598538356e1724100166de569f6574867b0",
+    "files": 121,
+    "bytes": 1138924
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "0957129cce8d5e265cc633771fd27e4d8a9e7f459560b760f95f7a7af5128ec1",
+  "taskPath": "/home/user/doktimoi/benchmarks/corpora/rust-reference/task.md",
+  "taskSha256": "840befe0c5e0a59aa433519bd3a47c4e9daa9a9484a1e7326cce181049d66dae",
+  "skillSha256": "0c87f98b1a42a116b0af8ceedf1576ffe3479eeb796f600a775339b0892f124b",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 56213,
+      "buildMs": 1893,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "b36aace2-be0c-4bde-a7f0-504fbcc16d76",
+      "usage": {
+        "input_tokens": 331218,
+        "cached_input_tokens": 254550,
+        "cache_write_input_tokens": 76654,
+        "output_tokens": 5314,
+        "cost_usd": 0.770478,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 331218,
+            "cached_input_tokens": 254550,
+            "cache_write_input_tokens": 76654,
+            "output_tokens": 5314,
+            "cost_usd": 0.770478
+          }
+        }
+      },
+      "totalTokens": 336532,
+      "uncachedInputTokens": 76668,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 331218,
+          "cached_input_tokens": 254550,
+          "cache_write_input_tokens": 76654,
+          "output_tokens": 5314,
+          "cost_usd": 0.770478
+        }
+      },
+      "commands": 6,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 43133,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q2",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q9",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q10",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q11",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q12",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q13",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q14",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q15",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q16",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q17",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q18",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q19",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q20",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q21",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q22",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q23",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q24",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "ordinal": "Q25",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_0131EUc33THTSVM8nAraHvH3",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 6,
+        "launcherCommands": 6,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 4,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      },
+      "auditBeforeFix": {
+        "violations": [
+          {
+            "id": "toolu_01YGhCTepqfB7k6ofWeWG7TZ",
+            "command": "doktimoi batch \"/tmp/doktimoi-bench-1-plugin-Q4XAKm/docs\" --ask \"optimize speed attribute optimization level\" --ask \"efiapi calling convention UEFI\" --ask \"closure Send shared reference captured by value\" --ask \"new thread stack size default\" --ask \"self type path struct enum\" --ask \"macro_rules repetition match nothing follow-set token after\" --ask \"procedural macro literal -1 negative token\" --ask \"loop break value diverging never type\" --ask \"use declaration associated constant trait import\" --ask \"rust-version oldest supported\" --ask \"c string literal edition non-ASCII character\" --ask \"inline assembly Thumb1 general register class r7 operand\" --ask \"glob import shadowing outer scope macro constant ambiguity\" --ask \"repr u8 discriminant 255 next variant implicit overflow\" --ask \"tail call recursion stack guarantee\" --ask \"destructuring move field ref binding partial move struct use\" --ask \"main function return type Termination generic\" --ask \"static versus const when to use\" --ask \"async block question mark break loop control flow\" --ask \"HashMap iteration order arbitrary\" --ask \"no_std standard library linked\" --ask \"export_name unsafe attribute edition 2024\" --ask \"macro_use extern crate no_link\" --ask \"move closure FnOnce Fn traits\" --ask \"non_exhaustive enum cast as integer other crate\""
+          },
+          {
+            "id": "toolu_01DcBcfk8izHnHBmZaWdkPrR",
+            "command": "doktimoi batch \"/tmp/doktimoi-bench-1-plugin-Q4XAKm/docs\" --budget 3000 --ask \"use declaration associated items cannot import\" --ask \"c string literal C string edition 2021 UTF-8\" --ask \"static items when to use instead of constant\" --ask \"tail call become guaranteed\" --ask \"thread spawn stack size\" --ask \"minimum supported Rust version crate\" --ask \"HashMap iteration order\""
+          }
+        ],
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "0e3abaa281f630414bdb65a4cfc2a32ea531f961d44d69465304a93bab938d1b"
+}

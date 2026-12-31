@@ -1,0 +1,1 @@
+2026-12-29T10:25:55.643783Z  WARN codex_core::shell_snapshot: Failed to delete shell snapshot at AbsolutePathBuf("/home/user/.codex/shell_snapshots/01a2c154-fc7f-71a1-91e6-a06494a7ec84.1798539903184791124.sh"): Os { code: 2, kind: NotFound, message: "No such file or directory" }

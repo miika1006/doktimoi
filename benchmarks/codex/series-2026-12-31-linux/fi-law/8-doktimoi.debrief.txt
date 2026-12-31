@@ -1,0 +1,22 @@
+1. **Why I made the calls**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to use the questions’ own words without synonyms. This produced weak matches for Finnish inflections, age thresholds and all three English questions.
+   - Call 3 followed evidence paths and expanded nearby sections to recover missing rules. Several suggested ranges were less useful than nearby sections I selected myself.
+   - Call 4 checked inflected forms for fl-24–26. I wanted stronger evidence of absence. This was largely redundant and returned considerable unrelated material.
+   - Call 5 translated the English questions into Finnish. This recovered fl-22 and fl-23. The additional search for *yhdenvertaisuussuunnitelma* was unnecessary.
+   - Call 6 sought the missing rent ceiling, beer rate, working-time limit and citizenship exceptions. Some overlapped with call 3 because I ran them concurrently.
+   - Call 7 followed competing tax-table versions and checked statutory exceptions.
+   - Calls 8–9 checked applicability, effective dates and transitional provisions. This was my legal-verification habit. Call 9 uncovered a material qualification for fl-08 and fl-09.
+   - No command failed. All five undocumented questions were correctly identified.
+
+2. **Changes that would save rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Allow translations into the corpus language, inflection variants, likely section headings and equivalent category terms. Preserve the original query as an alternative.”
+   - Accept grouped alternatives per question, such as `--ask-any "17-vuotias ylityötä vuodessa|nuori ylityö kalenterivuodessa"`, sharing one evidence budget.
+   - Return the operative paragraph with its heading, introductory conditions and adjacent exceptions. For amended provisions, automatically include matching commencement and transitional clauses. For tables, include headers, matching rows and applicability dates.
+   - Suppress generic-term matches when the distinctive subject is absent. Report morphological coverage explicitly.
+   - Allow one mixed request containing reads, searches and scoped searches. This would simplify combining calls 3–9 into fewer rounds.
+
+3. **Unneeded material**
+   - Setup, semantic-model, structured-record, visual extraction and `unread` instructions were irrelevant here. Repeated headings, unrelated fallback excerpts and numerous `partial output_cap` notices consumed context without resolving gaps.
+
+4. **Key and checker**
+   - No clearly incorrect verdict. The fl-19 key’s opening “Ei” is misleading because a 14-year-old can personally conclude an employment contract with guardian permission. The fl-08 and fl-09 keys omit material transitional provisions.

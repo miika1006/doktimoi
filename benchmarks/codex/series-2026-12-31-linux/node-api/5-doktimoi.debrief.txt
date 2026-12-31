@@ -1,0 +1,17 @@
+1. **Why I made extra calls.** No command failed. Calls 1–2 followed SKILL.md. The initial batch returned useful evidence, but many excerpts omitted the actual answer.
+   - Call 3 followed `partial output_cap` hints. I expected surrounding lines to supply missing defaults and conditions. This worked for na-02, 03, 09, 10 and 17. The events hint led to `once()` instead of listener limits. The HTTP/2 and Web Streams hints were irrelevant to na-05 and 16.
+   - Call 4 used identifiers discovered in excerpts to recover na-05, 08, 16 and 19. SKILL.md encouraged focused batches.
+   - Call 5 checked whether na-23–25 were genuinely undocumented. This was my own caution. It largely repeated existing evidence.
+   - Call 6 recovered na-01 after the misleading events hint. Call 7 completed the truncated race-condition explanation and checked metadata and memory constraints. Some of that verification was redundant.
+   - Na-21–22 had clear absence notices. Na-23–25 had relevant API documentation without the requested facts or procedures.
+
+2. **How to reduce rounds.**
+   - Replace “Add no codes, names or synonyms from memory” with “Allow alternate search terms for the same concept, but require documentary evidence for every answer.” This would permit queries like `default maximum listeners` and `parseArgs strict`.
+   - Support grouped alternatives per question, such as `{"id":"na-01","queries":["listeners one event","default maximum listeners"]}`, with deduplicated evidence.
+   - Automatically include adjacent sentences containing defaults, exceptions, numerical bounds and change metadata. The `setInterval` excerpt stopped just before the answer.
+   - Rank follow-up hints by relevance to the missing fact. Distinguish “matching API, requested property absent” from generic `evidence`.
+   - Allow one mixed request containing scoped searches and line reads, with automatic continuation through sentence boundaries.
+
+3. **Unneeded material.** Setup recovery, structured-data instructions, visual extraction, unread-draft checks and shell troubleshooting were irrelevant here. Long examples, repeated heading hierarchies, unrelated version metadata and weak cross-module matches consumed substantial output budget.
+
+4. **Key and checker.** The automated verdicts look reasonable. Na-16’s key overlooks conflicting documentation at exactly half the pool (`buffer.md:5479-5483`). My na-11 answer omitted the additional `ax+` variant. Na-09 could have stated OS scheduling explicitly.

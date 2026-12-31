@@ -1,0 +1,31 @@
+1. **Extra calls and their causes**
+   - **Round 2, wrong passages:** the first batch returned the right law but the wrong passage for several questions:
+     - fl-01: § 25, not § 5
+     - fl-02: the "over 30" sentence, not the table row
+     - fl-03: § 7, not § 6
+     - fl-07: driver rest, not § 24
+     - fl-12: the renewal paragraph, not the one-year paragraph above it
+     - fl-13: § 9, not § 7
+
+     fl-15 returned a different law. fl-20 returned definitions, not the tax table.
+   - **Round 2, my error:** I asked fl-21–23 in English although the corpus is Finnish. The hook said to use the documents' language, but also "each question's own words"; I followed the latter.
+   - **Round 3, mostly my error:** I read all of työaikalaki 217–321 when I needed §§ 18, 20 and 24. That hit the output cap, so kotikuntalaki went unread and I requested it again. The same round's search for a GDPR euro maximum was speculative.
+   - **Round 4, my choice:** I checked commencement and transition rules. The key didn't need this, but it showed that leases made before 1.10.2026 follow the older §§ 27 and 52. The nationality search only added exceptions.
+
+2. **What would have saved rounds**
+   - **Ranking:** weight section headings more. "täysi lomanmääräytymiskuukausi" matches the § 6 heading exactly, yet § 7 list items came back.
+   - **Excerpts:** when a paragraph matches, include the first paragraph of its section. That would have solved fl-12. For tables, return the header plus the row matching a number in the ask.
+   - **Commencement:** attach the amending act's commencement and transition note to excerpts carrying its marker, e.g. "(16.6.2026/531)". This would have removed most of round 4.
+   - **SKILL.md:** replace "Build each `--ask` from its question's own words" with "Translate each ask into the documents' language first, then use the question's words."
+   - **`no_evidence` output:** when every term is missing, say "documents appear to be Finnish; retry in Finnish".
+   - **`read`:** share the cap across references so that the last one isn't dropped, or accept a section reference such as `file.md#24 §`.
+
+3. **Not needed**
+   - Most of the "Not shown to you before" passages. They were long and often irrelevant (elevator safety, seed law, fisheries). A few helped: the beer tax table, the two-month rule for subsidised housing and the young workers' break.
+   - The SKILL.md parts on structured data, `unread`, Office/OCR and index building.
+   - "Rare" and "First result lacks" notes, mostly. "In no source as typed" was useful for fl-24–26.
+
+4. **Key and verdicts**
+   - I see no wrong verdicts.
+   - The fl-08 and fl-09 keys omit the transition rule for older leases. The fl-20 key omits that the rate applies to 2026, with indexed rates from 2027.
+   - "patient unconscious refused treatment" is listed as finding fl-22, but my nearly identical ask returned `no_evidence`, with none of those words in any source. The English phrasings for fl-21 and fl-23 look doubtful for a lexical index too.

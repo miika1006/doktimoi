@@ -1,0 +1,314 @@
+[
+  {
+    "local": "docs/Arabiankieliset ryhmät kevät 2025.docx",
+    "url": "https://docxcorp.us/documents/58ececfe59568e617392bd0647db409b2af1189de8bbad64a4c1047dded16f8f.docx",
+    "sha256": "4a9fbaa9da6c77be053f65d23ffa72c9d9faacedac38a500fea374e9d9483bb5",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Asetusmuistio pilaantuneiden alueiden puhdistamisen tuki.docx",
+    "url": "https://docxcorp.us/documents/e9fd26218082c274feba162cf3123cae83483c55f6a9bef225e2173b9678dd0c.docx",
+    "sha256": "f1772a48f2e95692d815285f30ed63cf6c32a33f7b2f86bc2fe53559ef43222a",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Asetusmuistio valtiontakauksen maksut.docx",
+    "url": "https://docxcorp.us/documents/c5b559c095795ae005de8294d1914a9002d8c1db9207eb51ef4e48796e2a4ef1.docx",
+    "sha256": "03754a364ebeca46215ad76fe88ee19f211c3d1e5dacf76316757612f34c8126",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Asetusmuistio vapaa-ajankalastuksen saalisilmoitus.docx",
+    "url": "https://docxcorp.us/documents/20137cbd5b84abde1cb20831c24b2dcc488d0a80091de68f3ad85e6762bb013b.docx",
+    "sha256": "9ab4c8d361abe915ecdf49d1efc03007a2fd383478fa273671d94c78e62fd715",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/DVV maksutaulukko.docx",
+    "url": "https://docxcorp.us/documents/5d8df810aa51f63ae490cf9785914e5cdbc998836b79c8a04653b370fef89b2a.docx",
+    "sha256": "4f95764a21ade5be53d22508f744735badf988dd3f20b5400e8d50833ffebb3b",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE elokuvien yhteistuotantosopimus.docx",
+    "url": "https://docxcorp.us/documents/94cb2c3a65c030bc05f08addb3b87b8e898ad9ae1e81c71d310986f8a744d92f.docx",
+    "sha256": "258c13273b9a42fb2864187202d314fffaf6b2bdb5ef1a83fb68be0a37fbe166",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE polttoturpeen turvavarastot.docx",
+    "url": "https://docxcorp.us/documents/af015cba17f6540e26d0d8684b9cff2f00b3dcc423b7e7a3961ea59fb3aadce2.docx",
+    "sha256": "bf1dfb1580d397ce85efd47203146302981bcf62a65a732c1380db7d86d309bd",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE rauhoitettujen eläinten vahingot.docx",
+    "url": "https://docxcorp.us/documents/44896c59f329ddfaa415dab1850ec70fb929c5e8f040871c9136ad10d2c61b02.docx",
+    "sha256": "5ad063060f238aa6ae1da142da48d62931594d7f84b0647452e9067be2e429f5",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE saamen kielilaki.docx",
+    "url": "https://docxcorp.us/documents/bd3e3a41d6102b2ee4bb9e166a1a1f4e4de3f707bcfd70c975bc8bd23c1d9417.docx",
+    "sha256": "5a9b7e133fc24ad140abf49d27f63cf4f2680570bf57e2dcba95409e79254399",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE toimeentulotukilain 7 a §.docx",
+    "url": "https://docxcorp.us/documents/01fd4080ed6c5a7964efd523d424876ec7deb0ab7bbccabf5eb2eb8a6c021938.docx",
+    "sha256": "c28e9568b6959edd008985ef1157f740c70da9059da500075fc1c80aa2a018ff",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE valtion talousarviolaki.docx",
+    "url": "https://docxcorp.us/documents/9cf51358a1cebc1821d7dc095021f0457c1306c3b325f5864bf9d028fdbe53ec.docx",
+    "sha256": "a7a421e72235018433adf983604f8e72516efd76d6b56bc68ce6e4033f37aeee",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE-luonnos Säteilyturvakeskus.docx",
+    "url": "https://docxcorp.us/documents/ce3a229bff9818ad65d5a8ab0be35680ec0ba1c455456cb79f56ed0de030ab1f.docx",
+    "sha256": "a7391841998362e6ff2c61d0edcde246974fc7daa5cb3b16b38eab8b1e1c4c70",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/HE-luonnos eläkesäätiöt ja eläkekassat.docx",
+    "url": "https://docxcorp.us/documents/69c7cd4b3cfd7e4dc90fcbe130252517f08fcc4f9b51bc509bd06b2a6726001d.docx",
+    "sha256": "66b95483a6929a9ef96f01db707899aeaf4d39bcbf1d67940195b24775ff10ba",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Hankintayksiköiden toimenpiteet ja mittaaminen.docx",
+    "url": "https://docxcorp.us/documents/d80a2042d0fe9f736b829750103b569732b0f3a5d60d711bc5c377d00dea109b.docx",
+    "sha256": "ffcd7647bf82b72c416f3db3573b607dd687ca3888e1d330372715d012035788",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Historiikki Kamarikuoro Psallite.docx",
+    "url": "https://docxcorp.us/documents/660bc70e947817bd4d53e5145df5da6b3d0a639866ba6c4d49b90587798950ec.docx",
+    "sha256": "ca7a6d64d0fa0dd937ee27f02ddf86d22001deb7e154dcc23e5f248021090b25",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Humppilan seurakunta talousarvio 2024.docx",
+    "url": "https://docxcorp.us/documents/2059b4833b42ff4d9ca442b0785da1393bb809a62f0253dacaea82141fc837f1.docx",
+    "sha256": "839f3109fee7968c3aaa38ae001cc7f8de011c1d6da35571ff8c358a28869241",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/IPS-hankeopas 2025-2027.docx",
+    "url": "https://docxcorp.us/documents/924e395ff25fc1d4d4e1680914189b570f1b123935d92b0698cbe7fa82bad2b9.docx",
+    "sha256": "f179415ffce6013698a9de3ea8316a45b8ab4cb7636391c4b63b2df3b3450f62",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/JYSE 2025 palvelut.docx",
+    "url": "https://docxcorp.us/documents/7903bff59d50aa6350b2d3bc89d44e5abb1c4b3088e997b3d2e777940b6c4056.docx",
+    "sha256": "674cbd4b772f4dba0ff10ea90e364df5ab2b1127013909faf6f91a4c1689d61c",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Kansainvälisyyssuunnitelma Alakylän koulu 2023-2024.docx",
+    "url": "https://docxcorp.us/documents/79d7316a72b0613ec1ac3b0fac56f25bba97db3bc9f7eac1aa2ca0bc1737649d.docx",
+    "sha256": "8cbd51a93ac1038f45330282f980173f94401a76595c87a2e95e27911fe4fd13",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Kokemusosaajan toimeksiantosopimus.docx",
+    "url": "https://docxcorp.us/documents/003097802b95681a02589d7759c78260b370aea11d7ba712acc5b4eed14ed697.docx",
+    "sha256": "19e7c8ef8f527d2a80a962270d683703b8951db540ac9bd4b1cb74fbf5490e23",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Kuntien ilmastoratkaisut hankkeet.docx",
+    "url": "https://docxcorp.us/documents/e01c0bb86a7c596da2e4f225b21eb6807181ed0cb9ac22c87feb2e21a85524a7.docx",
+    "sha256": "2fdf672f3ceea65d1f0952285bef65a3385f3c1b96fa73fa1c30cecc6277eafe",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Lasten ja nuorten hyvinvointisuunnitelma 2025.docx",
+    "url": "https://docxcorp.us/documents/cdf7bbc37e1ee3dff676de6bcabb258365bb1fc23c63cb2e2be9e66f9a1fb2e0.docx",
+    "sha256": "55d97e97105acab1dd55e38102c3bf79576242e7d2002256f11fbdcfbe76be7d",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Lillatin toimintasuunnitelma 2023-2024.docx",
+    "url": "https://docxcorp.us/documents/1b5864ce51aa7fd234a839557178dfc1bb9aeec58e15592f4105293e094dece9.docx",
+    "sha256": "b97dec75df5447c2dd08fe34b3ec6d5d3efd1a84799a1de116459c9923e5283e",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/MTK Pohjois-Suomi avaintavoitteet 2017.docx",
+    "url": "https://docxcorp.us/documents/5bf4f4674e67b11483fc98850bd6039baecd749a454f9dcd420d657871daa985.docx",
+    "sha256": "2a27d57c590718dd6d8fbab40426019ae33b95c9bbeda116fea8ea4cf7dc3a18",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Marrakeshin sopimus, opas kirjastoille.docx",
+    "url": "https://docxcorp.us/documents/7b75a964255f4f822ce2d97aa99a1c5aba7c7d94d57cd7c8595b08e3c3f8b7d8.docx",
+    "sha256": "024eaa2c80567b714581488a6c269478efaa5bd71a4b6608eb7bc8f33f9820b0",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Mikkelin eläinsuojeluyhdistys toimintakertomus 2020.docx",
+    "url": "https://docxcorp.us/documents/f81bbed4850f3fa796f8a6c3438a5d126057d9b9d036135a42ecbcb5f2c0823d.docx",
+    "sha256": "5df210f62f8e163124b6b936cd6856b028501293383df959c6ed430e7bf38a76",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Oikaisuvaatimusohjeet ja valitusosoitus, Uuraisten seurakunta 30.11.2023.docx",
+    "url": "https://docxcorp.us/documents/00704e71d4bf1ecc78a8c912613c804074a8bc963a985194fa67fa33a3540e96.docx",
+    "sha256": "66028637ff9ad0ba717f0d9a47f5b028b710d987a93658117da5b79b357d7099",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Omavalvontaohjelma Käpylän palvelukeskus 2025.docx",
+    "url": "https://docxcorp.us/documents/f4b52c343ad601c71894ee27e1a816984cc9ef116bbf8c41dc1d6788cd06b008.docx",
+    "sha256": "339031fe8b9fbdd9bcab7365908dda9327076ee011fb9bcd1a6d78032edccc86",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Omavalvontasuunnitelma Humppilan kotihoito.docx",
+    "url": "https://docxcorp.us/documents/5fed2b84bb7d7e3f40ea9c0cb4a390d50d994fc303289e87205c40c1ea8c617f.docx",
+    "sha256": "cae8d4bb7d2f441848efb3ab2e1859826c2f0ab8fea56d3ccb4075db0305b030",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Omavalvontasuunnitelma Kotokaari.docx",
+    "url": "https://docxcorp.us/documents/db62bca13578b5bfaa0b9e4b6a9fef206c5ef7358782b5fed8e3c09cba7cbd2f.docx",
+    "sha256": "f283b6f81cb873b8fcae87e8b4328fdc342be4d5cfa5c1ebf3877f88c14b5fc2",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Omavalvontasuunnitelma Toukola ja tuettu asuminen.docx",
+    "url": "https://docxcorp.us/documents/b12dee3a877c75b66badeca30bad4a32381826e8a54fc9d563363ba91388fb1e.docx",
+    "sha256": "82e1784d6dfe6d2c88963e4cdf824c7a1e791b70c5a37a7c71c4385f98d6ee3f",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Opinnäytetyön kirjoituspohja.docx",
+    "url": "https://docxcorp.us/documents/94f5bdebac4b8f10fa880415861dff7743faeaf1b3ddaebab4cff12c049df594.docx",
+    "sha256": "6b2afa124b1752fd7a92fec34117e7f586987569a4de903df9d3d6dfc4f8f8ba",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Parikkalan seurakunta tilinpäätös 2024.docx",
+    "url": "https://docxcorp.us/documents/f8147f72fb254b287d43683ded70cd8f99e1e3edc82e77643133039ec1ea570c.docx",
+    "sha256": "4ff3ff6dede150ea8909a8aa912c96a3d7659b887925d82005d0f6294a0b4a11",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Pelastussuunnitelma tapahtumalle.docx",
+    "url": "https://docxcorp.us/documents/40b57e0375940d1997113c9169c77cfcff9162f9d5057f276eecf0840e2d0ce1.docx",
+    "sha256": "0f93ef8c24f4643b5e73d2dd824492796c4b1e86be983c8a2cae003adace954b",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Perustelumuistio konsulipalvelut 26.4.2021.docx",
+    "url": "https://docxcorp.us/documents/225be2f92863e79b3c26e65a9ed804094f8cbe666e2c71f7d9a6caf6053e75a9.docx",
+    "sha256": "06f03dcfaa2bec98d716fd03c134e82a01c020d2e0b0b4e6ff9e38f8f2cf2294",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Perustelumuistio tilimääräykseen 2023.docx",
+    "url": "https://docxcorp.us/documents/9186f37de20dd09f12d4acafb9c52d0727503356d6eb1fc0b123c68e6cdb9a7b.docx",
+    "sha256": "5b61cf704fd9b4129ab2215b40715ed3b78153e42c1b220d4ce73b2a1e6719ad",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Raportti erikseen sovituista toimenpiteistä, ulkoministeriön valtionavustus.docx",
+    "url": "https://docxcorp.us/documents/112a30bda478896b9142609388a52f5772abd84522eb14b5bf1825a59c5157ba.docx",
+    "sha256": "56c55595e880f17b08e12abdeb4709f9b9809938c712c4ae3b521a8635c9239d",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/SOMPA vaikuttavuuskertomus 1.docx",
+    "url": "https://docxcorp.us/documents/5dac71114b8226789fed3ebf9f2832b5b92df60fc1defcdaf94484c34dca68d1.docx",
+    "sha256": "82df6de9bd9083fa21972ebf056a2286cd8ee2f023bc0a5bb06bea7ecd45a3db",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Sairaalaopetuksen konsultaatio.docx",
+    "url": "https://docxcorp.us/documents/d5381913bdba74d94276d8f1a27bd37b46a04b6b4913cd1ea001a501f2145cb0.docx",
+    "sha256": "6f435a6ecb08b0c770157a13223e49294a5b3374eedde0d8bd9267ad8a8f6bf0",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Sivutoimi-ilmoitus.docx",
+    "url": "https://docxcorp.us/documents/9fdb7358e3bdb63d0ac415dbadcd44ded9184d7c38c5aa2da57b5199a1404bae.docx",
+    "sha256": "c1db0afbd289e0344f66a7e35aafc80ac2882a3d55f7035341db4c48d74c8f13",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Talousveden valvontatutkimusohjelma pohja.docx",
+    "url": "https://docxcorp.us/documents/e9c3bf7f9095eda2703e108c7bb84fe03f6475a7637daf61fd94e5b1d34b54b7.docx",
+    "sha256": "205deace84f8348e24fd7c4ea5514215f740bf7c5b5cd721a5dfe1674c56ebab",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Tilintarkastajan raportti havainnoista.docx",
+    "url": "https://docxcorp.us/documents/301ae7eccf8623f8fd752a95a4e5859b85287eb91320080117c6cb3f9804a1e0.docx",
+    "sha256": "e10eee2176150de0505dfa57f1f1416770c03bbbe47b2ebda6b96dda709c9866",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Tohmajärven työllisyysohjelma 6.docx",
+    "url": "https://docxcorp.us/documents/cdf8065883ff1ad844ef9114e718c3db8eafc7d71ce28ba82369005a8c95008e.docx",
+    "sha256": "26549587ec921acf84960cbb0091268bf53320f270ad553d65761b3c33fdbca1",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Työvoimaviranomaisten asiakirjojen pysyvä säilytys.docx",
+    "url": "https://docxcorp.us/documents/4504ada2208b654d5e28a4d051fa1eb127590f2566610e8bd6b22840c5d0cb6a.docx",
+    "sha256": "26ebda9756e10ec18900b002ce1b2adca63bd3bbda67eca2f5fa49c13713a58c",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Utsjoen seurakunta, suositus epäasiallisen kohtelun ehkäisystä.docx",
+    "url": "https://docxcorp.us/documents/18d4594ff7792046da46ab0e097d75bd80eae059da2baf4cb211d5ab07d5fe94.docx",
+    "sha256": "8c502595ac47aac5cd606fcdd53e111918c9c24c3522da8669b388839b9c7ff9",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Valtakunnallinen vammaisneuvosto pöytäkirja 1-2014.docx",
+    "url": "https://docxcorp.us/documents/449daffb30099c4158ceceead730d667938133057cb36f482019395dc776ba95.docx",
+    "sha256": "2014a8fcc51d19826cc2148dc0166c2ae4fa40f322dc02da54f7f38d7cddec4f",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Valtiosopimuksen tekovaiheet, muistilista.docx",
+    "url": "https://docxcorp.us/documents/207473b1e4d4d572412970b7d660efd355184b7d036661161baaf47acb4461fe.docx",
+    "sha256": "aca1bee4204363957532209592596e0a9144707f20eaeaeb7774956944c5d897",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Valtiosopimussanasto englanti-suomi.docx",
+    "url": "https://docxcorp.us/documents/87f208b6315927121859c3e1e1c68c6bdeb51b0c0a332ec973a1ef6d42bac8e2.docx",
+    "sha256": "2724c6faae3932df64ad84e648bd50ef39f8aa70b8f4cc3b8a7d966cc1c9941b",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Varhaiskasvatuksen hygienia- ja tartuntatautiohjeet.docx",
+    "url": "https://docxcorp.us/documents/019e827fece64f832221e54a4a41ed23f05961000f90e94ab4b867f6ecffe0ac.docx",
+    "sha256": "7ac6a9ba6216199de2b1634b8cb34f90e12e955d48b14abb90c1438f681445d0",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Vesi- ja ympäristötekniikka kurssisuunnitelma.docx",
+    "url": "https://docxcorp.us/documents/4550da21cc36c24c01f637694ac7e70e935d43b3198a0d8b3266727dfdb28aa7.docx",
+    "sha256": "891a5b875568cca4a752610b74f25e67bfbd5f30751df42fdf4ed3c4a79a3de2",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Yleisehdot EU-tiedotuksen valtionavustukset 2024.docx",
+    "url": "https://docxcorp.us/documents/db2addd25876fa46e672d47cfd3a5e2b647aaa19fed4fea68fb06bd534da3531.docx",
+    "sha256": "d3a98fdc351e7152045c74f958b5ab3e57b63e4f59b2c525d765243a0990e26e",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  },
+  {
+    "local": "docs/Äänekosken seurakunnan hallintosääntö.docx",
+    "url": "https://docxcorp.us/documents/207e7e9fcc53a01538eb28631fdfb9070ad24fe25155395ab790b5a0bfa4368d.docx",
+    "sha256": "f58f2f43a657255ead657ba0f22c35a02f1bbc8dae210e95ce16abb03cb432fd",
+    "license": "not stated (public Finnish document, found through superdoc-dev/docx-corpus); not kept in this repository"
+  }
+]

@@ -1,0 +1,13 @@
+**1. Did I think I had everything?** No. I wrote the before_update half as a guess: "That suggests (my inference) that before_update listeners don't run." I based it on only one line, E54: "use the `SessionEvents.do_orm_execute` event." For the version counter I felt sure, because of U34 (orm/versioning.rst:14-20).
+
+**2. Was there a pointer to the missing place?** Yes. In my first batch, the Q21 line (my ask "ORM-enabled update version_id_col events") said: "First result lacks: version_id_col. E54 E55 E56 read orm/session_events.rst:36-74". That is the file with the missing sentence. I didn't run that read. My first `read` call hit the output cap, and I spent later reads on other questions. Once U34 settled the version counter, I accepted a guess for the events half. The skill says to run the read a `partial` line names before calling a fact missing. I treated an inference as an answer instead, so I didn't count it as missing. I also never ran `unread` with my draft.
+
+**3. What decided re-asks and stopping?** I re-asked when the excerpts lacked a concrete value, such as a footnote, a default or a version number. I stopped once every question had some evidence or an inference I felt comfortable with.
+
+**The "Not shown to you before" part:** Yes, I read it, and it was very useful:
+- **Used:** U4 core/defaults.rst (Identity on SQL Server, sa-24), U5 core/future.rst (sa-12), U9 cascades.rst (unloaded children, sa-23), U14 session_transaction.rst (sa-16), U16 data_update.rst (rowcount, sa-05), U34 versioning.rst (sa-20).
+- **Noise:** the autocommit logging lines, the `_error_squa` label, glossary tables, composites, and the persistence_techniques "Case 1–5" passages.
+
+**Changes that would have helped:**
+1. Show the 2–3 best-matching lines of a hinted range inline, not just its path, especially lines with "only" or "not" plus query terms. Here that would have put "apply **only** to the session flush… **not** to the ORM-level… UPDATE" in front of me. Risk: longer output and more cap hits.
+2. Keep repeating hints I haven't followed in later outputs, flagged per question, e.g. "Q21: hinted read still unread." Risk: nagging about hints that don't matter, and agents running reads just to clear the warning.

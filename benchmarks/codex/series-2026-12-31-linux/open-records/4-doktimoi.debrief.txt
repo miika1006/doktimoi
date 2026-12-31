@@ -1,0 +1,18 @@
+1. **Failed and repeated calls.** Calls 1 and 2 were necessary under the instructions. SKILL.md explicitly directs structured-data tasks to start with `files`. Call 3 failed because I used `"read"` for the sector-count table in or-09. I inferred that key from the CLI `read` command. The `files` output claimed its request shapes were complete but omitted `refs`. Call 4 corrected that single key using the error message. I consulted no reference files. All five flagged questions returned complete, correct evidence. Their verdicts surprised me because I expected numerical equivalence and ordinary formatting differences to be accepted.
+
+2. **How to reduce rounds.**
+   - Add this example to the `files` output and SKILL.md: `{"ask":"sector counts","refs":["sp500/sector-counts.csv:1-12"]}`. Explicitly say “The JSON key for a direct read is `refs`.”
+   - Accept `read` as an alias for `refs`, or automatically correct it with a warning. This alone would have saved one round.
+   - Include the indexed file and field inventory in the initial session context for structured tasks. That would eliminate the separate `files` round.
+   - When an essential term is absent corpus-wide, return a compact absence report with relevant source names and fields. The unemployment and inflation searches produced many irrelevant historical rows.
+
+3. **Unneeded instructions and output.** I did not need semantic setup, model installation, OCR, draft checking, effective-date pricing, editions, or charge examples. The lengthy historical population excerpts, repeated column definitions, and nearest five economies added little. The structured calculations, exact row references, coverage dates, and multiple-record warning were valuable.
+
+4. **Checker verdicts.** All five apparent misses are false negatives.
+   - **or-02:** `604,827,393,488.582` exactly equals the key.
+   - **or-03:** `53,155.55` rounds to `53,156`.
+   - **or-04:** `89,888.95` and `57,222.71` round to `89,889` and `57,223`. Norway was correctly identified.
+   - **or-05:** Finnish-formatted `68 043,55` rounds to `68 044`.
+   - **or-06:** `341,784,857` and the United States exactly match. The GDP figure was unnecessary.
+
+   I would normalize locale-specific separators, allow rounding tolerances, and distinguish requested values from supporting numbers in the key.

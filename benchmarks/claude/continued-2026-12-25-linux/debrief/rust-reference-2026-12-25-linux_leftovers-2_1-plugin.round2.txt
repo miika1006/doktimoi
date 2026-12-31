@@ -1,0 +1,26 @@
+**1. Whose case fits mine, and what I'd correct**
+
+Agent 7 (rust-reference, found rr-23) is closest to what I did. In call 3, I took the `read` hints for several partial questions and ran them in one bulk read, including `names/name-resolution.md:284-354`. That read stopped at line 323 with a `Continue` notice. The note I needed came before the cut, so I got lucky: had the cut fallen a few lines earlier, I would probably have missed it like Agent 14. That luck is a correction to my first reply. I don't know which of the other explanations to believe least.
+
+**2. Would each change have altered what I did?**
+
+1. No. I had already run the rr-13 hint. Other hints, such as Q4 → `attributes/codegen.md` and Q10 → `panic.md:119-147`, pointed at the wrong places and would only have added noise.
+2. Yes. The read cut off mid-code-block at line 323, and I spent call 5 reading lines 324-327.
+3. No. None of my outputs had footnotes.
+4. I don't know. My two `evidence` answers (rr-02, rr-24) were correct.
+5. No. The hints I left unread were off-topic anyway.
+6. No. My only inferred step was the é bytes, and it comes from a documented rule.
+7. It would not have changed any answer, but it would have been faster. I matched U entries to questions by hand.
+8. No. Call 3's long U list helped, for example U16 (r7) and U27 (negative literals).
+9. I don't know. The rr-13 note is exactly such a limit, but it came to me through a read, not a ranked passage.
+10. Yes. I noticed the uncovered "constant" half of rr-13 on my own, and a flag would have made that certain.
+
+**3. What to build first and what to skip**
+
+I would build #2 first. It is cheap, works for any documents, and covers both my extra call and several misses (rr-07, rr-16, sa-15).
+
+I would not build #1. In this conversation, hint ranges often named the wrong file, so reading them automatically would fill the output with noise.
+
+Missing from the list: make the hint's target better. Point it at the section with the most query terms, and at gaps between excerpts from the same section, like `extern-crates.md:71-80`.
+
+VOTE: 2, 10, 3; NOT: 1

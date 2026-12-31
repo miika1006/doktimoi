@@ -1,0 +1,8 @@
+1. **Came across it, then searched for it.** My first batch (call 2) asked only about "maxSkew topologyKey" and "whenUnsatisfiable DoNotSchedule ScheduleAnyway". It returned a two-line excerpt (E15, lines 92-93). I wasn't looking for `minDomains`. I found it only because call 3 read the whole definition block, lines 76-130, which happened to include it. After that I looked for it on purpose. Call 4 asked "minDomains topology spread zone nodes unavailable pending".
+
+2. **While reading.** I can tell because the call-4 query already pairs `minDomains` with "zone… unavailable pending", before I started writing. I don't know exactly what made the link. Most likely it was question 2's wording, "what happens when a zone is unavailable", sitting next to the phrase "number of eligible domains is less than".
+
+3. **What helped:**
+   - The skill's instruction to expand context with `read` on paths from the evidence headers. That gave me 76-130 instead of the narrow excerpt.
+   - In call 4, E9 (`reference/kubernetes-api/workload-resources/pod-v1.md:245-249`) stated the consequence directly: the scheduler "won't schedule more than maxSkew Pods to those domains". The concept page doesn't spell this out. That sentence let me write the Pending/capacity trade-off.
+   - E13 (lines 292-295, "stay pending") added the Pending part.

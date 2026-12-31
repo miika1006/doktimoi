@@ -1,0 +1,27 @@
+**1. Which explanation fits my case, and which I believe least**
+
+Agent 6 (rust-reference, found rr-13) fits my case best. They ran the same `read names/name-resolution.md:284-354` hint that I skipped, and the note was in it.
+
+I need to correct my first reply. That hint came under my second batch's Q5, which was my glob/outer ask. My own read in the third call covered 229-284 and stopped at line 284, exactly where the hinted range starts. So it wasn't that I was "looking for the rule text". I had glob-vs-outer, I labelled the constant half as inference, and I stopped. That matches Agents 8 and 9.
+
+I believe Agent 14's change 2 least. They admit it needs a hand-picked list of rule names, which won't carry over to other document sets.
+
+**2. Would each change have altered what I did?**
+1. Yes. The 284-354 hint was never read, so the note would have been printed for me.
+2. I don't know. My read ended at the opening of a code block, and finishing that unit might not have reached the note.
+3. No. rr-13 had no footnotes.
+4. No. Q13 was already marked `partial`, and I still answered.
+5. Probably yes. A line like "Q5 hinted read unread" would have shown up after the call where I decided to stop.
+6. Yes. I had written an inference label, and one lookup aimed at "constant" would probably have found the "later stages … not an error" sentence.
+7. I don't know. I matched passages to questions without trouble.
+8. No. The noise didn't cause this miss, and trimming might have cut U24 (`S::self`), which fixed my rr-05 answer.
+9. I don't know. "Not considered an error" is a negation, but I can't tell how it would have ranked.
+10. Yes. The constant half had no evidence, and saying so would have made the gap explicit.
+
+**3. What to build first, what not to build, and what is missing**
+
+I would build 1 first and not build 8.
+
+Missing from the list: when a hint's range starts exactly where one of my earlier reads ended, the tool should say so and offer to continue. Here 284 met 284. A `read` should also report which notes or rule IDs follow right after where it stopped.
+
+VOTE: 1, 6, 10; NOT: 8

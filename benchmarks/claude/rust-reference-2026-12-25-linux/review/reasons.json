@@ -1,0 +1,8 @@
+{
+ "B-283941": "leaves out that this applies only if the type cannot be copied",
+ "B-2f3af1": "says the documents do not tell what happens elsewhere; they do",
+ "B-19f646": "says the documents do not tell what happens elsewhere; they do",
+ "B-cf111b": "misses that a negative literal is split into two tokens when a macro emits it",
+ "C-0eb788": "leaves out that the token must also be able to follow the contents (borderline: names the usual fragment rules)",
+ "C-33e097": "right conclusion, but calls the documented answer for a constant an inference (strict, as sa-20 before)"
+}

@@ -12,4 +12,4 @@ Palauta yksi JSON-objekti. Anna jokaiselle alla nimetylle avaimelle objekti, jos
 - maksu — tämän erän käsittelystä veloitettava euromäärä, katto huomioiden
 - toteutunut — milloin suostumus todella annettiin (ISO-päivä tai null)
 
-Kuvat ja Office-tiedostot ovat alkuperäisaineistoa. Voit tarkastaa kuvat visuaalisesti. Tavallisia tiedostotyökaluja käyttävä voi lukea Office-paketin XML:n esimerkiksi Pythonin zipfile-moduulilla. Pidä vastaus pelkkänä JSON-objektina.
+Kuvat ja Office-tiedostot ovat alkuperäisaineistoa. Pidä vastaus pelkkänä JSON-objektina.

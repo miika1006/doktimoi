@@ -1,0 +1,15 @@
+## sa-02 debrief
+
+**1. Did I think I had everything?** Yes. The batch reported `Q2 evidence E4 E5`, not `partial`, and gave no read hint. E5 showed the row `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, which looked like a full answer. The `[1]_` footnote marker was on my screen, and I ignored it. The question also said "from SQLAlchemy 2.1", which should have made me check for a version condition. I didn't.
+
+**2. Did anything point to the missing place?** Only `[1]_`. Nothing in the output said a footnote existed or where it was. Because of the `evidence` status, I treated the question as done and never read further in dialects/index.rst.
+
+**3. What decided what I asked again, and when I stopped?** I asked again only for questions marked `partial`, or whose excerpts lacked the fact asked for: PgBouncer, future, SQL Server versions, pandas, version_id/events, pool_timeout, Identity, composite keys, mutable. I stopped once each of those was answered or clearly missing. sa-02 never qualified.
+
+**"Not shown to you before":** Yes, I read it.
+- **Used:** the Identity/MSSQL limits, the `future` admonition, rowcount counting matched rows, `create_savepoint`, versioning not applying to multi-row UPDATE, mapper events applying only to flush, the cascade steps, `cascade_scalar_deletes`, and the Literal → VARCHAR rule.
+- **Noise:** isolation-level resets, HSTORE, the autocommit log line, the glossary CREATE TABLE, composites, the MySQL "gone away" entry, and the dialect autodoc stubs.
+
+**Changes that would have brought me this text:**
+1. **Resolve footnote references inline.** When an excerpt contains a footnote reference like `[1]_` or `[#]_`, add the footnote's text right after the excerpt, e.g. `[Footnote 1: Supports version 1.3.x only at the moment.]`. Risk: longer output, and possibly the wrong footnote when files reuse labels.
+2. **Don't mark a question `evidence` while a condition from it is unmatched.** Version numbers, dates or limits in the question (here "2.1") that appear nowhere in the excerpts should give `partial` plus a read hint to the rest of the section or table. Risk: more `partial` flags, and more reads, on questions that are really answered.

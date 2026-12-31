@@ -1,0 +1,25 @@
+1. **Extra calls**
+   - **Round 2, justified:** the first batch lacked four things. For go-06, the excerpt began at line 383, just after the 5% and platform lines. For go-04, it stopped before the Go 1.22 resolution. For go-10, it had no text on the `toolchain` directive's role. For go-16, it had the fallback rules but not the "Resolving a package to a module" passage.
+   - **Round 2, habit:** I reread go-05 and go-14, which were already answered. I also expanded go-15, because I knew newer directives existed and the keyword list looked outdated.
+   - **GOGC default (go-23):** I searched four more times across two rounds. I knew the usual value from memory and expected the documents to state it. SKILL.md says to stop after one focused search finds the subject but not the value; I ignored that.
+   - **Round 3, mostly avoidable:** PGO, `go1.13.md` and the `ref/mod.md` proxy passage had already been shown. `release-workflow.md` only added support. The loop search did add the direct `go1.22.md` statement.
+
+2. **Fewer rounds**
+   - Two rounds after the first batch could have been one; the third was my choice.
+   - Excerpts should start at the section's opening paragraph when the match is mid-section. That would have fixed go-06.
+   - When text says "see the end of this section for an update", include that ending. That would have fixed go-04.
+   - For two-part questions, SKILL.md could say: "Use one `--ask` per part." I merged both parts of go-10.
+   - For missing values, the output could say: "Subject found; no passage states a default. Report as not documented." It should do so only when the tool can support that.
+   - SKILL.md could add: "Before a third round, name the question and the missing fact. Do not reread ranges already shown."
+
+3. **Not needed**
+   - Much of the "Not shown to you before" output was unrelated, such as the weekly notes, `contribute.html` and TLS defaults. It made each follow-up response about 25,000–29,000 characters. However, it also supplied the key passages for go-16 and the Go 1.28 alias caveat, so I would rank and shorten it, not remove it.
+   - `partial output_cap` appeared on nearly every question, including answered ones, so it was a weak signal.
+   - I did not use the structured data, OCR, Excel or draft-checking instructions.
+
+4. **Verdicts**
+   - **go-10:** I think this is a checker mismatch. My answer gives `auto` and the `toolchain` directive. It omits "added in Go 1.21", which the question did not ask for and is probably the number being checked.
+   - **go-04:** marked found, but my answer omitted the key's condition that the module must require Go 1.22 or newer. That is a real gap.
+   - **go-15:** the key is acceptable but vague; "others" should name `tool` and `ignore`.
+   - **go-19:** the passage I saw has `-fuzz={FuzzTestName}` with braces, so the quoted evidence may not match literally.
+   - I see no other wrong verdicts.

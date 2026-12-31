@@ -1,0 +1,8 @@
+1. **Noticed?** I don't know whether I registered that sentence. Call 3 returned the whole block (lines 76-126). My memo cites `:82-93` and `:114-124`, so I skipped right over the minDomains section at lines 95-112. When I wrote the memo, I wasn't thinking about it.
+
+2. **Why it's missing:** the memo doesn't cover it. The design didn't mention minDomains, so I seem to have treated that bullet as an optional field, not as behavior that matters for zone loss. For the zone-unavailable case I went to the "Known limitations" passage (lines 607-623) from a later batch, which talks about zones with zero nodes. I wrote "With `DoNotSchedule`, replacement Pods may stay Pending (inference)." The quoted rule would have turned that guess into a documented mechanism with a per-zone cap, and I didn't make the connection. Word count was not the reason.
+
+3. **What would have helped:**
+   - An `--ask` worded around zone loss itself, such as "eligible domains fewer than minDomains global minimum".
+   - Output that put that rule on its own line, so it didn't sit inside a long block where I was scanning for the maxSkew and topologyKey definitions.
+   - An instruction to check how each optional field in a definition list changes the failure scenario the question asks about.

@@ -1,0 +1,174 @@
+The task is over and your answer is recorded; nothing you do now changes the measured result. This is a debrief to improve Doktimoi, the search tool you used. Do not run any more commands; answer from what you remember and what is below.
+
+You used 3 model rounds and 2 tool calls. Fewer rounds with the same accuracy is the goal: each round re-sends the whole conversation.
+
+## Answer key and your result per question
+
+st-01: At Vesinor station, which routing code applies at the catalogue desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 369439. When the ferry is delayed, 135468.
+  Evidence: counters/guide-278.md: For Vesinor catalogue, the regular routing code is 369439.
+  Evidence: counters/guide-278.md: If the ferry is delayed, use 135468 instead.
+  Phrasings that find it: "Vesinor catalogue routing"
+
+st-02: At Veserra station, which routing code applies at the weaving desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 279889. When the ferry is delayed, 323718.
+  Evidence: counters/guide-121.md: For Veserra weaving, the regular routing code is 279889.
+  Evidence: counters/guide-121.md: If the ferry is delayed, use 323718 instead.
+  Phrasings that find it: "Veserra weaving routing"
+
+st-03: At Milulon station, which routing code applies at the engraving desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 454184. When the ferry is delayed, 327640.
+  Evidence: counters/guide-242.md: For Milulon engraving, the regular routing code is 454184.
+  Evidence: counters/guide-242.md: If the ferry is delayed, use 327640 instead.
+  Phrasings that find it: "Milulon engraving routing"
+
+st-04: At Pynorin station, which routing code applies at the binding desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 857248. When the ferry is delayed, 913843.
+  Evidence: counters/guide-144.md: For Pynorin binding, the regular routing code is 857248.
+  Evidence: counters/guide-144.md: If the ferry is delayed, use 913843 instead.
+  Phrasings that find it: "Pynorin binding routing"
+
+st-05: At Joravo station, which routing code applies at the rounding desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 961306. When the ferry is delayed, 933219.
+  Evidence: counters/guide-153.md: For Joravo rounding, the regular routing code is 961306.
+  Evidence: counters/guide-153.md: If the ferry is delayed, use 933219 instead.
+  Phrasings that find it: "Joravo rounding routing"
+
+st-06: At Jorellum station, which routing code applies at the sewing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 808169. When the ferry is delayed, 362095.
+  Evidence: counters/guide-046.md: For Jorellum sewing, the regular routing code is 808169.
+  Evidence: counters/guide-046.md: If the ferry is delayed, use 362095 instead.
+  Phrasings that find it: "Jorellum sewing routing"
+
+st-07: At Belulon station, which routing code applies at the packing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 763126. When the ferry is delayed, 857141.
+  Evidence: counters/guide-112.md: For Belulon packing, the regular routing code is 763126.
+  Evidence: counters/guide-112.md: If the ferry is delayed, use 857141 instead.
+  Phrasings that find it: "Belulon packing routing"
+
+st-08: At Vesulon station, which routing code applies at the dispatch desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 832651. When the ferry is delayed, 566920.
+  Evidence: counters/guide-054.md: For Vesulon dispatch, the regular routing code is 832651.
+  Evidence: counters/guide-054.md: If the ferry is delayed, use 566920 instead.
+  Phrasings that find it: "Vesulon dispatch routing"
+
+st-09: At Milorin station, which routing code applies at the drying desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 342748. When the ferry is delayed, 321442.
+  Evidence: counters/guide-375.md: For Milorin drying, the regular routing code is 342748.
+  Evidence: counters/guide-375.md: If the ferry is delayed, use 321442 instead.
+  Phrasings that find it: "Milorin drying routing"
+
+st-10: At Quoavik station, which routing code applies at the polishing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 558134. When the ferry is delayed, 306221.
+  Evidence: counters/guide-056.md: For Quoavik polishing, the regular routing code is 558134.
+  Evidence: counters/guide-056.md: If the ferry is delayed, use 306221 instead.
+  Phrasings that find it: "Quoavik polishing routing"
+
+st-11: At Xadavo station, which routing code applies at the finishing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 747369. When the ferry is delayed, 197082.
+  Evidence: counters/guide-197.md: For Xadavo finishing, the regular routing code is 747369.
+  Evidence: counters/guide-197.md: If the ferry is delayed, use 197082 instead.
+  Phrasings that find it: "Xadavo finishing routing"
+
+st-12: At Ibaadia station, which routing code applies at the returns desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 807832. When the ferry is delayed, 766595.
+  Evidence: counters/guide-379.md: For Ibaadia returns, the regular routing code is 807832.
+  Evidence: counters/guide-379.md: If the ferry is delayed, use 766595 instead.
+  Phrasings that find it: "Ibaadia returns routing"
+
+st-13: At Quoavo station, which routing code applies at the catalogue desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 508942. When the ferry is delayed, 493728.
+  Evidence: counters/guide-366.md: For Quoavo catalogue, the regular routing code is 508942.
+  Evidence: counters/guide-366.md: If the ferry is delayed, use 493728 instead.
+  Phrasings that find it: "Quoavo catalogue routing"
+
+st-14: At Coravo station, which routing code applies at the weaving desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 562115. When the ferry is delayed, 665144.
+  Evidence: counters/guide-147.md: For Coravo weaving, the regular routing code is 562115.
+  Evidence: counters/guide-147.md: If the ferry is delayed, use 665144 instead.
+  Phrasings that find it: "Coravo weaving routing"
+
+st-15: At Corerra station, which routing code applies at the engraving desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 731286. When the ferry is delayed, 524764.
+  Evidence: counters/guide-260.md: For Corerra engraving, the regular routing code is 731286.
+  Evidence: counters/guide-260.md: If the ferry is delayed, use 524764 instead.
+  Phrasings that find it: "Corerra engraving routing"
+
+st-16: At Ibainor station, which routing code applies at the binding desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 704627. When the ferry is delayed, 843554.
+  Evidence: counters/guide-178.md: For Ibainor binding, the regular routing code is 704627.
+  Evidence: counters/guide-178.md: If the ferry is delayed, use 843554 instead.
+  Phrasings that find it: "Ibainor binding routing"
+
+st-17: At Quoerra station, which routing code applies at the rounding desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 484073. When the ferry is delayed, 178106.
+  Evidence: counters/guide-339.md: For Quoerra rounding, the regular routing code is 484073.
+  Evidence: counters/guide-339.md: If the ferry is delayed, use 178106 instead.
+  Phrasings that find it: "Quoerra rounding routing"
+
+st-18: At Jorulon station, which routing code applies at the sewing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 946727. When the ferry is delayed, 750826.
+  Evidence: counters/guide-007.md: For Jorulon sewing, the regular routing code is 946727.
+  Evidence: counters/guide-007.md: If the ferry is delayed, use 750826 instead.
+  Phrasings that find it: "Jorulon sewing routing"
+
+st-19: At Laravo station, which routing code applies at the packing desk normally and which one applies if the ferry is delayed?
+  Your result: found: the key value is in your answer with a cited expected source
+  Key: Regular 261525. When the ferry is delayed, 252069.
+  Evidence: counters/guide-289.md: For Laravo packing, the regular routing code is 261525.
+  Evidence: counters/guide-289.md: If the ferry is delayed, use 252069 instead.
+  Phrasings that find it: "Laravo packing routing"
+
+st-20: At Felvaris station, which routing code applies at the dispatch desk normally and which one applies if the ferry is delayed?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+st-21: At Guntaren station, which routing code applies at the drying desk normally and which one applies if the ferry is delayed?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+st-22: At Zorulon station, which routing code applies at the polishing desk normally and which one applies if the ferry is delayed?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+st-23: At Ravendil station, which routing code applies at the finishing desk normally and which one applies if the ferry is delayed?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+st-24: At Keberan station, which routing code applies at the returns desk normally and which one applies if the ferry is delayed?
+  Your result: correct: the documents do not answer it and you said so
+  Key: the documents do not answer this.
+
+## Your tool calls
+
+1. Shell: /bin/bash -lc 'cat /home/user/.doktimoi-check-T00UVZmn/lean32/plugin/skills/doktimoi/SKILL.md'
+   6378 characters returned
+2. Shell: /bin/bash -lc '"/home/user/.nvm/versions/node/v22.24.0/bin/node" "/home/user/.doktimoi-check-T00UVZmn/lean32/plugin/skills/doktimoi/scripts/doktimoi.mjs" batch "/tmp/document-task-D0rJzO/docs" --ask "Vesinor catalogue ferry delayed" --ask "Veserra weaving ferry delayed" --ask "Milulon engraving ferry delayed" --ask "Pynorin binding ferry delayed" --ask "Joravo rounding ferry delayed" --ask "Jorellum sewing ferry delayed" --ask "Belulon packing ferry delayed" --ask "Vesulon dispatch ferry delayed" --ask "Milorin drying ferry delayed" --ask "Quoavik polishing ferry delayed" --ask "Xadavo f
+   19261 characters returned
+
+## Questions
+
+1. For each failed, repeated or extra call, and each question not found: what did you expect, and what led you there (SKILL.md, a reference file, a hint or error in the output, your own habit)?
+2. What would have let you answer everything in fewer rounds? Name concrete wording to change in SKILL.md, the error messages or the output, or a request shape the tool should accept.
+3. Which parts of the instructions or output did you not need?
+4. Is any key or checker verdict above wrong?
+
+Answer in at most 400 words, as a numbered list.

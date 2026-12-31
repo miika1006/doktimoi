@@ -1,0 +1,12 @@
+1. **Which explanation fits.** Agent 4's fits me best, and agent 6's comes next. I cited the right range (`:95-114`) but only wrote that `minDomains` "affects how the global minimum is computed". I never said what the result is. Agent 6's point fits my case too: I didn't recommend setting `minDomains`, and without it the field defaults to 1, so I never had a concrete case to work through. I'm correcting my first answer here. I said a query pointing to this passage would have helped, but I already had it on screen from my read of `:76-126`. So the gap wasn't finding it; it was applying it. My zone-loss ask ("topology spread constraints zone nodes unavailable pending") returned `:287-295` and `:413-420`, and I reasoned from those Pending examples instead.
+
+2. **The explanation I believe least.** That the rule was "buried in a long block" (agents 1, 3 and 5 in the first group). All three agents who stated it also got it from long reads (60-140, 76-130, 76-110). Length doesn't separate the two groups. I'm also unsure about my own claim of word-limit pressure: I can't tell whether it mattered.
+
+3. **One change.** Add this instruction to the skill: "Before you mark a case as not established or as inference, re-check the definitions you have already read for any rule whose condition matches that case. Then state the rule's condition and its result in concrete terms (counts, caps, Pending/rejected)."
+
+   What it could make worse:
+   - Agents may apply rules whose condition isn't actually met. Here the rule only fires if `minDomains` is set above the number of surviving zones.
+   - It adds words, which may push out other answers under tight length limits.
+   - It may encourage over-confident claims drawn from loosely related definitions.
+
+   Whether it would beat an output-side cue, like the reference sentence agent 1 got ("won't schedule more than maxSkew Pods"), I don't know.

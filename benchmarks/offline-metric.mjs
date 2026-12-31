@@ -22,9 +22,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { verifyCorpus, OFFLINE_REPLAY_FILE } from './agent-benchmark.mjs';
+import { measuredEvents } from './debrief.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 import { cleanMarkup } from '../plugin/skills/doktimoi/scripts/output.mjs';
-import { joinInlineRanges, normalize } from './citation-text.mjs';
+import { guardMarkup } from '../plugin/skills/doktimoi/scripts/pack-retrieval.mjs';
+import { joinInlineRanges, LINE_RANGES, lineRanges, normalize, sourceNames } from './citation-text.mjs';
 
 export { normalize };
 
@@ -100,28 +102,46 @@ export function parsePassages(output, sources) {
   };
   const passages = [];
   let current = null;
-  const start = (ref, also = [], listing = false) => {
-    current = { source: ref.source, location: ref.location, also, listing, lines: [] };
+  const start = (ref, copies = [], listing = false) => {
+    current = { ...ref, also: copies.map(copy => copy.source), copies, listing, lines: [], numbers: [] };
     passages.push(current);
   };
-  for (const line of String(output).split('\n')) {
-    const evidence = /^E\d+ (.+?)(?: \[[\w-]+\])?$/.exec(line);
+  for (const line of String(output).split(/\r?\n/)) {
+    const evidence = /^[EU]\d+ (.+?)(?: \[[\w-]+\])?$/.exec(line);
     if (evidence) {
       const [, body] = evidence;
       const copies = / \(same text in (.+)\)$/.exec(body);
       const ref = split(copies ? body.slice(0, copies.index) : body);
       if (ref) {
-        start(ref, copies ? copies[1].split(', ').map(item => split(item)?.source).filter(Boolean) : []);
+        start(ref, copies ? copies[1].split(/(?<=:\d+(?:-\d+)?), /).map(split).filter(Boolean) : []);
         continue;
       }
     }
     const ref = split(line.trimEnd());
     if (ref && !/\s/.test(ref.location)) { start(ref, [], !ref.location); continue; }
+    if (current?.lines.length === 0) {
+      const title = ref?.source === current.source ? ref.location : line.startsWith('[Lines ') ? line : '';
+      current.numbers = headingLines(title);
+    }
     if (ref && current?.source === ref.source) { current.lines.push(ref.location); continue; }
     if (ref) { start(ref); continue; }
-    if (current) current.lines.push(current.listing ? line.replace(/^\s+\S+: /, '') : line);
+    if (!current) continue;
+    const numbered = current.listing && /^\s+(\d+): (.*)$/.exec(line);
+    if (numbered) current.numbers.push({ line: Number(numbered[1]), text: numbered[2] });
+    current.lines.push(current.listing ? line.replace(/^\s+\S+: /, '') : line);
   }
-  return passages.map(({ source, location, also, lines }) => ({ source, location, also, text: lines.join('\n') }));
+  return passages.map(({ lines, listing, ...item }) => ({ ...item, text: lines.join('\n') }));
+}
+
+/** A heading needs an explicit address immediately below its evidence header. */
+function headingLines(title) {
+  const match = /^(?:\[Lines (\d+(?:,\d+){0,5})\]|(\d+(?:,\d+){0,5})) (.+)$/.exec(title);
+  if (!match) return [];
+  const places = (match[1] ?? match[2]).split(','), full = match[3].startsWith('#');
+  const titles = match[3].split(full ? / > (?=#)/ : ' > ');
+  if (places.length !== titles.length || (!full && places.length === 1)) return [];
+  if (!titles.every(text => full ? /^#{1,6}\s/.test(text) : /^[^#\s]/.test(text))) return [];
+  return titles.map((text, i) => ({ line: Number(places[i]), text: full ? text : '#'.repeat(i + 1) + ' ' + text }));
 }
 
 // Since 0.18 rows of narrow CSV tables print by position (`"a" | "b"` for `1="a" | 2="b"`), Hugo
@@ -133,7 +153,7 @@ const unescaped = text => text.replace(/\\([\\`*_{}[\]()#+\-.!|~<>=])/g, '$1');
 /** The normalized spellings under which a source line or phrase may be printed. */
 export function spellings(text) {
   const plain = normalize(text);
-  return [...new Set([plain, cellless(plain), normalize(cleanMarkup(String(text)))])];
+  return [...new Set([plain, cellless(plain), normalize(cleanMarkup(String(text))), normalize(guardMarkup(String(text)))])].filter(Boolean);
 }
 
 /** Tells whether `phrase` is visible, whitespace- and case-normalized, in a passage of `source`. */
@@ -282,7 +302,7 @@ export function shellWords(command, shell = 'bash') {
   return words;
 }
 
-const VALUE_OPTIONS = new Set(['--query', '--mode', '--requests', '--ask', '--path', '--exclude', '--budget', '--limit', '--from', '--lines']);
+const VALUE_OPTIONS = new Set(['--query', '--mode', '--requests', '--ask', '--path', '--exclude', '--where', '--budget', '--limit', '--from', '--lines']);
 
 /**
  * Recognizes a doktimoi CLI call (`node …/doktimoi.mjs COMMAND ROOT …` or the plugin's `doktimoi`
@@ -309,7 +329,7 @@ export function doktimoiCall(words) {
  * assistant message id, parallel calls included), input, result text and error flag.
  */
 export function runCalls(raw) {
-  const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const events = measuredEvents(raw);
   const results = new Map();
   for (const event of events) {
     if (event.type !== 'user') continue;
@@ -324,6 +344,7 @@ export function runCalls(raw) {
       const result = results.get(part.id);
       const output = typeof result?.content === 'string' ? result.content : (result?.content ?? []).map(item => item.text ?? '').join('\n');
       const call = { id: part.id, round: rounds.get(event.message.id), tool: part.name, input: part.input, output, error: !!result?.is_error };
+      if (!result || /<persisted-output>|\[Tool result truncated/i.test(output)) call.incomplete = true;
       if (['Bash', 'PowerShell'].includes(part.name)) {
         const words = shellWords(String(part.input?.command ?? ''), part.name === 'PowerShell' ? 'powershell' : 'bash');
         call.doktimoi = doktimoiCall(words);
@@ -348,7 +369,8 @@ export function firstRetrievalRound(calls) {
  * it lies outside the recorded corpus. Recorded Windows paths compare case-insensitively.
  */
 export function mapRoot(recordedRoot, recordedDocs, localRoot) {
-  const canonical = value => value.replace(/\\/g, '/').replace(/\/+$/, '');
+  if (!recordedRoot || !recordedDocs) return null;
+  const canonical = value => path.posix.normalize(value.replace(/\\/g, '/')).replace(/\/+$/, '');
   const windows = /^[a-z]:/i.test(recordedDocs);
   const [root, docs] = [canonical(recordedRoot), canonical(recordedDocs)];
   const [a, b] = windows ? [root.toLowerCase(), docs.toLowerCase()] : [root, docs];
@@ -361,8 +383,6 @@ function jsonAnswer(text) {
   const fenced = text.trim().match(/^```(?:json)?\n([\s\S]*)\n```$/);
   try { return JSON.parse(fenced ? fenced[1] : text); } catch { return undefined; }
 }
-
-const RANGES = String.raw`L?\d+(?:[-–]L?\d+)?(?:,\s*:?L?\d+(?:[-–]L?\d+)?)*`;
 
 /**
  * Collects what a final answer cites. A JSON answer cites files: every string naming a corpus
@@ -397,8 +417,7 @@ export function answerCitations(text, sources, lineCount = () => null) {
   const mentioned = [], ranges = new Map();
   let unresolved = 0;
   const record = (source, list) => {
-    for (const range of list.replace(/:/g, '').split(/,\s*/)) {
-      const [first, last = first] = range.replace(/^L/, '').split(/[-–]L?/).map(Number);
+    for (const { first, last } of lineRanges(list)) {
       const lines = lineCount(source);
       if (!(first >= 1 && last >= first) || (lines !== null && last > lines)) { unresolved++; continue; }
       ranges.set(`${source}:${first}-${last}`, { source, first, last });
@@ -406,13 +425,15 @@ export function answerCitations(text, sources, lineCount = () => null) {
   };
   const fits = (source, list) => {
     const lines = lineCount(source);
-    return lines === null || list.replace(/:/g, '').split(/,\s*/).every(range => Math.max(...range.replace(/L/g, '').split(/[-–]/).map(Number)) <= lines);
+    return lines === null || lineRanges(list).every(({ first, last }) => Math.max(first, last) <= lines);
   };
-  const pattern = new RegExp(String.raw`([\w./-]+\.[A-Za-z0-9]{1,8})(?::|#L)(${RANGES})|[\x60(]:(${RANGES})|([\w./-]*[\w-]\/[\w.-]+\.[A-Za-z0-9]{1,8})`, 'g');
-  for (const match of joinInlineRanges(text).matchAll(pattern)) {
+  const fullName = sourceNames(known);
+  const pattern = new RegExp(String.raw`([\p{L}\p{N}_./-]*\.[A-Za-z0-9]{1,8})(?::|#L)(${LINE_RANGES})|[\x60(]:(${LINE_RANGES})|([\w./-]*[\w-]\/[\w.-]+\.[A-Za-z0-9]{1,8})`, 'gu');
+  const joined = joinInlineRanges(text.replaceAll('\\', '/'));
+  for (const match of joined.matchAll(pattern)) {
     if (match[4]) { const source = resolve(match[4]); if (source) mentioned.push(source); continue; }
     if (match[1]) {
-      let source = resolve(match[1]);
+      let source = fullName(joined, match.index + match[1].length) ?? resolve(match[1]);
       if (!source && !match[1].includes('/')) {
         source = mentioned.findLast(name => path.posix.basename(name) === match[1]) ?? (byName.get(match[1])?.length === 1 ? byName.get(match[1])[0] : null);
       }
@@ -431,33 +452,131 @@ export function answerCitations(text, sources, lineCount = () => null) {
 }
 
 /**
- * How much of an answer's citations the given passages show. A cited line counts as visible when
- * its normalized text appears in a passage of its source; blank and punctuation-only lines are
- * left out. A file citation (or a range in a converted source) counts when any passage of that
- * file is shown.
- * @param {(source: string) => string[]|null} sourceLines the lines of a raw-text source
+ * Keeps only evidence returned by successful document calls before the answer.
+ * Unavailable tool output cannot establish that a line was absent.
+ * @example const screen = recordedEvidence(runCalls(raw), sources)
  */
-export function citationVisibility(citations, passages, sourceLines) {
+export function recordedEvidence(calls, sources) {
+  const passages = [];
+  let incomplete = false;
+  for (const call of calls) {
+    if (call.error || /^Exit code [1-9]/.test(call.output)) continue;
+    if (call.incomplete || call.unparsed) { incomplete = true; continue; }
+    if (RETRIEVAL_COMMANDS.includes(call.doktimoi?.command)) {
+      passages.push(...parsePassages(call.output, sources));
+    } else if (!call.doktimoi && call.tool !== 'Skill' && !/SKILL\.md|\/references\//.test(call.input?.file_path ?? call.input?.command ?? '')) {
+      incomplete = true;
+    }
+  }
+  return { passages, incomplete };
+}
+
+/** Collects individually addressed lines and copies without treating location notes as body text. */
+function displayedLines(item) {
+  const numbered = [...item.numbers ?? []], copies = [...item.copies ?? []], body = [];
+  const span = /^(\d+)-(\d+)$/.exec(item.location);
+  const lines = item.text.split('\n');
+  if (item.location && numbered.length) lines.shift();
+  for (const line of lines) {
+    const short = /^\[Same text: (\d+) = (\d+) under /.exec(line);
+    const long = /^\[Same text as lines (\d+)-(\d+): (.+):(\d+)-(\d+) under /.exec(line);
+    if (short || long) {
+      const [, from, to, source, first, last] = long ?? [null, short[1], short[1], item.source, short[2], short[2]];
+      if (span && source === item.source && +span[1] <= +from && +to <= +span[2] && to - from === last - first) {
+        copies.push({ source, location: first + '-' + last, from: +from });
+      }
+      continue;
+    }
+    if (!/^(?:Q\d+ |\[(?:Continue:|Section metadata:|Output cap reached|unchanged\]|… ))/.test(line)) body.push(unescaped(normalize(line)));
+  }
+  return { numbered, copies, body };
+}
+
+/** Repeated text with fewer printed occurrences than source lines cannot identify a particular occurrence. */
+function identifiableLines({ first, last, body }, raw) {
+  const remaining = new Map();
+  for (const text of body) remaining.set(text, (remaining.get(text) ?? 0) + 1);
+  for (const line of raw.slice(first - 1, last)) {
+    for (const text of new Set(spellings(line).map(unescaped))) {
+      if (remaining.has(text)) remaining.set(text, remaining.get(text) - 1);
+    }
+  }
+  return new Set([...remaining].filter(([, count]) => count >= 0).map(([text]) => text));
+}
+
+/** A pointer to a subset can only stand for the actual lines it names in the original passage. */
+function lineShown(piece, number, raw) {
+  if (piece.mapped === false) return false;
+  const original = piece.original ?? piece;
+  const at = piece.original ? piece.from + number - piece.first : number;
+  if (!raw[at - 1]) return false;
+  original.visible ??= identifiableLines(original, raw);
+  const forms = spellings(raw[at - 1]).map(unescaped);
+  return spellings(raw[number - 1]).map(unescaped).some(form => forms.includes(form) && original.visible.has(form));
+}
+
+/**
+ * Checks the coordinates and the text independently. A range heading alone proves no line.
+ * @param {object[]} ranges Source names and inclusive one-based line numbers.
+ * @param {object} screen Parsed passages and whether some tool output is unavailable.
+ * @param {(source: string) => string[]|null} sourceLines Original lines, or null for a converted file.
+ * @example const checks = rangeChecks(citations.ranges, screen, sourceLines)
+ */
+export function rangeChecks(ranges, { passages, incomplete }, sourceLines) {
   const shown = new Map();
   for (const item of passages) {
-    const text = normalize(item.text);
-    for (const source of [item.source, ...(item.also ?? [])]) shown.set(source, `${shown.get(source) ?? ''} ${text} ${unescaped(text)}`);
+    const { numbered, copies, body } = displayedLines(item);
+    let original;
+    for (const { source, location, from } of [item, ...copies]) {
+      if (!shown.has(source)) shown.set(source, []);
+      const pieces = shown.get(source);
+      if (!original && numbered.length) {
+        for (const { line, text } of numbered) pieces.push({ first: line, last: line, body: [unescaped(normalize(text))] });
+        if (!location) continue;
+      }
+      const span = /^(?:lines:)?(\d+)(?:-(\d+))?$/.exec(location);
+      const piece = { first: span ? +span[1] : 1, last: span ? +(span[2] ?? span[1]) : Infinity,
+        mapped: !!span || location === undefined, body };
+      if (from) Object.assign(piece, { original, from });
+      original ??= piece;
+      pieces.push(piece);
+    }
   }
-  const result = { ranges: 0, fullyVisible: 0, lines: 0, visibleLines: 0, files: citations.files.length, visibleFiles: 0 };
-  for (const source of citations.files) if (shown.has(source)) result.visibleFiles++;
-  for (const { source, first, last } of citations.ranges) {
-    const lines = sourceLines(source);
-    if (!lines) { result.files++; if (shown.has(source)) result.visibleFiles++; continue; }
-    const wanted = lines.slice(first - 1, last).filter(line => { const plain = normalize(line); return plain.length >= 3 && /[\p{L}\p{N}]/u.test(plain); });
-    if (!wanted.length) continue;
-    // A line that cleanup prints empty (an anchor only) has nothing left to show.
-    const visible = wanted.filter(line => spellings(line).some(form => (!form && shown.has(source)) || (form && shown.get(source)?.includes(form)))).length;
+  return ranges.map(range => {
+    const { source, first, last } = range;
+    if (!source || !Number.isInteger(first) || !Number.isInteger(last)) return { ...range, status: 'unknown' };
+    const raw = sourceLines(source);
+    if (!raw || first < 1 || first > last || last > raw.length) return { ...range, status: 'unknown' };
+    const pieces = shown.get(source) ?? [];
+    let lines = 0, visibleLines = 0, uncertain = incomplete;
+    for (let n = first; n <= last; n++) {
+      const line = raw[n - 1];
+      if (!/[\p{L}\p{N}]/u.test(line)) continue;
+      lines++;
+      const matches = pieces.filter(piece => piece.first <= n && n <= piece.last);
+      if (!matches.length) continue;
+      if (matches.some(piece => lineShown(piece, n, raw))) visibleLines++;
+      else uncertain = true;
+    }
+    const status = !lines ? 'unknown' : visibleLines === lines ? 'full' : uncertain ? 'unknown' : visibleLines ? 'partial' : 'absent';
+    return { ...range, lines, visibleLines, status };
+  });
+}
+
+/** Summarizes checked text ranges and counts converted documents at file level only. */
+export function citationVisibility(citations, passages, sourceLines) {
+  const shown = new Set(passages.flatMap(item => [item.source, ...item.also ?? []]));
+  const files = [...citations.files];
+  const result = { ranges: 0, fullyVisible: 0, lines: 0, visibleLines: 0 };
+  for (const check of rangeChecks(citations.ranges, { passages }, sourceLines)) {
+    if (check.lines === undefined) files.push(check.source);
+    if (!check.lines) continue;
     result.ranges++;
-    result.lines += wanted.length;
-    result.visibleLines += visible;
-    if (visible === wanted.length) result.fullyVisible++;
+    result.lines += check.lines;
+    result.visibleLines += check.visibleLines;
+    if (check.status === 'full') result.fullyVisible++;
   }
-  return result;
+  return { ...result, files: files.length, visibleFiles: files.filter(file => shown.has(file)).length };
 }
 
 /** Runs one CLI call and returns its output as the agent sees it, with the work folder anonymized. */
@@ -578,15 +697,20 @@ export async function prepareCorpus(entry, root) {
   return { corpus, sources, corpusText, questionErrors };
 }
 
-/** Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json. */
-export async function discoverQuestionSets() {
+/**
+ * Finds the dev question sets and every held-out benchmarks/corpora/<name>/questions.json, except
+ * sets with a top-level `sealed` reason: a corpus is new only until somebody reads search output for
+ * it, so a default run must not print any. Naming the file with --questions measures it anyway.
+ */
+export async function discoverQuestionSets(corpora = path.join(repo, 'benchmarks', 'corpora')) {
   const files = [];
   const dev = path.join(repo, 'benchmarks', 'offline', 'questions');
   for (const name of (await fs.readdir(dev).catch(() => [])).sort()) if (name.endsWith('.json')) files.push(path.join(dev, name));
-  const corpora = path.join(repo, 'benchmarks', 'corpora');
+  // An unreadable file stays in the list: the caller reports it.
+  const sealed = async file => { try { return Boolean(JSON.parse(await fs.readFile(file, 'utf8')).sealed); } catch { return false; } };
   for (const name of (await fs.readdir(corpora).catch(() => [])).sort()) {
     const file = path.join(corpora, name, 'questions.json');
-    if (existsSync(file)) files.push(file);
+    if (existsSync(file) && !await sealed(file)) files.push(file);
   }
   return files;
 }
@@ -719,6 +843,19 @@ export async function discoverRuns(directories, { exclude = [] } = {}) {
 }
 
 /**
+ * Reads source lines only for known plain-text files in a verified corpus.
+ * @example const lines = corpusLines(root, new Set(['notes.md']))
+ */
+export function corpusLines(root, known) {
+  const lines = new Map();
+  return source => {
+    if (!RAW_TEXT.test(source) || !known.has(source)) return null;
+    if (!lines.has(source)) lines.set(source, readFileSync(path.join(root, ...source.split('/')), 'utf8').split('\n'));
+    return lines.get(source);
+  };
+}
+
+/**
  * Replays the first retrieval round of one recorded run against the local corpus copy and
  * compares what it shows, and what the recorded run showed, with the final answer's citations.
  */
@@ -729,16 +866,11 @@ async function replayRun(context, run, root, sources, known) {
   const prompt = await fs.readFile(path.join(run.directory, `${name}.prompt.txt`), 'utf8');
   const recordedDocs = /^The documentation corpus is in (.+?)\.?$/m.exec(prompt)?.[1];
   const answer = await fs.readFile(path.join(run.directory, `${name}.answer.md`), 'utf8');
-  const lines = new Map();
-  const sourceLines = source => {
-    if (!RAW_TEXT.test(source) || !known.has(source)) return null;
-    if (!lines.has(source)) lines.set(source, readFileSync(path.join(root, ...source.split('/')), 'utf8').split('\n'));
-    return lines.get(source);
-  };
+  const sourceLines = corpusLines(root, known);
   const citations = answerCitations(answer, known, source => sourceLines(source)?.length ?? null);
   const first = firstRetrievalRound(calls);
   const doktimoi = calls.filter(call => call.doktimoi);
-  const recordedPassages = list => list.flatMap(call => parsePassages(call.output, known));
+  const recordedPassages = list => recordedEvidence(list, known).passages;
   const result = { ...base, firstRound: first.round, firstRoundCalls: first.calls.length, doktimoiCalls: doktimoi.length,
     citations: { ranges: citations.ranges.length, files: citations.files.length, unresolved: citations.unresolved },
     recordedFirstRound: { tokens: first.calls.reduce((sum, call) => sum + countTokens(call.output), 0), ...citationVisibility(citations, recordedPassages(first.calls), sourceLines) },
@@ -820,7 +952,7 @@ export async function runMetric(options = {}) {
   const files = options.questions?.length ? options.questions.map(file => path.resolve(file)) : await discoverQuestionSets();
   const work = await fs.mkdtemp(path.join(await fs.realpath(options.work ?? os.tmpdir()), 'doktimoi-offline-'));
   const spellings = [...new Set([work, work.split(path.sep).join('/')])].sort((a, b) => b.length - a.length);
-  const context = { cli, paths, env: { ...process.env }, outputs: options.outputs && path.resolve(options.outputs),
+  const context = { cli, paths, env: { ...process.env, DOKTIMOI_UPDATE_WAIT_MS: '3600000' }, outputs: options.outputs && path.resolve(options.outputs),
     anonymize: text => spellings.reduce((value, spelling) => value.split(spelling).join('<work>'), text) };
   const report = { metric: 'doktimoi offline retrieval metric', format: 1, implementation: implementation(cli), tokenizer: 'o200k_base',
     paths, corpora: [], replay: null, errors: [] };

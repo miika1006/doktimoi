@@ -1,0 +1,22 @@
+1. **Calls**
+   - No call failed or was repeated.
+   - The `read` was partly extra. I needed `sector-counts.csv` for or-09 because the template shows no ranking or "list all rows" shape. Adding `top-economies.csv:1-40` was my own habit, as a hedge: `compare` already answered or-06, and those lines didn't even cover all the countries. It ran in parallel, so it cost tokens but no round.
+   - My batch also calculated Sweden's GDP per capita under the or-02 entry, to serve or-04.
+   - or-03 and or-05 were found; see point 4.
+
+2. **Fewer rounds**
+   - The three rounds were skill plus `files`, then batch plus `read`, then the answer. The first existed only to get field labels, the request template and the skill text. If the SessionStart hook included the `files` output (about 2,500 characters here) for small folders, the batch could go first, making two rounds.
+   - Document a ranking shape, for example `"compare":{"op":"max","top":3}` with ties included. The output already said "nearest 5 shown" for or-06, so `compare` max on `count` would probably have answered or-09. The template could say: "compare also shows the nearest 5 records, so use it for second place and ties."
+   - Say in the template that questions sharing a record can share one entry, and that numbering follows the batch, not the user's list. I had to map 19 entries to 20 questions.
+
+3. **Not needed**
+   - The "Not shown to you before" block (U1–U19) after `read` was most of that output and irrelevant: United Arab Emirates rows, Visa, Autodesk. It should be suppressed when a batch has just answered the questions, or for table rows matching only common words.
+   - Header-only excerpts such as E2, E4 and E17 repeated column names already shown.
+   - In `SKILL.md`, the prose `--ask` advice, `unread`, `--small` and the visual/OCR guidance were unused here.
+   - The template's `asOf`, `editions` and `charge` parts were also unused.
+
+4. **Key and checker**
+   - or-03 and or-05 are format mismatches. I gave 53,155.55 and 68 043,55, which round to the key's 53,156 and 68 044. Both used the expected rows and cited sources. The checker should accept a rounding tolerance.
+   - or-13's key is incomplete as a statement about the list: it also has Jo Cox, politician, who died 16 June 2016. The question's "he" may be meant to select Castro, but the sheet has no gender field, so the documents alone can't settle that. The `ambiguous multiple_records` status was useful. I suggest rewording the question or accepting both names.
+   - The key calls the GDP values current US dollars, but the excerpts I saw label the column only "Value". I flagged that in or-02, or-03 and or-05. If the unit isn't stated elsewhere in the corpus, the key relies on outside knowledge.
+   - I see no other errors in the key.

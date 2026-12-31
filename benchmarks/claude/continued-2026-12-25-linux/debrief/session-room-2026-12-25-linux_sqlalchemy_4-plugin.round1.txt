@@ -1,0 +1,25 @@
+**sa-02**
+1. I knew something might be missing. E5 ended with `| IBM Netezza Performance Server [1]_ | nzalchemy_ |`, and in my answer I said I hadn't read footnote [1]. The status was plain `Q2 evidence E5`, with no `partial` flag.
+2. Only the `[1]_` marker pointed anywhere. There was no read hint and no line range for the footnote. I didn't look for it because I assumed a footnote would be a side note, not a version limit. That was a judgement error.
+3. Because the status said `evidence`, I never asked about it again.
+
+**sa-20**
+1. I knew it was incomplete, and I labelled the version check as inference. The second batch showed only versioning.rst headings (E15–E21). Then U37 (`orm/versioning.rst:3-12`) ended exactly at `.. warning::`, and that warning was the missing text.
+2. Yes: U37 cut off right at the start of the warning. I didn't follow it because I read it as an intro paragraph. The read hints sent me to `dml.rst:776-822` and `1103-1146` instead, so I read `dml.rst:1010-1050`.
+3. I stopped after three batches and one read. Most questions were answered, and I judged that an inference I had labelled as such was good enough.
+
+**"Not shown to you before"**
+I read it each time. Useful parts:
+- U2: Identity options on MSSQL
+- U3: future=True
+- U17: rowcount counts matched rows
+- U15: Literal maps to a non-native enum
+- U11/U12: cascade steps
+- U33: tuple IN for composite keys
+- U22: mapper events apply only to flush
+
+Noise: glossary entries, isolation-level passages, profiling, the SQLite memory-pool deprecation, and associationproxy `creator`.
+
+**Changes**
+1. Resolve references in the source: put the footnote body after a `[1]_` marker, and keep a `.. warning::` or `.. note::` block whole with the passage that introduces it. Risk: longer excerpts that use up budget and push out other evidence.
+2. When an excerpt ends at a directive or footnote marker, mark it `partial` and give a `read` hint for the lines that follow, even if the status would otherwise be `evidence`. Risk: more hints to read, and some will be noise that costs extra reads.

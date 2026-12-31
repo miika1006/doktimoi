@@ -1,0 +1,15 @@
+**1. Did I think I had everything?** No, I knew the constant half was a gap. My answer said "That this means no error for the constant is my inference from the scope of the rule, not something the documents state directly." In the second batch, the glob-vs-outer rule said "Names in imports and macro invocations may not be resolved…". That covered macros but said nothing about constants, which is how I knew.
+
+**2. Did the output point to the missing place?** Yes, twice. The first batch's Q13 line said "read names/name-resolution.md:73-146", and the second batch's Q5 line said "read names/name-resolution.md:284-354". I read 150-200 and 229-284 instead, because I was looking for the rule text itself. Once glob-vs-outer turned up, I took it as enough and labelled the rest as inference. I don't know which of those two ranges holds the missing sentences.
+
+**3. What decided re-asking and stopping?** I re-asked only about questions with no matching passage at all (thread stack, tail calls, HashMap, use of associated items, Thumb registers). I stopped each one as soon as some passage answered it. A partial answer I could cover with an inference label didn't get another query.
+
+**The "Not shown to you before" part:** I read it, and it helped:
+- U24 paths.md:244-262 (`S::self` is an error) changed my rr-05 answer.
+- U25 (the Person example), U7 (main return examples), U29 (closure Send rule), U2 (export_name edition note) and U22/U23 (no_std) all became citations.
+
+Noise included link-definition blocks (constant-items.md:111-120, types.md:157-176, name-resolution.md:574-583), wasm/RISC-V feature tables and directive lists.
+
+**Changes that would have brought me this text:**
+1. When a returned rule sits in a subsection whose parent heading limits its scope (here "Expansion-time name resolution"), show the parent section's scope sentences next to it, and its counterpart from the other stage. Downside: longer output, and it could crowd out other evidence under the output cap.
+2. Rank passages in the unread pass partly by whether they qualify or negate the draft's claim ("is not considered an error", "specific to"), and run it whenever an answer contains an inference label. Downside: more false positives from generic negations, which costs reading time.

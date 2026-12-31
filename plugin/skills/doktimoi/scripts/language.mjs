@@ -74,7 +74,7 @@ function prose(text) {
  * Detects the main language of a text. Returns an ISO 639-1 code (fi, en, sv, de, fr, es, et,
  * or one named by its script, e.g. ru, zh, ja) and a confidence from 0 to 1; 'unknown' with
  * confidence 0 when the text holds too little evidence or the cues disagree.
- * @example detect('Laki tulee voimaan 1 päivänä tammikuuta 2026.') // { lang: 'fi', confidence: 0.9 }
+ * @example detect('Laki tulee voimaan 1 päivänä tammikuuta 2026.') // { lang: 'fi', confidence: 0.73 }
  * @example detect('kubectl get pods') // { lang: 'unknown', confidence: 0 }
  */
 export function detect(text) {

@@ -3,6 +3,8 @@
 // block); the plan spends the budget first on the best unit of several chunks, then on more of the
 // top chunks. Every unit keeps whole source lines, so shown text still reads back with `read`.
 
+import { isContinued } from './code.mjs';
+import { FRONT_MATTER } from './source-records.mjs';
 import { identifierParts, isIdentifier, queryTokens } from './terms.mjs';
 
 const FENCE = /^\s*(`{3,}|~{3,})/;
@@ -85,17 +87,18 @@ export const holdsAny = (text, terms) => { const words = wordsOf(text); return t
 function holds(words, term) {
   const parts = isIdentifier(term) && identifierParts(term);
   if (!parts) return words.some(word => termMatches(word, term));
-  for (let k = 0; k + parts.length <= words.length; k++) if (parts.every((part, j) => words[k + j] === part)) return true;
-  return false;
+  // Code keeps its names whole, elsewhere wordsOf puts the parts of a snake_case name after it.
+  return [parts, parts.flatMap(withParts)].some(run => words.some((_, k) => run.every((part, j) => words[k + j] === part)));
 }
 
 /**
  * Splits chunk text into units. Each unit is a line range with the line indexes it needs as
  * context: the header row of a table, the line before a list, the parent of a nested item and the
  * nearest heading above it inside the chunk.
+ * `inCode` tells that the text starts in the middle of a code block.
  * @example units('Intro:\n\n- a\n- b').map(u => [u.start, u.end]) // [[0, 0], [2, 2], [3, 3]]
  */
-export function units(text, tokens) {
+export function units(text, tokens, inCode = false) {
   const lines = text.split('\n');
   const result = [];
   let heading = -1;
@@ -104,7 +107,13 @@ export function units(text, tokens) {
     result.push(unit);
     return unit;
   };
-  for (let i = 0; i < lines.length;) {
+  let i = 0;
+  if (inCode) {
+    const close = lines.findIndex(line => FENCE.test(line));
+    push(0, close < 0 ? lines.length - 1 : close, 'code');
+    i = result[0].end + 1;
+  }
+  while (i < lines.length) {
     if (BLANK.test(lines[i])) { i++; continue; }
     const fence = FENCE.exec(lines[i]);
     if (fence) {
@@ -151,6 +160,7 @@ export function units(text, tokens) {
     let header = null;
     if (table && first + 1 <= end && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[first + 1])) {
       header = push(first, first + 1, 'header', lead ? [lead.start, lead.end].filter((v, k, a) => a.indexOf(v) === k) : []);
+      header.table = header.start;
       first += 2;
     }
     const shared = header ? [header.start, header.start + 1] : lead && lead.end - lead.start < 2 ? range(lead.start, lead.end) : [];
@@ -160,7 +170,8 @@ export function units(text, tokens) {
       while (stop + 1 <= end && !isItem(lines[stop + 1])) stop++;
       const indent = /^\s*/.exec(lines[line])[0].length;
       while (parents.length && parents.at(-1).indent >= indent) parents.pop();
-      push(line, stop, 'item', [...shared, ...parents.map(parent => parent.line)]);
+      const item = push(line, stop, 'item', [...shared, ...parents.map(parent => parent.line)]);
+      if (header) item.table = header.start;
       parents.push({ indent, line });
       line = stop + 1;
     }
@@ -172,9 +183,11 @@ export function units(text, tokens) {
     // A split paragraph (PDF text, wrapped prose, a table without markers) breaks sentences and
     // rows across lines; each line brings its neighbours so a match is not cut mid-sentence.
     const prose = unit.kind !== 'code';
+    const paragraph = unit.kind === 'text' && kept.every(k =>
+      !ITEM.test(lines[k]) && !/^\s|^[-+*>#]|[\x60<>|\[\]{}"«»“”\t]| {3}/.test(lines[k])) ? unit : null;
     for (const [k, line] of kept.entries()) {
       const near = prose ? [kept[k - 1], kept[k + 1]].filter(value => value !== undefined) : [];
-      parts.push({ start: line, end: line, kind: prose ? 'line' : 'code-line', ctx: [...unit.ctx, ...near], tokens: cost(line, line) });
+      parts.push({ start: line, end: line, paragraph, kind: prose ? 'line' : 'code-line', ctx: [...unit.ctx, ...near], tokens: cost(line, line) });
     }
     return parts;
   }
@@ -193,7 +206,7 @@ export function analyse(chunks, queries, tokens) {
   });
   const analysed = chunks.map(chunk => {
     const lines = chunk.text.split('\n');
-    const list = units(chunk.text, tokens);
+    const list = units(chunk.text, tokens, isContinued(chunk.heading));
     for (const [k, unit] of list.entries()) {
       unit.words = wordsOf(lines.slice(unit.start, unit.end + 1).join('\n'), unit.kind !== 'code' && unit.kind !== 'code-line');
       unit.matched = terms.filter(term => holds(unit.words, term));
@@ -228,6 +241,7 @@ export function analyse(chunks, queries, tokens) {
       unit.score = unit.kind === 'heading' || unit.kind === 'comment' || unit.copy ? 0 : score / (1 + 0.3 * Math.log(Math.max(1, unit.tokens / 40)));
     }
     entry.best = Math.max(0, ...entry.units.map(unit => unit.score));
+    entry.weight = weight;
   }
   return analysed;
 }
@@ -279,6 +293,66 @@ function condition(entry, best) {
   return null;
 }
 
+// The text a section or a document starts with is shown beside a match below it up to this size.
+const OPENING_TOKENS = 160;
+// Only the first OPENED chunks show it: lower ones are cut first and need their room for the match.
+const OPENED = 2;
+
+/**
+ * The unit that introduces the match `best`: the first text under the nearest heading above it,
+ * which usually states what the section is about and its default, or for a match in YAML front
+ * matter the first text of the document. Undefined when the match is that text itself, no heading
+ * precedes it in the chunk, the section's text holds no query term, or it starts with a list or
+ * its lead-in, a table, code or a long passage.
+ */
+export function openingUnit(entry, best) {
+  const front = /^lines:1-/.test(entry.chunk.location) ? FRONT_MATTER.exec(entry.chunk.text)?.[0] : undefined;
+  const close = front ? front.trimEnd().split('\n').length - 1 : -1;
+  const inFront = best.start <= close;
+  const from = inFront ? close : entry.units.findLast(unit => unit.kind === 'heading' && unit.start < best.start)?.end;
+  if (from === undefined) return undefined;
+  const unit = entry.units.find(unit => unit.start > from && !silent(unit));
+  if (!unit || !inFront && (unit.start >= best.start || !unit.score)) return undefined;
+  // A line ending in a colon introduces the list or code after it, not the section.
+  const introduces = /:\s*$/.test(entry.lines[unit.end]);
+  return ['text', 'note'].includes(unit.kind) && !introduces && unit.tokens <= OPENING_TOKENS ? unit : undefined;
+}
+
+// A table up to this size is shown whole: its rows are read against each other, and cutting them saves little.
+const TABLE_TOKENS = 250;
+
+/**
+ * A step with the tables it touches completed: first an optional form with its small tables whole,
+ * then the step itself for a budget that cannot take them, where a bare table header brings its best row.
+ */
+function withTables(entry, step) {
+  const shown = new Set(step.lines), whole = [], needed = [];
+  for (const header of entry.units.filter(unit => unit.kind === 'header')) {
+    const table = entry.units.filter(unit => unit.table === header.table), rows = table.slice(1);
+    if (!rows.length || !table.some(unit => shown.has(unit.start))) continue;
+    if (table.reduce((sum, unit) => sum + unit.tokens, 0) <= TABLE_TOKENS) whole.push(...table.flatMap(linesOf));
+    if (!rows.some(row => shown.has(row.start))) needed.push(...linesOf(rows.reduce((a, b) => (b.score > a.score ? b : a))));
+  }
+  const base = needed.length ? { ...step, lines: [...step.lines, ...needed] } : step;
+  return whole.some(line => !shown.has(line)) ? [{ ...step, lines: [...step.lines, ...whole], optional: true }, base] : [base];
+}
+
+/**
+ * How much a text adds to what is already shown: the weight of the query terms only it holds,
+ * then of all query terms it holds.
+ * @example gain(new Map([['fee', 2], ['ferry', 1]]), 'Ferry fee 5', 'The ferry') // [2, 3]
+ */
+export function gain(weight, text, shown) {
+  const words = wordsOf(text), known = wordsOf(shown);
+  let added = 0, held = 0;
+  for (const [term, value] of weight) {
+    if (!holds(words, term)) continue;
+    held += value;
+    if (!holds(known, term)) added += value;
+  }
+  return [added, held];
+}
+
 /** Finds the narrowest window containing all literal query words, in any order. */
 function matchWidth(words, terms) {
   const last = new Map();
@@ -319,6 +393,37 @@ export function focusedSteps(analysed, terms) {
   const ranked = best.filter(step => step.chunk < 2);
   best.sort((a, b) => a.width - b.width || b.score - a.score);
   return best.length ? [...new Set([best[0], ...ranked, ...best])] : [];
+}
+
+/**
+ * Restores the heading above a converted passage or completes a short prose excerpt.
+ * Returns inclusive zero-based offsets for the packer to use when space permits.
+ * @example const span = proseSpan(entry, 4, 6)
+ */
+export function proseSpan({ chunk, lines, units, count }, from, to) {
+  if (/(?:^|:)(?:extracted|ocr)-lines:\d+-\d+$/.test(chunk.location) && units[0]?.kind === 'heading' &&
+      units.find(unit => unit.kind !== 'heading')?.start === from) return [units[0].start, to];
+  if (!chunk.location?.startsWith('lines:') || !/\.(?:md|txt|markdown)$/i.test(chunk.source) || to - from >= 7) return;
+  const at = units.findIndex(unit => unit.start === from && unit.paragraph);
+  if (at < 0) return;
+  const { start, end } = units[at].paragraph;
+  if (end < to) return;
+  const terms = new Set(units.slice(at, at + to - from + 1).flatMap(unit => unit.matched));
+  if (!terms.size) return;
+  const ends = k => /[.!?]\s*$/.test(lines[k]);
+  let left = from, right = to;
+  for (let k = Math.max(start, from - 2); k <= Math.min(end, to + 2); k++) {
+    if (k >= from && k <= to) continue;
+    if (QUALIFIER.test(lines[k]) || /\b(?:no|not|cannot|never|ei|eivät|ilman)\b/iu.test(lines[k]) ||
+        units[at + k - from].matched.some(term => !terms.has(term))) {
+      left = Math.min(left, k);
+      right = Math.max(right, k);
+    }
+  }
+  while (left > start && !ends(left - 1) && right - left < 7) left--;
+  while (right < end && !ends(right) && right - left < 7) right++;
+  if (left === from && right === to || right - left > 7 || left > start && !ends(left - 1) || !ends(right)) return;
+  if (count(lines.slice(left, right + 1).join('\n')) <= 140) return [left, right];
 }
 
 /** Includes the list introduced by a match or the adjacent note qualifying it. */
@@ -364,7 +469,7 @@ export function plan(analysed, budget = 1600) {
     used += entry.tokens;
     steps.push({ ...whole(entry, index), optional: true });
   }
-  const cores = new Set();
+  const cores = new Set(), openings = [];
   analysed.forEach((entry, index) => {
     // Weak chunks below the best ones would mostly add noise. A chunk without any query term was
     // ranked by meaning (semantic search) and keeps its place.
@@ -374,6 +479,14 @@ export function plan(analysed, budget = 1600) {
     cores.add(index);
     if (entry.tokens <= SHORT_TOKENS) { steps.push(whole(entry, index)); return; }
     const best = entry.units.reduce((a, b) => b.score > a.score ? b : a, entry.units.find(unit => !silent(unit)) ?? entry.units[0]);
+    const opening = cores.size <= OPENED && openingUnit(entry, best);
+    if (opening) {
+      const introduced = { chunk: index, lines: [...linesOf(best), ...linesOf(opening)], optional: true };
+      // Front matter says little without the body, and a code example less than the opening text.
+      // Any other opening waits until the chunks have offered their strong matches.
+      const early = opening.start > best.start || entry.units[entry.units.indexOf(best) + 1]?.kind === 'code';
+      (early ? steps : openings).push(introduced);
+    }
     steps.push({ chunk: index, lines: withFollowers(entry, best) });
     const stated = cores.size <= CONDITION_CHUNKS && condition(entry, best);
     if (stated) steps.push({ chunk: index, lines: stated });
@@ -390,6 +503,7 @@ export function plan(analysed, budget = 1600) {
     const ordered = entry.units.filter(unit => unit.score > 0 && unit.score >= MORE * entry.best).sort((a, b) => b.score - a.score);
     for (const unit of ordered) steps.push({ chunk: index, lines: withFollowers(entry, unit) });
   }
+  steps.push(...openings);
   // The unit after the best one often carries its condition. The qualifier words above know only
   // a few languages; this adds the next unit in any language.
   for (const index of [...cores].slice(0, ADJACENT)) {
@@ -405,7 +519,7 @@ export function plan(analysed, budget = 1600) {
   }
   // Then the other top chunks whole.
   for (const index of tops.slice(WHOLE_TOP)) steps.push({ ...whole(analysed[index], index), optional: true });
-  return steps;
+  return steps.flatMap(step => withTables(analysed[step.chunk], step));
 }
 
 /**
@@ -502,9 +616,8 @@ export function cleanRun(entry, from, to, lineName) {
 }
 
 /**
- * Display cleanup of Markdown that keeps line breaks: link targets go (the link text stays),
- * inline HTML comments go, and reference definitions become blank lines.
- * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See Pods now.'
+ * Display cleanup of Markdown that keeps line breaks: HTML comments and trailing spaces go, links stay.
+ * @example cleanText('See [Pods](/docs/pods/) <!-- x -->now.') // 'See [Pods](/docs/pods/) now.'
  */
 export function cleanText(text) {
   // shortcut: link targets stay; dropping them saved ~1 % but hid cited lines from line-based checks.

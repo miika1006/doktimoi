@@ -64,10 +64,23 @@ export function structured(source, buffer, json = false) {
   const text = decode(buffer);
   if (json) JSON.parse(text);
   const counter = new LineCounter();
-  const documents = parseAllDocuments(text, { lineCounter: counter, keepSourceTokens: true, uniqueKeys: true });
+  const documents = parseAllDocuments(text, { lineCounter: counter, keepSourceTokens: true, uniqueKeys: false });
   const chunks = [];
   const covered = [], records = [];
   const isCovered = line => covered.some(([a, b]) => line >= a && line <= b);
+  // The parser compares every key with all before it, about twenty seconds for 40,000 keys.
+  /** Refuses a map that names a key twice. */
+  function requireUniqueKeys(map) {
+    const seen = new Set();
+    for (const { key } of map.items) {
+      if (!isScalar(key)) continue;
+      if (seen.has(key.value)) {
+        const { line, col } = counter.linePos(key.range[0]);
+        throw new Error(`Invalid structured document: Map keys must be unique at line ${line}, column ${col}: ${JSON.stringify(String(key.value).slice(0, 80))}`);
+      }
+      seen.add(key.value);
+    }
+  }
   for (const [index, document] of documents.entries()) {
     if (document.errors.length) throw new Error(`Invalid structured document: ${document.errors[0].message}`);
     function visit(node, pointer, depth = 0, fieldStart, context = []) {
@@ -83,6 +96,7 @@ export function structured(source, buffer, json = false) {
         const location = chunks.at(-1).location;
         function scalars(part, keyPath, level) {
           if (level > 100) throw new Error('Structured document nesting exceeds 100 levels');
+          if (isMap(part)) requireUniqueKeys(part);
           const fields = [];
           for (const [ordinal, child] of (part?.items ?? []).entries()) {
             if (isMap(part) && !isScalar(child.key)) throw new Error('Complex YAML mapping keys are not supported');
@@ -101,6 +115,7 @@ export function structured(source, buffer, json = false) {
         covered.push([counter.linePos(start).line, last]);
         return;
       }
+      if (isMap(node)) requireUniqueKeys(node);
       const prefix = text.slice(start, node.range[0]).trim();
       const inherited = prefix ? [...context, { text: prefix, start }] : context;
       for (const [i, child] of node.items.entries()) {

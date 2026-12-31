@@ -40,7 +40,9 @@ test('a new index has its schema, a contentless full-text table, its format mark
   const tables = index.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(row => row.name);
   // No chunks_fts_content table: the full-text index holds terms and positions, not the text.
   assert.deepEqual(tables, ['chunk_norm', 'chunks', 'chunks_fts', 'chunks_fts_config', 'chunks_fts_data', 'chunks_fts_docsize', 'chunks_fts_idx',
-    'chunks_norm', 'chunks_norm_config', 'chunks_norm_data', 'chunks_norm_docsize', 'chunks_norm_idx', 'meta', 'ocr', 'records', 'vectors']);
+    'chunks_norm', 'chunks_norm_config', 'chunks_norm_data', 'chunks_norm_docsize', 'chunks_norm_idx', 'meta', 'ocr', 'passages', 'passages_fts',
+    'passages_fts_config', 'passages_fts_data', 'passages_fts_docsize', 'passages_fts_idx', 'pieces_fts', 'pieces_fts_config', 'pieces_fts_data',
+    'pieces_fts_docsize', 'pieces_fts_idx', 'pieces_list', 'records', 'vectors']);
   assert.match(index.db.prepare("SELECT sql FROM sqlite_master WHERE name = 'chunks_norm'").get().sql, /content='', contentless_delete=1/);
   assert.match(index.db.prepare("SELECT sql FROM sqlite_master WHERE name = 'chunks_fts'").get().sql, /tokenize='porter unicode61', content='', contentless_delete=1/);
   assert.equal(index.db.prepare('PRAGMA application_id').get().application_id, 0x646b7469);
@@ -156,6 +158,25 @@ test('queries translate to FTS5 as QMD built them: prefixes, phrases, unicode, f
   assert.deepEqual(ids(index.lexical('käyttöönotto äöå', 10)), ['finnish']);
   assert.deepEqual(ids(index.lexical('日本語', 10)), ['cjk']);
   assert.deepEqual(ids(index.lexical('roll', 10)).sort(), ['phrase', 'reversed'], 'a plain term matches as a prefix');
+});
+
+test('a question with decomposed letters finds composed and decomposed text alike', async t => {
+  const index = await newIndex(t);
+  const word = 'k\u00e4ryv\u00e4n';
+  index.update({ writes: [{ id: 'composed', body: `# A\n\nHinta ${word} laatikon.` }, { id: 'decomposed', body: `# B\n\nHinta ${word} laatikon.`.normalize('NFD') }] });
+  for (const query of [word, `"${word} laatikon"`]) {
+    assert.deepEqual(ids(index.lexical(query, 10)).sort(), ['composed', 'decomposed'], query);
+    assert.deepEqual(ids(index.lexical(query.normalize('NFD'), 10)), ids(index.lexical(query, 10)), query);
+  }
+  assert.equal(buildNormalizedQuery(word.normalize('NFD'), keyFunction('fi')), buildNormalizedQuery(word, keyFunction('fi')));
+});
+
+test('a sign without a letter or digit does not empty the search for the words beside it', async t => {
+  const index = await newIndex(t);
+  index.update({ writes: [{ id: 'a', body: '# Crates\n\nThe crate size is nine.' }] });
+  for (const query of ['crate _ size', "crate ' size", 'crate "_" size', "crate '_' size"]) assert.deepEqual(ids(index.lexical(query, 10)), ['a'], query);
+  assert.deepEqual([termMatch('_'), termMatch("'"), buildFTS5Query('_')], [null, null, null]);
+  assert.equal(termMatch("'--dry'"), '"\' dry\'"', 'a term with a word stays as it was');
 });
 
 test('equal scores rank by chunk name in lexical search and by insertion order for any-term matches', async t => {
@@ -319,21 +340,17 @@ test('an update indexes new text, skips unchanged text, replaces changed text an
   assert.equal(index.body('d'), 'broken � text');
 });
 
-test('replacing an earlier version\'s index keeps semantic search on, moves its OCR results and removes its files', async t => {
+test('replacing an earlier version\'s index keeps semantic search on and removes its files', async t => {
   const cache = path.join((await temp(t, 'doktimoi-store-')).dir, '.doktimoi');
   await fs.mkdir(cache);
   const db = openDatabase(path.join(cache, 'index.sqlite'));
   db.exec('CREATE TABLE documents (x); CREATE TABLE vectors_vec (x)');
   db.close();
   const image = 'a'.repeat(64);
-  const current = JSON.stringify({ version: 3, text: 'Status: Read only', confidence: 91 });
   const files = {
     [`chunks/${'b'.repeat(32)}.md`]: 'PodDisruptionBudget chunk copy',
     [`records/${'c'.repeat(64)}.json`]: '{"records":[]}',
-    [`ocr/${image}-eng.json`]: current,
-    [`ocr/${image}-fin.json`]: JSON.stringify({ version: 2, text: 'obsolete OCR' }),
-    [`ocr/${image}-eng+fin.json`]: '{"version":3,"te',
-    'ocr/notes.txt': 'not an OCR result',
+    [`ocr/${image}-eng.json`]: JSON.stringify({ version: 3, text: 'read by the text recognition of that time' }),
     'manifest.json': '{"version":2,"files":{}}',
     dirty: 'updating\n',
     [`visuals/${image}.png`]: 'image bytes',
@@ -348,9 +365,8 @@ test('replacing an earlier version\'s index keeps semantic search on, moves its 
   try {
     assert.deepEqual(indexFormat(index.db), { kind: 'doktimoi' });
     assert.equal(index.semantic(), true);
-    // Only current OCR results move; an outdated or torn one is recognized again when needed.
-    assert.deepEqual(index.ocrKeys(), [`${image}-eng`]);
-    assert.equal(index.ocr(`${image}-eng`), current);
+    // Pictures are read again: what an earlier text recognition saw is not carried over.
+    assert.deepEqual(index.ocrKeys(), []);
     assert.equal(index.manifest(), undefined);
     assert.deepEqual((await fs.readdir(cache)).sort(), ['index.sqlite', 'index.sqlite-shm', 'index.sqlite-wal', 'visuals']);
     assert.equal(await hasLegacyFiles(cache), false);

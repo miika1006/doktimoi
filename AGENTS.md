@@ -21,8 +21,10 @@ still comes first.
 - `plugin/skills/doktimoi/scripts/doktimoi.mjs` – CLI and `openProject` (index, search,
   read, batch). `store.mjs` is the index database (chunk text, full-text search,
   records, manifest, OCR cache, vectors), `output.mjs` is the after-selection output pass
-  (markup cleanup, tabular display, within-call pointers), `server.mjs` runs the per-folder background
-  search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
+  (markup cleanup, tabular display, within-call pointers), `unread.mjs` lists passages that fit a
+  draft and that the session was not shown, `leftovers.mjs` adds unread passages to later calls and
+  `references.mjs` finds the footnotes and sections they point to, `server.mjs` runs the per-folder background
+  search server, `background.mjs` moves long index updates to a process of their own and keeps their progress, `sources.mjs` lists and chunks sources, the other scripts convert formats.
 - `plugin/skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
   (node-llama-cpp), installed only with the user's consent, like the model download.
 - `plugin/hooks/` – `pretooluse.mjs` (approvals in Claude Code, reminders, SessionStart and
@@ -36,15 +38,16 @@ still comes first.
 - `plugin/.claude-plugin/plugin.json` is the Claude Code manifest and `plugin/plugin.json` the
   Codex manifest. Bump the version in both and `plugin/skills/doktimoi/package.json` together.
 - `tests/` – `node:test` suites. `benchmarks/` – agent benchmark runner, the
-  retrieval validator and recorded evidence.
+  retrieval validator, the free test bench (`replay/`) and recorded evidence.
 - `examples/kubernetes/` – a pinned corpus with SHA-256 hashes. Never edit it.
 
 ## Commands
 
 ```sh
 npm ci --prefix plugin/skills/doktimoi # dependencies (Node 22.16+, 24+ or 26+; npm 10.9.2+, 12.2.1+ recommended)
-node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1
+node --test                            # all tests; OCR tests run only with DOKTIMOI_TEST_OCR=1 (=pictures without LibreOffice)
 node benchmarks/validate-retrieval.mjs # 20 expected passages against the pinned corpus
+node benchmarks/replay/replay.mjs first # what a change would have shown recorded runs, without an agent
 node benchmarks/plugin-smoke.mjs       # real Claude Code with the plugin: hooks, skill, bin/, approval, a slash command
 ```
 
@@ -58,7 +61,7 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   in `pretooluse.mjs`, never create an index, and on error write to stderr and let the
   tool proceed. Anything slow belongs in the async `sync.mjs` hook.
 - Auto-approval is a security boundary. Approve only a single doktimoi `help`/`search`/
-  `batch`/`read`/`files`/`status` command in an indexed folder, with strictly parsed options
+  `batch`/`read`/`unread`/`files`/`status` command in an indexed folder, with strictly parsed options
   and nothing a shell could expand, chain or redirect. Add a test for every widened case.
 - Never download or enable an embedding model without the user's consent.
 - When chunking or ranking changes, bump `converterVersion` in `openProject` so
@@ -74,9 +77,16 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   agent, OS, task and version. Qualify or remove unsupported claims.
 - Keep one What's new section for the current release. Move older release notes
   to CHANGELOG.md and check that the heading matches all version manifests.
-- Block release if any matched Doktimoi run uses as many or more total provider
-  tokens than ordinary files. Run `node benchmarks/check-token-pairs.mjs` (or the same
-  pair-wise check for the plugin arm) with the planned pair count and result directories.
+- Judge tokens per task over at least five pairs, not pair by pair. Block release if on any
+  task Doktimoi's total, or its median run, uses as many or more provider tokens than ordinary
+  files. The median keeps one costly control run from deciding the result, and a saving on one
+  task never offsets a loss on another. Run `node benchmarks/check-token-pairs.mjs` with the
+  planned pair count and result directories. Report every lost pair and look into its cause.
+- A release may use more tokens than the previous one, even many more, only when accuracy
+  rises (see "Accuracy comes first") and every task still passes the token check above. The benchmark README then explains the rise: tokens per run before and after, what
+  the added tokens are (more text per answer, more rounds, or both), which missed items they
+  recovered, and which cheaper variant was tried and why it was not enough. Without a
+  measured gain in accuracy, a rise beyond the spread between runs blocks the release.
 - Judge accuracy per task on the sum over at least five pairs, not pair by pair: a
   six-item screen varies by one or two items between runs of the same arm. Check both
   arms against the task key or qualifier and citation checks, review every item a check
@@ -92,6 +102,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   under the same conditions and test unaffected scenarios. Use multiple corpora
   and budgets for retrieval changes and paired agent runs for agent-facing
   performance claims. Report regressions, uncertainty and untested cases.
+- Try a retrieval idea on the [free test bench](benchmarks/replay/README.md) before any agent run, against
+  a rule written down first. Run agents only for what passes it.
 
 - **Accuracy comes first.** Doktimoi must find the evidence at least as well as the
   same agent without it; a token saving with less accurate answers is a regression, not a
@@ -100,7 +112,8 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   one, otherwise the qualifier screen and citation check), and says what was not checked.
   Do not ship a retrieval or skill change that lowers a recorded accuracy result,
   judged as in the release checks: summed over at least five pairs, misses reviewed by hand,
-  and the drop confirmed by a repeat.
+  and the drop confirmed by a repeat. A gain is judged the same way: fewer missed items over
+  at least five pairs, confirmed by a repeat, with no other task losing items.
 - Results are evidence: never change the data of a recorded run (`benchmarks/** -text`).
   Record a run's package versions as a plain list (`python-packages.txt`), never under a
   dependency-file name (`requirements*.txt`, lockfiles) that Dependabot would treat as installed.
@@ -112,15 +125,21 @@ all three: use `path`, never hard-coded separators, and test Windows paths
   variants, reviews and logs. Tables in the root README and `benchmarks/README.md` show
   one row per arm and no version-by-version history. Older runs live in git history.
   The runner refuses existing output folders; `--resume` continues only when nothing changed.
-- Results are separated by agent: `benchmarks/codex/` and `benchmarks/claude/`.
-  `node benchmarks/agent-benchmark.mjs --agent codex|claude --output benchmarks/<agent>/<name> --pairs 3`.
+- Use the [paired benchmark instructions](benchmarks/README.md#reproduce) for a new comparison.
+  Archive reviewed project results by agent in `benchmarks/codex/` and `benchmarks/claude/`.
   Report negative results as plainly as positive ones, and keep setup time separate.
-- `--debrief` (Claude, held-out corpora) resumes each plugin run after it is measured, reveals
-  the key and its failed calls, and stores the agent's account of what would have helped. Use the
-  replies as leads for changes, confirmed in the call log and by new paired runs, never as results.
+- Use `--debrief` on both hosts for every plugin or explicit skill run on a held-out corpus.
+  It resumes the measured session after scoring and reveals the key and failed calls. Verify
+  the replies against the call log and new paired runs before drawing conclusions.
+- When agents miss something, first find out whether it was on their screen (`replay.mjs misses`, `why.mjs`): only
+  what never was can be fixed by the search. Follow [the order of steps](benchmarks/replay/README.md#when-agents-miss-something).
 - Do not tune for the benchmark corpora. A change must help any documentation folder: state the
   general case it fixes, test it on new synthetic data rather than benchmark files, and confirm it
   with paired runs on a corpus that did not suggest it. Never add corpus-specific words, paths,
   fields or examples to the skill, hints or code.
-- Claude runs load only project settings (no user plugins or hooks) and allow-list tools.
-  User-level CLAUDE.md and rules still load, equally in both arms.
+- Start both arms in fresh workspaces free of personal instructions, memory, rules, hooks,
+  unrelated skills and MCP servers. Check isolation separately on each operating system.
+  Claude runs use project settings and allow-listed tools. Only the plugin arm loads the
+  checkout as a plugin. Disable installed plugins and automatic skill discovery in both
+  Codex arms. Only the skill arm reads the checkout's skill. Keep raw runs outside the
+  checkout and review any project evidence for privacy.

@@ -1,0 +1,513 @@
+{
+  "startedAt": "2026-12-30T05:44:16.012Z",
+  "corpus": {
+    "manifestSha256": "25f9496577d79102ff2f48ff31fe07878f3fd8f93057153f20f3b3d222a74c87",
+    "files": 62,
+    "bytes": 3282514,
+    "office": false
+  },
+  "node": "v22.24.0",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-6",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "include",
+  "experiment": null,
+  "runnerSha256": "efb6873e357d8a37929f1bf86ac267970fed40df55a99ec101b6a9493540730f",
+  "taskPath": "/home/user/dk-release/benchmarks/corpora/node-api/task.md",
+  "taskSha256": "1e9a034ee133f0fc46edf3bade43a84886bf4e76d13e9001d2009d4d2513a7db",
+  "skillSha256": "17e4a8bb03fc62b0e33e3e7b69f1b8712141cb4e865260392eb43c92a668e200",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 55613,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "5cd8774e-ed7a-4ffb-8df9-cea92f06ae52",
+      "usage": {
+        "input_tokens": 251431,
+        "cached_input_tokens": 191002,
+        "cache_write_input_tokens": 60417,
+        "output_tokens": 7186,
+        "cost_usd": 0.6653044,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 251431,
+            "cached_input_tokens": 191002,
+            "cache_write_input_tokens": 60417,
+            "output_tokens": 7186,
+            "cost_usd": 0.6653044
+          }
+        }
+      },
+      "totalTokens": 258617,
+      "uncachedInputTokens": 60429,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 251431,
+          "cached_input_tokens": 191002,
+          "cache_write_input_tokens": 60417,
+          "output_tokens": 7186,
+          "cost_usd": 0.6653044
+        }
+      },
+      "commands": 14,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 36633,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01H4CxHrrt3Hy9dCGXvbxfQ6",
+            "command": "cd /tmp/document-task-OV9HsY/docs; p(){ echo \"=== $1 $2\"; sed -n \"$2p\" $1 | cat -n | awk -v s=${2%%,*} '{n=$1; sub(/^ *[0-9]+\\t/,\"\"); print n+s-1\": \"$0}'; }\np events.md 1010,1030; p events.md 1150,1215; grep -n \"setMaxListeners\\|getMaxListeners\" events.md; p net.md 405,450; p net.md 565,635; p timers.md 218,300; p http.md 1779,1800; p http.md 1880,1990; p http.md 3515,3570; p http.md 3749,3770; p cli.md 1594,1615; p errors.md 3285,3315; p net.md 1685,1760"
+          },
+          {
+            "id": "toolu_01Fs1TMmY9oLzCAPhGobfEL3",
+            "command": "cd /tmp/document-task-OV9HsY/docs; p(){ echo \"=== $1 $2\"; sed -n \"$2p\" $1 | cat -n | awk -v s=${2%%,*} '{n=$1; sub(/^ *[0-9]+\\t/,\"\"); print n+s-1\": \"$0}'; }\np crypto.md 5130,5190; p crypto.md 5223,5262; p process.md 4320,4375; p stream.md 3450,3485; p stream.md 930,942; p stream.md 1700,1712; grep -n \"highWaterMark\" stream.md | head -80; p cluster.md 92,130; p cluster.md 879,905; p fs.md 8275,8345; p fs.md 7905,7965; p fs.md 2245,2262; p dns.md 588,615; p dns.md 1290,1305; p util.md 1950,1960; p util.md 1975,2050"
+          },
+          {
+            "id": "toolu_019YUDzv7DjU8bsMMb9YHtG4",
+            "command": "cd /tmp/document-task-OV9HsY/docs; p(){ echo \"=== $1 $2\"; sed -n \"$2p\" $1 | cat -n | awk -v s=${2%%,*} '{n=$1; sub(/^ *[0-9]+\\t/,\"\"); print n+s-1\": \"$0}'; }\ngrep -n \"parseArgs\" util.md; p util.md 1530,1610; grep -n \"ftp\" *.md; p url.md 380,450; p buffer.md 780,875; p buffer.md 1494,1510; p buffer.md 5470,5490; p worker_threads.md 425,455; p worker_threads.md 1165,1200; grep -n \"max-old-space-size\" *.md; p fs.md 3040,3170; p cli.md 1125,1145; p cli.md 2270,2295; p test.md 435,475; grep -n \"concurrency\\|isolation\" test.md; p path.md 60,115; p globals.md 1148,1172; p cli.md 1716,1728; p sqlite.md 1,40; p http.md 1,60; grep -n \"requestTimeout\" http.md"
+          },
+          {
+            "id": "toolu_01Un7ZDfxAXktrEKWct5zbK9",
+            "command": "cd /tmp/document-task-OV9HsY/docs; grep -n \"\" test.md | sed -n '1268,1298p'; grep -n \"\" cli.md | sed -n '3538,3552p'; grep -n \"\" http.md | sed -n '1660,1712p;1828,1858p;3570,3590p'; grep -n \"\" timers.md | sed -n '505,560p'; grep -n \"\" worker_threads.md | sed -n '1380,1390p'; grep -niE \"limit.{0,40}body|body.{0,40}(limit|size|large)|entire (request|body)\" http.md https.md net.md; grep -n \"\" dns.md | sed -n '425,440p'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 2,
+      "mode": "baseline",
+      "elapsedMs": 83554,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "fdd08354-06f2-46ed-a006-ff7861f337e7",
+      "usage": {
+        "input_tokens": 162545,
+        "cached_input_tokens": 105423,
+        "cache_write_input_tokens": 57110,
+        "output_tokens": 11612,
+        "cost_usd": 0.7102526,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 162545,
+            "cached_input_tokens": 105423,
+            "cache_write_input_tokens": 57110,
+            "output_tokens": 11612,
+            "cost_usd": 0.7102526
+          }
+        }
+      },
+      "totalTokens": 174157,
+      "uncachedInputTokens": 57122,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 162545,
+          "cached_input_tokens": 105423,
+          "cache_write_input_tokens": 57110,
+          "output_tokens": 11612,
+          "cost_usd": 0.7102526
+        }
+      },
+      "commands": 47,
+      "failedCommands": 7,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 30205,
+      "modelRounds": 6,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01LAVNgpUbStNbjm9rjACLjh",
+            "command": "cd /tmp/document-task-dNhJ1u/docs; find . -type f | head -100; find . -type f | wc -l\ng(){ grep -rnE \"$@\" . | cut -c1-260 | head -30; echo ----; }\ng 'defaultMaxListeners'\ng 'backlog'\ng '2147483647|TIMEOUT_MAX'\ng 'keepAliveTimeout'\ng 'max-http-header-size|maxHeaderSize'\ng 'maxmem|blockSize'\ng 'Invalid Argument|Unknown option|invalid.*option.*specified'\ng 'DefaultHighWaterMark|65536|64 KiB|16 KiB'\ng 'SCHED_RR|round-robin'\ng 'allowPositionals|strict.*unknown|unknown arguments'"
+          },
+          {
+            "id": "toolu_01CtEKi4J1rVp599y87sj2wH",
+            "command": "cd /tmp/document-task-dNhJ1u/docs\ng(){ grep -rnE \"$@\" . | cut -c1-260 | head -30; echo ----; }\ng \"'ax'|'ax\\+'|'as'\"\ng 'S_IWUSR|0o200'\ng -i 'resolveCaa|CAA'\ng \"'ftp|ftp:|\\bftp\\b\"\ng -i 'latin2'\ng 'poolSize'\ng 'maxOldGenerationSizeMb|max-old-space-size'\ng 'fs.exists\\('\ng 'test-concurrency|test-isolation|availableParallelism'\ng -i '\\.HTML'\ng -i 'graphql|mongo|kubernetes|postgres|k8s'\ng 'maxConnections'\ng -i 'websocket'\ng -i 'body size|maxBody|request body|body.*limit|maxRequestsPerSocket'"
+          },
+          {
+            "id": "toolu_01Ky8KTR6cgxuA3fcBjivWCF",
+            "command": "cd /tmp/document-task-dNhJ1u/docs\nawk 'NR>=1174&&NR<=1194||NR>=430&&NR<=445{print \"worker \"NR\": \"$0}' worker_threads.md\nawk 'NR>=435&&NR<=475{print \"test \"NR\": \"$0}' test.md; grep -nE \"concurrency|isolation\" test.md\nawk 'NR>=70&&NR<=115{print \"path \"NR\": \"$0}' path.md\nawk 'NR>=1148&&NR<=1170{print \"globals \"NR\": \"$0}' globals.md; awk 'NR>=4227&&NR<=4238||NR>=1700&&NR<=1716||NR>=700&&NR<=775{print \"http \"NR\": \"$0}' http.md\nhead -50 sqlite.md\ngrep -rniE \"database|docker|container|deploy\" --include=*.md . | cut -c1-180 | head -40"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01EwQkYbHBpFv3KyHMhbe3Nx",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01PYZeciMPW6WuYLLii5Yq7d",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01BvP6mkYvTwQRtieN1jifFN",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01PL3XKDeaHqoUZtUtckqm5d",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01YYuNXT8VKLsdfbRjGpob8B",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01UCFbWA4WV7cVQwFNN3PjPH",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01JyWvsRKqfwqun3gwh7tL7F",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 14,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 3,
+      "mode": "baseline",
+      "elapsedMs": 47222,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "dcfdee27-e2ba-4e83-8988-a2533a417998",
+      "usage": {
+        "input_tokens": 174916,
+        "cached_input_tokens": 129344,
+        "cache_write_input_tokens": 45562,
+        "output_tokens": 5923,
+        "cost_usd": 0.5088648,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 174916,
+            "cached_input_tokens": 129344,
+            "cache_write_input_tokens": 45562,
+            "output_tokens": 5923,
+            "cost_usd": 0.5088648
+          }
+        }
+      },
+      "totalTokens": 180839,
+      "uncachedInputTokens": 45572,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 174916,
+          "cached_input_tokens": 129344,
+          "cache_write_input_tokens": 45562,
+          "output_tokens": 5923,
+          "cost_usd": 0.5088648
+        }
+      },
+      "commands": 26,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 25988,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01Azdxg7m97tp7uJhprNyUW8",
+            "command": "cd /tmp/document-task-V3MuXI/docs; grep -rniE \"graphql|mongo|kubernetes|postgres|websocket|SCHED_RR|round-robin|'ax'|test-concurrency|test-isolation|\\.HTML|body size|request body|getDefaultHighWaterMark|default port|\\`cost\\`|\\`strict\\` \" . | cut -c1-300"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 4,
+      "mode": "baseline",
+      "elapsedMs": 56765,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "48b6b80b-5720-4df5-91d1-915fd2bc4586",
+      "usage": {
+        "input_tokens": 240334,
+        "cached_input_tokens": 185077,
+        "cache_write_input_tokens": 55243,
+        "output_tokens": 7193,
+        "cost_usd": 0.6228754000000001,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 240334,
+            "cached_input_tokens": 185077,
+            "cache_write_input_tokens": 55243,
+            "output_tokens": 7193,
+            "cost_usd": 0.6228754000000001
+          }
+        }
+      },
+      "totalTokens": 247527,
+      "uncachedInputTokens": 55257,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 240334,
+          "cached_input_tokens": 185077,
+          "cache_write_input_tokens": 55243,
+          "output_tokens": 7193,
+          "cost_usd": 0.6228754000000001
+        }
+      },
+      "commands": 15,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 34756,
+      "modelRounds": 7,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01PxAdPCkafQeXoSALxmy2vu",
+            "command": "cd /tmp/document-task-eBWiWv/docs; find . -type f | xargs wc -l | tail -100\ng(){ echo \"=== $1\"; grep -rnE \"$1\" . | cut -c1-260 | head -${2:-25}; }\ng 'defaultMaxListeners|setMaxListeners'\ng 'backlog'\ng '2147483647'\ng 'keepAliveTimeout'\ng 'max-http-header-size|maxHeaderSize'\ng 'maxconnections|maxConnections'\ng -- 'Invalid Argument|Invalid argument'\ng 'SCHED_RR|round-robin'\ng 'getDefaultHighWaterMark|16 KiB|64 KiB' 60"
+          },
+          {
+            "id": "toolu_01D4x5txJXokjT3bpFez59rr",
+            "command": "cd /tmp/document-task-eBWiWv/docs\ng(){ echo \"=== $1\"; grep -rniE \"$1\" . | cut -c1-300 | head -${2:-25}; }\ng \"'ax'|'ax\\+'\"\ng 'S_IWUSR|W_OK'\ng 'resolveCaa'\ng \"'ftp'|ftp:|ftp \"\ng 'latin2'\ng 'poolSize'\ng 'max-old-space-size|maxOldGenerationSizeMb'\ng 'fs\\.exists\\('\ng 'test-concurrency|test-isolation|availableParallelism'\ng 'basename'\ng 'graphql|mongo|kubernetes|postgres|docker'\ng 'websocket' 40\ng 'body size|request body|maxBody|max.*payload|maxRequest' \ng 'scrypt' 40\ng 'strict' 60"
+          },
+          {
+            "id": "toolu_01WGuHn4oq2xKZ94i9mdyqH1",
+            "command": "cd /tmp/document-task-eBWiWv/docs; find . -type f | xargs wc -l | tail -100\nfor p in 'defaultMaxListeners|setMaxListeners' 'backlog' '2147483647' 'keepAliveTimeout' 'max-http-header-size|maxHeaderSize' 'maxConnections' 'Invalid Argument|Invalid argument' 'SCHED_RR|round-robin' 'getDefaultHighWaterMark|16 KiB|64 KiB'; do echo \"=== $p\"; grep -rnE \"$p\" . | cut -c1-260 | head -40; done"
+          },
+          {
+            "id": "toolu_01SwfCRURXw38F5YxLJa9xEk",
+            "command": "cd /tmp/document-task-eBWiWv/docs\nfor p in \"'ax'|'ax\\+'\" 'S_IWUSR' 'resolveCaa' \"'ftp'|ftp:|ftp \" 'latin2' 'poolSize' 'max-old-space-size|maxOldGenerationSizeMb' 'fs\\.exists\\(' 'test-concurrency|test-isolation' 'path\\.basename' 'graphql|mongo|kubernetes|postgres|docker' 'websocket' 'body size|request body|maxBody|max.*payload|maxRequest' 'scrypt'; do echo \"=== $p\"; grep -rniE \"$p\" . | cut -c1-300 | head -40; done"
+          },
+          {
+            "id": "toolu_01CkWYApjZELux82nqyrcgRQ",
+            "command": "grep -nE 'highWaterMark|threshold' stream.md | head -40; cat -n errors.md | grep -A8 'ERR_PARSE_ARGS_UNKNOWN_OPTION`$'; grep -rniE 'payload|too large|413' http.md https.md net.md errors.md | head -20; cat -n fs.md | sed -n '2535,2560p'; cat -n http.md | sed -n '1,45p'; grep -n 'maxConnections' -r . | head -20; cat -n buffer.md | sed -n '5480,5483p'"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 1,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    },
+    {
+      "pair": 5,
+      "mode": "baseline",
+      "elapsedMs": 62177,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "e8d56b75-88e2-4925-99eb-541f2381519a",
+      "usage": {
+        "input_tokens": 211732,
+        "cached_input_tokens": 148880,
+        "cache_write_input_tokens": 62842,
+        "output_tokens": 8628,
+        "cost_usd": 0.705112,
+        "models": {
+          "claude-opus-5-6": {
+            "input_tokens": 211732,
+            "cached_input_tokens": 148880,
+            "cache_write_input_tokens": 62842,
+            "output_tokens": 8628,
+            "cost_usd": 0.705112
+          }
+        }
+      },
+      "totalTokens": 220360,
+      "uncachedInputTokens": 62852,
+      "modelUsage": {
+        "claude-opus-5-6": {
+          "input_tokens": 211732,
+          "cached_input_tokens": 148880,
+          "cache_write_input_tokens": 62842,
+          "output_tokens": 8628,
+          "cost_usd": 0.705112
+        }
+      },
+      "commands": 42,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 36427,
+      "modelRounds": 5,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01UQe8Tr677DXtQWjWFgoFsb",
+            "command": "cd /tmp/document-task-rjKf2u/docs; grep -rnE \"2147483647|Invalid Argument|SCHED_RR|round-robin|'ax'|\\`ftp|test-concurrency|test-isolation|HighWaterMark|power of two|\\.HTML|scrypt\\(|strict\\`|fs\\.exists\\(|body size|request body\" . | cut -c1-300"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 17,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "4a191dc3e011ac445457bb9d2ec98976f42f3a8c50e705e331d3400b341e9fbc"
+}

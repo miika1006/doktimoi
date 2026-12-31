@@ -66,7 +66,7 @@ try {
   await copyCorpus(docs);
   report.memeVersion = invoke(meme, ['--version']).stdout.trim();
   for (const name of ['qmd', 'meme']) report.builds[name] = Math.round(engines[name].build().ms);
-  report.builds['doktimoi'] = Math.round(invoke(process.execPath, [cli, 'build', docs], { DOKTIMOI_NO_SERVER: '1' }).ms);
+  report.builds['doktimoi'] = Math.round(invoke(process.execPath, [cli, 'build', docs, '--wait'], { DOKTIMOI_NO_SERVER: '1' }).ms);
   server = spawn(process.execPath, [cli, 'serve', docs], { stdio: 'ignore', windowsHide: true });
   invoke(process.execPath, [cli, 'search', docs, '--query', 'warm up'], { DOKTIMOI_NO_SERVER: '' });
   for (const query of queries) {

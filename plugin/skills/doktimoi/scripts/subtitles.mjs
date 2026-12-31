@@ -4,13 +4,6 @@ import { utf8 } from './extraction.mjs';
 const TIME = String.raw`(?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3}`;
 const TIMING = new RegExp(String.raw`^[ \t]*(${TIME})[ \t]*-->[ \t]*(${TIME})(?:[ \t]|$)`);
 
-// Subtitle tools also write UTF-16 with a byte order mark.
-function decode(buffer) {
-  if (buffer[0] === 0xff && buffer[1] === 0xfe) return new TextDecoder('utf-16le', { fatal: true }).decode(buffer);
-  if (buffer[0] === 0xfe && buffer[1] === 0xff) return new TextDecoder('utf-16be', { fatal: true }).decode(buffer);
-  return utf8(buffer);
-}
-
 /**
  * Converts WebVTT or SubRip subtitles to chunks of whole cues. Chunks are exact source lines
  * (`lines:a-b`), timings included, so a citation leads to the cue; each is headed by the time
@@ -19,7 +12,7 @@ function decode(buffer) {
  * @param {'vtt' | 'srt'} kind
  */
 export function subtitles(source, buffer, kind) {
-  const text = decode(buffer);
+  const text = utf8(buffer);
   const lines = text.split('\n').map(line => line.replace(/\r$/, ''));
   const label = kind === 'vtt' ? 'WebVTT' : 'SubRip';
   const blocks = [];

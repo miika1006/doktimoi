@@ -1,0 +1,13 @@
+1. I asked again on purpose. In call 4 (the second batch) I sent `--ask "Literal Enum native_enum VARCHAR non native"`. E10 and E11 came back with the `native_enum` defaults `False` and `VARCHAR is assumed` text.
+
+2. In the first batch, E37 and U13 said Literal maps to `Enum`, and E36 showed `typing.Literal: sqlalchemy.Enum(enum.Enum)`. Nothing said what that becomes on PostgreSQL, and the question named PostgreSQL. U12's `CREATE TYPE` example was for `enum.Enum` only. The words `native_enum`/`VARCHAR` came from my own background knowledge, which the skill tells me not to add. Without that, I don't know whether I would have found it.
+
+3. Two changes would help:
+   - When a hit is a code sample, attach the nearest prose that explains it, even when that prose sits further down in the same section. Here the explanation was about 50 lines after E36.
+   - In the `partial` hint, name the question words the evidence never covered, like "postgresql". The current hint said only "output_cap +2 lower-ranked".
+
+**"Not shown to you before":** I read it. Used:
+- call 3: U2 (MSSQL Identity is `start`/`increment` only, sa-24), U3 (future.rst, sa-12), U16 (tuple IN, sa-25), U18 (rowcount counts matched rows, sa-05)
+- call 5: U24 (mapper events fire only in flush, sa-20)
+
+Noise: the errors.rst `mode=memory` pool passages, composites, baked queries, and insertmanyvalues SQL samples.

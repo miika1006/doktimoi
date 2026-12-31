@@ -1,0 +1,561 @@
+{
+  "corpus": "business-office",
+  "role": "heldout",
+  "languages": [
+    "en"
+  ],
+  "written": "2026-12-25",
+  "sealed": "Kept from the search until the agent runs of the comparison are done.",
+  "questions": [
+    {
+      "id": "bo-01",
+      "ask": "One of our contractors and a fellow both want to join the OIIDP mentorship program. Who can, and what do they need first?",
+      "lang": "en",
+      "queries": [
+        "mentorship program eligibility contractors",
+        "OIIDP mentorship requirements"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "OIIDP Mentorship Guide Background Information and NIPHS logo.docx",
+          "phrase": "(contractors excluded)"
+        },
+        {
+          "source": "OIIDP Mentorship Guide Background Information and NIPHS logo.docx",
+          "phrase": "Requires **supervisor support**"
+        }
+      ],
+      "answer": "The fellow can, the contractor cannot. Supervisor support is required, and a mentor/mentee agreement and a mentorship roadmap must be submitted.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-02",
+      "ask": "A hemodialysis patient has a T-sat of 22 and low ferritin. What Venofer dose does the protocol give, and what would rule the patient out?",
+      "lang": "en",
+      "queries": [
+        "Venofer dose T-sat 21-24",
+        "Venofer contraindications infection allergy"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Anemia Management Protocol- Venofer.docx",
+          "phrase": "Venofer 100 mg IV weekly X 5 doses"
+        },
+        {
+          "source": "Anemia Management Protocol- Venofer.docx",
+          "phrase": "no active infection"
+        }
+      ],
+      "answer": "100 mg IV weekly for 5 doses if the T-sat (21-24) decides; ferritin under 100 also matches the first row, 100 mg each treatment for 10 doses, so the physician decides. Ruled out by an active infection or a history of allergy or intolerance to Venofer.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-03",
+      "ask": "Aranesp was on hold and the hemoglobin has come down to 10.3. Do we restart, and at what dose?",
+      "lang": "en",
+      "queries": [
+        "restart Aranesp after hold hemoglobin 10.3"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Anemia MANAGEMENT Protocol- ARANESP.docx",
+          "phrase": "Restart Aranesp with 50% reduction from previous dose"
+        }
+      ],
+      "answer": "Yes: at 10 to 10.5 g/dL restart with a 50% reduction from the previous dose.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-04",
+      "ask": "Which headlamp vendor quoted the lowest part price for both Model I variants, and what are its tooling cost and currency exposure?",
+      "lang": "en",
+      "queries": [
+        "Model I headlamp quotations lowest part price",
+        "headlamp vendor tooling cost FX exposure"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Quotations and volume projection for model I headlamp.docx",
+          "phrase": "**5,834.00**"
+        },
+        {
+          "source": "Quotations and volume projection for model I headlamp.docx",
+          "phrase": "**3,257.00**"
+        },
+        {
+          "source": "Quotations and volume projection for model I headlamp.docx",
+          "phrase": "**low FX exposure**"
+        }
+      ],
+      "answer": "Vendocrat: 5,834 INR top and 3,257 INR base variant, tooling 10,000,000 INR, low FX exposure.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-05",
+      "ask": "Can the monthly M&M session be moved to another date in the grand rounds calendar?",
+      "lang": "en",
+      "queries": [
+        "M&M reschedule grand rounds"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Priorities and Conditions for Scheduling Grand Rounds.docx",
+          "phrase": "only if it can still be scheduled during the same month and only if no other topics can be rescheduled"
+        }
+      ],
+      "answer": "It belongs to the first Wednesday. It can move only within the same month and only if no other topic can be rescheduled. The combined M&M is the exception: it replaces one of the M&Ms and the Annual Research Symposium.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-06",
+      "ask": "What do we charge for the supplementary PEP module of the IEHK 2017 kit, and how do its lead time and shelf life compare with the other modules?",
+      "lang": "en",
+      "queries": [
+        "IEHK PEP module price lead time shelf life"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Internal_Pricing_and_Lead_time_IEHK.xlsx",
+          "phrase": "A7=458551"
+        },
+        {
+          "source": "Internal_Pricing_and_Lead_time_IEHK.xlsx",
+          "phrase": "D7=\"8 weeks\""
+        }
+      ],
+      "answer": "USD 1,650, lead time 8 weeks (others 2-3 weeks), shelf life at least 18 months, as the malaria modules (medicines 24 months, renewables and equipment do not expire).",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-07",
+      "ask": "We need a videographer for two hours. What will we be billed, before the administration fee?",
+      "lang": "en",
+      "queries": [
+        "videographer hourly rate minimum"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Service Fees.pdf",
+          "phrase": "Videographer Hourly Per Hour 70 4-hour minimum"
+        }
+      ],
+      "answer": "CAD 280: 70 per hour with a 4-hour minimum. A 10% administration fee is applied to the total production cost.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-08",
+      "ask": "A policyholder reports identity theft transactions from four months ago. Will Gold Digital Insurance pay, and how long do they have to appeal a refusal?",
+      "lang": "en",
+      "queries": [
+        "identity theft claim deadline",
+        "appeal claim decision days"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "ID Theft Policy-v2.docx",
+          "phrase": "must be made within ninety calendar days"
+        },
+        {
+          "source": "ID Theft Policy-v2.docx",
+          "phrase": "may be considered at Gold Digital Insurance’s discretion"
+        },
+        {
+          "source": "ID Theft Policy-v2.docx",
+          "phrase": "within thirty calendar days of date a claim determination is made"
+        }
+      ],
+      "answer": "Not as of right: claims must be made within 90 calendar days; later ones may be considered at the insurer's discretion and can be denied without review. Appeal within 30 calendar days of the decision.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-09",
+      "ask": "Which operator and which water spider should run the first press in the wire test?",
+      "lang": "en",
+      "queries": [
+        "test press operator selection seniority",
+        "team member roster discipline water spider"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Team Member Roster and Ranking.xlsx",
+          "phrase": "TM20 is the most senior team member"
+        },
+        {
+          "source": "Team Member Roster and Ranking.xlsx",
+          "phrase": "currently on discipline should not be used"
+        }
+      ],
+      "answer": "Operator TM19 and water spider TM20: the most senior in each position, neither on discipline. A higher number means more senior.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-10",
+      "ask": "A customer asks for 150 sterilization kits. What price per kit and delivery time do we quote?",
+      "lang": "en",
+      "queries": [
+        "sterilization kit price 150 kits"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Internal Price & Lead Time - Sterilization C kits (1).xlsx",
+          "phrase": "A6=\"101 - 200 kits\""
+        }
+      ],
+      "answer": "USD 480 per kit, about 3 weeks.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-11",
+      "ask": "A study milestone slips by three business days and costs $4,000 extra. Do we need formal change control?",
+      "lang": "en",
+      "queries": [
+        "change control trigger timeline shift",
+        "budget overage change control"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Change Control SOP Working Session Internal Input Summary.docx",
+          "phrase": "Timeline shift >2 business days for a milestone or deliverable"
+        },
+        {
+          "source": "Change Control SOP Working Session Internal Input Summary.docx",
+          "phrase": "Budget overage > $5,000"
+        }
+      ],
+      "answer": "Yes, because of the delay: more than 2 business days triggers it. The $4,000 alone would not (limit above $5,000).",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-12",
+      "ask": "How many minutes does it take to change a press from tool pack T8 to T1/0?",
+      "lang": "en",
+      "queries": [
+        "tooling changeover time T8 T1/0"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Tooling Change-Over Times.xlsx",
+          "phrase": "A5=\"T8\" | B5=15 | C5=30"
+        },
+        {
+          "source": "Tooling Change-Over Times.xlsx",
+          "phrase": "A7=\"T1/0\" | B7=20 | C7=40"
+        }
+      ],
+      "answer": "50 minutes: 30 to take T8 out and 20 to put T1/0 in.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-13",
+      "ask": "What extra weekly pay does an associate principal with 12 completed years in the Renaissance Popular Orchestra get for the title and for seniority?",
+      "lang": "en",
+      "queries": [
+        "orchestra associate principal pay",
+        "orchestra seniority pay 10-14 years"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Orchestra assumptions and roster.xlsx",
+          "phrase": "C9=\"Associate Principal: 10% of MWS\""
+        },
+        {
+          "source": "Orchestra assumptions and roster.xlsx",
+          "phrase": "C14=\"10-14 years\" | D14=60"
+        }
+      ],
+      "answer": "10% of the minimum weekly scale of $2,395, so $239.50, plus $60 seniority pay (years completed at the start of the season).",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-14",
+      "ask": "A dialysis patient has a vitamin D level of 24 ng/mL. What does the clinic give, and does that apply to what the patient takes at home?",
+      "lang": "en",
+      "queries": [
+        "vitamin D 20-30 ng/mL dose dialysis",
+        "oral supplements at home or facility"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "PATIENT NUTRITIONAL MANAGEMENT PROTOCOL.docx",
+          "phrase": "50,000 units po every other week"
+        },
+        {
+          "source": "PATIENT NUTRITIONAL MANAGEMENT PROTOCOL.docx",
+          "phrase": "administered by the dialysis facility staff"
+        }
+      ],
+      "answer": "50,000 units by mouth every other week. The protocol covers only what facility staff give at the facility; at home the patient follows the physician's prescription.",
+      "tags": [
+        "table",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-15",
+      "ask": "A musician plays three instruments in our show. How much extra do we pay under the agreement, and do two hand-held percussion instruments count separately?",
+      "lang": "en",
+      "queries": [
+        "doubling pay additional instrument",
+        "percussion counted as one instrument doubling"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "CBA excerpt.docx",
+          "phrase": "for the first double: twenty-five percent (25%) additional pay; for each subsequent double: ten percent (10%) additional pay"
+        },
+        {
+          "source": "CBA excerpt.docx",
+          "phrase": "Various Latin and small, hand-held percussion instruments"
+        }
+      ],
+      "answer": "35%: 25% for the first double and 10% for the next. Small hand-held percussion counts as one instrument, as does a drummer's outfit.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-16",
+      "ask": "The antifoam certificate of analysis states a different expiry date from our raw material specification. Which one applies?",
+      "lang": "en",
+      "queries": [
+        "antifoam expiry date certificate of analysis specification"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Material Spec_MR.docx",
+          "phrase": "The expiry date on this document takes precedence over the date stated on the certificate of analysis"
+        }
+      ],
+      "answer": "The one in our specification document: 3 years from the date of testing stated on the certificate.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-17",
+      "ask": "A patient does not want the Doxy.me link by text message. How is the telehealth visit held, and why must we ask at all?",
+      "lang": "en",
+      "queries": [
+        "Doxy.me patient declines link",
+        "consent text message charge telehealth"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Telehealth with Doxy.me.docx",
+          "phrase": "will need to be contacted by the provider via regular phone call"
+        },
+        {
+          "source": "Telehealth with Doxy.me.docx",
+          "phrase": "(as they can be charged)"
+        }
+      ],
+      "answer": "The provider calls by regular phone. Consent is needed because the patient can be charged for text messages.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-18",
+      "ask": "Would an 18,000 sq ft strip center in Orlando on a road with 20,000 cars per day meet our investment criteria?",
+      "lang": "en",
+      "queries": [
+        "strip center investment criteria cars per day"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Acquisition Criteria (2).pdf",
+          "phrase": "Minimum 5,000 sq ft. to 50,000 sq ft (throughout the State of Florida)"
+        },
+        {
+          "source": "Acquisition Criteria (2).pdf",
+          "phrase": "minimum of 25,000 cars per day"
+        }
+      ],
+      "answer": "No: size and state fit, but the traffic is below the minimum of 25,000 cars per day. It should also be unanchored and visible from the street.",
+      "tags": [
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-19",
+      "ask": "Which ledger account do parking and tolls go to?",
+      "lang": "en",
+      "queries": [
+        "chart of accounts parking tolls"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "COA.xlsx",
+          "phrase": "A35=5910 | B35=\"Parking & Tolls\""
+        }
+      ],
+      "answer": "5910.",
+      "tags": [
+        "table"
+      ]
+    },
+    {
+      "id": "bo-20",
+      "ask": "What would GloNGroRealEstate pay VerteCleanUV for a BrightzoneUV ceiling device, and when does the extra discount start?",
+      "lang": "en",
+      "queries": [
+        "BrightzoneUV ceiling mount cost",
+        "VerteCleanUV discount threshold"
+      ],
+      "kind": "positive",
+      "expected": [
+        {
+          "source": "Pricing email.docx",
+          "phrase": "1,196.00"
+        },
+        {
+          "source": "Pricing email.docx",
+          "phrase": "15% discount on products once GloNGroRealEstate has purchased units in excess of the 1000 quantity threshold"
+        }
+      ],
+      "answer": "$1,196 each (proposed retail $1,586). A 15% discount can be given after more than 1,000 units have been purchased.",
+      "tags": [
+        "picture",
+        "qualifier"
+      ]
+    },
+    {
+      "id": "bo-21",
+      "ask": "How many weeks of parental leave do our employees get?",
+      "lang": "en",
+      "queries": [
+        "parental leave weeks"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "parental leave",
+        "maternity"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "bo-22",
+      "ask": "What mileage rate do we pay when an employee drives their own car?",
+      "lang": "en",
+      "queries": [
+        "mileage reimbursement rate"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "mileage rate",
+        "per mile",
+        "mileage reimbursement"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "bo-23",
+      "ask": "How often do staff have to change their passwords?",
+      "lang": "en",
+      "queries": [
+        "password change policy"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "password expir",
+        "password policy",
+        "change their password"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "bo-24",
+      "ask": "What is our carbon footprint target for this year?",
+      "lang": "en",
+      "queries": [
+        "carbon footprint target"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "carbon footprint",
+        "net zero",
+        "net-zero"
+      ],
+      "answer": "Not documented.",
+      "tags": []
+    },
+    {
+      "id": "bo-25",
+      "ask": "Which union represents the warehouse workers, and when does their contract end?",
+      "lang": "en",
+      "queries": [
+        "warehouse workers union contract"
+      ],
+      "kind": "negative",
+      "expected": [],
+      "absence": "terms",
+      "absentTerms": [
+        "warehouse union",
+        "teamsters"
+      ],
+      "answer": "Not documented: the only labor agreement in the folder is an excerpt for musicians.",
+      "tags": []
+    }
+  ]
+}

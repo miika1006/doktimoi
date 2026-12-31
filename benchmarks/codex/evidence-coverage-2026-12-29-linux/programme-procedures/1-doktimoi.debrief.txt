@@ -1,0 +1,16 @@
+1. **Calls and missing answers.** Neither call failed, repeated, or was unnecessary. The first read was explicitly required to learn the skill. The second followed its instruction to batch all facts at the default budget. For ar-07, ar-08, and ar-10, I expected programme-specific instructions or explicit evidence of absence. The paired “In no source as typed” and “No two-word form” notices established that the programme names were absent. SKILL.md explicitly explained why that outweighed `partial output_cap`. I therefore stopped without additional searches.
+
+2. **Reducing rounds.** The search itself already took one round. To reduce three model rounds to two, provide the essential skill instructions directly in the initial context, removing the mandatory separate skill read. Suggested wording for an embedded quick-start:
+
+   “For independent documentation questions, run one `batch` with one `--ask` per question, using the proper name plus 2–4 distinctive terms. Use the default budget. If a required proper name is absent in both exact and split-form checks, report NOT DOCUMENTED. Ignore output-cap hints when the excerpts establish all requested facts.”
+
+   Alternatively, expose a native batch tool accepting an array of complete questions, with these rules in its tool description.
+
+3. **Unneeded material.**
+   - SKILL.md sections on setup recovery, structured data, OCR, spreadsheets, visual inspection, semantic models, draft checking, and editing were unnecessary for this task.
+   - The output included unrelated programmes’ procedures, archival allocations, generic filing instructions, and repeated boilerplate.
+   - For absent programme names, a definitive `required_name_absent` status with a compact list of checked sources would have been sufficient.
+   - For answered questions, grouping the ordinary procedure and exception together under one source heading would reduce output substantially. Distinguishing missing descriptive words such as “rotate” from missing proper names would also make the results easier to interpret.
+   - `partial output_cap` suggested additional reads even where both operative passages were already present. A separate indication of which query terms were absent would reduce ambiguity.
+
+4. **Checker verdicts.** All 15 verdicts agree with the retrieved evidence. I found no incorrect key or checker judgment. The three undocumented answers were supported by explicit corpus-wide name-absence checks.

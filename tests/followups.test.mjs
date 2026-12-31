@@ -28,6 +28,7 @@ test('follow-up analysis counts rounds, suggested reads, later batches and statu
   assert.equal(report.rounds, 5, 'parallel calls in one response share a round');
   assert.equal(report.doktimoiRounds, 3);
   assert.deepEqual(report.calls, { batch: 2, read: 2 });
+  assert.deepEqual(analyseEvents([call('m1', 'u', 'doktimoi unread "/docs" --draft "plan.md"')]).calls, { unread: 1 });
   assert.equal(report.reads, 2);
   assert.equal(report.suggestedReads, 1, 'only the read of the file a partial line named');
   assert.equal(report.laterBatches, 1);

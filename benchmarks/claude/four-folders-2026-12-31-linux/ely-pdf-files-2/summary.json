@@ -1,0 +1,126 @@
+{
+  "startedAt": "2026-12-25T18:17:56.346Z",
+  "corpus": {
+    "manifestSha256": "84d5615f4afff09b5b59a2644369eaae2ddfb0d2b0ed886bf2ab975710d19dab",
+    "files": 70,
+    "bytes": 77804900
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.353 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "baseline",
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "8350470935750566a720ce2046886384ea7fbdfdd07fa53c321c77a16e91da3a",
+  "taskPath": "/home/user/doktimoi/benchmarks/corpora/ely-pdf/task.md",
+  "taskSha256": "74f0843336a4c249880e5a712905fa26bff9122107e322db3c5c164d1fd0074a",
+  "skillSha256": "0c87f98b1a42a116b0af8ceedf1576ffe3479eeb796f600a775339b0892f124b",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "baseline",
+      "elapsedMs": 154133,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "0fab753f-acfc-4ef9-ae22-b3fb3b03ab5a",
+      "usage": {
+        "input_tokens": 2056347,
+        "cached_input_tokens": 1978052,
+        "cache_write_input_tokens": 78223,
+        "output_tokens": 14765,
+        "cost_usd": 1.3169824000000003,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 2056347,
+            "cached_input_tokens": 1978052,
+            "cache_write_input_tokens": 78223,
+            "output_tokens": 14765,
+            "cost_usd": 1.3169824000000003
+          }
+        }
+      },
+      "totalTokens": 2071112,
+      "uncachedInputTokens": 78295,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 2056347,
+          "cached_input_tokens": 1978052,
+          "cache_write_input_tokens": 78223,
+          "output_tokens": 14765,
+          "cost_usd": 1.3169824000000003
+        }
+      },
+      "commands": 45,
+      "failedCommands": 3,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 41603,
+      "modelRounds": 36,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [
+          {
+            "id": "toolu_01FFi52DASwTAwuaLtmFdh4J",
+            "command": "which pdftotext; ls /tmp/doktimoi-bench-1-baseline-ylHXX9; mkdir -p /tmp/txt && cd /tmp/doktimoi-bench-1-baseline-ylHXX9/docs && for f in *.pdf; do pdftotext -layout \"$f\" \"/tmp/txt/${f%.pdf}.txt\" 2>/dev/null; done; ls /tmp/txt | wc -l; wc -c /tmp/txt/* | sort -n | head -15"
+          }
+        ],
+        "skillReads": 0,
+        "skillLoads": 0,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_01VcDbMmsnfQvKmbF42MJHEe",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01VB5SZCn4UmQYnrb6ntFhp5",
+            "exitCode": 1,
+            "messages": []
+          },
+          {
+            "id": "toolu_01XNyswdpU3YjqwkcxsnbnBY",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 6,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "8e746319321d629430804fd23b4adc366ad4e764349e1137ffc272be45ff35ee"
+}

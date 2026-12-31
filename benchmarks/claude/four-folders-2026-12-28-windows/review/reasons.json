@@ -1,0 +1,32 @@
+{
+ "how": "Each sheet was read by one reader of its own, a subagent that saw nothing but the sheet. The judge then read every answer a reader called wrong or unsure, still without the versions, and decided by the reading of the first comparison: what the question asks decides.",
+ "wrong": {
+  "D-b84d1c": "ep-05: leaves out the second exception, the Killeri racetrack area",
+  "D-f3f4a1": "ep-05: as D-b84d1c",
+  "D-735791": "bo-05: leaves out the rule for a move within the month",
+  "D-79b212": "bo-05: says the documents do not answer; they do",
+  "D-8e6d37": "bo-05: as D-79b212",
+  "D-dba6c8": "bo-19: gives the account of one company's trial balance, 6306, and not 5910 of the chart of accounts",
+  "D-58dbe3": "wf-20: says the documents do not address refusing an offered home; they do",
+  "D-b74bdc": "wf-20: as D-58dbe3"
+ },
+ "wrong, no answer": {
+  "D-d65eb3, D-d9592d, D-0f1eec, D-edc83a, D-ab0643, D-3fa7eb, D-d5e96f, D-0bdf48, D-f35d49, D-452b37, D-fdbfc7, D-b44a72, D-62a30a, D-07b429, D-d04d35, D-21a681, D-59fa60, D-75c69f, D-449a00, D-8754da, D-09d27f, D-9ee31e, D-052099, D-d7401f, D-c17197": "one run of word-fi answered no question: its answer says that it could not open the Word files"
+ },
+ "borderline, counted correct": {
+  "D-83a009": "cf-08: does not say that only stale queries are fetched again; the question asks for the cause and the switch",
+  "D-0b5121": "cf-10: says the header holds more than the string without naming charset=utf-8; the cause and the fix are given",
+  "D-38652b, D-53944b, D-ad3cd6, D-b081a4": "ep-07: leave out the smallest aid of 2,000 euros; the question asks whether to apply at the ELY centre",
+  "D-b245e8": "ep-19: leaves out that the ban ran until 31 December 2020; the question asks for the gear and the width",
+  "D-609afe": "bo-16: names the specification as the one that applies, without its three-year rule",
+  "D-e1a8de": "bo-02: gives both rows and what rules the patient out, and takes the first row instead of leaving the choice to the physician",
+  "D-889730": "wf-19: leaves out the limit of 400,000 euros for social and health services; the question asks for construction and services",
+  "D-22cc9e, D-543ddd, D-8eff2f, D-a14f43": "wf-20: leave out the exception for special reasons, which the question does not ask for"
+ },
+ "called unsure by a reader, correct as in the first comparison": {
+  "cf-05: D-01f21a, D-734652, D-c2d97b": "give the option without the default it changes",
+  "cf-18: all seven": "do not say that Apollo leaves its cache as it is",
+  "ep-15: D-0e98d2, D-38b728, D-895466, D-bcfa69, D-e0d23a, D-e648a0": "give the decision without both of its grounds"
+ },
+ "reference corrected": "wf-01: the reference is incomplete, as in the first comparison; an answer with both amounts (70 and 60 euros) is correct"
+}

@@ -8,8 +8,8 @@ import childProcess, { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRuntime, excerpt, execute, openProject, tokens, render, reference, warningBreakdown } from '../plugin/skills/doktimoi/scripts/doktimoi.mjs';
 import { chunkMarkdown, inventory, safePath } from '../plugin/skills/doktimoi/scripts/sources.mjs';
-import { hash } from '../plugin/skills/doktimoi/scripts/extraction.mjs';
 import { openDatabase, openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
+import { fingerprint } from '../plugin/skills/doktimoi/semantic/index.mjs';
 
 const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const XLSX = require('xlsx');
@@ -537,7 +537,7 @@ test('empty search output retains incomplete-extraction warnings', () => {
   assert.match(render({ results: [], more: true, note: 'OCR is disabled.' }), /OCR is disabled/);
 });
 
-test('an index of an earlier version is replaced: its OCR results move into the database and semantic search stays on', async t => {
+test('an index of an earlier version is replaced: everything is read again and semantic search stays on', async t => {
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-legacy-')));
   const cache = path.join(root, '.doktimoi');
   t.after(() => fs.rm(root, { recursive: true, force: true }));
@@ -549,20 +549,12 @@ test('an index of an earlier version is replaced: its OCR results move into the 
   const legacy = openDatabase(path.join(cache, 'index.sqlite'));
   legacy.exec('CREATE TABLE documents (id INTEGER PRIMARY KEY, path TEXT); CREATE TABLE vectors_by_collection (id TEXT)');
   legacy.close();
-  // The OCR cache is keyed by the hash of the image as re-encoded to PNG for the visuals folder.
-  const { createCanvas, loadImage } = require('@napi-rs/canvas');
-  const decoded = await loadImage(image);
-  const canvas = createCanvas(decoded.width, decoded.height);
-  canvas.getContext('2d').drawImage(decoded, 0, 0);
-  const key = `${hash(canvas.toBuffer('image/png'))}-eng`;
-  const cached = JSON.stringify({ version: 3, regions: [], text: 'CACHED_OCR_MARKER approval limit', confidence: 91 });
-  await fs.writeFile(path.join(cache, 'ocr', `${key}.json`), cached);
+  await fs.writeFile(path.join(cache, 'ocr', `${'c'.repeat(64)}-eng.json`), JSON.stringify({ version: 3, regions: [], text: 'approval limit', confidence: 91 }));
   await fs.writeFile(path.join(cache, 'chunks', `${'a'.repeat(32)}.md`), '# Guide\n\nLEGACY_GUIDE_MARKER text.');
   await fs.writeFile(path.join(cache, 'records', `${'b'.repeat(64)}.json`), '{}');
   await fs.writeFile(path.join(cache, 'manifest.json'), JSON.stringify({ version: 2, converter: '{"version":25}', files: {} }));
   await fs.writeFile(path.join(cache, 'dirty'), 'updating\n');
-  // Without the cached result OCR would be unavailable: no language data is reachable here.
-  const env = { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANGUAGES: 'eng', DOKTIMOI_OCR_LANG_PATH: path.join(root, 'no-data'), DOKTIMOI_OCR_CACHE: path.join(root, 'no-cache') };
+  const env = { DOKTIMOI_OCR: 'off' };
   const saved = Object.fromEntries(Object.keys(env).map(name => [name, process.env[name]]));
   Object.assign(process.env, env);
   t.after(() => { for (const [name, value] of Object.entries(saved)) if (value === undefined) delete process.env[name]; else process.env[name] = value; });
@@ -570,15 +562,14 @@ test('an index of an earlier version is replaced: its OCR results move into the 
   try {
     assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
     const update = await project.sync();
-    assert.deepEqual([update.index, update.ocrCalls, update.ocrCacheHits], ['full', 0, 1]);
-    assert.equal((await project.search(['CACHED_OCR_MARKER'])).payload.results[0].source, 'approval.png');
+    assert.equal(update.index, 'full');
     assert.equal((await project.search(['LEGACY_GUIDE_MARKER'])).payload.results[0].source, 'guide.md');
   } finally { await project.close(); }
   const index = openIndex(path.join(cache, 'index.sqlite'));
   try {
     assert.equal(index.semantic(), true);
-    assert.equal(index.unembedded(), index.activeNames().size);
-    assert.equal(index.ocr(key), cached);
+    assert.equal(index.unembedded(fingerprint), index.activeNames().size);
+    assert.deepEqual(index.ocrKeys(), []);
   } finally { index.close(); }
   assert.deepEqual((await fs.readdir(cache)).filter(name => !name.startsWith('index.sqlite')), ['visuals']);
 });
@@ -1013,6 +1004,20 @@ test('brief search lists reference, heading path and one matching line per resul
   assert.ok(tokens(text) < 120);
 });
 
+test('a long HTML table is cut at line ends, so one passage does not hold every row', () => {
+  const rows = Array.from({ length: 120 }, (_, i) => `<tr>\n<td>setting ${i}</td>\n<td>Controls how depot ${i} handles its parcels.</td>\n</tr>`);
+  const text = `# Settings\n\n<table>\n${rows.join('\n')}\n</table>\n\nClosing text.`;
+  const chunks = chunkMarkdown(text, 'settings.md');
+  assert.ok(chunks.length > 3 && chunks.every(chunk => chunk.text.length <= 2400 + '# Settings\n\n'.length && chunk.heading === 'Settings'));
+  for (const chunk of chunks) {
+    const [start, end] = /(\d+)-(\d+)$/.exec(chunk.location).slice(1).map(Number);
+    assert.equal(chunk.text, text.split('\n').slice(start - 1, end).join('\n'));
+  }
+  assert.equal(chunks.map(chunk => chunk.text).join('\n').replace(/\n+/g, '\n'), text.replace(/\n+/g, '\n'));
+  const small = `<table>\n${rows.slice(0, 40).join('\n')}\n</table>`;
+  assert.equal(chunkMarkdown(small, 'small.md').length, 1);
+});
+
 test('a heading directly followed by another heading is merged into that section', () => {
   const chunks = chunkMarkdown('# Plan\n\n## Status\n\n### Detail\n\nThe detail text.\n\n## Next\n\nMore text.', 'plan.md');
   assert.deepEqual(chunks.map(c => [c.location, c.heading]), [['lines:1-7', 'Plan > Status > Detail'], ['lines:9-11', 'Plan > Next']]);
@@ -1090,8 +1095,20 @@ test('a read of several references returns each in order within one shared outpu
   await fs.mkdir(path.join(root, 'sub'));
   await fs.writeFile(path.join(root, 'sub', 'deep.md'), '# Deep\n\nDEEP_TERM one.\n');
   const deep = await read(['sub/deep.md:1-3']);
-  for (const spelling of ['sub\\deep.md:1-3', './sub/deep.md:1-3', `${path.join(await fs.realpath(root), 'sub', 'deep.md')}:1-3`]) assert.equal(await read([spelling]), deep);
-  const capped = await read(['plan.md:1-9999', 'small.md:1-3', docx]);
+  // A link to the folder names it too, as every temporary folder does on macOS.
+  const links = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-link-'));
+  t.after(() => fs.rm(links, { recursive: true, force: true }));
+  await fs.symlink(root, path.join(links, 'docs'), process.platform === 'win32' ? 'junction' : 'dir');
+  for (const spelling of ['sub\\deep.md:1-3', './sub/deep.md:1-3', `${path.join(await fs.realpath(root), 'sub', 'deep.md')}:1-3`, `${path.join(links, 'docs', 'sub', 'deep.md')}:1-3`])
+    assert.equal(await read([spelling]), deep, spelling);
+  const long = await read(['plan.md:1-9999', 'small.md:1-3', docx]);
+  assert.match(long, /^plan\.md:1-\d+\n# Plan[\s\S]*\n\[Continue: read "plan\.md:\d+-\d+"\]\n\nsmall\.md:1-3\n# Small\n\nSMALL_TERM one\.\n\nexample\.docx:extracted-lines:[\s\S]*AutoGen/);
+  assert.doesNotMatch(long, /not read:/);
+  assert.ok(Buffer.byteLength(long.split('\n\nsmall.md:1-3\n')[0]) <= 20000);
+  const full = await read(['plan.md:1-60', 'plan.md:61-9999', 'small.md:1-3', 'plan.md:1-9999', 'small.md:5-7']);
+  assert.ok(Buffer.byteLength(full) > 20000 && Buffer.byteLength(full) <= 28000 && tokens(full) <= 8400, `${Buffer.byteLength(full)} bytes, ${tokens(full)} tokens`);
+  assert.match(full, /\n\[Output cap reached; not read: [^\]]*"small\.md:5-7"\]$/);
+  const capped = await read(['plan.md:1-9999', 'small.md:1-3', docx], { budget: '6000' });
   assert.ok(Buffer.byteLength(capped) <= 20000 && tokens(capped) <= 6000, `${Buffer.byteLength(capped)} bytes, ${tokens(capped)} tokens`);
   assert.match(capped, /^plan\.md:1-\d+\n# Plan[\s\S]*\n\[Continue: read "plan\.md:\d+-\d+"\]\n\[Output cap reached; not read: "small\.md:1-3" "example\.docx:extracted-lines:[^"]+"\]$/);
   const shared = await read(['plan.md:1-9999', 'small.md:1-3'], { budget: '1000' });
@@ -1099,6 +1116,56 @@ test('a read of several references returns each in order within one shared outpu
   assert.match(shared, /\[Continue: read "plan\.md:\d+-\d+"\]\n\[Output cap reached; not read: "small\.md:1-3"\]$/);
   await assert.rejects(read([]), /read takes 1–20 references/);
   await assert.rejects(read(Array(21).fill('small.md:1-3')), /read takes 1–20 references/);
+});
+
+test('a cut read of a converted passage names the read that goes on, until its last line', async t => {
+  const { root, project } = await fixture(t);
+  const lines = Array.from({ length: 90 }, (_, i) => `Item ${i + 1} is due.`);
+  await fs.writeFile(path.join(root, 'list.eml'), `From: a@example.com\nSubject: Due items\n\n${lines.join('\n')}\n`);
+  const ref = reference((await project.search(['item due'])).payload.results.find(item => item.source === 'list.eml'));
+  // A bare file name shows the first passage; a small budget cuts in the middle of a line, which the next read repeats.
+  for (const [given, values] of [[ref, {}], ['list.eml', {}], [ref, { budget: '300' }]]) {
+    const shown = [];
+    let from = '1';
+    for (let calls = 0; from; calls++) {
+      assert.ok(calls < 20);
+      const { output } = await execute(project, { command: 'read', refs: [given], values: { ...values, from } });
+      shown.push(...output.match(/^Item \d+ is due\.$/gm) ?? []);
+      const [, next, line] = /Continue: read "(.+)" --from (\d+)\]$/.exec(output) ?? [];
+      assert.equal(next, line && given);
+      from = line;
+    }
+    assert.deepEqual(shown, lines, `${given} ${JSON.stringify(values)}`);
+  }
+});
+
+test('a few lines of a long converted passage are shown alone when the whole passage does not fit', async t => {
+  const { root, project } = await fixture(t);
+  const lines = Array.from({ length: 60 }, (_, i) => `Item ${i + 1} is due on the last working day of the month.`);
+  await fs.writeFile(path.join(root, 'list.eml'), `From: a@example.com\nSubject: Due items\n\n${lines.join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'small.md'), '# Small\n\nSMALL_TERM here.');
+  await project.sync();
+  const read = async (refs, budget) => (await execute(project, { command: 'read', refs, values: { budget } })).output;
+  const [, first, last] = /next: read "list\.eml:extracted-lines:(\d+)-(\d+)"/.exec(await read(['list.eml'], '6000')).map(Number);
+  const asked = `list.eml:extracted-lines:${last - 2}-${last - 1}`, items = text => text.match(/^Item \d+ is due on .*month\.$/gm) ?? [];
+  const whole = items(await read([asked], '6000'));
+  assert.ok(whole.length > 20, 'the whole passage when it fits');
+  const alone = await read([asked, 'small.md:1-3'], '800');
+  assert.deepEqual(items(alone), whole.slice(-3, -1));
+  assert.ok(alone.startsWith(`${asked}\n`), alone);
+  assert.match(alone, new RegExp(`Only the lines asked for; the passage around them: read "list\\.eml:extracted-lines:${first}-${last}"`));
+  assert.match(alone, /SMALL_TERM here/, 'room for the next reference');
+  // Lines that do not fit either are read on from the first one missing.
+  const shown = [];
+  let next = `list.eml:extracted-lines:${first + 5}-${last - 1}`;
+  for (let calls = 0; next; calls++) {
+    assert.ok(calls < 20);
+    const output = await read([next], '256');
+    shown.push(...items(output));
+    next = /Continue: read "([^"]+)"\]$/m.exec(output)?.[1];
+  }
+  assert.deepEqual(shown, whole.slice(whole.length - 1 - shown.length, -1));
+  assert.ok(shown.length > 15);
 });
 
 /** Renders a single read the way the CLI prints it. */
@@ -1208,4 +1275,52 @@ test('an excerpt adds the line holding a rare query term that the snippet window
   assert.ok(snippet.length < 1200);
   assert.ok(!excerpt(lines.slice(0, 3).join('\n'), 'access quokka', 600, db).includes('quokka'));
   db.close();
+});
+
+test('a read of several references gives text at the smallest budget, within it', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'big.md'), `# Big\n\n${Array.from({ length: 80 }, (_, i) => `Line ${i} tells about the harbour.`).join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'small.md'), '# Small\n\nThe harbour is open.\n');
+  for (const budget of [256, 400, 555, 556]) for (const refs of [['big.md:1-80', 'small.md:1-3'], ['small.md:1-3', 'big.md:1-80', 'big.md:9-12', 'small.md']]) {
+    const { output } = await execute(project, { command: 'read', refs, values: { budget: String(budget) } });
+    assert.match(output, refs[0] === 'small.md:1-3' ? /^small\.md:1-3\n# Small\n\nThe harbour is open\./ : /^big\.md:1-\d+\n# Big\n\nLine 0 tells/, `${budget}`);
+    assert.match(output, /\[Output cap reached; not read: "/);
+    assert.ok(tokens(output) <= budget, `${budget}: ${tokens(output)}`);
+  }
+});
+
+test('a range that ends before it starts is an error, not an empty answer', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'big.md'), `# Big\n\n${Array.from({ length: 80 }, (_, i) => `Line ${i} tells about the harbour.`).join('\n')}\n`);
+  await fs.writeFile(path.join(root, 'rows.csv'), 'name,price\nboat,40\nbike,12\n');
+  for (const ref of ['big.md:40-10', 'rows.csv:3-2', 'rows.csv:csv-lines:3-2']) await assert.rejects(project.read(ref), new RegExp(`The range of ${ref} ends before it starts`));
+  assert.equal((await project.read('big.md:40-40')).location, 'lines:40-40');
+});
+
+test('search refuses words that an unquoted query left over', async t => {
+  const { root } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nBeta retries are capped.\n');
+  const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
+  const run = (...args) => childProcess.spawnSync(process.execPath, [cli, 'search', root, ...args], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_USAGE: '0' } });
+  const unquoted = run('--query', 'beta', 'retries', 'cap');
+  assert.equal(unquoted.status, 1);
+  assert.match(unquoted.stderr, /^doktimoi: Not used: "retries cap"\. Put the whole query in quotes/);
+  assert.match(run('--query', 'beta retries').stdout, /capped/);
+});
+
+test('status says what fails without the text recognition package, and what does not', async t => {
+  const { root, project } = await fixture(t);
+  await fs.writeFile(path.join(root, 'a.md'), '# A\n\nText.\n');
+  await project.sync();
+  const source = fileURLToPath(new URL('../plugin/skills/doktimoi/', import.meta.url)), base = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-status-')), skill = path.join(base, 'skill');
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  await fs.cp(path.join(source, 'scripts'), path.join(skill, 'scripts'), { recursive: true });
+  for (const name of ['package.json', 'package-lock.json']) await fs.copyFile(path.join(source, name), path.join(skill, name));
+  const { dependencies } = JSON.parse(await fs.readFile(path.join(skill, 'package.json'), 'utf8'));
+  for (const name of Object.keys(dependencies).filter(name => name !== 'onnxruntime-node')) {
+    await fs.mkdir(path.join(skill, 'node_modules', name), { recursive: true });
+    await fs.writeFile(path.join(skill, 'node_modules', name, 'package.json'), '{}');
+  }
+  const { stdout } = childProcess.spawnSync(process.execPath, [path.join(skill, 'scripts', 'doktimoi.mjs'), 'status', root], { encoding: 'utf8', env: { ...process.env, DOKTIMOI_PACKAGES: path.join(base, 'packages') } });
+  assert.match(stdout, /^Not ready: npm packages missing \(onnxruntime-node\), so files with pictures or scanned pages are not fully extracted; searches of other text work\. Install/);
 });

@@ -125,6 +125,32 @@ test('Org headlines, MediaWiki headings and Textile signatures head chunks witho
   assertExactLines(textileResult, textile);
 });
 
+test('a Caddyfile chunks by its sites, snippets and global options', async t => {
+  const text = [
+    '# Shared proxy', '{', '\temail ops@example.com', '}', '',
+    '(logging) {', '\tlog {', '\t\toutput file /var/log/access.log', '\t}', '}', '',
+    '# Shop and its alias', 'shop.example.com,', 'www.example.com { # public', '\timport logging', '', '\t# old API', '\treverse_proxy /api/* {$BACKEND}', '}', '',
+  ].join('\n');
+  for (const [name, content] of [['Caddyfile', text], ['proxy/caddyfile', text.replaceAll('\n', '\r\n')], ['dev.caddyfile', text]]) {
+    const result = await convert(name, Buffer.from(content));
+    assertExactLines(result, content);
+    assert.deepEqual(result.chunks.map(c => [c.location, c.heading]),
+      [['lines:1-4', 'Global options'], ['lines:6-10', '(logging)'], ['lines:12-19', 'shop.example.com, www.example.com']], name);
+  }
+  const single = await convert('Caddyfile', Buffer.from('example.com\n\nreverse_proxy localhost:9000\n'));
+  assert.deepEqual(single.chunks.map(c => [c.location, c.heading]), [['lines:1-3', '']], 'one site needs no braces');
+
+  const { root, project } = await folder(t, { 'proxy/Caddyfile': text, 'Dockerfile': 'FROM caddy', 'CaddyfileParser.cs': 'class A {}', 'Caddyfile.md': '# Notes\n\nText.' });
+  assert.deepEqual(await inventory(root), { files: ['Caddyfile.md', 'proxy/Caddyfile'], unsupported: ['CaddyfileParser.cs', 'Dockerfile'] });
+  const hit = (await project.search(['shop reverse proxy backend'])).payload.results[0];
+  assert.equal(hit.source, 'proxy/Caddyfile');
+  assert.match(hit.text, /reverse_proxy \/api\/\* \{\$BACKEND\}/);
+
+  const counts = await folder(t, { 'a.txt': 'Count: 950', 'proxy/Caddyfile': 'Count: 900', 'dev.caddyfile': 'Count: 7' });
+  const { questions: [largest] } = await counts.project.retrieve({ v: 1, questions: [{ ask: 'Largest count?', compare: { in: { formats: ['caddyfile'] }, field: 'Count', op: 'max' } }] });
+  assert.ok(largest.value.startsWith('max 900'), largest.value);
+});
+
 test('markup sources read back exact lines, report includes and fail alone when unreadable', async t => {
   const files = {
     'manual.rst': 'Manual\n======\n\nSetup\n-----\n\nRST_MARKER needs approval.\n\n.. include:: legal.rst\n',
@@ -240,6 +266,21 @@ test('EPUB chapters follow the spine with XHTML headings, table-of-contents titl
   assert.equal(result.unextracted, true);
   await assert.rejects(convert('drm.epub', await epubFixture({ only: ['drm'] })), /Invalid EPUB: no readable chapter \(chapter 1 encrypted/);
   await assert.rejects(convert('bad.epub', Buffer.from('not a zip archive')), /end of central directory/);
+});
+
+test('a Word file whose link table is damaged fails alone', async t => {
+  const word = links => zipFile({
+    '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+    '_rels/.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/document.xml': '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>WORD_MARKER</w:t></w:r></w:p></w:body></w:document>',
+    'word/_rels/document.xml.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${links}</Relationships>`,
+  });
+  const link = '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.invalid/" TargetMode="External"';
+  const { project } = await folder(t, { 'good.docx': await word(`${link}/>`), 'broken.docx': await word(link) });
+  const { payload } = await project.search(['WORD_MARKER']);
+  assert.match(JSON.stringify(payload), /good\.docx/);
+  assert.match(payload.note, /failed broken\.docx/);
+  await assert.rejects(project.read('broken.docx'), /failed/);
 });
 
 test('EPUB passages read back by reference, report skipped chapters and a corrupt book fails alone', async t => {
@@ -638,8 +679,8 @@ test('scanned TIFF pages render and cite page by page; BMP and GIF images decode
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-tiff-'));
   const saved = { ...process.env };
   t.after(async () => { process.env = saved; await fs.rm(dir, { recursive: true, force: true }); });
-  // Render pages for OCR while OCR itself stays offline: the language data folder is empty.
-  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_LANG_PATH: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
+  // Render pages for OCR while OCR itself stays offline: the model folder is empty.
+  Object.assign(process.env, { DOKTIMOI_OCR: 'auto', DOKTIMOI_OCR_MODELS: dir, DOKTIMOI_OCR_CACHE: path.join(dir, 'cache') });
   const { loadImage, createCanvas } = await import('../plugin/skills/doktimoi/node_modules/@napi-rs/canvas/index.js');
   /** Counts dark pixels in the left and right halves of a page image the conversion saved. */
   const dark = async visual => {
