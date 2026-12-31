@@ -55,7 +55,7 @@ const copy = path.join(temp, 'docs');
 fs.cpSync(path.join(corpus, 'docs'), copy, { recursive: true });
 let build;
 try {
-  const out = execFileSync(process.execPath, [path.join(scripts, 'doktimoi.mjs'), 'build', copy], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+  const out = execFileSync(process.execPath, [path.join(scripts, 'doktimoi.mjs'), 'build', copy, '--wait'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   build = JSON.parse(out.trim().split('\n').at(-1));
   if (build.unsupported?.length) fail(`build: unsupported sources ${build.unsupported.join(', ')}`);
   if (build.warnings?.length) console.log(`build warnings: ${build.warnings.length} (first: ${JSON.stringify(build.warnings[0]).slice(0, 200)})`);

@@ -93,7 +93,7 @@ for (const [file, text] of Object.entries(corpus)) {
   await fs.writeFile(path.join(docs, file), text);
 }
 await fs.writeFile(path.join(repo, 'README.md'), '# Example repository\n');
-execFileSync(process.execPath, [cli, 'build', docs], { stdio: 'ignore' });
+execFileSync(process.execPath, [cli, 'build', docs, '--wait'], { stdio: 'ignore' });
 console.log(`Plugin ${plugin}\nCorpus ${docs}\nModel ${values.model} (${values.effort})`);
 
 let all = true;

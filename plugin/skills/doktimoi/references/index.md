@@ -102,6 +102,14 @@ node "<skill>/scripts/doktimoi.mjs" build "<folder>"
 
 `install` runs `npm ci` into the per-user package folder it names, outside the plugin.
 
+A `build` or `sync` that takes over 20 seconds goes on in the background, and the command ends with
+how far it is. Tell the user and go on; do not wait or poll. `status` shows the files done and the
+estimated time left. An earlier index answers searches meanwhile; a folder's first index can be
+searched when it is finished. `--wait` waits to the end, for scripts, and so does `--strict`. Where
+an agent's sandbox on Linux ends background work with the command, the command keeps running
+instead and prints its progress: leave it running. To cancel an update, end the process that
+`status` names; the previous index stays whole and pictures already read are kept.
+
 Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.adoc`,
 `.asciidoc`, `.tex`/`.latex`, `.org`, `.wiki`/`.mediawiki`, `.textile`, `.docx`, `.docm`,
 `.dotx`, `.dotm`, `.doc`, `.rtf`, `.odt`, `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.xlsb`,
@@ -248,7 +256,7 @@ node "<skill>/scripts/doktimoi.mjs" status "<folder>"
 ```
 
 It changes and starts nothing: it reports source, chunk and warning counts, the
-last index update, whether semantic search is on (and chunks still waiting for
+last index update, a running update's progress or a failed one's error, whether semantic search is on (and chunks still waiting for
 embeddings, or its package missing), an index of an earlier doktimoi version that
 the next search rebuilds, whether the index lock is held, and the background
 server: its process, plugin version, model state, current request and idle exit
@@ -312,7 +320,7 @@ No agent benchmark covers MCP hosts yet.
 `.doktimoi/` holds `index.sqlite` (one SQLite database with the compressed passage
 text, the full-text index, source hashes, locations and conversion outcomes,
 hash-verified record fields, cached OCR results, short passages for later calls and, when enabled, embeddings),
-`visuals/` (normalized images and rendered PDF pages), `usage.jsonl` (the log that `status --usage` summarizes) and two files per
+`visuals/` (normalized images and rendered PDF pages), `usage.jsonl` (the log that `status --usage` summarizes), `progress.json` while a long update runs or after one failed, and two files per
 agent session, which a session that starts over two days later removes: `shown-*` with salted hashes of the lines
 it was shown (see `unread`) and `asked-*` with the passages that may answer its questions
 (see [later calls](retrieve.md#passages-added-to-later-calls)), no question text. The cache costs disk, not context,
@@ -325,7 +333,7 @@ chunks (a first build and `build` rescan all) in one transaction, so an interrup
 update leaves the previous index whole; searches run without it (the background server rescans only after a file change, or once a
 minute). `build` rehashes every source, and the first search after a plugin update
 that changes chunking reconverts every source once (unchanged passages keep their
-embeddings). `build` output lists extraction warnings; `status` counts them and
+embeddings), in the background when it takes over 20 seconds. `build` output lists extraction warnings; `status` counts them and
 search shows only those of returned sources. Most are routine OCR notes, one per OCR'd
 image or scanned page, saying recognized text may contain errors. `status` reports them
 separately; tell the user they are not indexing failures.

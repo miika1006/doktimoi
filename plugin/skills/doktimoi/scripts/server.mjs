@@ -92,7 +92,7 @@ export async function stopServer(root, info, waitMs = START_WAIT_MS) {
 }
 
 /** Tells whether a process with this id still runs; EPERM means it runs under another user. */
-function isRunning(pid) {
+export function isRunning(pid) {
   try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
 }
 

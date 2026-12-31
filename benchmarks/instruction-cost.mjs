@@ -72,7 +72,7 @@ async function filesOutputs(root) {
     const copy = await fs.mkdtemp(path.join(os.tmpdir(), `doktimoi-cost-${name}-`));
     try {
       await fs.cp(source, copy, { recursive: true });
-      execFileSync(process.execPath, [cli, 'build', copy], { stdio: 'ignore', windowsHide: true });
+      execFileSync(process.execPath, [cli, 'build', copy], { env: { ...process.env, DOKTIMOI_UPDATE_WAIT_MS: '3600000' }, stdio: 'ignore', windowsHide: true });
       outputs[name] = execFileSync(process.execPath, [cli, 'files', copy], { encoding: 'utf8', windowsHide: true }).replace(/\n$/, '');
     } finally {
       execFileSync(process.execPath, [cli, 'stop', copy], { stdio: 'ignore', windowsHide: true });

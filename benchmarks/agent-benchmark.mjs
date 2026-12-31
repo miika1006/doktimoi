@@ -969,7 +969,8 @@ async function main() {
           indexCopyMs = Math.round(performance.now() - started);
         } else if (indexed) {
           const started = performance.now();
-          const build = spawnSync(process.execPath, [cli, 'build', path.join(workspace, 'docs')], { env, encoding: 'utf8', timeout: 600000 });
+          // A variable, not --wait: the skill under test can be a version that does not know the option.
+          const build = spawnSync(process.execPath, [cli, 'build', path.join(workspace, 'docs')], { env: { ...env, DOKTIMOI_UPDATE_WAIT_MS: '3600000' }, encoding: 'utf8', timeout: 600000 });
           buildMs = Math.round(performance.now() - started);
           await fs.writeFile(path.join(output, `${name}.build.log`), build.stdout + build.stderr);
           if (build.status !== 0) throw new Error(build.stderr || String(build.error));

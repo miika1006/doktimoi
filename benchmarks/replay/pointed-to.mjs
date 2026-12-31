@@ -46,7 +46,7 @@ async function main() {
       const root = path.join(base, String(seed)), order = drawn(cases.length, seed);
       if (names) for (const name of names) { await fs.mkdir(root, { recursive: true }); await fs.copyFile(path.join(values.docs, `${name}.rst`), path.join(root, `${name}.rst`)); }
       else await fs.cp(values.docs, root, { recursive: true });
-      run('build', root);
+      run('build', root, '--wait');
       let text = '';
       for (const [call, list] of [[...cases.keys()], order.slice(0, 6), order.slice(6, 12)].entries()) {
         const stdout = run('batch', root, ...list.flatMap(i => ['--ask', cases[i].ask]));

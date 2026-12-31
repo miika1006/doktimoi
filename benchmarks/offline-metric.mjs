@@ -952,7 +952,7 @@ export async function runMetric(options = {}) {
   const files = options.questions?.length ? options.questions.map(file => path.resolve(file)) : await discoverQuestionSets();
   const work = await fs.mkdtemp(path.join(await fs.realpath(options.work ?? os.tmpdir()), 'doktimoi-offline-'));
   const spellings = [...new Set([work, work.split(path.sep).join('/')])].sort((a, b) => b.length - a.length);
-  const context = { cli, paths, env: { ...process.env }, outputs: options.outputs && path.resolve(options.outputs),
+  const context = { cli, paths, env: { ...process.env, DOKTIMOI_UPDATE_WAIT_MS: '3600000' }, outputs: options.outputs && path.resolve(options.outputs),
     anonymize: text => spellings.reduce((value, spelling) => value.split(spelling).join('<work>'), text) };
   const report = { metric: 'doktimoi offline retrieval metric', format: 1, implementation: implementation(cli), tokenizer: 'o200k_base',
     paths, corpora: [], replay: null, errors: [] };

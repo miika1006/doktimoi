@@ -24,7 +24,7 @@ still comes first.
   (markup cleanup, tabular display, within-call pointers), `unread.mjs` lists passages that fit a
   draft and that the session was not shown, `leftovers.mjs` adds unread passages to later calls and
   `references.mjs` finds the footnotes and sections they point to, `server.mjs` runs the per-folder background
-  search server, `sources.mjs` lists and chunks sources, the other scripts convert formats.
+  search server, `background.mjs` moves long index updates to a process of their own and keeps their progress, `sources.mjs` lists and chunks sources, the other scripts convert formats.
 - `plugin/skills/doktimoi/semantic/` – optional semantic search with its own `package.json`
   (node-llama-cpp), installed only with the user's consent, like the model download.
 - `plugin/hooks/` – `pretooluse.mjs` (approvals in Claude Code, reminders, SessionStart and

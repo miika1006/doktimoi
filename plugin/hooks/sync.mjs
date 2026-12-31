@@ -35,7 +35,8 @@ async function refresh(root, pluginRoot) {
   if (!hasDependencies(skill)) return;
   const { openProject } = await import(pathToFileURL(path.join(skill, 'scripts', 'doktimoi.mjs')).href);
   const project = await openProject(root);
-  try { await project.sync(); } finally { await project.close(); }
+  // An index of an earlier version is rebuilt in a process of its own, which outlives this hook's time limit.
+  try { if (await project.upgrade()) await project.sync(); } finally { await project.close(); }
 }
 
 /**

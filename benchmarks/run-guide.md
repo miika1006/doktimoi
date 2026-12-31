@@ -93,7 +93,7 @@ If a debrief failed, preserve the original answer and review the interview separ
    check for OCR warnings:
 
    ```sh
-   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build "$DISPATCH/docs"
+   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build "$DISPATCH/docs" --wait
    node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs search "$DISPATCH/docs" --mode exact --query 152512-080
    rm -rf "$DISPATCH/docs/.doktimoi"            # the runner copies only manifest files; keep the source clean
    ```
@@ -521,7 +521,7 @@ Prepare (after consent):
 npm ci --prefix ../dk-after/plugin/skills/doktimoi/semantic
 mkdir -p ../dk-sem && cp -r examples/kubernetes/docs ../dk-sem/kube && cp -r "$DISPATCH/docs" ../dk-sem/dispatch
 for d in kube dispatch; do
-  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$d
+  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$d --wait
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$d   # downloads the model once; Kubernetes took 5.1 min on the maintainer's machine, hours on CPU only
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$d
 done
@@ -550,7 +550,7 @@ negative questions. Embed two copies, the multilingual corpora where vocabulary 
 ```sh
 for N in fi-law mixed-notes; do
   cp -r benchmarks/corpora/$N/docs ../dk-sem/$N
-  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$N
+  node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs build ../dk-sem/$N --wait
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs embed ../dk-sem/$N
   node ../dk-after/plugin/skills/doktimoi/scripts/doktimoi.mjs stop ../dk-sem/$N
   node $R --agent claude --arm doktimoi --retrieval auto --prepared ../dk-sem/$N --pairs 3 --offline-replay exclude --corpus benchmarks/corpora/$N --task benchmarks/corpora/$N/task.md --output $C/corpus-$N-auto-$DATE-$OS

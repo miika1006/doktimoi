@@ -38,6 +38,7 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
 - Few general mechanisms: no hand-set rules one after another, and nothing tuned on the documents or
   runs that judge it. An idea is tested with numbers before it is dropped.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
+- `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
 
 ## Added passages
 

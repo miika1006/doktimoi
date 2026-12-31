@@ -19,6 +19,7 @@ import { STEM_LANGUAGES } from './stem.mjs';
 import { namesIn, queryTokens } from './terms.mjs';
 import { LONG_OUTPUT_BYTES, MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
+import { PROGRESS_FILE, WORKER_COMMAND, endsWithCommand, longUpdate, noteFailure, progressText, readProgress, runDetached, sendReply, trackProgress } from './background.mjs';
 import { NO_TELEMETRY } from './network.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing, utf8 } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
@@ -530,7 +531,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
-  for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock']) {
+  for (const name of ['chunks', 'records', 'visuals', 'ocr', 'manifest.json', 'index.sqlite', 'index.sqlite-wal', 'index.sqlite-shm', 'dirty', 'write.lock', 'server.json', 'server.lock', PROGRESS_FILE]) {
     await safePath(cache, name);
   }
   const indexFile = path.join(cache, 'index.sqlite');
@@ -572,7 +573,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   // fs.watch misses changes on network and WSL shares (\\server\share, \\wsl.localhost\...); sync on every call there.
   const changes = watchSources && !root.startsWith('\\\\') ? watchFolder(root) : null;
 
-  let index, engine, manifest, revision, metadata, lastUpdate, syncing = null, syncStartedAt = 0;
+  let index, engine, manifest, revision, metadata, lastUpdate, syncing = null, syncStartedAt = 0, upgrading = null;
 
   /** Reloads the manifest and chunk metadata when another process updated the index since this process last read or wrote it. */
   function loadManifest() {
@@ -644,8 +645,14 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
     /** The OCR results of earlier updates, kept in the index so unchanged images are not recognized again. */
     const ocrCache = { get: key => index.ocr(key), put: (key, text) => { assertLock(); index.putOcr([[key, text]]); } };
 
-    /** Synchronizes the index, then updates the routing hint from the committed inventory. */
-    async function sync({ verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
+    /** Synchronizes the index while other processes can see how far it has come. */
+    async function sync(options) {
+      const progress = trackProgress(cache);
+      try { return await syncSources(progress, options); } finally { await progress.close(); }
+    }
+
+    /** Converts the changed sources, commits them, then updates the routing hint from the committed inventory. */
+    async function syncSources(progress, { verify = false, explicit = false, strict = false, scope, paths = [], exclude = [] } = {}) {
       const started = performance.now();
       syncStartedAt = Date.now();
       const listing = await inventory(root);
@@ -656,8 +663,10 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       const writes = [];
       let changed = 0, touched = 0, hashedBytes = 0;
       const extraction = createExtraction(visualDir, ocrCache);
+      progress.total = listing.files.length;
       try {
-      for (const source of listing.files) {
+      for (const [at, source] of listing.files.entries()) {
+        progress.done = at;
         const file = await safePath(root, source);
         const before = await fs.stat(file, { bigint: true }).catch(vanished(source));
         const signature = stamp(before);
@@ -715,6 +724,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         }) };
         changed++;
       }
+      progress.done = progress.total;
       } finally { await extraction.close(); }
       assignKeyLanguages(writes, next.files);
       const removed = Object.keys(manifest.files).filter(source => !next.files[source]).length;
@@ -1384,6 +1394,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       },
       /** Removes all embeddings and turns semantic search off; the keyword index stays as it is. */
       async disableSemantic() { index.disableSemantic(); await setHint('semantic-v1', false); },
+      upgrade,
       modelLoaded: () => !!engine?.loaded(),
       async close() { changes?.close(); await engine?.close(); index.close(); },
     };
@@ -1444,6 +1455,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      */
     async function syncForQuery(verify) {
       const wait = verify || !usable();
+      if (!wait && !await upgrade()) return currentIndex();
       const running = !verify && syncing;
       const revision = changes?.revision();
       const run = running && changes?.fresh() !== false ? running : syncOrStale(verify, wait);
@@ -1457,11 +1469,29 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return run === running && changes?.revision() !== revision ? { ...update, stale: true } : update;
     }
 
+    /**
+     * Rebuilds a usable index of an earlier doktimoi version in a process of its own, since reading a
+     * folder's pictures again can take most of an hour. Waits only briefly: after that the queries
+     * answer from the index as it is, like during any other update. Resolves to false while the
+     * rebuild goes on.
+     */
+    async function upgrade() {
+      if (!usable() || manifest.converter === converterVersion) return true;
+      upgrading ??= (async () => !await longUpdate(root) && !!await runDetached(root, await scriptPath(), { command: 'update' }))()
+        .finally(() => { upgrading = null; });
+      return upgrading;
+    }
+
     /** Syncs under the lock; when another process holds it (and `wait` is off), returns a stale update instead. */
     async function syncOrStale(verify, wait) {
       changes?.syncing();
       const update = await indexWrite(() => sync({ verify }), { wait }).catch(error => { changes?.changed(); throw error; });
       if (update !== BUSY) return update;
+      return currentIndex();
+    }
+
+    /** Lets a query answer from the index as it is while another process updates it; the next query checks again. */
+    async function currentIndex() {
       changes?.changed();
       if (index.revision() !== revision) await gate.write(loadManifest);
       return staleUpdate();
@@ -2304,10 +2334,12 @@ async function main() {
   if (values.draft !== undefined && command !== 'unread') throw new Error('--draft requires unread');
   if (command === 'search' && refs.length) throw new Error(`Not used: "${refs.join(' ')}". Put the whole query in quotes: search ROOT --query "two terms"`);
   if (command === 'serve' && root) return serveFolder(root);
+  if (command === WORKER_COMMAND && refs.length === 1) return updateWorker(root, JSON.parse(refs[0]));
   if (!CLI_COMMANDS.includes(command) || !root) {
     throw new Error('Usage: node doktimoi.mjs build|sync|search|batch|read|unread|files|embed|status|disable-semantic|stop ROOT [REFERENCE] [--query TERMS] [--mode lexical|auto|hybrid|exact], install [semantic], or mcp; run with --help for details');
   }
   if (values.strict && command !== 'build') throw new Error('--strict requires build');
+  if (values.wait && !UPDATE_COMMANDS.includes(command)) throw new Error('--wait requires build or sync');
   if (values.where && !['search', 'batch'].includes(command)) throw new Error('--where requires search or batch');
   if (values.fields && (command !== 'files' || process.argv.length !== 5)) throw new Error('Use files ROOT --fields without other options');
   if (values.where) parseWhere(values.where);
@@ -2330,6 +2362,9 @@ async function main() {
   if (!index) throw new Error(`No doktimoi index in ${folder} or its parent folders. Set one up first (the doktimoi skill's setup guide), or run: node doktimoi.mjs build "${folder}"`);
   if (command === 'disable-semantic') return console.log(withoutControls(await disableSemantic(index.root)));
   const started = performance.now();
+  const queried = SERVED_COMMANDS.includes(command);
+  const building = queried && await longUpdate(index.root);
+  if (building && !await isSearchable(index.root)) throw new Error(firstBuildNote(building, index.root));
   if (values.small) {
     if (index.scope) throw new Error('--small requires the index root. Use scoped v1 requests here.');
     const project = await openProject(index.root);
@@ -2346,19 +2381,81 @@ async function main() {
   const own = command === 'unread' ? { session, exclude: [...values.exclude ?? [], ...await ownDraft(values.draft, index.root)] }
     : addsPassages() && { session };
   const request = { command, refs, values: { ...values, ...(index.scope && { scope: index.scope }), ...own }, input };
-  const served = SERVED_COMMANDS.includes(command)
-    && await viaServer(index.root, await scriptPath(), request).catch(() => null);
-  if (served?.error !== undefined) throw new Error(served.error);
+  // --strict is a check whose exit code its caller needs, so it waits as --wait does.
+  const served = UPDATE_COMMANDS.includes(command) && !values.wait && !values.strict ? await updateInBackground(index.root, request)
+    : queried && await viaServer(index.root, await scriptPath(), request).catch(() => null);
+  if (served?.error !== undefined) throw Object.assign(new Error(served.error), { code: served.code });
   const { output, notices } = served || await runInProcess(index.root, request);
+  const updating = queried && await longUpdate(index.root);
+  if (updating) notices.push(`[The index is being updated in the background: ${progressText(updating)}. These results come from the previous index and can be used now; do not wait for the update.]`);
   for (const notice of notices) console.error(withoutControls(notice));
   console.log(withoutControls(output));
   // Bytes, not tokens: counting tokens would load the tokenizer in this client even when the
   // search server answered, which costs more than the search.
-  if (SERVED_COMMANDS.includes(command)) {
+  if (queried) {
     if (command !== 'unread') await remember(index.root, session, output);
     const questions = command === 'read' ? refs.length : values.questions?.length ?? (input === undefined ? 1 : (output.match(/^Q\d+\b/gm) ?? []).length || 1);
     await logUsage(index.root, usageEntry({ command, output, ms: performance.now() - started, questions }));
   }
+}
+
+/**
+ * Runs `build` or `sync` in a process of its own and returns its report, or, when it takes longer
+ * than a moment, what to tell the user meanwhile. A second call during a long update reports that one.
+ */
+async function updateInBackground(root, request) {
+  const running = await longUpdate(root);
+  const searchable = await isSearchable(root);
+  let told = false;
+  /** Reports to the agent that has to leave this command running. */
+  async function report() {
+    const progress = progressText(await readProgress(root) ?? {});
+    console.error(told ? `[Index update: ${progress}]` : `[The index is being updated: ${progress}. ${SLOW_PART} This sandbox ends background work when a command ends, so leave this command running, tell the user and go on. ${searchable ? 'Searches work meanwhile and answer from the previous index.' : 'Searches work once it is finished.'}]`);
+    told = true;
+  }
+  const reply = running ? null : await runDetached(root, await scriptPath(), request, { stopWithCaller: true, ...(endsWithCommand() && { onWait: report }) });
+  if (reply) return reply;
+  const progress = running ?? await readProgress(root) ?? {};
+  if (!searchable) return { output: firstBuildNote(progress, root), notices: [] };
+  return { output: `The index is being updated in the background: ${progressText(progress)}. ${SLOW_PART} Searches work now and answer from the previous index. ${LEAVE_IT} ${statusHint(root)}`, notices: [] };
+}
+
+/** What to tell while a folder's first index is still being built and nothing can be searched. */
+function firstBuildNote(progress, root) {
+  return `The first index of this folder is being built in the background: ${progressText(progress)}. ${SLOW_PART} Searches work once it is finished. ${LEAVE_IT} ${statusHint(root)}`;
+}
+
+/** Names the command that shows the progress. */
+function statusHint(root) { return `Progress: ${commandName()} status "${root}"`; }
+
+/** Tells whether the folder has an index of this format with sources in it, so that searches can answer. */
+async function isSearchable(root) {
+  const state = await readIndexState(root).catch(() => null);
+  state?.close();
+  return !!state && !state.legacy && Object.keys(state.manifest.files ?? {}).length > 0;
+}
+
+/** Runs one index update for the command that started this process, which may have stopped waiting. */
+async function updateWorker(root, request) {
+  hideChildWindows();
+  const work = request.command === 'update' ? bringUpToDate(root) : runInProcess(root, request);
+  const reply = await work.catch(error => ({ error: error.message, code: error.code }));
+  // Another update held the lock all the time: that one brings the index up to date.
+  if (reply.error && reply.error !== LOCK_BUSY) await safeCache(root).then(cache => noteFailure(cache, reply.error)).catch(() => {});
+  await sendReply(reply);
+}
+
+/** Indexes what changed, without a report. */
+async function bringUpToDate(root) {
+  const project = await openProject(root);
+  try { await project.sync(); } finally { await project.close(); }
+  return { output: '', notices: [] };
+}
+
+/** The folder's `.doktimoi`, refused when it is a link to somewhere else. */
+async function safeCache(root) {
+  const { safePath } = await import('./sources.mjs');
+  return safePath(root, '.doktimoi');
 }
 
 /**
@@ -2409,7 +2506,7 @@ function parseCommandLine() {
       requests: { type: 'string' }, ask: { type: 'string', multiple: true }, small: { type: 'boolean' }, draft: { type: 'string' },
       path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
       budget: { type: 'string' }, limit: { type: 'string' }, brief: { type: 'boolean', default: false },
-      strict: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
+      strict: { type: 'boolean' }, wait: { type: 'boolean' }, from: { type: 'string' }, lines: { type: 'string' },
       metrics: { type: 'boolean', default: false },
       verify: { type: 'boolean', default: false },
       usage: { type: 'boolean' }, days: { type: 'string' }, where: { type: 'string', multiple: true }, fields: { type: 'boolean' },
@@ -2725,7 +2822,8 @@ export function warningBreakdown(warnings) {
 async function status(root, scope) {
   const cache = path.join(root, '.doktimoi');
   const state = await readIndexState(root);
-  if (!state) return `No doktimoi index in ${root}.`;
+  const update = updateLine(await readProgress(root), !!state);
+  if (!state) return [update, `No doktimoi index in ${root}${update ? ' yet' : ''}.`].filter(Boolean).join('\n');
   const { manifest } = state;
   state.close();
   const files = Object.values(manifest.files ?? {});
@@ -2734,6 +2832,7 @@ async function status(root, scope) {
   const missing = missingPackages(skillDirectory());
   if (missing.length) lines.push(`Not ready: npm packages missing (${missing.join(', ')}), so ${missing.join() === 'onnxruntime-node' ? 'files with pictures or scanned pages are not fully extracted; searches of other text work' : 'searches, reads and index updates fail'}. Install them: ${commandName()} install (runs ${installCommand()})`);
   lines.push(`Index: ${files.length} sources, ${count('chunks')} chunks, ${count('warnings')} extraction warnings, updated ${localTime(state.updated)}`);
+  if (update) lines.push(update);
   const counts = { indexed: 0, failed: 0, skipped: 0, unsupported: (manifest.unsupported ?? []).filter(source => !scope || under(source, scope)).length };
   for (const [source, file] of Object.entries(manifest.files ?? {})) if (!scope || under(source, scope)) counts[file.outcome ?? (file.skipped ? 'skipped' : 'indexed')]++;
   const breakdown = warningBreakdown(files.flatMap(file => file.warnings ?? []));
@@ -2930,6 +3029,13 @@ function semanticMissing(command) {
   return Object.assign(new Error(`Semantic search needs its optional package, which is not installed. With the user's consent (the setup guide's local AI search section), install it: ${command}. Keyword search keeps working`), { code: 'SEMANTIC_PACKAGE_MISSING' });
 }
 
+/** Describes a running or failed index update, or '' when there is none. */
+function updateLine(progress, searchable) {
+  if (!progress) return '';
+  if (progress.error) return `Last index update failed: ${progress.error}`;
+  return `Index update: running, ${progressText(progress)} (pid ${progress.pid}); ${searchable ? 'searches answer from the previous index meanwhile' : 'searches work once it is finished'}`;
+}
+
 /** Describes the index write lock: free, held for how long, or stale from a stopped process. */
 async function lockLine(lockDir) {
   const lock = await ifMissing(fs.stat(lockDir), null);
@@ -3050,6 +3156,9 @@ const MAX_PHRASINGS = 4;
 const MAX_EXACT_PHRASES = 20;
 // The commands that a folder's background server answers.
 const SERVED_COMMANDS = ['search', 'read', 'batch', 'unread'];
+const UPDATE_COMMANDS = ['build', 'sync'];
+const SLOW_PART = 'Pictures and scanned pages take the longest; each is read only once.';
+const LEAVE_IT = 'Tell the user this and go on: do not wait for the update or poll it. It continues by itself, also after this session.';
 const CLI_COMMANDS = ['build', 'sync', ...SERVED_COMMANDS, 'files', 'embed', 'status', 'disable-semantic', 'stop'];
 const FOLD_AT = 20;
 const MAX_FOLDER_LABELS = 10;
@@ -3074,7 +3183,8 @@ Commands:
                              (pass that folder as ROOT to list it); changes nothing
   status ROOT                Show index, lock and background server state; changes nothing
                              --usage [--days N]: what this folder's searches returned (default 30 days)
-  build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing)
+  build ROOT                 Rehash all sources and update the index (creates it in ROOT if missing);
+                             what takes over 20 seconds goes on in the background
   sync ROOT                  Index changed sources; updates embeddings if semantic search is on
   embed ROOT                 Turn semantic search on: downloads a local model (ask the user first)
   disable-semantic ROOT      Remove embeddings; keyword search keeps working
@@ -3090,7 +3200,8 @@ Options:
   --requests JSON  batch: {"v":1,"questions":[{"ask":"question",...}]} for record lookups,
                    comparisons, joins and dated rules (files prints the template under field
                    labels); legacy [{"queries":["terms"]},...] arrays still work
-  --strict         build: fail on incomplete source coverage
+  --strict         build: fail on incomplete source coverage; waits like --wait
+  --wait           build, sync: wait until the update is finished, for scripts
   --query TERMS    search: 1-${MAX_PHRASINGS} single-line queries (exact mode 1-${MAX_EXACT_PHRASES}; repeat the option); terms in a query are
                    ANDed; when no passage has them all, results matching some terms are labeled
   --next           search: starts the next question; each gets its own section (Q1, Q2, …) and

@@ -81,7 +81,9 @@ on the same agent, operating system and material.
   keeps its lines and indentation in Word, PDF, HTML and Excel files.
 - **Safer and sturdier.** One broken or locked file no longer stops the searches of a folder, and a folder
   prepared by someone else can no longer make a search run a program.
-- **After updating:** indexes rebuild once and pictures are read again. Run `doktimoi install` when the assistant asks for it, and
+- **Long updates run in the background.** Indexing that takes over 20 seconds no longer holds up the conversation:
+  the assistant says how far it is, and searches answer from the previous index meanwhile.
+- **After updating:** indexes rebuild once and pictures are read again, which takes long in a folder with many pictures. Run `doktimoi install` when the assistant asks for it, and
   `embed` in folders with semantic search. `DOKTIMOI_OCR_MODELS` replaces `DOKTIMOI_OCR_LANG_PATH`, and some
   languages, among them Arabic, Hebrew and Vietnamese, can no longer be read from pictures.
 

@@ -372,7 +372,7 @@ async function main() {
     const started = performance.now();
     try {
       await prepareCorpus(corpus, root, scratch);
-      const build = spawnSync(process.execPath, [cli, 'build', root], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+      const build = spawnSync(process.execPath, [cli, 'build', root, '--wait'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       assert.equal(build.status, 0, `build failed: ${build.stderr}`);
       const { files, chunks, changed, removed, hashedBytes, unsupported, warnings } = JSON.parse(build.stdout);
       const built = { files, chunks, changed, removed, hashedBytes, unsupported, warnings };
