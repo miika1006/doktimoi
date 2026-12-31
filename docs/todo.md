@@ -121,6 +121,13 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
 
 ## Files, hooks and limits
 
+- **Codex reads `SKILL.md` again on every question of a session** (about 1,700 tokens and possibly a call each time). Codex's own rules
+  tell it not to carry a skill from one turn to the next unless it is mentioned again, and to read a chosen skill completely; the hook's
+  reminder mentions the skill on every prompt. Claude Code gets the same reminder and does not: in three sessions of four questions the skill
+  was loaded on the first question only. 0.21.0 has the same texts. Idea: from a session's second search on, the reminder names the command
+  instead of the skill and says to load the skill only when its instructions are no longer in the context, as after a compaction. The first prompt
+  stays the same to the character, so the recorded runs, which have one prompt, stay valid. Needs Codex sessions of several questions
+  before and after, with the answers checked: Codex's rule may win anyway, and an agent that does not reload a lost skill answers worse.
 - Git still reads the folder's own `.git/config`, which can name a file on another computer
   (`core.excludesFile`, `include.path`). No program runs. Closing it means listing the files without Git.
 - The passages of a locked file leave the index until it can be read again, and the background server may
