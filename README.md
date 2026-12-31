@@ -418,8 +418,9 @@ node "<skill>/scripts/doktimoi.mjs" batch "<folder>" --ask "delivery fee" --ask 
 ```
 
 Inspect the question lines and cited excerpts together. Expand missing
-context in one `read` with up to 20 returned references. Its default and
-maximum budget is 6,000 tokens. A range such as `data.csv:5014-5019` selects
+context in one `read` with up to 20 returned references. Together they
+print up to 8,400 tokens, one reference at most 6,000, which is also the maximum
+`--budget`. A range such as `data.csv:5014-5019` selects
 CSV rows. If the result includes a continuation, follow it for evidence you
 still need. For a date, limit or price, check any continuation in another
 file for changes. Cite a heading and a later excerpt separately if the intervening

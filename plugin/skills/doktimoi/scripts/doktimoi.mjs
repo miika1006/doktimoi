@@ -17,7 +17,7 @@ import { addsPassages, citations, joinRanks, remember, renderUnread, searchText,
 import { detect, languageShares } from './language.mjs';
 import { STEM_LANGUAGES } from './stem.mjs';
 import { namesIn, queryTokens } from './terms.mjs';
-import { MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
+import { LONG_OUTPUT_BYTES, MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
 import { NO_TELEMETRY } from './network.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing, utf8 } from './extraction.mjs';
@@ -275,6 +275,7 @@ const MATCH_CHARS = 200;
 const MAX_REFS = 20;
 // Room kept in a multi-reference read for the notes after the last reference.
 const MULTI_READ_RESERVE = { tokens: 300, bytes: 1200 };
+const MULTI_READ_BUDGET = MAX_BUDGET * LONG_OUTPUT_BYTES / MAX_OUTPUT_BYTES;
 // Backslash escapes that HTML and Office conversion add to Markdown punctuation (turndown).
 const MARKDOWN_ESCAPE = /\\([\\`*_{}[\]()#+\-.!|~<>=])/g;
 // Only source-line chunks merge: read resolves a joined range for `lines:` alone, other kinds need an exact chunk reference.
@@ -1344,16 +1345,18 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         return gate.read(() => readReference(ref, from, lines, Math.min(budget, MAX_BUDGET)), { wait: !update.stale });
       },
       /**
-       * Reads several references in order as read() does, sharing one call's `budget` tokens
-       * (at most the per-call cap) and output bytes. Returns each read's rendered text (an
+       * Reads several references in order as read() does, sharing one call's tokens and output bytes.
+       * Without a `budget` they share the ceilings of a long batch, because what is left out costs another call;
+       * a given one is at most the per-call cap. Returns each read's rendered text (an
        * unreadable reference renders as its error) and the references left for another call.
        */
-      async readAll(refs, from = 1, lines, budget = MAX_BUDGET) {
+      async readAll(refs, from = 1, lines, budget) {
         if (!Array.isArray(refs) || !refs.length || refs.length > MAX_REFS) throw new Error(`read takes 1–${MAX_REFS} references`);
         if (!Number.isInteger(from) || from < 1 || (lines !== undefined && (!Number.isInteger(lines) || lines < 1))) throw new Error('from >= 1; lines >= 1');
-        if (!Number.isInteger(budget) || budget < 256) throw new Error('budget >= 256');
+        if (budget !== undefined && (!Number.isInteger(budget) || budget < 256)) throw new Error('budget >= 256');
         const update = await prepare();
-        return gate.read(() => readEach(refs, from, lines, Math.min(budget, MAX_BUDGET)), { wait: !update.stale });
+        return gate.read(() => budget === undefined ? readEach(refs, from, lines, MULTI_READ_BUDGET, LONG_OUTPUT_BYTES)
+          : readEach(refs, from, lines, Math.min(budget, MAX_BUDGET), MAX_OUTPUT_BYTES), { wait: !update.stale });
       },
       async refresh(options) {
         const update = await sync({ explicit: true, ...options });
@@ -2039,17 +2042,20 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
       return source ? source + typed.slice(source.normalize('NFC').length) : ref;
     }
 
-    /** Reads references in order for readAll() until the shared budget or byte cap runs out. */
-    async function readEach(refs, from, lines, budget) {
+    /**
+     * Reads references in order for readAll() until the shared budget or byte cap runs out. No single
+     * reference gets more than it would alone, so that a long one leaves room for the others.
+     */
+    async function readEach(refs, from, lines, budget, maxBytes) {
       // A small budget keeps room only for naming the other references, so that the first one gives text.
       const small = Math.min(256, budget - tokens(notRead(refs.slice(1))) - 4);
-      let tokensLeft = Math.max(small, budget - MULTI_READ_RESERVE.tokens), bytesLeft = MAX_OUTPUT_BYTES - MULTI_READ_RESERVE.bytes;
+      let tokensLeft = Math.max(small, budget - MULTI_READ_RESERVE.tokens), bytesLeft = maxBytes - MULTI_READ_RESERVE.bytes;
       const pieces = [];
       const pass = createPass();
       for (const [index, ref] of refs.entries()) {
         if (index && (tokensLeft < 256 || bytesLeft < 2000)) return { pieces, unread: refs.slice(index) };
         // The share left is measured before the output pass, as in search.
-        const [piece, plain] = await readReference(ref, from, lines, tokensLeft, bytesLeft).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
+        const [piece, plain] = await readReference(ref, from, lines, Math.min(tokensLeft, MAX_BUDGET), Math.min(bytesLeft, MAX_OUTPUT_BYTES)).then(item => [renderRead(item, undefined, pass), renderRead(item)], error => {
           if (error.code === SOURCE_CHANGED) throw error;
           return [`${ref}\n[Error: ${error.message}]`, `${ref}\n[Error: ${error.message}]`];
         });
@@ -2488,7 +2494,7 @@ export async function execute(project, { command, refs: given = [], id, values: 
     result = renderRead(item, capNote(values), createPass());
   }
   if (command === 'read' && refs.length !== 1) {
-    const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, Number(values.budget ?? MAX_BUDGET));
+    const { pieces, unread } = await project.readAll(refs, Number(values.from ?? 1), lines, values.budget === undefined ? undefined : Number(values.budget));
     const notes = [unread.length && notRead(unread), capNote(values)].filter(Boolean);
     result = [pieces.join('\n\n'), ...notes.map(note => `[${note}]`)].filter(Boolean).join('\n');
   }
@@ -3103,7 +3109,8 @@ Options:
   --exclude PREFIX search, batch: leave out sources under this folder or file (repeatable)
   --budget N       output tokens, 256-${MAX_BUDGET} (search default 1600, unread 2000, read ${MAX_BUDGET}); larger
                    values are capped so one call's output stays inline; batch and --next split
-                   ${MAX_BUDGET} across their searches; a read of several references shares it in order;
+                   ${MAX_BUDGET} across their searches; a read of several references shares it in order,
+                   or ${MULTI_READ_BUDGET} when no budget is given;
                    in Claude Code, passages under "Not shown to you before" come on top,
                    up to 5,000 tokens
   --limit N        ranked results, 1-20 (default 10); exact matches use the output budget;

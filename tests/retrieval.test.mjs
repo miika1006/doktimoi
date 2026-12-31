@@ -1101,7 +1101,14 @@ test('a read of several references returns each in order within one shared outpu
   await fs.symlink(root, path.join(links, 'docs'), process.platform === 'win32' ? 'junction' : 'dir');
   for (const spelling of ['sub\\deep.md:1-3', './sub/deep.md:1-3', `${path.join(await fs.realpath(root), 'sub', 'deep.md')}:1-3`, `${path.join(links, 'docs', 'sub', 'deep.md')}:1-3`])
     assert.equal(await read([spelling]), deep, spelling);
-  const capped = await read(['plan.md:1-9999', 'small.md:1-3', docx]);
+  const long = await read(['plan.md:1-9999', 'small.md:1-3', docx]);
+  assert.match(long, /^plan\.md:1-\d+\n# Plan[\s\S]*\n\[Continue: read "plan\.md:\d+-\d+"\]\n\nsmall\.md:1-3\n# Small\n\nSMALL_TERM one\.\n\nexample\.docx:extracted-lines:[\s\S]*AutoGen/);
+  assert.doesNotMatch(long, /not read:/);
+  assert.ok(Buffer.byteLength(long.split('\n\nsmall.md:1-3\n')[0]) <= 20000);
+  const full = await read(['plan.md:1-60', 'plan.md:61-9999', 'small.md:1-3', 'plan.md:1-9999', 'small.md:5-7']);
+  assert.ok(Buffer.byteLength(full) > 20000 && Buffer.byteLength(full) <= 28000 && tokens(full) <= 8400, `${Buffer.byteLength(full)} bytes, ${tokens(full)} tokens`);
+  assert.match(full, /\n\[Output cap reached; not read: [^\]]*"small\.md:5-7"\]$/);
+  const capped = await read(['plan.md:1-9999', 'small.md:1-3', docx], { budget: '6000' });
   assert.ok(Buffer.byteLength(capped) <= 20000 && tokens(capped) <= 6000, `${Buffer.byteLength(capped)} bytes, ${tokens(capped)} tokens`);
   assert.match(capped, /^plan\.md:1-\d+\n# Plan[\s\S]*\n\[Continue: read "plan\.md:\d+-\d+"\]\n\[Output cap reached; not read: "small\.md:1-3" "example\.docx:extracted-lines:[^"]+"\]$/);
   const shared = await read(['plan.md:1-9999', 'small.md:1-3'], { budget: '1000' });

@@ -5,10 +5,10 @@ import { namesIn } from './terms.mjs';
 // Claude Code keeps Bash output up to about this size inline; larger output goes to a file the
 // agent must open, which costs a round. One constant for the CLI, packing and estimates.
 export const MAX_OUTPUT_BYTES = 20000;
-// A batch of more than 20 questions replaces a second call, so it may print more: Claude Code shows
-// about 30,000 bytes inline, and the rest is room for notes the CLI appends.
+// A batch of more than 20 questions and a read of several references replace a second call, so they may print
+// more: Claude Code shows about 30,000 bytes inline, and the rest is room for notes the CLI appends.
+export const LONG_OUTPUT_BYTES = 28000;
 const LONG_BATCH = 20;
-const LONG_BATCH_BYTES = 28000;
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const display = value => typeof value === 'string' ? value : JSON.stringify(value);
@@ -102,7 +102,7 @@ export function compactTables(text) {
  * @example retrievalBytes({ questions: Array(25).fill({}) }) // 28000
  */
 export function retrievalBytes(request) {
-  return request.questions.length > LONG_BATCH ? LONG_BATCH_BYTES : MAX_OUTPUT_BYTES;
+  return request.questions.length > LONG_BATCH ? LONG_OUTPUT_BYTES : MAX_OUTPUT_BYTES;
 }
 
 /** Shares the per-call ceiling across questions, including any hints appended by the CLI. The

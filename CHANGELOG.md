@@ -12,6 +12,8 @@ Versions before 0.14.2 predate the skill's `package.json` and are in the git his
 - `read` of a few lines inside a long passage of a converted file shows those lines alone when the whole passage does
   not fit. It used to start from the top of the passage, could stop before the lines asked for and left no room for the
   other references.
+- A `read` of several references prints up to 8,400 tokens and 28,000 bytes, as a long `batch` does, instead of 6,000 and
+  20,000. Each reference still gets at most what it would get alone, and an explicit `--budget` stays capped at 6,000 tokens.
 - A lookup without an exact match shows the records whose longer value contains the wanted words (`Acme` in
   `Acme Corporation`, but never `AB-1` in `AB-1-2`), or the values the looked-up record does have for the `where`
   field (`Year 1960 to 2025`). It used to cite an unrelated first row, which cost another search.
