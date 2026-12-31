@@ -1,0 +1,19 @@
+1. **Why I made extra calls.** No command failed.
+   - Call 3 followed the skill’s instructions to expand incomplete excerpts. Several answers were immediately adjacent to the retrieved lines, particularly go-04, 06, 07, 09 and 19. Go-11’s first excerpt described the older preview release.
+   - Call 4 investigated go-22, 23 and 24. I expected more precise evidence for missing topics or numerical defaults. Adding `100` and `million` was my own search habit and risked biasing retrieval.
+   - Call 5 sought newer directives for go-15, definitive fallback behavior for go-16 and explicit version evidence for go-04. It overlapped with call 3.
+   - Call 6 followed incomplete coverage hints and checked additional directives and proxy exceptions. Go-23 remained unresolved.
+   - Call 7 was unnecessary. I followed an appendix hint and checked nearby GC guidance despite already having sufficient grounds to report the default undocumented.
+   - Go-20 and 21 had decisive absence notices. Go-22 had irrelevant partial matches. Go-23 had examples without a stated default. Go-24 had descriptions without counts.
+
+2. **Changes that would save rounds.**
+   - Add to SKILL.md, “For multi-part questions, submit separate asks for independently retrievable facts, grouped under one question ID.”
+   - Support `--ask` groups with multiple search phrases and automatically deduplicate evidence across groups.
+   - Include adjacent paragraphs when an excerpt begins mid-explanation or omits a requested version, value, command or condition.
+   - Prefer current conceptual documentation over historical previews when questions ask about defaults.
+   - Distinguish `subject_found_value_missing` from ordinary `partial output_cap`. Explicitly state when further reading is unlikely to resolve a missing value.
+   - Return directly relevant neighboring passages automatically, especially when they fit within the budget otherwise spent on weak matches.
+
+3. **Unneeded material.** Structured-data instructions, semantic setup, visual inspection, unread-document workflows, repeated extraction notices, irrelevant code examples and lengthy GC derivations added context without helping this task.
+
+4. **Checker verdicts.** Go-10 answered both requested facts correctly. The checker apparently required an unasked release number. Go-11, 13, 14 and 19 cited valid alternative sources supporting their answers. Go-19 would benefit from the generic command template. Go-04 should explicitly mention the module language-version condition. The checker should accept equivalent evidence and distinguish missing optional context from incorrect answers.

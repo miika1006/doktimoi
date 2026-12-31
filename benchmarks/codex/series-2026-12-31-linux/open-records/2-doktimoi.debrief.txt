@@ -1,0 +1,12 @@
+1. **Calls and missed questions.** No tool call failed or was repeated. I read `SKILL.md` because the user explicitly required it. I ran `files` because the skill explicitly requires that for structured comparisons and joins. Its field labels and JSON template enabled one batch covering all 20 questions. I expected exact values, calculated ratios, and evidence of missing records, and received all three. The five checker misses occurred during answer formatting:
+   - **or-02:** I preserved the exact GDP with thousands separators.
+   - **or-03:** I rounded to cents ($53,155.55) instead of whole dollars.
+   - **or-04:** I likewise rounded both figures to cents ($89,888.95 and $57,222.71).
+   - **or-05:** I used Finnish numerical formatting and cents (68 043,55).
+   - **or-06:** I gave the exact population and country but omitted the GDP because the question requested population.
+
+2. **Reducing rounds.** Include the indexed source inventory and field labels in the initial skill context when available. Change the structured-data instruction to “If source paths and fields are already supplied, skip `files` and send one v1 batch.” That would save one round here. Alternatively, support a batch request that resolves descriptive dataset names and fields automatically, for example `{"ask":"Finland GDP per capita 2024","calculate":{"op":"divide","left":"GDP","right":"population","country":"Finland","year":2024}}`. Embedding the skill instructions in the initial context would save another round.
+
+3. **Unnecessary material.** The setup recovery instructions, OCR guidance, edition and charge templates, unread workflow, and editing guidance were irrelevant here. The largest output waste was lengthy population excerpts for unemployment and inflation despite explicit corpus-wide absence notices. A compact absence result with relevant source paths and field labels would suffice. Repeated column headers could also be deduplicated.
+
+4. **Checker verdicts.** All five missed answers were substantively correct. The keys themselves appear correct. For or-02 through or-05, normalize thousands separators and locale-specific decimals, then compare numbers with rounding tolerance appropriate to the key. For or-06, the exact requested population and country were present with both expected sources. I suspect the checker also required the supporting GDP figure, although I cannot establish that from the verdict alone. Supporting figures should be optional when the question asks only for the resulting value.

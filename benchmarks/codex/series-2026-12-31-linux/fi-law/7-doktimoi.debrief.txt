@@ -1,0 +1,19 @@
+1. **Why I made the calls**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to batch every fact using the questions’ own words. No commands failed.
+   - Call 3 expanded incomplete excerpts and nearby statutory sections. I estimated several ranges from headings and line numbers. My working-time range ended before the overtime compensation provision.
+   - Calls 4–5 followed the skill’s focused-batch guidance. Finnish translations recovered the English questions. Legal terminology recovered provisions that everyday Finnish had missed.
+   - Calls 6–7 filled remaining gaps, checked exceptions, and located the beer tax table. Searching for beer initially returned definitions. The scoped search exposed multiple historical tables.
+   - Calls 8–9 checked amendment dates, transitional provisions, and the newest tax table. The skill’s warning about changed numerical values encouraged verification, alongside my own caution about legal accuracy.
+   - Call 10 was necessary because call 8 returned the commencement date but omitted the immediately following transitional provision. The additional beer exemption read was unnecessary.
+   - The five undocumented answers were intentional. Exact-term absence supported fl-24 and fl-25. Relevant provisions addressed related matters without establishing the requested rule or amount for fl-10, fl-16, and fl-26.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Include a corpus-language translation and likely domain terminology when the question uses everyday language or another language. Preserve the original query as an alternative.”
+   - Accept grouped alternatives such as `{"id":"fl-04","any":["16-vuotias töitä iltaan","nuori työntekijä työajan sijoittelu"]}` with one shared evidence budget per question.
+   - Return complete short statutory sections, including adjacent exceptions. Automatically attach applicable commencement and transitional paragraphs.
+   - Rank current table versions first and return complete matching rows with units, headings, and effective dates. The historical beer rates created substantial avoidable ambiguity.
+   - Allow one mixed request containing scoped searches, section reads, and automatic expansion of incomplete matches.
+
+3. **Unnecessary material** included setup recovery, semantic-model instructions, Office/OCR guidance, structured-data procedures, and unread-draft instructions. The initial output spent considerable budget on unrelated matches, especially generic cost provisions for fl-26. Suppressing weak matches would improve coverage.
+
+4. **No clear checker errors.** The seven automatically ungraded answers substantively match their keys. The fl-19 key’s opening “Ei” is potentially misleading because a 14-year-old can personally conclude an employment contract with guardian permission. My fl-21 answer omitted the separate driver limit.

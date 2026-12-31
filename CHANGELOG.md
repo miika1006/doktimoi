@@ -3,11 +3,10 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
-## Unreleased
+## 0.22.0
 
 - Updated libraries: mammoth 1.13.1, ignore 7.0.18, node-llama-cpp 3.22.5 and tar 8.2.3, which closes the open
-  advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders, so existing indexes
-  stay valid. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
+  advisories of tar, and the libraries they bring. Extraction is unchanged on ten test folders. HTML nested thousands of levels deep, which used to be reported as failed, is now read.
 - An empty `where` in a lookup, comparison or join keeps every record. It used to refuse the whole request.
 - `read` of a few lines inside a long passage of a converted file shows those lines alone when the whole passage does
   not fit. It used to start from the top of the passage, could stop before the lines asked for and left no room for the

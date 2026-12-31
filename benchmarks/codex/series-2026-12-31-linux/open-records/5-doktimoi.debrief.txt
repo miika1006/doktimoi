@@ -1,0 +1,13 @@
+1. **Calls and missed questions.** None of the three calls failed or repeated.
+   - Call 1 was explicitly required to read SKILL.md.
+   - Call 2 followed its instruction to start structured-data operations with `files`. I expected field names and request templates, and received both.
+   - Call 3 retrieved all necessary evidence in one batch, including calculated ratios, joins and missing-year checks. No follow-up was necessary.
+   - **or-02:** I preserved the exact GDP value with thousands separators.
+   - **or-03, or-04, or-05:** I rounded Doktimoi’s calculated results to two decimal places. This was my own formatting habit. The key rounds to whole dollars.
+   - **or-06:** I gave the exact requested population and country, omitting the GDP because the question requested population only.
+
+2. **Reducing rounds.** The most promising improvement is eliminating the separate `files` round. Add wording to SKILL.md such as “For structured questions, submit natural-language questions directly using `batch --auto-records`. The tool discovers relevant tables and columns, performs lookups, joins, comparisons and calculations, and returns cited evidence.” For example, accept `{"ask":"Finland GDP per capita 2024"}` and infer the required join and division. Alternatively, expose indexed schemas alongside the skill instructions before the first tool call. Either approach could save one model round. Including the skill itself in the initial context could save another.
+
+3. **Unnecessary instructions and output.** I did not need setup recovery, semantic-model guidance, visual inspection, unread-passage checks, edition selection, dated pricing or charge templates. The missing-indicator searches returned many irrelevant historical population and GDP rows. A concise corpus-wide absence statement with relevant table schemas would have sufficed. Repeated column headers and extensive neighboring-record excerpts also consumed context unnecessarily.
+
+4. **Checker verdicts.** All five apparent misses are false negatives on substantive accuracy. The answer keys themselves appear correct. For or-02 and or-06, my numerical values exactly match the keys. For or-03 through or-05, my more precise values round to the keyed integers. I recommend normalizing locale-specific separators and currency symbols, accepting equivalent numerical precision, and distinguishing required answers from optional supporting figures. For or-04, identifying Norway alone answers the actual question correctly.

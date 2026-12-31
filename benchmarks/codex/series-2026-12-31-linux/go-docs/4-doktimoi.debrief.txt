@@ -1,0 +1,23 @@
+1. **Why I made extra calls**
+   - Calls 1–2 followed SKILL.md. The initial batch found many relevant documents but frequently returned adjacent passages instead of the answer.
+   - Call 3 expanded context using evidence paths and hints. For go-06, the performance figures appeared immediately before the returned passage. For go-16, my chosen range ended two lines before the answer.
+   - Calls 4–5 followed the focused-search guidance. I used synonyms for go-02, go-11 and go-13, checked newer directives for go-15, and investigated possible omissions for go-22–24. These ran alongside call 3.
+   - Calls 6–7 completed go-15–16 and investigated GOGC. The latter was excessive verification driven by my expectation that the default would be documented.
+   - Calls 8–9 separately checked the corpus outside and inside the GC guide. This was my own caution, contrary to the skill’s stopping guidance. No command failed.
+   - Go-04, go-13 and go-14 had convincing alternative sources, so I stopped searching. Go-10 appeared fully answered without the introduction date.
+
+2. **Changes that would reduce rounds**
+   - Return the paragraph immediately preceding or following a strong match when it contains numbers, version qualifications, defaults or exceptions.
+   - Support a batch option such as `--context 1 --distinct-sources 2`, with a shared budget and deduplication.
+   - For missing facts, report corpus-wide proximity results such as “GOGC and default occur together in zero paragraphs.” This would have prevented most follow-up verification.
+   - Change SKILL.md to say “After one focused search, stop if the requested attribute remains absent. Examples do not establish defaults. Do not retry by splitting the corpus.”
+   - Prefer release notes alongside FAQs for questions about changed behavior.
+
+3. **Unnecessary material**
+   - Repeated HTML extraction disclaimers, unrelated low-ranked excerpts, repeated headings, and lengthy code examples consumed context. One extraction notice per batch would suffice.
+   - The skill sections on structured data, visual inspection, semantic setup and draft checking were irrelevant here.
+
+4. **Checker and key**
+   - Go-04 deserved partial credit. I missed the module-version qualification.
+   - Go-10 was a genuine omitted date, although the question did not request it.
+   - Go-13 and go-14 were substantively correct with authoritative alternative citations. The checker should accept those sources. The SQL security warning was useful but outside go-13’s explicit question.

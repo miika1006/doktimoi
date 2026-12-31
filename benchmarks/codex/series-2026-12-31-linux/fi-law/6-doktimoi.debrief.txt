@@ -1,0 +1,24 @@
+1. **Why I made extra calls**
+   - Call 2 followed SKILL.md’s instruction to use the questions’ own words without synonyms. This produced weak matches for Finnish inflections, statutory terminology, age categories and all three English questions. I expected better lexical matching.
+   - Call 3 expanded promising source locations. I chose broad ranges to recover surrounding rules and exceptions. The output cap omitted two requested passages, requiring call 6. I also missed the initial restriction-order duration by starting at line 89.
+   - Calls 4–5 followed the focused-batch guidance. Finnish translations recovered fl-21–23. I also checked alternative forms for absent topics out of caution.
+   - Call 6 recovered omitted passages, missing exceptions and competing beer-tax tables.
+   - Calls 7 and 9 checked commencement dates because amendment references and competing versions suggested applicability issues.
+   - Call 8 was my own excessive caution about fl-26. Call 10 checked related provisions and exceptions, some unnecessarily.
+   - No command failed. All five undocumented answers were correctly identified.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Translate queries into the corpus language and use likely domain terminology, base forms and category names. Do not introduce guessed answer values.”
+   - Allow multiple alternative queries per question, sharing one evidence budget, for example `--ask-group "16-vuotias iltaan" "nuori työntekijä työajan sijoittelu"`.
+   - Return the operative paragraph under a matching heading, including immediately adjacent exceptions. Rank general provisions ahead of special cases unless requested.
+   - For versioned legislation, automatically include effective dates, transitional provisions and table headings alongside matching values.
+   - Allow mixed searches and reads through a simple CLI batch syntax. Allocate read budgets across all requested references before expanding any one passage.
+   - Distinguish missing query vocabulary from missing subject evidence more explicitly.
+
+3. **Unneeded material**
+   - Setup troubleshooting, semantic models, Office/OCR guidance, structured-data instructions and draft checking were irrelevant here.
+   - Unrelated excerpts matching generic terms consumed substantial space. The repeated `partial output_cap` notices were less useful than specific missing-condition indicators would have been.
+   - I did not need the final supplementary reads about citizenship waiting periods or alcohol index calculations.
+
+4. **Key and checker**
+   - No clearly incorrect verdicts. The ungraded answers also agree with the supplied keys. Some keys omit documented exceptions, particularly fl-05’s additional 40-hour permit and fl-08–09’s transitional provisions.

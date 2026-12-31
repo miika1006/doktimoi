@@ -1,0 +1,23 @@
+1. **Why I made the extra calls**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to start with one default-budget batch using the questions’ own wording.
+   - Call 3 followed `partial output_cap` hints. Several excerpts identified the correct document but omitted the actual deadline, number or condition. The Texas and national totals required expanding the table.
+   - Call 4 addressed po-11 and po-12. The initial search returned an unrelated aircraft directive and technical descriptions without labor estimates. Searching for cost-table terminology worked.
+   - Call 5 addressed po-14. I expected likelihood and impact searches to retrieve the calculation, but they favored other worksheet tabs.
+   - Call 6 addressed po-24. I searched for compensation and payment because the initial search found no occurrence of “money.”
+   - Call 7 retrieved the Risk tab identified through the workbook introduction. Its other two reads were precautionary and unnecessary. I also inspected the scanning-directive image because of the skill’s OCR verification instruction.
+   - No commands failed. For po-20–23, the absence notices and related excerpts supported the undocumented verdicts.
+
+2. **Changes that would reduce rounds**
+   - Change SKILL.md’s “Add no codes, names or synonyms from memory” to “Allow common terminology variants and inferred document terminology when they improve retrieval.”
+   - Add a batch option such as `--expand-hints --budget-per-ask 450` that automatically includes the strongest omitted passage per question.
+   - Preserve complete sentences across PDF line breaks, especially deadlines and their associated obligations.
+   - For tables, return the header, matching row and totals row. For workbooks, prioritize instructional cells and exact sheet-name matches.
+   - Support mixed searches and reads directly in one CLI request, without requiring reference-file consultation.
+
+3. **Unnecessary material**
+   - Setup, editing, semantic-model and unread-passage instructions were irrelevant here.
+   - Repeated extraction warnings, unrelated worksheet examples and the entire nationwide state table consumed substantial context. Compact warnings and targeted rows would help.
+
+4. **Answer-key assessment**
+   - The po-24 checker verdict is defensible. The template suggests optional no-payment language and allows separate bounty programs. It establishes no definite payment amount. I should have used `NOT DOCUMENTED` and explained those provisions.
+   - The remaining verdicts look reasonable. My po-05 answer omitted the initial minimum of one production system, despite that evidence appearing in the first batch.

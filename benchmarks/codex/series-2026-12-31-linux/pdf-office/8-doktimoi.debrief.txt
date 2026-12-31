@@ -1,0 +1,18 @@
+1. **Why I made the extra calls.** No command failed. Call 1 was required to read the skill. Call 2 followed its instruction to start with one default-budget batch. I expected more complete excerpts. Instead, several results identified the right document but omitted the answer. Calls 3–6 ran together in one model round, following the skill’s recommendation for focused batches of 3–4 facts.
+   - Call 3 sought the prohibited testing methods, compensation language and related guidance for missing topics.
+   - Call 4 sought actual table rows, aircraft counts and labor estimates. The initial results included headers or descriptive passages instead.
+   - Call 5 sought worksheet instructions and examples. Search frequently returned column headings without the explanatory cells.
+   - Call 6 sought operative deadlines after the initial results returned definitions, background or reporting provisions.
+   - Call 7 retrieved missing contact deadlines, worksheet guidance, nationwide totals and Kaspersky definitions. I also inspected the Kaspersky page image because the extraction confused DHS with OHS. The skill’s OCR verification instruction prompted that inspection.
+   - For po-24, I interpreted suggested no-payment language as an answer to the monetary question. That was my inference.
+
+2. **Changes that would save rounds.**
+   - Replace “start with one `batch` using `--ask` at the default budget” with “For large question sets, allocate a minimum evidence budget per question and automatically expand promising incomplete passages.”
+   - Return worksheet guidance cells alongside matching headers, and table headers alongside matching data rows. For aggregate questions, include the Totals row.
+   - Accept full questions with an optional expected answer type such as `deadline`, `amount`, `formula` or `table_total`. Rank operative sentences containing those values above topical introductions.
+   - Allow one mixed request containing searches and automatically expanded evidence references. Return critical OCR images alongside their excerpts when feasible.
+   - Add “Distinguish optional template wording from an adopted policy or definite monetary amount.”
+
+3. **Unneeded material.** Repeated extraction warnings, duplicate passages, unrelated matches, setup instructions, semantic-model guidance and detailed instructions for other workflows added little here. Consolidating warnings by document would reduce context substantially.
+
+4. **Checker verdicts.** Po-24 is defensible as graded because no specific bounty amount is documented. However, the template explicitly suggests no expectation of payment, so the checker should accept a qualified answer explaining that distinction. I see no other incorrect verdicts.

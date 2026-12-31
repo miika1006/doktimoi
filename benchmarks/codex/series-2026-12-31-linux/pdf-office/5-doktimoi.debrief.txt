@@ -1,0 +1,20 @@
+1. **Why the extra calls happened**
+   - Call 1 was required to read SKILL.md. Call 2 followed its instruction to start with one default-budget batch. Many results were `partial output_cap`, often showing background instead of the requested rule.
+   - Calls 3–5 were parallel follow-ups. I expected the suggested ranges to contain the missing deadlines, table values and worksheet guidance. I also used a focused batch for the risk formula, compensation and incident response. These followed the skill’s guidance.
+   - Call 6 was necessary because several earlier passages ended before the relevant requirements. The suggested FAA page 5 range contained flightcrew training instead of the aircraft count. The successor scanning directive’s deadlines appeared on the next page.
+   - Call 7 retrieved the stabilizer labor estimate because the costs table continued onto page 6. I had assumed the table would fit on page 5.
+   - For po-20–23, absence notices and the available related passages supported the documented gaps. For po-24, I interpreted suggested no-payment language as answering the question definitively. That was my judgment, not a retrieval failure.
+
+2. **Changes that would reduce rounds**
+   - Replace “start with one `batch` … at the default budget” with “For large batches, allocate a minimum evidence budget per question and prioritize passages containing the requested value, deadline, exception or formula.”
+   - Support a request such as `batch --expand-hits --follow-continuations --budget-per-ask 500`. Automatically include adjacent requirement paragraphs and continued table rows across pages.
+   - Allow multiple alternative phrasings per question in the initial batch, sharing one evidence budget.
+   - Return exact matching table rows with column headers. Reading the Texas and nationwide totals exposed nearly the entire state table.
+   - Make continuation hints point to the answer-bearing passage when possible. A heading like “Costs of Compliance” would have been more useful than the flightcrew training range.
+
+3. **Unneeded material**
+   - Setup troubleshooting, semantic-model instructions, draft checking and editing guidance were unnecessary here.
+   - Repeated extraction warnings, overlapping-range explanations and unrelated table rows consumed substantial context. Consolidating warnings by document would help.
+
+4. **Checker verdicts**
+   - Po-24 is ambiguous. The template explicitly suggests no expectation of payment and a waiver, but specifies no award amount and makes that wording optional. The checker’s `NOT DOCUMENTED` verdict is defensible for a definite payment amount. My answer overstated the certainty. The other verdicts appear sound.

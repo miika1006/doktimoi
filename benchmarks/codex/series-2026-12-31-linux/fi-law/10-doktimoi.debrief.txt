@@ -1,0 +1,26 @@
+1. **Why I made the extra calls**
+   - Call 2 followed SKILL.md’s instruction to use the question’s own words. Finnish inflections, age thresholds expressed in words, and English questions produced weak matches. Several `partial output_cap` results contained unrelated evidence despite pointing toward relevant files.
+   - Call 3 recovered missing answers through surrounding statutory sections. I inferred useful ranges from headings and evidence locations.
+   - Call 4 translated the English questions into Finnish. The initial English searches had failed. Searching both Finnish terms for equality planning was my own precaution.
+   - Call 5 checked alternative Finnish inflections for fl-24–26 and looked for related reimbursement provisions. Rechecking absent terms was largely unnecessary.
+   - Call 6 targeted the beer tax table, citizenship exceptions and working-time averaging rules.
+   - Calls 7–8 resolved competing tax-table versions and statutory exceptions. I initially overlooked the newest table location in the `Other versions` notice. Reading several historical tables was unnecessary.
+   - Call 9 checked transitional provisions because the rental rules had recently changed. This was my own legal-verification habit.
+   - Call 10 followed remaining clues concerning subsidised housing, citizenship exceptions and future tax indexation.
+   - No command failed. All five undocumented answers were correctly identified.
+
+2. **Changes that would reduce rounds**
+   - Replace “Add no codes, names or synonyms from memory” with “Allow translations, grammatical base forms, subject categories and likely statutory terminology. Never introduce guessed answer values.”
+   - Accept grouped alternatives such as `{"id":"fl-04","queries":["16-vuotias iltaan","nuori työntekijä työajan sijoittelu"]}`.
+   - Return complete relevant statutory sections where practical, including preceding conditions and immediately following exceptions.
+   - For versioned tables, prioritise the applicable version and return its complete matching row, column headings, effective date and relevant transition provision together.
+   - Allow one mixed follow-up request combining scoped searches, range reads and automatic expansion of relevant hints.
+   - Reserve evidence budget per question before allocating extra passages. Unrelated matches consumed substantial space.
+
+3. **Unneeded material**
+
+   Setup, model installation, spreadsheet, OCR and draft-review instructions were irrelevant here. Repeated absence notices, unrelated evidence and historical table variants added considerably to context. Compact question-level statuses with actionable references would suffice.
+
+4. **Answer key and checker**
+
+   No clear incorrect verdict. The ungraded answers appear substantively correct. My fl-21 omitted the separate driver limit. The fl-08 and fl-09 keys would benefit from acknowledging the documented transitional provisions.

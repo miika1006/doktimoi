@@ -1,0 +1,22 @@
+1. **Why I made the extra calls**
+   - Call 1 was required to read the skill. Call 2 followed its instruction to batch all questions at the default budget.
+   - Call 3 addressed mn-06 and mn-07. English searches missed Finnish-only announcements. I translated the travel-time terms and reformatted the date myself.
+   - Call 4 checked mn-15 and mn-16 for additional or superseding announcements. The `partial output_cap` hint identified the crucial October announcement, but I also searched alternative phrasings out of caution. This duplicated part of call 6.
+   - Call 5 investigated mn-21–23. I wanted to distinguish undocumented pricing and authentication procedures from general licensing and identification guidance. The authentication search was largely unnecessary given the missing-term notices.
+   - Call 6 expanded the AFIR passage for mn-13, verified the header restriction for mn-20, and retrieved the revised removal date for mn-15–16. Several other reads followed the skill’s mandatory date/limit/price hint rule and contributed nothing.
+   - No command failed. Calls 3–6 ran together in one model round.
+
+2. **Changes that could reduce rounds**
+   - Change the skill to say, “Include alternate date formats and translated subject terms in the initial batch when the corpus is multilingual.”
+   - Accept grouped alternatives per question, such as `{"id":"mn-07","queries":["production update 3 October 2017","3.10.2017","2017-10-03"]}`.
+   - Automatically include newer announcements mentioning the same API version when returning retirement dates. The first batch surfaced the obsolete DATEX date and relegated its correction to a hint.
+   - Include adjacent sections for multipart questions. AFIR pagination and snapshots were consecutive sections.
+   - Replace mandatory follow-up reads with “Follow hints when the candidate passage could materially change the answer.” Include a short candidate excerpt to support that judgment.
+
+3. **Unneeded material**
+   - Repeated front matter, unrelated release notes, generic matches for individual query words, and lengthy examples consumed budget.
+   - Setup, OCR, structured-data, drafting and editing instructions were irrelevant here. They could live in separate references.
+
+4. **Checker and key**
+   - **mn-06 is a false negative.** I supplied every expected endpoint, the LAM exception and the date written as “29 December 2017.” Normalize equivalent date formats.
+   - **mn-21 is debatable.** The documentation explicitly says data use is free and permits commercial use with attribution. A specific per-call tariff is undocumented. I should have used `NOT DOCUMENTED` followed by those facts to distinguish the two.

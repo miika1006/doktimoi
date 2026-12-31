@@ -15,10 +15,8 @@ names give few clues or the answer is inside a PDF, spreadsheet or image.
 Direct searches can be cheaper for a few small files or an exact identifier.
 [Measured results](#measured-results) show how the task and model affect savings.
 
-**Version.** The latest release on `main` is 0.21.0. This README describes the
-development checkout, including [unreleased changes](CHANGELOG.md#unreleased).
-The release accepts up to 20 questions in a batch. This checkout accepts 40,
-adds evidence to follow-up calls and rebuilds an older index on first use.
+**Version.** This README describes 0.22.0 ([what's new](#whats-new-in-0220)). An index of an
+earlier version is rebuilt on first use.
 
 **Quick start for Claude Code** · [Codex and other installation options](#install)
 
@@ -68,28 +66,31 @@ a round. When a direct file search already answers the question, loading
 the skill can cost more. Compare [whole tasks](benchmarks/README.md#interpreting-provider-totals)
 on the same agent, operating system and material.
 
-## What's new in 0.21.0
+## What's new in 0.22.0
 
-- **Smaller install, packages outside the plugin.** The marketplace installs only `plugin/`
-  (about 3 MB). `doktimoi install` puts the npm packages in `~/.cache/doktimoi/packages`, shared
-  by Claude Code, Codex and later versions until the lockfile changes. The agent asks first.
-- **Codex hooks** supply retrieval guidance and leave approvals to Codex.
-  [Installation](#install) covers trust and Node access on Windows.
-- **File and folder names are search terms,** and an answer shows the line that defines a code
-  name its evidence only mentions.
-- **Filters and descriptions:** `--where key=value` on Markdown front matter (`files --fields`
-  lists the fields), `.doktimoicontext` descriptions next to results, and `where` on record
-  lookups and joins.
-- **New commands:** `status --usage` (a local call summary without question text) and
-  `doktimoi mcp` for other MCP hosts.
-- Node 22.16 or later in 22.x, 24.x, or 26 and later. Indexes rebuild on first search.
+- **Better text recognition.** Pictures and scans are read with PaddleOCR's open models: on ordinary
+  office scans 99.9% of the words that hold a digit are right, against 88.5% before
+  ([measurements](benchmarks/ocr/2026-12-24/README.md)). The first picture downloads about 23 MB.
+- **More in one call.** A `batch` takes up to 40 questions, and a long batch or a `read` of several
+  references prints up to 8,400 tokens.
+- **Passages added to later calls** in Claude Code, from questions asked earlier in the session.
+- **`unread`** lists passages that fit a draft and that the session has not been shown.
+- **Records:** `calculate` divides or subtracts fields of joined records, and a lookup without an exact
+  match shows the nearest records.
+- **Diagrams and code inside documents:** SequenceDiagram.org files, more draw.io exports, and code that
+  keeps its lines and indentation in Word, PDF, HTML and Excel files.
+- **Safer and sturdier.** One broken or locked file no longer stops the searches of a folder, and a folder
+  prepared by someone else can no longer make a search run a program.
+- **After updating:** indexes rebuild once and pictures are read again. Run `doktimoi install` when the assistant asks for it, and
+  `embed` in folders with semantic search. `DOKTIMOI_OCR_MODELS` replaces `DOKTIMOI_OCR_LANG_PATH`, and some
+  languages, among them Arabic, Hebrew and Vietnamese, can no longer be read from pictures.
 
 [Full changelog](CHANGELOG.md)
 
 ## Measured results
 
-The tables show **recorded versions and tasks**. In most of them the prompts and
-search code have since changed. For the current test method, see
+The tables show **recorded versions and tasks**. The two Linux tables ran on the
+development code of 0.22.0; in the others the prompts and search code have since changed. For the current test method, see
 [benchmark conditions](benchmarks/README.md#measurement).
 
 Each comparison pairs the same agent on the same task with and without
@@ -98,7 +99,7 @@ output with cached input counted once. Negative changes mean fewer tokens.
 Arrows show file tools first and Doktimoi second. Index setup is separate.
 
 **Claude Code on Linux.** Opus 5.6 at medium effort, Claude Code 2.1.358, 30 and 31
-December 2026, with the plugin and hooks from the development branch at `b27d09c1`
+December 2026, with the plugin and hooks from the development code of 0.22.0 at `b27d09c1`
 (receipts and the tabular set at `4a45d576`; Kubernetes, the statutes and the PDF and Office
 set at `a90f4174`). The poisoned
 folder is an older run: Opus 5.5, Claude Code 2.1.351 and Doktimoi 0.20.1 on 17 December.
@@ -123,10 +124,38 @@ the other, on Kubernetes, Doktimoi searched for the same points again and took s
 Fewer tokens is not always a lower price: at list prices the Go task cost the same with
 both, and the tabular task cost $0.30 a run with Doktimoi against $0.28.
 
-**Known gap.** The Go answers explain the changed loop variable correctly, but often leave
-out that it applies only to files that require Go 1.22 or newer. File tools stated this in
-6 of 10 answers and Doktimoi in 2 of 10. The question does not ask for it, and the page says
-it in another section. The checks do not verify every claim.
+**Codex on Linux.** GPT-6.3 Astra at medium effort, Codex CLI 0.180.0, 30 and 31 December 2026, with the
+[explicit skill](benchmarks/run-guide.md#r4-codex) from the development code of 0.22.0 in isolated sessions
+([runs, medians and lost pairs](benchmarks/codex/series-2026-12-31-linux/README.md)).
+
+| Task | Pairs | File tools | Doktimoi | Token change | Rounds | Accuracy, file tools → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review, 409 files | 10 | 149,724 | 142,401 | −4.9% | 8.0 → 6.2 | by hand 58 → 60 of 60 conditions |
+| Finnish statutes, 26 questions | 10 | 228,327 | 194,166 | −15.0% | 8.8 → 7.0 | equal: 260/260 |
+| Receipt question, OCR | 5 | 67,585 | 51,324 | −24.1% | 5.4 → 4.0 | equal: every value right |
+| PDF and Office set, 24 questions | 10 | 175,804 | 155,494 | −11.6% | 8.7 → 6.3 | main answers equal; one condition of po-05 in 8/10 → 2/10 |
+| Tabular set, 20 questions | 5 | 63,606 | 61,552 | −3.2% | 4.4 → 4.2 | equal: 100/100 |
+| Go documentation set, 24 questions | 5 | 164,046 | 145,717 | −11.2% | 8.4 → 6.2 | main answers equal; one condition of go-04 in 1/5 → 0/5 |
+| Node API set, 25 questions | 5 | 119,971 | 99,625 | −17.0% | 7.4 → 5.0 | equal: 125/125 |
+| Finnish/English notes set, 24 questions | 5 | 134,048 | 104,935 | −21.7% | 7.0 → 5.2 | equal: 120/120 |
+
+Across these 55 pairs, total tokens fell from 8.3 million to 7.2 million (12.7%), and 43 pairs used
+fewer. Codex saves less than Claude Code because its own file searches already use far fewer tokens. Every task
+used fewer tokens in total and in its median run. On Kubernetes the margin is small: five earlier pairs, before a
+`read` could print more, used 12.3% more tokens than file tools.
+
+**Known gaps.** The main answers are right, but a side condition that the question does not ask for is
+left out more often with Doktimoi:
+
+- **Go, both agents.** The changed loop variable applies only to files that require Go 1.22 or newer.
+  Claude Code stated this in 6 of 10 answers with file tools and in 2 of 10 with Doktimoi. The page says it in
+  another section.
+- **PDF and Office, Codex.** A disclosure policy must cover at least one production system when it is
+  published: 8 of 10 answers with file tools, 2 of 10 with Doktimoi.
+- **Finnish statutes, Codex.** A rent increase in regulated housing takes two months instead of one:
+  10 of 10 with file tools, 5 of 10 with Doktimoi.
+
+For a decision that rests on an exception, ask for the exceptions. The checks do not verify every claim.
 
 A separate [four-folder comparison](benchmarks/README.md#extra-passages-on-later-calls)
 tested follow-up passages. It met all four criteria on Linux. The Windows
@@ -148,8 +177,6 @@ Both arms found every checked value and identified every missing fact
 A [larger Windows trial](benchmarks/README.md#windows-kubernetes-citation-trial)
 used a citation instruction that was later withdrawn. Both Codex models used
 fewer tokens but showed fewer literal evidence phrases in their cited ranges.
-The current comparison measures the [explicit skill](benchmarks/run-guide.md#r4-codex)
-in isolated sessions. The historical tables do not establish its savings.
 
 ### Other search tools
 

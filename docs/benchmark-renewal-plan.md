@@ -150,7 +150,7 @@ Arms `baseline` and `doktimoi`, five pairs each, in an isolated profile as step 
 
 | System | Tasks | Runs | Replaces |
 | --- | --- | ---: | --- |
-| Linux | Kubernetes, receipts, pdf-office, fi-law, go-docs, open-records, node-api, mixed-notes | 80 | the release series, if it was archived, and `evidence-coverage-2026-12-29-linux` |
+| Linux | Kubernetes, receipts, pdf-office, fi-law, go-docs, open-records, node-api, mixed-notes | 80 | `series-2026-12-31-linux` and `evidence-coverage-2026-12-29-linux` |
 | Windows | Kubernetes | 10 | `kube-2026-12-16-windows` |
 | Windows | small-index: policies, and the bilingual guide with a build log | 20 | `small-index-2026-12-16-windows` |
 

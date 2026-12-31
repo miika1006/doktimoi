@@ -1,0 +1,19 @@
+1. **Why I made extra calls.** No command failed, and no documented answer was ultimately missed.
+   - Call 2 followed SKILL.md’s instruction to use the question’s own words. Finnish inflections, age thresholds and English questions produced weak matches. For example, “16-vuotias” missed provisions written as “viisitoista vuotta täyttänyt.”
+   - Call 3 expanded promising sources and followed output hints. Its output cap omitted two requested ranges.
+   - Calls 4–5 translated English questions, narrowed the privacy-law search and checked alternative Finnish forms for potentially undocumented topics. The skill encouraged focused follow-ups, although some spelling retries were my own precaution.
+   - Call 6 recovered omitted ranges and checked exceptions. I guessed some line ranges incorrectly, particularly the working-time collective agreement provision.
+   - Call 7 retrieved the actual beer tax row and corrected the working-time range. The previous read ended inside the HTML table.
+   - Calls 8–9 were discretionary checks for brewery discounts and alternative descriptions of remote-work expenses. Both could have been included earlier.
+
+2. **Changes that would reduce rounds.**
+   - Replace “Build each `--ask` from its question's own words” with “Use the corpus language, normalize inflections, and translate everyday wording into likely document headings. Include alternative formulations when useful.”
+   - Accept grouped alternatives such as `--ask 'fl-04|16-vuotias työaika|nuori työntekijä työajan sijoittelu'`, sharing one evidence budget.
+   - Return section headings and line ranges for neighboring sections in matching documents. This would eliminate much of the range guessing.
+   - Preserve complete table rows with their column and category headings.
+   - Allow per-range read budgets or automatically distribute the output budget across all requested ranges. Explicitly identify remaining ranges in a machine-readable continuation.
+   - Distinguish missing literal wording from insufficient subject coverage. The English queries illustrate why that matters.
+
+3. **Unneeded material.** I did not need setup recovery, structured-data instructions, visual/OCR guidance, unread-draft checks or editing guidance. Unrelated excerpts matching generic terms such as “maksaa” consumed substantial budget. Repeated hierarchy headings and irrelevant alternative-file hints also added little.
+
+4. **Key and checker.** I see no incorrect scored verdict. The ungraded answers appear substantively correct. My fl-21 answer omitted the separate 60-hour calendar-week driver limit mentioned in the key, although it correctly answered the requested average. The checker could assess qualitative conditions and exceptions as well as numbers.

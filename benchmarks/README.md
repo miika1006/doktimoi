@@ -6,7 +6,8 @@ start with [measurement](#measurement) and [reproduction](#reproduce).
 
 | Agent, OS | Version | Section | Result folders |
 | --- | --- | --- | --- |
-| Claude Code, Linux | development branch; one task 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-30-linux`, `claude/poisoned-2026-12-17-linux` |
+| Claude Code, Linux | development code of 0.22.0; one task 0.20.1 | [Claude Code on Linux](#claude-code-on-linux-development-branch) | `claude/*-2026-12-30-linux`, `claude/*-2026-12-31-linux`, `claude/poisoned-2026-12-17-linux` |
+| Codex, Linux | development code of 0.22.0 | [Codex on Linux](#codex-on-linux) | `codex/series-2026-12-31-linux`, `codex/evidence-coverage-2026-12-29-linux` |
 | Claude Code, Windows | development branch (three tasks); 0.17.0 with later trials | [Claude Code on Windows](#claude-code-on-windows-development-branch), [earlier](#claude-code-windows) | `claude/*-2026-12-21-windows`; `claude/*-2026-12-09-windows` and later Windows folders |
 | Claude Code, macOS | 0.15.15–0.16.0 | [Claude Code, macOS](#claude-code-macos), [plugin arm](#claude-code-plugin-arm-macos) | `claude/*-2026-12-07-macos` |
 | Codex, Windows | 0.20.0 | [Windows Codex on four small files](#windows-codex-on-four-small-files) | `codex/small-index-2026-12-16-windows`, `codex/kube-2026-12-16-windows`, `codex/windows-v1-2026-12-15` |
@@ -25,7 +26,7 @@ Its design differs from the five paired runs per task used for release checks.
   sign-flip test gave p = 0.058 against a limit of 0.05. The full result
   did not repeat.
 
-Except for the Linux table of 30 December, the tables below predate the
+Except for the two Linux tables of 30 and 31 December, the tables below predate the
 current shared search instructions, spelling checks and handling of scope on later calls. The [first-search experiment](../docs/search-experiments.md#a-search-opening-of-its-own-for-each-host-29-december-2026)
 explains why both hosts use the same skill guidance.
 
@@ -91,6 +92,35 @@ check confirmed were not read, and claims were not checked against their cited p
 against 349,740) and the Finnish statutes (196,673 against 340,911). The model, Claude Code and the
 plugin all changed in between. Five runs of the released 0.21.0 under the conditions of 30 December used 326,728
 and 289,160, so most of the rise comes with the newer model and Claude Code ([details](https://github.com/miika1006/doktimoi/blob/1f22736b/docs/todo.md#release-runs-of-30-december-2026)).
+
+**More tokens than 0.21.0.** Under those conditions the plugin of this release uses 7% more on Kubernetes, within the spread
+between runs (257,709 to 489,598), and 18% more on the Finnish statutes. There the added tokens are text, the passages
+Doktimoi adds to later calls: without them five runs used 269,620. On this task they recovered nothing: the check
+finds the same answers in all three. They are kept for folders whose questions need more places, where they came with 0 wrong
+answers of 300 against 10 ([record](claude/four-folders-2026-12-31-linux/README.md)); the versions compared there differ in more than these passages.
+Cheaper variants, such as less room or a stop rule, lost needed places or saved nothing
+([list](../docs/search-experiments.md#do-not-try-again)). The owner accepted the rise for this release.
+
+## Codex on Linux
+
+Codex CLI 0.180.0, GPT-6.3 Astra at medium effort, Node 22.24.0, WSL 2 Ubuntu, 30 and 31 December 2026, the explicit skill
+against the agent's own file tools. Kubernetes, receipts, PDF and Office and the Finnish statutes ran at `c5151195`, the others at `1f22736b`. Mean
+provider tokens with cached input once; index setup separate. Every task passes the token check on its total and its median run.
+Medians, model rounds, the twelve lost pairs and the review are in the [record](codex/series-2026-12-31-linux/README.md).
+
+| Task | Pairs | Files | Doktimoi | Change | Pairs won | Accuracy, files → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review | 10 | 149,724 | 142,401 | −4.9% | 6 | by hand 58 → 60 of 60 conditions |
+| Finnish statutes | 10 | 228,327 | 194,166 | −15.0% | 9 | equal: 260/260; the two-month period of fl-09, not asked for, 10/10 → 5/10 |
+| Receipt question, OCR | 5 | 67,585 | 51,324 | −24.1% | 5 | equal: 45/45 fields |
+| PDF and Office set | 10 | 175,804 | 155,494 | −11.6% | 8 | 238 → 232 of 240, all of it one condition of po-05 |
+| Tabular set | 5 | 63,606 | 61,552 | −3.2% | 3 | equal: 100/100 |
+| Go documentation set | 5 | 164,046 | 145,717 | −11.2% | 3 | 116 → 115 of 120, all of it one condition of go-04 |
+| Node API set | 5 | 119,971 | 99,625 | −17.0% | 5 | equal: 125/125 |
+| Finnish/English notes set | 5 | 134,048 | 104,935 | −21.7% | 4 | equal: 120/120 |
+
+The owner accepted the three side conditions as known gaps of the release. An earlier series on
+[six synthetic folders](codex/evidence-coverage-2026-12-29-linux/README.md) records tokens only.
 
 ## Claude Code on Windows, development branch
 
