@@ -371,7 +371,8 @@ below it.
   home folder or filesystem root), and
   say when an updated plugin still needs its npm dependencies (`doktimoi install`).
 - `UserPromptSubmit` reminds the agent which retrieval command to use in or above
-  an indexed folder. Slash commands get no reminder.
+  an indexed folder. Slash commands get no reminder. In Codex the reminders also say to read
+  the skill's instructions only once per session.
 - `SessionStart`, `PostToolUse` (Edit/Write) and Codex `apply_patch` refresh changed
   files of an existing index in the background. Hooks never create an index or enable
   semantic search.

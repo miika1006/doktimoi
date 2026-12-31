@@ -138,6 +138,22 @@ test('under Codex the hook returns no permission decision, which Codex rejects w
   finally { delete process.env.PLUGIN_ROOT; }
 });
 
+test('only Codex is told to read SKILL.md once per session, at the start and on each prompt', async t => {
+  const { indexed, plain } = await folders(t);
+  await fs.mkdir(path.join(plain, 'docs', '.doktimoi'), { recursive: true });
+  const contexts = () => ['SessionStart', 'SubagentStart', 'UserPromptSubmit'].flatMap(hook_event_name =>
+    [indexed, plain].map(cwd => decide({ hook_event_name, cwd, prompt: 'What does the policy say?' }, pluginRoot).hookSpecificOutput.additionalContext));
+  const claude = contexts();
+  for (const context of claude) assert.doesNotMatch(context, /once per session/);
+  process.env.PLUGIN_ROOT = pluginRoot;
+  try {
+    contexts().forEach((context, index) => {
+      assert.ok(context.startsWith(claude[index]));
+      assert.match(context.slice(claude[index].length), /^ Read the doktimoi SKILL\.md once per session: .*still in your context.*without opening it again\.$/);
+    });
+  } finally { delete process.env.PLUGIN_ROOT; }
+});
+
 test('a session started above indexed folders names them, skipping hidden and dependency folders', async t => {
   const { indexed, plain } = await folders(t);
   const docs = path.join(plain, 'repo', 'docs');

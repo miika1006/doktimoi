@@ -363,8 +363,18 @@ function samePath(value, expected, cwd) {
   return normalize(resolvePath(value, cwd)) === normalize(resolvePath(expected));
 }
 
+/** Wraps text for the agent as the hook's answer to a session or prompt event. */
 function sessionContext(input, context) {
-  return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context } };
+  return { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: context + skillOnce() } };
+}
+
+/**
+ * Under Codex: keeps the agent from opening SKILL.md again on every question. Codex's own rules say not to
+ * carry a skill over to the next turn and to read a chosen skill completely, and each reminder names the
+ * skill. Claude Code loads it once per session without being told.
+ */
+function skillOnce() {
+  return process.env.PLUGIN_ROOT ? ' Read the doktimoi SKILL.md once per session: if you have read it and its instructions are still in your context, follow them for every later question without opening it again.' : '';
 }
 
 /**
