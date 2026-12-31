@@ -196,8 +196,8 @@ What turned the seven losses of the first series (`198b85bb`):
   227,874 without it, Node.js 125,963 against 106,224, the same values found. Both tasks leave almost nothing to find. It needs a
   task where Doktimoi misses something.
 
-The [renewal plan](benchmark-renewal-plan.md) covers all recorded runs on one released version and a new comparison with every
-known alternative. It waits until after the release.
+The [renewal plan](benchmark-renewal-plan.md) covers all recorded runs on one released version and a small new comparison with
+four other search tools. It waits until after the release.
 
 Comparisons still needed:
 
