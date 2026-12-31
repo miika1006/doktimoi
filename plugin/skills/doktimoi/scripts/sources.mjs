@@ -343,9 +343,9 @@ export async function convert(source, buffer, extraction) {
   const records = result.records ?? result.chunks.flatMap(textRecords);
   for (const record of records) for (const field of record.fields) {
     if (field.value == null) continue;
-    const quantity = /^(\d+(?:[.,]\d+)?)\s+([\p{L}][\p{L}\d/%.-]{0,19})$/u.exec(field.value);
+    const quantity = /^([-−–]?\d+(?:[.,]\d+)?)\s+([\p{L}][\p{L}\d/%.-]{0,19})$/u.exec(field.value);
     if (quantity) { field.numeric = quantity[1]; field.unit = quantity[2]; }
-    else if (/^\d+(?:[.,]\d+)?$/.test(field.value)) {
+    else if (/^[-−–]?\d+(?:[.,]\d+)?$/.test(field.value)) {
       const unit = /\(([\p{L}][\p{L}\d/%.-]{0,19})\)$/u.exec(field.label)?.[1];
       if (unit) field.unit = unit;
     }

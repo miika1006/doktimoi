@@ -11,7 +11,7 @@ import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 const require = createRequire(new URL('../plugin/skills/doktimoi/package.json', import.meta.url));
 const lockfile = require('proper-lockfile');
 const QUERIES = [['ALPHA_TERM'], ['BETA_TERM'], ['shared words'], ['GAMMA_TERM'], ['DELTA_TERM']];
-const UPDATING = /Index update in progress; very recent changes may be missing\./;
+const UPDATING = /Index not up to date yet; very recent changes may be missing\./;
 
 /** Creates a folder holding `files` and opens it; the folder and project are removed after the test. */
 async function folder(t, files, options) {
@@ -292,7 +292,7 @@ test('old converters rebuild, missing records regenerate and altered records fai
   const index = database(t, root);
   const read = () => JSON.parse(index.manifest());
   const before = read();
-  assert.equal(JSON.parse(before.converter).version, 47);
+  assert.equal(JSON.parse(before.converter).version, 48);
   const previous = { ...JSON.parse(before.converter), version: 46 };
   // Written as another process writes it, so the project sees a new revision.
   index.update({ manifest: JSON.stringify({ ...before, converter: JSON.stringify(previous) }) });

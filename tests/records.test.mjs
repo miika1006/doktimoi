@@ -483,6 +483,29 @@ test('calculate divides or subtracts fields of a record and the one joined to it
   await assert.rejects(project.retrieve({ v: 1, questions: [{ ask: 'x', lookup: { in: { paths: ['output.csv'] }, field: 'Plant', value: 'North' }, calculate: { op: 'divide', left: 'Amount', right: 'Amount' } }] }), /calculate requires a join/);
 });
 
+test('negative numbers are compared and calculated, whatever sign marks them', async t => {
+  const { write, project } = await archive(t);
+  await write('result.csv', 'Region,Budget,Actual (EUR),Heat\nNorth,-200,-50.5,-12.5 C\nSouth,1000,0,3 C\nEast,"1,5",7,4 C\nWest,−300,–80,−40 C\n');
+  await write('people.csv', 'Region,Count\nNorth,40\nSouth,-3\n');
+  await write('odd.csv', 'Region,Sum\nNorth,(200)\nSouth,5\n');
+  const compare = async (op, field, paths = ['result.csv']) => (await project.retrieve({ v: 1, questions: [{ ask: 'x', compare: { op, in: { paths }, field } }] })).questions[0];
+  for (const [op, field, value] of [['min', 'Budget', 'min −300'], ['max', 'Budget', 'max 1000'], ['min', 'Actual (EUR)', 'min −80'], ['min', 'Heat', 'min −40'], ['max', 'Heat', 'max 4']]) {
+    const answer = await compare(op, field);
+    assert.equal(answer.status, 'complete', JSON.stringify(answer));
+    assert.ok(answer.value.startsWith(`${value} (1/4)`), answer.value);
+  }
+  // Brackets can mean a negative sum or a note, so such a value still leaves the answer partial.
+  assert.match((await compare('min', 'Sum', ['odd.csv'])).reason, /invalid_quantity \(200\)/);
+  const run = async (region, op, left, table, right) => (await project.retrieve({ v: 1, questions: [{ ask: region,
+    lookup: { in: { paths: ['result.csv'] }, field: 'Region', value: region }, join: { left: 'Region', in: { paths: [table] }, right: 'Region' },
+    calculate: { op, left, right } }] })).questions[0].value;
+  assert.match(await run('North', 'divide', 'Budget', 'people.csv', 'Count'), /; −200 ÷ 40 = −5$/);
+  assert.match(await run('South', 'divide', 'Budget', 'people.csv', 'Count'), /; 1000 ÷ −3 ≈ −333\.3333$/);
+  // A percentage of a negative number would have the wrong sign.
+  assert.match(await run('West', 'subtract', 'Budget', 'result.csv', 'Budget'), /; −300 − −300 = 0$/);
+  assert.match(await run('North', 'subtract', 'Budget', 'people.csv', 'Count'), /; −200 − 40 = −240 \(−600% of 40\)$/);
+});
+
 test('a comparison of many records shows the five nearest the result', async t => {
   const { write, project } = await archive(t);
   await write('days.csv', 'Day,Load\n' + Array.from({ length: 40 }, (_, i) => `d${i + 1},${(i * 7) % 40}`).join('\n') + '\n');

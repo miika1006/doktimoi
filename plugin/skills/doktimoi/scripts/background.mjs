@@ -127,14 +127,29 @@ export async function noteFailure(cache, message) {
 }
 
 /**
+ * Keeps that a sandbox ended an update with the command that started it. Every later command there would
+ * wait for one more update that cannot end; the next update that does end removes the note.
+ */
+export async function noteStopped(cache) {
+  await atomicWrite(path.join(cache, PROGRESS_FILE), JSON.stringify({ stopped: true }));
+}
+
+/** Tells whether an update started here would be ended as the last one was (noteStopped). */
+export async function wouldStop(root) {
+  return endsWithCommand() && !!(await readProgress(root))?.stopped;
+}
+
+/**
  * Reads the progress file: `{ done, total, pictures, startedAt, pid, leftMs }` of a running update,
- * `{ error }` of a failed one, or null. An update that was killed counts as none.
+ * `{ error }` of a failed one, `{ stopped: true }` of one that a sandbox ended, or null.
+ * An update that was killed otherwise counts as none.
  */
 export async function readProgress(root) {
   const file = path.join(root, '.doktimoi', PROGRESS_FILE);
   try {
     const state = JSON.parse(await fs.readFile(file, 'utf8'));
     if (typeof state.error === 'string') return { error: state.error.replace(/\s+/g, ' ').slice(0, 300) };
+    if (state.stopped === true) return { stopped: true };
     if (![state.pid, state.done, state.total, state.startedAt].every(Number.isInteger)) return null;
     const fresh = Date.now() - (await fs.stat(file)).mtimeMs < STALE_MS;
     return fresh && isRunning(state.pid) ? { ...state, pictures: wholeNumber(state.pictures), leftMs: wholeNumber(state.leftMs) } : null;
@@ -147,7 +162,7 @@ function wholeNumber(value) { return Number.isInteger(value) ? value : undefined
 /** The progress of an update that has already run longer than a command waits for one, or null. */
 export async function longUpdate(root) {
   const state = await readProgress(root);
-  return state && !state.error && Date.now() - state.startedAt >= updateWaitMs() ? state : null;
+  return state?.pid && Date.now() - state.startedAt >= updateWaitMs() ? state : null;
 }
 
 /**

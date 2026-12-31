@@ -19,7 +19,7 @@ import { STEM_LANGUAGES } from './stem.mjs';
 import { namesIn, queryTokens } from './terms.mjs';
 import { LONG_OUTPUT_BYTES, MAX_OUTPUT_BYTES, compactTables, onceWarning, renderRetrieval, guardMarkup, retrievalBudget, retrievalBytes } from './pack-retrieval.mjs';
 import { hideChildWindows, serve, serverStatus, stopServer, viaServer } from './server.mjs';
-import { PROGRESS_FILE, WORKER_COMMAND, endsWithCommand, longUpdate, noteFailure, progressText, readProgress, runDetached, sendReply, trackProgress } from './background.mjs';
+import { PROGRESS_FILE, WORKER_COMMAND, endsWithCommand, longUpdate, noteFailure, noteStopped, progressText, readProgress, runDetached, sendReply, trackProgress, wouldStop } from './background.mjs';
 import { NO_TELEMETRY } from './network.mjs';
 import { MISSING_CONVERTER, createExtraction, extractionConfig, hash, ifMissing, utf8 } from './extraction.mjs';
 import { analyse, applyPlan, cleanRun, complete, displayLines, plan, runs } from './select.mjs';
@@ -287,7 +287,7 @@ const LOCK_BUSY = 'Index busy: other doktimoi processes (parallel searches, hybr
 const BUSY = Symbol('index busy');
 // How long a query with a usable index waits for an index update before answering from the index as it is.
 const BUSY_WAIT_MS = 1000;
-const UPDATING_NOTE = 'Index update in progress; very recent changes may be missing.';
+const UPDATING_NOTE = 'Index not up to date yet; very recent changes may be missing.';
 const SKIPPED_NOTE = 'their sources changed after indexing; search again shortly.';
 const LOST_LOCK = 'Index lock lost: this doktimoi process stalled for over 60 s (parallel hybrid searches loading the model, or a busy machine) and another process took over the index. Nothing more was written; retry the search.';
 
@@ -527,7 +527,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 47, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 48, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -1486,12 +1486,16 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
      * Rebuilds a usable index of an earlier doktimoi version in a process of its own, since reading a
      * folder's pictures again can take most of an hour. Waits only briefly: after that the queries
      * answer from the index as it is, like during any other update. Resolves to false while the
-     * rebuild goes on.
+     * rebuild goes on, and where a sandbox ends it with this command.
      */
     async function upgrade() {
       if (!usable() || manifest.converter === converterVersion) return true;
-      upgrading ??= (async () => !await longUpdate(root) && !!await runDetached(root, await scriptPath(), { command: 'update' }))()
-        .finally(() => { upgrading = null; });
+      upgrading ??= (async () => {
+        if (await longUpdate(root) || await wouldStop(root)) return false;
+        if (await runDetached(root, await scriptPath(), { command: 'update' })) return true;
+        if (endsWithCommand()) await noteStopped(cache);
+        return false;
+      })().finally(() => { upgrading = null; });
       return upgrading;
     }
 
@@ -2401,6 +2405,7 @@ async function main() {
   const { output, notices } = served || await runInProcess(index.root, request);
   const updating = queried && await longUpdate(index.root);
   if (updating) notices.push(`[The index is being updated in the background: ${progressText(updating)}. These results come from the previous index and can be used now; do not wait for the update.]`);
+  if (queried && await wouldStop(index.root)) notices.push(`[An earlier doktimoi version built this index, so files changed since then are missing from these results. This sandbox ends the update with each command. Run this once and leave it running until it ends, in the background if you can: ${commandName()} build "${index.root}"]`);
   for (const notice of notices) console.error(withoutControls(notice));
   console.log(withoutControls(output));
   // Bytes, not tokens: counting tokens would load the tokenizer in this client even when the
@@ -3046,6 +3051,7 @@ function semanticMissing(command) {
 function updateLine(progress, searchable) {
   if (!progress) return '';
   if (progress.error) return `Last index update failed: ${progress.error}`;
+  if (progress.stopped) return 'Last index update: ended by a sandbox together with its command; a build that is left running finishes it';
   return `Index update: running, ${progressText(progress)} (pid ${progress.pid}); ${searchable ? 'searches answer from the previous index meanwhile' : 'searches work once it is finished'}`;
 }
 

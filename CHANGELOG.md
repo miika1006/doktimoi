@@ -3,6 +3,16 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
+## Unreleased
+
+- Comparisons and `calculate` read negative numbers, with or without a unit. They used to leave them out and
+  mark the answer partial. `(200)` stays refused, because brackets can also mean a note. `subtract` gives no
+  percentage of a negative number, which would have the wrong sign. Existing indexes rebuild once.
+- In a Linux sandbox that ends background work with the command, an index of an earlier version was never brought up to
+  date when that takes over 20 seconds: each search started again from the beginning. The search now names the `build` to
+  run, and later searches there do not wait again.
+- A `.sduml` line with thousands of spaces no longer takes seconds to read.
+
 ## 0.22.0
 
 - A long index update no longer holds up the conversation. `build` and `sync` move to the background after 20 seconds

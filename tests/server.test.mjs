@@ -179,7 +179,7 @@ test('while the index lock is held, the server and in-process searches answer al
   const release = await lockfile.lock(root, { realpath: false, lockfilePath: path.join(root, '.doktimoi', 'write.lock') });
   try {
     const served = run(search);
-    assert.equal(served.stdout, 'notes.md:1-3\n# Notes\n\nSERVER_TOKEN appears in notes.\n[Index update in progress; very recent changes may be missing. 1 match was left out: their sources changed after indexing; search again shortly.]\n');
+    assert.equal(served.stdout, 'notes.md:1-3\n# Notes\n\nSERVER_TOKEN appears in notes.\n[Index not up to date yet; very recent changes may be missing. 1 match was left out: their sources changed after indexing; search again shortly.]\n');
     assert.deepEqual(served, run(search, { DOKTIMOI_NO_SERVER: '1' }));
     assert.equal((await readInfo(root)).pid, info.pid);
   } finally { await release(); }

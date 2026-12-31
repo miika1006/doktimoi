@@ -35,6 +35,12 @@ test('a long run of = in a wiki line is read quickly, and headings keep their le
   assert.deepEqual(chunks.map(chunk => chunk.heading), ['Setup', 'Setup > a = b', '= Uneven']);
 });
 
+test('a long run of spaces in a diagram is read quickly, and names keep their places', async () => {
+  for (const line of [`a${' '.repeat(50000)}b`, `box "x${' '.repeat(50000)}`, `box a${' '.repeat(50000)}"b"`]) await quickly(() => convert('a.sduml', Buffer.from(`title T\n${line}\n`)));
+  const { chunks } = await convert('b.sduml', Buffer.from('participant "Web shop" as s\nmaterialdesignicons F1C0 db "Order store"\nactor c  "Customer"\nc->s:order\ns->db:save\n'));
+  assert.match(chunks[0].text, /Customer->Web shop:order\nWeb shop->Order store:save/);
+});
+
 test('a long table rule is read quickly, and a rule still names the columns', async () => {
   await quickly(() => textRecords({ location: 'lines:1-1', text: `| ${'-'.repeat(50000)}x` }));
   const records = textRecords({ location: 'lines:1-3', text: '| Name | Port |\n|:---|---:|\n| api | 8080 |' });

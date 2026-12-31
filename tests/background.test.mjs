@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { endsWithCommand, longUpdate, noteFailure, progressText, readProgress, timeLeft } from '../plugin/skills/doktimoi/scripts/background.mjs';
+import { endsWithCommand, longUpdate, noteFailure, noteStopped, progressText, readProgress, timeLeft } from '../plugin/skills/doktimoi/scripts/background.mjs';
 import { openIndex } from '../plugin/skills/doktimoi/scripts/store.mjs';
 
 const cli = fileURLToPath(new URL('../plugin/skills/doktimoi/scripts/doktimoi.mjs', import.meta.url));
@@ -107,7 +107,7 @@ test('the first search after a plugin update does not wait for the whole rebuild
   const search = run(['search', root, '--query', 'warranty item 77'], IMPATIENT);
   assert.equal(search.status, 0, search.stderr);
   assert.match(search.stdout, /page-77\.md/);
-  assert.match(search.stdout, /Index update in progress/, 'the search answered from the earlier index');
+  assert.match(search.stdout, /Index not up to date yet/, 'the search answered from the earlier index');
   for (const deadline = Date.now() + 60000; converterOf(root) === '{"version":1}';) {
     assert.ok(Date.now() < deadline, 'the rebuild went on after the search ended');
     await new Promise(resolve => setTimeout(resolve, 200));
@@ -164,6 +164,40 @@ test('progress of a dead process, an old file or a malformed one counts as none'
   assert.equal(await readProgress(root), null);
   await noteFailure(path.dirname(file), 'first\nsecond');
   assert.deepEqual(await readProgress(root), { error: 'first second' });
+  await noteStopped(path.dirname(file));
+  assert.deepEqual(await readProgress(root), { stopped: true });
+  assert.equal(await longUpdate(root), null);
+});
+
+// The name of the namespace's first process is what a sandbox is known by.
+const boxed = command => ['--user', '--map-root-user', '--pid', '--fork', '--mount-proc', 'bash', '-c', 'exec -a bwrap bash -c "$1; true"', 'bash', command];
+const canBox = process.platform === 'linux' && spawnSync('unshare', boxed('true')).status === 0;
+
+test('a sandbox that ends the rebuild with each search says how to finish it, and no search waits twice', { skip: !canBox && 'needs unshare with user namespaces' }, async t => {
+  const root = await manyFiles(t);
+  run(['build', root, '--wait']);
+  age(root);
+  await fs.writeFile(path.join(root, 'new.md'), '# Quokka\n\nThe quokka allowance is 77 euros.\n');
+  /** Runs the CLI as the only work of a sandbox. */
+  const inBox = (args, waitMs) => {
+    const { CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID, ...env } = process.env;
+    const result = spawnSync('unshare', boxed([process.execPath, cli, ...args].map(part => `'${part}'`).join(' ')),
+      { encoding: 'utf8', env: { ...env, DOKTIMOI_NO_SERVER: '1', DOKTIMOI_UPDATE_WAIT_MS: String(waitMs) }, timeout: 120000 });
+    return { stdout: result.stdout, stderr: result.stderr };
+  };
+  const search = ['search', root, '--query', 'warranty item 77'];
+  const advice = /This sandbox ends the update with each command\. .*build "/;
+  const first = inBox(search, 50);
+  assert.match(first.stdout, /page-77\.md/);
+  assert.match(first.stderr, advice);
+  assert.match(run(['status', root]).stdout, /Last index update: ended by a sandbox/);
+  const second = inBox(search, 60000);
+  assert.match(second.stderr, advice);
+  assert.equal(converterOf(root), '{"version":1}', 'the second search started no update');
+  inBox(['build', root], 50);
+  const found = inBox(['search', root, '--query', 'quokka allowance'], 60000);
+  assert.match(found.stdout, /77 euros/);
+  assert.doesNotMatch(found.stderr, advice);
 });
 
 test('an agent sandbox with a process namespace of its own is recognised, a container is not', () => {
