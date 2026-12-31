@@ -1,0 +1,28 @@
+1. **Extra calls**
+   - **Call 2 (first batch):** I expected it to cover all 26 questions. It missed the ordinary landlord notice period (it returned the employee-housing section, 92 §), the coefficient row, the 14-day rule, the one-year restraining order limit, the moving deadline and the current beer rate. For fl-21 to fl-23 I wrote English asks against Finnish text, although the hook said "in the documents' language". That was my mistake, and it caused half of call 5.
+   - **Call 3:** I requested wide ranges (habit), hit the output cap and lost five references. That forced calls 6–8.
+   - **Call 4:** Five of its seven ranges were for the beer tax. My first range stopped just before the needed row.
+   - **Call 5:** I re-asked about koiravero, lomaraha and etätyö although SKILL.md says not to search again for names reported as `In no source as typed`. My mistake.
+   - **Calls 6–10:** Partly unnecessary. The "Not shown to you before" passages had already given 52 §, the 36,71 rate and the restraining order limit. I reopened them to check conditions and effective dates.
+   - **Call 11:** This followed a hint in call 9 that the amendment took effect on 1.10.2026. It showed that older leases keep the earlier rules, which mattered for fl-08 and fl-09.
+
+2. **What would have reduced rounds**
+   - When an excerpt comes from an amended section, print its effective date and transition rule beside it. This would have removed calls 9 and 11.
+   - For table hits, return the matching row with its header and value. E36 stopped just before the value and came from a superseded table. Rank the current version first.
+   - When a section's exception matches, also show its main rule. E2, E15 and E22 were exceptions or later paragraphs without it.
+   - Before reading, warn that the requested ranges exceed the cap, or share the cap across all references.
+   - In SKILL.md, add: "Translate asks into the documents' language, even when the question is in another language" and "Request at most about 40 lines per range."
+
+   With these, two or three rounds seem realistic, though I have not tested that.
+
+3. **Not needed**
+   - The structured-data, `--small`, `unread`, Office/OCR and semantic setup guidance.
+   - The "Rare" and "First result lacks" diagnostics, mostly.
+   - Many "Not shown" passages were irrelevant, such as seed law and crypto-asset law, though several others supplied key answers.
+
+4. **Keys and verdicts**
+   - I see no wrong verdicts. The ungraded answers (fl-07, 09, 12, 13, 15, 17, 22) match their keys.
+   - The fl-08 and fl-09 keys are incomplete: they omit that leases made before 1.10.2026 follow the earlier 52 § 2 mom. and 27 §, unless otherwise agreed.
+   - The fl-20 key should be dated, since indexed rates apply from 2027.
+   - The fl-12 key omits that an exception is possible once the order has ended.
+   - The fl-22 key's "without the patient's consent" is looser than the law, which says the patient's will cannot be established.

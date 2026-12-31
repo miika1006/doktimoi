@@ -12,8 +12,8 @@ runs on a corpus that did not suggest it, as `AGENTS.md` requires. Results stand
 inside documents, the replay tools, optional semantic search, passages added to later calls and
 `calculate` in record requests.
 
-1. **Codex does not pass yet: Kubernetes uses more tokens than file tools** (table below). Correct the cause, then
-   run Kubernetes and receipts again, and the tasks that the correction touches.
+1. **Codex does not pass yet: Kubernetes uses more tokens than file tools** (table below). The cut reads are corrected
+   (`a90f4174`). Run Kubernetes again first, then receipts, PDF/Office and Finnish law.
 2. The release checks of `AGENTS.md`: version files, What's new, the whole README.
 
 Claude Code passes on Linux with all eight tasks
@@ -44,8 +44,11 @@ tokens in the last one against 25,000).
 about 18,000 characters. The rest is read in a later round. It happened in 5 of 5 Kubernetes runs, 9 of 10 on PDF/Office and
 7 of 10 on Finnish law, and in none on Go, Node, notes and tabular records. A `batch` of more than 20 questions may already print
 28,000 bytes, because it replaces a second call. The same limit for a `read` of several places, tried on the 36 recorded
-cut reads of PDF/Office, Finnish law and Kubernetes in this and earlier series, drops 51 places instead of 160 and prints 16 of the reads whole. Whether it saves a round is not
-known: the round after a cut read also asked for new places. It needs paired runs with both agents.
+cut reads of PDF/Office, Finnish law and Kubernetes in this and earlier series, drops 51 places instead of 160 and prints 16 of the reads whole.
+
+**The limit is raised since `a90f4174`.** With Claude Code, 15 new runs on the same three tasks had 4 cut reads instead of 23 and took 66 rounds
+instead of 69. Tokens changed by +1.3% (Kubernetes), −5.7% (PDF/Office) and −8.1% (Finnish law) against the runs of 30 December, all within the spread, and
+the reviewed answers lost nothing. Not yet run with Codex.
 
 What turned the seven losses of the first series (`198b85bb`):
 
@@ -57,11 +60,13 @@ What turned the seven losses of the first series (`198b85bb`):
 - A narrow `read` inside a long passage shows the lines asked for when the whole passage does not fit
   (`02afa27c`).
 
-**Accuracy gaps with Codex that repeated in a second series and that the owner has not decided on:**
+**Accuracy gaps with Codex that repeated in a second series. The owner has not accepted them (31 December):**
 
 - **po-24** (the amount of a reward that no document states). Doktimoi answers "no payment is offered" where the sources only suggest an optional
   disclaimer: right in 2 of 5 and 2 of 10 answers, with file tools in 3 of 5 and 5 of 10. The passage was on screen in
-  every run.
+  every run. In the later series an answer counted as right exactly when it opened with "NOT DOCUMENTED", which the task asks for. The others
+  give the same facts under "No payment is offered", with file tools too. With Claude Code such answers were accepted, and by the strict
+  count Doktimoi has 2 of 10 there and file tools none. Use one rule for both agents before the next series.
 - **fl-09** (when a rent increase takes effect). The main rule is always right. The two-month period of regulated
   housing is missing in 2 of 5 and 4 of 10 answers, and never with file tools. The answer key does not ask for it. In the later series the output held it in one of those four runs.
 
@@ -73,7 +78,7 @@ What turned the seven losses of the first series (`198b85bb`):
 - **po-05, Codex only.** The deadlines are right, but the condition that a production system is in scope at
   publication is missing in 4 of 10 answers (file tools: 1 of 10). It was on screen in every one of
   the ten sessions, so a search change is unlikely to correct it.
-- **More tokens than 0.21.0 with Claude Code on the Finnish statutes** (371,066 against 289,160 a run). The
+- **More tokens than 0.21.0 with Claude Code on the Finnish statutes** (340,911 against 289,160 a run). The
   added passages cost about 100,000 of them, and the answer check finds the same answers without them. Lower the cost where they find
   nothing new.
 

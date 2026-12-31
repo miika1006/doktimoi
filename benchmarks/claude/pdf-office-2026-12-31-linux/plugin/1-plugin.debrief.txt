@@ -1,0 +1,28 @@
+1. **Extra calls (no call failed).**
+   - **Needed in round 3:** several excerpts stopped short of the answer.
+     - po-01: E2 ended at "setting a DMARC policy of", before "reject".
+     - po-02: the 30-day text in BOD 15-01 was not shown.
+     - po-03: the list of report items was cut at its start.
+     - po-04 and po-19: Action One of BOD 16-01 was missing.
+     - po-08 and po-09: only the header, Alabama and Alaska rows appeared, not Texas or Totals.
+     - po-14 and po-15: the risk formula and the 1-10 scale were missing.
+   - **Unnecessary:** the stabilizer ask (E18 already had 79 work-hours), the 180-day ask (E12 had it), and the controls worksheet ask and read (E23 had it). That was my habit of confirming, although SKILL.md says not to reopen a sufficient excerpt.
+   - **My wording:** I put guessed values ("15 calendar days", "90 days") into asks, and "supersedes" into the po-02 ask. SKILL.md warns against terms from memory. This may have pulled results toward BOD 19-02, but I can't confirm it.
+
+2. **What would have saved a round.** Better first-batch excerpts could have made it two rounds.
+   - For table hits, return the header plus the rows matching a query term. "Texas" was in my ask, yet its row was not shown.
+   - Never end an excerpt mid-sentence; extend it to the end of the sentence or list item.
+   - When an excerpt says one document supersedes another, also show the matching rule from the older one.
+   - Prefer spreadsheet guidance rows over header-only rows. E20 and E21 spent space on a title and column names.
+   - In SKILL.md, add: "For a comparison between two documents, write one ask per document" and "Do not put expected values in an ask."
+   - `partial output_cap` appeared on nearly every question, including answered ones, so it did not help me choose what to reopen. A marker such as "excerpt cut mid-list" would.
+
+3. **Not needed.**
+   - The "Not shown to you before" blocks were long and mostly repeated or irrelevant (Pilatus, airspeed procedures, acronyms). One did supply the risk formula in U3/U4, while my parallel ask also found it.
+   - The repeated OCR and extraction notices, and the "No passage has exactly this range" lines.
+   - The SKILL.md sections on `unread`, structured data, `--small` and index setup.
+
+4. **Key and verdicts.**
+   - **po-24:** I think the verdict is too strict. I answered "None; the template offers no payment amount" and cited its suggested no-payment statement. That agrees with the key that no amount is documented, but I did not use the required "NOT DOCUMENTED" form, so a format-based failure is understandable. The question's premise is false, and the documents do address it.
+   - **po-04:** the key uses only BOD 16-01, which BOD 18-02 revoked. The question's "high-priority" wording fits 16-01, but the key should mention the successor.
+   - I see no other errors. The ungraded answers (po-06, 07, 13, 14, 16, 17) match their keys.
