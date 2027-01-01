@@ -8,7 +8,12 @@ export async function lock(dir, { stale = 60000, update = 5000, retries = 0, min
     } catch (e) {
       if (!['EEXIST', 'EPERM', 'EACCES'].includes(e.code)) throw e;
       const s = await fs.stat(dir).catch(x => (x.code === 'ENOENT' ? null : Promise.reject(x)));
-      if (!s) continue;
+      if (!s) {
+        // Windows refuses a name for a moment while its folder is being removed; a folder without write access stays refused.
+        if (e.code !== 'EEXIST' && n >= 10) throw e;
+        await new Promise(r => setTimeout(r, 10));
+        continue;
+      }
       if (Date.now() - s.mtimeMs > stale) {
         const old = `${dir}.${process.pid}.${Math.random().toString(36).slice(2)}`;
         const taken = await fs.rename(dir, old).then(

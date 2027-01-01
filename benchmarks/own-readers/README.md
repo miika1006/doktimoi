@@ -22,7 +22,7 @@ same machine, so compare them only within a row.
 | `office/docx.mjs` | mammoth | 113 Word files | the right number on all 1,609 numbered lines, today on 1,389 | 5.7 → 3.1 s |
 | `office/xlsx.mjs` | SheetJS | 90 workbooks, 280,968 cells | values and formulas the same; 111 shown texts differ | 2.3 → 1.8 s |
 | `office/xls.mjs` (`.xls`, `.xlsb`) | SheetJS | 410 workbooks, 822,782 cells | values the same; 665 shown texts and 8,751 formulas are written otherwise | 8.8 → 3.7 s |
-| `office/doc.mjs` | LibreOffice | 142 files | 107 with the same words; of 202,679 words 1,323 only there, 2,161 only here | 0.2 s here |
+| `office/doc.mjs` (Word 2 to 2003) | LibreOffice | 145 files, all that LibreOffice reads | 110 with the same words; of 203,581 words 1,323 only there, 2,161 only here | 0.1 s here |
 | `office/ppt.mjs` | LibreOffice | 114 files | 90 with the same words; of 44,251 words 703 only there, 223 only here | 0.1 s here |
 | `office/rtf.mjs` | LibreOffice | 145 files | 127 with the same words; of 202,911 words 392 only there, 114 only here | 1.4 s here |
 | `pdf/pdf.mjs` | pdfjs-dist | 135 PDFs, 1,305 pages, 296,195 words | 1,103 pages the same; 21 words only today, 11 only here, 870 joined or split otherwise | 42.2 → 8.4 s |

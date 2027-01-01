@@ -47,9 +47,12 @@ const sprms = function* (d) {
   }
 };
 export function doc(buffer) {
-  const files = ole(buffer);
+  // Word 2 wrote the document itself, without a container around it.
+  const word2 = buffer.length > 768 && buffer.readUInt16LE(0) === 0xa5db;
+  const files = word2 ? new Map() : ole(buffer);
   if (!files) throw new Error('not an OLE file');
-  const w = files.get('WordDocument')?.data;
+  const stream = name => [...files].find(([given]) => given.toLowerCase() === name.toLowerCase())?.[1].data;
+  const w = word2 ? buffer : stream('WordDocument');
   if (!w) throw new Error('no WordDocument');
   const nFib = w.readUInt16LE(2),
     flags = w.readUInt16LE(10);
@@ -76,7 +79,7 @@ export function doc(buffer) {
   const dec = new TextDecoder('windows-' + (page ?? 1252));
   if (flags & 0x100) throw new Error('password protected');
   const old = nFib < 0xc1;
-  const t = old ? w : (files.get(flags & 0x200 ? '1Table' : '0Table')?.data ?? files.get('0Table')?.data ?? files.get('1Table')?.data);
+  const t = old ? w : (stream(flags & 0x200 ? '1Table' : '0Table') ?? stream('0Table') ?? stream('1Table'));
   const u32 = p => (p + 4 <= w.length ? w.readUInt32LE(p) : 0);
   const pair = i => {
     const p = 0x9a + i * 8;
@@ -86,7 +89,7 @@ export function doc(buffer) {
   const byte = s => s.replace(/[\x80-\x9f]/g, c => HI[c.charCodeAt(0)] ?? c);
   if (old) {
     const a = u32(0x18),
-      n = u32(0x34) + u32(0x38) + u32(0x3c) + u32(0x44) + u32(0x48) + u32(0x4c);
+      n = word2 ? u32(0x1c) - a : u32(0x34) + u32(0x38) + u32(0x3c) + u32(0x44) + u32(0x48) + u32(0x4c);
     pieces.push({ cp: 0, n, fc: a, wide: false });
   } else {
     const [fc, lcb] = pair(33),
@@ -225,7 +228,7 @@ export function doc(buffer) {
     gone.set(r, h);
     return h;
   };
-  const L = old ? [0x34, 0x38, 0x3c, 0x44, 0x48, 0x4c, 0x50] : [0x4c, 0x50, 0x54, 0x5c, 0x60, 0x64, 0x68];
+  const L = word2 ? [0x34, 0x38, 0x3c, 0x44] : old ? [0x34, 0x38, 0x3c, 0x44, 0x48, 0x4c, 0x50] : [0x4c, 0x50, 0x54, 0x5c, 0x60, 0x64, 0x68];
   const names = ['body', 'footnotes', 'headers', 'comments', 'endnotes', 'boxes', 'header boxes'];
   const out = {};
   let cp = 0;
