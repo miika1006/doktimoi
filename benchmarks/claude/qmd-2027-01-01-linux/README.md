@@ -76,7 +76,7 @@ Means of five runs. Tokens count cached input once. Cost is the list price.
   There is no item that QMD got right in more runs than Doktimoi did.
 - **What was missed:** the feature gate behind a StatefulSet's volume deletion policy (Kubernetes, Doktimoi run 2, QMD runs 1, 2 and 5), and the URL class's
   port for `ftp`, which QMD's run 1 called undocumented (Node.js).
-- **Where QMD's rounds go:** its agents asked one question per command, 36 to 87 commands in a run, and read files in several pieces. Keywords also match
+- **Where QMD's rounds go:** its agents asked one question per command, on average 36 to 87 tool calls in a run depending on the task, and read files in several pieces. Keywords also match
   inflected Finnish words poorly.
 
 **Runs that broke the isolation rules.** Three QMD runs used a small `grep` in a file they had already found: Kubernetes 1, mixed notes 1 and Node.js 4.
