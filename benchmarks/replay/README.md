@@ -58,6 +58,8 @@ the model, since a host can truncate or filter a longer tool result.
 
 `leftovers.mjs` measures a different question. It holds the recorded calls fixed, strips any old block of added passages and tries the current selection on the remaining output. Failed calls and missing outputs contribute no text. The reported token estimate assumes the agent makes the same follow-up calls.
 
+`token-shares.mjs RUN_FOLDER...` splits the tokens of recorded runs by what causes them, and counts how many added passages the answers cite. Use it before a change that is meant to save tokens: it tells how much there is to save.
+
 ## What it can and cannot tell
 
 - **Write the rule before the run**: which figure has to rise by how much, and what may not fall. Trying variants until one

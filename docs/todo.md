@@ -46,6 +46,7 @@ Same search as 0.22.0. Before the owner approves the direct merge into `main` (n
 - Few general mechanisms: no hand-set rules one after another, and nothing tuned on the documents or
   runs that judge it. An idea is tested with numbers before it is dropped.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
+- Search by meaning gets one more, planned test: [plan](hybrid-plan.md), waiting for the comparison with GNO.
 - `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
 
 ## Added passages
