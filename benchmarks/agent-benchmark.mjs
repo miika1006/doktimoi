@@ -273,6 +273,7 @@ export function validateCompetitor(config) {
     }
   }
   if (config.artifacts !== undefined && !Array.isArray(config.artifacts)) throw new Error('Invalid competitor artifacts');
+  if (config.agentMinutes !== undefined && !(Number.isInteger(config.agentMinutes) && config.agentMinutes > 0)) throw new Error('Invalid competitor agentMinutes');
   for (const artifact of config.artifacts ?? []) {
     if (!path.isAbsolute(artifact?.path ?? '') || !/^[a-f0-9]{64}$/.test(artifact.sha256 ?? '')) throw new Error('Invalid competitor artifact');
   }
@@ -1038,7 +1039,9 @@ async function main() {
         try {
           const agentEnv = mode === 'competitor' ? { ...env, ...resolvedCompetitor.env } : env;
           run = values.agent === 'codex' ? await runCodex(args, workspace, agentEnv, prompt, stdout, stderr)
-            : spawnSync(values.agent, args, { cwd: workspace, env: agentEnv, input: prompt, stdio: ['pipe', stdout, stderr], timeout: 900000 });
+            : spawnSync(values.agent, args, { cwd: workspace, env: agentEnv, input: prompt, stdio: ['pipe', stdout, stderr],
+              // A tool that runs its models on the processor needs longer than a quarter of an hour for its searches.
+              timeout: (mode === 'competitor' && resolvedCompetitor.agentMinutes || 15) * 60000 });
         }
         finally { closeSync(stdout); closeSync(stderr); }
         const elapsedMs = Math.round(performance.now() - started);

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Blind reading and the figures of this comparison (rules: README.md beside this file).
-//   node judge.mjs sheet    every answer the checker does not confirm, without its tool, in review/sheet.md; verdicts and the closed key beside it
-//   node judge.mjs result   tokens, cost and accuracy of both tools on each task
+//   node judge.mjs sheet             every answer the checker does not confirm, without its tool, in review/sheet.md; verdicts and the closed key beside it
+//   node judge.mjs sheet semantic    the same for the second series in review-semantic/, with Doktimoi's answers read again so that the tool stays hidden
+//   node judge.mjs result            tokens, cost and accuracy of both tools on each task
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -11,7 +12,7 @@ import { scrub } from '../../prereg-blind.mjs';
 import { SEMANTIC, TASKS, TOOLS as FIRST } from './run.mjs';
 
 const TOOLS = [...FIRST, SEMANTIC];
-const here = path.dirname(fileURLToPath(import.meta.url)), corpora = path.resolve(here, '../../corpora'), review = path.join(here, 'review');
+const here = path.dirname(fileURLToPath(import.meta.url)), corpora = path.resolve(here, '../../corpora'), REVIEWS = ['review', 'review-semantic'].map(name => path.join(here, name));
 const sum = list => list.reduce((a, b) => a + b, 0), mean = list => sum(list) / list.length, median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -31,10 +32,11 @@ async function load() {
 }
 const confirmed = ({ status }) => ['supported', 'absence_stated'].includes(status);
 
-async function sheet() {
+async function sheet(semantic) {
+  const review = REVIEWS[semantic ? 1 : 0], shown = semantic ? [FIRST[0], SEMANTIC] : FIRST;
   fs.mkdirSync(review); // Never a second key for verdicts already given.
   const key = {}, verdicts = {}, out = ['# Blind review', ''];
-  const items = (await load()).flatMap(({ name, answers }) => answers.filter(answer => !confirmed(answer)).map(answer => ({ ...answer, name })));
+  const items = (await load()).filter(({ tool }) => shown.includes(tool)).flatMap(({ name, answers }) => answers.filter(answer => !confirmed(answer)).map(answer => ({ ...answer, name })));
   for (const [id, group] of Map.groupBy(items, ({ question }) => question.id)) {
     const { question } = group[0];
     out.push(`## ${id}`, '', `**Question:** ${question.ask}`, '', `**Reference${question.kind === 'negative' ? ' (not in the documents)' : ''}:** ${question.answer}`, '');
@@ -50,8 +52,15 @@ async function sheet() {
 }
 
 async function result() {
-  const runs = await load(), verdicts = fs.existsSync(review) ? json(path.join(review, 'verdicts.json')) : {}, wrong = [];
-  const byItem = new Map(fs.existsSync(review) ? Object.entries(json(path.join(review, 'key.json'))).map(([code, item]) => [item, verdicts[code]]) : []);
+  const runs = await load(), wrong = [], byItem = new Map();
+  for (const review of REVIEWS.filter(folder => fs.existsSync(folder))) {
+    const verdicts = json(path.join(review, 'verdicts.json'));
+    for (const [code, item] of Object.entries(json(path.join(review, 'key.json')))) {
+      // The first verdict stands. A second reading of the same answer shows how steady the judging is.
+      if (!byItem.has(item)) byItem.set(item, verdicts[code]);
+      else if (byItem.get(item) !== verdicts[code]) console.log(`read differently the second time: ${item} ${byItem.get(item)} -> ${verdicts[code]}`);
+    }
+  }
   for (const { name, task, tool, answers } of runs) for (const answer of answers) {
     const verdict = confirmed(answer) ? 'correct' : byItem.get(`${name}|${answer.question.id}`);
     if (!['correct', 'wrong'].includes(verdict)) { answer.open = true; continue; }
@@ -69,6 +78,6 @@ async function result() {
 }
 
 const command = process.argv[2];
-if (command === 'sheet') await sheet();
+if (command === 'sheet') await sheet(process.argv[3] === 'semantic');
 else if (command === 'result') await result();
-else throw new Error('Usage: judge.mjs sheet|result');
+else throw new Error('Usage: judge.mjs sheet [semantic]|result');

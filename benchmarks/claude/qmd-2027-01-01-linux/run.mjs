@@ -16,6 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../..');
 export const TASKS = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'], TOOLS = ['doktimoi', 'qmd'], SEMANTIC = 'qmd-semantic';
 const CLAUDE = '2.1.358', MODEL = 'claude-opus-5-5', ROUNDS = 5, AT_ONCE = 3;
+// The reranker uses every processor, so two runs side by side would only make each other slower.
+const SEMANTIC_AT_ONCE = 1;
 
 /** The runs in order: both tools side by side in every round, the first one alternating. */
 export function jobs() {
@@ -68,7 +70,7 @@ async function prepareSemantic(work) {
     linkModels(work, path.join(index, 'qmd'));
     if (!fs.existsSync(path.join(index, 'qmd/index.sqlite'))) must(add.command, add.args.map(arg => arg === '{docs}' ? docsOf(work, task) : arg), { env });
     must(add.command, ['embed'], { env });
-    fs.writeFileSync(path.join(work, `${SEMANTIC}-${task}.json`), `${JSON.stringify({ ...base, name: SEMANTIC, retrieval: 'hybrid', hybridEvidence: 'qmd-query', artifacts,
+    fs.writeFileSync(path.join(work, `${SEMANTIC}-${task}.json`), `${JSON.stringify({ ...base, name: SEMANTIC, retrieval: 'hybrid', hybridEvidence: 'qmd-query', agentMinutes: 180, artifacts,
       backend: { requested: 'cpu' }, env: { ...base.env, QMD_FORCE_CPU: '1' },
       setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/qmd-cache/qmd'] }, add,
         { command: add.command, args: ['context', 'add', 'qmd://docs', CONTEXT[task]] }],
@@ -94,7 +96,7 @@ function recorded(folder) {
   } catch { return false; }
 }
 
-async function run(work, dry, list = jobs()) {
+async function run(work, dry, list = jobs(), atOnce = AT_ONCE) {
   const queue = list.filter(({ name }) => !recorded(path.join(here, name))), left = queue.length, corpora = path.join(checkout(work), 'benchmarks/corpora');
   const at = (...folders) => ({ ...process.env, PATH: [...folders, process.env.PATH].join(path.delimiter) });
   // As the runner starts it, so a wrong version is seen before any run.
@@ -121,7 +123,7 @@ async function run(work, dry, list = jobs()) {
       if (!recorded(output)) { stopped = true; console.log(`${name}: stopped with exit ${code}, see ${path.join(work, `${name}.log`)}`); }
     }
   }
-  await Promise.all(Array.from({ length: dry ? 1 : AT_ONCE }, worker));
+  await Promise.all(Array.from({ length: dry ? 1 : atOnce }, worker));
   console.log(stopped ? 'stopped: run the same command again to go on' : `${left} runs ${dry ? 'to make' : 'made'}`);
   if (stopped) process.exitCode = 1;
 }
@@ -131,7 +133,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (command === 'prepare' && work) await prepare(path.resolve(work));
   else if (command === 'run' && work) await run(path.resolve(work), flag === '--dry');
   else if (command === 'prepare-semantic' && work) await prepareSemantic(path.resolve(work));
-  else if (command === 'run-semantic' && work) await run(path.resolve(work), flag === '--dry', semanticJobs());
+  else if (command === 'run-semantic' && work) await run(path.resolve(work), flag === '--dry', semanticJobs(), SEMANTIC_AT_ONCE);
   else if (command === 'copy-index') {
     const [, , , task, target] = process.argv.slice(1);
     linkModels(work, target);

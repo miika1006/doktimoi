@@ -33,9 +33,10 @@ lighter mode, so a second one measures the default:
 - **QMD with everything on:** five more runs on each task, 25 in all. Query expansion, vectors and the reranker with the standard models
   and settings, 40 candidates, as `qmd query` does by itself. Every folder gets a one-line `context` description, which QMD's README calls its key feature.
   The agent may use `qmd query`, `qmd search` and `qmd vsearch`, and is told that the skill's recommendations hold. The index with vectors is made beforehand
-  and copied to each run. Commands may take ten minutes instead of two, because the reranker is slow without a GPU.
+  and copied to each run. Commands may take ten minutes instead of two, because the reranker is slow without a GPU,
+  and the runs are made one at a time.
   The first draft of these rules left the reranker and the descriptions out. The owner asked for all features before any run was made.
-- It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's own optional semantic search stays off.
+- It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's open answers are read again among QMD's, so that the tool stays hidden; the first verdict stands. Doktimoi's own optional semantic search stays off.
 - Not covered: QMD as an MCP server, which runs the same search, metadata filters (these documents carry no QMD metadata) and its splitting of source code.
   Doktimoi's counterpart of `context` (`.doktimoicontext`) is not used, which favours QMD.
 

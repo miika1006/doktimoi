@@ -530,6 +530,8 @@ test('hybrid config requires pinned artifacts, native evidence and preflight', a
     assert.throws(() => validateCompetitor(invalid), /Hybrid competitor/);
   }
   assert.throws(() => validateCompetitor({ ...config, hybridEvidence: 'trust-me' }), /native evidence/);
+  validateCompetitor({ ...config, agentMinutes: 180 });
+  for (const agentMinutes of [0, 1.5, '180']) assert.throws(() => validateCompetitor({ ...config, agentMinutes }), /agentMinutes/);
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-artifact-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const file = path.join(root, 'model.bin'); await fs.writeFile(file, 'pinned model');
