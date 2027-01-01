@@ -1,0 +1,155 @@
+[
+  {
+    "docid": "#b43983",
+    "score": 1,
+    "file": "qmd://docs/documentation.md",
+    "line": 1,
+    "title": "About this documentation",
+    "context": "Node.js API documentation",
+    "snippet": "@@ -1,3 @@ (0 before, 97 after)\n# About this documentation\n\n<!--introduced_in=v0.10.0-->",
+    "explain": {
+      "ftsScores": [
+        0.0000021423704226091637
+      ],
+      "vectorScores": [
+        0.46251869201660156
+      ],
+      "rrf": {
+        "rank": 1,
+        "positionScore": 1,
+        "weight": 1,
+        "baseScore": 0.048651507139079855,
+        "topRankBonus": 0.05,
+        "totalScore": 0.09865150713907986,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 2,
+            "weight": 2,
+            "backendScore": 0.0000021423704226091637,
+            "rrfContribution": 0.03225806451612903
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 1,
+            "weight": 1,
+            "backendScore": 0.46251869201660156,
+            "rrfContribution": 0.01639344262295082
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 1
+    }
+  },
+  {
+    "docid": "#b1dd78",
+    "score": 0.5,
+    "file": "qmd://docs/deprecations.md",
+    "line": 15,
+    "title": "Deprecated APIs",
+    "context": "Node.js API documentation",
+    "snippet": "@@ -14,4 @@ (13 before, 3837 after)\n\n* Documentation-only\n* Application (non-`node_modules` code only)\n* Runtime (all code)",
+    "explain": {
+      "ftsScores": [
+        0.000002174111942812047
+      ],
+      "vectorScores": [
+        0.33791178464889526
+      ],
+      "rrf": {
+        "rank": 2,
+        "positionScore": 0.5,
+        "weight": 1,
+        "baseScore": 0.045607398066414465,
+        "topRankBonus": 0.05,
+        "totalScore": 0.09560739806641447,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 1,
+            "weight": 2,
+            "backendScore": 0.000002174111942812047,
+            "rrfContribution": 0.03278688524590164
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 18,
+            "weight": 1,
+            "backendScore": 0.33791178464889526,
+            "rrfContribution": 0.01282051282051282
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.5
+    }
+  },
+  {
+    "docid": "#978ccf",
+    "score": 0.33,
+    "file": "qmd://docs/process.md",
+    "line": 90,
+    "title": "Process",
+    "context": "Node.js API documentation",
+    "snippet": "@@ -89,4 @@ (88 before, 4353 after)\nIf the Node.js process is spawned with an IPC channel (see the [Child Process][]\nand [Cluster][] documentation), the `'disconnect'` event will be emitted when\nthe IPC channel is closed.\n",
+    "explain": {
+      "ftsScores": [
+        0.000001939090508777415
+      ],
+      "vectorScores": [
+        0.39896559715270996
+      ],
+      "rrf": {
+        "rank": 3,
+        "positionScore": 0.3333333333333333,
+        "weight": 1,
+        "baseScore": 0.04664224664224664,
+        "topRankBonus": 0.02,
+        "totalScore": 0.06664224664224665,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 5,
+            "weight": 2,
+            "backendScore": 0.000001939090508777415,
+            "rrfContribution": 0.03076923076923077
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 3,
+            "weight": 1,
+            "backendScore": 0.39896559715270996,
+            "rrfContribution": 0.015873015873015872
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.3333333333333333
+    }
+  }
+]
+Structured search: 2 queries (lex+vec)
+├─ lex: documentation
+├─ vec: what this documentation is about
+└─ Searching...
+Embedding 1 query...QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.
+ (1.5s)
