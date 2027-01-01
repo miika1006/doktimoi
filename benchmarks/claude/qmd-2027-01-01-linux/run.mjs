@@ -80,8 +80,8 @@ async function prepareSemantic(work) {
 }
 const CONTEXT = { kubernetes: 'Kubernetes documentation: concepts, tasks and reference', 'fi-law': 'Finnish statutes in Finnish, one file per act',
   'mixed-notes': 'Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English', 'node-api': 'Node.js API documentation', 'go-docs': 'Go documentation: tutorials, references and release notes' };
-const INSTRUCTIONS = 'The collection docs is indexed with vectors and all models are on this computer. Search as the skill recommends: structured qmd query by default, qmd search for exact words. '
-  + 'A qmd query can take minutes on this computer: give its Bash call a timeout of 600000. The quoting $\'...\' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.';
+const INSTRUCTIONS = 'The collection docs is indexed with vectors and all models are on this computer. Start every question with a structured qmd query, the default mode of the skill; after that search as you see fit. '
+  + 'Time does not matter here, so never choose a search for its speed. Give every qmd query a Bash timeout of 600000. The quoting $\'...\' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.';
 
 function linkModels(work, folder) {
   fs.mkdirSync(folder, { recursive: true });

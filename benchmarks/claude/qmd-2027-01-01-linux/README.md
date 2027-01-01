@@ -32,10 +32,14 @@ lighter mode, so a second one measures the default:
 
 - **QMD with everything on:** five more runs on each task, 25 in all. Query expansion, vectors and the reranker with the standard models
   and settings, 40 candidates, as `qmd query` does by itself. Every folder gets a one-line `context` description, which QMD's README calls its key feature.
-  The agent may use `qmd query`, `qmd search` and `qmd vsearch`, and is told that the skill's recommendations hold. The index with vectors is made beforehand
+  The agent may use `qmd query`, `qmd search` and `qmd vsearch`, and is told to start every question with a structured `qmd query`. The index with vectors is made beforehand
   and copied to each run. Commands may take ten minutes instead of two, because the reranker is slow without a GPU,
   and the runs are made one at a time.
   The first draft of these rules left the reranker and the descriptions out. The owner asked for all features before any run was made.
+- **Instruction changed after a pilot.** The first instruction only said that the skill's recommendations hold, and warned that a `qmd query` can take minutes. The
+  first run (`pilot-kubernetes-semantic/`, 996,417 tokens) then made one `qmd query` and 25 keyword searches, and the second, stopped early on the statutes, had made only keyword
+  searches. That would have measured the first series again. The warning is an effect of this computer, so the agent is now told that time does not matter and to
+  start with the default mode. Neither run counts. The answers were not looked at before the change.
 - It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's open answers are read again among QMD's, so that the tool stays hidden; the first verdict stands. Doktimoi's own optional semantic search stays off.
 - **Slow searches can raise QMD's price, not its tokens.** A reranked query takes 25 to 70 seconds here, and longer when an agent starts several at once. If the
   provider's prompt cache expires meanwhile, the text is paid for again at the full price. Costs of this series are therefore an upper limit for a computer with a GPU. An agent may
