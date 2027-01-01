@@ -115,6 +115,7 @@ measured tool's own one and no other. The run is kept as `pilot-pdf-office-gno-b
 | --- | ---: | ---: |
 | PDF and Office | 1,026,396 tokens, 18 rounds | 2,450,513 tokens, 17 rounds |
 | Mixed notes | 803,358 tokens, 19 rounds | 1,895,697 tokens, 11 rounds |
+| Finnish statutes | not yet run then | 4,299,861 tokens, 15 rounds |
 
 One run each. On the notes the bundles saved eight rounds, but 25 of them filled the conversation to 280,000 tokens against 85,000, and every round sends it again. With the instruction GNO would look worse than it is. The owner therefore
 chose the setup and wording of the first two runs for the rest, and those two count again. The agent may still use `gno context build`, as the protocol says. `run.mjs` of commit `71559f6` made the runs with bundles; the statutes run had
