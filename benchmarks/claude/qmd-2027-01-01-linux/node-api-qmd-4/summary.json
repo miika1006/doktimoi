@@ -1,0 +1,483 @@
+{
+  "startedAt": "2027-01-01T04:21:15.507Z",
+  "corpus": {
+    "manifestSha256": "25f9496577d79102ff2f48ff31fe07878f3fd8f93057153f20f3b3d222a74c87",
+    "files": 62,
+    "bytes": 3282514,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "qmd",
+    "repository": "https://github.com/tobi/qmd",
+    "commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/skills/qmd/SKILL.md",
+    "env": {
+      "QMD_CONFIG_DIR": "{workspace}/qmd-config",
+      "XDG_CACHE_HOME": "{workspace}/qmd-cache"
+    },
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "args": [
+          "collection",
+          "add",
+          "{docs}",
+          "--name",
+          "docs",
+          "--mask",
+          "**/*.{md,html}"
+        ]
+      }
+    ],
+    "instructions": "Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "configSha256": "2d7e3ff01ec772a8cfedd78bb6a47bd7ac505cbf3f852acad62c39ec99594579",
+    "sourceTree": "3cb8989a04de80a52a90187d34ab5a855b66c739",
+    "skillSha256": "32e5c92c9eb2001850e38f0669157aa34ab991134ce83e9867d8789bda0ddd32"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "64913c8c8b74ad8bd38c3effa3964fb2da37fbaac3058f196b23aac21a535f94",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/doktimoi/benchmarks/corpora/node-api/task.md",
+  "taskSha256": "1e9a034ee133f0fc46edf3bade43a84886bf4e76d13e9001d2009d4d2513a7db",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 110622,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 753,
+      "threadId": "1043d453-e874-417b-b1ee-108d33d74185",
+      "usage": {
+        "input_tokens": 745886,
+        "cached_input_tokens": 699404,
+        "cache_write_input_tokens": 46444,
+        "output_tokens": 11610,
+        "cost_usd": 0.7437847999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 745886,
+            "cached_input_tokens": 699404,
+            "cache_write_input_tokens": 46444,
+            "output_tokens": 11610,
+            "cost_usd": 0.7437847999999999
+          }
+        }
+      },
+      "totalTokens": 757496,
+      "uncachedInputTokens": 46482,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 745886,
+          "cached_input_tokens": 699404,
+          "cache_write_input_tokens": 46444,
+          "output_tokens": 11610,
+          "cost_usd": 0.7437847999999999
+        }
+      },
+      "commands": 83,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 21375,
+      "modelRounds": 19,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01P6C5kSSMnpdKbvXjnHbLSj",
+            "words": [
+              "sed",
+              "-n",
+              "600,660p",
+              "/tmp/document-task-KWKQ46/docs/events.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_016RJxuvuyqE3UnEmwKar6xA",
+            "words": [
+              "sed",
+              "-n",
+              "222,260p",
+              "/tmp/document-task-KWKQ46/docs/timers.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VqWt6yTmMGEmUUQbBmwJwF",
+            "words": [
+              "sed",
+              "-n",
+              "220,245p",
+              "/tmp/document-task-KWKQ46/docs/https.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LxPhtf5nmCAAVMyukz1x3Z",
+            "words": [
+              "sed",
+              "-n",
+              "5130,5175p",
+              "/tmp/document-task-KWKQ46/docs/crypto.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01QncqQh1GznzdzroVkCVeZB",
+            "words": [
+              "sed",
+              "-n",
+              "1012,1035p",
+              "/tmp/document-task-KWKQ46/docs/events.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01S12Mo7n578ToURfHuLAbHt",
+            "words": [
+              "sed",
+              "-n",
+              "416,426p",
+              "/tmp/document-task-KWKQ46/docs/net.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01QadfhTutC5au5vFwMGFRT6",
+            "words": [
+              "sed",
+              "-n",
+              "1913,1935p",
+              "/tmp/document-task-KWKQ46/docs/http.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01N5bao7dXj6xkRPcJsDa9y8",
+            "words": [
+              "sed",
+              "-n",
+              "3745,3766p",
+              "/tmp/document-task-KWKQ46/docs/http.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0149nibaMoZ5ySAySKaDyxZ6",
+            "words": [
+              "sed",
+              "-n",
+              "1594,1612p",
+              "/tmp/document-task-KWKQ46/docs/cli.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013Z3TFSSYnTwcf7TvMUpcEX",
+            "words": [
+              "sed",
+              "-n",
+              "3540,3558p",
+              "/tmp/document-task-KWKQ46/docs/http.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KXZ3BABDpMdsvDkz985UFf",
+            "words": [
+              "sed",
+              "-n",
+              "3460,3470p",
+              "/tmp/document-task-KWKQ46/docs/stream.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01D5vXjVY6zLqcANMSYAT7EH",
+            "words": [
+              "sed",
+              "-n",
+              "88,125p",
+              "/tmp/document-task-KWKQ46/docs/cluster.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KrQbMkB9MZyKWeHMKudnaT",
+            "words": [
+              "sed",
+              "-n",
+              "1495,1530p",
+              "/tmp/document-task-KWKQ46/docs/util.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_017nEShW8fH9jT5Y3JyWRQYK",
+            "words": [
+              "sed",
+              "-n",
+              "8280,8292p",
+              "/tmp/document-task-KWKQ46/docs/fs.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_012SZnA6DZcLNesG5kheKiWM",
+            "words": [
+              "sed",
+              "-n",
+              "600,615p",
+              "/tmp/document-task-KWKQ46/docs/dns.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015Km9iX1s1uEqqfwQFfe4YF",
+            "words": [
+              "sed",
+              "-n",
+              "515,560p",
+              "/tmp/document-task-KWKQ46/docs/url.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01NGaZfP4qPNDy9ytSRFvp6A",
+            "words": [
+              "sed",
+              "-n",
+              "820,835p",
+              "/tmp/document-task-KWKQ46/docs/buffer.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Bx288V4Fy65JaNK12aPvcz",
+            "words": [
+              "sed",
+              "-n",
+              "4323,4380p",
+              "/tmp/document-task-KWKQ46/docs/process.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01KwBCLK2ktLntb4dKL7jTQM",
+            "words": [
+              "sed",
+              "-n",
+              "428,450p",
+              "/tmp/document-task-KWKQ46/docs/worker_threads.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01338CPY2xxPEJK4Sfy7WTEH",
+            "words": [
+              "sed",
+              "-n",
+              "2275,2290p",
+              "/tmp/document-task-KWKQ46/docs/cli.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Dj9Jf3xa1mHhJ6N5X8iSCi",
+            "words": [
+              "sed",
+              "-n",
+              "1081,1180p",
+              "/tmp/document-task-KWKQ46/docs/worker_threads.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AxigEfJVciEjoUhZSsvhEq",
+            "words": [
+              "sed",
+              "-n",
+              "2750,2762p",
+              "/tmp/document-task-KWKQ46/docs/fs.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0122QN8xNxvp2uNWHFupBKd1",
+            "words": [
+              "sed",
+              "-n",
+              "1,120p",
+              "/tmp/document-task-KWKQ46/docs/path.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01AmY1BeaGmjQBEt8tvJTjgU",
+            "words": [
+              "sed",
+              "-n",
+              "1494,1508p",
+              "/tmp/document-task-KWKQ46/docs/buffer.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01STW8deZvX6fDXrYTNvUQjj",
+            "words": [
+              "sed",
+              "-n",
+              "1180,1195p",
+              "/tmp/document-task-KWKQ46/docs/worker_threads.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01HTtX5v4PHjC4r8iowvybDs",
+            "words": [
+              "sed",
+              "-n",
+              "1150,1175p",
+              "/tmp/document-task-KWKQ46/docs/globals.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MqgXJUkL7LQUAKvUwSUdLX",
+            "words": [
+              "sed",
+              "-n",
+              "296,320p",
+              "/tmp/document-task-KWKQ46/docs/net.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01WKrzHDN3AVDBZdjvtc2YAP",
+            "words": [
+              "sed",
+              "-n",
+              "700,745p",
+              "/tmp/document-task-KWKQ46/docs/http.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LKnyaQxNRapcuQhcXCBXxR",
+            "words": [
+              "sed",
+              "-n",
+              "601,625p",
+              "/tmp/document-task-KWKQ46/docs/net.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 50,
+        "successfulCompetitorCommands": 50,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 31,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01Bxy67PZ49WFEVN9Jp2YRaz",
+            "command": "grep -n \"backlog\" /tmp/document-task-KWKQ46/docs/net.md"
+          },
+          {
+            "id": "toolu_01SJmU82skSr3xLC9Eh7Xpz2",
+            "command": "grep -n \"keepAliveTimeout\\|max-http-header-size\\|maxHeaderSize\\|maxRequestBodySize\\|body size\" /tmp/document-task-KWKQ46/docs/http.md /tmp/document-task-KWKQ46/docs/cli.md"
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}

@@ -1,0 +1,493 @@
+{
+  "startedAt": "2027-01-01T04:23:03.580Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "qmd",
+    "repository": "https://github.com/tobi/qmd",
+    "commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/skills/qmd/SKILL.md",
+    "env": {
+      "QMD_CONFIG_DIR": "{workspace}/qmd-config",
+      "XDG_CACHE_HOME": "{workspace}/qmd-cache"
+    },
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "args": [
+          "collection",
+          "add",
+          "{docs}",
+          "--name",
+          "docs",
+          "--mask",
+          "**/*.{md,html}"
+        ]
+      }
+    ],
+    "instructions": "Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "configSha256": "2d7e3ff01ec772a8cfedd78bb6a47bd7ac505cbf3f852acad62c39ec99594579",
+    "sourceTree": "3cb8989a04de80a52a90187d34ab5a855b66c739",
+    "skillSha256": "32e5c92c9eb2001850e38f0669157aa34ab991134ce83e9867d8789bda0ddd32"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "64913c8c8b74ad8bd38c3effa3964fb2da37fbaac3058f196b23aac21a535f94",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/doktimoi/benchmarks/task.md",
+  "taskSha256": "29fdb63ef98b86d71a154204fca9ac89f86c028a2fdfc474a7eeb376302a45bb",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 131735,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 1407,
+      "threadId": "e90fdd31-4584-484f-9ee1-043949048011",
+      "usage": {
+        "input_tokens": 1270214,
+        "cached_input_tokens": 1200945,
+        "cache_write_input_tokens": 69221,
+        "output_tokens": 12284,
+        "cost_usd": 1.0398290000000001,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1270214,
+            "cached_input_tokens": 1200945,
+            "cache_write_input_tokens": 69221,
+            "output_tokens": 12284,
+            "cost_usd": 1.0398290000000001
+          }
+        }
+      },
+      "totalTokens": 1282498,
+      "uncachedInputTokens": 69269,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1270214,
+          "cached_input_tokens": 1200945,
+          "cache_write_input_tokens": 69221,
+          "output_tokens": 12284,
+          "cost_usd": 1.0398290000000001
+        }
+      },
+      "commands": 55,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 40167,
+      "modelRounds": 24,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_019jsDzxQkSqD3H5rmuWruHq",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/workloads/pods/disruptions.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_014WefWFfrtNqH6mC5uBaTfK",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/scheduling-eviction/topology-spread-constraints.md",
+              "|",
+              "sed",
+              "-n",
+              "60,200p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01S5Kz1s3fFU5GWnSwuzjnav",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/workloads/controllers/deployment.md",
+              "|",
+              "sed",
+              "-n",
+              "1150,1290p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015ZT77TXQKBvLFiGUXBwH2P",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/scheduling-eviction/topology-spread-constraints.md",
+              "|",
+              "sed",
+              "-n",
+              "560,640p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011AxHcwTNCbhjuqZa2hCdL9",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/workloads/pods/pod-lifecycle.md",
+              "|",
+              "sed",
+              "-n",
+              "400,520p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RLNEKSXQCBQNERrWMRT5pQ",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/workloads/pods/pod-lifecycle.md",
+              "|",
+              "sed",
+              "-n",
+              "520,700p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Ts3uPiK6Kp7fKqBNVSFrFz",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+              "|",
+              "sed",
+              "-n",
+              "240,420p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RKX8noycxE4zGo5mdfQfz7",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/reference/kubernetes-api/workload-resources/pod-v1.md",
+              "|",
+              "sed",
+              "-n",
+              "1006,1010p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015QxteVogx8nN7ZmFb5p8Ms",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md",
+              "|",
+              "sed",
+              "-n",
+              "420,430p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RXRJwAHZpLQy6c2M1jWz8u",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/run-application/horizontal-pod-autoscale.md",
+              "|",
+              "sed",
+              "-n",
+              "100,300p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01657qvJHHdKBEsLYmfXL8gA",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/run-application/horizontal-pod-autoscale.md",
+              "|",
+              "sed",
+              "-n",
+              "88,102p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0124S5Yb9b84mLPgFNhWD2P9",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/configuration/manage-resources-containers.md",
+              "|",
+              "sed",
+              "-n",
+              "30,80p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01NozNtsKDmkRikmd6jq1VJj",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/configuration/manage-resources-containers.md",
+              "|",
+              "sed",
+              "-n",
+              "14,30p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01TPEG1ZDUMLYbjiLQa8pcgV",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/run-application/horizontal-pod-autoscale.md",
+              "|",
+              "sed",
+              "-n",
+              "340,400p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_018kLgSfUXykFTa67jRFLsNc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/configuration/secret.md",
+              "|",
+              "sed",
+              "-n",
+              "14,70p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01S3dUQvEu1oaRKEnz18oP3r",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/storage/storage-classes.md",
+              "|",
+              "sed",
+              "-n",
+              "120,140p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GupDA1R1kbdJLR3GqCdUTY",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/services-networking/network-policies.md",
+              "|",
+              "sed",
+              "-n",
+              "30,80p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_012Y81thntM6XiZUaVJS3PZ3",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/storage/persistent-volumes.md",
+              "|",
+              "sed",
+              "-n",
+              "170,225p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Wz8f4iSVo8iAx8Jy2r7kR4",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/workloads/controllers/statefulset.md",
+              "|",
+              "sed",
+              "-n",
+              "385,460p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01PHoERpKzbUUsrMGqagH9YC",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/services-networking/network-policies.md",
+              "|",
+              "sed",
+              "-n",
+              "80,90p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01W5XRfRrvsgTsW3HddkG2Jh",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/security/security-checklist.md",
+              "|",
+              "sed",
+              "-n",
+              "50,62p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01W7fKFWzWeWbqmfHtdDLQ2e",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/services-networking/network-policies.md",
+              "|",
+              "sed",
+              "-n",
+              "200,330p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0181J6qGRmhX8panAwt6y8mY",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/tasks/administer-cluster/encrypt-data.md",
+              "|",
+              "sed",
+              "-n",
+              "55,70p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015wxXUBmY86va5JhpAQm2ww",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-4ZBgRG/docs/concepts/security/rbac-good-practices.md",
+              "|",
+              "sed",
+              "-n",
+              "90,125p"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 28,
+        "successfulCompetitorCommands": 28,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 27,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
