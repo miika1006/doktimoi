@@ -170,7 +170,25 @@ fewer tokens but showed fewer literal evidence phrases in their cited ranges.
 
 ### Other search tools
 
-One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
+**[QMD](https://github.com/tobi/qmd) 2.9.0, its keyword search.** Claude Code 2.1.358 with Opus 5.5 at medium effort on Linux,
+1 January 2027, Doktimoi 0.22.1 as a plugin, five runs of each tool on each task
+([rules, runs and verdicts](benchmarks/claude/qmd-2027-01-01-linux/README.md)). Accuracy was reviewed by hand without
+seeing which tool gave the answer, except on Kubernetes.
+
+| Task | QMD keyword search | Doktimoi | Token change | List price | Rounds | Accuracy, QMD → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review, 409 files | 1,079,416 | 186,511 | −82.7% | $0.97 → $0.57 | 22.2 → 4.6 | 27 → 29 of 30 conditions |
+| Finnish statutes, 26 questions | 1,752,325 | 254,841 | −85.5% | $1.28 → $0.77 | 25.6 → 5.0 | equal: 130/130 |
+| Finnish/English notes set, 24 questions | 699,013 | 166,257 | −76.2% | $0.81 → $0.58 | 13.4 → 3.8 | equal: 120/120 |
+| Node API set, 25 questions | 748,449 | 141,080 | −81.2% | $0.77 → $0.44 | 18.4 → 3.8 | 124 → 125 of 125 |
+| Go documentation set, 24 questions | 737,748 | 164,010 | −77.8% | $0.75 → $0.49 | 17.0 → 4.2 | equal: 120/120 |
+
+Both tools answer equally well: a difference of one or two items is within the spread between runs. This is QMD's lighter mode. Its
+skill recommends a search that also uses three local models, which this table does not measure. QMD does not read the PDF, Office,
+image and table tasks. Each task asks about 25 things at once, which suits Doktimoi's batch; QMD's agents asked one at a time.
+The model is not the one of the tables above, so do not compare their token counts.
+
+**Older single runs.** One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
 own file tools ([pre-registered comparison](benchmarks/claude/prereg-2026-12-10-windows/README.md),
 stopped early because every alternative used more tokens). Accuracy is answers
 supported by the automatic check, then absent facts stated; answers it left for review are not
@@ -505,7 +523,7 @@ Descriptions come from each project's documentation; the measured tools are in
 | Tool | Fits | Formats | Measured here |
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
-| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, single runs on older versions: see [other search tools](#other-search-tools) |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, its keyword search in five runs on each of five tasks: see [other search tools](#other-search-tools) |
 | GNO | local document search over mixed formats | includes PDF and Office | no |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |

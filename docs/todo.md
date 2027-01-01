@@ -31,6 +31,15 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
   added passages cost about 100,000 of them, and the answer check finds the same answers without them. Lower the cost where they find
   nothing new.
 
+## Release 0.22.1, on the development branch
+
+Same search as 0.22.0. Before the owner approves the direct merge into `main` (no pull request):
+
+- The [comparison with QMD](../benchmarks/claude/qmd-2027-01-01-linux/README.md): the keyword series is done and published. The second series, 25 runs with every
+  QMD feature on, is under way in a cloud session, one run at a time. `run.mjs run-semantic` goes on where it stopped and `judge.mjs` judges; finished runs are
+  pushed as they come. Then add its rows to both READMEs.
+- After that, the full test suite and GitHub's tests on the last commit.
+
 ## Decisions of the owner
 
 - The added passages (`leftovers.mjs`) stay in development until they are the best choice. A failed
