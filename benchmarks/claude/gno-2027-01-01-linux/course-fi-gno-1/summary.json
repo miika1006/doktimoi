@@ -1,0 +1,941 @@
+{
+  "startedAt": "2027-01-01T18:01:04.558Z",
+  "corpus": {
+    "manifestSha256": "ce88b6c39e2ac927c68a5a1fcb67c826480284c40b59649b0774120d6fe862ef",
+    "files": 57,
+    "bytes": 1160467,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "gno",
+    "repository": "https://github.com/gmickel/gno",
+    "commit": "03a84d973cea4a934c42bf5cbc53a01e4cf99cdf",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/SKILL.md",
+    "retrieval": "hybrid",
+    "hybridEvidence": "gno-query",
+    "agentMinutes": 180,
+    "backend": {
+      "requested": "cpu"
+    },
+    "env": {
+      "GNO_CONFIG_DIR": "{workspace}/gno/config",
+      "GNO_DATA_DIR": "{workspace}/gno/data",
+      "GNO_CACHE_DIR": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache",
+      "GNO_NO_AUTO_DOWNLOAD": "1",
+      "GNO_NO_PAGER": "1",
+      "BASH_MAX_TIMEOUT_MS": "1800000",
+      "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
+    },
+    "artifacts": [
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/qwen3-reranker-0.6b-q8_0.gguf",
+        "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/gno-expansion-auto-entity-lock-default-mix-lr95-f16.gguf",
+        "sha256": "3b20c99404c2c1d66ad695489bf91cf5b5d3369e8055d5587fc60507ceac3338"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-1.7B-Q4_K_M.gguf",
+        "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+      }
+    ],
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+        "args": [
+          "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/run.mjs",
+          "copy-index",
+          "/tmp/claude-0/s/395104026582/scratchpad/gno-runs",
+          "course-fi",
+          "{workspace}/gno",
+          "{docs}"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "args": [
+          "context",
+          "add",
+          "docs:",
+          "Finnish course material of Full Stack web development"
+        ]
+      }
+    ],
+    "preflight": {
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+      "args": [
+        "query",
+        "what these documents are about",
+        "--fast",
+        "--explain",
+        "-n",
+        "3"
+      ]
+    },
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "query"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "vsearch"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ask"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "build"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "peek"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "links"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "backlinks"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "similar"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "graph"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "tags"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "changes"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "doctor"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "verify"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "skill",
+          "show"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "models",
+          "list"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "configSha256": "3d1ae053d649980895797de3d72d26eee831c15e04e12adf9366d02ebe2f7a7c",
+    "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
+    "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
+  },
+  "retrieval": "hybrid",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "1123a15fca18b068e7731cdb8e81e5cf0e0a80c43973e5320773136af7859b4f",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/course-fi/task.md",
+  "taskSha256": "8a04a71aef7052e558006e5caaaa571a69df86d3c3284f3d21f8266facf8c331",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 706197,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 1868,
+      "setupMs": 131,
+      "threadId": "2784b87f-5e83-4740-97ac-06d02b20f651",
+      "usage": {
+        "input_tokens": 4349810,
+        "cached_input_tokens": 4201875,
+        "cache_write_input_tokens": 147847,
+        "output_tokens": 20632,
+        "cost_usd": 2.436143,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 4349810,
+            "cached_input_tokens": 4201875,
+            "cache_write_input_tokens": 147847,
+            "output_tokens": 20632,
+            "cost_usd": 2.436143
+          }
+        }
+      },
+      "totalTokens": 4370442,
+      "uncachedInputTokens": 147935,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 4349810,
+          "cached_input_tokens": 4201875,
+          "cache_write_input_tokens": 147847,
+          "output_tokens": 20632,
+          "cost_usd": 2.436143
+        }
+      },
+      "commands": 115,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 83763,
+      "modelRounds": 44,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01CGFxjDxozf6dXeYQh2FDvB",
+            "words": [
+              "sed",
+              "-n",
+              "240,300p",
+              "/tmp/document-task-u5BHk4/docs/7/osa7d.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01UGMGrJFa6QZxxJw6B7UYsp",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/7/osa7d.md",
+              "|",
+              "sed",
+              "-n",
+              "300,345p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Ws6cUiZRWD526C2rLNCE3E",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/3/osa3c.md",
+              "|",
+              "sed",
+              "-n",
+              "540,565p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JohVPgapBt25QhsGerfGeZ",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/0/osa0a.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01XqXpSaw7ZNtGZ6CZ3PtuGh",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4d.md",
+              "|",
+              "sed",
+              "-n",
+              "178,235p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_015wJ5DHSjyyosdB17siPBwF",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4d.md",
+              "|",
+              "sed",
+              "-n",
+              "235,290p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01GV1SWbe8iJFoxEs4b6aVMw",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6b.md",
+              "|",
+              "sed",
+              "-n",
+              "290,320p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_011iAcvnHETMb3uGoMGvBRWh",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5c.md",
+              "|",
+              "sed",
+              "-n",
+              "100,175p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01At516oBoF7eGnv9XjJeyBE",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5d.md",
+              "|",
+              "sed",
+              "-n",
+              "40,70p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01RbCXiTMiHvrpQjcYLwwszt",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4d.md",
+              "|",
+              "sed",
+              "-n",
+              "290,320p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01MT8gagzubvcjak1rhu4QdX",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5c.md",
+              "|",
+              "sed",
+              "-n",
+              "176,215p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_018oMDwa8uRJhVmF9GQ1EzsK",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5d.md",
+              "|",
+              "sed",
+              "-n",
+              "190,225p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01UcVuVizkY2Nh2SxuUhBwgM",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6b.md",
+              "|",
+              "sed",
+              "-n",
+              "335,380p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01VPxjFfmX5NMVU8DieFebpc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5c.md",
+              "|",
+              "sed",
+              "-n",
+              "215,255p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01DKa9vvcSrst7vLh8R6ef5d",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6c.md",
+              "|",
+              "sed",
+              "-n",
+              "395,432p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01WkDM2ZWiQg5XLqpYxJGDtT",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/7/osa7e.md",
+              "|",
+              "sed",
+              "-n",
+              "283,370p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01EmANr5mPv4p5TNMVYemc8P",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8d.md",
+              "|",
+              "sed",
+              "-n",
+              "263,300p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JTKDTLu33bdejzH5HdDgUt",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/7/osa7e.md",
+              "|",
+              "sed",
+              "-n",
+              "369,400p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01V37kMgBW8XHxiGqQQyQqeW",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8d.md",
+              "|",
+              "sed",
+              "-n",
+              "300,360p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01XfjAJUv9nsbiz5E6gLVkHw",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4b.md",
+              "|",
+              "sed",
+              "-n",
+              "60,110p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Vyq8QvCg8gKC5NR6oP6csh",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4b.md",
+              "|",
+              "sed",
+              "-n",
+              "110,150p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01MX2ZUiHuLp5yMPcHos8Bis",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4b.md",
+              "|",
+              "sed",
+              "-n",
+              "150,160p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01ML4gnUAkkngSfivgyywy3n",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-u5BHk4/docs/8/osa8.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01CBpuKavgyNf6ioZ4VgBuVy",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8a.md",
+              "|",
+              "sed",
+              "-n",
+              "404,560p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0195oj1WCsBsV3sBwZ2RjVcr",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8a.md",
+              "|",
+              "sed",
+              "-n",
+              "560,580p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01SAuQ72jeZSPAKegzo2XihH",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4c.md",
+              "|",
+              "sed",
+              "-n",
+              "255,300p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01R9XNCvLt1cNqTRUJ8vMVVC",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4c.md",
+              "|",
+              "sed",
+              "-n",
+              "300,345p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Hvd6ukXhNcVu9eG44EP1Ku",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/4/osa4c.md",
+              "|",
+              "sed",
+              "-n",
+              "345,395p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_014UQ4P7hbnZKUQ7rEwqMMi8",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/3/osa3d.md",
+              "|",
+              "sed",
+              "-n",
+              "230,300p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01XjwPUiCu7oFpxxjqr47vpm",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/2/osa2e.md",
+              "|",
+              "sed",
+              "-n",
+              "595,630p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01HsE3YXhd1mf3sZ9geF5F4b",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/3/osa3b.md",
+              "|",
+              "sed",
+              "-n",
+              "250,300p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_013VnsDrzkUG9QhiMgC32L4g",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/2/osa2e.md",
+              "|",
+              "sed",
+              "-n",
+              "630,650p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Djb5NvCwJ9cFVx141JohGo",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/3/osa3b.md",
+              "|",
+              "sed",
+              "-n",
+              "300,360p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01SusCTViP5fxxjmY2wA1WZa",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/3/osa3b.md",
+              "|",
+              "sed",
+              "-n",
+              "360,380p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01TmAexaamBrcy9B2exTgP5d",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8b.md",
+              "|",
+              "sed",
+              "-n",
+              "470,560p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01FjmrHqcDCaYZfyY1YYp8dv",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5a.md",
+              "|",
+              "sed",
+              "-n",
+              "590,640p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_016aZV83MLCzJVf95gB3dfmD",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/5/osa5a.md",
+              "|",
+              "sed",
+              "-n",
+              "640,660p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01R72SQZ4E4eX6SRNhSEvpyg",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/8/osa8b.md",
+              "|",
+              "sed",
+              "-n",
+              "560,600p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_014c6upng8p3tEW69doYfZ1D",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6d.md",
+              "|",
+              "sed",
+              "-n",
+              "1800,1900p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0159KaFomNDPPbiWxYv2BAMF",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/2/osa2a.md",
+              "|",
+              "sed",
+              "-n",
+              "330,380p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01DbccTwW23ejQ9AknF6yb7k",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/1/osa1d.md",
+              "|",
+              "sed",
+              "-n",
+              "990,1050p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01LkDp24KxvJ5Hh7wvC48aTq",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/1/osa1d.md",
+              "|",
+              "sed",
+              "-n",
+              "1050,1080p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01DMygjqho7diJ6CSmtSuc4q",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6d.md",
+              "|",
+              "sed",
+              "-n",
+              "1900,1925p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01DEshUKEs8beYUUMGokXYQ9",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/2/osa2a.md",
+              "|",
+              "sed",
+              "-n",
+              "318,330p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01GCjvFao2bwSbrYfgQYz6qM",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/6/osa6d.md",
+              "|",
+              "sed",
+              "-n",
+              "1925,1940p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JUdkqgVb7aKKEm26gZy4nb",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-u5BHk4/docs/7/osa7e.md",
+              "|",
+              "sed",
+              "-n",
+              "396,420p"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 66,
+        "successfulCompetitorCommands": 66,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 23,
+        "successfulHybridCommands": 23,
+        "referenceReads": 48,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01NHSPsXg6mUg6UvGESy6jCW",
+            "command": "nl -ba /tmp/document-task-u5BHk4/docs/8/osa8e.md | tail -n 30"
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
