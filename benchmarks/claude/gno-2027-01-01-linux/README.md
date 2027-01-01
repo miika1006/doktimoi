@@ -88,8 +88,18 @@ What its bundles hold was then measured without an agent: eight questions of a f
 | bundle of 12,000, as the protocol and the README write it | 0 of 16 | 2.1 kB |
 | bundle of 40,000 | 10 of 16 | 26.5 kB |
 | bundle of 80,000 for four questions together | 7 of 16 | 42.2 kB |
+| bundle of 60,000 for two questions together | 9 of 16 | 40.1 kB |
+
+| Call, `mixed-notes` | Needed places held | Size of an answer |
+| --- | ---: | ---: |
+| bundle of 40,000 | 10 of 11 | 18.6 kB |
+| bundle of 80,000 for four questions together | 5 of 11 | 30.2 kB |
 
 - **A budget of 12,000 tokens is 12,000 bytes**, most of them for hashes and the list of what was left out. Neither GNO's command nor its MCP server passes a token counter to the code that fills the bundle. One short passage fits.
 - **With `--fast` the three questions tried found nothing**, so the full search is used.
 - **Claude Code does not show GNO's compact bundle.** Over MCP, GNO sends a compact text and a complete structured copy, and says that its savings were measured on hosts that give the model the text. Claude Code 2.1.358 gives the copy. `text-mcp.mjs`
   leaves the copy out, so the agent here gets the compact text. An ordinary user of Claude Code does not.
+
+**The instructions from here on** add to GNO's own protocol: "GNO's MCP server is connected too, with its tools named mcp__gno__. As GNO's guide says, start with gno_context when evidence is needed: call it first for every question,
+with the question as the goal and budgetTokens 40000 (the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the
+ladder of the block only for what they leave open." The size was chosen on the first eight questions of two of the ten tasks, which helps GNO there. Doktimoi gets no instruction at all. The series starts again with round one in all ten tasks.

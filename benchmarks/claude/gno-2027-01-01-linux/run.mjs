@@ -67,6 +67,8 @@ const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', MCP_TIMEOUT: '120000', MCP_TOO
 const CITE = 'Cite every fact with its corpus file path and the line or page the tool output shows.';
 const INSTRUCTIONS = work => 'That file is the block which `gno agents install` keeps in Claude\'s instructions, and the complete gno skill it names is '
   + `${slash(path.join(work, 'gno-skill/references/gno-skill.md'))} (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. `
+  + 'GNO\'s MCP server is connected too, with its tools named mcp__gno__. As GNO\'s guide says, start with gno_context when evidence is needed: call it first for every question, with the question as the goal and budgetTokens 40000 '
+  + '(the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the ladder of the block only for what they leave open. '
   + 'Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. '
   + `Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. ${CITE}`;
 
