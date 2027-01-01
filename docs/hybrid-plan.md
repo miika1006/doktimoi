@@ -1,6 +1,6 @@
 # Plan: what search by meaning can still add
 
-Asked for by the owner on 1 January 2027: plan how to test Doktimoi's own hybrid mode, to see whether it can lower tokens or raise accuracy further. **Nothing here is started.** It waits for the
+Asked for by the owner on 1 January 2027: plan how to test Doktimoi's own hybrid mode, to see whether it can lower tokens or raise accuracy further. **Nothing here is started.** It waited for the
 [comparison with GNO](../benchmarks/claude/gno-2027-01-01-linux/README.md), which uses the same processor and gives evidence of its own (step 1). Agent runs need the owner's word.
 
 ## In short
