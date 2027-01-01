@@ -1,0 +1,274 @@
+{
+  "startedAt": "2027-01-01T14:09:30.507Z",
+  "corpus": {
+    "manifestSha256": "ce88b6c39e2ac927c68a5a1fcb67c826480284c40b59649b0774120d6fe862ef",
+    "files": 57,
+    "bytes": 1160467,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "plugin",
+  "debrief": false,
+  "competitor": null,
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/prepared/course-fi",
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/course-fi/task.md",
+  "taskSha256": "8a04a71aef7052e558006e5caaaa571a69df86d3c3284f3d21f8266facf8c331",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "plugin",
+      "elapsedMs": 61048,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 7,
+      "preflightMs": 0,
+      "setupMs": 0,
+      "threadId": "6b2a0f7a-df07-465a-9121-c418369dc1e5",
+      "usage": {
+        "input_tokens": 167504,
+        "cached_input_tokens": 109261,
+        "cache_write_input_tokens": 58233,
+        "output_tokens": 6291,
+        "cost_usd": 0.6135762,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 167504,
+            "cached_input_tokens": 109261,
+            "cache_write_input_tokens": 58233,
+            "output_tokens": 6291,
+            "cost_usd": 0.6135762
+          }
+        }
+      },
+      "totalTokens": 173795,
+      "uncachedInputTokens": 58243,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 167504,
+          "cached_input_tokens": 109261,
+          "cache_write_input_tokens": 58233,
+          "output_tokens": 6291,
+          "cost_usd": 0.6135762
+        }
+      },
+      "commands": 4,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 29679,
+      "modelRounds": 4,
+      "audit": {
+        "retrievalQuestions": [
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q1",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q4",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q5",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q6",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q7",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q8",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q9",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q10",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q11",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q12",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q13",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q14",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q15",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q16",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q17",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q18",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q19",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q20",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q21",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q22",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q23",
+            "status": "no_evidence"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q24",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01XYTre12U8ML8fkDcjeJdeD",
+            "ordinal": "Q25",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01UbfGerwh456CnYwJr9ED2P",
+            "ordinal": "Q1",
+            "status": "evidence"
+          },
+          {
+            "id": "toolu_01UbfGerwh456CnYwJr9ED2P",
+            "ordinal": "Q2",
+            "status": "partial",
+            "reason": "output_cap"
+          },
+          {
+            "id": "toolu_01UbfGerwh456CnYwJr9ED2P",
+            "ordinal": "Q3",
+            "status": "partial",
+            "reason": "output_cap"
+          }
+        ],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 0,
+        "skillLoads": 1,
+        "competitorCommands": 0,
+        "successfulCompetitorCommands": 0,
+        "doktimoiCommands": 4,
+        "launcherCommands": 4,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 0,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 2,
+        "emptySearches": 1,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 4,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "6881a96f99a958a5ac6b5b61c9c65b0bcb1b42c94cdc3086bdc4dffa4a02d436"
+}

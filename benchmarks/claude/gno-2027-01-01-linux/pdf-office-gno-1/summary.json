@@ -1,0 +1,353 @@
+{
+  "startedAt": "2027-01-01T14:02:41.893Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362,
+    "office": true
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "gno",
+    "repository": "https://github.com/gmickel/gno",
+    "commit": "03a84d973cea4a934c42bf5cbc53a01e4cf99cdf",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/SKILL.md",
+    "retrieval": "hybrid",
+    "hybridEvidence": "gno-query",
+    "agentMinutes": 180,
+    "backend": {
+      "requested": "cpu"
+    },
+    "env": {
+      "GNO_CONFIG_DIR": "{workspace}/gno/config",
+      "GNO_DATA_DIR": "{workspace}/gno/data",
+      "GNO_CACHE_DIR": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache",
+      "GNO_NO_AUTO_DOWNLOAD": "1",
+      "GNO_NO_PAGER": "1",
+      "BASH_MAX_TIMEOUT_MS": "1800000",
+      "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
+    },
+    "artifacts": [
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/qwen3-reranker-0.6b-q8_0.gguf",
+        "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/gno-expansion-auto-entity-lock-default-mix-lr95-f16.gguf",
+        "sha256": "3b20c99404c2c1d66ad695489bf91cf5b5d3369e8055d5587fc60507ceac3338"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-1.7B-Q4_K_M.gguf",
+        "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+      }
+    ],
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+        "args": [
+          "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/run.mjs",
+          "copy-index",
+          "/tmp/claude-0/s/395104026582/scratchpad/gno-runs",
+          "pdf-office",
+          "{workspace}/gno",
+          "{docs}"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "args": [
+          "context",
+          "add",
+          "docs:",
+          "US federal directives, forms and statistics in PDF, Word and Excel"
+        ]
+      }
+    ],
+    "preflight": {
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+      "args": [
+        "query",
+        "what these documents are about",
+        "--fast",
+        "--explain",
+        "-n",
+        "3"
+      ]
+    },
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "query"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "vsearch"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ask"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "build"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "peek"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "links"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "backlinks"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "similar"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "graph"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "tags"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "changes"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "doctor"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "verify"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "skill",
+          "show"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "models",
+          "list"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "configSha256": "eb629b5ea324498aa505dc32d757360fa70c6176f6e97b6e0c06d61974d613c7",
+    "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
+    "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
+  },
+  "retrieval": "hybrid",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/pdf-office/task.md",
+  "taskSha256": "05492fce27696e142a1b303206c99a4d8d593813f560de561835f2124accb92a",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 482050,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 2179,
+      "setupMs": 123,
+      "threadId": "b396d4af-1565-4393-af3c-592666c26f3f",
+      "usage": {
+        "input_tokens": 1016357,
+        "cached_input_tokens": 923341,
+        "cache_write_input_tokens": 92980,
+        "output_tokens": 10039,
+        "cost_usd": 1.1294322,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1016357,
+            "cached_input_tokens": 923341,
+            "cache_write_input_tokens": 92980,
+            "output_tokens": 10039,
+            "cost_usd": 1.1294322
+          }
+        }
+      },
+      "totalTokens": 1026396,
+      "uncachedInputTokens": 93016,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1016357,
+          "cached_input_tokens": 923341,
+          "cache_write_input_tokens": 92980,
+          "output_tokens": 10039,
+          "cost_usd": 1.1294322
+        }
+      },
+      "commands": 43,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 50306,
+      "modelRounds": 18,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 21,
+        "successfulCompetitorCommands": 21,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 12,
+        "successfulHybridCommands": 12,
+        "referenceReads": 20,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01Hy1JYzv39awq9SutMSMQMi",
+            "command": "grep -n -i -E \"U\\.S\\. registry|of U\\.S|work-hour|work hour|worldwide|Costs of Compliance|wire routing\" /root/.claude/projects/-tmp-document-task-l4KAkG/62816080-2226-4a67-8a62-6f75fe249640/tool-results/byr65v3o3.txt"
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
