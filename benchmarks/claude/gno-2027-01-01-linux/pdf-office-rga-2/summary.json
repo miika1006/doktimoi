@@ -1,0 +1,141 @@
+{
+  "startedAt": "2027-01-01T14:03:56.058Z",
+  "corpus": {
+    "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
+    "files": 16,
+    "bytes": 5625362,
+    "office": true
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "rga",
+    "repository": "https://github.com/phiresky/ripgrep-all",
+    "commit": "fce1a28683142b3dbd6ea2f7b719d89c90aee227",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/competitors/skills/rga/SKILL.md",
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all/target/release/rga",
+        "args": [
+          "--rga-cache-path={workspace}/rga-cache",
+          "--rga-list-adapters"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rga, which also reads PDF and Office files. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all/target/release/rga",
+        "argsPrefix": [
+          "--rga-cache-path={workspace}/rga-cache"
+        ]
+      }
+    ],
+    "configSha256": "fc28c5bb45bb602b57f5b93f9455cddac0c69a2c5212ec5c59604a387ad6d690",
+    "sourceTree": "cef61fdeb76f842fe97b7c569bfb011c44229aad",
+    "skillSha256": "393961dc1403a70e36fd1c576088150d66c2f4728383a55be9b7f052d2586f73"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/pdf-office/task.md",
+  "taskSha256": "05492fce27696e142a1b303206c99a4d8d593813f560de561835f2124accb92a",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 108855,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 7,
+      "threadId": "d57d6413-cb1e-44cc-aa05-077b3acddfe5",
+      "usage": {
+        "input_tokens": 552559,
+        "cached_input_tokens": 507212,
+        "cache_write_input_tokens": 45319,
+        "output_tokens": 10568,
+        "cost_usd": 0.6754664,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 552559,
+            "cached_input_tokens": 507212,
+            "cache_write_input_tokens": 45319,
+            "output_tokens": 10568,
+            "cost_usd": 0.6754664
+          }
+        }
+      },
+      "totalTokens": 563127,
+      "uncachedInputTokens": 45347,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 552559,
+          "cached_input_tokens": 507212,
+          "cache_write_input_tokens": 45319,
+          "output_tokens": 10568,
+          "cost_usd": 0.6754664
+        }
+      },
+      "commands": 31,
+      "failedCommands": 1,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 24924,
+      "modelRounds": 14,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 30,
+        "successfulCompetitorCommands": 29,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 1,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [
+          {
+            "id": "toolu_013LHLNMcVPRg1N3t3nH4o5H",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
