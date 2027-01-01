@@ -136,7 +136,9 @@ or its answers could be told apart. The checkers' counts for each run had been s
 | Mixed notes | 120/120 | 24/24 | 24/24 | 48/48 | 48/48 |
 | Finnish statutes | 130/130 | 26/26 | 26/26 | 52/52 | 51/52 |
 | Working files | 50/50 | | | | |
+| Kubernetes review | 29/30 | | | 11/12 | 11/12 |
 
 - **Missed:** Doktimoi's run 1 on PDF and Office gives the one-year deadline and the weaker policy of `po-01` but not the 90 days, and says that it did not see them. ripgrep-all's run 2 names one of three requirements (`po-16`). bm25s's run 2 says that
-  the beer tax is not in the folder (`fl-20`). Two answers were counted right without a side condition (`review-1/borderline.json`): one of Doktimoi's, one of GNO with bundles.
+  the beer tax is not in the folder (`fl-20`). The Kubernetes reviews of ripgrep-all's run 1 and bm25s's run 2
+  leave out the feature gate. The screen also flagged the countdown in all four, because it accepts one page only; all four say that the grace period includes `preStop`. Two answers were counted right without a side condition (`review-1/borderline.json`): one of Doktimoi's, one of GNO with bundles.
 - No difference between the tools can be told from these numbers.
