@@ -103,3 +103,6 @@ What its bundles hold was then measured without an agent: eight questions of a f
 **The instructions from here on** add to GNO's own protocol: "GNO's MCP server is connected too, with its tools named mcp__gno__. As GNO's guide says, start with gno_context when evidence is needed: call it first for every question,
 with the question as the goal and budgetTokens 40000 (the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the
 ladder of the block only for what they leave open." The size was chosen on the first eight questions of two of the ten tasks, which helps GNO there. Doktimoi gets no instruction at all. The series starts again with round one in all ten tasks.
+
+**15:30, the first run with these instructions** finished its answer with 1,833,841 tokens in 17 rounds, eight bundles among its calls, but the runner rejected it: its isolation check allowed no MCP server at all. It now allows the
+measured tool's own one and no other. The run is kept as `pilot-bundles-pdf-office-gno/` and made again. Two trials of the corrected runner started Claude by mistake and were cut off after about 100 seconds each; they are not kept.

@@ -1060,7 +1060,7 @@ async function main() {
           agent: values.agent, runtime, instructions, batch: values.arm.startsWith('batch-') });
         await fs.writeFile(path.join(output, `${name}.prompt.txt`), prompt);
         if (mode === 'subagent') await fs.writeFile(path.join(output, `${name}.agents.json`), JSON.stringify(subagentDefinition({ skill, docs: path.join(workspace, 'docs'), model: values['subagent-model'], retrieval: values.retrieval }), null, 2) + '\n');
-        const server = mode === 'competitor' && resolvedCompetitor.mcp, mcp = server && { name: server.name, file: path.join(workspace, 'mcp.json') };
+        const server = mode === 'competitor' ? resolvedCompetitor.mcp : undefined, mcp = server && { name: server.name, file: path.join(workspace, 'mcp.json') };
         if (server) await fs.writeFile(mcp.file, JSON.stringify({ mcpServers: { [server.name]: { type: 'stdio', command: server.command, args: server.args, env: { ...resolvedCompetitor.env, ...server.env } } } }, null, 2) + '\n');
         const args = values.agent === 'claude'
           ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'], mcp })
@@ -1101,7 +1101,7 @@ async function main() {
         const transcript = raw;
         if (values.agent === 'claude') {
           const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-          assertClaudeSession(events, mode === 'plugin' ? pluginDir : undefined);
+          assertClaudeSession(events, mode === 'plugin' ? pluginDir : undefined, undefined, mcp?.name);
           await fs.writeFile(path.join(output, `${name}.answer.md`), events.findLast(e => e.type === 'result')?.result ?? '');
           claudeRounds = claudeModelRounds(raw);
           raw = claudeToCodexEvents(raw);
