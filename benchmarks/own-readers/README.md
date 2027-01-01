@@ -27,15 +27,19 @@ same machine, so compare them only within a row.
 | `office/rtf.mjs` | LibreOffice | 145 files | 127 with the same words; of 202,911 words 392 only there, 114 only here | 1.4 s here |
 | `pdf/pdf.mjs` | pdfjs-dist | 135 PDFs, 1,305 pages, 296,195 words | 1,103 pages the same; 21 words only today, 11 only here, 870 joined or split otherwise | 42.2 → 8.4 s |
 | `pdf/tables.mjs` | nothing today | 143 tagged tables, 1,198 rows | every row whole; today 519 of the 1,002 rows with two or more filled cells are one whole line | |
-| `pdf/draw.mjs`, `outline.mjs` | canvas | 43 pages, 6,982 words | the recognizer reads 6,780 of them from our drawing, 6,785 from today's | 5.4 → 3.9 s |
+| `pdf/page.mjs` and the files it uses | canvas | 290 whole pages in colour | 277 the same; 12 differ in the look of letters whose font is not in the file; on one today's drawing leaves out a white box | 33.4 → 48.9 s |
+| the same, read by the recognizer | canvas | 36 pages, 5,406 words | 5,206 read from our drawing, 5,209 from today's | |
 | `pictures/jpeg` | canvas | 428 pictures | on average 0.03 to 0.12 grey levels apart | 2.5 → 7.0 s |
 | `pictures/jpeg2000` | pdfjs-dist | 120 pictures | never more than one level from OpenJPEG | 2.8 (OpenJPEG) → 5.8 s |
 | `pictures/pictures.mjs`, `fax.mjs` | canvas, pdfjs-dist | 51 generated and 143 real pictures, 24 fax pages | all but one of each the same; fax pages bit for bit | 0.3 → 1.4 s |
+| `pictures/jbig2.mjs` | pdfjs-dist | the 120 test files of SerenityOS | 119 give the picture they should, and the last one, which holds another picture, is right as well | |
 | `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines | 13 pages the same, 4 lines differ | 27.4 → 92.3 s with two threads |
 
 Two measurements that the plan rests on and that replace nothing:
 
-- `pdf/compare-pictures.mjs` reads only the pictures of a page instead of the whole page: on 40 random pages 184 → 25 seconds of reading.
+- `pdf/compare-pictures.mjs` reads only the places of a page that hold pictures, or shapes side by side like letters, instead of the whole page: on 40
+  random pages 132 → 46 megapixels and 178 → 51 seconds for drawing and reading together. Every word that only today's way finds is a misreading or stands in the
+  page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
 - `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
 
 ## Run a comparison
@@ -59,6 +63,8 @@ once. They write only to `work/`, which Git ignores. A few need input first:
 | `office/compare-old-office.mjs`, `compare-rtf.mjs` | the same, then `node office/prepare-old-office.mjs` and LibreOffice, see below |
 | `office/compare-word.py` | `node office/compare-word.mjs`, then LibreOffice, see below |
 | `pdf/sum-text.mjs`, `pick-pages.mjs` | `pdf/compare-text.mjs`; `pick-pages.mjs` then makes the list for `pdf/compare-pictures.mjs` |
+| `pdf/compare-page.mjs`, `compare-drawing.mjs`, `compare-pictures.mjs` | `pdf/make-letters.mjs` with Liberation Sans 2.1.5, for fonts that are not in a file |
+| `pictures/compare-jbig2.mjs` | the sparse clone named in its first lines |
 | `pictures/compare-jpeg2000.mjs` | `pictures/extract-jpeg2000.mjs`, `make-jpeg2000.py` and `reference-jpeg2000.py` |
 | `pictures/compare-fax.py` | `pictures/extract-fax.mjs` |
 | `pictures/compare-pictures.mjs` | `pictures/make-pictures.py` |

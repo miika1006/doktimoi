@@ -195,17 +195,15 @@ function sampler(q, m) {
   const W = (s.W ?? s.w) / (s.fx ?? 1),
     H = (s.H ?? s.h) / (s.fy ?? 1),
     { w, h, d } = s,
-    o = [0, 0, 0, 0],
-    // Enlarged far, a picture keeps its square pixels in the middle and is smooth between them, as on other viewers.
-    smooth = true;
+    o = [0, 0, 0, 0];
   return (x, y) => {
     const u = (x * back[0] + y * back[2] + back[4]) * W - 0.5,
       v = (1 - (x * back[1] + y * back[3] + back[5])) * H - 0.5;
     if (u < -3 || v < -3 || u > W + 2 || v > H + 2) return null;
     const x0 = Math.floor(u),
       y0 = Math.floor(v),
-      fx = smooth ? u - x0 : 0,
-      fy = smooth ? v - y0 : 0,
+      fx = u - x0,
+      fy = v - y0,
       xa = x0 < 0 ? 0 : x0 >= w ? w - 1 : x0,
       xb = x0 + 1 < 0 ? 0 : x0 + 1 >= w ? w - 1 : x0 + 1,
       ya = (y0 < 0 ? 0 : y0 >= h ? h - 1 : y0) * w,
@@ -328,7 +326,7 @@ export function drawPage(doc, page, scale, layers = {}) {
   const page0 = new Sheet(W, H, true),
     fonts = new Map(),
     pictures = new Map(),
-    stats = { glyphs: 0, paths: 0, pictures: 0, unread: 0, noOutline: 0, replaced: 0, shadings: 0, patterns: 0, masks: 0, placed: [] };
+    stats = { glyphs: 0, paths: 0, pictures: 0, unread: 0, noOutline: 0, replaced: 0, shadings: 0, patterns: 0, masks: 0, placed: [], shapes: [] };
   const start = {
     ctm,
     clip: { box: [0, 0, W, H], mask: null },
@@ -412,6 +410,22 @@ export function drawPage(doc, page, scale, layers = {}) {
       });
       g.clip = { box, mask };
     };
+    /** Remembers filled outlines that could be letters: text turned into shapes, as in logos, is in no text layer. */
+    const shape = q => {
+      const b = [Infinity, Infinity, -Infinity, -Infinity];
+      let slanted = 0;
+      for (let i = 0, n = q.length; i < n; i += 2) {
+        b[0] = Math.min(b[0], q[i]);
+        b[1] = Math.min(b[1], q[i + 1]);
+        b[2] = Math.max(b[2], q[i]);
+        b[3] = Math.max(b[3], q[i + 1]);
+        if (Math.abs(q[i] - q[(i + 2) % n]) > 0.01 && Math.abs(q[i + 1] - q[(i + 3) % n]) > 0.01) slanted++;
+      }
+      const h = b[3] - b[1],
+        c = g.clip.box;
+      if (h < 3 * scale || h > 80 * scale || b[2] - b[0] > 2 * h || (!slanted && q.length < 12)) return;
+      if (b[0] >= c[0] && b[1] >= c[1] && b[2] <= c[2] && b[3] <= c[3]) stats.shapes.push(b);
+    };
     const paintWith = (polys, paint, alpha, odd) => {
       if (paint) sheet.fill(polys, paint, alpha, odd, g.clip, g.blend);
     };
@@ -421,6 +435,7 @@ export function drawPage(doc, page, scale, layers = {}) {
         stats.paths++;
         if (layers.paths !== false) {
           if (fill) paintWith(f, g.fill, g.ca, odd);
+          if (fill && g.fill) for (const q of f) shape(q);
           if (line) {
             const k = Math.sqrt(Math.abs(g.ctm[0] * g.ctm[3] - g.ctm[1] * g.ctm[2]));
             paintWith(
@@ -995,4 +1010,3 @@ function dashed(polys, dash) {
   }
   return out;
 }
-export { Doc };

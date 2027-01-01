@@ -3,7 +3,7 @@ import { CORPORA, PRODUCT, library, models, product, workIn } from '../paths.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { Doc, readPage } from './pdf.mjs';
-import { drawPage } from './draw.mjs';
+import { drawPage } from './page.mjs';
 import { png } from './draw-page.mjs';
 workIn('pdf');
 const R = PRODUCT;
@@ -38,7 +38,7 @@ const rows = [];
 const t0 = performance.now();
 const kinds = {};
 for (const f of files.filter((_, i) => i % pn === pi)) {
-  if (performance.now() - t0 > 62000) break;
+  if (performance.now() - t0 > 50000) break;
   const buf = fs.readFileSync(path.join(B, f));
   let doc, pages;
   try {
@@ -59,7 +59,7 @@ for (const f of files.filter((_, i) => i % pn === pi)) {
   let t = performance.now();
   const d = drawPage(doc, pages[n], 2.5);
   const own = performance.now() - t;
-  if (d.stats.noOutline > 5 || d.stats.glyphs < 200) {
+  if (d.stats.glyphs + d.stats.replaced < 200) {
     rows.push({ skip: 1 });
     continue;
   }

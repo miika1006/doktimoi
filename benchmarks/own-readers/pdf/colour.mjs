@@ -211,7 +211,6 @@ export function colourSpace(doc, cs, named = () => undefined, depth = 0) {
   if (kind === 'Lab') {
     const d = doc.get(cs[1]),
       list = (k, z) => (doc.get(d?.get?.(k)) ?? z).map(x => doc.get(x)),
-      white = list('WhitePoint', [0.95, 1, 1.09]),
       range = list('Range', [-100, 100, -100, 100]);
     const g = x => (x >= 6 / 29 ? x ** 3 : (108 / 841) * (x - 4 / 29)),
       s = x => 255 * clamp(x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055, 0, 1);
@@ -226,7 +225,6 @@ export function colourSpace(doc, cs, named = () => undefined, depth = 0) {
           x = g(m + a / 500) * 0.9505,
           y = g(m),
           z = g(m - b / 200) * 1.089;
-        void white;
         return [s(3.2406 * x - 1.5372 * y - 0.4986 * z), s(-0.9689 * x + 1.8758 * y + 0.0415 * z), s(0.0557 * x - 0.204 * y + 1.057 * z)];
       },
     };
