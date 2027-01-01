@@ -46,7 +46,7 @@ ripgrep-all reads no Excel, and the two workbooks of `pdf-office` count against 
 ## Rules
 
 1. **Rounds.** One round is one run of GNO on all ten tasks and one of Doktimoi on the five without earlier runs. At least two rounds are made, at most five.
-2. **Tokens.** Total of each run, cached input counted once. On a task the difference is *clear* when every run of one tool used fewer tokens than any run of the other.
+2. **Tokens.** Total of each run, cached input counted once, from Claude Code's own usage report. The tokens of GNO's local models are not counted for it or against it. On a task the difference is *clear* when every run of one tool used fewer tokens than any run of the other.
 3. **When to stop.** After round two and after every later round: stop when the same tool is clearly cheaper on at least eight of the ten tasks, and the other does not have three or more right answers more over
    all tasks. Counted over the runs made so far, as shares when the numbers of runs differ.
 4. **If GNO is better.** On a task where GNO is clearly cheaper, or misses clearly fewer items (three or more, as shares of five runs), both tools are brought to five runs on that task whatever rule 3 says, and the cause
@@ -75,3 +75,7 @@ node benchmarks/claude/gno-2027-01-01-linux/judge.mjs result
 **13:25, GNO's first run on `pdf-office`** is kept in `pilot-pdf-office-gno/` and not counted. It answered all 24 questions with 1.57 million tokens in 46 rounds. One full query took over ten minutes, because GNO's index building and
 Doktimoi's picture reading used the same processor. Claude Code moved it to the background at its limit, and its end opened a second turn, which the runner rejects. Changed before any counted GNO run: index building
 pauses while a GNO agent works, the limit is 30 minutes, and nothing goes to the background. What the agent is told about GNO is otherwise the same. The runs of the other tools that were made meanwhile count.
+
+**About 15:20, GNO's runs stopped after two counted ones**, `pdf-office-gno-1` and `mixed-notes-gno-1`, at the owner's word. Neither agent used `gno context build`, although the protocol names it for evidence from several documents.
+GNO's README says that it halves the number of searches, so leaving it out would not test the tool as its authors intend. What its bundles hold and how large they are is being measured without an agent.
+The instructions are then changed to ask for it, and the new wording is written here before the next run. The two runs stay in the record as the tool behaves as installed, apart from the series.
