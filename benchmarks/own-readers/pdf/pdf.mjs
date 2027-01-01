@@ -788,7 +788,7 @@ function cff(b) {
     else st.push(-(x - 251) * 256 - t[p++] - 108);
   }
   const glyphs = index(d[17][0]).items.length,
-    sid = n => (n < 391 ? STD[n] : latin(str.items[n - 391] ?? new Uint8Array(0)));
+    sid = n => (n < 391 ? T.std[n] : latin(str.items[n - 391] ?? new Uint8Array(0)));
   const names = ['.notdef'],
     cs = d[15]?.[0] ?? 0,
     cids = [0];
@@ -838,7 +838,6 @@ function cff(b) {
   }
   return { enc: o, names };
 }
-const STD = fs.existsSync(new URL('./std.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('./std.json', import.meta.url))) : [];
 export function truetype(b) {
   const v = new DataView(b.buffer, b.byteOffset, b.length),
     tb = {};

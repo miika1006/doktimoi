@@ -1,6 +1,35 @@
 /** JPEG through jpeg.wasm. */
 import fs from 'node:fs';
 const mod = new WebAssembly.Module(fs.readFileSync(new URL('./jpeg.wasm', import.meta.url)));
+/**
+ * The colour values as they are stored, one after another for each pixel, after the change from brightness and colour
+ * difference where the file used it: what a PDF wants, which says itself how they are meant.
+ */
+export function jpegSamples(bytes, transform) {
+  const x = new WebAssembly.Instance(mod).exports,
+    at = x.input(bytes.length);
+  new Uint8Array(x.memory.buffer).set(bytes, at);
+  const r = x.decode(at, bytes.length);
+  if (!r) return null;
+  const [w, h, n, adobe, o, rgb] = new Int32Array(x.memory.buffer, r, 6),
+    d = new Uint8ClampedArray(x.memory.buffer, o >>> 0, w * h * n);
+  const change = n < 3 ? false : adobe >= 0 ? adobe !== 0 : n === 3 ? transform !== 0 && !rgb : transform === 1;
+  if (change)
+    for (let i = 0; i < d.length; i += n) {
+      const y = d[i],
+        u = d[i + 1] - 128,
+        v = d[i + 2] - 128;
+      d[i] = y + 1.402 * v;
+      d[i + 1] = y - 0.344136 * u - 0.714136 * v;
+      d[i + 2] = y + 1.772 * u;
+      if (n === 4) {
+        d[i] = 255 - d[i];
+        d[i + 1] = 255 - d[i + 1];
+        d[i + 2] = 255 - d[i + 2];
+      }
+    }
+  return { w, h, n, d };
+}
 /** Pixels as RGBA. CMYK of Adobe files is stored inverted. */
 export function jpeg(bytes) {
   const x = new WebAssembly.Instance(mod).exports,

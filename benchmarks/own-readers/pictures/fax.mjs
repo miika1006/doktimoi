@@ -166,5 +166,7 @@ export function ccitt(d, { k = 0, columns = 1728, rows = 0, align = false } = {}
     cur.push(columns, columns, columns);
     ref = cur;
   }
-  return { rows: out, bad };
+  // The end mark belongs to the picture; `end` is the byte after it.
+  if (k < 0 && peek(24) === 0x1001) p += 24;
+  return { rows: out, bad, end: (p + 7) >> 3 };
 }

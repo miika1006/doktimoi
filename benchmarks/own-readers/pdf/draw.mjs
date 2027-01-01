@@ -101,7 +101,7 @@ export class Grey {
     }
   }
 }
-const flat = (path, m, tol = 0.2) => {
+export const flat = (path, m, tol = 0.2) => {
   const out = [];
   let cur = null,
     sx = 0,
@@ -152,7 +152,7 @@ const flat = (path, m, tol = 0.2) => {
   }
   return out.filter(p => p.length > 2);
 };
-const stroke = (polys, w) => {
+export const stroke = (polys, w) => {
   const o = [],
     h = w / 2;
   for (const p of polys) {
@@ -179,11 +179,11 @@ const stroke = (polys, w) => {
   }
   return o;
 };
-function shapes(doc, d) {
+export function shapes(doc, d) {
   const g = (x, k) => doc.get(x?.get?.(k)),
     sub = g(d, 'Subtype')?.name;
   const f = font(doc, d),
-    s = { f, sub };
+    s = { f, sub, name: String(g(d, 'BaseFont')?.name ?? '') };
   const program = fd => {
     const a = g(fd, 'FontFile2'),
       b = g(fd, 'FontFile3'),

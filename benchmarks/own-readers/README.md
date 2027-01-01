@@ -78,7 +78,7 @@ the three `.wasm` files are byte for byte what the sources give.
 
 ## Sources and licences
 
-- `pdf/tables.json` holds the standard encodings of PDF (from pdf.js, Apache-2.0), the glyph names of the
+- `pdf/tables.json` holds the standard encodings of PDF and the standard names of compact fonts (from pdf.js, Apache-2.0), the glyph names of the
   [Adobe Glyph List](https://github.com/adobe-type-tools/agl-aglfn) (BSD-3-Clause) and the letter widths of the 14 standard fonts (Adobe's published metrics).
 - `text/make-token-table.mjs` packs the o200k_base vocabulary from tiktoken (MIT). The table is not kept here.
 - `office/xls-formula.mjs` takes the function names from SheetJS (Apache-2.0) when it runs.
