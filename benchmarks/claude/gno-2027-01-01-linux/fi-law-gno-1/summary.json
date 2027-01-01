@@ -1,0 +1,541 @@
+{
+  "startedAt": "2027-01-01T17:27:08.078Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "gno",
+    "repository": "https://github.com/gmickel/gno",
+    "commit": "03a84d973cea4a934c42bf5cbc53a01e4cf99cdf",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/SKILL.md",
+    "retrieval": "hybrid",
+    "hybridEvidence": "gno-query",
+    "agentMinutes": 180,
+    "backend": {
+      "requested": "cpu"
+    },
+    "env": {
+      "GNO_CONFIG_DIR": "{workspace}/gno/config",
+      "GNO_DATA_DIR": "{workspace}/gno/data",
+      "GNO_CACHE_DIR": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache",
+      "GNO_NO_AUTO_DOWNLOAD": "1",
+      "GNO_NO_PAGER": "1",
+      "BASH_MAX_TIMEOUT_MS": "1800000",
+      "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
+    },
+    "artifacts": [
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/qwen3-reranker-0.6b-q8_0.gguf",
+        "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/gno-expansion-auto-entity-lock-default-mix-lr95-f16.gguf",
+        "sha256": "3b20c99404c2c1d66ad695489bf91cf5b5d3369e8055d5587fc60507ceac3338"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-1.7B-Q4_K_M.gguf",
+        "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+      }
+    ],
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+        "args": [
+          "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/run.mjs",
+          "copy-index",
+          "/tmp/claude-0/s/395104026582/scratchpad/gno-runs",
+          "fi-law",
+          "{workspace}/gno",
+          "{docs}"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "args": [
+          "context",
+          "add",
+          "docs:",
+          "Finnish statutes in Finnish, one file per act"
+        ]
+      }
+    ],
+    "preflight": {
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+      "args": [
+        "query",
+        "what these documents are about",
+        "--fast",
+        "--explain",
+        "-n",
+        "3"
+      ]
+    },
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "query"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "vsearch"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ask"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "build"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "peek"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "links"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "backlinks"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "similar"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "graph"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "tags"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "changes"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "doctor"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "verify"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "skill",
+          "show"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "models",
+          "list"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "configSha256": "794d3d477c37a7915ae27c945d4901b72d8b543f210f33c4217258031686fb52",
+    "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
+    "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
+  },
+  "retrieval": "hybrid",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "1123a15fca18b068e7731cdb8e81e5cf0e0a80c43973e5320773136af7859b4f",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/fi-law/task.md",
+  "taskSha256": "bdc1aa439de20f807fb3bbc768eefdb6d26f78a053661f51e355a73179ec551b",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 580675,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 1907,
+      "setupMs": 143,
+      "threadId": "274884f7-c724-461e-9564-6dd7cf576c2c",
+      "usage": {
+        "input_tokens": 4306923,
+        "cached_input_tokens": 4138158,
+        "cache_write_input_tokens": 168691,
+        "output_tokens": 15655,
+        "cost_usd": 2.4905555999999995,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 4306923,
+            "cached_input_tokens": 4138158,
+            "cache_write_input_tokens": 168691,
+            "output_tokens": 15655,
+            "cost_usd": 2.4905555999999995
+          }
+        }
+      },
+      "totalTokens": 4322578,
+      "uncachedInputTokens": 168765,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 4306923,
+          "cached_input_tokens": 4138158,
+          "cache_write_input_tokens": 168691,
+          "output_tokens": 15655,
+          "cost_usd": 2.4905555999999995
+        }
+      },
+      "commands": 60,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 93493,
+      "modelRounds": 37,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_011oWguEfSQvFBxYkFx1rpxn",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015XanM1bkpTkzwnqy3jJqZ8",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01F6aSx9cksRRdBZConSpgV1",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1993/998-laki-nuorista-tyontekijoista.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Qb6M9oZv6xQttBNxr9nh63",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2019/872-tyoaikalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01BEEHvXWYZVr5SiHJG5kmax",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2019/872-tyoaikalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LbNcuJN6JhJnUZFRqHshJe",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01K9bPFrPst4pZT3WWdnXNs4",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01TR65Vqee7Kgy5fnrtKo4xP",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011HqdL7ZyzcmpABmhbeQg8U",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2018/1050-tietosuojalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01TXgQMkLSHTj2VDmq37LXBs",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1989/503-yhdistyslaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MeRPjSu1sS15ecwwkixFFg",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2018/1050-tietosuojalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01HyWo23ozUeHVeRuWSKNZXQ",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2003/359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01YWLJvXDGnNXF7E3yKD3mYg",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2003/359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_019PAxQBG8CSnS9bMv3UYPNx",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2003/359-kansalaisuuslaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0112AS3fzSk8wnqZeD7SL9ZY",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1998/898-laki-lahestymiskiellosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01CFhCyNFdRKpEYUpQD7cDkT",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1998/898-laki-lahestymiskiellosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_015DBo39WVtKQb3daF7r3cbL",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1994/201-kotikuntalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0128re3YvXLscRzSUikWrCJS",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2003/434-hallintolaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Xec6m8WcT2xv4YnnNJrW6f",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/2003/434-hallintolaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KKTcc3bhLcWXBGJfes2Ea6",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01ExjJCm8f9A8GNnphBph6uj",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01DexEmWqxc6WvaaY4HGv1rm",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013L2EmZKKx6vFmew2F2KuEv",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_019QswsxD8JD7yDGEcp4ijSZ",
+            "words": [
+              "cat",
+              "/tmp/document-task-qyFPfC/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 34,
+        "successfulCompetitorCommands": 34,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 19,
+        "successfulHybridCommands": 19,
+        "referenceReads": 25,
+        "visualReads": 0,
+        "filenameCommands": 1,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 11,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
