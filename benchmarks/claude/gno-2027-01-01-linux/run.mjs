@@ -17,7 +17,6 @@ const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(h
 export const TASKS = {
   'pdf-office': 'US federal directives, forms and statistics in PDF, Word and Excel',
   'mixed-notes': 'Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English',
-  kubernetes: 'Kubernetes documentation: concepts, tasks and reference',
   'fi-law': 'Finnish statutes in Finnish, one file per act',
   'course-fi': 'Finnish course material of Full Stack web development',
   'go-docs': 'Go documentation: tutorials, references and release notes',
@@ -25,6 +24,8 @@ export const TASKS = {
   'ely-pdf': 'Finnish PDF reports of the regional ELY centres',
   'node-api': 'Node.js API documentation',
   'business-office': 'Working files of many trades in Excel, Word and PDF: price lists, rosters, protocols, policies',
+  // Last, because its index takes GNO the longest.
+  kubernetes: 'Kubernetes documentation: concepts, tasks and reference',
 };
 // Doktimoi's five runs on the other tasks are those of ../qmd-2027-01-01-linux: same code, model and Claude Code.
 export const REUSED = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'];
