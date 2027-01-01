@@ -587,6 +587,17 @@ test('qmd hybrid proof: a structured query that found documents with its vectors
   for (const unsafe of [String.raw`qmd query $'a\x41'`, 'qmd query $(pwd)', "qmd query $'a", 'qmd query $HOME']) assert.equal(commandWords(unsafe), null);
 });
 
+test('a GNO search counts as hybrid only when the vectors gave candidates', () => {
+  const config = { hybridEvidence: 'gno-query', searchCommands: [{ command: '/bin/gno', argsPrefix: ['query'], alias: 'gno' }] };
+  const words = ['gno', 'query', 'how many quokkas', '--fast'], found = '[#abc] gno://docs/a.md (score: 1.00)\n1 result(s) for "how many quokkas" (hybrid)';
+  assert.equal(hybridEvidence(words, found, config), true);
+  assert.equal(hybridEvidence(words, found.replace('(hybrid)', '(bm25_only)'), config), false);
+  assert.equal(hybridEvidence(words, '{"results":[{"uri":"gno://docs/a.md"}],"meta":{"mode": "hybrid"}}', config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], `[explain] vector: 10 candidates (route=exact-vec0, N=85)\n${found}`, config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], `[explain] vector: 0 candidates\n${found}`, config), false);
+  assert.equal(hybridEvidence(['gno', 'search', 'quokka'], found, config), false);
+});
+
 test('hybrid task audit requires native proof in a successful standalone search', () => {
   const config = { retrieval: 'hybrid', hybridEvidence: 'fidx-v2', skillPath: '/skill/SKILL.md', searchCommands: [{ command: '/bin/fidx', argsPrefix: ['search'] }] };
   const payload = { schema: 'fidx.search.v2', status: 'ok', query: 'pods', request: { mode: 'hybrid' }, diagnostics: { execution: { complete: true } }, results: [{ sources: { vector: 0.7 } }] };

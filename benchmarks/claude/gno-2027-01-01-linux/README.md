@@ -1,0 +1,71 @@
+# GNO, ripgrep-all and bm25s against Doktimoi 0.22.1, Claude Code on Linux
+
+**Status: rules written before any run. No results yet.**
+
+The owner asked for a comprehensive comparison with [GNO](https://github.com/gmickel/gno), by the same idea as [the one with QMD](../qmd-2027-01-01-linux/README.md): the tool
+set up as its authors intend, with all its features. The owner also set when to stop: when the difference is clear after many comparisons. If GNO is better, find out why.
+A small test of [ripgrep-all](https://github.com/phiresky/ripgrep-all) and [bm25s](https://github.com/oaustegard/claude-skills) on the current version was added the same day.
+Results are published whichever way they fall.
+
+## What is compared
+
+- **Doktimoi** 0.22.1 as a plugin with its hooks, keyword search only. The prompt does not name it.
+- **GNO** 2.24.0 (`03a84d9`), the closest competitor: local keyword search, search by meaning and both together over Markdown, PDF, Word, Excel and PowerPoint. Set up as its README says:
+  - all four models of its default preset: vectors, query expansion, reranker and the one that writes answers
+  - every folder embedded in full beforehand, and described with `gno context add`
+  - the protocol that `gno agents install` puts into Claude's instruction file. GNO's skill, 52 kB, is loaded when the agent wants it, as in an ordinary installation
+  - `gno query`, `search`, `vsearch`, `ask`, `context build` and the commands that read documents
+- **ripgrep-all** 0.10.10 (`fce1a28`) and **bm25s** (skill `7b6b657`, package 0.3.18): two runs on each task below.
+
+| Task | Files | Doktimoi's runs | ripgrep-all | bm25s |
+| --- | --- | --- | --- | --- |
+| Kubernetes review | 409 Markdown | five of the QMD comparison | yes | yes |
+| Finnish statutes (`fi-law`) | 72 Markdown | five of the QMD comparison | yes | yes |
+| Mixed Finnish and English notes | 358 Markdown | five of the QMD comparison | yes | yes |
+| Node.js docs | 62 Markdown | five of the QMD comparison | | |
+| Go docs | 95 Markdown, 36 HTML | five of the QMD comparison | | |
+| PDF and Office (`pdf-office`) | 12 PDF, 2 Word, 2 Excel | new | yes | |
+| Finnish course (`course-fi`) | 57 long Markdown | new | | |
+| Finnish Word documents (`word-fi`) | 52 Word | new | | |
+| Finnish PDF reports (`ely-pdf`) | 70 PDF | new | | |
+| Working files (`business-office`) | 85 Excel, 59 Word, 53 PDF | new | | |
+
+The reused runs were made the same morning with the same code of the plugin, Claude Code 2.1.358 and Opus 5.5 at medium effort, which all new runs use too. Each run starts in a fresh folder without
+personal settings, memory, other plugins or MCP servers.
+
+**Departures from GNO's defaults, all in its favour or needed here**
+
+- `inferenceTimeout` is 20 minutes instead of 30 seconds. On this computer without a GPU the query expansion otherwise gives up.
+- Commands may take ten minutes instead of two, a run three hours instead of 15 minutes, and the agent is told that time does not matter. GNO's runs are made one at a time.
+- `gno setup` refuses the Kubernetes folder because of file names such as `secret.md`. All folders are therefore added with `gno collection add` and `gno update`, which its README also shows.
+- GNO has no adapter for HTML, so it does not see Go's 36 HTML pages, and no word forms for Finnish in its keyword search. Both are what the tool does by itself.
+
+**Left out:** open-data tables in CSV and photographed receipts, which GNO does not read; GNO as an MCP server, which runs the same search; its memory, session archive and web pages, which are not document search.
+ripgrep-all reads no Excel, and the two workbooks of `pdf-office` count against it. Doktimoi's `.doktimoicontext` and its optional search by meaning are not used.
+
+## Rules
+
+1. **Rounds.** One round is one run of GNO on all ten tasks and one of Doktimoi on the five without earlier runs. At least two rounds are made, at most five.
+2. **Tokens.** Total of each run, cached input counted once. On a task the difference is *clear* when every run of one tool used fewer tokens than any run of the other.
+3. **When to stop.** After round two and after every later round: stop when the same tool is clearly cheaper on at least eight of the ten tasks, and the other does not have three or more right answers more over
+   all tasks. Counted over the runs made so far, as shares when the numbers of runs differ.
+4. **If GNO is better.** On a task where GNO is clearly cheaper, or misses clearly fewer items (three or more, as shares of five runs), both tools are brought to five runs on that task whatever rule 3 says, and the cause
+   is looked for in the recordings: what each tool showed, in how many rounds, and what Doktimoi left out.
+5. **Accuracy.** The checker of each task for every tool. Every item it does not confirm is read by hand without seeing the tool, Doktimoi's reused answers again among the others. Kubernetes: the six conditions of `qualifier-check.mjs`,
+   unconfirmed ones read by hand. One or two items on a task are within the spread between runs.
+6. **All runs count.** A run that broke the isolation rules stays in the tables and is named. A run cut off by a usage limit or a restart of the computer before its answer is made again.
+7. Nothing is changed or tuned after the first counted run. If GNO's first run shows that the instructions keep it from being used as intended, as happened with QMD, the change and the reason are written here and the run is kept as a pilot.
+8. The small test of ripgrep-all and bm25s is reported as what it is: two runs on a task show large differences only.
+
+**Known limits.** One agent, one model, one operating system, and about 25 questions in one task, more than most people ask at once. The judge is the session that maintains Doktimoi. Doktimoi was developed with
+the five text tasks and `pdf-office` in sight; the other four folders were kept apart until its added passages were finished. GNO was developed with none of them. Times are not reported, because runs share the computer.
+
+## Making the runs
+
+```sh
+node benchmarks/claude/gno-2027-01-01-linux/run.mjs prepare WORK   # needs git, npm, Bun, Cargo, Python, curl, pandoc, poppler and ripgrep; 6 GB of models
+node benchmarks/claude/gno-2027-01-01-linux/run.mjs index WORK     # GNO's vectors, about six hours on four processors
+node benchmarks/claude/gno-2027-01-01-linux/run.mjs run WORK 2
+node benchmarks/claude/gno-2027-01-01-linux/judge.mjs sheet        # then write the verdicts, before opening key.json
+node benchmarks/claude/gno-2027-01-01-linux/judge.mjs result
+```

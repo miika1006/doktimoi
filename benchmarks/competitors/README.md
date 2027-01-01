@@ -9,8 +9,10 @@ No arm downloads a model, starts an MCP server or uses hybrid search.
 | rgx | [rgx](https://github.com/danalec/rgx) | `1dfbc6f` | [skills/rgx/SKILL.md](skills/rgx/SKILL.md) |
 | qmd | [QMD](https://github.com/tobi/qmd), `qmd search` only | `aa247d0` (2.9.0) | the project's `skills/qmd/SKILL.md` |
 | bm25-search | [bm25-search](https://github.com/ozekimasaki/bm25-search) | `f810eab` | the project's `skills/bm25-search/SKILL.md` |
-| bm25s | [oaustegard/claude-skills `bm25`](https://github.com/oaustegard/claude-skills) | `0247d62` | the project's `bm25/SKILL.md` |
+| bm25s | [oaustegard/claude-skills `bm25`](https://github.com/oaustegard/claude-skills) | `7b6b657` | the project's `bm25/SKILL.md` |
 | recoll | [Recoll](https://framagit.org/medoc92/recoll) `recollq`, version 1.43.14 | `443fa5e` | [skills/recoll/SKILL.md](skills/recoll/SKILL.md) |
+
+GNO (`03a84d9`, 2.24.0) has its adapter in [its own comparison](../claude/gno-2027-01-01-linux/run.mjs), because it needs models and an index for each folder.
 
 Recoll was added after registration (pre-registration, section 9). rga, rgx and Recoll ship no agent skill. Their skills here only restate usage from each project's README
 and manual, at the same length and with the same citation rule, so that they get instructions

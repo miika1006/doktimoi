@@ -233,6 +233,11 @@ export function hybridEvidence(words, output, config) {
     return words.includes('query') && /qmd:\/\/|"file":/.test(output) && !/need embeddings|sqlite-vec extension is unavailable|Reranker unavailable/.test(output)
       && (!words.includes('--explain') || vectors && scores);
   }
+  // `--explain` prints how many candidates the vectors gave: none when the folder is not embedded. An agent's ordinary query prints only the mode.
+  if (config.hybridEvidence === 'gno-query') {
+    return words.includes('query') && /gno:\/\//.test(output) && /\(hybrid\)|"mode":\s*"hybrid"/.test(output)
+      && (!words.includes('--explain') || /vector: [1-9]\d* candidates/.test(output));
+  }
   if (config.hybridEvidence === 'meme-structured') {
     const query = words.find(word => /^lex:[ \t]*\S/m.test(word) && /^(?:vec|hyde):[ \t]*\S/m.test(word));
     if (!query || !words.includes('query') || !words.includes('--explain')) return false;
@@ -268,7 +273,7 @@ export function validateCompetitor(config) {
   if (!validEnv(config.env)) throw new Error('Invalid competitor env');
   if (!['lexical', 'hybrid'].includes(config.retrieval ?? 'lexical')) throw new Error('Invalid competitor retrieval');
   if (config.retrieval === 'hybrid') {
-    if (!['fidx-v2', 'meme-structured', 'qmd-query'].includes(config.hybridEvidence) ||
+    if (!['fidx-v2', 'meme-structured', 'qmd-query', 'gno-query'].includes(config.hybridEvidence) ||
         typeof config.backend?.requested !== 'string' || !config.backend.requested.trim() ||
         !Array.isArray(config.artifacts) || !config.artifacts.length || !config.preflight) {
       throw new Error('Hybrid competitor requires native evidence, requested backend, artifacts and preflight');
@@ -1022,7 +1027,7 @@ async function main() {
         const instructions = sessionContext && mode === 'doktimoi'
           ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
-          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' && resolvedCompetitor.hybridEvidence !== 'qmd-query' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
+          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' && !['qmd-query', 'gno-query'].includes(resolvedCompetitor.hybridEvidence) ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
         const runtime = !usesFiles(mode) && values.agent === 'codex' && process.platform === 'win32'
           ? await windowsRuntime(workspace) : process.execPath;
