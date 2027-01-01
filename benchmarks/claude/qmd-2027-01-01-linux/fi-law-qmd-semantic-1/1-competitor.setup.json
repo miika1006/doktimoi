@@ -1,0 +1,20 @@
+{
+  "setupMs": 478,
+  "steps": [
+    {
+      "step": 1,
+      "elapsedMs": 26,
+      "exitCode": 0
+    },
+    {
+      "step": 2,
+      "elapsedMs": 238,
+      "exitCode": 0
+    },
+    {
+      "step": 3,
+      "elapsedMs": 213,
+      "exitCode": 0
+    }
+  ]
+}
