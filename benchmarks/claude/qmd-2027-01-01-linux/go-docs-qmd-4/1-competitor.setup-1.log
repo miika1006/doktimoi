@@ -1,0 +1,7 @@
+Creating collection 'docs'...
+Collection: /tmp/document-task-CE8YTA/docs (**/*.{md,html})
+
+Indexed: 131 new, 0 updated, 0 unchanged, 0 removed
+
+Run 'qmd embed' to update embeddings (131 unique hashes need vectors)
+✓ Collection 'docs' created successfully

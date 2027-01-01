@@ -1,0 +1,315 @@
+{
+  "startedAt": "2027-01-01T13:25:44.770Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "rga",
+    "repository": "https://github.com/phiresky/ripgrep-all",
+    "commit": "fce1a28683142b3dbd6ea2f7b719d89c90aee227",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/competitors/skills/rga/SKILL.md",
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all/target/release/rga",
+        "args": [
+          "--rga-cache-path={workspace}/rga-cache",
+          "--rga-list-adapters"
+        ]
+      }
+    ],
+    "instructions": "Search the corpus at {docs} with rga, which also reads PDF and Office files. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/ripgrep-all/target/release/rga",
+        "argsPrefix": [
+          "--rga-cache-path={workspace}/rga-cache"
+        ]
+      }
+    ],
+    "configSha256": "fc28c5bb45bb602b57f5b93f9455cddac0c69a2c5212ec5c59604a387ad6d690",
+    "sourceTree": "cef61fdeb76f842fe97b7c569bfb011c44229aad",
+    "skillSha256": "393961dc1403a70e36fd1c576088150d66c2f4728383a55be9b7f052d2586f73"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/mixed-notes/task.md",
+  "taskSha256": "fa4f92ce6df73b1242d12572bb29f1a83c126cd96aff76b334ddaa75e4eb6294",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 75353,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 5,
+      "threadId": "a6642cc2-8248-46f8-a130-af686277b16e",
+      "usage": {
+        "input_tokens": 641528,
+        "cached_input_tokens": 583544,
+        "cache_write_input_tokens": 57958,
+        "output_tokens": 7828,
+        "cost_usd": 0.7370367999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 641528,
+            "cached_input_tokens": 583544,
+            "cache_write_input_tokens": 57958,
+            "output_tokens": 7828,
+            "cost_usd": 0.7370367999999999
+          }
+        }
+      },
+      "totalTokens": 649356,
+      "uncachedInputTokens": 57984,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 641528,
+          "cached_input_tokens": 583544,
+          "cache_write_input_tokens": 57958,
+          "output_tokens": 7828,
+          "cost_usd": 0.7370367999999999
+        }
+      },
+      "commands": 28,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 32844,
+      "modelRounds": 13,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_016qW3dJcegisRj1ZjADMSoj",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/ohjeita-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01XtfAfiUbGXSnXmbVeUXFAw",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/ohjeita.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01KAZqBvcFqBZCsUkPwY7HpB",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2024-12-03-api-throttles-turned-on.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_013PzwFkapCgzUKfNiSaqVN4",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2017-08-31-old-api-eol.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01PYtHfFT2XbVYs9rReKT1LS",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/palvelun-esittely-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01VsoxhA3yupsAPY3jNc3Gwq",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01ALp7ojUvMZABkJvjTyU7Dv",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2017-10-03-release.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01XPCAdbDXf3sBYhU8agoWCV",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/rautatieliikenne.md",
+              "|",
+              "sed",
+              "-n",
+              "580,640p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01VeBoygeWPEkrVeYqgcshBC",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/ais-kuvaus.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JGcxtgzREDDq14uyn6fEz9",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/pysahdyssektorit-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01QngvXgyTaLctsi97C5ozUc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2026-11-13-port-call-v1.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_013NskR7HxDeMJzrvmsBwVF7",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/rajapintojen-muutokset.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JKwEAc3Z2NoJeDvGcezJKB",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2026-10-21-marine-sse-data-end-of-life.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01PsLtrU22rhEqLufMVSWRF2",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/afir-en.md",
+              "|",
+              "sed",
+              "-n",
+              "85,112p"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01LNTJaJfCbtyw6bRUAqob6x",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2026-10-27-road-deprecated-apis.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01X6Z6XHpTJENcd6usxR6izL",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JKEyaB92fSffoJRxpaE3Vf",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_posts/2021-03-30-digitraffic-user-header.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Se6A9gW8yG6x7azy4g8JQ1",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/_developments/yleinen-digitraffic-user-management-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_017JwhbBwDiZvfoFxLwb826n",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-J4Igjf/docs/pages/kayttoehdot-en.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 8,
+        "successfulCompetitorCommands": 8,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 20,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}

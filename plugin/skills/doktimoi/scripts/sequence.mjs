@@ -46,13 +46,24 @@ export function isSequence(text) {
   return lines.length >= 2 && lines.some(arrow) && known.length >= 0.9 * lines.length;
 }
 
+/**
+ * The last quoted text of a statement and what stands between its keyword and that text, or [].
+ * Found by position: one pattern for the whole line takes seconds on a few thousand spaces.
+ * @example lastQuoted('icon queue orders "Orders"') // ['queue orders ', 'Orders']
+ */
+function lastQuoted(line) {
+  const end = line.lastIndexOf('"'), start = end < 1 ? -1 : line.lastIndexOf('"', end - 1);
+  const keyword = start < 0 ? null : /^\s*[a-z][\w+-]*\s+/.exec(line.slice(0, start));
+  return keyword ? [line.slice(keyword[0].length, start), line.slice(start + 1, end)] : [];
+}
+
 /** Short names of participants and boxes, by the longer text that is displayed for them. */
 function aliases(lines) {
   const names = new Map();
   for (const line of lines) {
     if (COMMENT.test(line)) continue;
     const [, first, id] = /"((?:[^"]|"")*)"\s+as\s+(.+)$/.exec(line) ?? [];
-    const [, before, second] = first === undefined ? /^\s*(?:[a-z][\w+-]*\s+)(.*?)\s*"([^"]*)"[^"]*$/.exec(line) ?? [] : [];
+    const [before, second] = first === undefined ? lastQuoted(line) : [];
     // An icon's code point or name stands between the keyword and the id: icon queue orders "Orders".
     const plain = (id?.replace(/\s*(?:[#;{].*)?$/, '') ?? (/^\s*(?:icon|materialdesignicons|fontawesome\w*)\s/.test(line) ? before?.replace(/^\S+\s+/, '') : before))?.trim();
     const shown = label(first ?? second ?? '');

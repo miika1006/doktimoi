@@ -53,13 +53,15 @@ export function claudeEnvironment(parent = process.env) {
  * @param {object[]} events Streamed events, including any hook events before initialization.
  * @param {string} [plugin] Checkout plugin directory, omitted for controls and explicit skill reads.
  * @param {string} [configDir] Claude Code's configuration folder, whose own skills must not load.
+ * @param {string} [mcpServer] The measured tool's own MCP server, the only one allowed.
  * @throws {Error} If initialization is missing or contradicts the intended arm.
  * @example assertClaudeSession(events, pluginDir);
  */
-export function assertClaudeSession(events, plugin, configDir = claudeConfigDir()) {
+export function assertClaudeSession(events, plugin, configDir = claudeConfigDir(), mcpServer = undefined) {
   const init = events.find(event => event.type === 'system' && event.subtype === 'init');
   if (!init || !Array.isArray(init.plugins) || !Array.isArray(init.skills)) throw new Error('Missing Claude init details');
-  if (init.mcp_servers?.length !== 0) throw new Error('Expected no MCP servers');
+  if (!mcpServer && init.mcp_servers?.length !== 0) throw new Error('Expected no MCP servers');
+  if (mcpServer && !(init.mcp_servers?.length === 1 && init.mcp_servers[0].name === mcpServer && init.mcp_servers[0].status === 'connected')) throw new Error(`Expected one connected MCP server, ${mcpServer}`);
   if (init.additional_directories?.length) throw new Error('Unexpected additional directories');
   if (Object.values(init.memory_paths ?? {}).some(Boolean)) throw new Error('Unexpected Claude memory');
   const extra = init.plugins.filter(entry => entry.path !== 'builtin');

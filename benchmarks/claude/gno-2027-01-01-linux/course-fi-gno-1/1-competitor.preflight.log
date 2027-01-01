@@ -1,0 +1,39 @@
+[#7ce78009] gno://docs/0/osa0b.md (score: 1.00)
+  osa0b
+  sä erittäin yleistä. Tapahtumankäsittelijöinä olevia JavaScript-funktioita kutsutaan [callback](https://developer.mozilla.org/en-US/docs/Glossary/Callback_function)- eli takaisinkutsufunktioiksi, sill...
+
+[#fa30cb91] gno://docs/4/osa4c.md (score: 0.44)
+  osa4c
+  : 123456,
+    },
+    {
+      content: 'A proper dinosaur codes with Java',
+      important: false,
+      _id: 221244,
+      user: 141414,
+    },
+  ]
+  ```
+  
+  Mikään ei kuitenkaan määrää dokumenttitietokannoissa, että vii...
+
+[#b8f18f1b] gno://docs/13/osa13a.md (score: 0.43)
+  osa13a
+  <div class="content">
+  
+  Tämän osan materiaali on siirretty osoitteeseen <a href="https://courses.mooc.fi/org/uh-cs/courses/full-stack-open-relational-databases">https://courses.mooc.fi/org/uh-cs/course...
+
+3 result(s) for "what these documents are about" (hybrid)
+[node-llama-cpp] The prebuilt binary for platform "linux" "x64" with Vulkan support is not compatible with the current system, falling back to using no GPU
+[explain] lang: queryLanguage=en (detected)
+[explain] expansion: disabled
+[explain] bm25: 0 candidates
+[explain] vector: 6 candidates (route=exact-vec0, N=420)
+[explain] graph: skipped (graph_disabled)
+[explain] fusion: RRF k=60, 5 unique documents (best rank per list)
+[explain] rerank: disabled
+[explain] timing: lang=16.45ms, expansion=0.06ms, bm25=1.50ms, vector=94.40ms, graph=0.77ms, fusion=3.02ms, rerank=0.85ms, assembly=1.09ms, total=119.53ms
+[explain] counters: expansionCache=0/0, rerankCache=0/0, fallbacks=expansion_disabled|graph_disabled|rerank_disabled
+[explain] result 1: #7ce78009 score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_8aa3cd2de260, source=cli_cwd, final=1.000)
+[explain] result 2: #fa30cb91 score=0.44 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.409, base=0.409, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_8aa3cd2de260, source=cli_cwd, final=0.439)
+[explain] result 3: #b8f18f1b score=0.43 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.404, base=0.404, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_8aa3cd2de260, source=cli_cwd, final=0.434)

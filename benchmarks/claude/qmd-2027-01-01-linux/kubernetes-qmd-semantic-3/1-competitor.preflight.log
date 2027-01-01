@@ -1,0 +1,155 @@
+[
+  {
+    "docid": "#ac5c44",
+    "score": 1,
+    "file": "qmd://docs/contribute/new-content/new-features.md",
+    "line": 14,
+    "title": "For documentation contributors",
+    "context": "Kubernetes documentation: concepts, tasks and reference",
+    "snippet": "@@ -13,4 @@ (12 before, 192 after)\n\nEach major Kubernetes release introduces new features that require documentation.\nNew releases also bring updates to existing features and documentation\n(such as upgrading a feature from alpha to beta).",
+    "explain": {
+      "ftsScores": [
+        0.0000021514980786790118
+      ],
+      "vectorScores": [
+        0.45732182264328003
+      ],
+      "rrf": {
+        "rank": 1,
+        "positionScore": 1,
+        "weight": 1,
+        "baseScore": 0.04865990111891751,
+        "topRankBonus": 0.05,
+        "totalScore": 0.09865990111891751,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 1,
+            "weight": 2,
+            "backendScore": 0.0000021514980786790118,
+            "rrfContribution": 0.03278688524590164
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 3,
+            "weight": 1,
+            "backendScore": 0.45732182264328003,
+            "rrfContribution": 0.015873015873015872
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 1
+    }
+  },
+  {
+    "docid": "#9b28b8",
+    "score": 0.5,
+    "file": "qmd://docs/contribute/generate-ref-docs/kubectl.md",
+    "line": 2,
+    "title": "{{% heading \"prerequisites\" %}}",
+    "context": "Kubernetes documentation: concepts, tasks and reference",
+    "snippet": "@@ -1,4 @@ (0 before, 253 after)\n---\ntitle: Generating Reference Documentation for kubectl Commands\ncontent_type: task\nweight: 90",
+    "explain": {
+      "ftsScores": [
+        0.0000020636179580794874
+      ],
+      "vectorScores": [
+        0.47236305475234985
+      ],
+      "rrf": {
+        "rank": 2,
+        "positionScore": 0.5,
+        "weight": 1,
+        "baseScore": 0.047162673392181595,
+        "topRankBonus": 0.05,
+        "totalScore": 0.0971626733921816,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 5,
+            "weight": 2,
+            "backendScore": 0.0000020636179580794874,
+            "rrfContribution": 0.03076923076923077
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 1,
+            "weight": 1,
+            "backendScore": 0.47236305475234985,
+            "rrfContribution": 0.01639344262295082
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.5
+    }
+  },
+  {
+    "docid": "#495863",
+    "score": 0.33,
+    "file": "qmd://docs/contribute/generate-ref-docs/contribute-upstream.md",
+    "line": 10,
+    "title": "{{% heading \"prerequisites\" %}}",
+    "context": "Kubernetes documentation: concepts, tasks and reference",
+    "snippet": "@@ -9,4 @@ (8 before, 224 after)\nThis page shows how to contribute to the upstream `kubernetes/kubernetes` project.\nYou can fix bugs found in the Kubernetes API documentation or the content of\nthe Kubernetes components such as `kubeadm`, `kube-apiserver`, and `kube-controller-manager`.\n",
+    "explain": {
+      "ftsScores": [
+        0.0000020905868351977497
+      ],
+      "vectorScores": [
+        0.4401369094848633
+      ],
+      "rrf": {
+        "rank": 3,
+        "positionScore": 0.3333333333333333,
+        "weight": 1,
+        "baseScore": 0.04740957966764418,
+        "topRankBonus": 0.02,
+        "totalScore": 0.06740957966764419,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 2,
+            "weight": 2,
+            "backendScore": 0.0000020905868351977497,
+            "rrfContribution": 0.03225806451612903
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 6,
+            "weight": 1,
+            "backendScore": 0.4401369094848633,
+            "rrfContribution": 0.015151515151515152
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.3333333333333333
+    }
+  }
+]
+Structured search: 2 queries (lex+vec)
+├─ lex: documentation
+├─ vec: what this documentation is about
+└─ Searching...
+Embedding 1 query...QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.
+ (1.5s)

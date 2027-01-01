@@ -15,7 +15,7 @@ names give few clues or the answer is inside a PDF, spreadsheet or image.
 Direct searches can be cheaper for a few small files or an exact identifier.
 [Measured results](#measured-results) show how the task and model affect savings.
 
-**Version.** This README describes 0.22.0 ([what's new](#whats-new-in-0220)). An index of an
+**Version.** This README describes 0.22.1 ([what's new](#whats-new-in-0221)). An index of an
 earlier version is rebuilt on first use.
 
 **Quick start for Claude Code** · [Codex and other installation options](#install)
@@ -66,27 +66,15 @@ a round. When a direct file search already answers the question, loading
 the skill can cost more. Compare [whole tasks](benchmarks/README.md#interpreting-provider-totals)
 on the same agent, operating system and material.
 
-## What's new in 0.22.0
+## What's new in 0.22.1
 
-- **Better text recognition.** Pictures and scans are read with PaddleOCR's open models: on ordinary
-  office scans 99.9% of the words that hold a digit are right, against 88.5% before
-  ([measurements](benchmarks/ocr/2026-12-24/README.md)). The first picture downloads about 23 MB.
-- **More in one call.** A `batch` takes up to 40 questions, and a long batch or a `read` of several
-  references prints up to 8,400 tokens.
-- **Passages added to later calls** in Claude Code, from questions asked earlier in the session.
-- **`unread`** lists passages that fit a draft and that the session has not been shown.
-- **Records:** `calculate` divides or subtracts fields of joined records, and a lookup without an exact
-  match shows the nearest records.
-- **Diagrams and code inside documents:** SequenceDiagram.org files, more draw.io exports, and code that
-  keeps its lines and indentation in Word, PDF, HTML and Excel files.
-- **Safer and sturdier.** One broken or locked file no longer stops the searches of a folder, and a folder
-  prepared by someone else can no longer make a search run a program.
-- **Long updates run in the background.** Indexing that takes over 20 seconds no longer holds up the conversation:
-  the assistant says how far it is, and searches answer from the previous index meanwhile.
-- **After updating:** indexes rebuild once and pictures are read again, which takes long in a folder with many pictures. Run `doktimoi install` when the assistant asks for it, and
-  `embed` in folders with semantic search. `DOKTIMOI_OCR_MODELS` replaces `DOKTIMOI_OCR_LANG_PATH`, and some
-  languages, among them Arabic, Hebrew and Vietnamese, can no longer be read from pictures.
+- **Negative numbers** in tables are compared, calculated and matched with their sign, also before a unit (`-12.5 C`).
+  An amount in brackets, such as `(200)`, still marks the answer as partial.
+- **Linux sandbox:** a search no longer starts the rebuild of an older index again and again. It names the `build` command to run.
+- **Long lines in SequenceDiagram.org files** no longer hold up indexing.
+- **After updating:** indexes rebuild once. Text already read from pictures is kept.
 
+0.22.0 brought better text recognition, passages added to later calls, `unread` and updates in the background.
 [Full changelog](CHANGELOG.md)
 
 ## Measured results
@@ -182,7 +170,53 @@ fewer tokens but showed fewer literal evidence phrases in their cited ranges.
 
 ### Other search tools
 
-One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
+**[QMD](https://github.com/tobi/qmd) 2.9.0.** Claude Code 2.1.358 with Opus 5.5 at medium effort on Linux,
+1 January 2027, Doktimoi 0.22.1 as a plugin. First QMD's keyword search, five runs of each tool on each task
+([rules, runs and verdicts](benchmarks/claude/qmd-2027-01-01-linux/README.md)). Accuracy was reviewed by hand without
+seeing which tool gave the answer, except on Kubernetes.
+
+| Task | QMD keyword search | Doktimoi | Token change | List price | Rounds | Accuracy, QMD → Doktimoi |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review, 409 files | 1,079,416 | 186,511 | −82.7% | $0.97 → $0.57 | 22.2 → 4.6 | 27 → 29 of 30 conditions |
+| Finnish statutes, 26 questions | 1,752,325 | 254,841 | −85.5% | $1.28 → $0.77 | 25.6 → 5.0 | equal: 130/130 |
+| Finnish/English notes set, 24 questions | 699,013 | 166,257 | −76.2% | $0.81 → $0.58 | 13.4 → 3.8 | equal: 120/120 |
+| Node API set, 25 questions | 748,449 | 141,080 | −81.2% | $0.77 → $0.44 | 18.4 → 3.8 | 124 → 125 of 125 |
+| Go documentation set, 24 questions | 737,748 | 164,010 | −77.8% | $0.75 → $0.49 | 17.0 → 4.2 | equal: 120/120 |
+
+Then the search QMD's own skill recommends, with everything on: query expansion, vectors and reranking by three local models. The series was
+stopped after 13 of 25 planned runs, when the token difference was plain. Doktimoi's figures are the same five runs as above.
+
+| Task | QMD, all features | Runs | Doktimoi | Token change | List price | Rounds | Accuracy of QMD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review | 1,311,515 | 3 | 186,511 | −85.8% | $1.12 → $0.57 | 23.7 → 4.6 | 17/18 |
+| Finnish statutes | 2,219,358 | 3 | 254,841 | −88.5% | $1.69 → $0.77 | 27.3 → 5.0 | 78/78 |
+| Finnish/English notes set | 1,082,487 | 3 | 166,257 | −84.6% | $1.07 → $0.58 | 17.7 → 3.8 | 72/72 |
+| Node API set | 1,091,723 | 2 | 141,080 | −87.1% | $1.08 → $0.44 | 21.0 → 3.8 | 50/50 |
+| Go documentation set | 1,477,231 | 2 | 164,010 | −88.9% | $1.26 → $0.49 | 25.0 → 4.2 | 48/48 |
+
+Both tools answer equally well: a difference of one or two items is within the spread between runs. Doktimoi needs fewer tokens because
+it takes all questions in one call, and an agent rereads its whole conversation every round. Each task asks about 25 things at once,
+which suits that; with a single question the gap should be much smaller, and it was not measured. QMD does not read the PDF, Office,
+image and table tasks.
+
+**[GNO](https://github.com/gmickel/gno) 2.24.0, [ripgrep-all](https://github.com/phiresky/ripgrep-all) 0.10.10 and [bm25s](https://github.com/oaustegard/claude-skills).** The same day,
+model and Doktimoi version ([rules, runs and verdicts](benchmarks/claude/gno-2027-01-01-linux/README.md)). GNO ran with all its local models and the
+instructions its installer gives to Claude. The comparison was cut short, so GNO has **one run a task**: that shows the size of the gap, not its
+exact value. The other two have two runs a task. Doktimoi has five, and two on PDF/Office and the course.
+
+| Task | Doktimoi | GNO | ripgrep-all | bm25s | Accuracy, in the same order |
+| --- | ---: | ---: | ---: | ---: | --- |
+| PDF and Office set, 24 questions | 121,883 | 1,026,396 | 990,892 | | 47/48, 24/24, 47/48 |
+| Finnish/English notes set | 166,257 | 803,358 | 588,071 | 714,962 | 120/120, 24/24, 48/48, 48/48 |
+| Finnish statutes | 254,841 | 4,322,578 | 481,905 | 3,234,216 | 130/130, 26/26, 52/52, 51/52 |
+| Finnish course, 25 questions | 168,084 | 4,370,442 | | | 50/50, 25/25 |
+| Kubernetes review | 186,511 | | 609,643 | 895,374 | 29/30, 11/12, 11/12 conditions |
+
+Again all tools answer equally well. The list price differs less than the tokens: on the statutes ripgrep-all cost $0.74 and Doktimoi $0.77.
+
+The model of these comparisons is not the one of the tables above, so do not compare their token counts.
+
+**Older single runs.** One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
 own file tools ([pre-registered comparison](benchmarks/claude/prereg-2026-12-10-windows/README.md),
 stopped early because every alternative used more tokens). Accuracy is answers
 supported by the automatic check, then absent facts stated; answers it left for review are not
@@ -517,8 +551,8 @@ Descriptions come from each project's documentation; the measured tools are in
 | Tool | Fits | Formats | Measured here |
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
-| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, single runs on older versions: see [other search tools](#other-search-tools) |
-| GNO | local document search over mixed formats | includes PDF and Office | no |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, its keyword search in five runs and its full search in two or three on each of five tasks: see [other search tools](#other-search-tools) |
+| [GNO](https://github.com/gmickel/gno) | a local knowledge base for people and agents, hybrid ranking | Markdown, PDF, Office | yes, one run on each of four tasks: see [other search tools](#other-search-tools) |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
 

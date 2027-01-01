@@ -77,11 +77,13 @@ The question is only whether another tool comes near Doktimoi in tokens. Claude 
 | --- | --- | --- |
 | [ripgrep-all](https://github.com/phiresky/ripgrep-all) | came closest in December: 1.33 times Doktimoi's tokens on the notes | needs `rg`, pandoc and poppler; no newer commit than the old pin `fce1a28` |
 | [bm25s](https://github.com/oaustegard/claude-skills), skill `bm25` | second closest, 1.42 times | the repository changes daily; check that `bm25/` still exists |
-| [QMD](https://github.com/tobi/qmd), `qmd search` | the best-known document search among them | now 2.9.0; no model file may appear after a search |
+| [QMD](https://github.com/tobi/qmd), `qmd search` | the best-known document search among them | done on five folders on 1 January 2027: [results](../benchmarks/claude/qmd-2027-01-01-linux/README.md) |
 | [GNO](https://github.com/gmickel/gno), `gno search` | never measured, and reads the same kinds of file as Doktimoi | embedding starts by itself in the background; it must be off |
 
 Pin the newest release, or the newest commit where there is none, on the day of the runs. Every tool uses its own skill, or one written from its manual, and keyword search only: no models, MCP servers or accounts.
 If GNO cannot run without its model, leave it out and say so.
+
+GNO, ripgrep-all and bm25s were run on 1 January 2027: [results](../benchmarks/claude/gno-2027-01-01-linux/README.md).
 
 **Not run again:** rgx, Recoll and bm25-search (1.56 to 4.84 times Doktimoi's tokens in December), Meme and QMD Search (a Rust version and a wrapper of QMD),
 and library-docs, GBrain and doc-search (22 to 95% more tokens than plain file tools in November). fidx and Code Context Engine stay unmeasured, the latter because it is made for source code.

@@ -18,9 +18,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const PINS = {
   rga: { repository: 'https://github.com/phiresky/ripgrep-all', commit: 'fce1a28683142b3dbd6ea2f7b719d89c90aee227' },
   rgx: { repository: 'https://github.com/danalec/rgx', commit: '1dfbc6f128a84dedfae46b481bd4b1db3d229dc2' },
-  qmd: { repository: 'https://github.com/tobi/qmd', commit: '335195b753096a232a6a0171ec9c1e11f0d51719' },
+  qmd: { repository: 'https://github.com/tobi/qmd', commit: 'aa247d0ee2e5dc3b83e1270714c0f06ca94e2514' },
+  gno: { repository: 'https://github.com/gmickel/gno', commit: '03a84d973cea4a934c42bf5cbc53a01e4cf99cdf' },
   'bm25-search': { repository: 'https://github.com/ozekimasaki/bm25-search', commit: 'f810eab50be33a5b5ea93adf75011201b7ceca05' },
-  bm25s: { repository: 'https://github.com/oaustegard/claude-skills', commit: '0247d6280d7ed8c7ef8fe62d6afc1c275d928ad1' },
+  bm25s: { repository: 'https://github.com/oaustegard/claude-skills', commit: '7b6b657bde4fc9a7373ec9edabdbd572ae68ad31' },
   // The source of the version the run uses (tag recoll-v1.43.14); the binaries are that version's Ubuntu packages.
   recoll: { repository: 'https://framagit.org/medoc92/recoll', commit: '443fa5e53d466bdb4985ef062f3cc973e8bcff10' },
 };
@@ -35,6 +36,8 @@ export function buildConfigs(machine) {
   const bm25Script = `${dir('bm25-search')}/skills/bm25-search/scripts/bm25.py`;
   const bm25sScript = `${dir('claude-skills')}/bm25/scripts/bm25.py`;
   const qmd = { command: machine.qmd.command, prefix: machine.qmd.argsPrefix ?? [] };
+  // Its launcher is called by the short name the project's skill uses; the run needs that folder on PATH.
+  const qmdCall = (...args) => ({ command: qmd.command, argsPrefix: [...qmd.prefix, ...args], ...(qmd.prefix.length ? {} : { alias: 'qmd' }) });
   const node = process.execPath.replace(/\\/g, '/');
   const recollWsl = path.join(here, 'recoll-wsl.mjs').replace(/\\/g, '/');
   const qmdEnv = { QMD_CONFIG_DIR: '{workspace}/qmd-config', XDG_CACHE_HOME: '{workspace}/qmd-cache' };
@@ -54,10 +57,10 @@ export function buildConfigs(machine) {
     },
     qmd: {
       name: 'qmd', ...PINS.qmd, sourcePath: dir('qmd'), skillPath: `${dir('qmd')}/skills/qmd/SKILL.md`, env: qmdEnv,
-      setup: [{ command: qmd.command, args: [...qmd.prefix, 'collection', 'add', '{docs}', '--name', 'docs'] }],
+      setup: [{ command: qmd.command, args: [...qmd.prefix, 'collection', 'add', '{docs}', '--name', 'docs', '--mask', '**/*.{md,html}'] }],
       instructions: `Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. ${CITE}`,
-      searchCommands: [{ command: qmd.command, argsPrefix: [...qmd.prefix, 'search'] }],
-      readCommands: [{ command: qmd.command, argsPrefix: [...qmd.prefix, 'get'] }, { command: qmd.command, argsPrefix: [...qmd.prefix, 'multi-get'] }, { command: qmd.command, argsPrefix: [...qmd.prefix, 'ls'] }],
+      searchCommands: [qmdCall('search')],
+      readCommands: [qmdCall('get'), qmdCall('multi-get'), qmdCall('ls'), qmdCall('status'), qmdCall('collection', 'list')],
     },
     'bm25-search': {
       name: 'bm25-search', ...PINS['bm25-search'], sourcePath: dir('bm25-search'), skillPath: `${dir('bm25-search')}/skills/bm25-search/SKILL.md`,

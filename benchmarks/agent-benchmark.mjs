@@ -41,6 +41,11 @@ export function commandWords(command, unwrap = true) {
       // In double quotes a backslash is literal unless it escapes $, ` or a newline (regex escapes such as "2\.3").
       // A $ that cannot start an expansion stays literal in bash, as in the regex anchor "kuusi$|kuukautta".
       else { if (quote === '"' && (ch === '`' || ch === '$' && /[\w{(?!#@*$-]/.test(command[i + 1] ?? '') || ch === '\\' && /[$`\n]/.test(command[i + 1] ?? '\n'))) return null; word += ch; }
+    } else if (ch === '$' && !active && command[i + 1] === "'") {
+      // $'...' as QMD's skill writes several lines in one argument: only the plain escapes, anything else stays refused.
+      const text = command.slice(i).match(/^\$'((?:[^'\\]|\\[nt'"\\])*)'/);
+      if (!text) return null;
+      word += text[1].replace(/\\(.)/g, (_, escaped) => ({ n: '\n', t: '\t' })[escaped] ?? escaped); active = true; i += text[0].length - 1;
     } else if (ch === "'" || ch === '"') { quote = ch; active = true; }
     else if (/\s/.test(ch)) { if (active) { words.push(word); word = ''; active = false; } }
     else { if (/[;&|<>$`\\(){}*?\[\]~]/.test(ch)) return null; word += ch; active = true; }
@@ -160,7 +165,9 @@ export function commandGroups(command) {
   for (let i = 0; i < command.length; i++) {
     const ch = command[i];
     if (ch === '\\' && quote !== "'" && command[i + 1]) { part += ch + command[++i]; }
-    else if (quote) { part += ch; if (ch === quote) quote = ''; }
+    else if (quote) { part += ch; if (ch === (quote === '$' ? "'" : quote)) quote = ''; }
+    // Unlike '...', the $'...' form can hold an escaped apostrophe, so it does not end there.
+    else if (ch === '$' && command[i + 1] === "'") { quote = '$'; part += ch + command[++i]; }
     else if (ch === "'" || ch === '"') { quote = ch; part += ch; }
     else if (ch === ';' || ch === '\n' || ch === '&' && command[i + 1] === '&') {
       if (part.trim()) groups.push(commandGroupWords(part));
@@ -199,9 +206,14 @@ export function samePath(a, b) {
   return windows ? String(a).replace(/\\/g, '/').toLowerCase() === String(b).replace(/\\/g, '/').toLowerCase() : a === b;
 }
 
+/** Tells whether the words call the tool by its path or by the short name (`alias`) it has on PATH. */
+function startsTool(words, call) {
+  return samePath(words[0], call.command) || !!call.alias && words[0] === call.alias;
+}
+
 /** Tells whether parsed command words start with one of the configured calls. */
 function matchesCall(words, calls = []) {
-  return !!words && calls.some(call => samePath(words[0], call.command) && call.argsPrefix.every((arg, i) => samePath(words[i + 1], arg)));
+  return !!words && calls.some(call => startsTool(words, call) && call.argsPrefix.every((arg, i) => samePath(words[i + 1], arg)));
 }
 
 export function hybridEvidence(words, output, config) {
@@ -215,6 +227,17 @@ export function hybridEvidence(words, output, config) {
       !p.diagnostics?.execution?.partial_reason && !p.diagnostics?.execution?.semantic_unavailable &&
       Array.isArray(p.results) && p.results.some(row => Number.isFinite(row?.sources?.vector)));
   }
+  // Found documents, and no sign that the vectors or a model were missing. The preflight asks for the scores themselves.
+  if (config.hybridEvidence === 'qmd-query') {
+    const vectors = words.some(word => /^(?:vec|hyde):[ \t]*\S/m.test(word)), scores = /"vectorScores":\s*\[\s*[\d.]/.test(output);
+    return words.includes('query') && /qmd:\/\/|"file":/.test(output) && !/need embeddings|sqlite-vec extension is unavailable|Reranker unavailable/.test(output)
+      && (!words.includes('--explain') || vectors && scores);
+  }
+  // `--explain` prints how many candidates the vectors gave: none when the folder is not embedded. An agent's ordinary query prints only the mode.
+  if (config.hybridEvidence === 'gno-query') {
+    return words.includes('query') && /gno:\/\//.test(output) && /\(hybrid\)|"mode":\s*"hybrid"/.test(output)
+      && (!words.includes('--explain') || /vector: [1-9]\d* candidates/.test(output));
+  }
   if (config.hybridEvidence === 'meme-structured') {
     const query = words.find(word => /^lex:[ \t]*\S/m.test(word) && /^(?:vec|hyde):[ \t]*\S/m.test(word));
     if (!query || !words.includes('query') || !words.includes('--explain')) return false;
@@ -225,6 +248,11 @@ export function hybridEvidence(words, output, config) {
         c?.source === 'vec' && vectors.some(([, kind, text]) => c.queryType === kind && c.query === text.trim()) && Number.isFinite(c.backendScore))));
   }
   return false;
+}
+
+/** The same for a tool call over MCP: GNO names the abilities a bundle used, or the mode of a query. */
+function mcpHybridEvidence(output, config) {
+  return config.hybridEvidence === 'gno-query' && /gno:\/\//.test(output) && /"semanticSearch"(?!:\s*false)|"mode":\s*"hybrid"/.test(output);
 }
 
 export async function verifyArtifacts(artifacts = []) {
@@ -250,13 +278,18 @@ export function validateCompetitor(config) {
   if (!validEnv(config.env)) throw new Error('Invalid competitor env');
   if (!['lexical', 'hybrid'].includes(config.retrieval ?? 'lexical')) throw new Error('Invalid competitor retrieval');
   if (config.retrieval === 'hybrid') {
-    if (!['fidx-v2', 'meme-structured'].includes(config.hybridEvidence) ||
+    if (!['fidx-v2', 'meme-structured', 'qmd-query', 'gno-query'].includes(config.hybridEvidence) ||
         typeof config.backend?.requested !== 'string' || !config.backend.requested.trim() ||
         !Array.isArray(config.artifacts) || !config.artifacts.length || !config.preflight) {
       throw new Error('Hybrid competitor requires native evidence, requested backend, artifacts and preflight');
     }
   }
+  // An MCP server of the tool, for Claude Code only: `search` names the tools that count as searches, every other one as a read.
+  const { mcp } = config;
+  if (mcp !== undefined && !(mcp && /^[a-z0-9][a-z0-9-]*$/.test(mcp.name ?? '') && path.isAbsolute(mcp.command ?? '') && validEnv(mcp.env) &&
+      [mcp.args, mcp.search].every(list => Array.isArray(list) && list.every(arg => typeof arg === 'string')) && mcp.search.length)) throw new Error('Invalid competitor mcp');
   if (config.artifacts !== undefined && !Array.isArray(config.artifacts)) throw new Error('Invalid competitor artifacts');
+  if (config.agentMinutes !== undefined && !(Number.isInteger(config.agentMinutes) && config.agentMinutes > 0)) throw new Error('Invalid competitor agentMinutes');
   for (const artifact of config.artifacts ?? []) {
     if (!path.isAbsolute(artifact?.path ?? '') || !/^[a-f0-9]{64}$/.test(artifact.sha256 ?? '')) throw new Error('Invalid competitor artifact');
   }
@@ -284,6 +317,7 @@ function resolveCompetitor(config, workspace) {
     ...config, env: expandEnv(config.env), instructions: expand(config.instructions),
     preflight: config.preflight && { ...config.preflight, args: config.preflight.args.map(expand), env: expandEnv(config.preflight.env) },
     setup: config.setup.map(call => ({ ...call, args: call.args.map(expand), env: expandEnv(call.env) })),
+    ...(config.mcp && { mcp: { ...config.mcp, args: config.mcp.args.map(expand), env: expandEnv(config.mcp.env) } }),
     searchCommands: config.searchCommands.map(call => ({ ...call, argsPrefix: call.argsPrefix.map(expand) })),
     readCommands: (config.readCommands ?? []).map(call => ({ ...call, argsPrefix: call.argsPrefix.map(expand) })),
   };
@@ -377,6 +411,17 @@ function auditItems(events, mode, competitor, workspace) {
       audit.drafts = (audit.drafts ?? 0) + 1;
       continue;
     }
+    if (item.type === 'mcp_tool_call' && mode === 'competitor' && competitor.mcp && item.server === competitor.mcp.name) {
+      if (!competitor.mcp.search.includes(item.tool)) { audit.referenceReads++; continue; }
+      const succeeded = item.exit_code === 0;
+      audit.competitorCommands++;
+      if (succeeded) audit.successfulCompetitorCommands++;
+      if (competitor.retrieval === 'hybrid' && mcpHybridEvidence(item.aggregated_output ?? '', competitor)) {
+        audit.hybridCommands++;
+        if (succeeded) audit.successfulHybridCommands++;
+      }
+      continue;
+    }
     if (['web_search', 'mcp_tool_call', 'file_change', 'subagent'].includes(item.type)) audit.violations.push({ id: item.id, type: item.type, ...(item.subagent && { subagent: item.subagent }) });
     // The host refused the call, so nothing entered the context; keep the attempt for review.
     if (item.type === 'denied_tool') audit.deniedAttempts.push({ id: item.id, command: item.command });
@@ -417,7 +462,7 @@ function auditItems(events, mode, competitor, workspace) {
         }
         else if (matchesCall(words, competitor.readCommands)) audit.referenceReads++;
         // The tool's own help, version or adapter list (only options, so no code, script or path), like doktimoi --help.
-        else if (words.length > 1 && competitor.searchCommands.some(call => samePath(words[0], call.command)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
+        else if (words.length > 1 && competitor.searchCommands.some(call => startsTool(words, call)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
         // Filtering a saved tool output (see savedToolOutput) searches text the tool already returned, not the corpus.
         else if (workspace && ['grep', 'head', 'tail', 'sed', 'wc'].includes(words[0]) && savedToolOutput(words.at(-1), workspace) &&
             words.slice(1, -1).every(word => !/[\\/]/.test(word))) audit.referenceReads++;
@@ -731,7 +776,10 @@ function claudeItem({ name, input }) {
   if (name === 'Glob') return { type: 'command_execution', command: `rg --files -g ${JSON.stringify(input.pattern)} "${slash(input.path ?? '.')}"` };
   if (['WebSearch', 'WebFetch'].includes(name)) return { type: 'web_search' };
   if (['Edit', 'Write', 'MultiEdit', 'NotebookEdit'].includes(name)) return { type: 'file_change', path: input.file_path };
-  if (name.startsWith('mcp__')) return { type: 'mcp_tool_call' };
+  if (name.startsWith('mcp__')) {
+    const [, server, ...tool] = name.split('__');
+    return { type: 'mcp_tool_call', server, tool: tool.join('__'), arguments: input };
+  }
   if (['Agent', 'Task'].includes(name)) return { type: 'subagent', subagent: String(input?.subagent_type ?? '') };
   if (name === 'Skill') return { type: 'skill', skill: String(input?.skill ?? '') };
   return { type: 'other_tool', name };
@@ -822,6 +870,7 @@ async function main() {
   if (values.competitor && !['both', 'competitor'].includes(values.arm)) throw new Error('Competitors require --arm both or competitor');
   const competitorText = values.competitor ? await fs.readFile(path.resolve(values.competitor), 'utf8') : null;
   const competitor = competitorText ? validateCompetitor(JSON.parse(competitorText)) : null;
+  if (competitor?.mcp && values.agent !== 'claude') throw new Error('A competitor with an MCP server needs --agent claude');
   let competitorEvidence = null;
   if (competitor) {
     await verifyArtifacts(competitor.artifacts);
@@ -1003,7 +1052,7 @@ async function main() {
         const instructions = sessionContext && mode === 'doktimoi'
           ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
-          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
+          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' && !['qmd-query', 'gno-query'].includes(resolvedCompetitor.hybridEvidence) ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
         const runtime = !usesFiles(mode) && values.agent === 'codex' && process.platform === 'win32'
           ? await windowsRuntime(workspace) : process.execPath;
@@ -1011,8 +1060,10 @@ async function main() {
           agent: values.agent, runtime, instructions, batch: values.arm.startsWith('batch-') });
         await fs.writeFile(path.join(output, `${name}.prompt.txt`), prompt);
         if (mode === 'subagent') await fs.writeFile(path.join(output, `${name}.agents.json`), JSON.stringify(subagentDefinition({ skill, docs: path.join(workspace, 'docs'), model: values['subagent-model'], retrieval: values.retrieval }), null, 2) + '\n');
+        const server = mode === 'competitor' ? resolvedCompetitor.mcp : undefined, mcp = server && { name: server.name, file: path.join(workspace, 'mcp.json') };
+        if (server) await fs.writeFile(mcp.file, JSON.stringify({ mcpServers: { [server.name]: { type: 'stdio', command: server.command, args: server.args, env: { ...resolvedCompetitor.env, ...server.env } } } }, null, 2) + '\n');
         const args = values.agent === 'claude'
-          ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'] })
+          ? claudeArgs(values, mode, path.join(workspace, 'docs'), { skill, cli, subagentModel: values['subagent-model'], mcp })
           : codexArgs(values, { workspace, answer: path.join(output, `${name}.answer.md`) });
         const stdout = openSync(path.join(output, `${name}.events.jsonl`), 'wx');
         const stderr = openSync(path.join(output, `${name}.stderr.log`), 'wx');
@@ -1022,7 +1073,9 @@ async function main() {
         try {
           const agentEnv = mode === 'competitor' ? { ...env, ...resolvedCompetitor.env } : env;
           run = values.agent === 'codex' ? await runCodex(args, workspace, agentEnv, prompt, stdout, stderr)
-            : spawnSync(values.agent, args, { cwd: workspace, env: agentEnv, input: prompt, stdio: ['pipe', stdout, stderr], timeout: 900000 });
+            : spawnSync(values.agent, args, { cwd: workspace, env: agentEnv, input: prompt, stdio: ['pipe', stdout, stderr],
+              // A tool that runs its models on the processor needs longer than a quarter of an hour for its searches.
+              timeout: (mode === 'competitor' && resolvedCompetitor.agentMinutes || 15) * 60000 });
         }
         finally { closeSync(stdout); closeSync(stderr); }
         const elapsedMs = Math.round(performance.now() - started);
@@ -1048,7 +1101,7 @@ async function main() {
         const transcript = raw;
         if (values.agent === 'claude') {
           const events = raw.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-          assertClaudeSession(events, mode === 'plugin' ? pluginDir : undefined);
+          assertClaudeSession(events, mode === 'plugin' ? pluginDir : undefined, undefined, mcp?.name);
           await fs.writeFile(path.join(output, `${name}.answer.md`), events.findLast(e => e.type === 'result')?.result ?? '');
           claudeRounds = claudeModelRounds(raw);
           raw = claudeToCodexEvents(raw);
@@ -1219,7 +1272,7 @@ export function armInstructions(mode, { retrieval, skill, docs }) {
  * In a folder with vectors its session note asks for `unread --draft "plan.md"`, so there it may write
  * Markdown files beside the documents, as any user's agent can.
  */
-export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 'skills', 'doktimoi'), subagentModel = 'haiku' } = {}) {
+export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 'skills', 'doktimoi'), subagentModel = 'haiku', mcp } = {}) {
   if (mode === 'batched') mode = 'baseline';
   const plugin = mode === 'plugin', subagent = mode === 'subagent';
   if (plugin || subagent) mode = 'doktimoi';
@@ -1233,10 +1286,10 @@ export function claudeArgs(values, mode, docs, { skill = path.join(pluginDir, 's
   const denied = { baseline: [], competitor: ['Grep', 'Glob', 'PowerShell'] }[mode] ?? ['Grep', ...corpus];
   return ['-p', '--output-format', 'stream-json', '--verbose', '--model', values.model, '--effort', values.effort,
     // --debrief resumes the session after the measured run, so it must be kept.
-    ...(plugin ? ['--plugin-dir', path.resolve(pluginDir)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(values.debrief ? [] : ['--no-session-persistence']),
+    ...(plugin ? ['--plugin-dir', path.resolve(pluginDir)] : []), '--setting-sources', 'project', '--strict-mcp-config', ...(mcp ? ['--mcp-config', mcp.file] : []), ...(values.debrief ? [] : ['--no-session-persistence']),
     // Permission rules apply to the sub-agent too, so it keeps the Doktimoi arm's allow-list and denies; the audit holds the main agent to delegation.
     ...(subagent ? ['--agents', JSON.stringify(subagentDefinition({ skill, docs, model: subagentModel, retrieval: values.retrieval }))] : []),
-    '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, ...(drafts ? [`Edit(${path.posix.dirname(absolute)}/*.md)`] : []), '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), ...(drafts ? [`Edit(${absolute}/**)`] : ['Edit', 'Write']), 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];
+    '--allowedTools', ...(subagent ? ['Agent'] : []), ...tools, ...(mcp ? [`mcp__${mcp.name}`] : []), ...(drafts ? [`Edit(${path.posix.dirname(absolute)}/*.md)`] : []), '--disallowedTools', 'WebSearch', 'WebFetch', ...(subagent ? [] : ['Agent']), ...(drafts ? [`Edit(${absolute}/**)`] : ['Edit', 'Write']), 'NotebookEdit', ...(plugin ? [] : ['Skill']), 'Workflow', ...denied];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

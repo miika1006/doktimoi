@@ -1,0 +1,131 @@
+[
+  {
+    "docid": "#436e98",
+    "score": 1,
+    "file": "qmd://docs/_posts/2019-10-30-lam-en.md",
+    "line": 2,
+    "title": "2019-10-30-lam-en",
+    "context": "Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English",
+    "snippet": "@@ -1,4 @@ (0 before, 13 after)\n---\ntitle: 'TMS data documentation available'\ncategories: en News\nimage:",
+    "explain": {
+      "ftsScores": [
+        0.8223452275527694
+      ],
+      "vectorScores": [
+        0.3985944986343384
+      ],
+      "rrf": {
+        "rank": 1,
+        "positionScore": 1,
+        "weight": 1,
+        "baseScore": 0.04918032786885246,
+        "topRankBonus": 0.05,
+        "totalScore": 0.09918032786885246,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 1,
+            "weight": 2,
+            "backendScore": 0.8223452275527694,
+            "rrfContribution": 0.03278688524590164
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 1,
+            "weight": 1,
+            "backendScore": 0.3985944986343384,
+            "rrfContribution": 0.01639344262295082
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 1
+    }
+  },
+  {
+    "docid": "#c98722",
+    "score": 0.5,
+    "file": "qmd://docs/_posts/2020-02-18-release-en.md",
+    "line": 26,
+    "title": "2020-02-18-release-en",
+    "context": "Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English",
+    "snippet": "@@ -25,4 @@ (24 before, 1 after)\n-section and also from\n[Swagger-documentation](https://tie.digitraffic.fi/api/v1/metadata/documentation/swagger-ui.html#/Data%20v2/getCameraOrPresetHistoryUsingGET).\n\nWe apologize for any inconvenience.",
+    "explain": {
+      "ftsScores": [
+        0.8122022970340146
+      ],
+      "vectorScores": [],
+      "rrf": {
+        "rank": 2,
+        "positionScore": 0.5,
+        "weight": 1,
+        "baseScore": 0.03225806451612903,
+        "topRankBonus": 0.02,
+        "totalScore": 0.052258064516129035,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 2,
+            "weight": 2,
+            "backendScore": 0.8122022970340146,
+            "rrfContribution": 0.03225806451612903
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.5
+    }
+  },
+  {
+    "docid": "#2b7797",
+    "score": 0.33,
+    "file": "qmd://docs/_posts/2017-08-31-old-api-eol.md",
+    "line": 20,
+    "title": "2017-08-31-old-api-eol",
+    "context": "Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English",
+    "snippet": "@@ -19,4 @@ (18 before, 1 after)\n\n[`https://tie.digitraffic.fi/api/v1/metadata/documentation/swagger-ui.html`](https://tie.digitraffic.fi/api/v1/metadata/documentation/swagger-ui.html)\n\nMikäli tarvitset yhä vanhaa rajapintaa johonkin, otathan pikaisesti yhteyttä.",
+    "explain": {
+      "ftsScores": [
+        0.7994225973464725
+      ],
+      "vectorScores": [],
+      "rrf": {
+        "rank": 3,
+        "positionScore": 0.3333333333333333,
+        "weight": 1,
+        "baseScore": 0.031746031746031744,
+        "topRankBonus": 0.02,
+        "totalScore": 0.05174603174603175,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 3,
+            "weight": 2,
+            "backendScore": 0.7994225973464725,
+            "rrfContribution": 0.031746031746031744
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.3333333333333333
+    }
+  }
+]
+Structured search: 2 queries (lex+vec)
+├─ lex: documentation
+├─ vec: what this documentation is about
+└─ Searching...
+Embedding 1 query...QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.
+ (1.4s)

@@ -1,0 +1,3 @@
+My background search for a worldwide Boeing fleet count (the full query with expansion and reranking, for po-23) hit its 10-minute limit and was stopped before it returned anything.
+
+I didn't restart it. Keyword searches for "worldwide" and "fleet" found no count. The Costs of Compliance and Applicability sections of the notice give only the 73 U.S.-registered airplanes and the service bulletin that identifies the affected planes. So po-23 stays "NOT DOCUMENTED", and all the other answers stand as given.

@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { parseBatch, passageQuestions } from '../../plugin/skills/doktimoi/scripts/requests.mjs';
+import { joinDashedAsks, parseBatch, passageQuestions } from '../../plugin/skills/doktimoi/scripts/requests.mjs';
 import { verifyCorpus } from '../agent-benchmark.mjs';
 import { answerCitations, corpusLines, countTokens, firstRetrievalRound, mapRoot, prepareCorpus, rangeChecks, recordedEvidence, runCalls, validateQuestionSet } from '../offline-metric.mjs';
 import { citations as namedSources, gradeAnswer, loadCorpus, sections } from '../corpora/check-answers.mjs';
@@ -132,7 +132,7 @@ export async function openCorpus(corpus, { cli, work, vectors }) {
     root, project, close: () => project.close(),
     /** Runs one batch command line as the command does, in the given mode; returns what it prints. */
     async batch(args, mode) {
-      const { values: given } = parseArgs({ args, allowPositionals: true, options: {
+      const { values: given } = parseArgs({ args: joinDashedAsks(args), allowPositionals: true, options: {
         ask: { type: 'string', multiple: true }, requests: { type: 'string' }, path: { type: 'string', multiple: true }, exclude: { type: 'string', multiple: true },
         where: { type: 'string', multiple: true }, budget: { type: 'string' }, mode: { type: 'string' }, scope: { type: 'string' },
         verify: { type: 'boolean' }, metrics: { type: 'boolean' },
@@ -399,7 +399,7 @@ export function askedOf(call, from, to) {
  */
 export function askedIn(args) {
   const list = { type: 'string', multiple: true };
-  const { values } = parseArgs({ args, strict: false, options: {
+  const { values } = parseArgs({ args: joinDashedAsks(args), strict: false, options: {
     ask: list, path: list, exclude: list, where: list, scope: { type: 'string' }, requests: { type: 'string' },
   } });
   const questions = values.requests ? passageQuestions(parseBatch(values.requests)) : (values.ask ?? []).map(text => ({ text }));

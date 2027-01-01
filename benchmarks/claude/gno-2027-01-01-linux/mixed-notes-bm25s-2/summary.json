@@ -1,0 +1,287 @@
+{
+  "startedAt": "2027-01-01T14:05:44.935Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "bm25s",
+    "repository": "https://github.com/oaustegard/claude-skills",
+    "commit": "7b6b657bde4fc9a7373ec9edabdbd572ae68ad31",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude-skills",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude-skills/bm25/SKILL.md",
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/py/bin/python",
+        "args": [
+          "-c",
+          "import bm25s; print(bm25s.__version__)"
+        ]
+      }
+    ],
+    "instructions": "The skill's script is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude-skills/bm25/scripts/bm25.py; ignore the /mnt paths in SKILL.md. Search the corpus at {docs} with one or more quoted queries. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/py/bin/python",
+        "argsPrefix": [
+          "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude-skills/bm25/scripts/bm25.py",
+          "--no-cache",
+          "{docs}"
+        ]
+      }
+    ],
+    "configSha256": "a1c831acbf22505a4ed4b015fe060c0e9e3377ee3d016de5bc54dbe11b5f8678",
+    "sourceTree": "9b721bd976255df22988bcadbe114d3bc728e527",
+    "skillSha256": "24f596312e6e047410ce20ef2585a28754e977d3f9cb52905ac26a719d722967"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/mixed-notes/task.md",
+  "taskSha256": "fa4f92ce6df73b1242d12572bb29f1a83c126cd96aff76b334ddaa75e4eb6294",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 95415,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 293,
+      "threadId": "0e965949-1dd0-462a-9a6c-182882d8263c",
+      "usage": {
+        "input_tokens": 843434,
+        "cached_input_tokens": 755250,
+        "cache_write_input_tokens": 88156,
+        "output_tokens": 9107,
+        "cost_usd": 1.0385499999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 843434,
+            "cached_input_tokens": 755250,
+            "cache_write_input_tokens": 88156,
+            "output_tokens": 9107,
+            "cost_usd": 1.0385499999999999
+          }
+        }
+      },
+      "totalTokens": 852541,
+      "uncachedInputTokens": 88184,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 843434,
+          "cached_input_tokens": 755250,
+          "cache_write_input_tokens": 88156,
+          "output_tokens": 9107,
+          "cost_usd": 1.0385499999999999
+        }
+      },
+      "commands": 23,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 55299,
+      "modelRounds": 14,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_015hHwAJdrw1sVd1c78zoa4L",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/ohjeita-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0189oVp1rq7WFoQ98LDF1LQg",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/ohjeita.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_019xtbvc7z5vhkbf45XXy8DE",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/_posts/2024-12-03-api-throttles-turned-on-en.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2021-03-30-digitraffic-user-header.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2021-03-30-digitraffic-user-header-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01ST6zNeLtrT8hbizGDvA29i",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/_posts/2017-08-31-old-api-eol.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2026-10-21-marine-sse-data-end-of-life.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2026-11-13-port-call-v1.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2026-10-27-road-deprecated-apis.md",
+              "/tmp/document-task-5CtyQw/docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_017og99Tua7aDnDjMJqYGve1",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/rajapintojen-muutokset.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_014dJBYnnVvMfY2ejryptnpE",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/kayttoehdot-en.md",
+              "/tmp/document-task-5CtyQw/docs/pages/palvelun-esittely-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01JMqNg19p43M1Xe8LLNi9rH",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-5CtyQw/docs/pages/rautatieliikenne-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_016rEMRFYRm69gzxK36erRsU",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/_developments/rata-gtfs-rt.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_011TDG8y1P3pPABEqVYn1vKY",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/pysahdyssektorit-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01V8CzYY71XXxcnD8mNnPhnb",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/ais-kuvaus.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01Gn58AfmR5p31uj7kCKNCUE",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/afir-en.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01WRZFi7TrKhu4jBXK5hsVs4",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/pages/lam.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01KiBCWPb2D5mbnBhhPdThUC",
+            "words": [
+              "cat",
+              "-n",
+              "/tmp/document-task-5CtyQw/docs/_posts/2017-10-03-release.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01YVc6vqvvHJ6rEqgPTashuu",
+            "words": [
+              "cat",
+              "/tmp/document-task-5CtyQw/docs/pages/rautatieliikenne.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_0194RnfKizCRiLotRPtS5VxZ",
+            "words": [
+              "cat",
+              "/tmp/document-task-5CtyQw/docs/pages/rautatieliikenne.md"
+            ],
+            "wasReturned": true
+          },
+          {
+            "id": "toolu_01NCquyyt3ev78YtPNASCXVG",
+            "words": [
+              "cat",
+              "/tmp/document-task-5CtyQw/docs/pages/rautatieliikenne.md"
+            ],
+            "wasReturned": true
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 6,
+        "successfulCompetitorCommands": 6,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 17,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 2,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}

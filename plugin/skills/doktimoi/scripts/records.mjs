@@ -53,14 +53,15 @@ function ocrOperand(answer, record, field, ref) {
 }
 
 /**
- * Reads an unsigned decimal. Three digits after one separator (19.498) could be thousands, so it is
- * refused unless `decimalSeparator` says the same column writes that separator as a decimal point.
+ * Reads a decimal; a hyphen, a minus sign or an en dash makes it negative. Three digits after one
+ * separator (19.498) could be thousands, so it is refused unless `decimalSeparator` says the same
+ * column writes that separator as a decimal point.
  */
 function decimal(text, decimalSeparator) {
-  const match = /^(\d+)(?:([.,])(\d+))?$/.exec(String(text ?? '').trim());
-  if (!match || (match[3]?.length === 3 && match[1] !== '0' && match[1].length <= 3 && match[2] !== decimalSeparator)) return;
-  const digits = match[3] ?? '';
-  return { n: BigInt(match[1] + digits), scale: digits.length };
+  const [found, sign, whole, separator, digits = ''] = /^([-−–])?(\d+)(?:([.,])(\d+))?$/.exec(String(text ?? '').trim()) ?? [];
+  if (!found || (digits.length === 3 && whole !== '0' && whole.length <= 3 && separator !== decimalSeparator)) return;
+  const n = BigInt(whole + digits);
+  return { n: sign ? -n : n, scale: digits.length };
 }
 const scaled = (a, scale) => a.n * 10n ** BigInt(scale - a.scale);
 function compare(a, b) {
@@ -69,19 +70,22 @@ function compare(a, b) {
   return diff < 0n ? -1 : diff > 0n ? 1 : 0;
 }
 function display({ n, scale }) {
+  if (n < 0n) return '−' + display({ n: -n, scale });
   const s = String(n).padStart(scale + 1, '0');
   return scale ? (s.slice(0, -scale) + '.' + s.slice(-scale)).replace(/0+$/, '').replace(/\.$/, '') : s;
 }
 /**
- * A quotient rounded half up to four decimals, or to more when it would keep fewer than six digits.
+ * A quotient rounded to four decimals, halves away from zero, or to more when it would keep fewer than six digits.
  * @example quotient({ n: 1n, scale: 0 }, { n: 3n, scale: 0 }) // { text: '0.333333', exact: false }
  */
 function quotient(a, b) {
-  const top = a.n * 10n ** BigInt(b.scale), bottom = b.n * 10n ** BigInt(a.scale);
+  const size = n => n < 0n ? -n : n;
+  const top = size(a.n) * 10n ** BigInt(b.scale), bottom = size(b.n) * 10n ** BigInt(a.scale);
   let scale = 4;
   while (top && scale < 30 && top * 10n ** BigInt(scale) / bottom < 100000n) scale++;
   const shifted = top * 10n ** BigInt(scale);
-  return { text: display({ n: (2n * shifted + bottom) / (2n * bottom), scale }), exact: shifted % bottom === 0n };
+  const rounded = (2n * shifted + bottom) / (2n * bottom);
+  return { text: display({ n: a.n < 0n === b.n < 0n ? rounded : -rounded, scale }), exact: shifted % bottom === 0n };
 }
 const today = value => /^\d{4}-\d\d-\d\d$/.test(value) && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 const at = record => record.source + ':' + (record.line ?? record.location.replace(/^lines:/, ''));
@@ -150,7 +154,7 @@ export async function recordQuestion(q, ctx) {
   function columnSeparator(records, label) {
     const used = new Set(), decimalPoint = new Set();
     for (const record of records) for (const field of fieldsFor(record, label)) {
-      const match = /^\d+([.,])(\d+)$/.exec(String(field.numeric ?? field.value ?? '').trim());
+      const match = /^[-−–]?\d+([.,])(\d+)$/.exec(String(field.numeric ?? field.value ?? '').trim());
       if (!match) continue;
       used.add(match[1]);
       if (match[2].length !== 3) decimalPoint.add(match[1]);
@@ -263,7 +267,7 @@ export async function recordQuestion(q, ctx) {
           } else if (folded(field.value) === folded(needle)) caseless.push(record);
           continue;
         }
-        const parts = /^(\d+(?:[.,]\d+)?)\s+([^\d\s].*)$/u.exec(field.value);
+        const parts = /^([-−–]?\d+(?:[.,]\d+)?)\s+([^\d\s].*)$/u.exec(field.value);
         const unit = field.unit ?? parts?.[2] ?? operation.unit;
         units.add(folded(unit ?? ''));
         if (units.size > 1 || unit && operation.unit && folded(unit) !== folded(operation.unit)) {
@@ -411,7 +415,7 @@ export async function recordQuestion(q, ctx) {
           issue(answer, 'partial', 'missing_unit', `add ${c.quantity ? 'charge' : 'compare'}.unit: the unit in the "${[].concat(c.rate)[0]}" label`);
           continue;
         }
-        if (!quantity || operands.unit && folded(operands.unit) !== folded(unit)) {
+        if (!quantity || quantity.n < 0n || operands.unit && folded(operands.unit) !== folded(unit)) {
           fail('invalid_quantity_or_unit', source); continue;
         }
         const categories = records.flatMap(r => fieldsFor(r, c.row)).map(f => f.value);
@@ -425,7 +429,7 @@ export async function recordQuestion(q, ctx) {
           const rateField = await getField([row], c.rate), capField = await getField([row], c.cap);
           if (!rateField || !capField) continue;
           const rate = decimal(rateField.numeric ?? rateField.value), cap = decimal(capField.numeric ?? capField.value);
-          if (!rate || !cap) { fail('invalid_tariff_operand', at(row)); continue; }
+          if (!rate || !cap || rate.n < 0n || cap.n < 0n) { fail('invalid_tariff_operand', at(row)); continue; }
           if (!literal(rateField.unit ?? rateField.label, c.currency) || !literal(rateField.unit ?? rateField.label, unit)
               || !literal(capField.unit ?? capField.label, c.currency) || ![].concat(c.group).some(label => literal(capField.unit ?? capField.label, label))) {
             fail('tariff_unit_or_group_mismatch', at(row), 'ambiguous'); continue;
@@ -462,10 +466,9 @@ export async function recordQuestion(q, ctx) {
     if (folded(left.unit ?? '') !== folded(right.unit ?? '')) { fail(`mixed_units ${left.unit}|${right.unit}`, at(joined), 'ambiguous'); return; }
     const scale = Math.max(left.scale, right.scale);
     const difference = scaled(left, scale) - scaled(right, scale);
-    const minus = difference < 0n ? '−' : '';
-    const size = { n: difference < 0n ? -difference : difference, scale };
-    const percent = right.n ? ` (${minus}${quotient({ n: size.n * 100n, scale }, right).text}% of ${display(right)})` : '';
-    answer.value += `${shown('−')} = ${minus}${display(size)}${percent}`;
+    // A share of a negative number has the wrong sign for a change: a rise from −200 to −50 would be −75%.
+    const percent = right.n > 0n ? ` (${quotient({ n: difference * 100n, scale }, right).text}% of ${display(right)})` : '';
+    answer.value += `${shown('−')} = ${display({ n: difference, scale })}${percent}`;
   }
 
   if (!q.lookup && !q.compare) {

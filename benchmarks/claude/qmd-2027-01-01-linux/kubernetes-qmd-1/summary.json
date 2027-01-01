@@ -1,0 +1,334 @@
+{
+  "startedAt": "2027-01-01T04:03:28.639Z",
+  "corpus": {
+    "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+    "manifestSha256": "158933343ec85fb0e0f5c9e751555d1bc4517ef288dee14026c7045057c678fa",
+    "files": 409,
+    "bytes": 8513875,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "qmd",
+    "repository": "https://github.com/tobi/qmd",
+    "commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/skills/qmd/SKILL.md",
+    "env": {
+      "QMD_CONFIG_DIR": "{workspace}/qmd-config",
+      "XDG_CACHE_HOME": "{workspace}/qmd-cache"
+    },
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "args": [
+          "collection",
+          "add",
+          "{docs}",
+          "--name",
+          "docs",
+          "--mask",
+          "**/*.{md,html}"
+        ]
+      }
+    ],
+    "instructions": "Use lexical BM25 search only (qmd search) with collection docs. Never run embed, query, vsearch, pull, model or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "configSha256": "2d7e3ff01ec772a8cfedd78bb6a47bd7ac505cbf3f852acad62c39ec99594579",
+    "sourceTree": "3cb8989a04de80a52a90187d34ab5a855b66c739",
+    "skillSha256": "32e5c92c9eb2001850e38f0669157aa34ab991134ce83e9867d8789bda0ddd32"
+  },
+  "retrieval": "lexical",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "64913c8c8b74ad8bd38c3effa3964fb2da37fbaac3058f196b23aac21a535f94",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/doktimoi/benchmarks/task.md",
+  "taskSha256": "29fdb63ef98b86d71a154204fca9ac89f86c028a2fdfc474a7eeb376302a45bb",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 122880,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 0,
+      "setupMs": 1067,
+      "threadId": "9795835f-c291-49dd-ab9d-9a0606620f14",
+      "usage": {
+        "input_tokens": 746245,
+        "cached_input_tokens": 685001,
+        "cache_write_input_tokens": 61208,
+        "output_tokens": 12341,
+        "cost_usd": 0.8736281999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 746245,
+            "cached_input_tokens": 685001,
+            "cache_write_input_tokens": 61208,
+            "output_tokens": 12341,
+            "cost_usd": 0.8736281999999999
+          }
+        }
+      },
+      "totalTokens": 758586,
+      "uncachedInputTokens": 61244,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 746245,
+          "cached_input_tokens": 685001,
+          "cache_write_input_tokens": 61208,
+          "output_tokens": 12341,
+          "cost_usd": 0.8736281999999999
+        }
+      },
+      "commands": 50,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 26069,
+      "modelRounds": 18,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_018gbQp1NqNdrt9bs2MawSVp",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/workloads/pods/disruptions.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_016AiBNsZCQBTuETpZG6yTMg",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/scheduling-eviction/topology-spread-constraints.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LCEEYNfstkEevoksADK1G6",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/scheduling-eviction/topology-spread-constraints.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01UoqsaQ9ykzzWsWKoZvN48U",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/workloads/pods/pod-lifecycle.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013VPe5vrwjKtwoe3xy93GrC",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01CuKBnt3UdNmGvyLAFYCvHM",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/workloads/controllers/deployment.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_014KCRuTTX57ENCP7UwiJ1SX",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/tasks/run-application/horizontal-pod-autoscale.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VahkdtuS7RJ43Fgxi8bcDK",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/tasks/run-application/horizontal-pod-autoscale.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01QfzidmD13n1zTmFef8jn18",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/configuration/manage-resources-containers.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01WYnQXhULW54zgcdW8sfoVA",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/services-networking/network-policies.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LUb6NcEh7AqaoBCvB18B9j",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/configuration/manage-resources-containers.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01S3KNrjcJNEKfUBEXCsmuyR",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/configuration/secret.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VJHJ2qEYmhVLbxQeUhkkC8",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/storage/storage-classes.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0177FDk7UgfH2wr1AKZxyThF",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/storage/persistent-volumes.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KfEfKwSPd7dnjoJuguu67T",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/workloads/controllers/statefulset.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KgMQU1EeEEZQYAJg5NRpZY",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/tasks/administer-cluster/encrypt-data.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01DgBqvCohyHbykdBgubVv84",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/concepts/services-networking/network-policies.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Q26JpWxWHJL6RCzUsETDxK",
+            "words": [
+              "cat",
+              "/tmp/document-task-48n4ck/docs/tasks/run-application/configure-pdb.md"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 29,
+        "successfulCompetitorCommands": 29,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 0,
+        "successfulHybridCommands": 0,
+        "referenceReads": 20,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [
+          {
+            "id": "toolu_01RZsRkvBSBb5pVgZKHNfWcm",
+            "command": "grep -n \"Known limitations\\|unavailable\\|fail\\|rebalanc\\|implicit\\|Pending\" /tmp/document-task-48n4ck/docs/concepts/scheduling-eviction/topology-spread-constraints.md"
+          }
+        ],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 4,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": false
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}

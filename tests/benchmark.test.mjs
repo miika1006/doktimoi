@@ -361,6 +361,11 @@ test('competitor audit requires skill read and successful searches, rejects bypa
   const skill = 'cat /skill/SKILL.md', search = '/bin/tool search "pod scheduling"';
   assert.equal(auditRun(encode([skill, search, '/bin/tool get source.md']), 'competitor', config).passed, true);
   assert.equal(auditRun(encode([search]), 'competitor', config).passed, false);
+  // The short name counts only for a tool that is configured with it.
+  const named = { ...config, searchCommands: [{ ...config.searchCommands[0], alias: 'tool' }] };
+  assert.equal(auditRun(encode([skill, 'tool search routing']), 'competitor', named).passed, true);
+  assert.equal(auditRun(encode([skill, 'tool search routing']), 'competitor', config).passed, false);
+  assert.equal(auditRun(encode([skill, search, 'tool query routing']), 'competitor', named).passed, false);
   const saved = 'C:/Users/me/.claude/projects/C--Temp-bench-run1/abc/tool-results/out.txt';
   assert.equal(auditRun(encode([skill, search, `cat "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);
   assert.equal(auditRun(encode([skill, search, `grep -n -i "routing" "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);
@@ -525,6 +530,8 @@ test('hybrid config requires pinned artifacts, native evidence and preflight', a
     assert.throws(() => validateCompetitor(invalid), /Hybrid competitor/);
   }
   assert.throws(() => validateCompetitor({ ...config, hybridEvidence: 'trust-me' }), /native evidence/);
+  validateCompetitor({ ...config, agentMinutes: 180 });
+  for (const agentMinutes of [0, 1.5, '180']) assert.throws(() => validateCompetitor({ ...config, agentMinutes }), /agentMinutes/);
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-artifact-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const file = path.join(root, 'model.bin'); await fs.writeFile(file, 'pinned model');
@@ -562,6 +569,52 @@ test('meme hybrid proof needs completed matching vector contributions from struc
   assert.equal(hybridEvidence(words, JSON.stringify([{ explain: { vectorScores: [], rrf: { contributions: [] } } }]), config), false);
   const parsed = commandGroups(`/bin/meme query '${query}' --format json --explain`);
   assert.equal(hybridEvidence(parsed[0], JSON.stringify(payload), config), true);
+});
+
+test('qmd hybrid proof: a structured query that found documents with its vectors in place', () => {
+  const config = { hybridEvidence: 'qmd-query', searchCommands: [{ command: '/bin/qmd', argsPrefix: ['query'], alias: 'qmd' }] };
+  const words = commandWords(String.raw`qmd query $'intent: Find it\'s limit.\nlex: quokka\nvec: how many quokkas' -c docs`);
+  assert.deepEqual(words, ['qmd', 'query', "intent: Find it's limit.\nlex: quokka\nvec: how many quokkas", '-c', 'docs']);
+  assert.equal(hybridEvidence(words, 'qmd://docs/a.md:3 #abc123\nScore: 75%', config), true);
+  assert.equal(hybridEvidence(words, 'qmd://docs/a.md:3\nWarning: 9 documents (90%) need embeddings.', config), false);
+  assert.equal(hybridEvidence(words, 'No results found.', config), false);
+  assert.equal(hybridEvidence(['qmd', 'search', 'quokka'], 'qmd://docs/a.md', config), false);
+  assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[0.61]}}]', config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[]}}]', config), false);
+  assert.deepEqual(commandGroups(String.raw`qmd query $'hyde: the server\'s store; see RBAC\nlex: etcd' -n 8; qmd get "#a1:2:3"`),
+    [['qmd', 'query', "hyde: the server's store; see RBAC\nlex: etcd", '-n', '8'], ['qmd', 'get', '#a1:2:3']]);
+  assert.equal(commandGroups(String.raw`qmd query $'a\'; rm b`), null);
+  for (const unsafe of [String.raw`qmd query $'a\x41'`, 'qmd query $(pwd)', "qmd query $'a", 'qmd query $HOME']) assert.equal(commandWords(unsafe), null);
+});
+
+test('a GNO search counts as hybrid only when the vectors gave candidates', () => {
+  const config = { hybridEvidence: 'gno-query', searchCommands: [{ command: '/bin/gno', argsPrefix: ['query'], alias: 'gno' }] };
+  const words = ['gno', 'query', 'how many quokkas', '--fast'], found = '[#abc] gno://docs/a.md (score: 1.00)\n1 result(s) for "how many quokkas" (hybrid)';
+  assert.equal(hybridEvidence(words, found, config), true);
+  assert.equal(hybridEvidence(words, found.replace('(hybrid)', '(bm25_only)'), config), false);
+  assert.equal(hybridEvidence(words, '{"results":[{"uri":"gno://docs/a.md"}],"meta":{"mode": "hybrid"}}', config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], `[explain] vector: 10 candidates (route=exact-vec0, N=85)\n${found}`, config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], `[explain] vector: 0 candidates\n${found}`, config), false);
+  assert.equal(hybridEvidence(['gno', 'search', 'quokka'], found, config), false);
+});
+
+test('a competitor may answer over its own MCP server, and only over that one', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-mcp-arm-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  const args = claudeArgs({ model: 'test-model', effort: 'medium' }, 'competitor', docs, { mcp: { name: 'gno', file: '/work/mcp.json' } });
+  assert.equal(args[args.indexOf('--mcp-config') + 1], '/work/mcp.json');
+  assert.ok(args.includes('--strict-mcp-config') && args.indexOf('mcp__gno') < args.indexOf('--disallowedTools'));
+  assert.ok(!claudeArgs({ model: 'test-model', effort: 'medium' }, 'competitor', docs).includes('--mcp-config'));
+  const config = { retrieval: 'hybrid', hybridEvidence: 'gno-query', skillPath: '/skill/SKILL.md', searchCommands: [{ command: '/bin/gno', argsPrefix: ['query'] }], mcp: { name: 'gno', search: ['gno_context'] } };
+  const call = (name, text) => [{ type: 'assistant', message: { id: name, content: [{ type: 'tool_use', id: name, name, input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: name, content: [{ type: 'text', text }] }] } }];
+  const audit = (...calls) => auditRun(claudeToCodexEvents([...call('Read', ''), ...calls.flat()].map(event => JSON.stringify(event)).join('\n').replace('"input":{}', '"input":{"file_path":"/skill/SKILL.md"}')), 'competitor', config);
+  const bundle = '{"e":[["gno://docs/a.md",1,9]],"r":["balanced",["lexicalSearch","semanticSearch"]]}';
+  const good = audit(call('mcp__gno__gno_context', bundle), call('mcp__gno__gno_get', 'text'));
+  assert.equal(good.passed, true);
+  assert.deepEqual([good.successfulHybridCommands, good.successfulCompetitorCommands, good.violations.length], [1, 1, 0]);
+  assert.equal(audit(call('mcp__gno__gno_context', bundle.replace('semanticSearch', 'reranking'))).passed, false, 'a bundle made by words alone is no hybrid search');
+  assert.equal(audit(call('mcp__gno__gno_context', bundle), call('mcp__other__find', 'text')).violations.length, 1);
 });
 
 test('hybrid task audit requires native proof in a successful standalone search', () => {

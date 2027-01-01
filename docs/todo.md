@@ -8,7 +8,7 @@ runs on a corpus that did not suggest it, as `AGENTS.md` requires. Results stand
 
 ## Release 0.22.0
 
-`main` contains the released 0.21.0. The development branch holds 0.22.0, ready for the owner's decision to merge. All eight tasks pass the token
+`main` contains the released 0.22.0 (31 December 2026). All eight tasks pass the token
 check on Linux with both agents: [Claude Code](../benchmarks/README.md#claude-code-on-linux-development-branch) and
 [Codex](../benchmarks/codex/series-2026-12-31-linux/README.md).
 
@@ -31,6 +31,15 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
   added passages cost about 100,000 of them, and the answer check finds the same answers without them. Lower the cost where they find
   nothing new.
 
+## Release 0.22.1, on the development branch
+
+Same search as 0.22.0. Before the owner approves the direct merge into `main` (no pull request):
+
+- The [comparison with QMD](../benchmarks/claude/qmd-2027-01-01-linux/README.md): both series are done and published. The owner ended the second, with every
+  QMD feature on, after 13 of 25 runs; no more are needed.
+- The [comparison with GNO, ripgrep-all and bm25s](../benchmarks/claude/gno-2027-01-01-linux/README.md): cut short by the owner and published; no more runs are needed.
+- Left: the full test suite, GitHub's tests on the last commit, and the owner's approval.
+
 ## Decisions of the owner
 
 - The added passages (`leftovers.mjs`) stay in development until they are the best choice. A failed
@@ -38,6 +47,7 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
 - Few general mechanisms: no hand-set rules one after another, and nothing tuned on the documents or
   runs that judge it. An idea is tested with numbers before it is dropped.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
+- Search by meaning gets one more, planned test: [plan](hybrid-plan.md). Its step 1, the recordings of GNO, can start.
 - `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
 
 ## Added passages
@@ -121,6 +131,9 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
 
 ## Files, hooks and limits
 
+- **Pictures are read one at a time.** A first index of a folder with thousands of pictures takes tens of minutes and
+  uses a part of the processor. Reading several at once may shorten it; not measured.
+- `tests/evals.test.mjs` and `tests/injection.test.mjs` leave a folder each in the system's temporary folder on every run.
 - Git still reads the folder's own `.git/config`, which can name a file on another computer
   (`core.excludesFile`, `include.path`). No program runs. Closing it means listing the files without Git.
 - The passages of a locked file leave the index until it can be read again, and the background server may

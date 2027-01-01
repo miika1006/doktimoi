@@ -1,0 +1,502 @@
+{
+  "startedAt": "2027-01-01T09:40:15.831Z",
+  "corpus": {
+    "manifestSha256": "13add114a5a4da708580f5f08d741540e205160b0734d100177f1ded3cf723de",
+    "files": 72,
+    "bytes": 2792127,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "qmd-semantic",
+    "repository": "https://github.com/tobi/qmd",
+    "commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/skills/qmd/SKILL.md",
+    "env": {
+      "QMD_CONFIG_DIR": "{workspace}/qmd-config",
+      "XDG_CACHE_HOME": "{workspace}/qmd-cache",
+      "QMD_FORCE_CPU": "1"
+    },
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/claude/node_modules/.bin/node",
+        "args": [
+          "/home/user/doktimoi/benchmarks/claude/qmd-2027-01-01-linux/run.mjs",
+          "copy-index",
+          "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs",
+          "fi-law",
+          "{workspace}/qmd-cache/qmd"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "args": [
+          "collection",
+          "add",
+          "{docs}",
+          "--name",
+          "docs",
+          "--mask",
+          "**/*.{md,html}"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "args": [
+          "context",
+          "add",
+          "qmd://docs",
+          "Finnish statutes in Finnish, one file per act"
+        ]
+      }
+    ],
+    "instructions": "The collection docs is indexed with vectors and all models are on this computer. Start every question with a structured qmd query, the default mode of the skill; after that search as you see fit. Time does not matter here, so never choose a search for its speed. Give every qmd query a Bash timeout of 600000. The quoting $'...' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "query"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "vsearch"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "qmd"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "qmd"
+      }
+    ],
+    "retrieval": "hybrid",
+    "hybridEvidence": "qmd-query",
+    "agentMinutes": 180,
+    "artifacts": [
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/models/hf_ggml-org_embeddinggemma-300M-Q8_0.gguf",
+        "sha256": "b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/models/hf_ggml-org_qwen3-reranker-0.6b-q8_0.gguf",
+        "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/models/hf_tobil_qmd-query-expansion-1.7B-q4_k_m.gguf",
+        "sha256": "000dfb1c06efa6a049e9f64ba921c3740e2454f62abab6fa10e77bd30bb2bcc0"
+      }
+    ],
+    "backend": {
+      "requested": "cpu"
+    },
+    "preflight": {
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/qmd/bin/qmd",
+      "args": [
+        "query",
+        "lex: documentation\nvec: what this documentation is about",
+        "-c",
+        "docs",
+        "-n",
+        "3",
+        "--no-rerank",
+        "--format",
+        "json",
+        "--explain"
+      ]
+    },
+    "configSha256": "8ca4ef87779b57ba8c2012eca81f18327d27ebd0262255ba172fb6473152ab18",
+    "sourceTree": "3cb8989a04de80a52a90187d34ab5a855b66c739",
+    "skillSha256": "32e5c92c9eb2001850e38f0669157aa34ab991134ce83e9867d8789bda0ddd32"
+  },
+  "retrieval": "hybrid",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "1c6d139a3cb523905ddeda063b1f27d13483e337d8cf8720b50291733a159495",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/qmd-runs/doktimoi/benchmarks/corpora/fi-law/task.md",
+  "taskSha256": "bdc1aa439de20f807fb3bbc768eefdb6d26f78a053661f51e355a73179ec551b",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 1410572,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 1885,
+      "setupMs": 527,
+      "threadId": "3ee112d0-fc20-45ac-9dc0-6a49904b172c",
+      "usage": {
+        "input_tokens": 2335828,
+        "cached_input_tokens": 2214953,
+        "cache_write_input_tokens": 120817,
+        "output_tokens": 14877,
+        "cost_usd": 1.7072985999999999,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 2335828,
+            "cached_input_tokens": 2214953,
+            "cache_write_input_tokens": 120817,
+            "output_tokens": 14877,
+            "cost_usd": 1.7072985999999999
+          }
+        }
+      },
+      "totalTokens": 2350705,
+      "uncachedInputTokens": 120875,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 2335828,
+          "cached_input_tokens": 2214953,
+          "cache_write_input_tokens": 120817,
+          "output_tokens": 14877,
+          "cost_usd": 1.7072985999999999
+        }
+      },
+      "commands": 48,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 66850,
+      "modelRounds": 29,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_01T64HPXkoqjNTtYwhvokUPA",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2005/162-vuosilomalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01N62EmG55n36QgjULbosFRe",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1993/998-laki-nuorista-tyontekijoista.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01TuajFeQiC1dc7RviJ59v6W",
+            "words": [
+              "sed",
+              "-n",
+              "240,340p",
+              "/tmp/document-task-o3zLw5/docs/lait/2019/872-tyoaikalaki.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01UVnUu5v5pQ9FhaBjFYmsja",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2019/872-tyoaikalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "292,302p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01UNSciJ6aC3NbwsTarZF11L",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "18,120p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01544SGLSjWaFFProt9rBm5c",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "190,290p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01JuhFRyWtXBJ5X1KyigBVUY",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "478,492p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01XokKELtfuv1aqJFdpak9uh",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1995/481-laki-asuinhuoneiston-vuokrauksesta.md",
+              "|",
+              "sed",
+              "-n",
+              "840,852p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_014udQUwrr6X2yoRrWtHBxSN",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2003/359-kansalaisuuslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "128,200p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01PHcHRZ78cQZbf5MTa3Niqg",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2003/359-kansalaisuuslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "246,275p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01YYpy4YUytURYcmN6GDZD2k",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1998/898-laki-lahestymiskiellosta.md",
+              "|",
+              "sed",
+              "-n",
+              "83,92p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Vggn6ipC5E9qThNtGxtrGM",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2018/1050-tietosuojalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "40,120p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01PAiJUL4fFUkAh4LRzspiZF",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2018/1050-tietosuojalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "215,235p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01LL3DwM3dtdgsH3s698qu6G",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/2003/434-hallintolaki.md",
+              "|",
+              "sed",
+              "-n",
+              "562,580p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01QV2KRNduAj4vWXeMeKWWv6",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1989/503-yhdistyslaki.md",
+              "|",
+              "sed",
+              "-n",
+              "56,64p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Mm4XTowEJiPmq4pTbwps9n",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1994/1471-laki-alkoholi-ja-alkoholijuomaverosta.md",
+              "|",
+              "sed",
+              "-n",
+              "120,240p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Hjdg9HcYgZBfd9YpSt2Prd",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1996/1118-ennakkoperintalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "176,180p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01YEwNtc7H3XV8akBsMj8wpp",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1992/785-laki-potilaan-asemasta-ja-oikeuksista.md",
+              "|",
+              "sed",
+              "-n",
+              "91,96p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Rx5RUN28m42Af6WgVA2BGe",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1986/609-laki-naisten-ja-miesten-valisesta-tasa-arvosta.md",
+              "|",
+              "sed",
+              "-n",
+              "123,128p"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_016SdRdWrABjVq3N3uR1pZaT",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-o3zLw5/docs/lait/1994/201-kotikuntalaki.md",
+              "|",
+              "sed",
+              "-n",
+              "102,107p"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 25,
+        "successfulCompetitorCommands": 25,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 17,
+        "successfulHybridCommands": 17,
+        "referenceReads": 23,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}

@@ -48,6 +48,9 @@ test('measured sessions require a clean init and only the intended checkout in t
   assert.throws(() => assertClaudeSession([{ ...base, memory_paths: { auto: 'memory' } }]), /memory/);
   assert.throws(() => assertClaudeSession([{ ...base, additional_directories: ['elsewhere'] }]), /directories/);
   assert.throws(() => assertClaudeSession([{ ...base, mcp_servers: [{}] }]), /MCP/);
+  const served = (...servers) => () => assertClaudeSession([{ ...base, mcp_servers: servers }], undefined, undefined, 'gno');
+  assert.doesNotThrow(served({ name: 'gno', status: 'connected' }));
+  for (const servers of [[], [{ name: 'gno', status: 'failed' }], [{ name: 'other', status: 'connected' }], [{ name: 'gno', status: 'connected' }, { name: 'other', status: 'connected' }]]) assert.throws(served(...servers), /MCP/);
 });
 
 test('measured sessions refuse the skills, output style and hooks of the user', async t => {
