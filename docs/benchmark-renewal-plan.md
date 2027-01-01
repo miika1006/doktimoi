@@ -83,6 +83,8 @@ The question is only whether another tool comes near Doktimoi in tokens. Claude 
 Pin the newest release, or the newest commit where there is none, on the day of the runs. Every tool uses its own skill, or one written from its manual, and keyword search only: no models, MCP servers or accounts.
 If GNO cannot run without its model, leave it out and say so.
 
+GNO, ripgrep-all and bm25s were run on 1 January 2027: [results](../benchmarks/claude/gno-2027-01-01-linux/README.md).
+
 **Not run again:** rgx, Recoll and bm25-search (1.56 to 4.84 times Doktimoi's tokens in December), Meme and QMD Search (a Rust version and a wrapper of QMD),
 and library-docs, GBrain and doc-search (22 to 95% more tokens than plain file tools in November). fidx and Code Context Engine stay unmeasured, the latter because it is made for source code.
 

@@ -1,6 +1,6 @@
 # GNO, ripgrep-all and bm25s against Doktimoi 0.22.1, Claude Code on Linux
 
-**Status: rules written before any run. No results yet.**
+**Status: stopped early by the owner on 1 January 2027. [Results](#results).** The rules below were written before any run; [what changed](#cut-short) and why is noted with its time.
 
 The owner asked for a comprehensive comparison with [GNO](https://github.com/gmickel/gno), by the same idea as [the one with QMD](../qmd-2027-01-01-linux/README.md): the tool
 set up as its authors intend, with all its features. The owner also set when to stop: when the difference is clear after many comparisons. If GNO is better, find out why.
@@ -125,20 +125,47 @@ already started with them and is the third.
 the four Finnish folders (`fi-law`, `course-fi`, `word-fi`, `ely-pdf`), where a more accurate search would show first. There is no second round, and no run of GNO on `go-docs`, `node-api`, `business-office` and `kubernetes`.
 So rule 3 is not met, and "clear" in the sense of rule 2 is not claimed for a tool with one run. Rule 4 still holds: if GNO misses three items fewer on a folder, that folder gets more runs and the cause is looked for.
 
-## Accuracy so far
+**19:15, stopped for good by the owner**, between two runs, when four of the six were made. GNO has no run on `word-fi` and `ely-pdf`.
 
-The four tasks whose runs are all made were read first (`review-1/`): 150 answers that the checkers leave open, without the tool's name, verdicts before the key. `course-fi`, `word-fi` and `ely-pdf` stay unread until GNO has answered them,
-or its answers could be told apart. The checkers' counts for each run had been seen before, with the tool's name.
+## Results
 
-| Task | Doktimoi | GNO as installed | GNO told to use bundles | ripgrep-all | bm25s |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| PDF and Office | 47/48 | 24/24 | 24/24 | 47/48 | |
-| Mixed notes | 120/120 | 24/24 | 24/24 | 48/48 | 48/48 |
-| Finnish statutes | 130/130 | 26/26 | 26/26 | 52/52 | 51/52 |
-| Working files | 50/50 | | | | |
-| Kubernetes review | 29/30 | | | 11/12 | 11/12 |
+Means where there is more than one run. Tokens count cached input once. Cost is the list price.
 
-- **Missed:** Doktimoi's run 1 on PDF and Office gives the one-year deadline and the weaker policy of `po-01` but not the 90 days, and says that it did not see them. ripgrep-all's run 2 names one of three requirements (`po-16`). bm25s's run 2 says that
-  the beer tax is not in the folder (`fl-20`). The Kubernetes reviews of ripgrep-all's run 1 and bm25s's run 2
-  leave out the feature gate. The screen also flagged the countdown in all four, because it accepts one page only; all four say that the grace period includes `preStop`. Two answers were counted right without a side condition (`review-1/borderline.json`): one of Doktimoi's, one of GNO with bundles.
-- No difference between the tools can be told from these numbers.
+| Task | Tool | Runs | Tokens | Cost | Rounds | Items right |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| PDF and Office | **Doktimoi** | 2 | **121,883** | **$0.462** | 3.5 | 47/48 |
+| | GNO | 1 | 1,026,396 | $1.129 | 18 | 24/24 |
+| | ripgrep-all | 2 | 990,892 | $0.966 | 19.0 | 47/48 |
+| Mixed notes | **Doktimoi** | 5 | **166,257** | **$0.581** | 3.8 | 120/120 |
+| | GNO | 1 | 803,358 | $0.950 | 19 | 24/24 |
+| | ripgrep-all | 2 | 588,071 | $0.714 | 12.5 | 48/48 |
+| | bm25s | 2 | 714,962 | $0.887 | 13.0 | 48/48 |
+| Finnish statutes | **Doktimoi** | 5 | **254,841** | $0.766 | 5.0 | 130/130 |
+| | GNO | 1 | 4,322,578 | $2.491 | 37 | 26/26 |
+| | ripgrep-all | 2 | 481,905 | **$0.742** | 11.0 | 52/52 |
+| | bm25s | 2 | 3,234,216 | $2.300 | 28.0 | 51/52 |
+| Finnish course | **Doktimoi** | 2 | **168,084** | **$0.571** | 4.0 | 50/50 |
+| | GNO | 1 | 4,370,442 | $2.436 | 44 | 25/25 |
+| Kubernetes review | **Doktimoi** | 5 | **186,511** | **$0.569** | 4.6 | 29/30 |
+| | ripgrep-all | 2 | 609,643 | $0.679 | 18.5 | 11/12 |
+| | bm25s | 2 | 895,374 | $0.906 | 18.0 | 11/12 |
+| Doktimoi alone: `word-fi` | | 2 | 391,565 | $0.899 | 6.5 | 50/50 |
+| `ely-pdf` | | 2 | 248,007 | $0.713 | 5.0 | 50/50 |
+| `business-office` | | 2 | 158,354 | $0.510 | 4.0 | 50/50 |
+
+- **Tokens:** GNO's single run used 4.3 to 25 times as many as Doktimoi's most expensive run of the same task. One run a task shows the size of the gap, not its exact value. The stop rule asked for eight tasks and two rounds and is not met.
+- **Cost:** the gap is smaller, because most of GNO's tokens were cached input. ripgrep-all was 3% cheaper than Doktimoi on the statutes, with 89% more tokens.
+- **Accuracy: no difference.** GNO had 99 of 99 items, Doktimoi 347 of 348 on the same four tasks. ripgrep-all had 158 of 160 and bm25s 110 of 112. An agent goes on searching until it has an answer, so a weaker search shows as rounds and tokens here.
+- **Told to start with the evidence bundles**, GNO used 1,026,396 → 2,450,513 tokens on PDF and Office, 803,358 → 1,895,697 on the notes and 4,322,578 → 4,299,861 on the statutes, one run each, with 74 of 74 items right.
+  The bundles did save rounds, 18 → 17, 19 → 11 and 37 → 15, as its README says of retrieval calls. But each brought 19 to 29 kB into a conversation that is sent again every round, so the tokens did not fall clearly on any task.
+- **Where GNO's rounds go:** one question per command, 43 to 115 tool calls a run, and files read in pieces afterwards. It has no word forms for Finnish in its keyword search, and the two long Finnish folders took the most rounds.
+- **What was missed:** Doktimoi's run 1 on PDF and Office gives the one-year deadline and the weaker policy of `po-01` but not the 90 days, and says that it did not see them. ripgrep-all's run 2 names one of three requirements (`po-16`).
+  bm25s's run 2 says that the beer tax is not in the folder (`fl-20`). The Kubernetes reviews of ripgrep-all's run 1, bm25s's run 2 and Doktimoi's run 2 leave out a feature gate.
+
+**How the answers were judged.** The checkers left 227 answers open. They were read without the tool's name, verdicts before the key (`review-1/`, `review-2/`). The checkers' counts had been seen before with the tool's name, and one line of `review-2` gives its
+tool away. Seven answers were counted right without a side detail (`borderline.json`): six of Doktimoi's and one of GNO with bundles. The Kubernetes screen also flagged the countdown in the four new reviews, because it accepts one page only;
+all four say that the grace period includes `preStop`.
+
+**Runs that broke the isolation rules**, all with a small `grep`, `tail`, `wc` or `sed` in a file already found: GNO on PDF and Office, the notes and the course, two of its three runs with bundles, ripgrep-all's run 1 on PDF and Office, and bm25s's run 1 on the notes and run 2 on the statutes.
+
+**Not measured:** single questions, where the gap should be much smaller, GNO on the folders it has no run for, a computer with a GPU, and GNO's other uses: its web pages, editor and memory.

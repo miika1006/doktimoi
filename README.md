@@ -198,7 +198,23 @@ Both tools answer equally well: a difference of one or two items is within the s
 it takes all questions in one call, and an agent rereads its whole conversation every round. Each task asks about 25 things at once,
 which suits that; with a single question the gap should be much smaller, and it was not measured. QMD does not read the PDF, Office,
 image and table tasks.
-The model is not the one of the tables above, so do not compare their token counts.
+
+**[GNO](https://github.com/gmickel/gno) 2.24.0, [ripgrep-all](https://github.com/phiresky/ripgrep-all) 0.10.10 and [bm25s](https://github.com/oaustegard/claude-skills).** The same day,
+model and Doktimoi version ([rules, runs and verdicts](benchmarks/claude/gno-2027-01-01-linux/README.md)). GNO ran with all its local models and the
+instructions its installer gives to Claude. The comparison was cut short, so GNO has **one run a task**: that shows the size of the gap, not its
+exact value. The other two have two runs a task. Doktimoi has five, and two on PDF/Office and the course.
+
+| Task | Doktimoi | GNO | ripgrep-all | bm25s | Accuracy, in the same order |
+| --- | ---: | ---: | ---: | ---: | --- |
+| PDF and Office set, 24 questions | 121,883 | 1,026,396 | 990,892 | | 47/48, 24/24, 47/48 |
+| Finnish/English notes set | 166,257 | 803,358 | 588,071 | 714,962 | 120/120, 24/24, 48/48, 48/48 |
+| Finnish statutes | 254,841 | 4,322,578 | 481,905 | 3,234,216 | 130/130, 26/26, 52/52, 51/52 |
+| Finnish course, 25 questions | 168,084 | 4,370,442 | | | 50/50, 25/25 |
+| Kubernetes review | 186,511 | | 609,643 | 895,374 | 29/30, 11/12, 11/12 conditions |
+
+Again all tools answer equally well. The list price differs less than the tokens: on the statutes ripgrep-all cost $0.74 and Doktimoi $0.77.
+
+The model of these comparisons is not the one of the tables above, so do not compare their token counts.
 
 **Older single runs.** One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
 own file tools ([pre-registered comparison](benchmarks/claude/prereg-2026-12-10-windows/README.md),
@@ -536,7 +552,7 @@ Descriptions come from each project's documentation; the measured tools are in
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
 | [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, its keyword search in five runs and its full search in two or three on each of five tasks: see [other search tools](#other-search-tools) |
-| GNO | local document search over mixed formats | includes PDF and Office | no |
+| [GNO](https://github.com/gmickel/gno) | a local knowledge base for people and agents, hybrid ranking | Markdown, PDF, Office | yes, one run on each of four tasks: see [other search tools](#other-search-tools) |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
 

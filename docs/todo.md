@@ -37,6 +37,7 @@ Same search as 0.22.0. Before the owner approves the direct merge into `main` (n
 
 - The [comparison with QMD](../benchmarks/claude/qmd-2027-01-01-linux/README.md): both series are done and published. The owner ended the second, with every
   QMD feature on, after 13 of 25 runs; no more are needed.
+- The [comparison with GNO, ripgrep-all and bm25s](../benchmarks/claude/gno-2027-01-01-linux/README.md): cut short by the owner and published; no more runs are needed.
 - Left: the full test suite, GitHub's tests on the last commit, and the owner's approval.
 
 ## Decisions of the owner
@@ -46,7 +47,7 @@ Same search as 0.22.0. Before the owner approves the direct merge into `main` (n
 - Few general mechanisms: no hand-set rules one after another, and nothing tuned on the documents or
   runs that judge it. An idea is tested with numbers before it is dropped.
 - ripgrep beside the index and [code mode](code-mode-plan.md) stay on the list for the next version.
-- Search by meaning gets one more, planned test: [plan](hybrid-plan.md), waiting for the comparison with GNO.
+- Search by meaning gets one more, planned test: [plan](hybrid-plan.md). Its step 1, the recordings of GNO, can start.
 - `build`, `sync` and `status` in Codex's `$` list: [plan](codex-commands-plan.md), not started.
 
 ## Added passages

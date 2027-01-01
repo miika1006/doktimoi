@@ -100,7 +100,7 @@ Each step ends the track that fails it. Write numbers and commit before going on
 
 ### 1. Evidence from GNO, free
 
-GNO ranks by meaning and words, with a reranker. When its runs are recorded:
+GNO ranks by meaning and words, with a reranker. Four of its runs and three with evidence bundles are recorded (`pdf-office`, `mixed-notes`, `fi-law`, `course-fi`):
 
 - Which needed places did a GNO run have on screen that no Doktimoi run on the same task had, and by which command? `replay.mjs misses --runs` on both.
 - Count them. **Fewer than five distinct places on ten tasks:** meaning has little to add to large tasks; do A only, and B if tokens matter. **Five or more:** look at each, and start with the track that would have shown it.

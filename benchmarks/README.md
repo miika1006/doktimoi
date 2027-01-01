@@ -568,7 +568,7 @@ pass it. One Doktimoi run had a denied call (`cat` of a corpus file) and three e
 On the meeting question all six answers cover the rolling update, the node drain and the node
 failure (a keyword screen and a spot check, not line by line); the agent-time saving is 4%.
 
-The newest comparison with another tool is [QMD 2.9.0 on Linux](claude/qmd-2027-01-01-linux/README.md), five runs on each of five tasks with its keyword search, and two or three with all its features on.
+The newest comparison with other tools is [GNO 2.24.0, ripgrep-all and bm25s on Linux](claude/gno-2027-01-01-linux/README.md), cut short with one run of GNO on each of four tasks and two runs of the others on three or four. The same day: [QMD 2.9.0 on Linux](claude/qmd-2027-01-01-linux/README.md), five runs on each of five tasks with its keyword search, and two or three with all its features on.
 
 The [pre-registered comparison](claude/prereg-2026-12-10-windows/README.md) with ripgrep-all,
 rgx, Recoll, QMD, bm25-search and bm25s on 0.17.1 was stopped after one run per arm on one to
