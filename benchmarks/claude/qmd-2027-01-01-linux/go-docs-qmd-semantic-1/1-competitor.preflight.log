@@ -1,0 +1,143 @@
+[
+  {
+    "docid": "#1e1ec2",
+    "score": 1,
+    "file": "qmd://docs/doc/index.html",
+    "line": 2,
+    "title": "index",
+    "context": "Go documentation: tutorials, references and release notes",
+    "snippet": "@@ -1,4 @@ (0 before, 422 after)\n<!--{\n\t\"Title\": \"Documentation\",\n\t\"HideTOC\": true\n}-->",
+    "explain": {
+      "ftsScores": [
+        0.000002033856056708589
+      ],
+      "vectorScores": [
+        0.4414665102958679
+      ],
+      "rrf": {
+        "rank": 1,
+        "positionScore": 1,
+        "weight": 1,
+        "baseScore": 0.04865990111891751,
+        "topRankBonus": 0.05,
+        "totalScore": 0.09865990111891751,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 1,
+            "weight": 2,
+            "backendScore": 0.000002033856056708589,
+            "rrfContribution": 0.03278688524590164
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 3,
+            "weight": 1,
+            "backendScore": 0.4414665102958679,
+            "rrfContribution": 0.015873015873015872
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 1
+    }
+  },
+  {
+    "docid": "#92ba94",
+    "score": 0.5,
+    "file": "qmd://docs/doc/go1.4.md",
+    "line": 119,
+    "title": "Introduction to Go 1.4 {#introduction}",
+    "context": "Go documentation: tutorials, references and release notes",
+    "snippet": "@@ -118,4 @@ (117 before, 504 after)\n\nWe have clarified this situation in the documentation included in the release.\nThe [Go compatibility guidelines](go1compat.html) and the\ndocs for the [`unsafe`](/pkg/unsafe/) package",
+    "explain": {
+      "ftsScores": [
+        0.0000019879968793938323
+      ],
+      "vectorScores": [
+        0.40640008449554443
+      ],
+      "rrf": {
+        "rank": 2,
+        "positionScore": 0.5,
+        "weight": 1,
+        "baseScore": 0.046897546897546896,
+        "topRankBonus": 0.02,
+        "totalScore": 0.0668975468975469,
+        "contributions": [
+          {
+            "listIndex": 0,
+            "source": "fts",
+            "queryType": "lex",
+            "query": "documentation",
+            "rank": 3,
+            "weight": 2,
+            "backendScore": 0.0000019879968793938323,
+            "rrfContribution": 0.031746031746031744
+          },
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 6,
+            "weight": 1,
+            "backendScore": 0.40640008449554443,
+            "rrfContribution": 0.015151515151515152
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.5
+    }
+  },
+  {
+    "docid": "#9bb5be",
+    "score": 0.33,
+    "file": "qmd://docs/doc/tutorial/json.md",
+    "line": 370,
+    "title": "Encoding",
+    "context": "Go documentation: tutorials, references and release notes",
+    "snippet": "@@ -369,3 @@ (368 before, 0 after)\n\nFor more information see the [encoding/json/v2](/pkg/encoding/json/v2) and [encoding/json/jsontext](/pkg/encoding/json/jsontext) package documentation.\n",
+    "explain": {
+      "ftsScores": [],
+      "vectorScores": [
+        0.5115630328655243
+      ],
+      "rrf": {
+        "rank": 3,
+        "positionScore": 0.3333333333333333,
+        "weight": 1,
+        "baseScore": 0.01639344262295082,
+        "topRankBonus": 0.05,
+        "totalScore": 0.06639344262295083,
+        "contributions": [
+          {
+            "listIndex": 1,
+            "source": "vec",
+            "queryType": "vec",
+            "query": "what this documentation is about",
+            "rank": 1,
+            "weight": 1,
+            "backendScore": 0.5115630328655243,
+            "rrfContribution": 0.01639344262295082
+          }
+        ]
+      },
+      "rerankScore": 0,
+      "blendedScore": 0.3333333333333333
+    }
+  }
+]
+Structured search: 2 queries (lex+vec)
+├─ lex: documentation
+├─ vec: what this documentation is about
+└─ Searching...
+Embedding 1 query...QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.
+ (1.4s)
