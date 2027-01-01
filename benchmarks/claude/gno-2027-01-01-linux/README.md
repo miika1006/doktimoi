@@ -76,6 +76,20 @@ node benchmarks/claude/gno-2027-01-01-linux/judge.mjs result
 Doktimoi's picture reading used the same processor. Claude Code moved it to the background at its limit, and its end opened a second turn, which the runner rejects. Changed before any counted GNO run: index building
 pauses while a GNO agent works, the limit is 30 minutes, and nothing goes to the background. What the agent is told about GNO is otherwise the same. The runs of the other tools that were made meanwhile count.
 
-**About 15:20, GNO's runs stopped after two counted ones**, `pdf-office-gno-1` and `mixed-notes-gno-1`, at the owner's word. Neither agent used `gno context build`, although the protocol names it for evidence from several documents.
-GNO's README says that it halves the number of searches, so leaving it out would not test the tool as its authors intend. What its bundles hold and how large they are is being measured without an agent.
-The instructions are then changed to ask for it, and the new wording is written here before the next run. The two runs stay in the record as the tool behaves as installed, apart from the series.
+**About 14:55, GNO's runs stopped after two finished ones**, at the owner's word. Neither agent used `gno context build`, although the protocol names it for evidence from several documents.
+GNO's README says that it halves the number of searches, so leaving it out would not test the tool at its best. The two runs are kept as `pilot-installed-pdf-office-gno/` and `pilot-installed-mixed-notes-gno/`.
+They show the tool as it behaves when installed by its README, and are reported apart from the series.
+
+What its bundles hold was then measured without an agent: eight questions of a folder asked as they are written, and how many of the needed places the answer contains.
+
+| Call, `pdf-office` | Needed places held | Size of an answer |
+| --- | ---: | ---: |
+| `gno query -n 10` | 1 of 16 | 2.7 kB |
+| bundle of 12,000, as the protocol and the README write it | 0 of 16 | 2.1 kB |
+| bundle of 40,000 | 10 of 16 | 26.5 kB |
+| bundle of 80,000 for four questions together | 7 of 16 | 42.2 kB |
+
+- **A budget of 12,000 tokens is 12,000 bytes**, most of them for hashes and the list of what was left out. Neither GNO's command nor its MCP server passes a token counter to the code that fills the bundle. One short passage fits.
+- **With `--fast` the three questions tried found nothing**, so the full search is used.
+- **Claude Code does not show GNO's compact bundle.** Over MCP, GNO sends a compact text and a complete structured copy, and says that its savings were measured on hosts that give the model the text. Claude Code 2.1.358 gives the copy. `text-mcp.mjs`
+  leaves the copy out, so the agent here gets the compact text. An ordinary user of Claude Code does not.

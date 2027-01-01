@@ -63,7 +63,7 @@ const MODELS = [
 ];
 
 // Claude Code otherwise moves a command to the background after ten minutes at most, and the run ends with a second turn.
-const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' };
+const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', MCP_TIMEOUT: '120000', MCP_TOOL_TIMEOUT: '1800000', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' };
 const CITE = 'Cite every fact with its corpus file path and the line or page the tool output shows.';
 const INSTRUCTIONS = work => 'That file is the block which `gno agents install` keeps in Claude\'s instructions, and the complete gno skill it names is '
   + `${slash(path.join(work, 'gno-skill/references/gno-skill.md'))} (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. `
@@ -127,6 +127,7 @@ async function prepare(work) {
       artifacts: entries.map(({ path: file, checksum }) => ({ path: file, sha256: checksum })),
       setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/gno', '{docs}'] }, { command, args: ['context', 'add', 'docs:', description] }],
       preflight: { command, args: ['query', 'what these documents are about', '--fast', '--explain', '-n', '3'] }, instructions: INSTRUCTIONS(work),
+      mcp: { name: 'gno', command: node(work), args: [slash(path.join(here, 'text-mcp.mjs')), command, 'mcp'], search: ['gno_context', 'gno_query', 'gno_search', 'gno_vsearch', 'gno_ask'] },
       searchCommands: [call('query'), call('search'), call('vsearch'), call('ask'), call('context', 'build')],
       readCommands: [...['get', 'multi-get', 'ls', 'status', 'peek', 'links', 'backlinks', 'similar', 'graph', 'tags', 'changes', 'doctor'].map(name => call(name)), call('context', 'list'), call('context', 'verify'), call('skill', 'show'), call('collection', 'list'), call('models', 'list')],
     }, null, 2)}\n`);
