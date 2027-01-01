@@ -1,4 +1,4 @@
-# QMD's keyword search against Doktimoi 0.22.1, Claude Code on Linux
+# QMD against Doktimoi 0.22.1, Claude Code on Linux
 
 **Status: the rules of the first series were written before any run, those of the second (QMD with its models) while the first was
 under way and before any run of its own.**
@@ -30,7 +30,7 @@ Keyword search is one of its supported modes, and the one its skill names for ex
 is another one:** structured `qmd query`, which joins keywords and meaning, and reranks the results with a model. The first series therefore measures QMD's
 lighter mode, so a second one measures the default:
 
-- **QMD with everything on:** five more runs on each task, 25 in all. Query expansion, vectors and the reranker with the standard models
+- **QMD with everything on:** planned as five more runs on each task, 25 in all; 13 were made (see the results). Query expansion, vectors and the reranker with the standard models
   and settings, 40 candidates, as `qmd query` does by itself. Every folder gets a one-line `context` description, which QMD's README calls its key feature.
   The agent may use `qmd query`, `qmd search` and `qmd vsearch`, and is told to start every question with a structured `qmd query`. The index with vectors is made beforehand
   and copied to each run. Commands may take ten minutes instead of two, because the reranker is slow without a GPU,
@@ -99,6 +99,33 @@ words, or cited from another page than the one the screen accepts: Doktimoi run 
 (the countdown includes `preStop`).
 
 These runs used Opus 5.5, so they cannot be set beside the file-tool runs of 0.22.0, which used Opus 5.6.
+
+## Results of the second series: QMD with everything on
+
+**Stopped after 13 of 25 runs.** The owner ended it on 1 January 2027, after seeing the token figures of the runs so far, because the difference was plain.
+The answers had not been judged then. Three runs each on Kubernetes, the statutes and the notes, two each on Node.js and Go. An unfinished Node.js run is not counted.
+Doktimoi's figures are its five runs of the first series.
+
+| Task | QMD's runs | QMD, mean tokens | Median | Cost | Rounds | Items right | Doktimoi, mean tokens | Doktimoi's change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kubernetes review | 3 | 1,311,515 | 1,230,197 | $1.116 | 23.7 | 17/18 | 186,511 | −86% |
+| Finnish statutes | 3 | 2,219,358 | 2,350,705 | $1.689 | 27.3 | 78/78 | 254,841 | −89% |
+| Mixed notes | 3 | 1,082,487 | 1,121,386 | $1.067 | 17.7 | 72/72 | 166,257 | −85% |
+| Node.js docs | 2 | 1,091,723 | (two runs) | $1.084 | 21.0 | 50/50 | 141,080 | −87% |
+| Go docs | 2 | 1,477,231 | (two runs) | $1.262 | 25.0 | 48/48 | 164,010 | −89% |
+
+- **Tokens:** QMD's cheapest run of each task used 4.2 to 6.6 times as many as Doktimoi's most expensive one. Against QMD's own keyword search the means are 22 to 100% higher, but
+  some runs overlap on every task except Go, so with two or three runs that is an indication, not a result.
+- **Accuracy: no difference.** QMD had 265 of 266 items. The one missed is again the feature gate behind a StatefulSet's volume deletion policy (Kubernetes run 2).
+- **The models were used:** on average 20 `qmd query` a run, none with the reranker turned off, 8 keyword or vector searches and 15 `qmd get`. A run took 7 to 34 minutes without a GPU.
+- **Why more tokens:** the searches are still one command each. An agent rereads its whole conversation every round, and the answers of `qmd query` are longer. In the first series both tools put nearly
+  the same text on the screen (statutes: 107,000 characters for Doktimoi, 140,000 for QMD), but QMD's agents took 26 rounds for it and Doktimoi's 5.
+- **A query that QMD refuses:** the Finnish spelling `v1 -rajapinnat` ends a `vec:` or `hyde:` line with an error, because a hyphen after a space means exclusion. The agent asked again.
+- **Isolation rules:** one QMD run broke them, with one `grep` in a file it had found (Node.js 1). The other violations in `summary.json` are the fault in the rule check described above.
+- **How the answers were judged:** 174 open answers of both tools read without the tool's name (`review-semantic/`), none wrong. Answers of Doktimoi read in both series got the same verdict. Five leave out a side
+  condition (`borderline.json`): three of Doktimoi's and two of QMD's. Kubernetes was read by hand with the tool's name visible: run 3 has both points that the screen flagged.
+
+**Not measured:** single questions, where QMD needs few rounds and the gap should be much smaller, a computer with a GPU, and which tool ranks the right passage higher.
 
 ## To make the runs
 

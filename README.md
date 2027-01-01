@@ -170,8 +170,8 @@ fewer tokens but showed fewer literal evidence phrases in their cited ranges.
 
 ### Other search tools
 
-**[QMD](https://github.com/tobi/qmd) 2.9.0, its keyword search.** Claude Code 2.1.358 with Opus 5.5 at medium effort on Linux,
-1 January 2027, Doktimoi 0.22.1 as a plugin, five runs of each tool on each task
+**[QMD](https://github.com/tobi/qmd) 2.9.0.** Claude Code 2.1.358 with Opus 5.5 at medium effort on Linux,
+1 January 2027, Doktimoi 0.22.1 as a plugin. First QMD's keyword search, five runs of each tool on each task
 ([rules, runs and verdicts](benchmarks/claude/qmd-2027-01-01-linux/README.md)). Accuracy was reviewed by hand without
 seeing which tool gave the answer, except on Kubernetes.
 
@@ -183,9 +183,21 @@ seeing which tool gave the answer, except on Kubernetes.
 | Node API set, 25 questions | 748,449 | 141,080 | −81.2% | $0.77 → $0.44 | 18.4 → 3.8 | 124 → 125 of 125 |
 | Go documentation set, 24 questions | 737,748 | 164,010 | −77.8% | $0.75 → $0.49 | 17.0 → 4.2 | equal: 120/120 |
 
-Both tools answer equally well: a difference of one or two items is within the spread between runs. This is QMD's lighter mode. Its
-skill recommends a search that also uses three local models, which this table does not measure. QMD does not read the PDF, Office,
-image and table tasks. Each task asks about 25 things at once, which suits Doktimoi's batch; QMD's agents asked one at a time.
+Then the search QMD's own skill recommends, with everything on: query expansion, vectors and reranking by three local models. The series was
+stopped after 13 of 25 planned runs, when the token difference was plain. Doktimoi's figures are the same five runs as above.
+
+| Task | QMD, all features | Runs | Doktimoi | Token change | List price | Rounds | Accuracy of QMD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Kubernetes review | 1,311,515 | 3 | 186,511 | −85.8% | $1.12 → $0.57 | 23.7 → 4.6 | 17/18 |
+| Finnish statutes | 2,219,358 | 3 | 254,841 | −88.5% | $1.69 → $0.77 | 27.3 → 5.0 | 78/78 |
+| Finnish/English notes set | 1,082,487 | 3 | 166,257 | −84.6% | $1.07 → $0.58 | 17.7 → 3.8 | 72/72 |
+| Node API set | 1,091,723 | 2 | 141,080 | −87.1% | $1.08 → $0.44 | 21.0 → 3.8 | 50/50 |
+| Go documentation set | 1,477,231 | 2 | 164,010 | −88.9% | $1.26 → $0.49 | 25.0 → 4.2 | 48/48 |
+
+Both tools answer equally well: a difference of one or two items is within the spread between runs. Doktimoi needs fewer tokens because
+it takes all questions in one call, and an agent rereads its whole conversation every round. Each task asks about 25 things at once,
+which suits that; with a single question the gap should be much smaller, and it was not measured. QMD does not read the PDF, Office,
+image and table tasks.
 The model is not the one of the tables above, so do not compare their token counts.
 
 **Older single runs.** One run per arm with Claude Code on Windows, Doktimoi 0.17.1, each tool with the agent's
@@ -523,7 +535,7 @@ Descriptions come from each project's documentation; the measured tools are in
 | Tool | Fits | Formats | Measured here |
 | --- | --- | --- | --- |
 | Agent's own file tools | a few small files, code | what the agent can read | yes, the control arm of every benchmark |
-| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, its keyword search in five runs on each of five tasks: see [other search tools](#other-search-tools) |
+| [QMD](https://github.com/tobi/qmd) | Markdown notes and docs, hybrid ranking | Markdown | yes, its keyword search in five runs and its full search in two or three on each of five tasks: see [other search tools](#other-search-tools) |
 | GNO | local document search over mixed formats | includes PDF and Office | no |
 | Code Context Engine | code repositories | source code | no; its published saving is against whole-file reads |
 | Doktimoi | wide questions over many documents, Office, PDF, scans, records | see [Install](#install) | yes |
