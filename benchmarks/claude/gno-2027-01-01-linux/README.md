@@ -36,7 +36,7 @@ personal settings, memory, other plugins or MCP servers.
 **Departures from GNO's defaults, all in its favour or needed here**
 
 - `inferenceTimeout` is 20 minutes instead of 30 seconds. On this computer without a GPU the query expansion otherwise gives up.
-- Commands may take ten minutes instead of two, a run three hours instead of 15 minutes, and the agent is told that time does not matter. GNO's runs are made one at a time.
+- Searches may take 30 minutes instead of two and are not moved to the background, a run three hours instead of 15 minutes, and the agent is told that time does not matter. GNO's runs are made one at a time, and the building of its indexes pauses for them.
 - `gno setup` refuses the Kubernetes folder because of file names such as `secret.md`. All folders are therefore added with `gno collection add` and `gno update`, which its README also shows.
 - GNO has no adapter for HTML, so it does not see Go's 36 HTML pages, and no word forms for Finnish in its keyword search. Both are what the tool does by itself.
 
@@ -69,3 +69,9 @@ node benchmarks/claude/gno-2027-01-01-linux/run.mjs run WORK 2
 node benchmarks/claude/gno-2027-01-01-linux/judge.mjs sheet        # then write the verdicts, before opening key.json
 node benchmarks/claude/gno-2027-01-01-linux/judge.mjs result
 ```
+
+## Pilot
+
+**13:25, GNO's first run on `pdf-office`** is kept in `pilot-pdf-office-gno/` and not counted. It answered all 24 questions with 1.57 million tokens in 46 rounds. One full query took over ten minutes, because GNO's index building and
+Doktimoi's picture reading used the same processor. Claude Code moved it to the background at its limit, and its end opened a second turn, which the runner rejects. Changed before any counted GNO run: index building
+pauses while a GNO agent works, the limit is 30 minutes, and nothing goes to the background. What the agent is told about GNO is otherwise the same. The runs of the other tools that were made meanwhile count.

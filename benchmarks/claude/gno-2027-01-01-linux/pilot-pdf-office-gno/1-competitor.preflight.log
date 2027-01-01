@@ -1,0 +1,35 @@
+[#df7cf455] gno://docs/office/cisa-bod-20-01-vdp-template.docx (score: 1.00)
+  **_Vulnerability Disclosure Policy Template_**
+  
+  _This template is intended to assist your agency in the creation of a vulnerability disclosure policy (VDP) that aligns with_ [_Binding Operational Dire...
+
+[#c80d0330] gno://docs/nist/nist-1500-101-election-event-logging.pdf (score: 1.00)
+  ond Election Event Logging
+  Documentation UML model for containing the event ID documentation, along with
+  documentation for each event type. Manufacturers can include a documentation file in this
+  forma...
+
+[#0e29a75c] gno://docs/cisa/bod-20-01.pdf (score: 0.44)
+  1
+  U.S. Department of Homeland Security
+  Cybersecurity & Infrastructure Security Agency
+  Office of the Director
+  Washington, DC 20528
+  Binding Operational Directive 20-01
+  Original Release Date: 6HSWHPEHU
+  A...
+
+3 result(s) for "what these documents are about" (hybrid)
+[node-llama-cpp] The prebuilt binary for platform "linux" "x64" with Vulkan support is not compatible with the current system, falling back to using no GPU
+[explain] lang: queryLanguage=en (detected)
+[explain] expansion: disabled
+[explain] bm25: 2 candidates
+[explain] vector: 6 candidates (route=exact-vec0, N=85)
+[explain] graph: skipped (graph_disabled)
+[explain] fusion: RRF k=60, 5 unique documents (best rank per list)
+[explain] rerank: disabled
+[explain] timing: lang=27.53ms, expansion=0.04ms, bm25=1.79ms, vector=5909.39ms, graph=0.79ms, fusion=8.05ms, rerank=0.78ms, assembly=1.15ms, total=5950.79ms
+[explain] counters: expansionCache=0/0, rerankCache=0/0, fallbacks=expansion_disabled|graph_disabled|rerank_disabled
+[explain] result 1: #df7cf455 score=1.00 (fusion=0.133, bm25=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_6314a9a6ead6, source=cli_cwd, final=1.000)
+[explain] result 2: #c80d0330 score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_6314a9a6ead6, source=cli_cwd, final=1.000)
+[explain] result 3: #0e29a75c score=0.44 (fusion=0.072, bm25=0.02, raw=hybrid_blended:0.409, base=0.409, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_6314a9a6ead6, source=cli_cwd, final=0.439)

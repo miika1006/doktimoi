@@ -61,10 +61,12 @@ const MODELS = [
   ['gen', 'hf:unsloth/Qwen3-1.7B-GGUF/Qwen3-1.7B-Q4_K_M.gguf', 'b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897'],
 ];
 
+// Claude Code otherwise moves a command to the background after ten minutes at most, and the run ends with a second turn.
+const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' };
 const CITE = 'Cite every fact with its corpus file path and the line or page the tool output shows.';
 const INSTRUCTIONS = work => 'That file is the block which `gno agents install` keeps in Claude\'s instructions, and the complete gno skill it names is '
   + `${slash(path.join(work, 'gno-skill/references/gno-skill.md'))} (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. `
-  + 'Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 600000. '
+  + 'Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. '
   + `Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. ${CITE}`;
 
 /** The measured code is the commit named in measured-commit.txt, so later edits of this checkout change nothing. */
@@ -120,7 +122,7 @@ async function prepare(work) {
   const command = slash(gnoBin(work)), call = (...argsPrefix) => ({ command, argsPrefix, alias: 'gno' });
   for (const [task, description] of Object.entries(TASKS)) {
     fs.writeFileSync(configOf(work, 'gno', task), `${JSON.stringify({ name: 'gno', ...PINS.gno, sourcePath: slash(gno), skillPath: slash(path.join(work, 'gno-skill/SKILL.md')),
-      retrieval: 'hybrid', hybridEvidence: 'gno-query', agentMinutes: 180, backend: { requested: 'cpu' }, env: gnoEnv(work, '{workspace}/gno'),
+      retrieval: 'hybrid', hybridEvidence: 'gno-query', agentMinutes: 180, backend: { requested: 'cpu' }, env: { ...gnoEnv(work, '{workspace}/gno'), ...PATIENT },
       artifacts: entries.map(({ path: file, checksum }) => ({ path: file, sha256: checksum })),
       setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/gno', '{docs}'] }, { command, args: ['context', 'add', 'docs:', description] }],
       preflight: { command, args: ['query', 'what these documents are about', '--fast', '--explain', '-n', '3'] }, instructions: INSTRUCTIONS(work),
@@ -155,17 +157,26 @@ function index(work) {
       // `gno setup` refuses a folder with file names like secret.md, so its two ordinary steps are used.
       for (const args of [['init'], ['collection', 'add', docsOf(work, task), '--name', 'docs'], ['update', '--yes']]) run(args);
     }
+    patient(path.join(work, 'index', task, 'config/index.yml'));
     for (let i = 0; i < 3 && !embedded(work, task); i++) run(['embed']);
     console.log(`${new Date().toISOString()} ${task} ${embedded(work, task) ? 'ready' : 'NOT READY'}`);
   }
 }
 
-/** A run's own copy. The folder it names becomes the run's folder, and the models may take as long as this computer needs. */
+/** Lets the models take as long as this computer needs: 30 seconds are too few for the query expansion, and for some pieces when other work goes on. */
+function patient(file) {
+  const text = fs.readFileSync(file, 'utf8').trimEnd();
+  if (text.includes('inferenceTimeout:')) return;
+  if (!text.endsWith('}')) throw new Error(`Unexpected form of ${file}`);
+  fs.writeFileSync(file, `${text.slice(0, -1)},models: {loadTimeout: 600000,inferenceTimeout: 1200000}}\n`);
+}
+
+/** A run's own copy. The folder it names becomes the run's folder. */
 function copyIndex(work, task, target, docs) {
   fs.cpSync(path.join(work, 'index', task), target, { recursive: true });
   const file = path.join(target, 'config/index.yml'), text = fs.readFileSync(file, 'utf8'), old = text.match(/path: (.*?),pattern:/)?.[1];
-  if (!old || !text.trimEnd().endsWith('}')) throw new Error(`Unexpected form of ${file}`);
-  fs.writeFileSync(file, `${text.trimEnd().replace(old, () => slash(docs)).slice(0, -1)},models: {loadTimeout: 600000,inferenceTimeout: 1200000}}\n`);
+  if (!old) throw new Error(`Unexpected form of ${file}`);
+  fs.writeFileSync(file, text.replace(old, () => slash(docs)));
   const db = new DatabaseSync(path.join(target, 'data/index-default.sqlite'));
   db.prepare('UPDATE collections SET path = ? WHERE name = ?').run(slash(docs), 'docs');
   db.close();
