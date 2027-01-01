@@ -199,9 +199,14 @@ export function samePath(a, b) {
   return windows ? String(a).replace(/\\/g, '/').toLowerCase() === String(b).replace(/\\/g, '/').toLowerCase() : a === b;
 }
 
+/** Tells whether the words call the tool by its path or by the short name (`alias`) it has on PATH. */
+function startsTool(words, call) {
+  return samePath(words[0], call.command) || !!call.alias && words[0] === call.alias;
+}
+
 /** Tells whether parsed command words start with one of the configured calls. */
 function matchesCall(words, calls = []) {
-  return !!words && calls.some(call => samePath(words[0], call.command) && call.argsPrefix.every((arg, i) => samePath(words[i + 1], arg)));
+  return !!words && calls.some(call => startsTool(words, call) && call.argsPrefix.every((arg, i) => samePath(words[i + 1], arg)));
 }
 
 export function hybridEvidence(words, output, config) {
@@ -417,7 +422,7 @@ function auditItems(events, mode, competitor, workspace) {
         }
         else if (matchesCall(words, competitor.readCommands)) audit.referenceReads++;
         // The tool's own help, version or adapter list (only options, so no code, script or path), like doktimoi --help.
-        else if (words.length > 1 && competitor.searchCommands.some(call => samePath(words[0], call.command)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
+        else if (words.length > 1 && competitor.searchCommands.some(call => startsTool(words, call)) && words.slice(1).every(word => /^--?[A-Za-z][\w-]*$/.test(word))) audit.referenceReads++;
         // Filtering a saved tool output (see savedToolOutput) searches text the tool already returned, not the corpus.
         else if (workspace && ['grep', 'head', 'tail', 'sed', 'wc'].includes(words[0]) && savedToolOutput(words.at(-1), workspace) &&
             words.slice(1, -1).every(word => !/[\\/]/.test(word))) audit.referenceReads++;
@@ -1003,7 +1008,7 @@ async function main() {
         const instructions = sessionContext && mode === 'doktimoi'
           ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
-          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
+          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
         const runtime = !usesFiles(mode) && values.agent === 'codex' && process.platform === 'win32'
           ? await windowsRuntime(workspace) : process.execPath;

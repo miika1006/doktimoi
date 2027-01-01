@@ -361,6 +361,11 @@ test('competitor audit requires skill read and successful searches, rejects bypa
   const skill = 'cat /skill/SKILL.md', search = '/bin/tool search "pod scheduling"';
   assert.equal(auditRun(encode([skill, search, '/bin/tool get source.md']), 'competitor', config).passed, true);
   assert.equal(auditRun(encode([search]), 'competitor', config).passed, false);
+  // The short name counts only for a tool that is configured with it.
+  const named = { ...config, searchCommands: [{ ...config.searchCommands[0], alias: 'tool' }] };
+  assert.equal(auditRun(encode([skill, 'tool search routing']), 'competitor', named).passed, true);
+  assert.equal(auditRun(encode([skill, 'tool search routing']), 'competitor', config).passed, false);
+  assert.equal(auditRun(encode([skill, search, 'tool query routing']), 'competitor', named).passed, false);
   const saved = 'C:/Users/me/.claude/projects/C--Temp-bench-run1/abc/tool-results/out.txt';
   assert.equal(auditRun(encode([skill, search, `cat "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);
   assert.equal(auditRun(encode([skill, search, `grep -n -i "routing" "${saved}"`]), 'competitor', config, 'C:\\Temp\\bench-run1').passed, true);

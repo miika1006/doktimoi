@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { citationChecks, onScreen, words } from '../benchmarks/replay/replay.mjs';
+import { askedIn, citationChecks, onScreen, words } from '../benchmarks/replay/replay.mjs';
 import { primaryOutput } from '../benchmarks/replay/leftovers.mjs';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -23,6 +23,10 @@ test('a later-call replay replaces the recorded addition while preserving the or
   assert.equal(primaryOutput({ tool: 'Read', output }), output);
   assert.equal(primaryOutput({ ...batch, incomplete: true }), '');
   assert.equal(primaryOutput({ ...batch, error: true }), '');
+});
+
+test('a recorded question that starts with an option name is a question', () => {
+  assert.deepEqual(askedIn(['--ask', '--max-old-space-size default', '--ask', 'refund']).questions.map(({ text }) => text), ['--max-old-space-size default', 'refund']);
 });
 
 test('converted and file-only citations remain open for review and separate excerpts can cover a key', () => {

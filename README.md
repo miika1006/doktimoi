@@ -15,7 +15,7 @@ names give few clues or the answer is inside a PDF, spreadsheet or image.
 Direct searches can be cheaper for a few small files or an exact identifier.
 [Measured results](#measured-results) show how the task and model affect savings.
 
-**Version.** This README describes 0.22.0 ([what's new](#whats-new-in-0220)). An index of an
+**Version.** This README describes 0.22.1 ([what's new](#whats-new-in-0221)). An index of an
 earlier version is rebuilt on first use.
 
 **Quick start for Claude Code** · [Codex and other installation options](#install)
@@ -66,27 +66,15 @@ a round. When a direct file search already answers the question, loading
 the skill can cost more. Compare [whole tasks](benchmarks/README.md#interpreting-provider-totals)
 on the same agent, operating system and material.
 
-## What's new in 0.22.0
+## What's new in 0.22.1
 
-- **Better text recognition.** Pictures and scans are read with PaddleOCR's open models: on ordinary
-  office scans 99.9% of the words that hold a digit are right, against 88.5% before
-  ([measurements](benchmarks/ocr/2026-12-24/README.md)). The first picture downloads about 23 MB.
-- **More in one call.** A `batch` takes up to 40 questions, and a long batch or a `read` of several
-  references prints up to 8,400 tokens.
-- **Passages added to later calls** in Claude Code, from questions asked earlier in the session.
-- **`unread`** lists passages that fit a draft and that the session has not been shown.
-- **Records:** `calculate` divides or subtracts fields of joined records, and a lookup without an exact
-  match shows the nearest records.
-- **Diagrams and code inside documents:** SequenceDiagram.org files, more draw.io exports, and code that
-  keeps its lines and indentation in Word, PDF, HTML and Excel files.
-- **Safer and sturdier.** One broken or locked file no longer stops the searches of a folder, and a folder
-  prepared by someone else can no longer make a search run a program.
-- **Long updates run in the background.** Indexing that takes over 20 seconds no longer holds up the conversation:
-  the assistant says how far it is, and searches answer from the previous index meanwhile.
-- **After updating:** indexes rebuild once and pictures are read again, which takes long in a folder with many pictures. Run `doktimoi install` when the assistant asks for it, and
-  `embed` in folders with semantic search. `DOKTIMOI_OCR_MODELS` replaces `DOKTIMOI_OCR_LANG_PATH`, and some
-  languages, among them Arabic, Hebrew and Vietnamese, can no longer be read from pictures.
+- **Negative numbers** in tables are compared, calculated and matched with their sign, also before a unit (`-12.5 C`).
+  An amount in brackets, such as `(200)`, still marks the answer as partial.
+- **Linux sandbox:** a search no longer starts the rebuild of an older index again and again. It names the `build` command to run.
+- **Long lines in SequenceDiagram.org files** no longer hold up indexing.
+- **After updating:** indexes rebuild once. Text already read from pictures is kept.
 
+0.22.0 brought better text recognition, passages added to later calls, `unread` and updates in the background.
 [Full changelog](CHANGELOG.md)
 
 ## Measured results

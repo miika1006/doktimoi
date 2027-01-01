@@ -3,7 +3,7 @@
 Notable changes per version, newest first. Measured results are in [benchmarks](benchmarks/README.md).
 Versions before 0.14.2 predate the skill's `package.json` and are in the git history only.
 
-## Unreleased
+## 0.22.1
 
 - Comparisons and `calculate` read negative numbers, with or without a unit. They used to leave them out and
   mark the answer partial. `(200)` stays refused, because brackets can also mean a note. `subtract` gives no

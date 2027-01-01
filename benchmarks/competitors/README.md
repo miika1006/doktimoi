@@ -7,7 +7,7 @@ No arm downloads a model, starts an MCP server or uses hybrid search.
 | --- | --- | --- | --- |
 | rga | [ripgrep-all](https://github.com/phiresky/ripgrep-all) | `fce1a28` | [skills/rga/SKILL.md](skills/rga/SKILL.md) |
 | rgx | [rgx](https://github.com/danalec/rgx) | `1dfbc6f` | [skills/rgx/SKILL.md](skills/rgx/SKILL.md) |
-| qmd | [QMD](https://github.com/tobi/qmd), `qmd search` only | `335195b` | the project's `skills/qmd/SKILL.md` |
+| qmd | [QMD](https://github.com/tobi/qmd), `qmd search` only | `aa247d0` (2.9.0) | the project's `skills/qmd/SKILL.md` |
 | bm25-search | [bm25-search](https://github.com/ozekimasaki/bm25-search) | `f810eab` | the project's `skills/bm25-search/SKILL.md` |
 | bm25s | [oaustegard/claude-skills `bm25`](https://github.com/oaustegard/claude-skills) | `0247d62` | the project's `bm25/SKILL.md` |
 | recoll | [Recoll](https://framagit.org/medoc92/recoll) `recollq`, version 1.43.14 | `443fa5e` | [skills/recoll/SKILL.md](skills/recoll/SKILL.md) |
