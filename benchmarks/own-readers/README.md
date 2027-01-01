@@ -1,0 +1,85 @@
+# Readers of our own
+
+Trial code for [the plan to replace the libraries](../../docs/own-readers-plan.md): small readers in plain JavaScript and a little C, and
+the comparisons that measure them against today's libraries. None of it is part of the plugin, and nothing in the plugin loads it. It shows
+what is possible and where the limits are. The plan says how each part becomes product code.
+
+Measured on 1 January 2027 on Linux x64, Node 22, four processors, against Doktimoi 0.22.1 with its packages. Times are of the same run and the
+same machine, so compare them only within a row.
+
+## Results
+
+| Part | Instead of | Test | Result | Time today → own |
+|---|---|---|---|---|
+| `text/markdown.mjs` | mdast-util-from-markdown | 1,206 Markdown files, 129,750 blocks | 1,198 files the same, 8 blocks differ; 637 of 652 CommonMark examples | 7.2 → 0.2 s |
+| `text/html.mjs` | turndown, domino | 38 HTML files of the tests | the same headings in 37, the same words in 22; 148 words only today, 37 only here | 304 → 52 ms |
+| `text/xml.mjs`, `zip.mjs` | xmldom, jszip | 3,052 XML parts of Office files | 3,010 the same; 42 of two files are refused today and read here | 6.3 → 1.4 s |
+| `text/yaml.mjs` | yaml | 1,655 YAML and JSON texts; the YAML test suite | 1,641 the same, all 19,543 values of real files at the same lines; 344 of 373 cases, the library 364 | |
+| `text/csv.mjs` | csv-parse | files and 20,000 random texts | the same records; rows of uneven length are read instead of refused | 421 → 63 ms |
+| `text/ignore.mjs` | ignore | 11,088 random rules and paths | the same as Git and the library | |
+| `text/lock.mjs` | proper-lockfile | 480 steps by many processes, one of them killed | never two owners; understands locks of earlier versions | |
+| `text/tokens.mjs` | tiktoken | 657 texts | the same counts | load 166 → 29 ms |
+| `office/docx.mjs` | mammoth | 113 Word files | the right number on all 1,609 numbered lines, today on 1,389 | 5.7 → 3.1 s |
+| `office/xlsx.mjs` | SheetJS | 90 workbooks, 280,968 cells | values and formulas the same; 111 shown texts differ | 2.3 → 1.8 s |
+| `office/xls.mjs` (`.xls`, `.xlsb`) | SheetJS | 410 workbooks, 822,782 cells | values the same; 665 shown texts and 8,751 formulas are written otherwise | 8.8 → 3.7 s |
+| `office/doc.mjs` | LibreOffice | 142 files | 107 with the same words; of 202,679 words 1,323 only there, 2,161 only here | 0.2 s here |
+| `office/ppt.mjs` | LibreOffice | 114 files | 90 with the same words; of 44,251 words 703 only there, 223 only here | 0.1 s here |
+| `office/rtf.mjs` | LibreOffice | 145 files | 127 with the same words; of 202,911 words 392 only there, 114 only here | 1.4 s here |
+| `pdf/pdf.mjs` | pdfjs-dist | 135 PDFs, 1,305 pages, 296,195 words | 1,103 pages the same; 21 words only today, 11 only here, 870 joined or split otherwise | 42.2 → 8.4 s |
+| `pdf/tables.mjs` | nothing today | 143 tagged tables, 1,198 rows | every row whole; today 519 of the 1,002 rows with two or more filled cells are one whole line | |
+| `pdf/draw.mjs`, `outline.mjs` | canvas | 43 pages, 6,982 words | the recognizer reads 6,780 of them from our drawing, 6,785 from today's | 5.4 → 3.9 s |
+| `pictures/jpeg` | canvas | 428 pictures | on average 0.03 to 0.12 grey levels apart | 2.5 → 7.0 s |
+| `pictures/jpeg2000` | pdfjs-dist | 120 pictures | never more than one level from OpenJPEG | 2.8 (OpenJPEG) → 5.8 s |
+| `pictures/pictures.mjs`, `fax.mjs` | canvas, pdfjs-dist | 51 generated and 143 real pictures, 24 fax pages | all but one of each the same; fax pages bit for bit | 0.3 → 1.4 s |
+| `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines | 13 pages the same, 4 lines differ | 27.4 → 92.3 s with two threads |
+
+Two measurements that the plan rests on and that replace nothing:
+
+- `pdf/compare-pictures.mjs` reads only the pictures of a page instead of the whole page: on 40 random pages 184 → 25 seconds of reading.
+- `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
+
+## Run a comparison
+
+```sh
+npm ci --prefix plugin/skills/doktimoi          # today's libraries, the other side of every comparison
+node benchmarks/corpora/fetch-docs.mjs          # the test documents that are not in the repository
+cd benchmarks/own-readers
+node text/compare-markdown.mjs
+```
+
+Each comparison says in its first lines what it compares and which arguments it takes. Most take a part such as `0/4`, so that four can run at
+once. They write only to `work/`, which Git ignores. A few need input first:
+
+| Comparison | Input |
+|---|---|
+| `text/compare-commonmark.mjs` | `work/text/spec.txt`, from `https://raw.githubusercontent.com/commonmark/commonmark-spec/0.31.2/spec.txt` |
+| `text/compare-yaml-suite.mjs` | `git clone --depth 1 --branch data https://github.com/yaml/yaml-test-suite.git work/text/yaml-test-suite` |
+| `text/compare-tokens.mjs` | `node text/make-token-table.mjs` |
+| `office/compare-old-excel.mjs` | `git clone --depth 1 https://github.com/apache/poi work/office/poi` (only `test-data` is used) |
+| `office/compare-old-office.mjs`, `compare-rtf.mjs` | the same, then `node office/prepare-old-office.mjs` and LibreOffice, see below |
+| `office/compare-word.py` | `node office/compare-word.mjs`, then LibreOffice, see below |
+| `pdf/sum-text.mjs`, `pick-pages.mjs` | `pdf/compare-text.mjs`; `pick-pages.mjs` then makes the list for `pdf/compare-pictures.mjs` |
+| `pictures/compare-jpeg2000.mjs` | `pictures/extract-jpeg2000.mjs`, `make-jpeg2000.py` and `reference-jpeg2000.py` |
+| `pictures/compare-fax.py` | `pictures/extract-fax.mjs` |
+| `pictures/compare-pictures.mjs` | `pictures/make-pictures.py` |
+| `recognition/compare.mjs` | `recognition/make-pages.mjs`; then `recognition/diff.mjs` compares two outputs |
+
+LibreOffice gives the reference for Word files and the old formats. In `work/office`:
+
+```sh
+soffice --headless --convert-to "txt:Text (encoded):UTF8" --outdir word/lo word/in/*.docx
+soffice --headless --convert-to docx --outdir ref/doc in/doc/*.doc
+soffice --headless --convert-to pptx --outdir ref/ppt in/ppt/*.ppt
+soffice --headless --convert-to rtf --outdir rtf in/doc/*.doc
+```
+
+The Python scripts need Pillow and NumPy. `node build-wasm.mjs` compiles the C files with clang 18 and wasm-ld 18, and `--check` only compares:
+the three `.wasm` files are byte for byte what the sources give.
+
+## Sources and licences
+
+- `pdf/tables.json` holds the standard encodings of PDF (from pdf.js, Apache-2.0), the glyph names of the
+  [Adobe Glyph List](https://github.com/adobe-type-tools/agl-aglfn) (BSD-3-Clause) and the letter widths of the 14 standard fonts (Adobe's published metrics).
+- `text/make-token-table.mjs` packs the o200k_base vocabulary from tiktoken (MIT). The table is not kept here.
+- `office/xls-formula.mjs` takes the function names from SheetJS (Apache-2.0) when it runs.
+- The codings of pictures, fonts and files follow their published specifications. No code was copied from the libraries that are compared.
