@@ -1,0 +1,10 @@
+{
+  "setupMs": 560,
+  "steps": [
+    {
+      "step": 1,
+      "elapsedMs": 560,
+      "exitCode": 0
+    }
+  ]
+}
