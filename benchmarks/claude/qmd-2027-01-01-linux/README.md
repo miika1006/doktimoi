@@ -37,6 +37,9 @@ lighter mode, so a second one measures the default:
   and the runs are made one at a time.
   The first draft of these rules left the reranker and the descriptions out. The owner asked for all features before any run was made.
 - It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's open answers are read again among QMD's, so that the tool stays hidden; the first verdict stands. Doktimoi's own optional semantic search stays off.
+- **Slow searches can raise QMD's price, not its tokens.** A reranked query takes 25 to 70 seconds here, and longer when an agent starts several at once. If the
+  provider's prompt cache expires meanwhile, the text is paid for again at the full price. Costs of this series are therefore an upper limit for a computer with a GPU. An agent may
+  also turn the reranker off itself; how often that happened is reported.
 - Not covered: QMD as an MCP server, which runs the same search, metadata filters (these documents carry no QMD metadata) and its splitting of source code.
   Doktimoi's counterpart of `context` (`.doktimoicontext`) is not used, which favours QMD.
 

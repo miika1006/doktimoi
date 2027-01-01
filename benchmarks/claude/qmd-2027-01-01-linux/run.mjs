@@ -108,7 +108,7 @@ async function run(work, dry, list = jobs(), atOnce = AT_ONCE) {
       const { task, tool, name } = queue.shift(), output = path.join(here, name);
       const args = [path.join(checkout(work), 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--model', MODEL, '--effort', 'medium', '--pairs', '1', '--offline-replay', 'exclude', '--output', output,
         ...(task === 'kubernetes' ? [] : ['--corpus', path.join(corpora, task), '--task', path.join(corpora, task, 'task.md')]),
-        ...(tool !== 'doktimoi' ? ['--arm', 'competitor', '--competitor', tool === SEMANTIC ? path.join(work, `${SEMANTIC}-${task}.json`) : config(work)] : ['--arm', 'plugin'])];
+        ...(tool === SEMANTIC ? ['--retrieval', 'hybrid'] : []), ...(tool !== 'doktimoi' ? ['--arm', 'competitor', '--competitor', tool === SEMANTIC ? path.join(work, `${SEMANTIC}-${task}.json`) : config(work)] : ['--arm', 'plugin'])];
       console.log(`${new Date().toISOString()} ${name}${dry ? `: node ${args.join(' ')}` : ''}`);
       if (dry) continue;
       if (fs.existsSync(output)) {
