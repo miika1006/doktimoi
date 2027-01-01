@@ -2,7 +2,7 @@
 // Prepares and makes the runs of this comparison (rules: README.md beside this file).
 //   node benchmarks/claude/gno-2027-01-01-linux/run.mjs prepare WORK            (checkout, tools, models, Doktimoi's indexes; no agent)
 //   node benchmarks/claude/gno-2027-01-01-linux/run.mjs index WORK              (GNO's indexes with vectors; hours without a GPU; no agent)
-//   node benchmarks/claude/gno-2027-01-01-linux/run.mjs run WORK ROUNDS [--dry] (may start before `index` is ready: GNO's runs wait for their folder)
+//   node benchmarks/claude/gno-2027-01-01-linux/run.mjs run WORK ROUNDS [--dry] (may start before `index` is ready: a run waits for its folder)
 // WORK is a folder outside the repository. Every command goes on where it stopped. A run cut off by a usage limit is
 // moved to WORK/stopped and made again; a recorded run is never repeated.
 import crypto from 'node:crypto';
@@ -192,7 +192,8 @@ async function run(work, rounds, dry) {
       const args = [path.join(checkout(work), 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--model', MODEL, '--effort', 'medium', '--pairs', '1', '--offline-replay', 'exclude', '--output', output,
         ...(task === 'kubernetes' ? [] : ['--corpus', path.join(corpora, task), '--task', path.join(corpora, task, 'task.md')]),
         ...(tool === 'doktimoi' ? ['--arm', 'plugin', '--prepared', path.join(work, 'prepared', task)] : ['--arm', 'competitor', '--competitor', configOf(work, tool, task), ...(tool === 'gno' ? ['--retrieval', 'hybrid'] : [])])];
-      if (!dry && tool === 'gno') while (!stopped && !embedded(work, task)) await new Promise(done => setTimeout(done, 60_000));
+      const ready = () => tool === 'gno' ? embedded(work, task) : tool !== 'doktimoi' || fs.existsSync(path.join(work, 'prepared', `${task}.ready`));
+      while (!dry && !stopped && !ready()) await new Promise(done => setTimeout(done, 60_000));
       if (stopped) return;
       console.log(`${new Date().toISOString()} ${name}${dry ? `: node ${args.join(' ')}` : ''}`);
       if (dry) continue;
