@@ -77,8 +77,8 @@ Doktimoi's picture reading used the same processor. Claude Code moved it to the 
 pauses while a GNO agent works, the limit is 30 minutes, and nothing goes to the background. What the agent is told about GNO is otherwise the same. The runs of the other tools that were made meanwhile count.
 
 **About 14:55, GNO's runs stopped after two finished ones**, at the owner's word. Neither agent used `gno context build`, although the protocol names it for evidence from several documents.
-GNO's README says that it halves the number of searches, so leaving it out would not test the tool at its best. The two runs are kept as `pilot-installed-pdf-office-gno/` and `pilot-installed-mixed-notes-gno/`.
-They show the tool as it behaves when installed by its README, and are reported apart from the series.
+GNO's README says that it halves the number of searches, so leaving it out would not test the tool at its best. The two runs show the tool as it behaves when installed by its README. They were
+set aside then, and are back in the series as `pdf-office-gno-1/` and `mixed-notes-gno-1/`, see below.
 
 What its bundles hold was then measured without an agent: eight questions of a folder asked as they are written, and how many of the needed places the answer contains.
 
@@ -105,4 +105,21 @@ with the question as the goal and budgetTokens 40000 (the budget counts bytes, m
 ladder of the block only for what they leave open." The size was chosen on the first eight questions of two of the ten tasks, which helps GNO there. Doktimoi gets no instruction at all. The series starts again with round one in all ten tasks.
 
 **15:30, the first run with these instructions** finished its answer with 1,833,841 tokens in 17 rounds, eight bundles among its calls, but the runner rejected it: its isolation check allowed no MCP server at all. It now allows the
-measured tool's own one and no other. The run is kept as `pilot-bundles-pdf-office-gno/` and made again. Two trials of the corrected runner started Claude by mistake and were cut off after about 100 seconds each; they are not kept.
+measured tool's own one and no other. The run is kept as `pilot-pdf-office-gno-bundles/` and made again. Two trials of the corrected runner started Claude by mistake and were cut off after about 100 seconds each; they are not kept.
+
+## Cut short
+
+**17:20, the series goes on with GNO as installed.** The runs told to start with the bundles are kept as `*-gno-bundles-1/` and reported apart:
+
+| Task | GNO as installed | Told to start with the bundles |
+| --- | ---: | ---: |
+| PDF and Office | 1,026,396 tokens, 18 rounds | 2,450,513 tokens, 17 rounds |
+| Mixed notes | 803,358 tokens, 19 rounds | 1,895,697 tokens, 11 rounds |
+
+One run each. On the notes the bundles saved eight rounds, but 25 of them filled the conversation to 280,000 tokens against 85,000, and every round sends it again. With the instruction GNO would look worse than it is. The owner therefore
+chose the setup and wording of the first two runs for the rest, and those two count again. The agent may still use `gno context build`, as the protocol says. `run.mjs` of commit `71559f6` made the runs with bundles; the statutes run had
+already started with them and is the third.
+
+**17:24, fewer runs than rule 1 asks for**, decided by the owner after seeing the tokens of the runs above and the checker's counts for them, before any answer was read by hand. GNO gets one run on each of six tasks: the two above, and
+the four Finnish folders (`fi-law`, `course-fi`, `word-fi`, `ely-pdf`), where a more accurate search would show first. There is no second round, and no run of GNO on `go-docs`, `node-api`, `business-office` and `kubernetes`.
+So rule 3 is not met, and "clear" in the sense of rule 2 is not claimed for a tool with one run. Rule 4 still holds: if GNO misses three items fewer on a folder, that folder gets more runs and the cause is looked for.

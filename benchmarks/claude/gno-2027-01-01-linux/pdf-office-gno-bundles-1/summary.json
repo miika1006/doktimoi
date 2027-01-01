@@ -1,5 +1,5 @@
 {
-  "startedAt": "2027-01-01T14:02:41.893Z",
+  "startedAt": "2027-01-01T15:43:51.986Z",
   "corpus": {
     "manifestSha256": "d50e16490945b26e6e81ef38a26d439317067b86850ade469a5b6a36c9d248fe",
     "files": 16,
@@ -32,6 +32,8 @@
       "GNO_NO_AUTO_DOWNLOAD": "1",
       "GNO_NO_PAGER": "1",
       "BASH_MAX_TIMEOUT_MS": "1800000",
+      "MCP_TIMEOUT": "120000",
+      "MCP_TOOL_TIMEOUT": "1800000",
       "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
     },
     "artifacts": [
@@ -85,7 +87,23 @@
         "3"
       ]
     },
-    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. GNO's MCP server is connected too, with its tools named mcp__gno__. As GNO's guide says, start with gno_context when evidence is needed: call it first for every question, with the question as the goal and budgetTokens 40000 (the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the ladder of the block only for what they leave open. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "mcp": {
+      "name": "gno",
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+      "args": [
+        "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/text-mcp.mjs",
+        "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "mcp"
+      ],
+      "search": [
+        "gno_context",
+        "gno_query",
+        "gno_search",
+        "gno_vsearch",
+        "gno_ask"
+      ]
+    },
     "searchCommands": [
       {
         "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
@@ -250,7 +268,7 @@
         "alias": "gno"
       }
     ],
-    "configSha256": "eb629b5ea324498aa505dc32d757360fa70c6176f6e97b6e0c06d61974d613c7",
+    "configSha256": "6af68261babc00e7d1f5256abaaf249d8e3103fab224e977ec1c8152bf2a9ec6",
     "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
     "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
   },
@@ -261,7 +279,7 @@
   "subagentModel": null,
   "offlineReplay": "exclude",
   "experiment": null,
-  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
+  "runnerSha256": "1123a15fca18b068e7731cdb8e81e5cf0e0a80c43973e5320773136af7859b4f",
   "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/pdf-office/task.md",
   "taskSha256": "05492fce27696e142a1b303206c99a4d8d593813f560de561835f2124accb92a",
   "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
@@ -269,65 +287,65 @@
     {
       "pair": 1,
       "mode": "competitor",
-      "elapsedMs": 482050,
+      "elapsedMs": 723900,
       "buildMs": 0,
       "embedMs": 0,
       "indexCopyMs": 0,
-      "preflightMs": 2179,
-      "setupMs": 123,
-      "threadId": "b396d4af-1565-4393-af3c-592666c26f3f",
+      "preflightMs": 1997,
+      "setupMs": 133,
+      "threadId": "654d5d72-48c2-48bf-9639-fccebe2a0c2f",
       "usage": {
-        "input_tokens": 1016357,
-        "cached_input_tokens": 923341,
-        "cache_write_input_tokens": 92980,
-        "output_tokens": 10039,
-        "cost_usd": 1.1294322,
+        "input_tokens": 2440959,
+        "cached_input_tokens": 2223416,
+        "cache_write_input_tokens": 217507,
+        "output_tokens": 9554,
+        "cost_usd": 2.3759632,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 1016357,
-            "cached_input_tokens": 923341,
-            "cache_write_input_tokens": 92980,
-            "output_tokens": 10039,
-            "cost_usd": 1.1294322
+            "input_tokens": 2440959,
+            "cached_input_tokens": 2223416,
+            "cache_write_input_tokens": 217507,
+            "output_tokens": 9554,
+            "cost_usd": 2.3759632
           }
         }
       },
-      "totalTokens": 1026396,
-      "uncachedInputTokens": 93016,
+      "totalTokens": 2450513,
+      "uncachedInputTokens": 217543,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 1016357,
-          "cached_input_tokens": 923341,
-          "cache_write_input_tokens": 92980,
-          "output_tokens": 10039,
-          "cost_usd": 1.1294322
+          "input_tokens": 2440959,
+          "cached_input_tokens": 2223416,
+          "cache_write_input_tokens": 217507,
+          "output_tokens": 9554,
+          "cost_usd": 2.3759632
         }
       },
-      "commands": 43,
+      "commands": 13,
       "failedCommands": 0,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 50306,
-      "modelRounds": 18,
+      "toolOutputTokensEstimate": 2694,
+      "modelRounds": 17,
       "audit": {
         "retrievalQuestions": [],
         "targetedReads": [],
         "deniedAttempts": [],
         "skillReads": 1,
         "skillLoads": 0,
-        "competitorCommands": 21,
-        "successfulCompetitorCommands": 21,
+        "competitorCommands": 27,
+        "successfulCompetitorCommands": 27,
         "doktimoiCommands": 0,
         "launcherCommands": 0,
-        "hybridCommands": 12,
-        "successfulHybridCommands": 12,
-        "referenceReads": 20,
+        "hybridCommands": 19,
+        "successfulHybridCommands": 19,
+        "referenceReads": 10,
         "visualReads": 0,
-        "filenameCommands": 1,
+        "filenameCommands": 0,
         "calculationCommands": 0,
         "violations": [
           {
-            "id": "toolu_01Hy1JYzv39awq9SutMSMQMi",
-            "command": "grep -n -i -E \"U\\.S\\. registry|of U\\.S|work-hour|work hour|worldwide|Costs of Compliance|wire routing\" /root/.claude/projects/-tmp-document-task-l4KAkG/62816080-2226-4a67-8a62-6f75fe249640/tool-results/byr65v3o3.txt"
+            "id": "toolu_015tiokNCrDtupVSx4YeUBgH",
+            "command": "grep -n \"Costs of Compliance\" /tmp/document-task-6FtX1T/docs/federal/federal-register-2020-17221.pdf"
           }
         ],
         "operationErrors": [],

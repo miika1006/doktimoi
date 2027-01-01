@@ -1,5 +1,5 @@
 {
-  "startedAt": "2027-01-01T15:56:03.778Z",
+  "startedAt": "2027-01-01T14:10:51.430Z",
   "corpus": {
     "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
     "files": 358,
@@ -32,8 +32,6 @@
       "GNO_NO_AUTO_DOWNLOAD": "1",
       "GNO_NO_PAGER": "1",
       "BASH_MAX_TIMEOUT_MS": "1800000",
-      "MCP_TIMEOUT": "120000",
-      "MCP_TOOL_TIMEOUT": "1800000",
       "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
     },
     "artifacts": [
@@ -87,23 +85,7 @@
         "3"
       ]
     },
-    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. GNO's MCP server is connected too, with its tools named mcp__gno__. As GNO's guide says, start with gno_context when evidence is needed: call it first for every question, with the question as the goal and budgetTokens 40000 (the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the ladder of the block only for what they leave open. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
-    "mcp": {
-      "name": "gno",
-      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
-      "args": [
-        "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/text-mcp.mjs",
-        "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
-        "mcp"
-      ],
-      "search": [
-        "gno_context",
-        "gno_query",
-        "gno_search",
-        "gno_vsearch",
-        "gno_ask"
-      ]
-    },
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
     "searchCommands": [
       {
         "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
@@ -268,7 +250,7 @@
         "alias": "gno"
       }
     ],
-    "configSha256": "c04655720f15289cb3851b244186b2016076239af351e9d59c2904c822bab3c1",
+    "configSha256": "a54ba5a4073ea0079d4426560ccdee8190fa682a55cbcb5451c38068c22baf9d",
     "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
     "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
   },
@@ -279,7 +261,7 @@
   "subagentModel": null,
   "offlineReplay": "exclude",
   "experiment": null,
-  "runnerSha256": "1123a15fca18b068e7731cdb8e81e5cf0e0a80c43973e5320773136af7859b4f",
+  "runnerSha256": "02377143e28853aec9c7fdbce4b8a4790000c856dca13a7f61905c4e896b78ac",
   "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/mixed-notes/task.md",
   "taskSha256": "fa4f92ce6df73b1242d12572bb29f1a83c126cd96aff76b334ddaa75e4eb6294",
   "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
@@ -287,103 +269,239 @@
     {
       "pair": 1,
       "mode": "competitor",
-      "elapsedMs": 1225901,
+      "elapsedMs": 360991,
       "buildMs": 0,
       "embedMs": 0,
       "indexCopyMs": 0,
-      "preflightMs": 2070,
-      "setupMs": 134,
-      "threadId": "7152dca0-9b42-44a8-8591-ada18f5a5fa7",
+      "preflightMs": 1869,
+      "setupMs": 131,
+      "threadId": "da40af46-7be7-465c-99f6-fd0bc42f99df",
       "usage": {
-        "input_tokens": 1885795,
-        "cached_input_tokens": 1615551,
-        "cache_write_input_tokens": 270220,
-        "output_tokens": 9902,
-        "cost_usd": 2.6830062,
+        "input_tokens": 793100,
+        "cached_input_tokens": 717875,
+        "cache_write_input_tokens": 75187,
+        "output_tokens": 10258,
+        "cost_usd": 0.950383,
         "models": {
           "claude-opus-5-5": {
-            "input_tokens": 1885795,
-            "cached_input_tokens": 1615551,
-            "cache_write_input_tokens": 270220,
-            "output_tokens": 9902,
-            "cost_usd": 2.6830062
+            "input_tokens": 793100,
+            "cached_input_tokens": 717875,
+            "cache_write_input_tokens": 75187,
+            "output_tokens": 10258,
+            "cost_usd": 0.950383
           }
         }
       },
-      "totalTokens": 1895697,
-      "uncachedInputTokens": 270244,
+      "totalTokens": 803358,
+      "uncachedInputTokens": 75225,
       "modelUsage": {
         "claude-opus-5-5": {
-          "input_tokens": 1885795,
-          "cached_input_tokens": 1615551,
-          "cache_write_input_tokens": 270220,
-          "output_tokens": 9902,
-          "cost_usd": 2.6830062
+          "input_tokens": 793100,
+          "cached_input_tokens": 717875,
+          "cache_write_input_tokens": 75187,
+          "output_tokens": 10258,
+          "cost_usd": 0.950383
         }
       },
-      "commands": 10,
-      "failedCommands": 0,
+      "commands": 47,
+      "failedCommands": 1,
       "transportErrors": [],
-      "toolOutputTokensEstimate": 3559,
-      "modelRounds": 11,
+      "toolOutputTokensEstimate": 44092,
+      "modelRounds": 19,
       "audit": {
         "retrievalQuestions": [],
         "targetedReads": [
           {
-            "id": "toolu_011YjCw1hfnUfbQ6XmChJUBH",
+            "id": "toolu_01KTeVDJMYHe4oXzkfw8Y8qY",
             "words": [
               "nl",
               "-ba",
-              "/tmp/document-task-6evU2l/docs/pages/kokeellinen-en.md"
+              "/tmp/document-task-qTKzRB/docs/pages/ohjeita-en.md"
             ],
             "wasReturned": false
           },
           {
-            "id": "toolu_013Qz6ipcfAFZy6rPgWWq2DA",
+            "id": "toolu_01WvPqZoPktivbEhLL2GZdsv",
             "words": [
               "nl",
               "-ba",
-              "/tmp/document-task-6evU2l/docs/pages/ais-kuvaus.md"
+              "/tmp/document-task-qTKzRB/docs/_posts/2024-12-03-api-throttles-turned-on-en.md"
             ],
             "wasReturned": false
           },
           {
-            "id": "toolu_0171RMWwqfLFSEyvrszQNWbf",
+            "id": "toolu_01M3ni8TEoRHV62bzUu48zYK",
             "words": [
-              "sed",
-              "-n",
-              "120,160p",
-              "/tmp/document-task-6evU2l/docs/pages/ohjeita.md"
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2020-04-30-release-en.md"
             ],
             "wasReturned": false
           },
           {
-            "id": "toolu_01FzQ1WBtQcciisgWjFj7PFd",
+            "id": "toolu_014vUofG3xcCpv3Nh2qQURpY",
             "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/ohjeita.md",
+              "|",
               "sed",
               "-n",
-              "105,145p",
-              "/tmp/document-task-6evU2l/docs/pages/ohjeita-en.md"
+              "1,170p"
             ],
             "wasReturned": false
           },
           {
-            "id": "toolu_019eX2FEw888zjrUeRY6WLfR",
+            "id": "toolu_01BGhoxev1TJdSeDecd5pqY4",
             "words": [
-              "sed",
-              "-n",
-              "44,50p",
-              "/tmp/document-task-6evU2l/docs/pages/lam.md"
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2017-08-31-old-api-eol.md"
             ],
             "wasReturned": false
           },
           {
-            "id": "toolu_01KndGcZuaSMqhpBfP76K6za",
+            "id": "toolu_01Y1kAKt3U4DPKMckVXeJenc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2017-12-22-pks-matka-aikatieto-paattyy.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01GGDzDnEHvGLivUKVWA79VG",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2017-10-03-release.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Y31jdFU8deEtwwovPv7sCQ",
             "words": [
               "sed",
               "-n",
-              "590,606p",
-              "/tmp/document-task-6evU2l/docs/pages/rautatieliikenne.md"
+              "576,615p",
+              "/tmp/document-task-qTKzRB/docs/pages/rautatieliikenne.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01V5o8b6dArBosoR3QDKxbWc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/pysahdyssektorit-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01Jnu9ws2DCmF6C64HubaHVQ",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/ais-kuvaus.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01UfT63B9FGNx42pSB9o5vth",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/afir-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01WfpitMdAo7KQ8vfrtZtx9L",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2026-11-13-port-call-v1.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01RnfU48vhoCYcz5v5CQF19N",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/rajapintojen-muutokset.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_011Qmxa59QV2V3YxPiQHf3gH",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2026-10-27-road-deprecated-apis.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01VbfdmQcXoXoUk8kPd7HWfC",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2026-10-21-marine-sse-data-end-of-life.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01XSqoVu7DHy1Cs3YB2WN56S",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2026-05-08-road-datex-2-2-3-end-of-life.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01WtRV54WmCZAtHjE2fz1HpB",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/lam.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KGHo9oMZR7j8qcC3G5Hmjc",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/kayttoehdot-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01MDsBFBoxSQEni9yTUhUmu1",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_developments/yleinen-digitraffic-user-management-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_019S1k3YN3oEkH2TQA4VdZ7n",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/_posts/2021-03-30-digitraffic-user-header-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01HvCLSkxCgJUc3Am5aFS2pX",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-qTKzRB/docs/pages/palvelun-esittely-en.md"
             ],
             "wasReturned": false
           }
@@ -391,18 +509,29 @@
         "deniedAttempts": [],
         "skillReads": 1,
         "skillLoads": 0,
-        "competitorCommands": 28,
-        "successfulCompetitorCommands": 28,
+        "competitorCommands": 21,
+        "successfulCompetitorCommands": 21,
         "doktimoiCommands": 0,
         "launcherCommands": 0,
-        "hybridCommands": 25,
-        "successfulHybridCommands": 25,
-        "referenceReads": 7,
+        "hybridCommands": 19,
+        "successfulHybridCommands": 19,
+        "referenceReads": 25,
         "visualReads": 0,
         "filenameCommands": 0,
         "calculationCommands": 0,
-        "violations": [],
-        "operationErrors": [],
+        "violations": [
+          {
+            "id": "toolu_01NKnhJwUMefXSYyfXNkfhAr",
+            "command": "grep -n \"GTFS\\|gtfs\" /tmp/document-task-qTKzRB/docs/pages/rautatieliikenne.md"
+          }
+        ],
+        "operationErrors": [
+          {
+            "id": "toolu_01WNZ9HY1dU8ivwZP1TPks5r",
+            "exitCode": 1,
+            "messages": []
+          }
+        ],
         "cappedOutputs": 0,
         "emptySearches": 0,
         "repeatedCommands": 0,
@@ -417,7 +546,7 @@
         },
         "subagentCalls": 0,
         "mainAgentCommands": 0,
-        "passed": true
+        "passed": false
       }
     }
   ],

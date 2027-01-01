@@ -31,6 +31,8 @@ export const TASKS = {
 export const REUSED = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'];
 // ripgrep-all reads no Excel. bm25s reads text files only. Two rounds each.
 const SMALL = { rga: ['pdf-office', 'mixed-notes', 'kubernetes', 'fi-law'], bm25s: ['mixed-notes', 'kubernetes', 'fi-law'] }, SMALL_ROUNDS = 2;
+// The series was cut short at the owner's word: one run of GNO on the folders most like the owner's own. See README.md, "Cut short".
+const GNO = ['pdf-office', 'mixed-notes', 'fi-law', 'course-fi', 'word-fi', 'ely-pdf'], GNO_ROUNDS = 1;
 export const TOOLS = ['doktimoi', 'gno', ...Object.keys(SMALL)];
 const CLAUDE = '2.1.358', MODEL = 'claude-opus-5-5';
 // GNO's models use every processor, so its runs go one at a time; the other tools need little.
@@ -38,7 +40,7 @@ const LANES = [{ tools: ['gno'], atOnce: 1 }, { tools: ['doktimoi', ...Object.ke
 
 export function jobs(rounds) {
   return Array.from({ length: rounds }, (_, i) => i + 1).flatMap(round => Object.keys(TASKS).flatMap(task => TOOLS
-    .filter(tool => tool === 'gno' || tool === 'doktimoi' && !REUSED.includes(task) || round <= SMALL_ROUNDS && SMALL[tool]?.includes(task))
+    .filter(tool => tool === 'gno' && round <= GNO_ROUNDS && GNO.includes(task) || tool === 'doktimoi' && !REUSED.includes(task) || round <= SMALL_ROUNDS && SMALL[tool]?.includes(task))
     .map(tool => ({ task, tool, round, name: `${task}-${tool}-${round}` }))));
 }
 
@@ -63,12 +65,10 @@ const MODELS = [
 ];
 
 // Claude Code otherwise moves a command to the background after ten minutes at most, and the run ends with a second turn.
-const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', MCP_TIMEOUT: '120000', MCP_TOOL_TIMEOUT: '1800000', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' };
+const PATIENT = { BASH_MAX_TIMEOUT_MS: '1800000', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' };
 const CITE = 'Cite every fact with its corpus file path and the line or page the tool output shows.';
 const INSTRUCTIONS = work => 'That file is the block which `gno agents install` keeps in Claude\'s instructions, and the complete gno skill it names is '
   + `${slash(path.join(work, 'gno-skill/references/gno-skill.md'))} (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. `
-  + 'GNO\'s MCP server is connected too, with its tools named mcp__gno__. As GNO\'s guide says, start with gno_context when evidence is needed: call it first for every question, with the question as the goal and budgetTokens 40000 '
-  + '(the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the ladder of the block only for what they leave open. '
   + 'Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. '
   + `Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. ${CITE}`;
 
@@ -129,7 +129,6 @@ async function prepare(work) {
       artifacts: entries.map(({ path: file, checksum }) => ({ path: file, sha256: checksum })),
       setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/gno', '{docs}'] }, { command, args: ['context', 'add', 'docs:', description] }],
       preflight: { command, args: ['query', 'what these documents are about', '--fast', '--explain', '-n', '3'] }, instructions: INSTRUCTIONS(work),
-      mcp: { name: 'gno', command: node(work), args: [slash(path.join(here, 'text-mcp.mjs')), command, 'mcp'], search: ['gno_context', 'gno_query', 'gno_search', 'gno_vsearch', 'gno_ask'] },
       searchCommands: [call('query'), call('search'), call('vsearch'), call('ask'), call('context', 'build')],
       readCommands: [...['get', 'multi-get', 'ls', 'status', 'peek', 'links', 'backlinks', 'similar', 'graph', 'tags', 'changes', 'doctor'].map(name => call(name)), call('context', 'list'), call('context', 'verify'), call('skill', 'show'), call('collection', 'list'), call('models', 'list')],
     }, null, 2)}\n`);
@@ -154,7 +153,7 @@ function embedded(work, task) {
 }
 
 function index(work) {
-  for (const task of Object.keys(TASKS)) {
+  for (const task of GNO) {
     const run = args => gno(work, task, args, { stdio: ['ignore', 'ignore', 'inherit'] });
     if (!fs.existsSync(path.join(work, 'index', task, 'data/index-default.sqlite'))) {
       for (const folder of ['config', 'data']) fs.mkdirSync(path.join(work, 'index', task, folder), { recursive: true });

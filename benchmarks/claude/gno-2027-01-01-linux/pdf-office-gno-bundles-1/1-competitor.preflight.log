@@ -28,8 +28,8 @@
 [explain] graph: skipped (graph_disabled)
 [explain] fusion: RRF k=60, 5 unique documents (best rank per list)
 [explain] rerank: disabled
-[explain] timing: lang=17.13ms, expansion=0.04ms, bm25=1.92ms, vector=276.42ms, graph=0.81ms, fusion=3.45ms, rerank=0.81ms, assembly=1.03ms, total=302.86ms
+[explain] timing: lang=17.16ms, expansion=0.04ms, bm25=2.02ms, vector=95.49ms, graph=0.81ms, fusion=3.53ms, rerank=0.85ms, assembly=1.04ms, total=122.21ms
 [explain] counters: expansionCache=0/0, rerankCache=0/0, fallbacks=expansion_disabled|graph_disabled|rerank_disabled
-[explain] result 1: #df7cf455 score=1.00 (fusion=0.133, bm25=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_0c069d9ebd6a, source=cli_cwd, final=1.000)
-[explain] result 2: #c80d0330 score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_0c069d9ebd6a, source=cli_cwd, final=1.000)
-[explain] result 3: #0e29a75c score=0.44 (fusion=0.072, bm25=0.02, raw=hybrid_blended:0.409, base=0.409, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_0c069d9ebd6a, source=cli_cwd, final=0.439)
+[explain] result 1: #df7cf455 score=1.00 (fusion=0.133, bm25=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_cd7870b3c50f, source=cli_cwd, final=1.000)
+[explain] result 2: #c80d0330 score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_cd7870b3c50f, source=cli_cwd, final=1.000)
+[explain] result 3: #0e29a75c score=0.44 (fusion=0.072, bm25=0.02, raw=hybrid_blended:0.409, base=0.409, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_cd7870b3c50f, source=cli_cwd, final=0.439)

@@ -1,9 +1,9 @@
 {
-  "elapsedMs": 360991,
+  "elapsedMs": 1225901,
   "buildMs": 0,
   "embedMs": 0,
   "indexCopyMs": 0,
-  "preflightMs": 1869,
-  "setupMs": 131,
+  "preflightMs": 2070,
+  "setupMs": 134,
   "exitCode": 0
 }

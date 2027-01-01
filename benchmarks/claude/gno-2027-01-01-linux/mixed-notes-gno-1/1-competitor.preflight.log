@@ -29,8 +29,8 @@
 [explain] graph: skipped (graph_disabled)
 [explain] fusion: RRF k=60, 3 unique documents (best rank per list)
 [explain] rerank: disabled
-[explain] timing: lang=16.89ms, expansion=0.06ms, bm25=1.51ms, vector=95.84ms, graph=0.82ms, fusion=3.21ms, rerank=0.83ms, assembly=1.03ms, total=121.65ms
+[explain] timing: lang=16.48ms, expansion=0.06ms, bm25=1.39ms, vector=96.42ms, graph=0.77ms, fusion=3.10ms, rerank=0.74ms, assembly=0.90ms, total=121.29ms
 [explain] counters: expansionCache=0/0, rerankCache=0/0, fallbacks=expansion_disabled|graph_disabled|rerank_disabled
-[explain] result 1: #436e98ac score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_3a697646dc80, source=cli_cwd, final=1.000)
-[explain] result 2: #60246a81 score=0.04 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.008, base=0.008, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_3a697646dc80, source=cli_cwd, final=0.038)
-[explain] result 3: #d5e01f90 score=0.03 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.000, base=0.000, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_3a697646dc80, source=cli_cwd, final=0.030)
+[explain] result 1: #436e98ac score=1.00 (fusion=0.133, vec=0.02, raw=hybrid_blended:1.000, base=1.000, affinity=0.000/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_78225f304d68, source=cli_cwd, final=1.000)
+[explain] result 2: #60246a81 score=0.04 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.008, base=0.008, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_78225f304d68, source=cli_cwd, final=0.038)
+[explain] result 3: #d5e01f90 score=0.03 (fusion=0.072, vec=0.02, raw=hybrid_blended:0.000, base=0.000, affinity=0.030/0.030, auxiliary=0.030/0.080, collection=collection_d37f18a93f36, root=root_78225f304d68, source=cli_cwd, final=0.030)

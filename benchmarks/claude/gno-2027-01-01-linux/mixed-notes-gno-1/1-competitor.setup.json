@@ -1,14 +1,14 @@
 {
-  "setupMs": 134,
+  "setupMs": 131,
   "steps": [
     {
       "step": 1,
-      "elapsedMs": 44,
+      "elapsedMs": 43,
       "exitCode": 0
     },
     {
       "step": 2,
-      "elapsedMs": 89,
+      "elapsedMs": 87,
       "exitCode": 0
     }
   ]
