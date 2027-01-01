@@ -41,6 +41,11 @@ export function commandWords(command, unwrap = true) {
       // In double quotes a backslash is literal unless it escapes $, ` or a newline (regex escapes such as "2\.3").
       // A $ that cannot start an expansion stays literal in bash, as in the regex anchor "kuusi$|kuukautta".
       else { if (quote === '"' && (ch === '`' || ch === '$' && /[\w{(?!#@*$-]/.test(command[i + 1] ?? '') || ch === '\\' && /[$`\n]/.test(command[i + 1] ?? '\n'))) return null; word += ch; }
+    } else if (ch === '$' && !active && command[i + 1] === "'") {
+      // $'...' as QMD's skill writes several lines in one argument: only the plain escapes, anything else stays refused.
+      const text = command.slice(i).match(/^\$'((?:[^'\\]|\\[nt'"\\])*)'/);
+      if (!text) return null;
+      word += text[1].replace(/\\(.)/g, (_, escaped) => ({ n: '\n', t: '\t' })[escaped] ?? escaped); active = true; i += text[0].length - 1;
     } else if (ch === "'" || ch === '"') { quote = ch; active = true; }
     else if (/\s/.test(ch)) { if (active) { words.push(word); word = ''; active = false; } }
     else { if (/[;&|<>$`\\(){}*?\[\]~]/.test(ch)) return null; word += ch; active = true; }
@@ -220,6 +225,12 @@ export function hybridEvidence(words, output, config) {
       !p.diagnostics?.execution?.partial_reason && !p.diagnostics?.execution?.semantic_unavailable &&
       Array.isArray(p.results) && p.results.some(row => Number.isFinite(row?.sources?.vector)));
   }
+  // Found documents, and no sign that the vectors or a model were missing. The preflight asks for the scores themselves.
+  if (config.hybridEvidence === 'qmd-query') {
+    const vectors = words.some(word => /^(?:vec|hyde):[ \t]*\S/m.test(word)), scores = /"vectorScores":\s*\[\s*[\d.]/.test(output);
+    return words.includes('query') && /qmd:\/\/|"file":/.test(output) && !/need embeddings|sqlite-vec extension is unavailable|Reranker unavailable/.test(output)
+      && (!words.includes('--explain') || vectors && scores);
+  }
   if (config.hybridEvidence === 'meme-structured') {
     const query = words.find(word => /^lex:[ \t]*\S/m.test(word) && /^(?:vec|hyde):[ \t]*\S/m.test(word));
     if (!query || !words.includes('query') || !words.includes('--explain')) return false;
@@ -255,7 +266,7 @@ export function validateCompetitor(config) {
   if (!validEnv(config.env)) throw new Error('Invalid competitor env');
   if (!['lexical', 'hybrid'].includes(config.retrieval ?? 'lexical')) throw new Error('Invalid competitor retrieval');
   if (config.retrieval === 'hybrid') {
-    if (!['fidx-v2', 'meme-structured'].includes(config.hybridEvidence) ||
+    if (!['fidx-v2', 'meme-structured', 'qmd-query'].includes(config.hybridEvidence) ||
         typeof config.backend?.requested !== 'string' || !config.backend.requested.trim() ||
         !Array.isArray(config.artifacts) || !config.artifacts.length || !config.preflight) {
       throw new Error('Hybrid competitor requires native evidence, requested backend, artifacts and preflight');
@@ -1008,7 +1019,7 @@ async function main() {
         const instructions = sessionContext && mode === 'doktimoi'
           ? decide({ hook_event_name: 'SessionStart', cwd: path.join(workspace, 'docs') }, pluginDir).hookSpecificOutput.additionalContext
           : mode === 'competitor'
-          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
+          ? `Read and use the skill at ${competitor.skillPath} (cat). ${resolvedCompetitor.instructions} ${resolvedCompetitor.retrieval === 'hybrid' && resolvedCompetitor.hybridEvidence !== 'qmd-query' ? `Use at least one standalone hybrid search command with native JSON evidence: ${resolvedCompetitor.hybridEvidence === 'fidx-v2' ? '--mode hybrid --json --guidance' : '--format json --explain and a plain single-quoted multiline lex: plus vec: or hyde: query (no dollar quoting)'}. Independent commands may run in parallel.` : ''} Search commands: ${resolvedCompetitor.searchCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Read commands: ${resolvedCompetitor.readCommands.map(call => [call.alias ?? call.command, ...call.argsPrefix].map(arg => JSON.stringify(arg)).join(' ')).join('; ')}. Targeted ${values.agent === 'claude' ? 'Read tool calls, ' : ''}cat [-n] PATH ..., nl -ba PATH, head/tail -n N PATH, sed -n line-ranges, or nl -ba PATH | sed -n line-ranges reads inside the supplied corpus are allowed after a successful search, including linked source files. ${values.agent === 'claude' ? 'Run each search or read as its own Bash call with literal absolute paths; issue independent calls in parallel in one message. No loops, variables or cd.' : 'You may combine these commands using semicolons or &&.'} No other content search, shell expansion or pipes. Task and isolation rules take precedence over skill instructions.`
           : armInstructions(mode, { retrieval: values.retrieval, skill, docs: path.join(workspace, 'docs') });
         const runtime = !usesFiles(mode) && values.agent === 'codex' && process.platform === 'win32'
           ? await windowsRuntime(workspace) : process.execPath;

@@ -2,15 +2,19 @@
 // Prepares and makes the 50 runs of this comparison (rules: README.md beside this file).
 //   node benchmarks/claude/qmd-2027-01-01-linux/run.mjs prepare WORK   (checkout, packages, QMD, Claude Code; no agent)
 //   node benchmarks/claude/qmd-2027-01-01-linux/run.mjs run WORK [--dry]
+// The second series, QMD's search with its local models (the models must be in WORK/models, see README.md):
+//   node benchmarks/claude/qmd-2027-01-01-linux/run.mjs prepare-semantic WORK   (moves WORK's checkout to the second commit; no agent)
+//   node benchmarks/claude/qmd-2027-01-01-linux/run.mjs run-semantic WORK [--dry]
 // WORK is a folder outside the repository. Both commands go on where they stopped. A run cut off by a usage limit is
 // moved to WORK/stopped and made again; a recorded run is never repeated.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../..');
-export const TASKS = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'], TOOLS = ['doktimoi', 'qmd'];
+export const TASKS = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'], TOOLS = ['doktimoi', 'qmd'], SEMANTIC = 'qmd-semantic';
 const CLAUDE = '2.1.358', ROUNDS = 5, AT_ONCE = 3;
 
 /** The runs in order: both tools side by side in every round, the first one alternating. */
@@ -21,6 +25,9 @@ export function jobs() {
   });
   return list;
 }
+
+/** The second series: the same five rounds of QMD with its models. */
+export const semanticJobs = () => Array.from({ length: ROUNDS }, (_, i) => TASKS.map(task => ({ task, tool: SEMANTIC, round: i + 1, name: `${task}-${SEMANTIC}-${i + 1}` }))).flat();
 
 function must(command, args, options = {}) {
   const done = spawnSync(command, args, { stdio: ['ignore', 'inherit', 'inherit'], ...options });
@@ -48,6 +55,34 @@ async function prepare(work) {
   fs.writeFileSync(config(work), `${JSON.stringify(buildConfigs({ competitorsDir: slash(work), python: '/unused', rga: '/unused', rgx: '/unused', qmd: { command: slash(path.join(qmd, 'bin/qmd')) } }).qmd, null, 2)}\n`);
 }
 
+const MODELS = ['hf_ggml-org_embeddinggemma-300M-Q8_0.gguf', 'hf_ggml-org_qwen3-reranker-0.6b-q8_0.gguf', 'hf_tobil_qmd-query-expansion-1.7B-q4_k_m.gguf'];
+const docsOf = (work, task) => path.join(checkout(work), task === 'kubernetes' ? 'examples/kubernetes/docs' : `benchmarks/corpora/${task}/docs`);
+
+/** One index with vectors per task, and the adapter that gives every run its own copy. Embedding takes hours without a GPU and goes on where it stopped. */
+async function prepareSemantic(work) {
+  must('git', ['-C', checkout(work), 'checkout', '-q', '--detach', fs.readFileSync(path.join(here, 'measured-commit-semantic.txt'), 'utf8').trim()]);
+  const artifacts = MODELS.map(name => path.join(work, 'models', name)).map(file => ({ path: file, sha256: crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') }));
+  const base = JSON.parse(fs.readFileSync(config(work), 'utf8')), [add] = base.setup, call = (...argsPrefix) => ({ ...base.searchCommands[0], argsPrefix });
+  for (const task of TASKS) {
+    const index = path.join(work, 'semantic', task), env = { ...process.env, QMD_FORCE_CPU: '1', QMD_CONFIG_DIR: path.join(index, 'config'), XDG_CACHE_HOME: index };
+    linkModels(work, path.join(index, 'qmd'));
+    if (!fs.existsSync(path.join(index, 'qmd/index.sqlite'))) must(add.command, add.args.map(arg => arg === '{docs}' ? docsOf(work, task) : arg), { env });
+    must(add.command, ['embed'], { env });
+    fs.writeFileSync(path.join(work, `${SEMANTIC}-${task}.json`), `${JSON.stringify({ ...base, name: SEMANTIC, retrieval: 'hybrid', hybridEvidence: 'qmd-query', artifacts,
+      backend: { requested: 'cpu' }, env: { ...base.env, QMD_FORCE_CPU: '1' },
+      setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/qmd-cache/qmd'] }, add],
+      preflight: { command: add.command, args: ['query', 'lex: documentation\nvec: what this documentation is about', '-c', 'docs', '-n', '3', '--no-rerank', '--format', 'json', '--explain'] },
+      instructions: INSTRUCTIONS, searchCommands: [call('query'), call('search'), call('vsearch')] }, null, 2)}\n`);
+  }
+}
+const INSTRUCTIONS = 'The collection docs is indexed with vectors and all models are on this computer. Search as the skill recommends: structured qmd query by default, qmd search for exact words. '
+  + 'This computer has no GPU, so add --no-rerank to qmd query. The quoting $\'...\' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.';
+
+function linkModels(work, folder) {
+  fs.mkdirSync(folder, { recursive: true });
+  if (!fs.existsSync(path.join(folder, 'models'))) fs.symlinkSync(path.join(work, 'models'), path.join(folder, 'models'), 'junction');
+}
+
 /** True when the folder holds a finished run, passed or not. An answer that is an error message, as at a usage limit, is none. */
 function recorded(folder) {
   try {
@@ -56,8 +91,8 @@ function recorded(folder) {
   } catch { return false; }
 }
 
-async function run(work, dry) {
-  const queue = jobs().filter(({ name }) => !recorded(path.join(here, name))), left = queue.length, corpora = path.join(checkout(work), 'benchmarks/corpora');
+async function run(work, dry, list = jobs()) {
+  const queue = list.filter(({ name }) => !recorded(path.join(here, name))), left = queue.length, corpora = path.join(checkout(work), 'benchmarks/corpora');
   const at = (...folders) => ({ ...process.env, PATH: [...folders, process.env.PATH].join(path.delimiter) });
   // As the runner starts it, so a wrong version is seen before any run.
   const claude = spawnSync('claude', ['--version'], { env: at(bin(work)), encoding: 'utf8', shell: process.platform === 'win32' }).stdout?.trim();
@@ -68,7 +103,7 @@ async function run(work, dry) {
       const { task, tool, name } = queue.shift(), output = path.join(here, name);
       const args = [path.join(checkout(work), 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--pairs', '1', '--offline-replay', 'exclude', '--output', output,
         ...(task === 'kubernetes' ? [] : ['--corpus', path.join(corpora, task), '--task', path.join(corpora, task, 'task.md')]),
-        ...(tool === 'qmd' ? ['--arm', 'competitor', '--competitor', config(work)] : ['--arm', 'plugin'])];
+        ...(tool !== 'doktimoi' ? ['--arm', 'competitor', '--competitor', tool === SEMANTIC ? path.join(work, `${SEMANTIC}-${task}.json`) : config(work)] : ['--arm', 'plugin'])];
       console.log(`${new Date().toISOString()} ${name}${dry ? `: node ${args.join(' ')}` : ''}`);
       if (dry) continue;
       if (fs.existsSync(output)) {
@@ -77,7 +112,7 @@ async function run(work, dry) {
         fs.rmSync(output, { recursive: true });
       }
       const log = fs.openSync(path.join(work, `${name}.log`), 'a');
-      const code = await new Promise(done => spawn(node(work), args, { cwd: checkout(work), env: at(bin(work), ...(tool === 'qmd' ? [path.join(work, 'qmd/bin')] : [])), stdio: ['ignore', log, log] }).on('close', done));
+      const code = await new Promise(done => spawn(node(work), args, { cwd: checkout(work), env: at(bin(work), ...(tool !== 'doktimoi' ? [path.join(work, 'qmd/bin')] : [])), stdio: ['ignore', log, log] }).on('close', done));
       fs.closeSync(log);
       // A failed audit is a recorded run. Anything else, such as a usage limit, stops the rest.
       if (!recorded(output)) { stopped = true; console.log(`${name}: stopped with exit ${code}, see ${path.join(work, `${name}.log`)}`); }
@@ -92,5 +127,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [command, work, flag] = process.argv.slice(2);
   if (command === 'prepare' && work) await prepare(path.resolve(work));
   else if (command === 'run' && work) await run(path.resolve(work), flag === '--dry');
-  else throw new Error('Usage: run.mjs prepare WORK | run.mjs run WORK [--dry]');
+  else if (command === 'prepare-semantic' && work) await prepareSemantic(path.resolve(work));
+  else if (command === 'run-semantic' && work) await run(path.resolve(work), flag === '--dry', semanticJobs());
+  else if (command === 'copy-index') {
+    const [, , , task, target] = process.argv.slice(1);
+    linkModels(work, target);
+    fs.copyFileSync(path.join(work, 'semantic', task, 'qmd/index.sqlite'), path.join(target, 'index.sqlite'));
+  } else throw new Error('Usage: run.mjs prepare|prepare-semantic WORK | run.mjs run|run-semantic WORK [--dry]');
 }

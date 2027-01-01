@@ -8,8 +8,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { gradeAnswer, loadCorpus, sections } from '../../corpora/check-answers.mjs';
 import { scrub } from '../../prereg-blind.mjs';
-import { TASKS, TOOLS } from './run.mjs';
+import { SEMANTIC, TASKS, TOOLS as FIRST } from './run.mjs';
 
+const TOOLS = [...FIRST, SEMANTIC];
 const here = path.dirname(fileURLToPath(import.meta.url)), corpora = path.resolve(here, '../../corpora'), review = path.join(here, 'review');
 const sum = list => list.reduce((a, b) => a + b, 0), mean = list => sum(list) / list.length, median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -18,7 +19,7 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 async function load() {
   const runs = [];
   for (const name of fs.readdirSync(here).sort()) {
-    const [, task, tool] = name.match(/^(.+)-(doktimoi|qmd)-\d+$/) ?? [];
+    const [, task, tool] = name.match(/^(.+?)-(doktimoi|qmd|qmd-semantic)-\d+$/) ?? [];
     if (!task || !fs.existsSync(path.join(here, name, 'summary.json'))) continue;
     const [run] = json(path.join(here, name, 'summary.json')).runs, text = fs.readFileSync(path.join(here, name, `1-${run.mode}.answer.md`), 'utf8');
     if (task === 'kubernetes') { runs.push({ name, task, tool, run, answers: [] }); continue; }

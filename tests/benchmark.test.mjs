@@ -569,6 +569,19 @@ test('meme hybrid proof needs completed matching vector contributions from struc
   assert.equal(hybridEvidence(parsed[0], JSON.stringify(payload), config), true);
 });
 
+test('qmd hybrid proof: a structured query that found documents with its vectors in place', () => {
+  const config = { hybridEvidence: 'qmd-query', searchCommands: [{ command: '/bin/qmd', argsPrefix: ['query'], alias: 'qmd' }] };
+  const words = commandWords(String.raw`qmd query $'intent: Find it\'s limit.\nlex: quokka\nvec: how many quokkas' -c docs`);
+  assert.deepEqual(words, ['qmd', 'query', "intent: Find it's limit.\nlex: quokka\nvec: how many quokkas", '-c', 'docs']);
+  assert.equal(hybridEvidence(words, 'qmd://docs/a.md:3 #abc123\nScore: 75%', config), true);
+  assert.equal(hybridEvidence(words, 'qmd://docs/a.md:3\nWarning: 9 documents (90%) need embeddings.', config), false);
+  assert.equal(hybridEvidence(words, 'No results found.', config), false);
+  assert.equal(hybridEvidence(['qmd', 'search', 'quokka'], 'qmd://docs/a.md', config), false);
+  assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[0.61]}}]', config), true);
+  assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[]}}]', config), false);
+  for (const unsafe of [String.raw`qmd query $'a\x41'`, 'qmd query $(pwd)', "qmd query $'a", 'qmd query $HOME']) assert.equal(commandWords(unsafe), null);
+});
+
 test('hybrid task audit requires native proof in a successful standalone search', () => {
   const config = { retrieval: 'hybrid', hybridEvidence: 'fidx-v2', skillPath: '/skill/SKILL.md', searchCommands: [{ command: '/bin/fidx', argsPrefix: ['search'] }] };
   const payload = { schema: 'fidx.search.v2', status: 'ok', query: 'pods', request: { mode: 'hybrid' }, diagnostics: { execution: { complete: true } }, results: [{ sources: { vector: 0.7 } }] };
