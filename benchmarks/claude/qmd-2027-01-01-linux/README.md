@@ -53,6 +53,43 @@ lighter mode, so a second one measures the default:
 **Known limits.** One agent, one model, one operating system, and about 25 questions in one task, which is more than most people ask at once. The
 judge is the session that maintains Doktimoi. Doktimoi was developed with these tasks in sight, QMD was not.
 
+## Results of the first series: QMD's keyword search
+
+Means of five runs. Tokens count cached input once. Cost is the list price.
+
+| Task | Tool | Tokens, mean | Median | Cost | Rounds | Items right |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Kubernetes review | **Doktimoi** | **186,511** | 211,133 | **$0.569** | 4.6 | 29/30 |
+| | QMD keyword search | 1,079,416 | 1,088,244 | $0.965 | 22.2 | 27/30 |
+| Finnish statutes | **Doktimoi** | **254,841** | 245,915 | **$0.766** | 5.0 | 130/130 |
+| | QMD keyword search | 1,752,325 | 1,641,733 | $1.279 | 25.6 | 130/130 |
+| Mixed notes | **Doktimoi** | **166,257** | 177,466 | **$0.581** | 3.8 | 120/120 |
+| | QMD keyword search | 699,013 | 660,862 | $0.810 | 13.4 | 120/120 |
+| Node.js docs | **Doktimoi** | **141,080** | 144,612 | **$0.442** | 3.8 | 125/125 |
+| | QMD keyword search | 748,449 | 757,496 | $0.768 | 18.4 | 124/125 |
+| Go docs | **Doktimoi** | **164,010** | 162,407 | **$0.488** | 4.2 | 120/120 |
+| | QMD keyword search | 737,748 | 726,664 | $0.754 | 17.0 | 120/120 |
+
+- **Tokens:** Doktimoi used 76 to 86% fewer on every task, and its most expensive run used fewer than QMD's cheapest run of the same task.
+  **Cost** was 28 to 42% lower. The gap is smaller because most of QMD's tokens were cached input, which is cheap.
+- **Accuracy: no difference.** Doktimoi had 524 of 525 items and QMD 521. No task differs by more than two items, which the rules do not call a difference.
+  There is no item that QMD got right in more runs than Doktimoi did.
+- **What was missed:** the feature gate behind a StatefulSet's volume deletion policy (Kubernetes, Doktimoi run 2, QMD runs 1, 2 and 5), and the URL class's
+  port for `ftp`, which QMD's run 1 called undocumented (Node.js).
+- **Where QMD's rounds go:** its agents asked one question per command, 36 to 87 commands in a run, and read files in several pieces. Keywords also match
+  inflected Finnish words poorly.
+
+**Runs that broke the isolation rules.** Three QMD runs used a small `grep` in a file they had already found: Kubernetes 1, mixed notes 1 and Node.js 4.
+Without them QMD's means are 1,159,624, 676,444 and 746,187 tokens, which changes no conclusion. All Doktimoi runs kept the rules.
+
+**How the answers were judged.** The checkers left 242 answers open. They were read without the tool's name and the verdicts written before the key was opened
+(`review/`). Eight were counted right although they leave out a side condition of the reference (`review/borderline.json`): two of Doktimoi's and six of QMD's.
+Counted wrong, they make it 522 against 515. The Kubernetes screen flagged 11 conditions, read by hand with the tool's name visible. Seven are in the answer in other
+words, or cited from another page than the one the screen accepts: Doktimoi run 4 (not-ready Pods count as 0%) and runs 2, 4 and 5, and QMD runs 1, 3 and 4
+(the countdown includes `preStop`).
+
+These runs used Opus 5.5, so they cannot be set beside the file-tool runs of 0.22.0, which used Opus 5.6.
+
 ## To make the runs
 
 ```sh

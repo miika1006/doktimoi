@@ -1,0 +1,10 @@
+{
+ "Q-6d1fd3": "leaves out the shorter break of shift work",
+ "Q-019cad": "does not say that the module must require Go 1.22",
+ "Q-0d8ac0": "same",
+ "Q-1b200e": "same",
+ "Q-8f3fd2": "same",
+ "Q-9e88c3": "same",
+ "Q-487a13": "does not say that an error is reported when no proxy is left",
+ "Q-eca210": "same"
+}
