@@ -124,3 +124,19 @@ already started with them and is the third.
 **17:24, fewer runs than rule 1 asks for**, decided by the owner after seeing the tokens of the runs above and the checker's counts for them, before any answer was read by hand. GNO gets one run on each of six tasks: the two above, and
 the four Finnish folders (`fi-law`, `course-fi`, `word-fi`, `ely-pdf`), where a more accurate search would show first. There is no second round, and no run of GNO on `go-docs`, `node-api`, `business-office` and `kubernetes`.
 So rule 3 is not met, and "clear" in the sense of rule 2 is not claimed for a tool with one run. Rule 4 still holds: if GNO misses three items fewer on a folder, that folder gets more runs and the cause is looked for.
+
+## Accuracy so far
+
+The four tasks whose runs are all made were read first (`review-1/`): 150 answers that the checkers leave open, without the tool's name, verdicts before the key. `course-fi`, `word-fi` and `ely-pdf` stay unread until GNO has answered them,
+or its answers could be told apart. The checkers' counts for each run had been seen before, with the tool's name.
+
+| Task | Doktimoi | GNO as installed | GNO told to use bundles | ripgrep-all | bm25s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PDF and Office | 47/48 | 24/24 | 24/24 | 47/48 | |
+| Mixed notes | 120/120 | 24/24 | 24/24 | 48/48 | 48/48 |
+| Finnish statutes | 130/130 | 26/26 | 26/26 | 52/52 | 51/52 |
+| Working files | 50/50 | | | | |
+
+- **Missed:** Doktimoi's run 1 on PDF and Office gives the one-year deadline and the weaker policy of `po-01` but not the 90 days, and says that it did not see them. ripgrep-all's run 2 names one of three requirements (`po-16`). bm25s's run 2 says that
+  the beer tax is not in the folder (`fl-20`). Two answers were counted right without a side condition (`review-1/borderline.json`): one of Doktimoi's, one of GNO with bundles.
+- No difference between the tools can be told from these numbers.

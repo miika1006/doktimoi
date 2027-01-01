@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Blind reading and the figures of this comparison (rules: README.md beside this file).
-//   node judge.mjs sheet     every answer the checker does not confirm and that no earlier sheet holds, without its tool, in review-N/sheet.md; verdicts and the closed key beside it
+//   node judge.mjs sheet [TASK ...]   of these tasks or all: every answer the checker does not confirm and that no earlier sheet holds, without its tool, in review-N/sheet.md; verdicts and the closed key beside it
 //   node judge.mjs result    tokens, cost and accuracy of every tool on each task, and whether the stop rule is met
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,10 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { gradeAnswer, loadCorpus, sections } from '../../corpora/check-answers.mjs';
 import { scrub } from '../../prereg-blind.mjs';
-import { REUSED, TASKS, TOOLS } from './run.mjs';
+import { REUSED, TASKS, TOOLS as COMPARED } from './run.mjs';
+
+// GNO told to start with its evidence bundles is read with the others and reported apart.
+const TOOLS = [...COMPARED, 'gno-bundles'];
 
 const here = path.dirname(fileURLToPath(import.meta.url)), corpora = path.resolve(here, '../../corpora'), earlier = path.resolve(here, '../qmd-2027-01-01-linux');
 const sum = list => list.reduce((a, b) => a + b, 0), mean = list => sum(list) / list.length, median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
@@ -21,7 +24,7 @@ const hide = text => scrub(text).replace(/gno:\/\/docs\//g, '').replace(/\b(?:gn
 async function load() {
   const runs = [];
   for (const [root, tools] of [[here, TOOLS], [earlier, ['doktimoi']]]) for (const name of fs.readdirSync(root).sort()) {
-    const [, task, tool] = name.match(/^(.+?)-(doktimoi|gno|rga|bm25s)-\d+$/) ?? [];
+    const [, task, tool] = name.match(/^(.+?)-(doktimoi|gno-bundles|gno|rga|bm25s)-\d+$/) ?? [];
     if (!tools.includes(tool) || root === earlier && !REUSED.includes(task) || !fs.existsSync(path.join(root, name, 'summary.json'))) continue;
     const [run] = json(path.join(root, name, 'summary.json')).runs, text = fs.readFileSync(path.join(root, name, `1-${run.mode}.answer.md`), 'utf8');
     if (task === 'kubernetes') { runs.push({ name, task, tool, run, answers: [] }); continue; }
@@ -33,10 +36,10 @@ async function load() {
 }
 const confirmed = ({ status }) => ['supported', 'absence_stated'].includes(status);
 
-async function sheet() {
+async function sheet(tasks) {
   const read = new Set(reviews().flatMap(review => Object.values(json(path.join(review, 'key.json'))))), review = path.join(here, `review-${reviews().length + 1}`);
   const key = {}, verdicts = {}, out = ['# Blind review', ''];
-  const items = (await load()).flatMap(({ name, answers }) => answers.filter(answer => !confirmed(answer) && !read.has(`${name}|${answer.question.id}`)).map(answer => ({ ...answer, name })));
+  const items = (await load()).filter(({ task }) => !tasks.length || tasks.includes(task)).flatMap(({ name, answers }) => answers.filter(answer => !confirmed(answer) && !read.has(`${name}|${answer.question.id}`)).map(answer => ({ ...answer, name })));
   for (const [id, group] of Map.groupBy(items, ({ question }) => question.id)) {
     const { question } = group[0];
     out.push(`## ${id}`, '', `**Question:** ${question.ask}`, '', `**Reference${question.kind === 'negative' ? ' (not in the documents)' : ''}:** ${question.answer}`, '');
@@ -83,6 +86,6 @@ async function result() {
 }
 
 const command = process.argv[2];
-if (command === 'sheet') await sheet();
+if (command === 'sheet') await sheet(process.argv.slice(3));
 else if (command === 'result') await result();
 else throw new Error('Usage: judge.mjs sheet|result');
