@@ -14,7 +14,9 @@ text task of the benchmark set, and decided that the results are published which
 - **Tasks:** the Kubernetes review (409 Markdown files), Finnish statutes, mixed Finnish and English notes, Node.js and Go
   documentation. QMD also gets Go's 36 HTML pages, which its default setting would leave out.
 - **Left out:** PDF and Office files, receipts and open-data tables. QMD indexes text files and cannot read them.
-- **Runs:** five of each tool on each task, 50 in all, in turns, three at a time. Claude Code 2.1.358, Opus 5.6 at medium effort.
+- **Runs:** five of each tool on each task, 50 in all, in turns, three at a time. Claude Code 2.1.358, Opus 5.5 at medium effort.
+  **Correction:** these rules said Opus 5.6 when the runs began. The run script did not name the model, so the runner's default, Opus 5.5, was used for
+  both tools. Found in the fifth round. The two tools are comparable with each other, but not with the Opus 5.6 tables of 0.22.0.
   Each run starts in a fresh folder without personal settings, memory, other plugins or MCP servers.
 
 **What differs besides the search.** QMD's arm is told its tool and must read the skill, which costs it a round but leaves no doubt
@@ -28,12 +30,14 @@ Keyword search is one of its supported modes, and the one its skill names for ex
 is another one:** structured `qmd query`, which joins keywords and meaning, and reranks the results with a model. The first series therefore measures QMD's
 lighter mode, so a second one measures the default:
 
-- **QMD with its models:** five more runs on each task, 25 in all, after the first series. Standard models and settings, the index with vectors made
-  beforehand and copied to each run (its time is reported apart). The agent may use `qmd query`, `qmd search` and `qmd vsearch`. It is told that the skill's recommendations hold.
-- **Without the reranker** (`--no-rerank`, which QMD offers for computers without a GPU). On this computer four candidates took 11 seconds longer with it, and the default
-  is 40, which would go past the two minutes Claude Code gives a command. With a GPU, QMD may rank better than here.
+- **QMD with everything on:** five more runs on each task, 25 in all. Query expansion, vectors and the reranker with the standard models
+  and settings, 40 candidates, as `qmd query` does by itself. Every folder gets a one-line `context` description, which QMD's README calls its key feature.
+  The agent may use `qmd query`, `qmd search` and `qmd vsearch`, and is told that the skill's recommendations hold. The index with vectors is made beforehand
+  and copied to each run. Commands may take ten minutes instead of two, because the reranker is slow without a GPU.
+  The first draft of these rules left the reranker and the descriptions out. The owner asked for all features before any run was made.
 - It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's own optional semantic search stays off.
-- Not used in either series: QMD's `context` descriptions of folders, which its README recommends. Doktimoi's counterpart (`.doktimoicontext`) is not used either.
+- Not covered: QMD as an MCP server, which runs the same search, metadata filters (these documents carry no QMD metadata) and its splitting of source code.
+  Doktimoi's counterpart of `context` (`.doktimoicontext`) is not used, which favours QMD.
 
 ## Rules
 

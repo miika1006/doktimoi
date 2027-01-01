@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, '../../..');
 export const TASKS = ['kubernetes', 'fi-law', 'mixed-notes', 'node-api', 'go-docs'], TOOLS = ['doktimoi', 'qmd'], SEMANTIC = 'qmd-semantic';
-const CLAUDE = '2.1.358', ROUNDS = 5, AT_ONCE = 3;
+const CLAUDE = '2.1.358', MODEL = 'claude-opus-5-5', ROUNDS = 5, AT_ONCE = 3;
 
 /** The runs in order: both tools side by side in every round, the first one alternating. */
 export function jobs() {
@@ -70,13 +70,16 @@ async function prepareSemantic(work) {
     must(add.command, ['embed'], { env });
     fs.writeFileSync(path.join(work, `${SEMANTIC}-${task}.json`), `${JSON.stringify({ ...base, name: SEMANTIC, retrieval: 'hybrid', hybridEvidence: 'qmd-query', artifacts,
       backend: { requested: 'cpu' }, env: { ...base.env, QMD_FORCE_CPU: '1' },
-      setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/qmd-cache/qmd'] }, add],
+      setup: [{ command: node(work), args: [fileURLToPath(import.meta.url), 'copy-index', work, task, '{workspace}/qmd-cache/qmd'] }, add,
+        { command: add.command, args: ['context', 'add', 'qmd://docs', CONTEXT[task]] }],
       preflight: { command: add.command, args: ['query', 'lex: documentation\nvec: what this documentation is about', '-c', 'docs', '-n', '3', '--no-rerank', '--format', 'json', '--explain'] },
       instructions: INSTRUCTIONS, searchCommands: [call('query'), call('search'), call('vsearch')] }, null, 2)}\n`);
   }
 }
+const CONTEXT = { kubernetes: 'Kubernetes documentation: concepts, tasks and reference', 'fi-law': 'Finnish statutes in Finnish, one file per act',
+  'mixed-notes': 'Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English', 'node-api': 'Node.js API documentation', 'go-docs': 'Go documentation: tutorials, references and release notes' };
 const INSTRUCTIONS = 'The collection docs is indexed with vectors and all models are on this computer. Search as the skill recommends: structured qmd query by default, qmd search for exact words. '
-  + 'This computer has no GPU, so add --no-rerank to qmd query. The quoting $\'...\' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.';
+  + 'A qmd query can take minutes on this computer: give its Bash call a timeout of 600000. The quoting $\'...\' of the skill is allowed. Never run embed, update, pull or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.';
 
 function linkModels(work, folder) {
   fs.mkdirSync(folder, { recursive: true });
@@ -101,7 +104,7 @@ async function run(work, dry, list = jobs()) {
   async function worker() {
     while (queue.length && !stopped) {
       const { task, tool, name } = queue.shift(), output = path.join(here, name);
-      const args = [path.join(checkout(work), 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--pairs', '1', '--offline-replay', 'exclude', '--output', output,
+      const args = [path.join(checkout(work), 'benchmarks/agent-benchmark.mjs'), '--agent', 'claude', '--model', MODEL, '--effort', 'medium', '--pairs', '1', '--offline-replay', 'exclude', '--output', output,
         ...(task === 'kubernetes' ? [] : ['--corpus', path.join(corpora, task), '--task', path.join(corpora, task, 'task.md')]),
         ...(tool !== 'doktimoi' ? ['--arm', 'competitor', '--competitor', tool === SEMANTIC ? path.join(work, `${SEMANTIC}-${task}.json`) : config(work)] : ['--arm', 'plugin'])];
       console.log(`${new Date().toISOString()} ${name}${dry ? `: node ${args.join(' ')}` : ''}`);
