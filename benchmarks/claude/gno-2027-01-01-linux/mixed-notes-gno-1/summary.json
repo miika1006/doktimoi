@@ -1,0 +1,425 @@
+{
+  "startedAt": "2027-01-01T15:56:03.778Z",
+  "corpus": {
+    "manifestSha256": "977ef135225ebeb66c7f6e5dccd7c73816d1e7d7f23c8974ac24b67df153d1ef",
+    "files": 358,
+    "bytes": 608951,
+    "office": false
+  },
+  "node": "v22.23.5",
+  "platform": "linux-x64",
+  "claude": "2.1.358 (Claude Code)",
+  "model": "claude-opus-5-5",
+  "reasoningEffort": "medium",
+  "arm": "competitor",
+  "debrief": false,
+  "competitor": {
+    "name": "gno",
+    "repository": "https://github.com/gmickel/gno",
+    "commit": "03a84d973cea4a934c42bf5cbc53a01e4cf99cdf",
+    "sourcePath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno",
+    "skillPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/SKILL.md",
+    "retrieval": "hybrid",
+    "hybridEvidence": "gno-query",
+    "agentMinutes": 180,
+    "backend": {
+      "requested": "cpu"
+    },
+    "env": {
+      "GNO_CONFIG_DIR": "{workspace}/gno/config",
+      "GNO_DATA_DIR": "{workspace}/gno/data",
+      "GNO_CACHE_DIR": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache",
+      "GNO_NO_AUTO_DOWNLOAD": "1",
+      "GNO_NO_PAGER": "1",
+      "BASH_MAX_TIMEOUT_MS": "1800000",
+      "MCP_TIMEOUT": "120000",
+      "MCP_TOOL_TIMEOUT": "1800000",
+      "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1"
+    },
+    "artifacts": [
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-Embedding-0.6B-Q8_0.gguf",
+        "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/qwen3-reranker-0.6b-q8_0.gguf",
+        "sha256": "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/gno-expansion-auto-entity-lock-default-mix-lr95-f16.gguf",
+        "sha256": "3b20c99404c2c1d66ad695489bf91cf5b5d3369e8055d5587fc60507ceac3338"
+      },
+      {
+        "path": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/cache/models/Qwen3-1.7B-Q4_K_M.gguf",
+        "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+      }
+    ],
+    "setup": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+        "args": [
+          "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/run.mjs",
+          "copy-index",
+          "/tmp/claude-0/s/395104026582/scratchpad/gno-runs",
+          "mixed-notes",
+          "{workspace}/gno",
+          "{docs}"
+        ]
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "args": [
+          "context",
+          "add",
+          "docs:",
+          "Digitraffic open traffic data: guides, API descriptions and release notes in Finnish and English"
+        ]
+      }
+    ],
+    "preflight": {
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+      "args": [
+        "query",
+        "what these documents are about",
+        "--fast",
+        "--explain",
+        "-n",
+        "3"
+      ]
+    },
+    "instructions": "That file is the block which `gno agents install` keeps in Claude's instructions, and the complete gno skill it names is /tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-skill/references/gno-skill.md (cat): load it when you need more than the block says. The collection docs is indexed with vectors and all models are on this computer. GNO's MCP server is connected too, with its tools named mcp__gno__. As GNO's guide says, start with gno_context when evidence is needed: call it first for every question, with the question as the goal and budgetTokens 40000 (the budget counts bytes, mostly bookkeeping, so a smaller one or several questions in one goal leave out needed passages), many calls at once. Answer from the bundles, and use the ladder of the block only for what they leave open. Time does not matter here, so never choose a search for its speed; go down the ladder whenever a result leaves something open. Give every gno query, vsearch, ask and context build a Bash timeout of 1800000. Never run setup, init, index, update, embed, models pull, capture, remember, serve, daemon or downloads. Cite every fact with its corpus file path and the line or page the tool output shows.",
+    "mcp": {
+      "name": "gno",
+      "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/claude/node_modules/.bin/node",
+      "args": [
+        "/home/user/doktimoi/benchmarks/claude/gno-2027-01-01-linux/text-mcp.mjs",
+        "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "mcp"
+      ],
+      "search": [
+        "gno_context",
+        "gno_query",
+        "gno_search",
+        "gno_vsearch",
+        "gno_ask"
+      ]
+    },
+    "searchCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "query"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "search"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "vsearch"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ask"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "build"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "readCommands": [
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "multi-get"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "ls"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "status"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "peek"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "links"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "backlinks"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "similar"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "graph"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "tags"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "changes"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "doctor"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "context",
+          "verify"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "skill",
+          "show"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "collection",
+          "list"
+        ],
+        "alias": "gno"
+      },
+      {
+        "command": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/gno-bin/gno",
+        "argsPrefix": [
+          "models",
+          "list"
+        ],
+        "alias": "gno"
+      }
+    ],
+    "configSha256": "c04655720f15289cb3851b244186b2016076239af351e9d59c2904c822bab3c1",
+    "sourceTree": "2e1e1e9549b7eef0d985449a5865e21d36a8d166",
+    "skillSha256": "93eb4a632169f3247fd9545b3612b0eebf292bdbbd7fba47418ebf4be97fcd6f"
+  },
+  "retrieval": "hybrid",
+  "embeddingModel": null,
+  "forceCpu": null,
+  "preparedIndex": null,
+  "subagentModel": null,
+  "offlineReplay": "exclude",
+  "experiment": null,
+  "runnerSha256": "1123a15fca18b068e7731cdb8e81e5cf0e0a80c43973e5320773136af7859b4f",
+  "taskPath": "/tmp/claude-0/s/395104026582/scratchpad/gno-runs/doktimoi/benchmarks/corpora/mixed-notes/task.md",
+  "taskSha256": "fa4f92ce6df73b1242d12572bb29f1a83c126cd96aff76b334ddaa75e4eb6294",
+  "skillSha256": "244b68ba0788fce97dc65024612b5ace1e26c058472b38bc92da905727475b7a",
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "competitor",
+      "elapsedMs": 1225901,
+      "buildMs": 0,
+      "embedMs": 0,
+      "indexCopyMs": 0,
+      "preflightMs": 2070,
+      "setupMs": 134,
+      "threadId": "7152dca0-9b42-44a8-8591-ada18f5a5fa7",
+      "usage": {
+        "input_tokens": 1885795,
+        "cached_input_tokens": 1615551,
+        "cache_write_input_tokens": 270220,
+        "output_tokens": 9902,
+        "cost_usd": 2.6830062,
+        "models": {
+          "claude-opus-5-5": {
+            "input_tokens": 1885795,
+            "cached_input_tokens": 1615551,
+            "cache_write_input_tokens": 270220,
+            "output_tokens": 9902,
+            "cost_usd": 2.6830062
+          }
+        }
+      },
+      "totalTokens": 1895697,
+      "uncachedInputTokens": 270244,
+      "modelUsage": {
+        "claude-opus-5-5": {
+          "input_tokens": 1885795,
+          "cached_input_tokens": 1615551,
+          "cache_write_input_tokens": 270220,
+          "output_tokens": 9902,
+          "cost_usd": 2.6830062
+        }
+      },
+      "commands": 10,
+      "failedCommands": 0,
+      "transportErrors": [],
+      "toolOutputTokensEstimate": 3559,
+      "modelRounds": 11,
+      "audit": {
+        "retrievalQuestions": [],
+        "targetedReads": [
+          {
+            "id": "toolu_011YjCw1hfnUfbQ6XmChJUBH",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-6evU2l/docs/pages/kokeellinen-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_013Qz6ipcfAFZy6rPgWWq2DA",
+            "words": [
+              "nl",
+              "-ba",
+              "/tmp/document-task-6evU2l/docs/pages/ais-kuvaus.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_0171RMWwqfLFSEyvrszQNWbf",
+            "words": [
+              "sed",
+              "-n",
+              "120,160p",
+              "/tmp/document-task-6evU2l/docs/pages/ohjeita.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01FzQ1WBtQcciisgWjFj7PFd",
+            "words": [
+              "sed",
+              "-n",
+              "105,145p",
+              "/tmp/document-task-6evU2l/docs/pages/ohjeita-en.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_019eX2FEw888zjrUeRY6WLfR",
+            "words": [
+              "sed",
+              "-n",
+              "44,50p",
+              "/tmp/document-task-6evU2l/docs/pages/lam.md"
+            ],
+            "wasReturned": false
+          },
+          {
+            "id": "toolu_01KndGcZuaSMqhpBfP76K6za",
+            "words": [
+              "sed",
+              "-n",
+              "590,606p",
+              "/tmp/document-task-6evU2l/docs/pages/rautatieliikenne.md"
+            ],
+            "wasReturned": false
+          }
+        ],
+        "deniedAttempts": [],
+        "skillReads": 1,
+        "skillLoads": 0,
+        "competitorCommands": 28,
+        "successfulCompetitorCommands": 28,
+        "doktimoiCommands": 0,
+        "launcherCommands": 0,
+        "hybridCommands": 25,
+        "successfulHybridCommands": 25,
+        "referenceReads": 7,
+        "visualReads": 0,
+        "filenameCommands": 0,
+        "calculationCommands": 0,
+        "violations": [],
+        "operationErrors": [],
+        "cappedOutputs": 0,
+        "emptySearches": 0,
+        "repeatedCommands": 0,
+        "successfulDoktimoiCommands": 0,
+        "autoCommands": 0,
+        "autoOutcomes": {
+          "lexical": 0,
+          "partial": 0,
+          "semantic": 0,
+          "failed": 0,
+          "meaningOnlyNotes": 0
+        },
+        "subagentCalls": 0,
+        "mainAgentCommands": 0,
+        "passed": true
+      }
+    }
+  ],
+  "implementationSha256": "1681f057808c2d1d57ed7d01448da180e60ce637646d25d05696b385b80202a6"
+}
