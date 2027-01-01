@@ -31,14 +31,11 @@ takes 6.2 rounds instead of 8.0 but carries more text into each.
   added passages cost about 100,000 of them, and the answer check finds the same answers without them. Lower the cost where they find
   nothing new.
 
-## Release 0.22.1, on the development branch
+## Release 0.22.1, in `main`
 
-Same search as 0.22.0. Before the owner approves the direct merge into `main` (no pull request):
-
-- The [comparison with QMD](../benchmarks/claude/qmd-2027-01-01-linux/README.md): both series are done and published. The owner ended the second, with every
-  QMD feature on, after 13 of 25 runs; no more are needed.
-- The [comparison with GNO, ripgrep-all and bm25s](../benchmarks/claude/gno-2027-01-01-linux/README.md): cut short by the owner and published; no more runs are needed.
-- Left: the full test suite, GitHub's tests on the last commit, and the owner's approval.
+Merged on 1 January 2027 with the owner's approval, after every test passed on Linux, Windows and macOS. Same search as 0.22.0. The comparisons with
+[QMD](../benchmarks/claude/qmd-2027-01-01-linux/README.md) and with [GNO, ripgrep-all and bm25s](../benchmarks/claude/gno-2027-01-01-linux/README.md) were cut
+short by the owner and are published; no more runs are needed.
 
 ## Decisions of the owner
 
