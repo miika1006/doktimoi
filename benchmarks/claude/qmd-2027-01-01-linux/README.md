@@ -40,6 +40,8 @@ lighter mode, so a second one measures the default:
   first run (`pilot-kubernetes-semantic/`, 996,417 tokens) then made one `qmd query` and 25 keyword searches, and the second, stopped early on the statutes, had made only keyword
   searches. That would have measured the first series again. The warning is an effect of this computer, so the agent is now told that time does not matter and to
   start with the default mode. Neither run counts. The answers were not looked at before the change.
+- **A fault in the rule check.** The pinned runner calls a `qmd query` whose `$'...'` text holds an apostrophe a violation. Found in the first run and corrected in the
+  repository, not in the running series. `summary.json` keeps the first verdict; the results use the commands checked again with the corrected code.
 - It is compared with the same Doktimoi runs as the first series, by the same rules. Doktimoi's open answers are read again among QMD's, so that the tool stays hidden; the first verdict stands. Doktimoi's own optional semantic search stays off.
 - **Slow searches can raise QMD's price, not its tokens.** A reranked query takes 25 to 70 seconds here, and longer when an agent starts several at once. If the
   provider's prompt cache expires meanwhile, the text is paid for again at the full price. Costs of this series are therefore an upper limit for a computer with a GPU. An agent may

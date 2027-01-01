@@ -165,7 +165,9 @@ export function commandGroups(command) {
   for (let i = 0; i < command.length; i++) {
     const ch = command[i];
     if (ch === '\\' && quote !== "'" && command[i + 1]) { part += ch + command[++i]; }
-    else if (quote) { part += ch; if (ch === quote) quote = ''; }
+    else if (quote) { part += ch; if (ch === (quote === '$' ? "'" : quote)) quote = ''; }
+    // Unlike '...', the $'...' form can hold an escaped apostrophe, so it does not end there.
+    else if (ch === '$' && command[i + 1] === "'") { quote = '$'; part += ch + command[++i]; }
     else if (ch === "'" || ch === '"') { quote = ch; part += ch; }
     else if (ch === ';' || ch === '\n' || ch === '&' && command[i + 1] === '&') {
       if (part.trim()) groups.push(commandGroupWords(part));

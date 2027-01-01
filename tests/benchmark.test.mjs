@@ -581,6 +581,9 @@ test('qmd hybrid proof: a structured query that found documents with its vectors
   assert.equal(hybridEvidence(['qmd', 'search', 'quokka'], 'qmd://docs/a.md', config), false);
   assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[0.61]}}]', config), true);
   assert.equal(hybridEvidence([...words, '--explain'], '[{"file":"qmd://docs/a.md","explain":{"vectorScores":[]}}]', config), false);
+  assert.deepEqual(commandGroups(String.raw`qmd query $'hyde: the server\'s store; see RBAC\nlex: etcd' -n 8; qmd get "#a1:2:3"`),
+    [['qmd', 'query', "hyde: the server's store; see RBAC\nlex: etcd", '-n', '8'], ['qmd', 'get', '#a1:2:3']]);
+  assert.equal(commandGroups(String.raw`qmd query $'a\'; rm b`), null);
   for (const unsafe of [String.raw`qmd query $'a\x41'`, 'qmd query $(pwd)', "qmd query $'a", 'qmd query $HOME']) assert.equal(commandWords(unsafe), null);
 });
 
