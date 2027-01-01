@@ -598,6 +598,25 @@ test('a GNO search counts as hybrid only when the vectors gave candidates', () =
   assert.equal(hybridEvidence(['gno', 'search', 'quokka'], found, config), false);
 });
 
+test('a competitor may answer over its own MCP server, and only over that one', async t => {
+  const docs = await fs.mkdtemp(path.join(os.tmpdir(), 'doktimoi-mcp-arm-'));
+  t.after(() => fs.rm(docs, { recursive: true, force: true }));
+  const args = claudeArgs({ model: 'test-model', effort: 'medium' }, 'competitor', docs, { mcp: { name: 'gno', file: '/work/mcp.json' } });
+  assert.equal(args[args.indexOf('--mcp-config') + 1], '/work/mcp.json');
+  assert.ok(args.includes('--strict-mcp-config') && args.indexOf('mcp__gno') < args.indexOf('--disallowedTools'));
+  assert.ok(!claudeArgs({ model: 'test-model', effort: 'medium' }, 'competitor', docs).includes('--mcp-config'));
+  const config = { retrieval: 'hybrid', hybridEvidence: 'gno-query', skillPath: '/skill/SKILL.md', searchCommands: [{ command: '/bin/gno', argsPrefix: ['query'] }], mcp: { name: 'gno', search: ['gno_context'] } };
+  const call = (name, text) => [{ type: 'assistant', message: { id: name, content: [{ type: 'tool_use', id: name, name, input: {} }] } },
+    { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: name, content: [{ type: 'text', text }] }] } }];
+  const audit = (...calls) => auditRun(claudeToCodexEvents([...call('Read', ''), ...calls.flat()].map(event => JSON.stringify(event)).join('\n').replace('"input":{}', '"input":{"file_path":"/skill/SKILL.md"}')), 'competitor', config);
+  const bundle = '{"e":[["gno://docs/a.md",1,9]],"r":["balanced",["lexicalSearch","semanticSearch"]]}';
+  const good = audit(call('mcp__gno__gno_context', bundle), call('mcp__gno__gno_get', 'text'));
+  assert.equal(good.passed, true);
+  assert.deepEqual([good.successfulHybridCommands, good.successfulCompetitorCommands, good.violations.length], [1, 1, 0]);
+  assert.equal(audit(call('mcp__gno__gno_context', bundle.replace('semanticSearch', 'reranking'))).passed, false, 'a bundle made by words alone is no hybrid search');
+  assert.equal(audit(call('mcp__gno__gno_context', bundle), call('mcp__other__find', 'text')).violations.length, 1);
+});
+
 test('hybrid task audit requires native proof in a successful standalone search', () => {
   const config = { retrieval: 'hybrid', hybridEvidence: 'fidx-v2', skillPath: '/skill/SKILL.md', searchCommands: [{ command: '/bin/fidx', argsPrefix: ['search'] }] };
   const payload = { schema: 'fidx.search.v2', status: 'ok', query: 'pods', request: { mode: 'hybrid' }, diagnostics: { execution: { complete: true } }, results: [{ sources: { vector: 0.7 } }] };
