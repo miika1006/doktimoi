@@ -57,7 +57,7 @@ lighter mode, so a second one measures the default:
    the six conditions of `qualifier-check.mjs`, 30 for each tool, unconfirmed ones read by hand.
    A difference of one or two items on a task is within the spread between runs and is not called a difference.
 3. **All runs count.** A run that broke the isolation rules stays in the tables and is named, with the totals without it beside them. A run cut off by a
-   usage limit before its answer is made again.
+   usage limit before its answer is made again. So is one cut off by a restart of the computer: node-api, second series, run 1.
 4. Nothing is changed or tuned after the first run. Each item QMD got right and Doktimoi did not is named.
 
 **Known limits.** One agent, one model, one operating system, and about 25 questions in one task, which is more than most people ask at once. The
