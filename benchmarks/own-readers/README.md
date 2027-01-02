@@ -37,13 +37,18 @@ same machine, so compare them only within a row.
 | `pictures/jbig2.mjs` | pdfjs-dist | the 120 test files of SerenityOS | 119 give the picture they should, and the last one, which holds another picture, is right as well | |
 | `recognition/engine.mjs` | onnxruntime-node | 14 scanned pages, 639 lines | 13 pages the same, 4 lines differ | 27.4 → 92.3 s with two threads |
 
-Three measurements that the plan rests on and that replace nothing:
+Measurements that the plan rests on and that replace nothing:
 
 - `pdf/compare-pictures.mjs` reads only the places of a page that hold pictures, or shapes side by side like letters, instead of the whole page: on 40
   random pages 132 → 46 megapixels and 178 → 51 seconds for drawing and reading together. Every word that only today's way finds is a misreading or stands in the
   page's own text. In a quarter of all pages, 32 of 327 had letters drawn as shapes, such as logos, and 15 of these had no picture, so that today nobody reads them.
 - The same pages with `drawPage(…, { text: false })`, so without the page's own letters: of 1,539 recognized words 1,215 are no longer read, and 1,173 of these stand in the page's own text. But on 2 of the 40 pages the text inside the
   PDF comes from an earlier recognition with mistakes ("OHS" for "DHS", "0MB No" for "OMB No."), and only the drawn letters correct it. So the outlines of letters have to be drawn.
+- `pdf/compare-tags.mjs`: today's pdf.js knows the tags too. It gives 1,005 of the 1,007 tagged rows with two or more filled cells exactly as our reader does, so whole table rows need no new reader, only the code that uses the tags.
+- Two more gains need only an option of today's libraries. With `dateNF: 'yyyy-mm-dd'` SheetJS shows 5,692 of the 5,835 dates of the test workbooks that now read like `1/31/24` as `2024-01-31` and changes no other cell of 362,021. With
+  `relax_column_count` csv-parse reads rows of uneven length and names them.
+- Two expected gains turned out to be none. The 341 descriptions of pictures in 24 PDFs are mostly file names, logos, empty or written by a program; only two files have useful ones. Of 544 headings that tags name in 33 PDFs, today's line code already
+  marks 296, and many of the others are no headings: whole paragraphs, page headers, links.
 - `pdf/tag-cover.mjs` shows that tags reach all text on only 157 of 656 pages of tagged documents, so text may never depend on them.
 
 ## The same on every system
