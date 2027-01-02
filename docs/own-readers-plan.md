@@ -3,7 +3,7 @@
 Asked for by the owner on 1 January 2027: take the libraries out and replace them with code that is made for this skill and serves it better. It has to work on Linux, macOS and Windows, take fewer megabytes, and make the results more accurate. On 2 January the owner added:
 each replaced library, or several that fit together, gets a branch of its own; accuracy must not get worse; the readers may be made for this skill alone; and the work follows the rules of [Ponytail](https://github.com/DietrichGebert/ponytail).
 
-**Nothing here is built yet. Building needs the owner's word.**
+**The groundwork and group A are being built, see [Status](#status). Everything after them needs the owner's word.**
 
 The plan has no open questions. What nobody could know was tried first: working trial code for every library, with its figures, is in [`benchmarks/own-readers/`](../benchmarks/own-readers/README.md). Where a decision rests on something that is not built yet, the text names the
 check and what happens if it fails. An agent that did not write the plan reviewed it by the rules of Ponytail; its 31 findings are worked in.
@@ -20,6 +20,25 @@ check and what happens if it fails. An agent that did not write the plan reviewe
 - **The price is code that we maintain:** in the trials 5,200 lines for A to C and 6,400 for D, with the C code.
 - **Not proven yet:** that answers get better. Better text helps only a search that touches such a place. With the gains of branches 1 and 2 the search finds as much as before, within chance, and the old questions cannot show a gain, because their keys were written from today's text. That is what the
   [40 new questions](#the-40-questions) are for.
+
+## Status
+
+As of 2 January 2027. The owner has allowed the groundwork and group A, with merges into the development branch. Nothing else.
+
+| Branch | Done | Still to do before its merge |
+| --- | --- | --- |
+| groundwork | merged on 2 January (`d4e2b4f`): `compare-versions.mjs`, `ask-questions.mjs`, the folders `reader-formats` and `public-pdf` with their 40 + 10 questions, the opened folders, the two keys | – |
+| `claude/reader-gains-pdf` | merged on 2 January (`fb645cd`): signed numbers, hyphens, tagged tables and form fields; questions: 5 answered as before, 16 readable instead of 13, none lost; search: no folder lost more than 0.1 points; time with recognition within the limit, without it 8.6% more (0.02 s a file) | – |
+| `claude/reader-gains-office` | code, tests and review; words, numbers and time hold (Word 3% slower). Of the two rules on trial, Word headings in a template's own style stay. Repeating a sheet's title or several rows of headings with every passage went: each cost 1.4 to 1.7 points in `pdf-office`, and one question is not readable without them | questions and search once more with the final code, merge |
+| `claude/reader-places` (on top of `reader-gains-pdf`) | code, tests and review | words and numbers, recognition, questions, search, time |
+
+They are merged in this order. Each raises `converterVersion` once.
+
+**The 40 questions, 0.22.1:** 5 answered, 13 readable. *Answered* is the measure of the gate. *Readable* was added after the first measurement: some stored passage of the document shows the answer with what it belongs to, so the reader did its work, whether or not the search
+brought that passage. Most questions are missed by the search, which takes the title of a large table before its rows, and these branches do not change the search.
+
+**What the first measurement changed:** it showed faults that were then corrected in the branches: a title row with empty cells named the columns of a CSV file, CSV files in the Windows encoding of Excel failed, the title of a sheet or CSV file was missing beside its later rows, and a PDF
+table with wrong tags moved values under other headings. So the 40 questions show what the branches do, but are no independent proof of it. The ten questions of `public-pdf` are still sealed.
 
 ## The branches
 
@@ -137,7 +156,7 @@ Nothing changes for the user.
 
 ### 1. PDFs with today's pdf.js
 
-Ready as [`pdf/gains.patch`](../benchmarks/own-readers/pdf/gains.patch), in `pdftext.mjs` and `extraction.mjs`.
+Built in `pdftext.mjs` and `extraction.mjs`; [`pdf/gains.patch`](../benchmarks/own-readers/pdf/gains.patch) is the trial it began with.
 
 - **Minus signs and hyphens:** some programs write every hyphen as a soft hyphen, and pdf.js leaves those out of its text. The operator list of the page, which the skill fetches anyway, still has them, so they are put back at their place.
 - **Tables:** pdf.js gives the tags (`getStructTree`) and the text that belongs to them (`includeMarkedContent`). A tagged table becomes a Markdown table at its place on the page; everything else goes through `pageLines` as now. A merged cell leaves an empty cell for each further column or row that it
@@ -149,7 +168,7 @@ Ready as [`pdf/gains.patch`](../benchmarks/own-readers/pdf/gains.patch), in `pdf
 
 ### 2. The other formats with today's libraries
 
-Ready as [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch). Each rule is small and stands alone, so one that fails stays out without the others.
+Built; [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch) is the trial it began with. Each rule is small and stands alone, so one that failed stayed out without the others.
 
 - **Excel:** the headings of a sheet are the first of its first 20 rows that holds only text, in at least two cells and in at least 60% as many as the rows below it. If there is none, the first row stays. What stands above them has no name. `dateNF: 'yyyy-mm-dd'` changes only the dates whose form
   depends on the computer's language. A comment follows its cell: `comment="Name: …"`.

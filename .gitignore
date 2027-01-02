@@ -16,6 +16,8 @@ benchmarks/corpora/ely-pdf/docs/
 benchmarks/corpora/course-fi/docs/
 benchmarks/corpora/business-office/docs/
 benchmarks/corpora/word-fi/docs/
+benchmarks/corpora/reader-formats/docs/
+benchmarks/corpora/public-pdf/docs/
 # Recordings that hold long excerpts of those documents
 benchmarks/claude/four-folders-2026-12-31-linux/*/*.events.jsonl
 benchmarks/claude/four-folders-2026-12-28-windows/*/*.events.jsonl
