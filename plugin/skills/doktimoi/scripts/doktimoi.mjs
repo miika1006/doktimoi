@@ -527,7 +527,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
   const [{ default: lockfile }, { convert, documentError, inventory, safePath, tabularFormats }] = await Promise.all([
     import('proper-lockfile'), import('./sources.mjs')]);
   const root = await fs.realpath(directory);
-  const converterVersion = JSON.stringify({ version: 50, ...extractionConfig() });
+  const converterVersion = JSON.stringify({ version: 51, ...extractionConfig() });
   const cache = await safePath(root, '.doktimoi');
   await fs.mkdir(cache, { recursive: true });
   // Earlier versions' chunks, records, ocr, manifest.json and dirty are checked too: replacing them deletes them.
@@ -700,7 +700,7 @@ export async function openProject(directory, { modelIdleMs, watch: watchSources 
         if (signature !== stamp(after)) throw sourceChanged(`Source changed while reading: ${source}; retry`);
         const digest = hash(raw);
         // build (verify) retries files skipped for a missing converter, e.g. after LibreOffice was installed.
-        if (!missing && old?.hash === digest && !(verify && (old.outcome !== 'indexed' || old.ocrUnavailable))) {
+        if (!missing && old?.hash === digest && !(verify && (old.outcome !== 'indexed' || old.ocrUnavailable || old.warnings?.some(warning => /requires LibreOffice/.test(warning))))) {
           next.files[source] = { ...old, stamp: signature };
           if (old.stamp !== signature) touched++;
           continue;

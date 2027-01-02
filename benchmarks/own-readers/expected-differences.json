@@ -1,91 +1,118 @@
 [
   {
     "kind": "words",
-    "files": "\\.pdf$",
-    "what": ".",
-    "count": 1374,
-    "reason": "The hyphen or minus sign that some PDFs draw with a faulty character was missing, so words ran together and the page picture was read for the same lines again. Cells of a tagged table no longer run into the next column.",
+    "files": "\\.(docx|doc|rtf)$",
+    "what": "^\\d( ×\\d+)?$",
+    "count": 42,
+    "reason": "A paragraph in a heading style of the template was shown as a list item, always with the number 1. It is a heading now.",
     "examples": [
-      "EteläSavossa -> Etelä-Savossa, and its second copy from the picture is gone",
-      "25vuotiaat -> 25-vuotiaat, 1519 -> 15-19",
-      "asiointiyhklo, two columns read as one word -> two cells of a table"
+      "1. Esityksen pääasiallinen sisältö -> # Esityksen pääasiallinen sisältö",
+      "1 ×13 in HE-luonnos eläkesäätiöt ja eläkekassat.docx"
+    ]
+  },
+  {
+    "kind": "words",
+    "files": "\\.(xlsx|xls|ods)$",
+    "what": "^\\d+( ×\\d+)?$",
+    "count": 231,
+    "reason": "A date whose form depends on the language of the computer shows its year first.",
+    "examples": [
+      "1/2/26 -> 2026-01-02 in deaths.xlsx",
+      "12/31/25 -> 2025-12-31"
+    ]
+  },
+  {
+    "kind": "words",
+    "files": "\\.html?$",
+    "what": "^(header|row|cell|n\\w+)( ×\\d+)?$",
+    "count": 44,
+    "reason": "Markup, not text: a table whose first row names the columns is a pipe table, so row: header=\"…\" and the \\n inside its cells are gone.",
+    "examples": [
+      "row: header=\"Country\" -> | Country |",
+      "\\nDECEMBER inside a heading -> DECEMBER"
     ]
   },
   {
     "kind": "addresses",
-    "files": "\\.pdf$",
-    "what": ".",
-    "count": 96,
-    "reason": "The address has its hyphens now and would not open without them.",
+    "files": "\\.html?$",
+    "what": "\\\\$",
+    "count": 2,
+    "reason": "The address has no backslash at its end any more.",
     "examples": [
-      "http://www.elykeskus.fi/hame -> http://www.ely-keskus.fi/hame",
-      "http://www.tem.fi/tyollisyyskatsausja -> http://www.tem.fi/tyollisyyskatsaus-ja"
+      "http://www.osti.gov/includes/images/DOEseal.gif"
     ]
   },
   {
     "kind": "headings",
-    "files": "\\.pdf$",
+    "files": "\\.(docx|doc|rtf)$",
     "what": ".",
-    "count": 493,
-    "reason": "The same heading with its hyphens, or rows of a tagged table that were taken for headings and are rows again.",
+    "count": 5,
+    "reason": "The same heading, now below a heading of the template that was not known before.",
     "examples": [
-      "Organisaatioiden perustietoja > Asiakaspalvelu- kanavat, the first cell of a table",
-      "2022 Alustava 2023 Alustava 2024 Alustava Mittari 2021 Tavoite, the headings of a table",
-      "Työttömiä EteläSavossa 1500 vähemmän kuin -> Työttömiä Etelä-Savossa 1500 vähemmän kuin"
+      "Talousarvio 2024 > KIRKKONEUVOSTO"
     ]
   },
   {
     "kind": "records",
-    "files": "\\.pdf$",
+    "files": "\\.(xlsx|xls|ods)$",
     "what": ".",
-    "count": 1397,
-    "reason": "The same value with its sign, or a row of a tagged table, whose values now have the headings of their columns instead of the first words of the row.",
+    "count": 18455,
+    "reason": "The value has the name of its column instead of the title of the sheet or nothing, or the new form of a date.",
     "examples": [
-      "Toimipaikkojen=37 42 3, a row of three values",
-      "Loviisa–Kotka VI lähtee arkisin jo 15=40, a time",
-      "Yli vuoden työttömänä yli kaksi vuotta. Määrä väheni edellisvuodesta 631=llä, prose"
+      "2025 HOLIDAY FLOORSTAND - APPROVED FINAL MATRIX=0893, where the title stood for the column",
+      "=44.2%, without a name"
     ]
   },
   {
-    "kind": "places",
-    "files": "\\.pdf$",
+    "kind": "records",
+    "files": "\\.(docx|doc|rtf)$",
     "what": ".",
-    "count": 31,
-    "reason": "The passage begins at another line, because a table stays together or the page picture is not read for lines that are in the text.",
+    "count": 488,
+    "reason": "A cell merged over rows keeps the columns below it in place, so the value has another name.",
     "examples": [
-      "page:11 of Tulostavoiteasiakirja_2020_Varsinais-Suomen_ELY.pdf, a table",
-      "page:13 of Työllisyyskatsaus heinäkuu 2020.pdf, read from the picture"
+      "**NEUVONTAOSIO**=Perinnebiotooppien ja luonnonlaitumien hoito"
     ]
   },
   {
-    "kind": "signed",
-    "files": "\\.pdf$",
-    "what": "^-(50|17)\\b",
-    "count": 2,
-    "reason": "It stood twice, once of them read from the page picture, and stands once now.",
-    "examples": [
-      "Children under 11 years -50%",
-      "jäätymispiste -17+/- 2 °C"
-    ]
-  },
-  {
-    "kind": "marks",
-    "files": "nist-1500-101",
-    "what": "^```",
-    "count": 1,
-    "reason": "Tables of code are tagged tables and shown as tables.",
-    "examples": [
-      "the event codes of nist-1500-101-election-event-logging.pdf"
-    ]
-  },
-  {
-    "kind": "recognized",
-    "files": "\\.pdf$",
+    "kind": "records",
+    "files": "\\.html?$",
     "what": ".",
-    "count": 1,
-    "reason": "A misread mark of the page picture, which is not read for that line any more.",
+    "count": 556,
+    "reason": "The value is read from a pipe table and has the name of its column.",
     "examples": [
-      "Lämmitysteho ³ kW, a raised 3 on the page"
+      "tables of 465260.html"
+    ]
+  },
+  {
+    "kind": "warnings",
+    "files": "\\.(docx|doc|rtf)$",
+    "what": "^(Unrecognised paragraph style|NOT READ: Command failed: .*soffice)",
+    "count": 187,
+    "reason": "The style is known now. One damaged .rtf fails as before, and the message names another temporary folder.",
+    "examples": [
+      "Unrecognised paragraph style: 'LLEsityksennimi'",
+      "Unrecognised paragraph style: 'Otsikko 2'"
+    ]
+  },
+  {
+    "kind": "warnings",
+    "files": "\\.csv$",
+    "what": "^NOT READ: (Invalid Record Length|The encoded data was not valid)",
+    "count": 14,
+    "reason": "The file is read now.",
+    "examples": [
+      "863574.csv: expect 22, got 21 on line 17",
+      "639345.csv, in the Windows encoding"
+    ]
+  },
+  {
+    "kind": "warnings",
+    "files": "\\.(eml|epub)$",
+    "what": "^E(mail|PUB)",
+    "count": 7,
+    "reason": "Attachments and pictures of a supported format are read, and the warning says so.",
+    "examples": [
+      "testEmailWithPNGAtt.eml"
     ]
   }
 ]

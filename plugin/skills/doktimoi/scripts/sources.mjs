@@ -298,17 +298,32 @@ const spaced = value => value.replace(/(?<![\n \t\u00a0])[ \t\u00a0]{2,}/g, ' ')
  * Word tables have neither header markup nor single-paragraph cells.
  */
 function wordTables(converter) {
+  // A damaged file can claim a cell over millions of columns; HTML allows at most 1000 as well.
+  const span = (cell, name) => Math.min(1000, Math.max(1, Number(cell.getAttribute?.(name)) || 1));
   const cellText = (content, node) => {
     const code = Array.from(node.childNodes).filter(child => child.textContent.trim());
     return code.length && code.every(child => child.nodeName === 'PRE') ? tableCell(code.map(child => child.textContent.trimEnd()).join('\n').replace(/\n/g, '<br>'))
       : tableCell(content.trim().replace(/\s*\n+\s*/g, ' '));
   };
   const width = row => Array.from(row.children ?? row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))
-    .reduce((sum, cell) => sum + Math.max(1, Number(cell.getAttribute?.('colspan')) || 1), 0);
+    .reduce((sum, cell) => sum + (cell.taken ?? 0) + span(cell, 'colspan'), 0);
   const tableOf = node => { for (let p = node.parentNode; p; p = p.parentNode) if (p.nodeName === 'TABLE') return p; };
+  // Places that a cell from a row above reaches into, for each cell of the table.
+  const before = node => {
+    const table = tableOf(node), open = [];
+    for (const row of Array.from(table.getElementsByTagName('tr')).filter(row => tableOf(row) === table)) {
+      let column = 0;
+      const next = () => { let taken = 0; while (open[column] > 0) { open[column++]--; taken++; } return taken; };
+      for (const cell of Array.from(row.childNodes).filter(cell => /^T[DH]$/.test(cell.nodeName))) {
+        cell.taken = next();
+        for (let k = span(cell, 'colspan'); k > 0; k--) open[column++] = (Number(cell.getAttribute('rowspan')) || 1) - 1;
+      }
+      while (column < open.length) open[column++]--;
+    }
+  };
   converter.addRule('word-cell', { filter: ['th', 'td'], replacement: (content, node) => {
-    const span = Math.max(1, Number(node.getAttribute('colspan')) || 1);
-    return ` ${cellText(content, node)} |${' |'.repeat(span - 1)}`;
+    if (node.taken === undefined) before(node);
+    return `${' |'.repeat(node.taken)} ${cellText(content, node)} |${' |'.repeat(span(node, 'colspan') - 1)}`;
   } });
   converter.addRule('word-row', { filter: 'tr', replacement: (content, node) => {
     const table = tableOf(node);
@@ -324,15 +339,54 @@ function wordTables(converter) {
       .map(child => child.nodeName === 'PRE' ? codeBlock(child.textContent) : `\n\n${child.textContent.trim()}\n\n`).join('') });
 }
 
+/**
+ * Headings in a template's own styles: Word lists a paragraph in its outline when its style, or one that it is based on,
+ * has an outline level. Mammoth knows only the built-in heading styles.
+ */
+async function outlineStyles(buffer) {
+  // A style sheet that cannot be read costs only these headings: Mammoth reads the text without it.
+  try { return await readOutlineStyles(buffer); } catch { return []; }
+}
+
+async function readOutlineStyles(buffer) {
+  const [{ openZip }, { elements, xml }] = await Promise.all([import('./archive.mjs'), import('./office.mjs')]);
+  const zip = await openZip(buffer, 'Word');
+  if (!zip.has('word/styles.xml')) return [];
+  const value = (node, name) => { const child = node && elements(node, name)[0]; return child?.getAttribute('w:val'); };
+  // Word's list of styles not in use and the looks of letters are most of the file, and parsing them most of the time.
+  const sheet = (await zip.read('word/styles.xml')).toString('utf8').replace(/<w:(latentStyles|tblStylePr|rPr)(?:\s[^>]*[^>/])?>[^]*?<\/w:\1>/g, '');
+  const styles = new Map(elements(xml(sheet), 'style').filter(style => style.getAttribute('w:type') === 'paragraph').map(style => [style.getAttribute('w:styleId'), style]));
+  const level = (id, depth = 0) => { const style = styles.get(id); return !style || depth > 20 ? undefined : value(style, 'outlineLvl') ?? level(value(style, 'basedOn'), depth + 1); };
+  return [...styles].map(([id, style]) => [value(style, 'name'), Number(level(id) ?? 9)])
+    .filter(([name, at]) => name && at < 6 && !/^(?:heading \d|title|subtitle)$/i.test(name));
+}
+
 // Images that could not be read lead the warnings, since a search result shows only their start,
 // and leave the source unextracted, so coverage notes and build --strict report the gap.
 const withSkippedImages = (skippedImages = [], warnings) => ({ warnings: [...skippedImages, ...warnings], ...(skippedImages.length > 0 && { unextracted: true }) });
 
 // A segment with `headings` (an array shared by the segments of one document) keeps its Markdown
 // heading path across segments, after its own heading: `Page 3 > Required Actions`.
-const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location, segment.headings)
+export const segmentChunks = (source, segments) => segments.flatMap(segment => chunkMarkdown(segment.text, source, segment.location, segment.headings)
   .map(chunk => ({ ...chunk, heading: segment.headings && chunk.heading ? `${segment.heading} > ${chunk.heading}` : segment.heading, visual: segment.visual, regions: segment.regions,
     ...(Number.isFinite(segment.confidence) && { confidence: Math.round(segment.confidence) }) })));
+
+/**
+ * The index of a sheet's row of column headings. Sheets often start with a title or a few lines about the report: the
+ * first row about as wide as the rows after it, among the first 20, names the columns if it holds only text and no row
+ * before it can be one with empty cells. Otherwise 0, the first row. A row that leaves the first column of the headings
+ * empty groups columns (`2023` above `Men` and `Women`) and decides nothing.
+ */
+export function headingRow(rows) {
+  const filled = cells => cells.filter(cell => String(cell.raw ?? '').trim());
+  const text = cell => typeof cell.raw === 'string' && !cell.formula;
+  for (const [i, cells] of rows.slice(0, 20).entries()) {
+    const after = rows.slice(i + 1, i + 31).map(row => filled(row).length).sort((a, b) => a - b), own = filled(cells);
+    if (after.length && own.length > 1 && own.length >= after[after.length >> 1] * 0.6) return own.every(text) ? i : 0;
+    if (own.filter(text).length > 1 && own[0].column === Math.min(...rows.slice(i, i + 31).flatMap(row => filled(row).map(cell => cell.column)))) return 0;
+  }
+  return 0;
+}
 
 export async function convert(source, buffer, extraction) {
   if (!extraction) {
@@ -376,11 +430,27 @@ async function convertFile(source, buffer, extraction) {
     return { chunks: chunkMarkdown(result.text, source, 'extracted-lines'), warnings: result.warnings };
   }
   if (extension === '.ipynb') return (await import('./notebook.mjs')).notebook(source, buffer);
-  if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer);
+  if (extension === '.epub') return (await import('./epub.mjs')).epub(source, buffer, extraction);
   if (extension === '.vtt' || extension === '.srt') return (await import('./subtitles.mjs')).subtitles(source, buffer, extension.slice(1));
   if (extension === '.eml' || extension === '.mbox') {
     const mail = await import('./email.mjs');
-    return extension === '.eml' ? mail.email(source, buffer) : mail.mbox(source, buffer);
+    if (extension === '.mbox') return mail.mbox(source, buffer);
+    const { files, ...message } = mail.email(source, buffer, name => supported.has(formatOf(name)) && !/\.(?:eml|mbox)$/i.test(name));
+    message.records = message.chunks.flatMap(textRecords);
+    for (const { number, name, bytes } of files) {
+      try {
+        const inside = await convertFile(name, bytes, extraction), at = item => ({ ...item, location: `attachment:${number}:${item.location}` });
+        for (const chunk of inside.chunks) message.chunks.push({ ...at(chunk), source, heading: [name.replace(/\s+/g, ' '), chunk.heading].filter(Boolean).join(' > ') });
+        for (const record of inside.records ?? inside.chunks.flatMap(textRecords)) message.records.push(at(record));
+        message.warnings.push(...inside.warnings.map(warning => `${name}: ${warning}`));
+        if (inside.unextracted) message.unextracted = true;
+      } catch (error) {
+        // A full disk or a missing package is no fault of this file; a missing converter is, until build finds it.
+        if (!documentError(name, error) && error.code !== MISSING_CONVERTER) throw error;
+        message.unextracted = true; message.warnings.unshift(`${name}: not extracted; ${error.message}`);
+      }
+    }
+    return message;
   }
   if (extension === '.csv' || extension === '.tsv') return (await import('./structured.mjs')).csv(source, buffer);
   if (['.json', '.yaml', '.yml'].includes(extension)) return (await import('./structured.mjs')).structured(source, buffer, extension === '.json');
@@ -427,13 +497,16 @@ async function convertFile(source, buffer, extraction) {
     ]);
     const images = [], skippedImages = [];
     let imageError;
+    const outline = new Map(await outlineStyles(buffer)), words = node => node.value ?? (node.children ?? []).map(words).join('');
+    // Some templates use a heading style for whole paragraphs.
+    const plainWhenLong = paragraph => outline.has(paragraph.styleName) && words(paragraph).length > 200 ? { ...paragraph, styleId: null, styleName: null } : paragraph;
     const result = await mammoth.convertToHtml({ buffer }, {
       externalFileAccess: false,
       includeEmbeddedStyleMap: false,
       // Word's built-in title styles are headings; comments are kept after the text, each marked
       // where it is anchored, since reviewers' remarks can qualify a passage.
-      transformDocument: codeParagraphs,
-      styleMap: ["p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'],
+      transformDocument: document => codeParagraphs(outline.size ? mammoth.transforms.paragraph(plainWhenLong)(document) : document),
+      styleMap: [...outline].map(([name, at]) => `p[style-name='${name.replace(/[\\']/g, '\\$&')}'] => h${at + 1}:fresh`).concat("p[style-name='doktimoi code'] => pre:separator('\n')", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", 'p.Title => h1:fresh', 'p.Subtitle => h2:fresh', 'comment-reference => sup'),
       convertImage: mammoth.images.imgElement(async image => {
         const entry = { number: images.length + 1 };
         images.push(entry);
@@ -460,6 +533,7 @@ async function convertFile(source, buffer, extraction) {
     converter.keep(['sup', 'sub']);
     converter.addRule('image-reference', { filter: 'img', replacement: (_, node) => `[${node.getAttribute('alt')}]` });
     wordTables(converter);
+    converter.addRule('checkbox', { filter: node => node.nodeName === 'INPUT' && node.type === 'checkbox', replacement: (_, node) => node.hasAttribute('checked') ? '[x] ' : '[ ] ' });
     converter.addRule('code', { filter: 'pre', replacement: (_, node) => codeBlock(node.textContent) });
     // Comment and note marks: the label stays ([RV1]), the back links (↑) to the mark go.
     converter.addRule('note-mark', { filter: node => node.nodeName === 'SUP' && /^#(?:comment|footnote|endnote)-/.test(node.querySelector?.('a')?.getAttribute('href') ?? ''),
@@ -492,7 +566,7 @@ async function convertFile(source, buffer, extraction) {
     const log = console.error;
     let workbook;
     console.error = (...args) => { if (!/^ODS number format may be incorrect/.test(args[0])) log(...args); };
-    try { workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, bookVBA: false, bookFiles: extension === '.xlsb' }); }
+    try { workbook = XLSX.read(buffer, { type: 'buffer', cellFormula: true, sheetStubs: true, cellNF: true, cellDates: false, dateNF: 'yyyy-mm-dd', bookVBA: false, bookFiles: extension === '.xlsb' }); }
     finally { console.error = log; }
     const { spreadsheetImages, legacyHasDrawings } = await import('./office.mjs');
     // Binary workbooks keep pictures in XML drawing parts that only LibreOffice maps to their sheets.
@@ -511,23 +585,29 @@ async function convertFile(source, buffer, extraction) {
         const raw = missingCache ? null : cell.v ?? null;
         const display = raw == null ? null : cell.w ?? String(raw);
         const value = cell.f ? `formula=${cell.f}; cached=${JSON.stringify(raw)}` : cell.v;
-        if (value === undefined) continue;
+        const notes = (cell.c ?? []).map(({ a, t }) => a && !t.startsWith(a) ? `${a}: ${t}` : t).filter(note => note?.trim());
+        if (value === undefined && !notes.length) continue;
         const cells = rows.get(row) ?? [];
-        cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display,
-          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value)}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}` });
+        cells.push({ coordinate: address, column: XLSX.utils.decode_cell(address).c, raw, value: display, empty: value === undefined,
+          ...(cell.f && { formula: cell.f, cached: raw }), text: `${address}=${JSON.stringify(typeof value === 'string' ? spaced(value) : value ?? '')}${cell.z && cell.z !== 'General' ? ` [${cell.z}]` : ''}${display !== null && display !== String(raw) ? ` display=${JSON.stringify(display)}` : ''}${notes.map(note => ` comment=${JSON.stringify(spaced(note))}`).join('')}` });
         rows.set(row, cells);
       }
       const entries = [...rows].sort(([a], [b]) => a - b);
       for (const [, cells] of entries) cells.sort((a, b) => a.column - b.column);
       const renderCells = cells => cells.map(cell => cell.text).join(' | ');
-      const header = entries[0] ? renderCells(entries[0][1]) : '';
+      const heads = headingRow(entries.map(([, cells]) => cells)), headed = entries[heads]?.[0];
+      const header = entries.length ? renderCells(entries[heads][1]) : '';
       const sheetRows = [];
       let group = [], length = 0;
       const flush = () => {
         if (!group.length) return;
         chunks.push({ source, location: `${name}!rows:${group[0][0]}-${group.at(-1)[0]}`, heading: `${name}${workbook.Workbook?.Sheets?.find(s => s.name === name)?.Hidden ? ' (hidden)' : ''}`,
-          text: `${group[0][0] === entries[0][0] ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
-        for (const [row] of group) sheetRows.push({ row, location: chunks.at(-1).location, cells: rows.get(row).map(({ text, ...cell }) => cell) });
+          text: `${group[0][0] <= headed ? '' : `context: ${header}\n`}${group.map(([, line]) => line).join('\n')}` });
+        for (const [row] of group) {
+          // A cell with nothing but a comment is no value.
+          const cells = rows.get(row).filter(cell => !cell.empty).map(({ text, empty, ...cell }) => cell);
+          if (cells.length) sheetRows.push({ row, location: chunks.at(-1).location, cells });
+        }
         group = []; length = 0;
       };
       for (const [row, cells] of entries) {
@@ -536,7 +616,9 @@ async function convertFile(source, buffer, extraction) {
         group.push([row, line]); length += line.length;
       }
       flush();
-      records.push(...tableRecords(name, sheetRows, sheet['!merges']));
+      // What stands above the headings has no name; the headings belong to the rows below them.
+      for (const record of [...sheetRows.slice(0, heads).map(({ row, location, cells }) => ({ sheet: name, row, location, fields: cells.map(cell => ({ ...cell, label: '' })) })),
+        ...tableRecords(name, sheetRows.slice(heads), sheet['!merges'])]) records.push(record);
     }
     const scans = segmentChunks(source, images.segments);
     chunks.push(...scans);

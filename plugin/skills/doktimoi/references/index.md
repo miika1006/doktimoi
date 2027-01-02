@@ -124,8 +124,9 @@ Indexed: `.md`, `.markdown`, `.mdx`, `.qmd`, `.rmd`, `.txt`, `.text`, `.rst`, `.
 or Akoma Ntoso (other XML is unsupported). A `.txt` that is a SequenceDiagram.org diagram is read as one, and SVG and PNG
 exports that carry their draw.io diagram, or an SVG its SequenceDiagram.org source, are read from
 that. Code inside documents is indexed with its lines and indentation, in Word, OpenDocument and
-PDF where a fixed-width font or a style marks it; source files (`.py`, `.sh`) are not. Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
-PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8.
+PDF where a fixed-width font or a style marks it; source files (`.py`, `.sh`) are not. Attachments of an
+`.eml` message are read when their format is in this list (`mail.eml:attachment:2:…`). Text files are read as UTF-8, or as UTF-16 with a byte order mark (Windows
+PowerShell 5.1 writes it for `>`); in another encoding they fail until saved as UTF-8. Only CSV, which Excel saves so, is then read as Windows-1252.
 Symlinks, hidden paths, dependency/build directories and ignored files are skipped; in Git
 repositories only tracked or non-ignored files are used. A
 `.doktimoiignore` file in the indexed folder (gitignore syntax, paths relative to that
@@ -154,7 +155,7 @@ a process that takes about 0.7 GB while it reads, up to 1.3 GB for very large sc
 `eng+fin`) takes three-letter codes: languages in Latin letters, Chinese and Japanese
 share one model, Cyrillic, Greek, Korean, Devanagari, Tamil, Telugu and Thai add 8–14 MB
 each, and Arabic script is not read. `DOKTIMOI_OCR`
-is `auto` (images, embedded Office images and PDF pages with raster images or no
+is `auto` (images, pictures inside Office files and books, and PDF pages with raster images or no
 text), `always` (also native-text PDF pages) or `off`. Each format's limits (OCR
 errors, charts, layout, unevaluated includes or aliases, extracted-line
 citations) are reported as extraction warnings with its results; do not claim

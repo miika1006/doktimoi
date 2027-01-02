@@ -168,7 +168,7 @@ Built in `pdftext.mjs` and `extraction.mjs`; [`pdf/gains.patch`](../benchmarks/o
 
 ### 2. The other formats with today's libraries
 
-Ready as [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch). Each rule is small and stands alone, so one that fails stays out without the others.
+Built; [`office/gains.patch`](../benchmarks/own-readers/office/gains.patch) is the trial it began with. Each rule is small and stands alone, so one that failed stayed out without the others.
 
 - **Excel:** the headings of a sheet are the first of its first 20 rows that holds only text, in at least two cells and in at least 60% as many as the rows below it. If there is none, the first row stays. What stands above them has no name. `dateNF: 'yyyy-mm-dd'` changes only the dates whose form
   depends on the computer's language. A comment follows its cell: `comment="Name: …"`.
