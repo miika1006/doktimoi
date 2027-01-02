@@ -1,13 +1,9 @@
 /** Letters for text whose font is not in the PDF: `letter(character)` gives `{ width, path }` in 1/512 em (make-letters.mjs). */
-import { workIn } from '../paths.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 let table;
 function load() {
-  const from = process.cwd();
-  workIn('pdf');
-  const b = zlib.brotliDecompressSync(fs.readFileSync('letters.bin'));
-  process.chdir(from);
+  const b = zlib.brotliDecompressSync(fs.readFileSync(new URL('./letters.bin', import.meta.url)));
   table = new Map();
   let p = 0,
     u = 0;

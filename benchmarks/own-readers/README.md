@@ -63,7 +63,6 @@ once. They write only to `work/`, which Git ignores. A few need input first:
 | `office/compare-old-office.mjs`, `compare-rtf.mjs` | the same, then `node office/prepare-old-office.mjs` and LibreOffice, see below |
 | `office/compare-word.py` | `node office/compare-word.mjs`, then LibreOffice, see below |
 | `pdf/sum-text.mjs`, `pick-pages.mjs` | `pdf/compare-text.mjs`; `pick-pages.mjs` then makes the list for `pdf/compare-pictures.mjs` |
-| `pdf/compare-page.mjs`, `compare-drawing.mjs`, `compare-pictures.mjs` | `pdf/make-letters.mjs` with Liberation Sans 2.1.5, for fonts that are not in a file |
 | `pictures/compare-jbig2.mjs` | the sparse clone named in its first lines |
 | `pictures/compare-jpeg2000.mjs` | `pictures/extract-jpeg2000.mjs`, `make-jpeg2000.py` and `reference-jpeg2000.py` |
 | `pictures/compare-fax.py` | `pictures/extract-fax.mjs` |
@@ -86,6 +85,9 @@ the three `.wasm` files are byte for byte what the sources give.
 
 - `pdf/tables.json` holds the standard encodings of PDF and the standard names of compact fonts (from pdf.js, Apache-2.0), the glyph names of the
   [Adobe Glyph List](https://github.com/adobe-type-tools/agl-aglfn) (BSD-3-Clause) and the letter widths of the 14 standard fonts (Adobe's published metrics).
+- `pdf/letters.bin` holds letters taken from Liberation Sans 2.1.5 for text whose font is not in the PDF. Their licence, the SIL Open Font
+  License 1.1, is in `pdf/letters-OFL.txt`.
+- `text/named-characters.json` lists the named characters of the HTML Standard.
 - `text/make-token-table.mjs` packs the o200k_base vocabulary from tiktoken (MIT). The table is not kept here.
 - `office/xls-formula.mjs` takes the function names from SheetJS (Apache-2.0) when it runs.
 - The codings of pictures, fonts and files follow their published specifications. No code was copied from the libraries that are compared.

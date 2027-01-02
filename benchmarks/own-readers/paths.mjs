@@ -19,7 +19,7 @@ export const product = file => import(pathToFileURL(path.join(PRODUCT, file)).hr
 /** Loads one of the product's packages as CommonJS. */
 export const library = createRequire(path.join(PRODUCT, 'scripts/x.mjs'));
 /** The recognition models that the product has downloaded. */
-export const MODELS = folder(path.join(os.homedir(), '.cache/doktimoi/ocr'));
+export const MODELS = folder(process.env.DOKTIMOI_OCR_CACHE || path.join(os.homedir(), '.cache/doktimoi/ocr'));
 /** Makes `work/<area>` and goes there, so that a comparison's relative files stand in it. */
 export function workIn(area) {
   const to = fileURLToPath(new URL(`work/${area}/`, import.meta.url));

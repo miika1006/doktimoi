@@ -1,12 +1,7 @@
 /** HTML to headings, paragraphs, list items, code and table rows. */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-const NAMED = new URL('../work/named-characters.json', import.meta.url);
-if (!fs.existsSync(NAMED)) {
-  fs.mkdirSync(new URL('.', NAMED), { recursive: true });
-  fs.writeFileSync(NAMED, execFileSync('python3', ['-I', '-c', 'import json,html.entities as h; print(json.dumps(h.html5))']));
-}
-const ENT = JSON.parse(fs.readFileSync(NAMED));
+// The named characters of the HTML Standard.
+const ENT = JSON.parse(fs.readFileSync(new URL('./named-characters.json', import.meta.url)));
 const C1 = '€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ';
 const text = (s, attr) =>
   s.includes('&')

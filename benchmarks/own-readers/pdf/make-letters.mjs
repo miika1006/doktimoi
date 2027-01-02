@@ -1,16 +1,14 @@
 /**
- * Packs the outlines of Liberation Sans 2.1.5 (SIL Open Font License 1.1) into one small table, `work/pdf/letters.bin`, with which
+ * Packs the outlines of Liberation Sans 2.1.5 (SIL Open Font License 1.1) into one small table, `letters.bin`, with which
  * text is drawn when its font is not in the PDF. Argument: LiberationSans-Regular.ttf of version 2, not the older one in pdfjs-dist.
  * Each letter is its code, its width and its path in 1/512 em; numbers take one byte, or three from 127 up.
  */
-import { workIn } from '../paths.mjs';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import { truetype } from './pdf.mjs';
 import { glyf } from './outline.mjs';
 const file = process.argv[2] ?? '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
   b = new Uint8Array(fs.readFileSync(file));
-workIn('pdf');
 const map = truetype(b).maps['3,1'],
   o = glyf(b),
   view = new DataView(b.buffer, b.byteOffset),
@@ -75,5 +73,5 @@ for (const [a, z] of RANGES)
     }
   }
 const packed = zlib.brotliCompressSync(Buffer.from(out), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24 } });
-fs.writeFileSync('letters.bin', packed);
+fs.writeFileSync(new URL('./letters.bin', import.meta.url), packed);
 console.log(n, 'letters,', out.length, 'bytes, packed', packed.length);
